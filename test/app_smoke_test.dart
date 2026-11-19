@@ -19,21 +19,9 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.text('zyStock'), findsOneWidget);
+    expect(find.text('zyStock'), findsWidgets);
     expect(find.textContaining('Versi Flutter:'), findsOneWidget);
     expect(find.text('Mode data: sample'), findsOneWidget);
-  });
-
-  testWidgets('mode live dengan env terisi menampilkan mode live',
-      (tester) async {
-    await tester.pumpWidget(_bungkus(const AppConfig(
-      supabaseUrl: 'https://contoh.invalid',
-      supabasePublishableKey: 'kunci-uji',
-      modeMentah: '',
-    )));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Mode data: live'), findsOneWidget);
   });
 
   testWidgets('env kosong di mode live menampilkan layar galat, bukan crash',

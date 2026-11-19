@@ -43,3 +43,9 @@ Dibundel lokal di `assets/fonts/` (tanpa `google_fonts`), didaftarkan di `pubspe
 | IBMPlexSans | Regular (400), Medium (500), SemiBold (600) `.ttf` | github.com/IBM/plex, `packages/plex-sans/fonts/complete/ttf` |
 
 Catatan: panduan menyuruh mengambil dari Google Fonts, tetapi di repo Google Fonts IBM Plex Sans hanya tersedia sebagai fonta variabel (`IBMPlexSans[wdth,wght].ttf`), bukan tiga berkas statis. Sans karena itu diambil dari repo resmi IBM (lisensi dan hak cipta sama, IBM Corp.). Glif bentuk (▲ ▼ ◆ ● ◐ ○ ✓ ✗) yang tidak ada di Plex jatuh ke fonta sistem Windows (Segoe UI Symbol); perlu ditinjau ulang saat macOS dikerjakan.
+
+## Verifikasi P4
+- `supabase_flutter` 2.18.3: parameter kunci `publishableKey` (`anonKey` deprecated). Dibaca dari sumber paket di `.pub-cache`.
+- Diuji terhadap server asli dengan email palsu (`@contoh.invalid`), bukan akun pengguna: kunci `sb_publishable_` DITERIMA paket (jawaban server `AuthApiException`, kode `invalid_credentials`, status 400; bukan "Invalid API key"), dan klasifikasi galat aplikasi memetakannya ke `kredensialSalah`. `select` ke `price_history` tanpa login mengembalikan 0 baris (RLS membutuhkan login), sesuai catatan "Semua tabel butuh login".
+- `flutter_secure_storage` 11.2.0: build Windows (debug) berhasil, plugin ffi, tidak butuh ATL.
+- Belum diuji: login dengan akun asli, rute `/cek` terhadap data nyata, pemulihan sesi setelah aplikasi ditutup dan dibuka lagi, dan batas baris server (PERLU DICEK). Semuanya menunggu Ikhsan menjalankan aplikasi mode live.

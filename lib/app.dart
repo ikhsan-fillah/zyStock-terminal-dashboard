@@ -7,8 +7,8 @@ import 'features/shell/router.dart';
 import 'ui/tema/zy_scroll_behavior.dart';
 import 'ui/tema/zy_theme.dart';
 
-/// Akar aplikasi. Bila konfigurasi env tidak siap, tampilkan layar galat
-/// yang jelas, bukan crash.
+/// Akar aplikasi. Bila konfigurasi env tidak siap atau koneksi gagal disiapkan,
+/// tampilkan layar galat yang jelas, bukan crash.
 class ZyStockApp extends ConsumerWidget {
   /// Membuat akar aplikasi.
   const ZyStockApp({super.key});
@@ -16,6 +16,7 @@ class ZyStockApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(appConfigProvider);
+    final galatBootstrap = ref.watch(galatBootstrapProvider);
     final tema = buatTemaZy();
 
     if (!config.siap) {
@@ -25,6 +26,21 @@ class ZyStockApp extends ConsumerWidget {
         theme: tema,
         scrollBehavior: const ZyScrollBehavior(),
         home: LayarGalatEnv(masalah: config.masalah),
+      );
+    }
+
+    if (galatBootstrap != null) {
+      return MaterialApp(
+        title: 'zyStock',
+        debugShowCheckedModeBanner: false,
+        theme: tema,
+        scrollBehavior: const ZyScrollBehavior(),
+        home: LayarGalatEnv(
+          judul: galatBootstrap,
+          masalah: const [],
+          petunjuk: 'Periksa SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di '
+              'env/app.json, lalu jalankan ulang aplikasi.',
+        ),
       );
     }
 
