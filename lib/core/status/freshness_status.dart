@@ -24,6 +24,36 @@ enum FreshnessStatus {
   /// Sumber data sengaja dimatikan.
   dimatikan;
 
+  /// Memetakan satu baris `v_price_freshness` ke status panel Harga.
+  ///
+  /// **Pemetaan USULAN** (belum disetujui Ikhsan; docs/fase1/prompt-fase1-build.md
+  /// P3 tugas 3). Kolom yang dibaca: `status`, `is_macro`, `lag_days`.
+  /// - `'segar'` menjadi [segar].
+  /// - `'terlambat'` menjadi [basi] untuk saham IDX; untuk data makro
+  ///   ([isMacro] true) dengan [lagDays] <= 1 menjadi [segar].
+  /// - `'basi'` menjadi [basi].
+  /// - null atau nilai yang tidak dikenal menjadi [kosong]: tidak menebak,
+  ///   dan tidak pernah tampil seolah segar.
+  static FreshnessStatus dariViewHarga({
+    required String? status,
+    bool isMacro = false,
+    int? lagDays,
+  }) {
+    switch (status) {
+      case 'segar':
+        return FreshnessStatus.segar;
+      case 'terlambat':
+        if (isMacro && lagDays != null && lagDays <= 1) {
+          return FreshnessStatus.segar;
+        }
+        return FreshnessStatus.basi;
+      case 'basi':
+        return FreshnessStatus.basi;
+      default:
+        return FreshnessStatus.kosong;
+    }
+  }
+
   /// Label teks Indonesia (huruf kapital) untuk tag.
   String get label => switch (this) {
         FreshnessStatus.segar => 'SEGAR',

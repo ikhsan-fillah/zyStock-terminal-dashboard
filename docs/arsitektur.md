@@ -58,3 +58,22 @@ Perubahan C++: `main.cpp` memberi judul dan ukuran awal baru lalu memanggil `Set
 - **ZyChangeText** menerima arah (`ZyArah`) dan besaran mutlak yang SUDAH diformat; format angka Indonesia ada di `core/format` (P3). Selalu ada simbol (▲ ▼ ◆) dan tanda (+ atau − U+2212); data kosong "-".
 - **Galeri**: rute debug `/galeri` (hanya `kDebugMode`), `lib/features/shell/layar_galeri.dart`. Dari layar placeholder ada tombol "Buka galeri sistem desain (debug)".
 - Lebar komponen mengikuti isi. Jangan memakai `Container(alignment: ...)` untuk membungkus tombol/tag karena ia mengembang ke lebar maksimum (pernah menjadi cacat di P2).
+
+## Fungsi inti `lib/core/` (P3)
+Murni Dart: tanpa Flutter, tanpa Supabase (dijaga `test/kebijakan/core_tanpa_flutter_test.dart`).
+
+| Berkas | Isi |
+|---|---|
+| `format/format_angka.dart` | `adaNilai`, `formatInt`, `formatDesimal`, `formatTanda`, `formatPersen` (satuan persen, bukan pecahan), `formatHarga`, `formatHargaKode` (indeks 2 desimal), `formatLot` (dari LEMBAR, floor). Null, NaN, tak hingga menjadi "-"; 0 tetap "0". Hasil yang membulat ke nol tidak diberi minus. |
+| `format/format_tanggal.dart` | "17 Nov 2026", "Sel 17 Nov 2026", "Penutupan Sel 17 Nov 2026", "20:00 WIB" (konversi UTC+7 dari instan), `tanggalDariIso`. Tanggal bursa = tanggal kalender tanpa konversi zona. |
+| `idx/kode_saham.dart` | `validasiKode` (4 huruf, hasil sealed `KodeValid`/`KodeTidakValid`), `pesanTidakAdaData`, `kodeIhsgYahoo`, `labelIhsg`, `isIndeks`. |
+| `idx/tick_size.dart` | `tabelTick` (PERLU DICEK ke BEI, Q11), `tickSize`, `bulatkanKeTick` (seri ke atas), `kelipatanTick`. |
+| `status/freshness_status.dart` | Enum `FreshnessStatus` + `dariViewHarga` (pemetaan USULAN dari `v_price_freshness`). |
+| `indikator/indikator.dart` | `sma`, `ema` (benih SMA), `rsiWilder` (datar = null), `macd`, `atrWilder`, `bollinger` (simpangan baku populasi), `supportResist`, `volumeVsRataRata`. Keluaran sejajar masukan, null untuk bar yang belum cukup. |
+| `swing/hitung_rr.dart` | `hitungRR` (sealed `RRValid`/`RRGalat`), teks "1:1,5 / 1:2,5". |
+| `swing/kalimat_permintaan.dart` | `bangunKalimatPermintaan`, konstanta `targetSimpanSwing` (Q7). |
+| `swing/wilson.dart` | `wilsonInterval` (95%, rumus di komentar). |
+| `data_contoh/bar_contoh.dart` | `buatBarContoh(kode)`: OHLCV harian deterministik (FNV-1a + mulberry32 buatan sendiri), 1300 bar, hari kerja mundur dari 17 Nov 2026, kelipatan tick. Kalender libur tidak dimodelkan. |
+
+### Acuan indikator
+`tool/acuan_indikator.py` (pandas + numpy, rumus ditulis ulang di Python, deret masukan berbenih tetap) menghasilkan `test/fixtures/acuan_indikator.json` (120 bar). `test/core/indikator/indikator_acuan_test.dart` membandingkannya dengan toleransi 1e-9. Buat ulang: `python tool/acuan_indikator.py`. Tidak ada nilai yang disalin dari sumber luar.

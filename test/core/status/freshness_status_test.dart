@@ -15,4 +15,58 @@ void main() {
     expect(FreshnessStatus.kosong.ikon, '○');
     expect(FreshnessStatus.dimatikan.ikon, '○');
   });
+
+  group('dariViewHarga (pemetaan USULAN)', () {
+    test('segar -> segar', () {
+      expect(FreshnessStatus.dariViewHarga(status: 'segar'),
+          FreshnessStatus.segar);
+    });
+
+    test('terlambat saham IDX -> basi, berapa pun lag', () {
+      expect(FreshnessStatus.dariViewHarga(status: 'terlambat', lagDays: 1),
+          FreshnessStatus.basi);
+      expect(FreshnessStatus.dariViewHarga(status: 'terlambat', lagDays: 0),
+          FreshnessStatus.basi);
+    });
+
+    test('terlambat makro dengan lag <= 1 -> segar', () {
+      expect(
+          FreshnessStatus.dariViewHarga(
+              status: 'terlambat', isMacro: true, lagDays: 1),
+          FreshnessStatus.segar);
+      expect(
+          FreshnessStatus.dariViewHarga(
+              status: 'terlambat', isMacro: true, lagDays: 0),
+          FreshnessStatus.segar);
+    });
+
+    test('terlambat makro dengan lag > 1 atau lag tidak diketahui -> basi', () {
+      expect(
+          FreshnessStatus.dariViewHarga(
+              status: 'terlambat', isMacro: true, lagDays: 2),
+          FreshnessStatus.basi);
+      expect(
+          FreshnessStatus.dariViewHarga(status: 'terlambat', isMacro: true),
+          FreshnessStatus.basi);
+    });
+
+    test('basi -> basi, juga untuk makro', () {
+      expect(FreshnessStatus.dariViewHarga(status: 'basi'),
+          FreshnessStatus.basi);
+      expect(
+          FreshnessStatus.dariViewHarga(
+              status: 'basi', isMacro: true, lagDays: 0),
+          FreshnessStatus.basi);
+    });
+
+    test('null atau tidak dikenal -> kosong (tidak menebak, tidak tampil segar)',
+        () {
+      expect(FreshnessStatus.dariViewHarga(status: null),
+          FreshnessStatus.kosong);
+      expect(FreshnessStatus.dariViewHarga(status: 'aneh'),
+          FreshnessStatus.kosong);
+      expect(FreshnessStatus.dariViewHarga(status: 'SEGAR'),
+          FreshnessStatus.kosong);
+    });
+  });
 }
