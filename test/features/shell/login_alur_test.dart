@@ -35,7 +35,7 @@ void main() {
     expect(find.text('Kata sandi'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
     expect(find.textContaining('Daftar'), findsNothing);
-    expect(find.textContaining('Mode data:'), findsNothing);
+    expect(find.text('KESEGARAN DATA'), findsNothing);
   });
 
   testWidgets('tombol Masuk nonaktif sampai email dan kata sandi terisi',
@@ -109,21 +109,21 @@ void main() {
 
     auth.tahan!.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Mode data: live'), findsOneWidget);
+    expect(find.text('KESEGARAN DATA'), findsOneWidget);
   });
 
   testWidgets('berhasil masuk: pindah ke layar utama', (tester) async {
     await _tampilkan(
         tester, AuthTiruan(hasilMasuk: const LoginBerhasil(_sesi)));
     await _isiDanMasuk(tester);
-    expect(find.text('Mode data: live'), findsOneWidget);
+    expect(find.text('KESEGARAN DATA'), findsOneWidget);
     expect(find.text('Keluar'), findsOneWidget);
   });
 
   testWidgets('sesi tersimpan dipulihkan: langsung layar utama, tanpa login',
       (tester) async {
     await _tampilkan(tester, AuthTiruan(sesi: _sesi));
-    expect(find.text('Mode data: live'), findsOneWidget);
+    expect(find.text('KESEGARAN DATA'), findsOneWidget);
     expect(find.text('Masuk'), findsNothing);
   });
 
@@ -140,7 +140,7 @@ void main() {
       (tester) async {
     final auth = AuthTiruan(sesi: _sesi);
     await _tampilkan(tester, auth);
-    expect(find.text('Mode data: live'), findsOneWidget);
+    expect(find.text('KESEGARAN DATA'), findsOneWidget);
 
     auth.pancarkan(null);
     await tester.pumpAndSettle();
@@ -149,6 +149,9 @@ void main() {
 
   testWidgets('mode sample: tanpa login, tag DATA CONTOH, tanpa tombol Keluar',
       (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
         appConfigProvider.overrideWithValue(const AppConfig(
@@ -160,7 +163,7 @@ void main() {
       child: const ZyStockApp(),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Mode data: sample'), findsOneWidget);
+    expect(find.text('KESEGARAN DATA'), findsOneWidget);
     expect(find.text('DATA CONTOH · MOCKUP'), findsOneWidget);
     expect(find.text('Keluar'), findsNothing);
     expect(find.text('Email'), findsNothing);

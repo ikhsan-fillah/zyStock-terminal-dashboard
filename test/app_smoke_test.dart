@@ -11,7 +11,11 @@ Widget _bungkus(AppConfig config) => ProviderScope(
     );
 
 void main() {
-  testWidgets('mode sample menampilkan placeholder zyStock', (tester) async {
+  testWidgets('mode sample membuka shell dengan IHSG dan tag DATA CONTOH',
+      (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_bungkus(const AppConfig(
       supabaseUrl: '',
       supabasePublishableKey: '',
@@ -20,8 +24,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('zyStock'), findsWidgets);
-    expect(find.textContaining('Versi Flutter:'), findsOneWidget);
-    expect(find.text('Mode data: sample'), findsOneWidget);
+    expect(find.text('DATA CONTOH · MOCKUP'), findsOneWidget);
+    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+    expect(find.textContaining('Penutupan Sel 17 Nov 2026'), findsOneWidget);
   });
 
   testWidgets('env kosong di mode live menampilkan layar galat, bukan crash',
@@ -36,6 +41,6 @@ void main() {
     expect(find.text('env/app.json belum diisi'), findsOneWidget);
     expect(find.textContaining('SUPABASE_URL'), findsOneWidget);
     expect(find.textContaining('SUPABASE_PUBLISHABLE_KEY'), findsOneWidget);
-    expect(find.textContaining('Mode data:'), findsNothing);
+    expect(find.text('KESEGARAN DATA'), findsNothing);
   });
 }

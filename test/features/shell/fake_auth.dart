@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/data/repositories/repositori_auth.dart';
 
 /// Repositori auth tiruan untuk uji: bisa diatur hasil login-nya dan
@@ -56,6 +58,11 @@ Widget bungkusLive(AuthTiruan auth, Widget anak) => ProviderScope(
           modeMentah: 'live',
         )),
         repositoriAuthProvider.overrideWithValue(auth),
+        // Layar Utama membaca harga dan watchlist; tanpa Supabase pakai contoh.
+        hargaRepositoryProvider
+            .overrideWithValue(const HargaRepositoryContoh()),
+        watchlistRepositoryProvider
+            .overrideWithValue(const WatchlistRepositoryContoh()),
       ],
       child: anak,
     );

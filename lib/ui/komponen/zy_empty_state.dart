@@ -8,11 +8,13 @@ import 'zy_status_tag.dart';
 /// Kotak status kosong: judul dan penjelasan, dengan tag status opsional.
 /// Data kosong tidak pernah diisi angka pengganti (aturan d).
 class ZyEmptyState extends StatelessWidget {
-  /// Membuat kotak status kosong.
+  /// Membuat kotak status kosong. [tag] adalah tag tambahan (mis. FASE
+  /// BERIKUTNYA) yang ditampilkan di atas judul.
   const ZyEmptyState({
     required this.judul,
     required this.penjelasan,
     this.status,
+    this.tag,
     super.key,
   });
 
@@ -24,6 +26,9 @@ class ZyEmptyState extends StatelessWidget {
 
   /// Status kesegaran yang ikut ditampilkan sebagai tag.
   final FreshnessStatus? status;
+
+  /// Tag tambahan di atas judul (mis. `ZyTag(ZyTagVarian.faseBerikutnya)`).
+  final Widget? tag;
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +47,16 @@ class ZyEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (status != null) ...[
-              ZyStatusTag(status!),
+            if (status != null || tag != null) ...[
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  if (status != null) ZyStatusTag(status!),
+                  ?tag,
+                ],
+              ),
               const SizedBox(height: 6),
             ],
             Text(

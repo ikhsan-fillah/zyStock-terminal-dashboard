@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
+import '../../core/format/perubahan.dart';
+import '../../core/idx/kode_saham.dart';
+import '../../core/status/freshness_status.dart';
+import '../../data/models/freshness_row.dart';
+import '../../data/models/price_bar.dart';
+import '../../ui/komponen/zy_change_text.dart';
+import '../../ui/komponen/zy_empty_state.dart';
+import '../../ui/komponen/zy_panel.dart';
+import '../../ui/komponen/zy_status_tag.dart';
+import '../../ui/komponen/zy_tag.dart';
+import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_text.dart';
+import '../shell/saham_terpilih.dart';
+import 'data_utama.dart';
+import 'ringkasan_harga.dart';
+
+/// Panel chart (fleksibel): judul harga saham terpilih (kode, harga tutup,
+/// ▲▼ perubahan, B T R P Vol) dan tag kesegaran. Badan grafik dibuat di tahap
+/// berikutnya dan sementara berupa status kosong FASE BERIKUTNYA.
+class PanelChart extends ConsumerWidget {
+  /// Membuat panel chart.
+  const PanelChart({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kode = ref.watch(sahamTerpilihProvider);
+    final bar = ref.watch(barUtamaProvider(kode));
+    final segar = ref.watch(kesegaranProvider(kode));
+    final nama = labelKode(kode);
+
+    return ZyPanel(
+      judul: 'Chart · $nama',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          bar.when(
+            loading: () => _JudulSementara(nama: nama, teks: 'Memuat harga…'),
+            error: (_, _) => _JudulSementara(
+              nama: nama,
+              teks: 'Harga gagal dibaca',
+              tag: const ZyTag(ZyTagVarian.gagal, label: 'HARGA GAGAL DIMUAT'),
+            ),
+            data: (daftar) => JudulHarga(
+              kode: kode,
+              bar: daftar,
+              kesegaran: segar.value,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ZyEmptyState(
+            judul: 'Chart $nama belum dibuat',
+            penjelasan: 'Grafik harga, volume, RSI, dan MACD dikerjakan di tahap '
+                'berikutnya (P8).',
+            status: FreshnessStatus.kosong,
+            tag: const ZyTag(ZyTagVarian.faseBerikutnya),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _JudulSementara extends StatelessWidget {
+  const _JudulSementara({required this.nama, required this.teks, this.tag});
+
+  final String nama;
+  final String teks;
+  final Widget? tag;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(nama, style: ZyText.kodeBesar),
+        Text(teks, style: ZyText.isiTabel.copyWith(color: ZyColors.dim)),
+        ?tag,
+      ],
+    );
+  }
+}
+
+/// Judul harga di atas chart. Data kosong ditulis "-", bukan 0.
+class JudulHarga extends StatelessWidget {
+  /// Membuat judul dari [bar] (terlama dulu) dan baris [kesegaran] (boleh
+  /// null).
+  const JudulHarga({
+    required this.kode,
+    required this.bar,
+    this.kesegaran,
+    super.key,
+  });
+
+  /// Kode saham atau `^JKSE`.
+  final String kode;
+
+  /// Bar harian, terlama dulu.
+  final List<PriceBar> bar;
+
+  /// Baris `v_price_freshness`, null bila tidak ada.
+  final FreshnessRow? kesegaran;
+
+  static String _kapital(String? s) =>
+      (s == null || s.isEmpty) ? teksKosong : '${s[0].toUpperCase()}${s.substring(1)}';
+
+  @override
+  Widget build(BuildContext context) {
+    final nama = labelKode(kode);
+    final r = RingkasanHarga.dariBar(kode, bar);
+    final terakhir = r?.terakhir;
+    final harga = formatHargaKode(kode, r?.tutup);
+    final arah = ZyArah.dari(r?.perubahanTampil);
+    final besaran = r?.perubahanTampil == null
+        ? null
+        : '${formatDesimal(r!.perubahanTampil!.abs(), 2)}%';
+
+    final status = r == null
+        ? FreshnessStatus.kosong
+        : kesegaran?.statusPanel;
+    final infoOhlc = 'B ${formatHargaKode(kode, terakhir?.open)}   '
+        'T ${formatHargaKode(kode, terakhir?.high)}   '
+        'R ${formatHargaKode(kode, terakhir?.low)}   '
+        'P ${formatHargaKode(kode, terakhir?.close)}   '
+        'Vol ${formatVolumeLot(kode, terakhir?.volume)} lot';
+
+    return Semantics(
+      container: true,
+      label: '$nama, harga $harga, ${arah.kata}${besaran == null ? '' : ' $besaran'}',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 14,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(nama, style: ZyText.kodeBesar),
+              Text(harga, style: ZyText.hargaBesar),
+              ZyChangeText(
+                arah: arah,
+                besaran: besaran,
+                gaya: ZyText.angkaKunci,
+              ),
+              Text(infoOhlc, style: ZyText.catatan),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (status != null)
+                ZyStatusTag(status, label: 'HARGA ${status.label}'),
+              Text(
+                '${_kapital(terakhir?.source)} · ${formatTanggal(terakhir?.tradeDate)} · EOD',
+                style: ZyText.catatan,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

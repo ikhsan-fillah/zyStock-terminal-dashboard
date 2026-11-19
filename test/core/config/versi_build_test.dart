@@ -10,4 +10,13 @@ void main() {
     expect(berkas.readAsStringSync().trim(), versiFlutter,
         reason: 'perbarui versiFlutter di lib/core/config/versi_build.dart');
   });
+
+  test('versiAplikasi cocok dengan version di pubspec.yaml', () {
+    final baris = File('pubspec.yaml')
+        .readAsLinesSync()
+        .firstWhere((b) => b.startsWith('version:'));
+    final dariPubspec = baris.split(':')[1].trim().split('+').first;
+    expect(dariPubspec, versiAplikasi,
+        reason: 'perbarui versiAplikasi di lib/core/config/versi_build.dart');
+  });
 }
