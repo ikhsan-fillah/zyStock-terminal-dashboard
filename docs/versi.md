@@ -33,3 +33,13 @@ Dicatat di P1 (19 Nov 2026). Dipasang dengan `flutter pub add`; versi di `pubspe
 - `flutter run --help` di Flutter 3.47.5 memuat `--dart-define-from-file=<.json|.env>`. Perintah `flutter run -d windows --dart-define-from-file=<json> --dart-define=DATA_MODE=sample` dijalankan dan membuka jendela "zyStock".
 - Jika `--dart-define` dan file memakai kunci sama, `--dart-define` menang (kata `flutter run --help`).
 - Ukuran jendela terukur: awal 1440x900, dipaksa mengecil berhenti di 1100x700 (skala DPI 100%).
+
+## Fonta (P2)
+Dibundel lokal di `assets/fonts/` (tanpa `google_fonts`), didaftarkan di `pubspec.yaml`. Lisensi SIL OFL 1.1 di `assets/fonts/LICENSE` dan ikut terkemas sebagai aset.
+
+| Keluarga | Berkas | Sumber |
+|---|---|---|
+| IBMPlexMono | Regular (400), Medium (500), SemiBold (600) `.ttf` | github.com/google/fonts, `ofl/ibmplexmono` |
+| IBMPlexSans | Regular (400), Medium (500), SemiBold (600) `.ttf` | github.com/IBM/plex, `packages/plex-sans/fonts/complete/ttf` |
+
+Catatan: panduan menyuruh mengambil dari Google Fonts, tetapi di repo Google Fonts IBM Plex Sans hanya tersedia sebagai fonta variabel (`IBMPlexSans[wdth,wght].ttf`), bukan tiga berkas statis. Sans karena itu diambil dari repo resmi IBM (lisensi dan hak cipta sama, IBM Corp.). Glif bentuk (▲ ▼ ◆ ● ◐ ○ ✓ ✗) yang tidak ada di Plex jatuh ke fonta sistem Windows (Segoe UI Symbol); perlu ditinjau ulang saat macOS dikerjakan.

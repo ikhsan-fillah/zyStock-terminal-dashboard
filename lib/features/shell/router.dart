@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'layar_galeri.dart';
 import 'layar_placeholder.dart';
+import 'rute.dart';
 
 /// Router aplikasi. Rute lain ditambahkan di tahap berikutnya.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -11,6 +14,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         builder: (context, state) => const LayarPlaceholder(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: rutGaleri,
+          builder: (context, state) => const LayarGaleri(),
+        ),
     ],
   );
 });
