@@ -1,0 +1,104 @@
+# Kontrak data: ML (Supabase) ke aplikasi terminal
+
+Versi 0.1, 18 November 2026. Aplikasi terminal **hanya membaca** tabel di bawah dengan sesi pengguna login (role `authenticated`).
+Penulisan dilakukan Edge Function dengan service role. Semua tabel memakai RLS.
+
+Aturan umum:
+- Tanggal = tanggal hari bursa WIB (`date`), data **akhir hari** (Yahoo Finance). Tidak ada data intraday.
+- Probabilitas disimpan sebagai pecahan 0-1 (`numeric`), bukan persen.
+- Yang boleh ditampilkan sebagai "sinyal" harus selalu disertai `base_rate` dan label "bukan saran investasi".
+- Cek `v_price_freshness` sebelum menampilkan harga. Tampilkan lencana "basi" kalau `status = 'basi'`.
+
+## 1. `price_history` (harga harian)
+
+Akses: semua pengguna login boleh `SELECT` (policy `true`). Kunci: `(ticker, trade_date)`.
+
+| Kolom | Tipe | Catatan |
+|---|---|---|
+| `ticker` | text | Kode IDX tanpa `.JK` (mis. `BBCA`). Simbol makro memakai kode Yahoo (`^JKSE`, `^GSPC`, `BZ=F`, `IDR=X`, `DX-Y.NYB`, `^TNX`, `GC=F`, `^HSI`, `^VIX`, `EIDO`, `EEM`). |
+| `trade_date` | date | |
+| `open_price`, `high_price`, `low_price`, `close_price` | numeric | Rupiah (IDX) atau satuan simbol. |
+| `volume` | bigint | **Lembar**, bukan lot (1 lot = 100 lembar). |
+| `source` | text | Selalu `yahoo`. |
+| `fetched_at` | timestamptz | |
+
+Batasan: harga belum tentu disesuaikan aksi korporasi (split/dividen) secara konsisten; belum diverifikasi.
+Hanya 44 saham universe, saham watchlist aktif, dan 11 simbol makro yang diperbarui harian. Saham lain di tabel ini data lama.
+
+### `v_price_freshness` (view, baca-saja)
+
+`ticker, is_macro, last_date, ref_date, lag_days, n_bars, status` dengan `status` salah satu `segar | terlambat | basi`.
+`ref_date` = hari bursa terbaru di antara saham IDX. Simbol makro AS wajar `terlambat` 1 hari.
+
+## 2. `watchlist`
+
+Policy: pemilik saja (`user_id = auth.uid()`). Kolom: `id, user_id, ticker, is_active, note, created_at`.
+Saham aktif di sini otomatis di-ingest harian dan diberi prediksi **kalau riwayat harganya cukup** (lihat batasan di bawah).
+Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
+
+Batasan penting: saham baru hanya di-ingest 1 bulan per hari. Sebelum prediksi muncul, riwayat harus diisi (kira-kira 2 tahun lebih
+aman) lewat mode `ingest` pada `market-ml` (`range: "5y"`). Aplikasi harus menangani keadaan "belum ada prediksi" untuk saham baru.
+
+## 3. `ml_prediction` (prediksi harian model produksi)
+
+Policy: pemilik saja. Kunci unik: `(user_id, ticker, trade_date, model_version)`. Diisi cron 13:00 UTC (20:00 WIB) hari kerja.
+
+| Kolom | Arti |
+|---|---|
+| `prob_up` | Peluang harga menyentuh batas **atas** lebih dulu daripada batas bawah dalam `horizon_days` hari bursa. **Bukan** peluang harga naik. |
+| `base_rate` | Peluang rata-rata di data latih (sekitar 0,27). Bandingkan `prob_up` dengan ini, jangan dengan 0,5. |
+| `signal` | `peluang` (prob >= base + 0,05), `risiko` (prob <= base - 0,05), `netral`. |
+| `upper_pct`, `lower_pct` | Jarak batas atas/bawah dari `close_price` (pecahan). Lebar = 1 sigma harian 20 hari x akar(10). |
+| `horizon_days` | 10 |
+| `drivers` | JSON: 4 fitur dengan kontribusi terbesar `{feature, value, contribution}` (log-odds). |
+| `outcome_*` | Diisi setelah hari ke-10: `outcome_date`, `outcome_entry` (buka hari berikutnya), `outcome_exit` (penutupan hari ke-10), `outcome_ret_net` (sudah dikurangi biaya 0,4%), `outcome_win`, `outcome_hit_upper`. `NULL` selama belum selesai. |
+
+Kualitas model (jujur untuk ditampilkan): backtest AUC rata-rata 0,538; hasil bersih per transaksi di backtest negatif (-0,87% semua sinyal,
+-0,21% untuk 10% teratas). Hasil nyata: 15 prediksi selesai, menang 53,3%, rata-rata bersih -4,05% (terlalu sedikit untuk disimpulkan).
+Model yang sama menghasilkan baris untuk saham di luar data latihnya, dengan catatan di `analysis_result.technical_note`.
+
+## 4. `ml_cycle` (siklus 5 hari + 10 hari + revisi hari ke-5)
+
+Policy: pemilik saja. Satu baris per siklus per saham; prediksi tidak pernah ditimpa. Kolom utama:
+
+| Kolom | Arti |
+|---|---|
+| `cycle_start`, `close0` | Hari sinyal dan harga penutupnya. |
+| `model10`, `prob10`, `base10`, `signal10`, `upper10`, `lower10` | Prediksi 10 hari dikunci di hari ke-0. |
+| `model5`, `prob5`, `base5`, `signal5`, `upper5`, `lower5` | Prediksi 5 hari (boleh `NULL` bila model 5 hari tidak aktif). |
+| `out5_*`, `out10_*` | Hasil nyata, sama seperti `outcome_*` di atas. `NULL` selama berjalan. |
+| `rev_date`, `rev_state`, `rev_prob`, `rev_z5`, `rev_max_up`, `rev_min_dn`, `rev_model`, `rev_base` | Revisi di hari ke-5. `rev_state` = `diperbarui` (dihitung model), `atas_tersentuh` (prob 1), `bawah_tersentuh` (prob 0). |
+
+Peringatan: `rev_prob` saat `diperbarui` pada dasarnya fungsi jarak harga ke batas (lihat `fase0-temuan.md` bagian 5). Jangan tampilkan sebagai
+"akurasi model". Siklus baru **tidak dimulai** sampai retrain mingguan diperbaiki. Saat ini hanya 5 siklus (5 Nov), hasil 10 hari baru terisi sekitar 19-20 Nov.
+
+## 5. `ml_model` (metadata model)
+
+Policy: semua pengguna login boleh `SELECT`. Kolom: `version, trained_at, horizon_days, barrier_k, features, params, metrics, universe, is_active`.
+Aplikasi cukup membaca `version`, `trained_at`, `is_active`, `metrics` (untuk menampilkan rekam jejak). **Jangan** baca `params.model`
+(koefisien) di klien; tidak perlu dan ukurannya besar.
+Model aktif sekarang: `ml-logit-ta-tb10-2026-11-01` (produksi), `ml-ta5-2026-11-06`, `ml-rev10-2026-11-06`.
+
+## 6. `market_signal` (IHSG)
+
+Policy: semua pengguna login boleh `SELECT`. **Saat ini 0 baris** dan akan tetap kosong sampai ada model `ml-ihsg-%` yang lolos gate.
+Aplikasi harus menganggap tabel ini boleh kosong. Kolom berita (`news_*`) akan 0/`NULL` karena pengambilan berita dimatikan (market-ml v7).
+
+## 7. `analysis_result` (analisa swing Claude dan catatan otomatis)
+
+Policy: pemilik saja. Kolom: `id, user_id, ticker, trade_date, range_label, kondisi, technical_note, broker_note, rule_version, created_at`.
+Dipakai juga oleh cron harian untuk menulis catatan teknikal otomatis (`rule_version` = versi model, `range_label` = `Latest`).
+Analisa swing Claude (dijalankan manual) memakai `rule_version` lain; **jangan hapus**. `broker_note` bisa berisi data broker lama yang tidak
+lagi punya tabel pendukung (data broker dikosongkan 18 Nov).
+
+## 8. Tabel lain yang boleh dibaca app tetapi bukan milik ML
+
+`daily_snapshot`, `teknikal_terminal_daily` (masih dipakai, jangan dihapus), `broker_group`, `broker_master`, `run_log`, `ml_vol`
+(prakiraan volatilitas: `ticker, as_of, model_version, forecast_move`; belum diaudit). Kosong sekarang: `broker_daily`, `broker_range_snapshot`,
+`foreign_panel_daily`, `broker_flow_check`, `market_news` (cadangan di schema `backup_20261118`).
+
+## Hal yang belum diputuskan
+
+- Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.
+- Nasib 59 saham lama di `price_history` dan cara backfill saham baru.
+- Apakah `ml-rev10` ditampilkan sama sekali.

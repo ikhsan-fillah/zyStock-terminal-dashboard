@@ -1,0 +1,23 @@
+# Rahasia dan konfigurasi lokal (jangan pernah dikomit)
+env/app.json
+*.env
+.env
+
+# Build dan artefak Flutter/Dart
+build/
+.dart_tool/
+.packages
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Sistem operasi
+.DS_Store
+Thumbs.db
