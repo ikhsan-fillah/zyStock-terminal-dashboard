@@ -15,6 +15,21 @@ Dicatat 19 Nov 2026 (P0).
 `flutter doctor`: satu peringatan, lisensi Android SDK belum diterima. Tidak relevan (target hanya Windows).
 
 ## Paket (diisi tiap tahap)
+Dicatat di P1 (19 Nov 2026). Dipasang dengan `flutter pub add`; versi di `pubspec.lock`.
+
 | Paket | Versi terpilih | Tahap | Catatan |
 |---|---|---|---|
-| | | | |
+| flutter_riverpod | 3.5.0 | P1 | Seri 3.x (API `Notifier`). Pakai `Provider`/`Notifier`, hindari `StateProvider` lama. |
+| go_router | 18.1.4 | P1 | |
+| supabase_flutter | 2.18.3 | P1 | **STABLE seri 2.x.** pub.dev: seri 3.x baru prarilis (`3.0.0-dev.1` s.d. `3.0.0-dev.18`), jadi tidak dipakai dan tidak perlu laporan migrasi. Semua akses lewat API tidak bertipe `from('tabel').select(...)` agar tahan terhadap kedua seri. Turunan: supabase 2.16.5, gotrue 2.27.3, postgrest 2.9.1, realtime_client 2.13.2. Format kunci `sb_publishable_` belum diuji ke paket (smoke test di P4). |
+| url_launcher | 6.3.3 | P1 | Untuk membuka tautan berita di browser pengguna. |
+| flutter_secure_storage | 11.2.0 | P1 | |
+| flutter_lints (dev) | 6.0.0 | P1 | |
+| mocktail (dev) | 1.0.5 | P1 | |
+
+`cupertino_icons` dihapus dari pubspec (tidak dipakai).
+
+## Verifikasi P1
+- `flutter run --help` di Flutter 3.47.5 memuat `--dart-define-from-file=<.json|.env>`. Perintah `flutter run -d windows --dart-define-from-file=<json> --dart-define=DATA_MODE=sample` dijalankan dan membuka jendela "zyStock".
+- Jika `--dart-define` dan file memakai kunci sama, `--dart-define` menang (kata `flutter run --help`).
+- Ukuran jendela terukur: awal 1440x900, dipaksa mengecil berhenti di 1100x700 (skala DPI 100%).

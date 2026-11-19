@@ -1,0 +1,28 @@
+name: zystock
+description: "zyStock Terminal Dashboard: dasbor saham IDX (data akhir hari) untuk riset pribadi. Flutter desktop, Windows dulu."
+publish_to: 'none' # Aplikasi, bukan paket untuk pub.dev
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  supabase_flutter: ^2.18.3 # STABLE seri 2.x. Seri 3.x baru prarilis (dev), jangan dipakai.
+  url_launcher: ^6.3.3
+  flutter_secure_storage: ^11.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
