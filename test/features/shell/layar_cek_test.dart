@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/data/models/hasil_cek.dart';
+import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/repositori_cek_koneksi.dart';
 import 'package:zystock/data/repositories/repositori_cek_koneksi_contoh.dart';
@@ -87,5 +88,45 @@ void main() {
     await tester.tap(find.text('Ulangi'));
     await tester.pumpAndSettle();
     expect(repo.dipanggil, 2);
+  });
+
+  group('tombol Muat 5 tahun BBCA (HargaRepository)', () {
+    Future<void> tampilkan(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1100, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          repositoriCekKoneksiProvider
+              .overrideWithValue(const RepositoriCekKoneksiContoh()),
+          hargaRepositoryProvider
+              .overrideWithValue(const HargaRepositoryContoh()),
+        ],
+        child: MaterialApp(theme: buatTemaZy(), home: const LayarCek()),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('awalnya hanya petunjuk, belum ada angka', (tester) async {
+      await tampilkan(tester);
+      expect(find.text('Muat 5 tahun BBCA'), findsOneWidget);
+      expect(find.text('Bar dimuat'), findsNothing);
+    });
+
+    testWidgets('memuat 1.300 bar: lebih dari 1.000 dan sama dengan n_bars',
+        (tester) async {
+      await tampilkan(tester);
+      await tester.tap(find.text('Muat 5 tahun BBCA'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bar dimuat'), findsOneWidget);
+      expect(find.text('Tanggal akhir'), findsOneWidget);
+      expect(find.text('17 Nov 2026'), findsWidgets);
+      expect(find.text('Tanggal awal'), findsOneWidget);
+      expect(find.text('Sama dengan n_bars'), findsOneWidget);
+      // 3 "ya": is_active (kartu watchlist), sama dengan n_bars, dan lebih dari
+      // 1.000 bar (dua terakhir dari kartu HargaRepository).
+      expect(find.text('ya'), findsNWidgets(3));
+    });
   });
 }

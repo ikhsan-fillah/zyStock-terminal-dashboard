@@ -9,11 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// Pemindai bekerja pada rantai pemanggilan Supabase, bukan pada nama metode
 /// saja, supaya `List.insert`, `Map.update`, atau `FlutterSecureStorage.delete`
 /// tidak ikut terhitung. Aturan:
-///  1. `.from('tabel')` hanya boleh di `lib/data/repositories/`;
+///  1. `.from(...)` pada klien (receiver berawalan huruf kecil atau `)`, bukan
+///     `List.from`/`Map.from`) hanya boleh di `lib/data/repositories/`;
 ///  2. `.rpc(` dilarang (rpc bisa menulis);
 ///  3. rantai `.from('tabel') ... .insert(|.update(|.upsert(|.delete(` dilarang;
 ///  4. `.upsert(` dilarang di mana pun.
 /// Berkas `lib/data/repositories/watchlist_*` dikecualikan dari aturan 2 sampai 4.
+final RegExp _fromKlien = RegExp(r'(?:\b[a-z_]\w*|\))\s*\.from\(');
+
 List<String> temukanPelanggaran(String jalur, String sumber) {
   final hasil = <String>[];
   final j = jalur.replaceAll('\\', '/');
@@ -26,15 +29,14 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
       .map((b) => b.replaceFirst(RegExp(r'//.*$'), ''))
       .join('\n');
 
-  if (!dalamRepositori &&
-      RegExp(r'''\.from\(\s*['"]''').hasMatch(kode)) {
-    hasil.add("$j: .from('tabel') hanya boleh di lib/data/repositories/");
+  if (!dalamRepositori && _fromKlien.hasMatch(kode)) {
+    hasil.add('$j: .from(...) hanya boleh di lib/data/repositories/');
   }
   if (boleh) return hasil;
   if (RegExp(r'\.rpc\(').hasMatch(kode)) {
     hasil.add('$j: .rpc( dilarang');
   }
-  if (RegExp(r'''\.from\(\s*['"][^;]*?\.(insert|update|upsert|delete)\(''',
+  if (RegExp(r'''(?:\b[a-z_]\w*|\))\s*\.from\([^;]*?\.(insert|update|upsert|delete)\(''',
           dotAll: true)
       .hasMatch(kode)) {
     hasil.add('$j: rantai .from(...) memanggil insert/update/upsert/delete');
@@ -85,6 +87,17 @@ await klien
     test('from(tabel) di luar repositori: ditolak', () {
       expect(
           temukanPelanggaran('lib/features/x.dart', "c.from('watchlist').select('a');"),
+          isNotEmpty);
+    });
+
+    test('from dengan konstanta (bukan literal) pada rantai tulis: ditolak', () {
+      const s = 'await _klien.from(WatchlistItem.tabel).insert({});';
+      expect(temukanPelanggaran('lib/data/repositories/a.dart', s), isNotEmpty);
+    });
+
+    test('from dengan konstanta di luar repositori: ditolak', () {
+      expect(
+          temukanPelanggaran('lib/features/x.dart', 'c.from(Model.tabel).select(a);'),
           isNotEmpty);
     });
 

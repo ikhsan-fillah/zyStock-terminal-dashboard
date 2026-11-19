@@ -1,0 +1,30 @@
+# Permintaan skema dan klarifikasi kontrak untuk thread ML
+
+Dibuat di P5 (20 Nov 2026). Perubahan skema TIDAK dikerjakan di repo ini
+(CLAUDE.md aturan k); daftar ini untuk dibawa ke thread ML. Aplikasi hanya
+membaca, jadi tidak ada permintaan yang memblokir tahap sekarang. Tiap butir
+menyebut apa yang tidak ada di kontrak data v0.1 dan efeknya di aplikasi.
+
+## A. Nama kolom yang tidak tercatat di kontrak (butuh klarifikasi)
+| # | Tabel | Yang dibutuhkan | Efek di aplikasi sekarang |
+|---|---|---|---|
+| A1 | `ml_cycle` | Nama kolom penanda saham ("satu baris per siklus per saham"). | `MlRepositoryLive.siklus(ticker)` belum bisa memfilter per saham; dilempar `UnimplementedError` bertanda PERLU DICEK (P10). |
+| A2 | `ml_cycle` | Nama persis kolom hasil nyata `out5_*` dan `out10_*` ("sama seperti `outcome_*`"). | Tidak dimuat di `MlCycle`; panel hasil siklus tidak bisa dibuat. |
+| A3 | `market_signal` | Nama persis kolom berita `news_*`, dan bentuk JSON `drivers`. | `news_*` tidak dimuat; `drivers` disimpan mentah. |
+| A4 | `watchlist`, `analysis_result`, `market_news` | Tipe kolom `id` (uuid, bigint, atau lain). | Dibaca sebagai teks; aman, tetapi penulisan watchlist di P7 perlu tahu tipenya. |
+| A5 | `market_news` | Tipe kolom `topics` (larik teks atau teks/jsonb). | Model menerima larik dan teks tunggal. |
+| A6 | `ml_cycle` | Apakah kolom `drivers5` memang ada (disebut di panduan, tidak di kontrak). | Tidak dimuat. |
+
+## B. Kolom atau tabel yang belum ada (butuh keputusan skema)
+| # | Pertanyaan | Kebutuhan | Efek di aplikasi sekarang |
+|---|---|---|---|
+| B1 | Q6, analisa swing | `analysis_result` tidak punya entry (zona bawah/atas), SL, TP1, TP2, keyakinan 1 sampai 5, bias, argumen, syarat batal, hasil (berjalan/TP1/TP2/cut loss/sideways). Perlu kolom baru atau tabel baru. | `SwingRepositoryLive` belum bisa dibuat; hanya implementasi contoh (P12). |
+| B2 | Q7 | Tempat menyimpan hasil analisa swing; kalimat permintaan menyebut `analysis_result`. | Satu konstanta `targetSimpanSwing` di `lib/core/swing/kalimat_permintaan.dart`. |
+| B3 | Q8, berita | `market_news` tidak punya kode saham per berita, cuplikan RSS, label sentimen (positif/negatif/netral/belum dinilai), ringkasan AI, nama model, versi prompt, waktu penilaian. Tabel juga 0 baris. | Field itu di `NewsItem` hanya terisi dari implementasi contoh (P13). |
+| B4 | Q5, broker | Sumber "net semua" dan "net asing" per hari (fungsi Python), definisi "asing", dan penanda broker asing. Tabel broker kosong sejak 18 Nov 2026. | Bentuk `BrokerRow`/`BrokerRingkasan` USULAN; tanpa pemetaan kolom (P11). |
+| B5 | Q3 | Penanda broker pada `watchlist` (Broker n/7). | Tidak ada kolomnya. |
+
+## C. Informasi operasional (bukan perubahan skema)
+- Batas baris per permintaan API (`max_rows`) di setelan project: PERLU DICEK. Aplikasi memakai `ambilBerhalaman` yang tidak bergantung pada angkanya.
+- Q12: apakah harga Yahoo di `price_history` sudah disesuaikan untuk split dan dividen.
+- Q2 (Lampiran D, RLS baca-saja) adalah keputusan Ikhsan dan dijalankan manual di SQL Editor, bukan dari repo ini.

@@ -14,6 +14,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'cek_provider.dart';
+import 'muat_harga_controller.dart';
 import 'rute.dart';
 
 /// Smoke test koneksi (rute debug /cek): bukti kunci, login, dan RLS bekerja.
@@ -74,6 +75,8 @@ class LayarCek extends ConsumerWidget {
                       _KartuFreshness(langkah: h.freshness),
                       const SizedBox(height: 8),
                       _KartuWatchlist(langkah: h.watchlist),
+                      const SizedBox(height: 8),
+                      const _KartuMuatBbca(),
                     ],
                   ),
                 ),
@@ -229,4 +232,65 @@ class _KartuWatchlist extends StatelessWidget {
             ],
           ),
       };
+}
+
+/// Uji "tidak terpotong di 1.000 baris": memuat 5 tahun BBCA lewat
+/// HargaRepository dan membandingkan jumlahnya dengan n_bars.
+class _KartuMuatBbca extends ConsumerWidget {
+  const _KartuMuatBbca();
+
+  static const String _kode = 'BBCA';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(muatHargaControllerProvider);
+    final berjalan = state is MuatBerjalan;
+    return ZyPanel(
+      judul: 'd. HargaRepository (5 tahun $_kode)',
+      aksi: ZyButton(
+        label: berjalan ? 'Memuat…' : 'Muat 5 tahun $_kode',
+        kecil: true,
+        onPressed: berjalan
+            ? null
+            : () => ref.read(muatHargaControllerProvider.notifier).muat(_kode),
+      ),
+      child: switch (state) {
+        MuatBelum() => const Text(
+            'Tekan tombol untuk memuat bar harian ± 5 tahun (lebih dari satu '
+            'halaman 1.000 baris).',
+            style: ZyText.catatan,
+          ),
+        MuatBerjalan() => const Text('Memuat…', style: ZyText.isiTabel),
+        MuatGagal(:final pesan) => Text(pesan, style: ZyText.isiTabel),
+        MuatSelesai(:final ringkasan) => _HasilMuat(ringkasan: ringkasan),
+      },
+    );
+  }
+}
+
+class _HasilMuat extends StatelessWidget {
+  const _HasilMuat({required this.ringkasan});
+
+  final RingkasanMuat ringkasan;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = ringkasan;
+    final cocok = r.nBarsView == null
+        ? teksKosong
+        : (r.jumlahBar == r.nBarsView ? 'ya' : 'tidak (selisih ${formatInt(r.nBarsView! - r.jumlahBar)})');
+    return Column(
+      children: [
+        ZyKvRow(label: 'Bar dimuat', nilai: formatInt(r.jumlahBar)),
+        ZyKvRow(label: 'Tanggal awal', nilai: formatTanggal(r.tanggalAwal)),
+        ZyKvRow(label: 'Tanggal akhir', nilai: formatTanggal(r.tanggalAkhir)),
+        ZyKvRow(label: 'n_bars (v_price_freshness)', nilai: formatInt(r.nBarsView)),
+        ZyKvRow(label: 'Sama dengan n_bars', nilai: cocok),
+        ZyKvRow(
+          label: 'Lebih dari 1.000 bar (lewat 1 halaman)',
+          nilai: r.lebihDariSatuHalaman ? 'ya' : 'tidak',
+        ),
+      ],
+    );
+  }
 }

@@ -85,4 +85,41 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  group('maksBaris', () {
+    test('membatasi hasil dan tidak meminta halaman tambahan', () async {
+      final server = _ServerTiruan(2425);
+      final hasil = await ambilBerhalaman(server.ambil, maksBaris: 1300);
+      expect(hasil, List<int>.generate(1300, (i) => i));
+      expect(server.permintaan, [(0, 999), (1000, 1299)]);
+    });
+
+    test('maksBaris kelipatan halaman: berhenti tanpa permintaan kosong',
+        () async {
+      final server = _ServerTiruan(5000);
+      final hasil = await ambilBerhalaman(server.ambil, maksBaris: 2000);
+      expect(hasil.length, 2000);
+      expect(server.permintaan, [(0, 999), (1000, 1999)]);
+    });
+
+    test('maksBaris lebih besar dari isi tabel: semua baris, berhenti di '
+        'halaman kosong', () async {
+      final server = _ServerTiruan(1210);
+      final hasil = await ambilBerhalaman(server.ambil, maksBaris: 1300);
+      expect(hasil.length, 1210);
+    });
+
+    test('batas server (500) dengan maksBaris: hasil tetap tepat', () async {
+      final server = _ServerTiruan(2000, batasServer: 500);
+      final hasil = await ambilBerhalaman(server.ambil, maksBaris: 1300);
+      expect(hasil, List<int>.generate(1300, (i) => i));
+    });
+
+    test('maksBaris kurang dari 1 ditolak', () async {
+      await expectLater(
+        ambilBerhalaman<int>((d, s) async => [], maksBaris: 0),
+        throwsArgumentError,
+      );
+    });
+  });
 }

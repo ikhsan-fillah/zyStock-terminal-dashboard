@@ -1,0 +1,61 @@
+{
+  "_catatan": "Ditulis tangan dari kolom di docs/kontrak-data.md dan Lampiran B. Bukan data nyata.",
+  "v_price_freshness": [
+    {"ticker": "BBCA", "is_macro": false, "last_date": "2026-11-18", "ref_date": "2026-11-18", "lag_days": 0, "n_bars": 1210, "status": "segar"},
+    {"ticker": "^GSPC", "is_macro": true, "last_date": "2026-11-17", "ref_date": "2026-11-18", "lag_days": "1", "n_bars": "2500", "status": "terlambat"},
+    {"ticker": "ABCD", "is_macro": false, "last_date": "2026-05-02", "ref_date": "2026-11-18", "lag_days": 200, "n_bars": 800, "status": "basi"},
+    {"ticker": "KOSO", "is_macro": null, "last_date": null, "ref_date": null, "lag_days": null, "n_bars": null, "status": null}
+  ],
+  "watchlist": [
+    {"id": "11111111-1111-1111-1111-111111111111", "user_id": "tidak-dibaca", "ticker": "BBCA", "is_active": true, "note": "inti", "created_at": "2026-10-01T02:00:00+00:00"},
+    {"id": 7, "ticker": "CUAN", "is_active": false, "note": null, "created_at": null},
+    {"id": "x", "ticker": "DOOH"}
+  ],
+  "ml_model": [
+    {
+      "version": "ml-logit-ta-tb10-2026-11-01",
+      "trained_at": "2026-11-01T10:00:00+00:00",
+      "horizon_days": 10,
+      "barrier_k": 1.0,
+      "features": ["rsi14"],
+      "params": {"model": "SENGAJA ADA DI FIXTURE: tidak boleh dibaca"},
+      "metrics": {"folds": [1, 2], "backtest": {"auc": 0.538}, "gate": {"lolos": true}},
+      "universe": ["BBCA"],
+      "is_active": true
+    },
+    {"version": "ml-ihsg-tb5-2026-10-31-cand", "trained_at": null, "horizon_days": 5, "metrics": null, "is_active": false}
+  ],
+  "ml_cycle": [
+    {
+      "cycle_start": "2026-11-05", "close0": 9500,
+      "model10": "ml-logit-ta-tb10-2026-11-01", "prob10": 0.33, "base10": 0.27, "signal10": "peluang", "upper10": 0.06, "lower10": 0.06,
+      "model5": "ml-ta5-2026-11-06", "prob5": "0.30", "base5": 0.25, "signal5": "netral", "upper5": 0.04, "lower5": 0.04,
+      "rev_date": "2026-11-12", "rev_state": "atas_tersentuh", "rev_prob": 1
+    },
+    {"cycle_start": "2026-11-06", "model5": null, "prob5": null, "signal5": null, "rev_state": "diperbarui"}
+  ],
+  "market_signal": [
+    {
+      "trade_date": "2026-11-17", "model_version": "ml-ihsg-x", "horizon_days": 5,
+      "prob_up": 0.3, "base_up": 0.25, "prob_down": 0.2, "base_down": 0.22,
+      "kondisi": "netral", "upper_pct": 0.02, "lower_pct": 0.02, "close_price": 7123.4,
+      "drivers": [{"apa": "saja"}], "note": null, "created_at": "2026-11-17T13:00:00+00:00"
+    }
+  ],
+  "analysis_result": [
+    {
+      "id": "a-1", "user_id": "tidak-dibaca", "ticker": "BBCA", "trade_date": "2026-11-17", "range_label": "Latest",
+      "kondisi": "netral", "technical_note": "catatan teknikal otomatis", "broker_note": null,
+      "rule_version": "ml-logit-ta-tb10-2026-11-01", "created_at": "2026-11-17T13:01:00+00:00"
+    }
+  ],
+  "market_news": [
+    {
+      "id": 1, "url": "https://contoh.invalid/a", "title": "Judul A", "source": "CNBC RSS",
+      "published_at": "2026-11-17T01:00:00+00:00", "query": "IHSG", "sentiment": "0.4", "pos_hits": 3, "neg_hits": "1",
+      "topics": ["bank", "suku bunga"], "fetched_at": "2026-11-17T02:00:00+00:00"
+    },
+    {"id": 2, "url": "https://contoh.invalid/b", "title": "Judul B", "topics": "energi", "sentiment": null},
+    {"id": 3, "url": "https://contoh.invalid/c", "title": "Judul C", "topics": null}
+  ]
+}

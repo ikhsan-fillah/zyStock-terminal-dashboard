@@ -1,0 +1,49 @@
+{
+  "_catatan": "Ditulis tangan dari kolom di docs/kontrak-data.md bagian 1 dan Lampiran B.1. Bukan data pasar.",
+  "baris": [
+    {
+      "ticker": "BBCA",
+      "trade_date": "2026-11-17",
+      "open_price": 9800,
+      "high_price": 9900.0,
+      "low_price": "9750",
+      "close_price": "9875.50",
+      "volume": 12345600,
+      "source": "yahoo",
+      "fetched_at": "2026-11-17T13:05:00+00:00",
+      "kolom_ekstra_yang_diabaikan": "x"
+    },
+    {
+      "ticker": "BBCA",
+      "trade_date": "2026-11-16",
+      "open_price": null,
+      "high_price": null,
+      "low_price": null,
+      "close_price": null,
+      "volume": null,
+      "source": null,
+      "fetched_at": null
+    },
+    {
+      "ticker": "^JKSE",
+      "trade_date": "2026-11-18",
+      "open_price": 7100.12,
+      "high_price": 7150.5,
+      "low_price": 7080,
+      "close_price": 7123.456,
+      "volume": 0,
+      "source": "yahoo",
+      "fetched_at": "2026-11-18T13:05:00Z"
+    },
+    {
+      "ticker": "TLKM",
+      "trade_date": "2026-11-17",
+      "open_price": "",
+      "high_price": "  ",
+      "low_price": 3000,
+      "close_price": 3010,
+      "volume": "98765432100",
+      "source": "yahoo"
+    }
+  ]
+}
