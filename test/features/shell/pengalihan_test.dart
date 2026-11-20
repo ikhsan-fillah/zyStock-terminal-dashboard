@@ -12,8 +12,6 @@ void main() {
     test('dari /', () => expect(tentukanPengalihan(keluar, '/'), rutLogin));
     test('dari /cek',
         () => expect(tentukanPengalihan(keluar, rutCek), rutLogin));
-    test('dari /galeri',
-        () => expect(tentukanPengalihan(keluar, rutGaleri), rutLogin));
     test('sudah di /login tidak dialihkan lagi',
         () => expect(tentukanPengalihan(keluar, rutLogin), isNull));
   });

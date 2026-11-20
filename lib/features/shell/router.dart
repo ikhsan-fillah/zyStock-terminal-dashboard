@@ -6,7 +6,6 @@ import '../utama/layar_utama.dart';
 import 'auth_provider.dart';
 import 'layar_cek.dart';
 import 'layar_fase.dart';
-import 'layar_galeri.dart';
 import 'login_page.dart';
 import 'pengalihan.dart';
 import 'rute.dart';
@@ -63,16 +62,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: rutLogin,
         builder: (context, state) => const LoginPage(),
       ),
-      if (kDebugMode) ...[
-        GoRoute(
-          path: rutGaleri,
-          builder: (context, state) => const LayarGaleri(),
-        ),
+      if (kDebugMode)
         GoRoute(
           path: rutCek,
           builder: (context, state) => const LayarCek(),
         ),
-      ],
     ],
   );
 });

@@ -13,8 +13,5 @@ const String rutSwing = '/swing';
 /// Rute Berita.
 const String rutBerita = '/berita';
 
-/// Rute galeri sistem desain. Hanya terdaftar di mode debug.
-const String rutGaleri = '/galeri';
-
 /// Rute smoke test koneksi. Hanya terdaftar di mode debug.
 const String rutCek = '/cek';

@@ -375,15 +375,14 @@ void main() {
   });
 
   group('tab halaman', () {
-    testWidgets('lima tab plus Fundamental nonaktif DITUNDA', (tester) async {
+    testWidgets('empat tab plus Fundamental nonaktif DITUNDA', (tester) async {
       await _buka(tester);
       for (final t in ['Utama', 'Detail saham', 'Analisa swing', 'Berita']) {
         expect(find.text(t), findsWidgets, reason: t);
       }
       expect(find.text('Fundamental'), findsOneWidget);
       expect(find.text('DITUNDA'), findsOneWidget);
-      expect(find.text('Sistem desain'), findsOneWidget,
-          reason: 'mode debug (uji berjalan di debug)');
+      expect(find.text('Sistem desain'), findsNothing);
     });
 
     testWidgets('berpindah tab, saham terpilih ikut terbawa', (tester) async {

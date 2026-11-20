@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,7 +8,7 @@ import '../../ui/tema/zy_text.dart';
 import 'rute.dart';
 
 /// Tab halaman 30 px: Utama, Detail saham, Analisa swing, Berita, Fundamental
-/// (nonaktif, DITUNDA), dan Sistem desain (hanya mode debug).
+/// (nonaktif, DITUNDA).
 class TabHalaman extends StatelessWidget {
   /// Membuat tab halaman. [lokasi] adalah rute yang sedang aktif.
   const TabHalaman({required this.lokasi, super.key});
@@ -37,8 +36,6 @@ class TabHalaman extends StatelessWidget {
           _Tab(label: 'Berita', rute: rutBerita, aktif: lokasi == rutBerita),
           const _TabNonaktif(label: 'Fundamental', tag: 'DITUNDA'),
           const Spacer(),
-          if (kDebugMode)
-            const _Tab(label: 'Sistem desain', rute: rutGaleri, aktif: false),
         ],
       ),
     );
