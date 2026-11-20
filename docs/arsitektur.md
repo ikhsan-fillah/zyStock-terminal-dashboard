@@ -26,6 +26,7 @@ Repositori (lib/data/repositories)
 |---|---|
 | `lib/core/config` | Pembaca env (`AppConfig`, `ModeData`), versi build |
 | `lib/core/format` | Format angka Indonesia, tanggal, "-" untuk data kosong |
+| `lib/core/chart` | Peta koordinat, tata letak, rentang, dan label sumbu chart (murni Dart, P8) |
 | `lib/core/idx` | Kode saham, tick size IDX |
 | `lib/core/indikator` | Indikator teknikal murni |
 | `lib/core/status` | Enum `FreshnessStatus` (segar, sebagian, basi, kosong, dimatikan), dengan label dan ikon bentuk ● ◐ ○ |
@@ -121,3 +122,24 @@ Murni Dart: tanpa Flutter, tanpa Supabase (dijaga `test/kebijakan/core_tanpa_flu
 - **Status riwayat**: `n_bars` dari `v_price_freshness` (atau jumlah bar yang dimuat bila view tak punya baris) kurang dari 60 berarti backfill (`core/watchlist/riwayat.dart`). Baris tampil "backfill" amber dengan "-" untuk harga dan ubah; panel Chart dan ML menampilkan "BELUM ADA RIWAYAT" dan tombol yang menyalin kalimat permintaan backfill. Aplikasi tidak memanggil ingest.
 - **Penanda B (Q3)**: tombol nonaktif dengan tooltip bila `broker_collect` tidak ada di baris yang dibaca. `WatchlistItem.kolomSelect` sengaja belum memuat kolom itu (memilih kolom yang tidak ada menggagalkan seluruh permintaan). "Broker n/7" dihitung dari data; "-/7" bila kolom belum ada. Kebutuhan kolom ada di `permintaan-skema.md` B5.
 - **Mode sample**: `WatchlistRepositoryContoh` kini menyimpan perubahan di memori. Kode `ZZZZ` tidak punya data (ditolak), kode `BARU` hanya 12 bar (backfill).
+
+## Chart candlestick (P8)
+- **Tanpa paket chart**: semua digambar dengan `CustomPainter` supaya candlestick, tag harga terakhir, dan (nanti) garis level analisa terkendali penuh.
+- **Pembagian lapis**. `lib/core/chart/` (murni Dart, diuji): `PetaX` (indeks ke x dan sebaliknya), `PetaHarga` (harga ke y, jarak 5% atas-bawah, `nilaiGrid`), `PetaSimetris` (MACD), `TataLetakChart` (bobot artboard harga 236, volume 40, RSI 56, MACD 68, jarak antararea 14, label tanggal 22; area yang dimatikan dibagi ulang), `RentangChart` dan `KonfigChart`, `label_sumbu.dart`. `lib/features/utama/chart/`: `DataChart` (bar + indikator), `SceneChart` (jendela siap gambar), painter per area, `PainterCrosshair`, dan widget `ChartHarga`.
+- **Data**. `dataChartProvider(kode)` memuat sampai 1.300 bar lewat `hargaRepositoryProvider` (beda dengan `barUtamaProvider` yang 120 bar untuk judul dan watchlist) dan menghitung SEMUA indikator (MA20, MA50, RSI 14, MACD 12/26/9, Bollinger 20/2) sekali di seluruh bar. Bar yang OHLC-nya tidak lengkap dibuang; tidak ada angka pengganti. Ganti rentang hanya memotong jendela (`RentangChart.jendela`), jadi MA50 dan MACD benar juga di tepi kiri jendela. Tanpa pengulangan otomatis; galat punya tombol "Coba lagi" (`ref.invalidate`).
+- **Satu peta untuk gambar dan hover**. `SceneChart` menyimpan jendela, tata letak, dan semua objek peta. Painter dan hit-test hover membaca objek yang sama, jadi gambar dan penunjuk tidak bisa berbeda. `SceneChart` bernilai (`==` atas data identik, jendela, konfigurasi, ukuran), sehingga `shouldRepaint` hanya membandingkan scene.
+- **Dua lapisan**. Lapisan statis (grid, candle, MA, volume, RSI, MACD, label tanggal) ada di satu `RepaintBoundary`. Crosshair, tag harga di sumbu, dan tooltip ada di `RepaintBoundary` terpisah yang hanya mendengarkan `ValueNotifier<int?>` (indeks bar) dan `ValueNotifier<Offset?>` (posisi mouse). Gerak mouse tidak membangun ulang pohon widget dan tidak menggambar ulang candle. Legenda mendengarkan notifier indeks saja.
+- **Tampilan**. Candle hijau bila tutup > buka, merah bila lebih kecil, abu bila sama. Warna bukan satu-satunya penanda: tooltip memuat Tanggal, B/T/R/P, Vol lot, dan perubahan dengan ▲ ▼ ◆ serta tanda +/− (U+2212); kolom legenda memuat nama dan angka indikator. MA20 amber (`ZyColors.warn`), MA50 biru (`accent`), RSI ungu (`ml`, pita 30 sampai 70), MACD biru dengan sinyal amber dan histogram `volUp`/`volDown`. Label harga IBM Plex Mono 10: saham dibulatkan ke tick IDX (tabel tick masih PERLU DICEK, Q11), IHSG 2 desimal. Tag harga terakhir 60x16 berwarna menurut arah terhadap tutup sebelumnya.
+- **Keadaan**: memuat (kerangka setinggi chart), kosong ("BELUM ADA RIWAYAT" bila tidak ada bar berOHLC lengkap), galat (pesan + coba lagi), dan data kurang (indikator yang belum punya nilai di bar terakhir tidak digambar, legenda menulis "-", dan ada catatan "Riwayat N bar belum cukup untuk …"). Saham dengan riwayat di bawah 60 bar tetap ditangani panel (P7) sebelum chart dibuat.
+- **Tinggi tetap 392 px** (`tinggiChart`) karena panel chart dibungkus `ZyPanel` yang menggulir.
+- **USULAN (belum disetujui Ikhsan)**: rentang 1Y = 250 bar; rentang bawaan 120H; Bollinger disiapkan di kode (`KonfigChart.bollinger`) tetapi tidak ada tombolnya di Utama (tampil di Detail, P11); rentang harga jendela ikut menyertakan nilai MA agar garis tidak terpotong.
+
+### Mengukur performa (belum terukur di lingkungan pengembangan)
+Frame time asli (raster dan GPU) BELUM terukur: lingkungan pengembangan tidak punya DevTools dan layar. Yang ada hanya uji mikro CPU di `test/features/utama/chart/performa_chart_test.dart` (batas longgar): hitung semua indikator atas 1.300 bar sekitar 1,6 ms, paint statis 1Y (250 bar, lima area) sekitar 5 ms, paint crosshair dan tooltip sekitar 0,7 ms, bangun scene untuk empat rentang sekitar 0,3 ms (angka satu mesin, bukan jaminan).
+
+Langkah ukur untuk Ikhsan:
+1. `flutter run --profile -d windows --dart-define-from-file=env/app.json` (atau `--dart-define=DATA_MODE=sample`).
+2. Buka DevTools dari URL yang dicetak (tab Performance). Aktifkan "Track widget builds" bila perlu, jangan aktifkan overlay lain.
+3. Buka BBCA (ketik `BBCA`), pilih rentang 1Y, lalu gerakkan mouse melintasi chart selama sekitar 10 detik. Ulangi dengan menekan 60H, 90H, 120H, 1Y bergantian.
+4. Lihat grafik frame: UI thread dan raster thread keduanya sebaiknya di bawah 16 ms (60 fps). Catat nilai terburuk dan rata-rata, dan apakah ada frame merah.
+5. Bandingkan dengan "mouse diam": gerak mouse tidak boleh menaikkan jumlah build widget (hanya crosshair yang digambar ulang).

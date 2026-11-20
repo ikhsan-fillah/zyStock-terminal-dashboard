@@ -9,7 +9,6 @@ import '../../core/status/freshness_status.dart';
 import '../../data/models/freshness_row.dart';
 import '../../data/models/price_bar.dart';
 import '../../ui/komponen/zy_change_text.dart';
-import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
@@ -19,12 +18,13 @@ import '../../core/watchlist/riwayat.dart';
 import '../shell/saham_terpilih.dart';
 import '../watchlist/belum_ada_riwayat.dart';
 import '../watchlist/data_watchlist.dart';
+import 'chart/chart_harga.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
 
 /// Panel chart (fleksibel): judul harga saham terpilih (kode, harga tutup,
-/// ▲▼ perubahan, B T R P Vol) dan tag kesegaran. Badan grafik dibuat di tahap
-/// berikutnya dan sementara berupa status kosong FASE BERIKUTNYA.
+/// ▲▼ perubahan, B T R P Vol), tag kesegaran, dan chart candlestick dengan
+/// MA, volume, RSI, dan MACD ([ChartHarga]).
 class PanelChart extends ConsumerWidget {
   /// Membuat panel chart.
   const PanelChart({super.key});
@@ -63,13 +63,7 @@ class PanelChart extends ConsumerWidget {
           if (backfill)
             BelumAdaRiwayat(kode: kode)
           else
-            ZyEmptyState(
-            judul: 'Chart $nama belum dibuat',
-            penjelasan: 'Grafik harga, volume, RSI, dan MACD dikerjakan di tahap '
-                'berikutnya (P8).',
-            status: FreshnessStatus.kosong,
-            tag: const ZyTag(ZyTagVarian.faseBerikutnya),
-          ),
+            ChartHarga(kode: kode),
         ],
       ),
     );

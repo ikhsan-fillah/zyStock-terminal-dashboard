@@ -6,6 +6,7 @@ import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/shell/bar_status.dart';
+import 'package:zystock/features/utama/chart/chart_harga.dart';
 import 'package:zystock/features/utama/layar_utama.dart';
 import 'package:zystock/features/utama/panel_chart.dart';
 import 'package:zystock/features/utama/panel_watchlist.dart';
@@ -68,6 +69,33 @@ void main() {
           isTrue);
       expect(teks.any((t) => t.contains('HARGA SEGAR')), isTrue,
           reason: 'tag kesegaran harga: $teks');
+    });
+
+    testWidgets('chart IHSG tampil di panel: toolbar rentang, legenda, bukan placeholder',
+        (tester) async {
+      await _buka(tester);
+      expect(find.byType(ChartHarga), findsOneWidget);
+      expect(find.byType(IsiChart), findsOneWidget);
+      expect(find.textContaining('belum dibuat'), findsNothing);
+      for (final t in ['60H', '90H', '120H', '1Y']) {
+        expect(find.descendant(of: find.byType(PanelChart), matching: find.text(t)),
+            findsOneWidget,
+            reason: t);
+      }
+      expect(
+        find.descendant(
+            of: find.byType(PanelChart), matching: find.textContaining('RSI 14')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('memilih saham lain memuat chart saham itu', (tester) async {
+      await _buka(tester);
+      await tester.tap(find.byType(BarisSaham).at(2));
+      await tester.pumpAndSettle();
+      expect(find.text('CHART · CUAN'), findsOneWidget);
+      expect(find.byType(IsiChart), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('volume IHSG ditulis lot, bukan lembar', (tester) async {

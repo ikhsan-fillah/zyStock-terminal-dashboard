@@ -1,0 +1,473 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/chart/rentang_chart.dart';
+import '../../../core/format/format_angka.dart';
+import '../../../core/format/perubahan.dart';
+import '../../../core/idx/kode_saham.dart';
+import '../../../core/status/freshness_status.dart';
+import '../../../ui/komponen/zy_button.dart';
+import '../../../ui/komponen/zy_change_text.dart';
+import '../../../ui/komponen/zy_empty_state.dart';
+import '../../../ui/komponen/zy_tag.dart';
+import '../../../ui/komponen/zy_toggle_group.dart';
+import '../../../ui/tema/zy_colors.dart';
+import '../../../ui/tema/zy_text.dart';
+import 'data_chart.dart';
+import 'layer_crosshair.dart';
+import 'painter_chart.dart';
+import 'scene_chart.dart';
+
+/// Tinggi tetap area gambar chart. Panel chart menggulir, jadi tinggi ini
+/// tidak bergantung pada tinggi panel.
+const double tinggiChart = 392;
+
+/// Rentang bawaan (USULAN: 120H, rentang terbesar dari kanvas).
+const RentangChart rentangBawaan = RentangChart.h120;
+
+/// Chart harga harian satu saham: candlestick, MA20, MA50, volume, RSI, dan
+/// MACD, digambar dengan CustomPainter (tanpa paket chart).
+///
+/// Menampilkan lima keadaan: memuat (kerangka), galat (pesan dan coba lagi),
+/// kosong ("BELUM ADA RIWAYAT"), data (chart), dan data kurang dari yang
+/// dibutuhkan indikator (garis tidak digambar, legenda "-", ada catatan).
+class ChartHarga extends ConsumerWidget {
+  /// Membuat chart untuk [kode] (saham atau `^JKSE`).
+  const ChartHarga({required this.kode, super.key});
+
+  /// Kode saham atau `^JKSE`.
+  final String kode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nama = labelKode(kode);
+    return ref.watch(dataChartProvider(kode)).when(
+          loading: () => KerangkaChart(nama: nama),
+          error: (_, _) => GalatChart(
+            nama: nama,
+            cobaLagi: () => ref.invalidate(dataChartProvider(kode)),
+          ),
+          data: (data) => data.kosong
+              ? ZyEmptyState(
+                  judul: 'BELUM ADA RIWAYAT · $nama',
+                  penjelasan: 'Belum ada bar harga dengan OHLC lengkap untuk '
+                      '$nama. Aplikasi tidak menebak data yang belum ada.',
+                  status: FreshnessStatus.kosong,
+                )
+              : IsiChart(key: ValueKey(kode), data: data),
+        );
+  }
+}
+
+/// Kerangka saat memuat: kotak setinggi chart.
+class KerangkaChart extends StatelessWidget {
+  /// Membuat kerangka untuk [nama].
+  const KerangkaChart({required this.nama, super.key});
+
+  /// Nama tampilan saham.
+  final String nama;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: 'Memuat chart $nama',
+      excludeSemantics: true,
+      child: Container(
+        height: tinggiChart,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: ZyColors.bg0,
+          border: Border.all(color: ZyColors.line),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: const Text('Memuat chart…', style: ZyText.catatan),
+      ),
+    );
+  }
+}
+
+/// Keadaan galat: pesan dan tombol coba lagi.
+class GalatChart extends StatelessWidget {
+  /// Membuat keadaan galat untuk [nama].
+  const GalatChart({required this.nama, required this.cobaLagi, super.key});
+
+  /// Nama tampilan saham.
+  final String nama;
+
+  /// Dipanggil saat pengguna menekan "Coba lagi".
+  final VoidCallback cobaLagi;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: ZyColors.bg0,
+        border: Border.all(color: ZyColors.line),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const ZyTag(ZyTagVarian.gagal, label: 'CHART GAGAL DIMUAT'),
+          const SizedBox(height: 6),
+          Text(
+            'Riwayat harga $nama tidak bisa dibaca.',
+            textAlign: TextAlign.center,
+            style: ZyText.judulIsi.copyWith(color: ZyColors.dim),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Periksa koneksi, lalu coba lagi.',
+            textAlign: TextAlign.center,
+            style: ZyText.isiTabelRapat.copyWith(color: ZyColors.mute),
+          ),
+          const SizedBox(height: 8),
+          ZyButton(label: 'Coba lagi', onPressed: cobaLagi),
+        ],
+      ),
+    );
+  }
+}
+
+/// Chart dengan toolbar, legenda, dan area gambar untuk [data] yang sudah
+/// dihitung. Rentang dan indikator disimpan di sini; mengubahnya hanya
+/// memotong jendela, tidak menghitung ulang indikator.
+class IsiChart extends StatefulWidget {
+  /// Membuat isi chart.
+  const IsiChart({required this.data, super.key});
+
+  /// Bar dan indikator.
+  final DataChart data;
+
+  @override
+  State<IsiChart> createState() => _IsiChartState();
+}
+
+class _IsiChartState extends State<IsiChart> {
+  RentangChart _rentang = rentangBawaan;
+  KonfigChart _konfig = const KonfigChart();
+  final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
+  final ValueNotifier<Offset?> _posisi = ValueNotifier<Offset?>(null);
+
+  @override
+  void dispose() {
+    _indeks.dispose();
+    _posisi.dispose();
+    super.dispose();
+  }
+
+  void _ubah({RentangChart? rentang, KonfigChart? konfig}) {
+    _indeks.value = null;
+    _posisi.value = null;
+    setState(() {
+      _rentang = rentang ?? _rentang;
+      _konfig = konfig ?? _konfig;
+    });
+  }
+
+  void _hover(PointerEvent e, SceneChart s) {
+    _posisi.value = e.localPosition;
+    _indeks.value = s.petaX.indeksDariX(e.localPosition.dx);
+  }
+
+  void _keluar() {
+    _indeks.value = null;
+    _posisi.value = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.data;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Toolbar(
+          rentang: _rentang,
+          konfig: _konfig,
+          onRentang: (r) => _ubah(rentang: r),
+          onKonfig: (k) => _ubah(konfig: k),
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, batas) {
+            final scene = SceneChart.buat(
+              data: data,
+              rentang: _rentang,
+              konfig: _konfig,
+              ukuran: Size(batas.maxWidth, tinggiChart),
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Legenda(scene: scene, indeks: _indeks),
+                const SizedBox(height: 6),
+                _AreaGambar(
+                  scene: scene,
+                  indeks: _indeks,
+                  posisi: _posisi,
+                  onHover: (e) => _hover(e, scene),
+                  onKeluar: _keluar,
+                ),
+                _CatatanKurang(scene: scene),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({
+    required this.rentang,
+    required this.konfig,
+    required this.onRentang,
+    required this.onKonfig,
+  });
+
+  final RentangChart rentang;
+  final KonfigChart konfig;
+  final ValueChanged<RentangChart> onRentang;
+  final ValueChanged<KonfigChart> onKonfig;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tombol(String label, bool nyala, KonfigChart Function() balik) =>
+        ZyButton(
+          label: label,
+          kecil: true,
+          selected: nyala,
+          semanticLabel: '$label ${nyala ? 'tampil' : 'tersembunyi'}',
+          onPressed: () => onKonfig(balik()),
+        );
+
+    return Wrap(
+      spacing: 16,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ZyToggleGroup<RentangChart>(
+          kecil: true,
+          value: rentang,
+          onChanged: onRentang,
+          items: [
+            for (final r in RentangChart.values) ZyToggleItem(r, r.label),
+          ],
+        ),
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            tombol('MA20', konfig.ma20, () => konfig.salin(ma20: !konfig.ma20)),
+            tombol('MA50', konfig.ma50, () => konfig.salin(ma50: !konfig.ma50)),
+            tombol('Vol', konfig.volume,
+                () => konfig.salin(volume: !konfig.volume)),
+            tombol('RSI', konfig.rsi, () => konfig.salin(rsi: !konfig.rsi)),
+            tombol('MACD', konfig.macd, () => konfig.salin(macd: !konfig.macd)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Legenda nilai di bawah toolbar: nilai bar yang ditunjuk, atau bar terakhir
+/// jendela bila tidak ada hover. Indikator tanpa nilai ditulis "-".
+class _Legenda extends StatelessWidget {
+  const _Legenda({required this.scene, required this.indeks});
+
+  final SceneChart scene;
+  final ValueListenable<int?> indeks;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int?>(
+      valueListenable: indeks,
+      builder: (context, i, _) {
+        final s = scene;
+        if (s.jumlah == 0) return const SizedBox(height: 14);
+        final lokal = (i != null && i < s.jumlah) ? i : s.jumlah - 1;
+        final g = s.global(lokal);
+        final d = s.data;
+        String harga(double? v) => v == null ? teksKosong : formatHargaKode(d.kode, v);
+        String angka(double? v, int digit) =>
+            v == null ? teksKosong : formatDesimal(v, digit);
+
+        final item = <Widget>[
+          if (s.konfig.ma20)
+            _ItemLegenda(ZyColors.warn, 'MA20', harga(d.ma20[g])),
+          if (s.konfig.ma50)
+            _ItemLegenda(ZyColors.accent, 'MA50', harga(d.ma50[g])),
+          if (s.konfig.rsi)
+            _ItemLegenda(ZyColors.ml, 'RSI 14', angka(d.rsi14[g], 1)),
+          if (s.konfig.macd)
+            _ItemLegenda(
+              ZyColors.accent,
+              'MACD',
+              '${angka(d.macdGaris[g], 2)}  '
+                  'Sinyal ${angka(d.macdSinyal[g], 2)}  '
+                  'Hist ${angka(d.macdHistogram[g], 2)}',
+            ),
+        ];
+        return Semantics(
+          container: true,
+          label: 'Legenda indikator',
+          excludeSemantics: true,
+          child: Wrap(
+            spacing: 14,
+            runSpacing: 2,
+            children: item.isEmpty ? [const SizedBox(height: 14)] : item,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ItemLegenda extends StatelessWidget {
+  const _ItemLegenda(this.warna, this.nama, this.nilai);
+
+  final Color warna;
+  final String nama;
+  final String nilai;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 10, height: 2, color: warna),
+        const SizedBox(width: 5),
+        Text(
+          '$nama $nilai',
+          maxLines: 1,
+          softWrap: false,
+          style: ZyText.isiTabelAngka.copyWith(fontSize: 10.5, color: ZyColors.dim),
+        ),
+      ],
+    );
+  }
+}
+
+/// Area gambar: lapisan statis (tidak digambar ulang saat mouse bergerak) dan
+/// lapisan crosshair di RepaintBoundary tersendiri.
+class _AreaGambar extends StatelessWidget {
+  const _AreaGambar({
+    required this.scene,
+    required this.indeks,
+    required this.posisi,
+    required this.onHover,
+    required this.onKeluar,
+  });
+
+  final SceneChart scene;
+  final ValueListenable<int?> indeks;
+  final ValueListenable<Offset?> posisi;
+  final void Function(PointerHoverEvent) onHover;
+  final VoidCallback onKeluar;
+
+  String get _ringkasan {
+    final s = scene;
+    final d = s.data;
+    final nama = labelKode(d.kode);
+    if (s.jumlah == 0) return 'Chart harga $nama kosong';
+    final g = s.global(s.jumlah - 1);
+    final persen = bulatkanUntukTampil(d.perubahanPersen(g), 2);
+    final arah = ZyArah.dari(persen);
+    final ubah = persen == null
+        ? ''
+        : ', ${arah.kata} ${formatDesimal(persen.abs(), 2)} persen';
+    return 'Chart harga $nama, ${s.jumlah} hari bursa terakhir, '
+        'penutupan ${formatHargaKode(d.kode, d.bar[g].close)}$ubah';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ukuran = scene.ukuran;
+    return Semantics(
+      container: true,
+      label: _ringkasan,
+      excludeSemantics: true,
+      child: MouseRegion(
+        key: const ValueKey('area-gambar-chart'),
+        cursor: SystemMouseCursors.precise,
+        onHover: onHover,
+        onExit: (_) => onKeluar(),
+        child: SizedBox(
+          width: ukuran.width,
+          height: ukuran.height,
+          child: Stack(
+            children: [
+              RepaintBoundary(
+                child: Stack(
+                  children: [
+                    for (final painter in <CustomPainter>[
+                      PainterHarga(scene),
+                      PainterVolume(scene),
+                      PainterRsi(scene),
+                      PainterMacd(scene),
+                      PainterSumbuTanggal(scene),
+                    ])
+                      Positioned.fill(child: CustomPaint(painter: painter)),
+                  ],
+                ),
+              ),
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: PainterCrosshair(
+                      scene: scene,
+                      indeks: indeks,
+                      posisi: posisi,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Catatan bila ada indikator menyala yang belum punya nilai karena riwayat
+/// terlalu pendek. Garisnya tidak digambar dan legenda menulis "-".
+class _CatatanKurang extends StatelessWidget {
+  const _CatatanKurang({required this.scene});
+
+  final SceneChart scene;
+
+  /// Nama indikator menyala yang belum bisa dihitung di bar terakhir.
+  static List<String> belumCukup(SceneChart s) {
+    final d = s.data;
+    final akhir = d.jumlah - 1;
+    if (akhir < 0) return const [];
+    return [
+      if (s.konfig.ma20 && d.ma20[akhir] == null) 'MA20',
+      if (s.konfig.ma50 && d.ma50[akhir] == null) 'MA50',
+      if (s.konfig.rsi && d.rsi14[akhir] == null) 'RSI',
+      if (s.konfig.macd && d.macdSinyal[akhir] == null) 'MACD',
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kurang = belumCukup(scene);
+    if (kurang.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        'Riwayat ${scene.data.jumlah} bar belum cukup untuk '
+        '${kurang.join(', ')}. Garisnya tidak digambar dan nilainya ditulis "-".',
+        style: ZyText.catatan,
+      ),
+    );
+  }
+}
