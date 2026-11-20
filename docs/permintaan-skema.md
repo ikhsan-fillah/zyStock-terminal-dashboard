@@ -14,6 +14,9 @@ menyebut apa yang tidak ada di kontrak data v0.1 dan efeknya di aplikasi.
 | A4 | `watchlist`, `analysis_result`, `market_news` | Tipe kolom `id` (uuid, bigint, atau lain). | Dibaca sebagai teks; aman, tetapi penulisan watchlist di P7 perlu tahu tipenya. |
 | A5 | `market_news` | Tipe kolom `topics` (larik teks atau teks/jsonb). | Model menerima larik dan teks tunggal. |
 | A6 | `ml_cycle` | Apakah kolom `drivers5` memang ada (disebut di panduan, tidak di kontrak). | Tidak dimuat. |
+| A7 | `ml_model` | Bentuk isi `metrics.gate` (kunci apa saja, apa arti lolos atau gagal). Kolomnya ada pada `ml-ta5` dan `ml-rev10`; model IHSG kandidat hanya punya `metrics.folds`. | Panel ML (P10) TIDAK menampilkan tag GAGAL GATE. Kandidat yang punya `metrics.gate` hanya diberi "gate: PERLU DICEK", dan di mode debug JSON mentahnya ditampilkan supaya bentuknya bisa dilihat. |
+| A8 | `ml_prediction` | Tanda `lower_pct`: positif (jarak ke bawah) atau negatif? Kontrak hanya menulis "jarak batas atas/bawah dari close_price (pecahan)". | Panel memakai nilai mutlak: batas atas selalu "+x%" dan batas bawah selalu "−x%". |
+| A9 | `ml_prediction` | Definisi persis `outcome_win` (Q9): apakah `outcome_ret_net > 0` setelah biaya 0,4%? | Aplikasi membaca `outcome_win` apa adanya dan tidak menghitung ulang; keterangan "menang = hasil bersih setelah biaya 0,4% di atas 0" ditulis sebagai USULAN. |
 
 ## B. Kolom atau tabel yang belum ada (butuh keputusan skema)
 | # | Pertanyaan | Kebutuhan | Efek di aplikasi sekarang |

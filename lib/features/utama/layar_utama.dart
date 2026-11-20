@@ -6,13 +6,11 @@ import '../../core/status/freshness_status.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
-import '../../core/watchlist/riwayat.dart';
 import '../shell/saham_terpilih.dart';
-import '../watchlist/belum_ada_riwayat.dart';
-import '../watchlist/data_watchlist.dart';
 import 'panel_chart.dart';
 import 'panel_watchlist.dart';
 import 'tabel_pemindai.dart';
+import 'ml/panel_ml.dart';
 import 'teknikal/panel_teknikal.dart';
 
 /// Ukuran tata letak Utama (PUTUSAN, Lampiran C.3), dalam piksel logis.
@@ -88,9 +86,9 @@ class LayarUtama extends ConsumerWidget {
                   child: PanelTeknikal(),
                 ),
                 const SizedBox(width: j),
-                SizedBox(
+                const SizedBox(
                   width: UkuranUtama.lebarMl,
-                  child: _PanelMl(kode: kode, nama: nama),
+                  child: PanelMl(),
                 ),
                 const SizedBox(width: j),
                 Expanded(
@@ -138,32 +136,4 @@ class _PanelFase extends StatelessWidget {
           tag: const ZyTag(ZyTagVarian.faseBerikutnya),
         ),
       );
-}
-
-/// Panel ML. Saham yang riwayatnya belum cukup (< 60 bar) menampilkan
-/// "BELUM ADA RIWAYAT" dengan tombol salin permintaan backfill; selain itu
-/// isinya dikerjakan di P10.
-class _PanelMl extends ConsumerWidget {
-  const _PanelMl({required this.kode, required this.nama});
-
-  final String kode;
-  final String nama;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final backfill = !isIndeks(kode) &&
-        ref.watch(statusRiwayatProvider(kode)) == StatusRiwayat.backfill;
-    if (!backfill) {
-      return _PanelFase(
-        judul: 'ML',
-        nama: nama,
-        judulKosong: 'Belum ada prediksi ML untuk $nama',
-        penjelasan: 'Prediksi dan rekam jejak model dibuat di P10.',
-      );
-    }
-    return ZyPanel(
-      judul: 'ML · $nama',
-      child: BelumAdaRiwayat(kode: kode),
-    );
-  }
 }

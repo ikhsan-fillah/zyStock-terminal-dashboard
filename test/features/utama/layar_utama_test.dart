@@ -171,7 +171,8 @@ void main() {
       expect(find.text('CHART · IHSG'), findsNothing);
       expect(find.text('ANALISA SWING · BBCA'), findsOneWidget);
       expect(find.text('Belum ada analisa swing untuk BBCA'), findsOneWidget);
-      expect(find.text('Belum ada prediksi ML untuk BBCA'), findsOneWidget);
+      expect(find.text('ML · BBCA'.toUpperCase()), findsOneWidget);
+      expect(find.textContaining('vs base'), findsOneWidget);
       // Harga BBCA bilangan bulat (bukan 2 desimal).
       final teks = tester
           .widgetList<Text>(find.descendant(
@@ -211,10 +212,10 @@ void main() {
       expect(find.textContaining('KOSONG'), findsWidgets);
     });
 
-    testWidgets('panel ML jujur kosong; panel teknikal sudah berisi angka nyata',
+    testWidgets('panel ML IHSG jujur "-"; panel teknikal sudah berisi angka nyata',
         (tester) async {
       await _buka(tester);
-      expect(find.text('Belum ada prediksi ML untuk IHSG'), findsOneWidget);
+      expect(find.text('Belum ada model IHSG yang lolos gate'), findsOneWidget);
       expect(find.text('Ringkasan teknikal IHSG belum tersedia'), findsNothing);
       expect(find.byType(BarisTeknikal), findsNWidgets(7));
     });

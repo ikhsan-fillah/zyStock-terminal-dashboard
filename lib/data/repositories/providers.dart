@@ -12,6 +12,8 @@ import 'harga_repository.dart';
 import 'harga_repository_contoh.dart';
 import 'harga_repository_live.dart';
 import 'ml_repository.dart';
+import 'ml_repository_contoh.dart';
+import 'ml_repository_live.dart';
 import 'auth_repository.dart';
 import 'auth_repository_contoh.dart';
 import 'auth_repository_live.dart';
@@ -87,12 +89,13 @@ final watchlistRepositoryProvider = Provider<WatchlistRepository>((ref) {
   };
 });
 
-/// Repositori ML (kerangka; dibuat di P10).
+/// Repositori ML sesuai mode.
 final mlRepositoryProvider = Provider<MlRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
-  return mode == ModeData.sample
-      ? const MlRepositoryContoh()
-      : const MlRepositoryLive();
+  return switch (mode) {
+    ModeData.sample => const MlRepositoryContoh(),
+    ModeData.live || null => MlRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
 });
 
 /// Repositori broker (kerangka; dibuat di P11).

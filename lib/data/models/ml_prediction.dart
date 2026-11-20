@@ -140,6 +140,12 @@ class MlPrediction {
       'created_at, outcome_date, outcome_entry, outcome_exit, '
       'outcome_ret_net, outcome_win, outcome_hit_upper, outcome_checked_at';
 
+  /// Kolom minimal untuk rekam jejak (semua saham, tanpa `drivers`): kunci,
+  /// tanggal, dan hasil nyata. Kolom lain tidak ikut terbaca.
+  static const String kolomRekamJejak =
+      'ticker, trade_date, model_version, outcome_date, outcome_ret_net, '
+      'outcome_win';
+
   /// Kunci baris.
   final String? id;
 

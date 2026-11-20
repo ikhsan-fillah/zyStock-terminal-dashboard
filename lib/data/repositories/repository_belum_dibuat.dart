@@ -1,13 +1,8 @@
 import '../models/broker_models.dart';
-import '../models/market_signal.dart';
-import '../models/ml_cycle.dart';
-import '../models/ml_model_info.dart';
-import '../models/ml_prediction.dart';
 import '../models/news_item.dart';
 import '../models/swing_analisa.dart';
 import 'berita_repository.dart';
 import 'broker_repository.dart';
-import 'ml_repository.dart';
 import 'swing_repository.dart';
 
 /// Kerangka repositori yang BELUM dibuat. Setiap metode melempar
@@ -18,54 +13,6 @@ UnimplementedError _belum(String apa, String tahap, [String? catatan]) =>
       '$apa belum dibuat (dikerjakan di $tahap).'
       '${catatan == null ? '' : ' $catatan'}',
     );
-
-/// Kerangka [MlRepository] live (P10).
-class MlRepositoryLive implements MlRepository {
-  /// Membuat kerangka.
-  const MlRepositoryLive();
-
-  @override
-  Future<List<MlPrediction>> prediksi(String ticker, {int batas = 30}) =>
-      throw _belum('MlRepositoryLive.prediksi', 'P10');
-
-  @override
-  Future<List<MlModelInfo>> modelAktif() =>
-      throw _belum('MlRepositoryLive.modelAktif', 'P10');
-
-  @override
-  Future<List<MlCycle>> siklus(String ticker) => throw _belum(
-        'MlRepositoryLive.siklus',
-        'P10',
-        'PERLU DICEK: nama kolom penanda saham di ml_cycle tidak tercatat '
-            'di kontrak data.',
-      );
-
-  @override
-  Future<List<MarketSignal>> sinyalPasar({int batas = 30}) =>
-      throw _belum('MlRepositoryLive.sinyalPasar', 'P10');
-}
-
-/// Kerangka [MlRepository] contoh (P10).
-class MlRepositoryContoh implements MlRepository {
-  /// Membuat kerangka.
-  const MlRepositoryContoh();
-
-  @override
-  Future<List<MlPrediction>> prediksi(String ticker, {int batas = 30}) =>
-      throw _belum('MlRepositoryContoh.prediksi', 'P10');
-
-  @override
-  Future<List<MlModelInfo>> modelAktif() =>
-      throw _belum('MlRepositoryContoh.modelAktif', 'P10');
-
-  @override
-  Future<List<MlCycle>> siklus(String ticker) =>
-      throw _belum('MlRepositoryContoh.siklus', 'P10');
-
-  @override
-  Future<List<MarketSignal>> sinyalPasar({int batas = 30}) =>
-      throw _belum('MlRepositoryContoh.sinyalPasar', 'P10');
-}
 
 /// Kerangka [BrokerRepository] live (P11).
 class BrokerRepositoryLive implements BrokerRepository {

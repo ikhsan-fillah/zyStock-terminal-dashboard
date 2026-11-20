@@ -160,21 +160,6 @@ void main() {
     Matcher belum(String tahap) => throwsA(isA<UnimplementedError>().having(
         (e) => e.message, 'pesan', allOf(contains('belum dibuat'), contains(tahap))));
 
-    test('ML live dan contoh (P10)', () {
-      expect(() => const MlRepositoryLive().prediksi('BBCA'), belum('P10'));
-      expect(() => const MlRepositoryLive().modelAktif(), belum('P10'));
-      expect(() => const MlRepositoryLive().sinyalPasar(), belum('P10'));
-      expect(() => const MlRepositoryContoh().siklus('BBCA'), belum('P10'));
-    });
-
-    test('ml_cycle live menyebut kolom saham PERLU DICEK', () {
-      expect(
-        () => const MlRepositoryLive().siklus('BBCA'),
-        throwsA(isA<UnimplementedError>()
-            .having((e) => e.message, 'pesan', contains('PERLU DICEK'))),
-      );
-    });
-
     test('broker (P11), swing (P12), berita (P13)', () {
       expect(() => const BrokerRepositoryLive().ringkasan('BBCA'), belum('P11'));
       expect(() => const BrokerRepositoryContoh().ringkasan('BBCA'), belum('P11'));
