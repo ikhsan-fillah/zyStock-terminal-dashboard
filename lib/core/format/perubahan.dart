@@ -26,7 +26,18 @@ double? bulatkanUntukTampil(double? x, int digit) {
 /// "^") volume 0 dianggap tidak ada data dan ditulis "-"; untuk saham 0 tetap
 /// "0". Aturan ini sengaja ada di SATU fungsi ini.
 String formatVolumeLot(String kode, int? lembar) {
-  if (lembar == null) return teksKosong;
-  if (isIndeks(kode) && lembar == 0) return teksKosong;
-  return formatLot(lembar);
+  final v = volumeBermakna(kode, lembar);
+  return v == null ? teksKosong : formatLot(v);
+}
+
+/// Volume (LEMBAR) yang punya arti, atau null bila dianggap tidak ada data.
+///
+/// SATU-SATUNYA tempat aturan Q10 (USULAN, belum diputuskan Ikhsan): untuk
+/// indeks (kode berawalan "^") volume 0 berarti tidak ada data dan menjadi
+/// null; untuk saham 0 tetap 0. Tampilan ([formatVolumeLot]) dan perhitungan
+/// (volume vs rata-rata) sama-sama lewat fungsi ini.
+int? volumeBermakna(String kode, int? lembar) {
+  if (lembar == null) return null;
+  if (isIndeks(kode) && lembar == 0) return null;
+  return lembar;
 }

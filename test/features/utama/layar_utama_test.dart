@@ -11,6 +11,7 @@ import 'package:zystock/features/utama/layar_utama.dart';
 import 'package:zystock/features/utama/panel_chart.dart';
 import 'package:zystock/features/utama/panel_watchlist.dart';
 import 'package:zystock/features/utama/tabel_pemindai.dart';
+import 'package:zystock/features/utama/teknikal/panel_teknikal.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
 
 import '../shell/fake_harga.dart';
@@ -210,10 +211,12 @@ void main() {
       expect(find.textContaining('KOSONG'), findsWidgets);
     });
 
-    testWidgets('tidak ada angka pengisi di panel teknikal dan ML', (tester) async {
+    testWidgets('panel ML jujur kosong; panel teknikal sudah berisi angka nyata',
+        (tester) async {
       await _buka(tester);
-      expect(find.text('Ringkasan teknikal IHSG belum tersedia'), findsOneWidget);
       expect(find.text('Belum ada prediksi ML untuk IHSG'), findsOneWidget);
+      expect(find.text('Ringkasan teknikal IHSG belum tersedia'), findsNothing);
+      expect(find.byType(BarisTeknikal), findsNWidgets(7));
     });
   });
 

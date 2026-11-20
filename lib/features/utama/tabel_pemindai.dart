@@ -9,9 +9,13 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../../core/watchlist/riwayat.dart';
 import '../shell/saham_terpilih.dart';
+import '../watchlist/data_watchlist.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
+import 'teknikal/data_teknikal.dart';
+import 'teknikal/format_teknikal.dart';
 import 'teks_ubah.dart';
 
 /// Kolom tabel pemindai beserta bobot lebarnya (Lampiran C.3).
@@ -29,9 +33,11 @@ const List<(String, int)> kolomPemindai = [
 ];
 
 /// Tabel Pemindai watchlist (baris 3). Hanya saham dari tabel `watchlist`;
-/// IHSG TIDAK ikut. Kolom Kode, Tutup, dan Ubah terisi dari harga. Kolom
-/// lainnya ditulis "-" (bukan angka pengisi) sampai tahap yang mengisinya:
-/// teknikal di P9, Skor ML di P10, Broker di P11, Analisa swing di P12.
+/// IHSG TIDAK ikut (keputusan P6; panduan P9 menyebut IHSG di baris pertama,
+/// perbedaan itu dilaporkan ke Ikhsan). Kolom Kode, Tutup, Ubah, RSI 14,
+/// Tutup vs MA20, MACD, dan Vol / rata² dihitung dari harga harian
+/// ([jumlahBarPemindai] bar terakhir). Skor ML, Broker, dan Analisa swing
+/// ditulis "-" (bukan angka pengisi) sampai repositorinya ada: P10, P11, P12.
 class TabelPemindai extends ConsumerWidget {
   /// Membuat tabel pemindai.
   const TabelPemindai({super.key});
@@ -41,7 +47,7 @@ class TabelPemindai extends ConsumerWidget {
     final wl = ref.watch(watchlistProvider);
     return ZyPanel(
       judul: 'Pemindai watchlist',
-      aksi: const ZyTag(ZyTagVarian.faseBerikutnya, label: 'KOLOM TEKNIKAL: P9'),
+      aksi: const ZyTag(ZyTagVarian.info, label: 'FUNDAMENTAL: DITUNDA'),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: wl.when(
         loading: () => const Padding(
@@ -61,6 +67,14 @@ class TabelPemindai extends ConsumerWidget {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      'kolom teknikal dihitung dari harga harian · '
+                      'klik baris untuk memilih saham',
+                      style: ZyText.catatan,
+                    ),
+                  ),
                   const _HeaderPemindai(),
                   for (final w in daftar) BarisPemindai(kode: w.ticker),
                 ],
@@ -112,7 +126,15 @@ class BarisPemindai extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider) == kode;
     final bar = ref.watch(barUtamaProvider(kode));
-    final r = bar.value == null ? null : RingkasanHarga.dariBar(kode, bar.value!);
+    // Saham dengan riwayat < 60 bar: "backfill", semua nilai "-" (bukan 0).
+    final backfill = !isIndeks(kode) &&
+        ref.watch(statusRiwayatProvider(kode)) == StatusRiwayat.backfill;
+    final r = (bar.value == null || backfill)
+        ? null
+        : RingkasanHarga.dariBar(kode, bar.value!);
+    final teknikal = ref.watch(teknikalPemindaiProvider(kode));
+    final ringkasan = backfill ? null : teknikal.value?.ringkasan;
+    final memuat = !backfill && teknikal.isLoading;
     Widget sel(int indeks, Widget isi) => Expanded(
           flex: kolomPemindai[indeks].$2,
           child: Align(
@@ -139,26 +161,94 @@ class BarisPemindai extends ConsumerWidget {
           children: [
             sel(
               0,
-              Text(
-                labelKode(kode),
-                style: ZyText.isiTabelAngka.copyWith(
-                  fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    labelKode(kode),
+                    style: ZyText.isiTabelAngka.copyWith(
+                      fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                  if (backfill) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      'backfill',
+                      maxLines: 1,
+                      style: ZyText.catatan.copyWith(
+                        color: ZyColors.warn,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             sel(
               1,
               Text(
                 r == null
-                    ? (bar.isLoading ? '…' : teksKosong)
+                    ? (bar.isLoading && !backfill ? '…' : teksKosong)
                     : formatHargaKode(kode, r.tutup),
                 style: ZyText.isiTabelAngka,
               ),
             ),
             sel(2, TeksUbah(ringkasan: r)),
-            for (var i = 3; i < kolomPemindai.length; i++) sel(i, kosong),
+            sel(3, _SelPemindai(selRsi(ringkasan), memuat: memuat, tampilkanKata: true)),
+            sel(4, _SelPemindai(selTutupVsMa20(ringkasan), memuat: memuat)),
+            sel(5, _SelPemindai(selMacd(ringkasan), memuat: memuat)),
+            sel(6, _SelPemindai(selVolume(ringkasan), memuat: memuat)),
+            for (var i = 7; i < kolomPemindai.length; i++) sel(i, kosong),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Satu sel teknikal di baris pemindai. Kata zona RSI ("jenuh beli",
+/// "jenuh jual") ikut tampil bila ekstrem, supaya warna bukan satu-satunya
+/// penanda. Nilai kosong ditulis "-" netral.
+class _SelPemindai extends StatelessWidget {
+  const _SelPemindai(this.sel, {this.memuat = false, this.tampilkanKata = false});
+
+  final SelTeknikal sel;
+  final bool memuat;
+  final bool tampilkanKata;
+
+  @override
+  Widget build(BuildContext context) {
+    if (memuat) return const Text('…', style: ZyText.isiTabelAngka);
+    final kata = sel.kata;
+    final ekstrem = tampilkanKata && kata != null && kata != 'netral' && !sel.kosong;
+    return Semantics(
+      label: '${sel.kosong ? 'tidak ada data' : sel.teks}${ekstrem ? ', $kata' : ''}',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              sel.teks,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.clip,
+              style: ZyText.isiTabelAngka.copyWith(color: sel.warna),
+            ),
+          ),
+          if (ekstrem) ...[
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                kata,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.clip,
+                style: ZyText.catatan.copyWith(color: ZyColors.warn),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

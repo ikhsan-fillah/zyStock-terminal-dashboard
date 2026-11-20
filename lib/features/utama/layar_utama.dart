@@ -13,6 +13,7 @@ import '../watchlist/data_watchlist.dart';
 import 'panel_chart.dart';
 import 'panel_watchlist.dart';
 import 'tabel_pemindai.dart';
+import 'teknikal/panel_teknikal.dart';
 
 /// Ukuran tata letak Utama (PUTUSAN, Lampiran C.3), dalam piksel logis.
 abstract final class UkuranUtama {
@@ -82,15 +83,9 @@ class LayarUtama extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
+                const SizedBox(
                   width: UkuranUtama.kolomKiri,
-                  child: _PanelFase(
-                    judul: 'Ringkasan teknikal',
-                    nama: nama,
-                    judulKosong: 'Ringkasan teknikal $nama belum tersedia',
-                    penjelasan: 'Tujuh indikator (MA, RSI, MACD, ATR, volume, '
-                        'support/resist) dibuat di P9.',
-                  ),
+                  child: PanelTeknikal(),
                 ),
                 const SizedBox(width: j),
                 SizedBox(
