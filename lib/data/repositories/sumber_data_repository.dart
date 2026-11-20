@@ -9,7 +9,7 @@ import '../../core/config/app_config.dart';
 /// Repositori per fitur (watchlist, harga, ML, berita) ditambahkan di tahap
 /// berikutnya mengikuti pola yang sama: satu antarmuka, satu implementasi
 /// [live] ke Supabase (hanya membaca), satu implementasi contoh.
-abstract interface class RepositoriSumberData {
+abstract interface class SumberDataRepository {
   /// Mode data repositori ini.
   ModeData get mode;
 }

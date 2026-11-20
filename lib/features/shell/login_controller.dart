@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/repositori_auth.dart';
+import '../../data/repositories/auth_repository.dart';
 import 'auth_provider.dart';
 
 /// State layar login. Tidak menyimpan email maupun kata sandi.

@@ -21,5 +21,3 @@ dist/
 # Sistem operasi
 .DS_Store
 Thumbs.db
-
-.vscode/templates

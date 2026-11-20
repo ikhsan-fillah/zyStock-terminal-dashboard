@@ -1,12 +1,12 @@
 import '../../core/data_contoh/bar_contoh.dart';
 import '../../core/idx/kode_saham.dart';
 import '../models/hasil_cek.dart';
-import 'repositori_cek_koneksi.dart';
+import 'cek_koneksi_repository.dart';
 
 /// Implementasi contoh: nilai dari generator deterministik, tanpa jaringan.
-class RepositoriCekKoneksiContoh implements RepositoriCekKoneksi {
+class CekKoneksiRepositoryContoh implements CekKoneksiRepository {
   /// Membuat repositori cek koneksi contoh.
-  const RepositoriCekKoneksiContoh();
+  const CekKoneksiRepositoryContoh();
 
   @override
   Future<HasilCek> jalankan() async {

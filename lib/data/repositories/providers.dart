@@ -12,16 +12,16 @@ import 'harga_repository.dart';
 import 'harga_repository_contoh.dart';
 import 'harga_repository_live.dart';
 import 'ml_repository.dart';
-import 'repositori_auth.dart';
-import 'repositori_auth_contoh.dart';
-import 'repositori_auth_live.dart';
-import 'repositori_cek_koneksi.dart';
-import 'repositori_cek_koneksi_contoh.dart';
-import 'repositori_cek_koneksi_live.dart';
-import 'repositori_belum_dibuat.dart';
-import 'repositori_sumber_data.dart';
-import 'repositori_sumber_data_contoh.dart';
-import 'repositori_sumber_data_live.dart';
+import 'auth_repository.dart';
+import 'auth_repository_contoh.dart';
+import 'auth_repository_live.dart';
+import 'cek_koneksi_repository.dart';
+import 'cek_koneksi_repository_contoh.dart';
+import 'cek_koneksi_repository_live.dart';
+import 'repository_belum_dibuat.dart';
+import 'sumber_data_repository.dart';
+import 'sumber_data_repository_contoh.dart';
+import 'sumber_data_repository_live.dart';
 import 'swing_repository.dart';
 import 'watchlist_repository.dart';
 import 'watchlist_repository_contoh.dart';
@@ -34,32 +34,32 @@ final appConfigProvider = Provider<AppConfig>(
 
 /// Repositori sumber data sesuai mode. Mode tak dikenal jatuh ke live karena
 /// layar galat env sudah mencegah aplikasi sampai ke sini.
-final repositoriSumberDataProvider = Provider<RepositoriSumberData>((ref) {
+final sumberDataRepositoryProvider = Provider<SumberDataRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
-    ModeData.sample => const RepositoriSumberDataContoh(),
-    ModeData.live || null => const RepositoriSumberDataLive(),
+    ModeData.sample => const SumberDataRepositoryContoh(),
+    ModeData.live || null => const SumberDataRepositoryLive(),
   };
 });
 
 /// Repositori autentikasi sesuai mode. Mode sample tidak memakai Supabase dan
 /// tidak butuh login.
-final repositoriAuthProvider = Provider<RepositoriAuth>((ref) {
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
-    ModeData.sample => const RepositoriAuthContoh(),
+    ModeData.sample => const AuthRepositoryContoh(),
     ModeData.live || null =>
-      RepositoriAuthLive(ref.watch(supabaseClientProvider)),
+      AuthRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
 /// Repositori smoke test koneksi (rute debug /cek).
-final repositoriCekKoneksiProvider = Provider<RepositoriCekKoneksi>((ref) {
+final cekKoneksiRepositoryProvider = Provider<CekKoneksiRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
-    ModeData.sample => const RepositoriCekKoneksiContoh(),
+    ModeData.sample => const CekKoneksiRepositoryContoh(),
     ModeData.live || null =>
-      RepositoriCekKoneksiLive(ref.watch(supabaseClientProvider)),
+      CekKoneksiRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zystock/data/repositories/repositori_auth.dart';
+import 'package:zystock/data/repositories/auth_repository.dart';
 import 'package:zystock/features/shell/auth_provider.dart';
 import 'package:zystock/features/shell/pengalihan.dart';
 import 'package:zystock/features/shell/rute.dart';

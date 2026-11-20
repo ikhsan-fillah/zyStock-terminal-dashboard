@@ -3,7 +3,7 @@ import 'dart:io' show SocketException;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'repositori_auth.dart';
+import 'auth_repository.dart';
 
 /// Mengelompokkan galat saat login ke [GalatLogin]. Hanya memeriksa jenis dan
 /// kode galat, tidak pernah membaca atau mencetak pesan/kredensial.
@@ -20,9 +20,9 @@ GalatLogin klasifikasiGalatLogin(Object galat) {
 }
 
 /// Implementasi live memakai Supabase Auth (email dan kata sandi).
-class RepositoriAuthLive implements RepositoriAuth {
+class AuthRepositoryLive implements AuthRepository {
   /// Membuat repositori dari [klien] yang sudah diinisialisasi.
-  const RepositoriAuthLive(this._klien);
+  const AuthRepositoryLive(this._klien);
 
   final SupabaseClient _klien;
 

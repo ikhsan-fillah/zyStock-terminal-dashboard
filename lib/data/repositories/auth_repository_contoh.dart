@@ -1,10 +1,10 @@
-import 'repositori_auth.dart';
+import 'auth_repository.dart';
 
 /// Implementasi contoh (mode sample): tanpa Supabase dan tanpa login. Pengguna
 /// selalu dianggap masuk sebagai pengguna contoh.
-class RepositoriAuthContoh implements RepositoriAuth {
+class AuthRepositoryContoh implements AuthRepository {
   /// Membuat repositori auth contoh.
-  const RepositoriAuthContoh();
+  const AuthRepositoryContoh();
 
   static const SesiPengguna _sesi = SesiPengguna(userId: 'pengguna-contoh');
 

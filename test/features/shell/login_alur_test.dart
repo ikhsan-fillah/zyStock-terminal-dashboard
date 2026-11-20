@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/data/repositories/repositori_auth.dart';
+import 'package:zystock/data/repositories/auth_repository.dart';
 
 import 'fake_auth.dart';
 

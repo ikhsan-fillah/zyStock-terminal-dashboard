@@ -2,12 +2,12 @@
 library;
 
 import '../../core/config/app_config.dart';
-import 'repositori_sumber_data.dart';
+import 'sumber_data_repository.dart';
 
-/// Implementasi [RepositoriSumberData] untuk mode sample.
-class RepositoriSumberDataContoh implements RepositoriSumberData {
+/// Implementasi [SumberDataRepository] untuk mode sample.
+class SumberDataRepositoryContoh implements SumberDataRepository {
   /// Membuat repositori contoh.
-  const RepositoriSumberDataContoh();
+  const SumberDataRepositoryContoh();
 
   @override
   ModeData get mode => ModeData.sample;

@@ -4,13 +4,13 @@ import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../models/hasil_cek.dart';
 import '../supabase/ambil_berhalaman.dart';
-import 'repositori_cek_koneksi.dart';
+import 'cek_koneksi_repository.dart';
 
 /// Implementasi live. HANYA `select` (CLAUDE.md aturan b). Nama tabel dan
 /// kolom dari Lampiran B.1 sampai B.3.
-class RepositoriCekKoneksiLive implements RepositoriCekKoneksi {
+class CekKoneksiRepositoryLive implements CekKoneksiRepository {
   /// Membuat repositori dari [klien] yang sudah diinisialisasi.
-  const RepositoriCekKoneksiLive(this._klien);
+  const CekKoneksiRepositoryLive(this._klien);
 
   final SupabaseClient _klien;
 

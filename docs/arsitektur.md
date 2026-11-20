@@ -10,14 +10,14 @@ Provider Riverpod (di tiap fitur, plus lib/data/repositories/providers.dart)
   │  hanya memanggil antarmuka repositori (abstract class)
   ▼
 Repositori (lib/data/repositories)
-  ├─ antarmuka            RepositoriXxx            (abstract interface class)
-  ├─ implementasi live    RepositoriXxxLive        (Supabase, HANYA membaca)
-  └─ implementasi contoh  RepositoriXxxContoh      (data lokal, tanpa jaringan)
+  ├─ antarmuka            XxxRepository            (abstract interface class)
+  ├─ implementasi live    XxxRepositoryLive        (Supabase, HANYA membaca)
+  └─ implementasi contoh  XxxRepositoryContoh      (data lokal, tanpa jaringan)
 ```
 
 ## Aturan lapis
 - UI tidak mengimpor `supabase_flutter` dan tidak mengimpor `lib/data/supabase/`. Uji pemindai di `test/kebijakan/` (P15) menjaganya.
-- Provider tidak tahu apakah repositori live atau contoh. Pemilihan implementasi terjadi di satu tempat saja (composition root): `repositoriSumberDataProvider` di `lib/data/repositories/providers.dart`, berdasarkan `AppConfig.mode`.
+- Provider tidak tahu apakah repositori live atau contoh. Pemilihan implementasi terjadi di satu tempat saja (composition root): `sumberDataRepositoryProvider` di `lib/data/repositories/providers.dart`, berdasarkan `AppConfig.mode`.
 - Hanya lapis live yang menyentuh Supabase. Semua baca (CLAUDE.md aturan b); satu-satunya tulis adalah tabel `watchlist`.
 - `lib/core/*` murni Dart: tanpa UI, tanpa Supabase. Mudah diuji.
 
@@ -84,7 +84,7 @@ Murni Dart: tanpa Flutter, tanpa Supabase (dijaga `test/kebijakan/core_tanpa_flu
 - **Composition root** `main()`: di mode live, `inisialisasiSupabase` dijalankan sebelum `runApp`, kliennya dipasang lewat `supabaseClientProvider.overrideWithValue`. Bila gagal, aplikasi menampilkan layar galat "Gagal menyiapkan koneksi ke Supabase" tanpa detail (bisa memuat konfigurasi). Mode sample tidak menyentuh Supabase.
 - **Sesi aman**: `SecureLocalStorage` (turunan `LocalStorage` milik paket) menyimpan sesi di `flutter_secure_storage` (Windows: terenkripsi), bukan SharedPreferences (berkas JSON teks biasa). Verifier PKCE juga dialihkan ke penyimpanan aman (`SecureGotrueAsyncStorage`). Build Windows dengan `flutter_secure_storage` 11.2.0 berhasil tanpa komponen tambahan (tidak butuh ATL).
 - **Pemulihan sesi**: begitu `Supabase.initialize` selesai, sesi tersimpan sudah terpasang sebagai `currentSession` (`setInitialSession`). Pembaruan token yang gagal memancarkan `signedOut`. Karena itu status auth hanya dua keadaan, `AuthMasuk` dan `AuthKeluar`, tanpa layar "memuat".
-- **Tiga lapis auth**: `RepositoriAuth` (antarmuka; hanya `SesiPengguna(userId)`, tanpa token/email), `RepositoriAuthLive`, `RepositoriAuthContoh`; `AuthNotifier` (`authProvider`) dan `LoginController` di `features/shell`. Pesan galat login (Bahasa Indonesia): kredensial salah, tidak ada jaringan, tak terduga. Pengelompokan galat memeriksa jenis dan kode (`invalid_credentials`), tidak pernah membaca pesan. Email dan kata sandi tidak disimpan di state dan tidak dicatat.
+- **Tiga lapis auth**: `AuthRepository` (antarmuka; hanya `SesiPengguna(userId)`, tanpa token/email), `AuthRepositoryLive`, `AuthRepositoryContoh`; `AuthNotifier` (`authProvider`) dan `LoginController` di `features/shell`. Pesan galat login (Bahasa Indonesia): kredensial salah, tidak ada jaringan, tak terduga. Pengelompokan galat memeriksa jenis dan kode (`invalid_credentials`), tidak pernah membaca pesan. Email dan kata sandi tidak disimpan di state dan tidak dicatat.
 - **Router**: belum masuk dialihkan ke `/login`, sudah masuk dari `/login` ke `/` (fungsi murni `tentukanPengalihan`). Rute debug `/cek` hanya ada di `kDebugMode` (`/galeri` sudah dibuang di p07a).
 - **Mode sample**: tanpa Supabase dan tanpa login; bar atas sementara menampilkan tag amber "DATA CONTOH · MOCKUP". Tombol Keluar (live saja) hanya placeholder sampai P6.
 - **`ambilBerhalaman`** (`lib/data/supabase/ambil_berhalaman.dart`): menggabungkan halaman `range()`. Karena batas baris server belum terverifikasi (PERLU DICEK), ia tidak menganggap halaman pendek sebagai akhir; ia berhenti pada halaman kosong (satu permintaan tambahan). Ada pagar `batasHalaman`.
@@ -96,7 +96,7 @@ Murni Dart: tanpa Flutter, tanpa Supabase (dijaga `test/kebijakan/core_tanpa_flu
 - **Parsing defensif** (`json_helper.dart`): `toDoubleOrNull` menerima int, double, String; `PembacaJson` membedakan kolom WAJIB (kunci/identitas: hilang atau null melempar `ParsingGalat` bertabel dan berkolom) dan OPSIONAL (hilang, null, atau string kosong menjadi null). Nilai yang ada tetapi sampah ("abc") tetap melempar, tidak diam-diam menjadi null. Kolom ekstra diabaikan. Galat tidak memuat nilai data. 0 sungguhan tetap 0.
 - **`prob_up`** didokumentasikan di `MlPrediction` sebagai peluang menyentuh batas ATAS lebih dulu, bukan peluang naik; bandingkan dengan `base_rate`.
 - **Kolom yang SENGAJA tidak dimuat** karena namanya tidak tercatat di kontrak (aturan i): `ml_cycle.out5_*`/`out10_*`, kolom saham `ml_cycle`, `market_signal.news_*`. Daftar lengkap di `docs/permintaan-skema.md`.
-- **Antarmuka** (`abstract interface class`): `HargaRepository`, `WatchlistRepository`, `MlRepository`, `BrokerRepository`, `SwingRepository`, `BeritaRepository`, masing-masing dengan implementasi live dan contoh. Harga dan Watchlist sudah lengkap (live baca-saja, contoh dari generator deterministik). ML, Broker, Swing, Berita berupa kerangka yang melempar `UnimplementedError` menyebut tahapnya (`repositori_belum_dibuat.dart`). Penamaan P5 mengikuti panduan (`HargaRepository`); repositori P1/P4 memakai awalan Indonesia (`RepositoriAuth`). Kedua gaya hidup berdampingan sampai diseragamkan.
+- **Antarmuka** (`abstract interface class`): `HargaRepository`, `WatchlistRepository`, `MlRepository`, `BrokerRepository`, `SwingRepository`, `BeritaRepository`, masing-masing dengan implementasi live dan contoh. Harga dan Watchlist sudah lengkap (live baca-saja, contoh dari generator deterministik). ML, Broker, Swing, Berita berupa kerangka yang melempar `UnimplementedError` menyebut tahapnya (`repository_belum_dibuat.dart`). Penamaan seragam `XxxRepository` (disamakan di p07b; sebelumnya repositori P1/P4 memakai awalan `Repositori…`: `AuthRepository`, `CekKoneksiRepository`, `SumberDataRepository` dulunya `RepositoriAuth`, `RepositoriCekKoneksi`, `RepositoriSumberData`). Berkas mengikuti pola `xxx_repository[_live|_contoh].dart`.
 - **Harga live**: `HargaRepositoryLive.muatBar` mengambil terbaru dulu (`order('trade_date', ascending: false)`), berhalaman dan dibatasi `jumlah` (bawaan 1.300), lalu membalik ke urutan naik di Dart. `ascending:` ditulis eksplisit pada setiap `order()`. `ambilBerhalaman` kini punya `maksBaris`: permintaan terakhir diperkecil dan tidak ada permintaan tambahan setelah batas tercapai.
 - **Provider** di `lib/data/repositories/providers.dart`: `hargaRepositoryProvider`, `watchlistRepositoryProvider`, `mlRepositoryProvider`, `brokerRepositoryProvider`, `swingRepositoryProvider`, `beritaRepositoryProvider`.
 - **/cek**: ditambah kartu "d. HargaRepository" dengan tombol "Muat 5 tahun BBCA" yang menampilkan jumlah bar, tanggal awal-akhir, `n_bars` dari `v_price_freshness`, kecocokannya, dan apakah lebih dari 1.000 bar.

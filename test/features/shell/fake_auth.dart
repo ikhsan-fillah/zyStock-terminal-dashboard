@@ -6,11 +6,11 @@ import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
-import 'package:zystock/data/repositories/repositori_auth.dart';
+import 'package:zystock/data/repositories/auth_repository.dart';
 
 /// Repositori auth tiruan untuk uji: bisa diatur hasil login-nya dan
 /// memancarkan perubahan sesi.
-class AuthTiruan implements RepositoriAuth {
+class AuthTiruan implements AuthRepository {
   AuthTiruan({this.sesi, this.hasilMasuk = const LoginGagal(GalatLogin.kredensialSalah)});
 
   SesiPengguna? sesi;
@@ -57,7 +57,7 @@ Widget bungkusLive(AuthTiruan auth, Widget anak) => ProviderScope(
           supabasePublishableKey: 'kunci-uji',
           modeMentah: 'live',
         )),
-        repositoriAuthProvider.overrideWithValue(auth),
+        authRepositoryProvider.overrideWithValue(auth),
         // Layar Utama membaca harga dan watchlist; tanpa Supabase pakai contoh.
         hargaRepositoryProvider
             .overrideWithValue(const HargaRepositoryContoh()),

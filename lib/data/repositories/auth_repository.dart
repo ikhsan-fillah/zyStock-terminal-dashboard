@@ -48,7 +48,7 @@ final class LoginGagal extends HasilLogin {
 }
 
 /// Repositori autentikasi.
-abstract interface class RepositoriAuth {
+abstract interface class AuthRepository {
   /// Sesi saat ini, atau null bila belum masuk. Sesi tersimpan sudah terpasang
   /// begitu inisialisasi selesai.
   SesiPengguna? get sesiSaatIni;

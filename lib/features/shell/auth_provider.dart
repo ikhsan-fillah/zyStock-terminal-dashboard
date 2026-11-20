@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/providers.dart';
-import '../../data/repositories/repositori_auth.dart';
+import '../../data/repositories/auth_repository.dart';
 
 /// Status autentikasi untuk UI dan router.
 sealed class StatusAuth {
@@ -25,12 +25,12 @@ final class AuthKeluar extends StatusAuth {
   const AuthKeluar();
 }
 
-/// Mengikuti sesi dari [RepositoriAuth]. Sesi tersimpan sudah terpasang saat
+/// Mengikuti sesi dari [AuthRepository]. Sesi tersimpan sudah terpasang saat
 /// Supabase selesai diinisialisasi, jadi tidak ada keadaan "memuat".
 class AuthNotifier extends Notifier<StatusAuth> {
   @override
   StatusAuth build() {
-    final repo = ref.watch(repositoriAuthProvider);
+    final repo = ref.watch(authRepositoryProvider);
     final langganan = repo.perubahanSesi.listen(
       (sesi) => state = _dari(sesi),
       // Galat aliran (mis. gagal menyegarkan token tanpa jaringan) tidak boleh
@@ -50,7 +50,7 @@ class AuthNotifier extends Notifier<StatusAuth> {
     required String kataSandi,
   }) async {
     final hasil = await ref
-        .read(repositoriAuthProvider)
+        .read(authRepositoryProvider)
         .masuk(email: email, kataSandi: kataSandi);
     if (hasil is LoginBerhasil) state = AuthMasuk(hasil.sesi);
     return hasil;
@@ -58,7 +58,7 @@ class AuthNotifier extends Notifier<StatusAuth> {
 
   /// Keluar. Status menjadi [AuthKeluar] bila sesi memang sudah hilang.
   Future<void> keluar() async {
-    final repo = ref.read(repositoriAuthProvider);
+    final repo = ref.read(authRepositoryProvider);
     await repo.keluar();
     state = _dari(repo.sesiSaatIni);
   }

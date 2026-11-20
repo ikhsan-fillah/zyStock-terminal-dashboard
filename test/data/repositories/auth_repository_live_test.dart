@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:zystock/data/repositories/repositori_auth.dart';
-import 'package:zystock/data/repositories/repositori_auth_live.dart';
+import 'package:zystock/data/repositories/auth_repository.dart';
+import 'package:zystock/data/repositories/auth_repository_live.dart';
 
 void main() {
   group('klasifikasiGalatLogin', () {

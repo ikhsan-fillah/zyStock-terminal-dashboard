@@ -4,12 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/data/models/hasil_cek.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/data/repositories/repositori_cek_koneksi.dart';
-import 'package:zystock/data/repositories/repositori_cek_koneksi_contoh.dart';
+import 'package:zystock/data/repositories/cek_koneksi_repository.dart';
+import 'package:zystock/data/repositories/cek_koneksi_repository_contoh.dart';
 import 'package:zystock/features/shell/layar_cek.dart';
 import 'package:zystock/ui/tema/zy_theme.dart';
 
-class _CekTiruan implements RepositoriCekKoneksi {
+class _CekTiruan implements CekKoneksiRepository {
   _CekTiruan(this.hasil);
   final HasilCek hasil;
   int dipanggil = 0;
@@ -21,12 +21,12 @@ class _CekTiruan implements RepositoriCekKoneksi {
   }
 }
 
-Future<void> _tampilkan(WidgetTester tester, RepositoriCekKoneksi repo) async {
+Future<void> _tampilkan(WidgetTester tester, CekKoneksiRepository repo) async {
   tester.view.physicalSize = const Size(1100, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
-    overrides: [repositoriCekKoneksiProvider.overrideWithValue(repo)],
+    overrides: [cekKoneksiRepositoryProvider.overrideWithValue(repo)],
     child: MaterialApp(theme: buatTemaZy(), home: const LayarCek()),
   ));
   await tester.pumpAndSettle();
@@ -35,7 +35,7 @@ Future<void> _tampilkan(WidgetTester tester, RepositoriCekKoneksi repo) async {
 void main() {
   testWidgets('menampilkan jumlah bar, tanggal terakhir, freshness, watchlist',
       (tester) async {
-    await _tampilkan(tester, const RepositoriCekKoneksiContoh());
+    await _tampilkan(tester, const CekKoneksiRepositoryContoh());
     expect(find.text('1.300'), findsNWidgets(2), reason: 'jumlah bar dan n_bars');
     expect(find.text('Sel 17 Nov 2026'), findsOneWidget);
     expect(find.text('ticker'), findsWidgets);
@@ -97,8 +97,8 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(ProviderScope(
         overrides: [
-          repositoriCekKoneksiProvider
-              .overrideWithValue(const RepositoriCekKoneksiContoh()),
+          cekKoneksiRepositoryProvider
+              .overrideWithValue(const CekKoneksiRepositoryContoh()),
           hargaRepositoryProvider
               .overrideWithValue(const HargaRepositoryContoh()),
         ],

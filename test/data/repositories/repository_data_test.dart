@@ -4,7 +4,7 @@ import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/data/models/json_helper.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/harga_repository_live.dart';
-import 'package:zystock/data/repositories/repositori_belum_dibuat.dart';
+import 'package:zystock/data/repositories/repository_belum_dibuat.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/data/repositories/watchlist_repository_live.dart';
 
