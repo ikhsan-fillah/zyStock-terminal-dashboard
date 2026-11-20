@@ -24,7 +24,7 @@ import 'scene_chart.dart';
 /// tidak bergantung pada tinggi panel.
 const double tinggiChart = 392;
 
-/// Rentang bawaan (USULAN: 120H, rentang terbesar dari kanvas).
+/// Rentang bawaan: 120H, rentang terbesar dari kanvas (PUTUSAN, disetujui Ikhsan).
 const RentangChart rentangBawaan = RentangChart.h120;
 
 /// Chart harga harian satu saham: candlestick, MA20, MA50, volume, RSI, dan

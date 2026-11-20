@@ -13,7 +13,7 @@ enum RentangChart {
   /// 120 hari bursa (artboard).
   h120(120, '120H'),
 
-  /// 1 tahun, 250 bar. USULAN (bukan dari kanvas).
+  /// 1 tahun, 250 bar (hari bursa). PUTUSAN: disetujui Ikhsan di P8.
   y1(250, '1Y');
 
   const RentangChart(this.jumlahBar, this.label);
