@@ -81,7 +81,7 @@ final hargaRepositoryProvider = Provider<HargaRepository>((ref) {
 final watchlistRepositoryProvider = Provider<WatchlistRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
-    ModeData.sample => const WatchlistRepositoryContoh(),
+    ModeData.sample => WatchlistRepositoryContoh(),
     ModeData.live || null =>
       WatchlistRepositoryLive(ref.watch(supabaseClientProvider)),
   };

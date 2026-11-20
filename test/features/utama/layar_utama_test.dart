@@ -110,18 +110,25 @@ void main() {
     testWidgets('kolom header watchlist: Kode, 20 hari, Tutup, Ubah, B',
         (tester) async {
       await _buka(tester);
-      for (final h in ['Kode', '20 hari', 'Tutup', 'Ubah', 'B']) {
+      for (final h in ['Kode', '20 hari', 'Tutup', 'Ubah']) {
         expect(find.descendant(of: find.byType(PanelWatchlist), matching: find.text(h)),
             findsOneWidget,
             reason: h);
       }
+      // "B": satu di header + satu penanda nonaktif di tiap dari empat saham.
+      expect(
+          find.descendant(of: find.byType(PanelWatchlist), matching: find.text('B')),
+          findsNWidgets(5));
     });
 
-    testWidgets('penanda B nonaktif: "Broker -/7" dan tombol Tambah mati',
+    testWidgets('penanda B nonaktif ("Broker -/7") dan tombol Tambah hidup (P7)',
         (tester) async {
       await _buka(tester);
       expect(find.text('Broker -/7'), findsOneWidget);
       expect(find.text('+ Tambah'), findsOneWidget);
+      await tester.tap(find.text('+ Tambah'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kode saham (4 huruf)'), findsOneWidget);
     });
   });
 

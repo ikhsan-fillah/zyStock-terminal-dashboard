@@ -62,7 +62,7 @@ Widget bungkusLive(AuthTiruan auth, Widget anak) => ProviderScope(
         hargaRepositoryProvider
             .overrideWithValue(const HargaRepositoryContoh()),
         watchlistRepositoryProvider
-            .overrideWithValue(const WatchlistRepositoryContoh()),
+            .overrideWithValue(WatchlistRepositoryContoh()),
       ],
       child: anak,
     );

@@ -14,8 +14,18 @@ import 'package:flutter_test/flutter_test.dart';
 ///  2. `.rpc(` dilarang (rpc bisa menulis);
 ///  3. rantai `.from('tabel') ... .insert(|.update(|.upsert(|.delete(` dilarang;
 ///  4. `.upsert(` dilarang di mana pun.
-/// Berkas `lib/data/repositories/watchlist_*` dikecualikan dari aturan 2 sampai 4.
+/// Pengecualian (P7): berkas `lib/data/repositories/watchlist_*` boleh
+/// `.insert(` dan `.update(`, tetapi HANYA pada tabel `watchlist` (literal
+/// `'watchlist'` atau `WatchlistItem.tabel`). `.delete(`, `.upsert(`, dan
+/// `.rpc(` tetap dilarang di sana: aplikasi hanya menambah dan menonaktifkan.
 final RegExp _fromKlien = RegExp(r'(?:\b[a-z_]\w*|\))\s*\.from\(');
+
+/// Rantai tulis: `.from(<tabel>) ... .insert|update|upsert|delete(`.
+final RegExp _rantaiTulis = RegExp(
+    r'(?:\b[a-z_]\w*|\))\s*\.from\(\s*([^)]*?)\s*\)([^;]*?)\.(insert|update|upsert|delete)\(',
+    dotAll: true);
+
+const Set<String> _tabelBolehDitulis = {"'watchlist'", 'WatchlistItem.tabel'};
 
 List<String> temukanPelanggaran(String jalur, String sumber) {
   final hasil = <String>[];
@@ -32,17 +42,22 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
   if (!dalamRepositori && _fromKlien.hasMatch(kode)) {
     hasil.add('$j: .from(...) hanya boleh di lib/data/repositories/');
   }
-  if (boleh) return hasil;
   if (RegExp(r'\.rpc\(').hasMatch(kode)) {
     hasil.add('$j: .rpc( dilarang');
   }
-  if (RegExp(r'''(?:\b[a-z_]\w*|\))\s*\.from\([^;]*?\.(insert|update|upsert|delete)\(''',
-          dotAll: true)
-      .hasMatch(kode)) {
-    hasil.add('$j: rantai .from(...) memanggil insert/update/upsert/delete');
-  }
   if (RegExp(r'\.upsert\(').hasMatch(kode)) {
     hasil.add('$j: .upsert( dilarang');
+  }
+  for (final m in _rantaiTulis.allMatches(kode)) {
+    final tabel = m.group(1)!.trim();
+    final metode = m.group(3)!;
+    if (!boleh) {
+      hasil.add('$j: rantai .from(...) memanggil insert/update/upsert/delete');
+    } else if (metode == 'delete') {
+      hasil.add('$j: .delete( dilarang (hanya nonaktifkan, bukan hapus)');
+    } else if (metode != 'upsert' && !_tabelBolehDitulis.contains(tabel)) {
+      hasil.add('$j: .$metode( hanya boleh pada tabel watchlist, bukan $tabel');
+    }
   }
   return hasil;
 }
@@ -120,6 +135,57 @@ final x = List.from(y);
 
     test('watchlist_* boleh menulis (P7)', () {
       const s = "await c.from('watchlist').insert({'ticker': 'BBCA'});";
+      expect(
+          temukanPelanggaran('lib/data/repositories/watchlist_live.dart', s),
+          isEmpty);
+    });
+
+    test('watchlist_* boleh insert dan update lewat WatchlistItem.tabel', () {
+      const s = '''
+await _klien
+    .from(WatchlistItem.tabel)
+    .update({'is_active': false})
+    .eq('ticker', kode)
+    .select('ticker');
+''';
+      expect(
+          temukanPelanggaran('lib/data/repositories/watchlist_live.dart', s),
+          isEmpty);
+    });
+
+    test('watchlist_*: menulis ke tabel LAIN ditolak', () {
+      const s = "await c.from('ml_prediction').insert({'a': 1});";
+      expect(
+          temukanPelanggaran('lib/data/repositories/watchlist_live.dart', s),
+          isNotEmpty);
+    });
+
+    test('watchlist_*: tabel lain lewat konstanta ditolak', () {
+      const s = 'await c.from(PriceBar.tabel).update({});';
+      expect(
+          temukanPelanggaran('lib/data/repositories/watchlist_live.dart', s),
+          isNotEmpty);
+    });
+
+    test('watchlist_*: delete, upsert, dan rpc tetap ditolak', () {
+      for (final s in [
+        "await c.from('watchlist').delete().eq('a', 1);",
+        "await c.from('watchlist').upsert({'a': 1});",
+        "await c.rpc('f');",
+      ]) {
+        expect(
+            temukanPelanggaran('lib/data/repositories/watchlist_live.dart', s),
+            isNotEmpty,
+            reason: s);
+      }
+    });
+
+    test('watchlist_*: select lalu insert di pernyataan terpisah, keduanya sah',
+        () {
+      const s = '''
+final ada = await c.from(WatchlistItem.tabel).select('ticker').limit(1);
+final baru = await c.from('watchlist').insert({'ticker': k}).select('ticker');
+''';
       expect(
           temukanPelanggaran('lib/data/repositories/watchlist_live.dart', s),
           isEmpty);

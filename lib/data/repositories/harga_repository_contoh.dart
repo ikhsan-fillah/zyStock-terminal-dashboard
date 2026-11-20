@@ -4,15 +4,28 @@ import '../models/freshness_row.dart';
 import '../models/price_bar.dart';
 import 'harga_repository.dart';
 
+/// Kode contoh yang tidak punya data harga sama sekali (untuk mencoba
+/// penolakan "belum ada datanya" di mode sample).
+const String kodeTanpaDataContoh = 'ZZZZ';
+
+/// Kode contoh yang baru ditambahkan: hanya [jumlahBarKodeBaruContoh] bar,
+/// jadi tampil "backfill" (kurang dari 60 bar).
+const String kodeBaruContoh = 'BARU';
+
+/// Jumlah bar [kodeBaruContoh].
+const int jumlahBarKodeBaruContoh = 12;
+
 /// Implementasi contoh [HargaRepository]: bar deterministik dari
-/// [buatBarContoh], tanpa jaringan. Semua kode dianggap punya data.
+/// [buatBarContoh], tanpa jaringan. Semua kode dianggap punya data, kecuali
+/// [kodeTanpaDataContoh] (kosong) dan [kodeBaruContoh] (riwayat pendek).
 class HargaRepositoryContoh implements HargaRepository {
   /// Membuat repositori contoh.
   const HargaRepositoryContoh();
 
   @override
   Future<List<PriceBar>> bar(String ticker, {int jumlah = 1300}) async {
-    final semua = buatBarContoh(ticker);
+    if (ticker == kodeTanpaDataContoh) return [];
+    final semua = _semua(ticker);
     final ambil = semua.length > jumlah ? semua.sublist(semua.length - jumlah) : semua;
     return [
       for (final b in ambil)
@@ -31,7 +44,8 @@ class HargaRepositoryContoh implements HargaRepository {
 
   @override
   Future<FreshnessRow?> kesegaran(String ticker) async {
-    final semua = buatBarContoh(ticker);
+    if (ticker == kodeTanpaDataContoh) return null;
+    final semua = _semua(ticker);
     return FreshnessRow(
       ticker: ticker,
       isMacro: isIndeks(ticker),
@@ -41,5 +55,12 @@ class HargaRepositoryContoh implements HargaRepository {
       nBars: semua.length,
       status: 'segar',
     );
+  }
+
+  static List<BarContoh> _semua(String ticker) {
+    final semua = buatBarContoh(ticker);
+    return ticker == kodeBaruContoh
+        ? semua.sublist(semua.length - jumlahBarKodeBaruContoh)
+        : semua;
   }
 }

@@ -3,7 +3,8 @@ import 'json_helper.dart';
 /// Satu baris `watchlist` milik pengguna. `user_id` tidak dibaca.
 ///
 /// IHSG (`^JKSE`) hanya ada di aplikasi dan tidak masuk tabel ini. Tabel ini
-/// TIDAK punya kolom penanda broker (Q3).
+/// belum punya kolom penanda broker; kolom `broker_collect` diminta di
+/// `docs/permintaan-skema.md` (B5, Q3 disetujui Ikhsan).
 class WatchlistItem {
   /// Membuat item.
   const WatchlistItem({
@@ -12,6 +13,7 @@ class WatchlistItem {
     this.isActive,
     this.note,
     this.createdAt,
+    this.brokerCollect,
   });
 
   /// Membaca baris `watchlist`. Wajib: `id`, `ticker`.
@@ -23,13 +25,16 @@ class WatchlistItem {
       isActive: p.boolOpsional('is_active'),
       note: p.teksOpsional('note'),
       createdAt: p.waktuOpsional('created_at'),
+      brokerCollect: p.boolOpsional('broker_collect'),
     );
   }
 
   /// Nama tabel.
   static const String tabel = 'watchlist';
 
-  /// Kolom untuk `select(...)` (tanpa `user_id`).
+  /// Kolom untuk `select(...)` (tanpa `user_id`). Sengaja TANPA
+  /// `broker_collect`: memilih kolom yang belum ada membuat seluruh permintaan
+  /// gagal. Tambahkan setelah kolomnya dibuat di database.
   static const String kolomSelect = 'id, ticker, is_active, note, created_at';
 
   /// Kunci baris. Tipe kolom di database tidak tercatat di kontrak (PERLU
@@ -47,6 +52,10 @@ class WatchlistItem {
 
   /// Waktu dibuat.
   final DateTime? createdAt;
+
+  /// Penanda ikut koleksi broker. Null = kolom tidak ada di baris yang dibaca
+  /// (keadaan sekarang), BUKAN "tidak ikut".
+  final bool? brokerCollect;
 
   /// Apakah item aktif (`is_active == true`).
   bool get aktif => isActive == true;

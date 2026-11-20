@@ -15,7 +15,10 @@ import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../../core/watchlist/riwayat.dart';
 import '../shell/saham_terpilih.dart';
+import '../watchlist/belum_ada_riwayat.dart';
+import '../watchlist/data_watchlist.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
 
@@ -32,13 +35,18 @@ class PanelChart extends ConsumerWidget {
     final bar = ref.watch(barUtamaProvider(kode));
     final segar = ref.watch(kesegaranProvider(kode));
     final nama = labelKode(kode);
+    final backfill = !isIndeks(kode) &&
+        ref.watch(statusRiwayatProvider(kode)) == StatusRiwayat.backfill;
 
     return ZyPanel(
       judul: 'Chart · $nama',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          bar.when(
+          if (backfill)
+            _JudulSementara(nama: nama, teks: 'Riwayat harga belum cukup')
+          else
+            bar.when(
             loading: () => _JudulSementara(nama: nama, teks: 'Memuat harga…'),
             error: (_, _) => _JudulSementara(
               nama: nama,
@@ -52,7 +60,10 @@ class PanelChart extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          ZyEmptyState(
+          if (backfill)
+            BelumAdaRiwayat(kode: kode)
+          else
+            ZyEmptyState(
             judul: 'Chart $nama belum dibuat',
             penjelasan: 'Grafik harga, volume, RSI, dan MACD dikerjakan di tahap '
                 'berikutnya (P8).',

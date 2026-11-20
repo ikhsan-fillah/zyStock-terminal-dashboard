@@ -1,20 +1,45 @@
 import '../models/watchlist_item.dart';
+import 'watchlist_galat.dart';
 import 'watchlist_repository.dart';
 
-/// Implementasi contoh [WatchlistRepository]: empat saham tetap (sama dengan
-/// watchlist aktif di kontrak data), tanpa jaringan.
+/// Implementasi contoh [WatchlistRepository]: mulai dari empat saham (sama
+/// dengan watchlist aktif di kontrak data), tanpa jaringan. Menambah dan
+/// menonaktifkan hanya mengubah daftar di memori selama aplikasi berjalan.
 class WatchlistRepositoryContoh implements WatchlistRepository {
-  /// Membuat repositori contoh.
-  const WatchlistRepositoryContoh();
+  /// Membuat repositori contoh dengan empat saham awal.
+  WatchlistRepositoryContoh()
+      : _item = [
+          for (final (i, kode) in ['BBCA', 'CUAN', 'DOOH', 'MMIX'].indexed)
+            WatchlistItem(id: 'contoh-${i + 1}', ticker: kode, isActive: true),
+        ];
 
-  static const List<WatchlistItem> _item = [
-    WatchlistItem(id: 'contoh-1', ticker: 'BBCA', isActive: true),
-    WatchlistItem(id: 'contoh-2', ticker: 'CUAN', isActive: true),
-    WatchlistItem(id: 'contoh-3', ticker: 'DOOH', isActive: true),
-    WatchlistItem(id: 'contoh-4', ticker: 'MMIX', isActive: true),
-  ];
+  final List<WatchlistItem> _item;
 
   @override
-  Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) async =>
-      hanyaAktif ? _item.where((e) => e.aktif).toList() : List.of(_item);
+  Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) async {
+    final hasil = hanyaAktif ? _item.where((e) => e.aktif).toList() : [..._item];
+    return hasil..sort((a, b) => a.ticker.compareTo(b.ticker));
+  }
+
+  @override
+  Future<HasilTulisWatchlist> tambah(String kode) async {
+    final i = _item.indexWhere((e) => e.ticker == kode);
+    if (i < 0) {
+      _item.add(WatchlistItem(
+          id: 'contoh-${_item.length + 1}', ticker: kode, isActive: true));
+      return HasilTulisWatchlist.ditambahkan;
+    }
+    if (_item[i].aktif) return HasilTulisWatchlist.sudahAktif;
+    _item[i] = WatchlistItem(id: _item[i].id, ticker: kode, isActive: true);
+    return HasilTulisWatchlist.diaktifkanKembali;
+  }
+
+  @override
+  Future<void> nonaktifkan(String kode) async {
+    final i = _item.indexWhere((e) => e.ticker == kode && e.aktif);
+    if (i < 0) {
+      throw WatchlistGalat('$kode tidak ditemukan di watchlist aktif.');
+    }
+    _item[i] = WatchlistItem(id: _item[i].id, ticker: kode, isActive: false);
+  }
 }

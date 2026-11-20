@@ -22,7 +22,7 @@ menyebut apa yang tidak ada di kontrak data v0.1 dan efeknya di aplikasi.
 | B2 | Q7 | Tempat menyimpan hasil analisa swing; kalimat permintaan menyebut `analysis_result`. | Satu konstanta `targetSimpanSwing` di `lib/core/swing/kalimat_permintaan.dart`. |
 | B3 | Q8, berita | `market_news` tidak punya kode saham per berita, cuplikan RSS, label sentimen (positif/negatif/netral/belum dinilai), ringkasan AI, nama model, versi prompt, waktu penilaian. Tabel juga 0 baris. | Field itu di `NewsItem` hanya terisi dari implementasi contoh (P13). |
 | B4 | Q5, broker | Sumber "net semua" dan "net asing" per hari (fungsi Python), definisi "asing", dan penanda broker asing. Tabel broker kosong sejak 18 Nov 2026. | Bentuk `BrokerRow`/`BrokerRingkasan` USULAN; tanpa pemetaan kolom (P11). |
-| B5 | Q3 | Penanda broker pada `watchlist` (Broker n/7). | Tidak ada kolomnya. |
+| B5 | Q3 | Tambah kolom `watchlist.broker_collect boolean not null default false` untuk penanda "B" (ikut koleksi broker, maks. 7). Disetujui Ikhsan 20 Nov 2026 sebagai arah; pembuatannya lewat thread ML. Aplikasi baru boleh menulis kolom ini setelah ada, dan kolom itu harus ikut ditambahkan ke `WatchlistItem.kolomSelect`. | Tombol B nonaktif dengan tooltip; "Broker -/7"; tidak ada yang disimpan ke tabel mana pun. |
 
 ## C. Informasi operasional (bukan perubahan skema)
 - Batas baris per permintaan API (`max_rows`) di setelan project: PERLU DICEK. Aplikasi memakai `ambilBerhalaman` yang tidak bergantung pada angkanya.

@@ -1,8 +1,35 @@
 import '../models/watchlist_item.dart';
 
-/// Repositori watchlist milik pengguna. Baru membaca; menambah dan
-/// menonaktifkan baris (satu-satunya penulisan yang diizinkan) dibuat di P7.
+/// Hasil menambahkan saham ke watchlist.
+enum HasilTulisWatchlist {
+  /// Baris baru dibuat (`is_active = true`).
+  ditambahkan,
+
+  /// Baris lama yang tidak aktif diaktifkan lagi (tanpa insert baru).
+  diaktifkanKembali,
+
+  /// Kode sudah aktif; tidak ada yang diubah.
+  sudahAktif,
+}
+
+/// Repositori watchlist milik pengguna. Menulis hanya dua hal (CLAUDE.md
+/// aturan b): menambah baris dan menonaktifkan baris milik sendiri. Tidak ada
+/// penghapusan sungguhan.
 abstract interface class WatchlistRepository {
   /// Baris watchlist urut kode. Bawaan hanya yang aktif.
   Future<List<WatchlistItem>> baca({bool hanyaAktif = true});
+
+  /// Menambahkan [kode] (4 huruf kapital, sudah divalidasi pemanggil). Bila
+  /// barisnya ada tetapi tidak aktif, diaktifkan lagi. `user_id` TIDAK dikirim;
+  /// database mengisinya dari `auth.uid()`.
+  ///
+  /// Melempar `WatchlistGalat` (pesan Indonesia) bila gagal.
+  Future<HasilTulisWatchlist> tambah(String kode);
+
+  /// Menonaktifkan [kode] (`is_active = false`), bukan menghapus baris, supaya
+  /// riwayat utuh dan cron berhenti meng-ingest (disetujui Ikhsan).
+  ///
+  /// Melempar `WatchlistGalat` bila gagal atau kode tidak ada di watchlist
+  /// aktif.
+  Future<void> nonaktifkan(String kode);
 }

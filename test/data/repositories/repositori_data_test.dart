@@ -144,13 +144,13 @@ void main() {
 
   group('WatchlistRepositoryContoh', () {
     test('empat saham aktif dari kontrak data', () async {
-      final item = await const WatchlistRepositoryContoh().baca();
+      final item = await WatchlistRepositoryContoh().baca();
       expect(item.map((e) => e.ticker), ['BBCA', 'CUAN', 'DOOH', 'MMIX']);
       expect(item.every((e) => e.aktif), isTrue);
     });
 
     test('IHSG tidak masuk watchlist', () async {
-      final item = await const WatchlistRepositoryContoh().baca(hanyaAktif: false);
+      final item = await WatchlistRepositoryContoh().baca(hanyaAktif: false);
       expect(item.any((e) => e.ticker.startsWith('^')), isFalse);
     });
   });
