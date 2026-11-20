@@ -6,6 +6,7 @@ import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/detail/layar_detail.dart';
+import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/features/utama/chart/chart_harga.dart';
 import 'package:zystock/features/utama/layar_utama.dart';
@@ -170,8 +171,10 @@ void main() {
 
       expect(find.text('CHART · BBCA'), findsOneWidget);
       expect(find.text('CHART · IHSG'), findsNothing);
-      expect(find.text('ANALISA SWING · BBCA'), findsOneWidget);
-      expect(find.text('Belum ada analisa swing untuk BBCA'), findsOneWidget);
+      // Panel swing ringkas: judul tetap, kode ada di header (P12). BBCA
+      // punya analisa contoh; saham tanpa analisa ditulis "Belum ada analisa".
+      expect(find.text('ANALISA SWING · CLAUDE'), findsOneWidget);
+      expect(find.textContaining('Analisa per '), findsOneWidget);
       expect(find.text('ML · BBCA'.toUpperCase()), findsOneWidget);
       expect(find.textContaining('vs base'), findsOneWidget);
       // Harga BBCA bilangan bulat (bukan 2 desimal).
@@ -228,7 +231,7 @@ void main() {
       await _buka(tester);
       final wl = tester.getSize(find.byType(PanelWatchlist));
       expect(wl, const Size(290, 580));
-      final swing = _ukuranPanel(tester, 'ANALISA SWING · IHSG');
+      final swing = _ukuranPanel(tester, 'ANALISA SWING · CLAUDE');
       expect(swing, const Size(370, 580));
       final chart = _ukuranPanel(tester, 'CHART · IHSG');
       expect(chart.height, 580);
@@ -319,7 +322,9 @@ void main() {
     testWidgets('SWING KODE dan NEWS KODE', (tester) async {
       await _buka(tester);
       await _ketik(tester, 'SWING TLKM');
-      expect(find.text('ANALISA SWING · TLKM'), findsOneWidget);
+      expect(find.byType(LayarSwing), findsOneWidget);
+      expect(find.text('MINTA ANALISA · TLKM'), findsOneWidget);
+      expect(find.text('HASIL ANALISA · TLKM'), findsOneWidget);
       await _ketik(tester, 'NEWS ASII');
       expect(find.text('BERITA · ASII'), findsOneWidget);
     });

@@ -2,26 +2,15 @@
 ///
 /// Seluruhnya PERLU SKEMA (Q6): `analysis_result` tidak punya kolom entry, SL,
 /// TP1, TP2, keyakinan, atau hasil. Hanya dipakai oleh implementasi contoh
-/// sampai skemanya diputuskan di thread ML (lihat `docs/permintaan-skema.md`).
+/// sampai skemanya diputuskan di thread ML (lihat `docs/permintaan-skema.md`
+/// B1).
 library;
 
-/// Hasil akhir sebuah analisa swing (Lampiran C.10).
-enum HasilSwing {
-  /// Masih berjalan.
-  berjalan,
+import '../../core/swing/istilah_swing.dart';
+import '../../core/swing/rencana_level.dart';
 
-  /// TP1 tercapai.
-  tp1,
-
-  /// TP2 tercapai.
-  tp2,
-
-  /// Cut loss.
-  cutLoss,
-
-  /// Sideways.
-  sideways,
-}
+export '../../core/swing/istilah_swing.dart'
+    show ArgumenSwing, BiasSwing, HasilSwing, SumberArgumen;
 
 /// Satu analisa swing (PERLU SKEMA, Q6).
 class SwingAnalisa {
@@ -47,11 +36,11 @@ class SwingAnalisa {
   /// Kode saham.
   final String ticker;
 
-  /// Tanggal penutupan acuan.
+  /// Tanggal penutupan acuan analisa.
   final DateTime tanggal;
 
-  /// Bias (teks bebas; nilai yang mungkin belum diputuskan).
-  final String? bias;
+  /// Bias.
+  final BiasSwing? bias;
 
   /// Batas bawah zona entry.
   final double? zonaBawah;
@@ -68,15 +57,32 @@ class SwingAnalisa {
   /// Target 2.
   final double? tp2;
 
-  /// Keyakinan 1 sampai 5.
+  /// Keyakinan 1 sampai 5 (dilaporkan Claude sendiri, belum terkalibrasi).
   final int? keyakinan;
 
   /// Dasar argumen per sumber.
-  final List<String> argumen;
+  final List<ArgumenSwing> argumen;
 
   /// Syarat batal.
   final String? syaratBatal;
 
-  /// Hasil akhir, null bila belum ada.
+  /// Hasil akhir, null bila belum tercatat (dianggap berjalan).
   final HasilSwing? hasil;
+
+  /// Saran level dari Claude, atau null bila ada satu saja yang kosong
+  /// (aplikasi tidak melengkapi level sendiri).
+  RencanaLevel? get saran {
+    final a = zonaBawah;
+    final b = zonaAtas;
+    final s = sl;
+    final t1 = tp1;
+    final t2 = tp2;
+    if (a == null || b == null || s == null || t1 == null || t2 == null) {
+      return null;
+    }
+    return RencanaLevel(zonaBawah: a, zonaAtas: b, sl: s, tp1: t1, tp2: t2);
+  }
+
+  /// Kunci unik analisa ini di memori: kode dan tanggal (ISO).
+  String get kunci => '$ticker|${tanggal.toIso8601String().substring(0, 10)}';
 }

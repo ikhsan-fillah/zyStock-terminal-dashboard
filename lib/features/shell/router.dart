@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../detail/layar_detail.dart';
+import '../swing/layar_swing.dart';
 import '../utama/layar_utama.dart';
 import 'auth_provider.dart';
 import 'layar_cek.dart';
@@ -39,11 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: rutSwing,
-            builder: (context, state) => const LayarFase(
-              judul: 'Analisa swing',
-              tahap: 'P12',
-              keterangan: 'Kartu hasil, R:R, dan tombol salin kalimat permintaan.',
-            ),
+            builder: (context, state) => const LayarSwing(),
           ),
           GoRoute(
             path: rutBerita,

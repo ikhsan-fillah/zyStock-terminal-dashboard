@@ -1,7 +1,5 @@
 import '../models/news_item.dart';
-import '../models/swing_analisa.dart';
 import 'berita_repository.dart';
-import 'swing_repository.dart';
 
 /// Kerangka repositori yang BELUM dibuat. Setiap metode melempar
 /// [UnimplementedError] dengan pesan yang menyebut tahapnya, bukan
@@ -11,29 +9,6 @@ UnimplementedError _belum(String apa, String tahap, [String? catatan]) =>
       '$apa belum dibuat (dikerjakan di $tahap).'
       '${catatan == null ? '' : ' $catatan'}',
     );
-
-/// Kerangka [SwingRepository] live (P12).
-class SwingRepositoryLive implements SwingRepository {
-  /// Membuat kerangka.
-  const SwingRepositoryLive();
-
-  @override
-  Future<List<SwingAnalisa>> riwayat(String ticker) => throw _belum(
-        'SwingRepositoryLive.riwayat',
-        'P12',
-        'PERLU SKEMA (Q6): analysis_result tidak punya kolom entry/SL/TP.',
-      );
-}
-
-/// Kerangka [SwingRepository] contoh (P12).
-class SwingRepositoryContoh implements SwingRepository {
-  /// Membuat kerangka.
-  const SwingRepositoryContoh();
-
-  @override
-  Future<List<SwingAnalisa>> riwayat(String ticker) =>
-      throw _belum('SwingRepositoryContoh.riwayat', 'P12');
-}
 
 /// Kerangka [BeritaRepository] live (P13).
 class BeritaRepositoryLive implements BeritaRepository {

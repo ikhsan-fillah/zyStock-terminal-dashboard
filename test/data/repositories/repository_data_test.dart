@@ -5,6 +5,9 @@ import 'package:zystock/data/models/json_helper.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/harga_repository_live.dart';
 import 'package:zystock/data/repositories/repository_belum_dibuat.dart';
+import 'package:zystock/data/models/swing_analisa.dart';
+import 'package:zystock/data/repositories/swing_repository_contoh.dart';
+import 'package:zystock/data/repositories/swing_repository_live.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/data/repositories/watchlist_repository_live.dart';
 
@@ -155,14 +158,53 @@ void main() {
     });
   });
 
+  group('swing (P12)', () {
+    test('live jujur kosong: tidak mengarang level dari analysis_result',
+        () async {
+      expect(await const SwingRepositoryLive().semua(), isEmpty);
+    });
+
+    test('contoh: hanya saham contoh, terbaru dulu, level kelipatan tick',
+        () async {
+      final semua = await const SwingRepositoryContoh().semua();
+      expect(semua, isNotEmpty);
+      expect(semua.map((a) => a.ticker).toSet(), sahamSwingContoh.toSet());
+      for (var i = 1; i < semua.length; i++) {
+        expect(semua[i - 1].tanggal.compareTo(semua[i].tanggal) >= 0, isTrue);
+      }
+      for (final a in semua) {
+        expect(a.saran, isNotNull);
+        expect(a.sl! < a.zonaBawah!, isTrue, reason: 'SL di bawah zona');
+        expect(a.zonaAtas! < a.tp1! && a.tp1! < a.tp2!, isTrue);
+        expect(a.keyakinan, inInclusiveRange(1, 5));
+        expect(a.argumen.map((x) => x.sumber).toSet(),
+            {SumberArgumen.teknikal, SumberArgumen.ml, SumberArgumen.broker, SumberArgumen.konteks});
+      }
+    });
+
+    test('contoh deterministik dan analisa terbaru berumur 2 hari bursa',
+        () async {
+      final a = await const SwingRepositoryContoh().semua();
+      final b = await const SwingRepositoryContoh().semua();
+      expect(a.map((x) => x.kunci).toList(), b.map((x) => x.kunci).toList());
+      expect(a.first.tanggal.isBefore(tanggalAkhirContoh), isTrue);
+    });
+
+    test('batas jumlah dihormati', () async {
+      expect((await const SwingRepositoryContoh().semua(batas: 3)).length, 3);
+    });
+
+    test('saham di luar contoh tidak punya analisa', () {
+      expect(SwingRepositoryContoh.buat('BBRI'), isEmpty);
+    });
+  });
+
   group('kerangka yang belum dibuat melempar UnimplementedError yang jelas',
       () {
     Matcher belum(String tahap) => throwsA(isA<UnimplementedError>().having(
         (e) => e.message, 'pesan', allOf(contains('belum dibuat'), contains(tahap))));
 
-    test('swing (P12), berita (P13)', () {
-      expect(() => const SwingRepositoryLive().riwayat('BBCA'), belum('P12'));
-      expect(() => const SwingRepositoryContoh().riwayat('BBCA'), belum('P12'));
+    test('berita (P13)', () {
       expect(() => const BeritaRepositoryLive().berita(), belum('P13'));
       expect(() => const BeritaRepositoryContoh().berita(), belum('P13'));
     });

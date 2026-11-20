@@ -50,6 +50,7 @@ Label tiap butir:
 - **[PUTUSAN]** Jangan hapus data analisa swing, ML, dan broker_group di Supabase.
 - **[TERBUKA]** Menjalankan Claude Code dari tombol (OAuth) belum diputuskan; ditunda ke fase lanjut. Ketentuan layanannya belum diperiksa.
 - **[TERBUKA]** Definisi hasil analisa (kena TP, kena SL, kedaluwarsa 10 hari) dan apakah tombol cukup mencatat permintaan lalu menampilkan perintah terminal.
+- **[USULAN, dikerjakan di P12, belum disetujui]** Aturan penilaian hasil (`evaluasiHasil`: SL menang bila satu bar menyentuh SL dan TP1; setelah TP1 tersentuh SL tidak dihitung; zona entry tidak diperiksa), ambang "n kecil" donat di bawah 30 analisa selesai, peringatan umur analisa mulai 1 hari bursa, arti `1.500` yang diketik di kolom level (1500, bukan 1,5; format Indonesia), dan rute `/swing` memakai saham terpilih global (bukan `/swing/:kode`). Rincian dan kebutuhan skema: permintaan-skema B1, B2, B6, B7, B8.
 
 ## 7. Berita dan AI
 - **[PUTUSAN]** Sumber: Google News RSS dan CNBC RSS. Panel Berita di Utama dan Detail menampilkan 5 berita terbaru untuk saham terpilih dan tautan "Lihat semua" ke halaman Berita. Berita pasar umum diberi kode IHSG (filter IHSG ada). Tidak ada tab "tanpa kode saham".

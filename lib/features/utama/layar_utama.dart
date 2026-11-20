@@ -7,6 +7,7 @@ import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../shell/saham_terpilih.dart';
+import '../swing/panel_swing_ringkas.dart';
 import 'panel_chart.dart';
 import 'panel_watchlist.dart';
 import 'tabel_pemindai.dart';
@@ -53,24 +54,18 @@ class LayarUtama extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
+          const SizedBox(
             height: UkuranUtama.tinggiBaris1,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(width: UkuranUtama.kolomKiri, child: PanelWatchlist()),
-                const SizedBox(width: j),
-                const Expanded(child: PanelChart()),
-                const SizedBox(width: j),
+                SizedBox(width: UkuranUtama.kolomKiri, child: PanelWatchlist()),
+                SizedBox(width: j),
+                Expanded(child: PanelChart()),
+                SizedBox(width: j),
                 SizedBox(
                   width: UkuranUtama.lebarSwing,
-                  child: _PanelFase(
-                    judul: 'Analisa swing',
-                    nama: nama,
-                    judulKosong: 'Belum ada analisa swing untuk $nama',
-                    penjelasan: 'Analisa swing dijalankan manual di Claude Code; '
-                        'tombol dan hasilnya dibuat di P12.',
-                  ),
+                  child: PanelSwingRingkas(),
                 ),
               ],
             ),

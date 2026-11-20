@@ -28,6 +28,8 @@ import 'sumber_data_repository.dart';
 import 'sumber_data_repository_contoh.dart';
 import 'sumber_data_repository_live.dart';
 import 'swing_repository.dart';
+import 'swing_repository_contoh.dart';
+import 'swing_repository_live.dart';
 import 'watchlist_repository.dart';
 import 'watchlist_repository_contoh.dart';
 import 'watchlist_repository_live.dart';
@@ -130,7 +132,8 @@ final brokerRepositoryProvider = Provider<BrokerRepository>((ref) {
   };
 });
 
-/// Repositori swing (kerangka; dibuat di P12).
+/// Repositori swing sesuai mode. Live jujur "belum ada analisa" (Q6); sample
+/// memakai analisa contoh.
 final swingRepositoryProvider = Provider<SwingRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return mode == ModeData.sample
