@@ -160,9 +160,7 @@ void main() {
     Matcher belum(String tahap) => throwsA(isA<UnimplementedError>().having(
         (e) => e.message, 'pesan', allOf(contains('belum dibuat'), contains(tahap))));
 
-    test('broker (P11), swing (P12), berita (P13)', () {
-      expect(() => const BrokerRepositoryLive().ringkasan('BBCA'), belum('P11'));
-      expect(() => const BrokerRepositoryContoh().ringkasan('BBCA'), belum('P11'));
+    test('swing (P12), berita (P13)', () {
       expect(() => const SwingRepositoryLive().riwayat('BBCA'), belum('P12'));
       expect(() => const SwingRepositoryContoh().riwayat('BBCA'), belum('P12'));
       expect(() => const BeritaRepositoryLive().berita(), belum('P13'));

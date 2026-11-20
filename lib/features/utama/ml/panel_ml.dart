@@ -118,7 +118,7 @@ class _PanelSaham extends ConsumerWidget {
             ),
             data: (daftar) => _Isi(
               kelompok: k,
-              kepala: _KepalaModel(model: k.produksi!, prediksi: daftar.firstOrNull),
+              kepala: KepalaModelMl(model: k.produksi!, prediksi: daftar.firstOrNull),
               badan: daftar.isEmpty
                   ? ZyEmptyState(
                       judul: 'Belum ada prediksi untuk $nama',
@@ -156,7 +156,7 @@ class _Isi extends StatelessWidget {
         const SizedBox(height: 8),
         badan,
         const SizedBox(height: 8),
-        const _RekamJejak(),
+        const RekamJejakLive(),
         const SizedBox(height: 8),
         BagianModelLain(kelompok: kelompok),
         const SizedBox(height: 6),
@@ -166,8 +166,10 @@ class _Isi extends StatelessWidget {
   }
 }
 
-class _KepalaModel extends StatelessWidget {
-  const _KepalaModel({required this.model, required this.prediksi});
+/// Kepala panel ML: tag MODEL AKTIF, versi, horizon, dan tanggal prediksi.
+class KepalaModelMl extends StatelessWidget {
+  /// Membuat kepala untuk [model] dan [prediksi] terbaru (boleh null).
+  const KepalaModelMl({required this.model, required this.prediksi, super.key});
 
   final MlModelInfo model;
   final MlPrediction? prediksi;
@@ -265,8 +267,10 @@ class _KartuPrediksi extends StatelessWidget {
 
 /// Rekam jejak live model produksi. Jumlah dihitung dari data, bukan ditulis
 /// tetap.
-class _RekamJejak extends ConsumerWidget {
-  const _RekamJejak();
+/// Rekam jejak live model produksi (lihat [teksRekamJejak]).
+class RekamJejakLive extends ConsumerWidget {
+  /// Membuat kartu rekam jejak live.
+  const RekamJejakLive({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

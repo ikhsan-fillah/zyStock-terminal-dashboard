@@ -117,7 +117,12 @@ class _IsiTeknikal extends StatelessWidget {
 /// Satu baris panel: label dengan kata penjelas di kiri, nilai mono di kanan.
 class BarisTeknikal extends StatelessWidget {
   /// Membuat baris untuk [label] dan [sel].
-  const BarisTeknikal({required this.label, required this.sel, super.key});
+  const BarisTeknikal({
+    required this.label,
+    required this.sel,
+    this.ringkas = false,
+    super.key,
+  });
 
   /// Nama indikator.
   final String label;
@@ -125,9 +130,14 @@ class BarisTeknikal extends StatelessWidget {
   /// Nilai siap tampil.
   final SelTeknikal sel;
 
+  /// Satu baris (label, kata, nilai berdampingan) untuk panel Detail yang
+  /// padat; kata penjelas tetap ada, di sebelah nilai.
+  final bool ringkas;
+
   @override
   Widget build(BuildContext context) {
     final kata = sel.kata;
+    if (ringkas) return _BarisRingkas(label: label, sel: sel);
     return Semantics(
       container: true,
       label: '$label: ${sel.kosong ? 'tidak ada data' : sel.teks}'
@@ -200,6 +210,61 @@ class _CatatanAksiKorporasi extends StatelessWidget {
             style: ZyText.catatan,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _BarisRingkas extends StatelessWidget {
+  const _BarisRingkas({required this.label, required this.sel});
+
+  final String label;
+  final SelTeknikal sel;
+
+  @override
+  Widget build(BuildContext context) {
+    final kata = sel.kata;
+    return Semantics(
+      container: true,
+      label: '$label: ${sel.kosong ? 'tidak ada data' : sel.teks}'
+          '${kata == null ? '' : ', $kata'}',
+      excludeSemantics: true,
+      child: Container(
+        height: 22,
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
+              ),
+            ),
+            if (kata != null)
+              Expanded(
+                flex: 5,
+                child: Text(
+                  kata,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: ZyText.catatan,
+                ),
+              ),
+            const SizedBox(width: 8),
+            Text(
+              sel.teks,
+              maxLines: 1,
+              softWrap: false,
+              style: ZyText.isiTabelAngka.copyWith(color: sel.warna),
+            ),
+          ],
+        ),
       ),
     );
   }

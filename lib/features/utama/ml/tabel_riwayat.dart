@@ -23,7 +23,7 @@ class TabelRiwayatPrediksi extends StatelessWidget {
 
   static const List<(String, int)> _kolom = [
     ('Tanggal', 3),
-    ('Skor / base', 3),
+    ('Skor / base', 4),
     ('Arah', 3),
     ('Hasil 10H', 4),
   ];
@@ -94,7 +94,7 @@ class _BarisRiwayat extends StatelessWidget {
       child: Row(
         children: [
           sel(3, formatTanggal(p.tradeDate)),
-          sel(3, skor),
+          sel(4, skor),
           sel(3, sinyal.teks, warna: sinyal.warna),
           sel(
             4,

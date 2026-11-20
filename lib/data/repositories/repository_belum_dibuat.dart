@@ -1,8 +1,6 @@
-import '../models/broker_models.dart';
 import '../models/news_item.dart';
 import '../models/swing_analisa.dart';
 import 'berita_repository.dart';
-import 'broker_repository.dart';
 import 'swing_repository.dart';
 
 /// Kerangka repositori yang BELUM dibuat. Setiap metode melempar
@@ -13,30 +11,6 @@ UnimplementedError _belum(String apa, String tahap, [String? catatan]) =>
       '$apa belum dibuat (dikerjakan di $tahap).'
       '${catatan == null ? '' : ' $catatan'}',
     );
-
-/// Kerangka [BrokerRepository] live (P11).
-class BrokerRepositoryLive implements BrokerRepository {
-  /// Membuat kerangka.
-  const BrokerRepositoryLive();
-
-  @override
-  Future<BrokerRingkasan?> ringkasan(String ticker, {DateTime? tanggal}) =>
-      throw _belum(
-        'BrokerRepositoryLive.ringkasan',
-        'P11',
-        'Menunggu jawaban Q5; tabel broker kosong sejak 18 Nov 2026.',
-      );
-}
-
-/// Kerangka [BrokerRepository] contoh (P11).
-class BrokerRepositoryContoh implements BrokerRepository {
-  /// Membuat kerangka.
-  const BrokerRepositoryContoh();
-
-  @override
-  Future<BrokerRingkasan?> ringkasan(String ticker, {DateTime? tanggal}) =>
-      throw _belum('BrokerRepositoryContoh.ringkasan', 'P11');
-}
 
 /// Kerangka [SwingRepository] live (P12).
 class SwingRepositoryLive implements SwingRepository {

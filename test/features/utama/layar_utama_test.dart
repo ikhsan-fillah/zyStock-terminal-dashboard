@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/features/utama/chart/chart_harga.dart';
 import 'package:zystock/features/utama/layar_utama.dart';
@@ -310,8 +311,9 @@ void main() {
         (tester) async {
       await _buka(tester);
       await _ketik(tester, 'DETAIL BBCA');
-      expect(find.text('DETAIL SAHAM · BBCA'), findsOneWidget);
-      expect(find.textContaining('Saham terpilih: BBCA'), findsOneWidget);
+      expect(find.byType(LayarDetail), findsOneWidget);
+      expect(find.text('CHART · BBCA'), findsOneWidget);
+      expect(find.text('TEKNIKAL · BBCA'), findsOneWidget);
     });
 
     testWidgets('SWING KODE dan NEWS KODE', (tester) async {
@@ -395,7 +397,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Detail saham'));
       await tester.pumpAndSettle();
-      expect(find.text('DETAIL SAHAM · BBCA'), findsOneWidget);
+      expect(find.byType(LayarDetail), findsOneWidget);
+      expect(find.text('CHART · BBCA'), findsOneWidget);
       await tester.tap(find.text('Utama'));
       await tester.pumpAndSettle();
       expect(find.text('CHART · BBCA'), findsOneWidget);

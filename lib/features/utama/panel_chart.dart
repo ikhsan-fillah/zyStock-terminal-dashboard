@@ -22,12 +22,25 @@ import 'chart/chart_harga.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
 
+/// Tinggi chart di Utama (sama dengan tinggi bawaan [ChartHarga]).
+const double tinggiChartUtama = tinggiChart;
+
 /// Panel chart (fleksibel): judul harga saham terpilih (kode, harga tutup,
 /// ▲▼ perubahan, B T R P Vol), tag kesegaran, dan chart candlestick dengan
 /// MA, volume, RSI, dan MACD ([ChartHarga]).
 class PanelChart extends ConsumerWidget {
   /// Membuat panel chart.
-  const PanelChart({super.key});
+  const PanelChart({
+    this.tinggiChart = tinggiChartUtama,
+    this.denganBollinger = false,
+    super.key,
+  });
+
+  /// Tinggi area gambar chart.
+  final double tinggiChart;
+
+  /// Apakah Bollinger tersedia (Detail menyalakannya; Utama tidak).
+  final bool denganBollinger;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,7 +76,11 @@ class PanelChart extends ConsumerWidget {
           if (backfill)
             BelumAdaRiwayat(kode: kode)
           else
-            ChartHarga(kode: kode),
+            ChartHarga(
+              kode: kode,
+              tinggi: tinggiChart,
+              denganBollinger: denganBollinger,
+            ),
         ],
       ),
     );

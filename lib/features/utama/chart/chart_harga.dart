@@ -35,16 +35,28 @@ const RentangChart rentangBawaan = RentangChart.h120;
 /// dibutuhkan indikator (garis tidak digambar, legenda "-", ada catatan).
 class ChartHarga extends ConsumerWidget {
   /// Membuat chart untuk [kode] (saham atau `^JKSE`).
-  const ChartHarga({required this.kode, super.key});
+  const ChartHarga({
+    required this.kode,
+    this.tinggi = tinggiChart,
+    this.denganBollinger = false,
+    super.key,
+  });
 
   /// Kode saham atau `^JKSE`.
   final String kode;
+
+  /// Tinggi area gambar (bawaan [tinggiChart]; Detail memakai yang lebih besar).
+  final double tinggi;
+
+  /// Apakah tombol dan pita Bollinger (20, 2) tersedia. Tidak ada di Utama
+  /// (PUTUSAN: Utama memakai MACD); Detail menyalakannya.
+  final bool denganBollinger;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nama = labelKode(kode);
     return ref.watch(dataChartProvider(kode)).when(
-          loading: () => KerangkaChart(nama: nama),
+          loading: () => KerangkaChart(nama: nama, tinggi: tinggi),
           error: (_, _) => GalatChart(
             nama: nama,
             cobaLagi: () => ref.invalidate(dataChartProvider(kode)),
@@ -56,7 +68,12 @@ class ChartHarga extends ConsumerWidget {
                       '$nama. Aplikasi tidak menebak data yang belum ada.',
                   status: FreshnessStatus.kosong,
                 )
-              : IsiChart(key: ValueKey(kode), data: data),
+              : IsiChart(
+                  key: ValueKey(kode),
+                  data: data,
+                  tinggi: tinggi,
+                  denganBollinger: denganBollinger,
+                ),
         );
   }
 }
@@ -64,10 +81,13 @@ class ChartHarga extends ConsumerWidget {
 /// Kerangka saat memuat: kotak setinggi chart.
 class KerangkaChart extends StatelessWidget {
   /// Membuat kerangka untuk [nama].
-  const KerangkaChart({required this.nama, super.key});
+  const KerangkaChart({required this.nama, this.tinggi = tinggiChart, super.key});
 
   /// Nama tampilan saham.
   final String nama;
+
+  /// Tinggi kerangka.
+  final double tinggi;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +96,7 @@ class KerangkaChart extends StatelessWidget {
       label: 'Memuat chart $nama',
       excludeSemantics: true,
       child: Container(
-        height: tinggiChart,
+        height: tinggi,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: ZyColors.bg0,
@@ -139,10 +159,21 @@ class GalatChart extends StatelessWidget {
 /// memotong jendela, tidak menghitung ulang indikator.
 class IsiChart extends StatefulWidget {
   /// Membuat isi chart.
-  const IsiChart({required this.data, super.key});
+  const IsiChart({
+    required this.data,
+    this.tinggi = tinggiChart,
+    this.denganBollinger = false,
+    super.key,
+  });
 
   /// Bar dan indikator.
   final DataChart data;
+
+  /// Tinggi area gambar.
+  final double tinggi;
+
+  /// Apakah Bollinger tersedia (dan menyala sejak awal).
+  final bool denganBollinger;
 
   @override
   State<IsiChart> createState() => _IsiChartState();
@@ -150,7 +181,7 @@ class IsiChart extends StatefulWidget {
 
 class _IsiChartState extends State<IsiChart> {
   RentangChart _rentang = rentangBawaan;
-  KonfigChart _konfig = const KonfigChart();
+  late KonfigChart _konfig = KonfigChart(bollinger: widget.denganBollinger);
   final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
   final ValueNotifier<Offset?> _posisi = ValueNotifier<Offset?>(null);
 
@@ -189,6 +220,7 @@ class _IsiChartState extends State<IsiChart> {
         _Toolbar(
           rentang: _rentang,
           konfig: _konfig,
+          denganBollinger: widget.denganBollinger,
           onRentang: (r) => _ubah(rentang: r),
           onKonfig: (k) => _ubah(konfig: k),
         ),
@@ -199,7 +231,7 @@ class _IsiChartState extends State<IsiChart> {
               data: data,
               rentang: _rentang,
               konfig: _konfig,
-              ukuran: Size(batas.maxWidth, tinggiChart),
+              ukuran: Size(batas.maxWidth, widget.tinggi),
             );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,12 +259,14 @@ class _Toolbar extends StatelessWidget {
   const _Toolbar({
     required this.rentang,
     required this.konfig,
+    required this.denganBollinger,
     required this.onRentang,
     required this.onKonfig,
   });
 
   final RentangChart rentang;
   final KonfigChart konfig;
+  final bool denganBollinger;
   final ValueChanged<RentangChart> onRentang;
   final ValueChanged<KonfigChart> onKonfig;
 
@@ -266,6 +300,9 @@ class _Toolbar extends StatelessWidget {
           children: [
             tombol('MA20', konfig.ma20, () => konfig.salin(ma20: !konfig.ma20)),
             tombol('MA50', konfig.ma50, () => konfig.salin(ma50: !konfig.ma50)),
+            if (denganBollinger)
+              tombol('BB', konfig.bollinger,
+                  () => konfig.salin(bollinger: !konfig.bollinger)),
             tombol('Vol', konfig.volume,
                 () => konfig.salin(volume: !konfig.volume)),
             tombol('RSI', konfig.rsi, () => konfig.salin(rsi: !konfig.rsi)),
@@ -304,6 +341,12 @@ class _Legenda extends StatelessWidget {
             _ItemLegenda(ZyColors.warn, 'MA20', harga(d.ma20[g])),
           if (s.konfig.ma50)
             _ItemLegenda(ZyColors.accent, 'MA50', harga(d.ma50[g])),
+          if (s.konfig.bollinger)
+            _ItemLegenda(
+              ZyColors.accent,
+              'BB 20,2',
+              '${harga(d.bollingerAtas[g])} / ${harga(d.bollingerBawah[g])}',
+            ),
           if (s.konfig.rsi)
             _ItemLegenda(ZyColors.ml, 'RSI 14', angka(d.rsi14[g], 1)),
           if (s.konfig.macd)
@@ -452,6 +495,7 @@ class _CatatanKurang extends StatelessWidget {
     return [
       if (s.konfig.ma20 && d.ma20[akhir] == null) 'MA20',
       if (s.konfig.ma50 && d.ma50[akhir] == null) 'MA50',
+      if (s.konfig.bollinger && d.bollingerAtas[akhir] == null) 'BB',
       if (s.konfig.rsi && d.rsi14[akhir] == null) 'RSI',
       if (s.konfig.macd && d.macdSinyal[akhir] == null) 'MACD',
     ];

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../detail/layar_detail.dart';
 import '../utama/layar_utama.dart';
 import 'auth_provider.dart';
 import 'layar_cek.dart';
@@ -34,11 +35,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: rutDetail,
-            builder: (context, state) => const LayarFase(
-              judul: 'Detail saham',
-              tahap: 'P8 dan P9',
-              keterangan: 'Chart besar, panel teknikal, ML, berita, dan broker.',
-            ),
+            builder: (context, state) => const LayarDetail(),
           ),
           GoRoute(
             path: rutSwing,

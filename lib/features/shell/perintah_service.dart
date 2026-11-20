@@ -64,6 +64,19 @@ class PerintahService {
     }
   }
 
+  /// Membuka satu kode dari kolom "Cari kode" (Detail): 4 huruf atau IHSG,
+  /// dan harus punya data harga. Berhasil memilih saham dan mengembalikan
+  /// [rute]; selain itu [PerintahGagal] dengan pesan siap tampil. Tidak melempar.
+  Future<HasilPerintah> pilihKode(String masukan, {String rute = rutDetail}) async {
+    final bersih = masukan.trim();
+    if (bersih.isEmpty) return const PerintahBerhasil(null);
+    if (bersih.toUpperCase() == labelIhsg) return _buka(kodeIhsgYahoo, rute);
+    return switch (validasiKode(bersih)) {
+      KodeValid(:final kode) => await _buka(kode, rute),
+      KodeTidakValid(:final pesan) => PerintahGagal(pesan),
+    };
+  }
+
   Future<HasilPerintah> _buka(String kode, String rute) async {
     // IHSG selalu ada di aplikasi; saham lain harus punya data harga.
     if (kode != kodeIhsgYahoo) {

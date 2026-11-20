@@ -161,3 +161,86 @@ SelTeknikal selSupportResist(String kode, RingkasanTeknikal? r) {
     warna: ZyColors.text,
   );
 }
+
+/// MACD / sinyal (Detail): "garis / sinyal" dengan arah garis terhadap sinyal.
+SelTeknikal selMacdSinyal(RingkasanTeknikal? r) {
+  final g = r?.macdGaris;
+  final s = r?.macdSinyal;
+  if (g == null || s == null) {
+    return const SelTeknikal.kosong('butuh ${ButuhBar.macd} bar');
+  }
+  final arah = ZyArah.dari(bulatkanUntukTampil(g - s, 2));
+  final teks = '${formatDesimal(g, 2)} / ${formatDesimal(s, 2)}';
+  return SelTeknikal(
+    teks: arah == ZyArah.kosong ? teks : '${arah.simbol} $teks',
+    arah: arah,
+    kata: switch (arah) {
+      ZyArah.naik => 'garis di atas sinyal',
+      ZyArah.turun => 'garis di bawah sinyal',
+      ZyArah.nol || ZyArah.kosong => 'garis sama dengan sinyal',
+    },
+    warna: arah.warna,
+  );
+}
+
+/// Histogram MACD (Detail): sama dengan [selMacd] tetapi catatannya posisi
+/// garis terhadap sinyal, bukan nilai garis dan sinyal (sudah di baris MACD).
+SelTeknikal selHistogram(RingkasanTeknikal? r) {
+  final m = selMacd(r);
+  if (m.kosong) return m;
+  return SelTeknikal(
+    teks: m.teks,
+    arah: m.arah,
+    kata: switch (m.arah) {
+      ZyArah.naik => 'momentum naik',
+      ZyArah.turun => 'momentum turun',
+      ZyArah.nol || ZyArah.kosong => 'momentum datar',
+    },
+    warna: m.warna,
+  );
+}
+
+/// Bollinger %B (Detail): posisi tutup di antara pita bawah (0) dan atas (1).
+/// Di atas 0,5 = ▲ di atas pita tengah, di bawah 0,5 = ▼. Di luar 0 sampai 1
+/// ditulis kata "di atas/di bawah pita".
+SelTeknikal selPersenB(RingkasanTeknikal? r) {
+  final b = bulatkanUntukTampil(r?.persenB, 2);
+  if (b == null) return const SelTeknikal.kosong('butuh ${ButuhBar.n20} bar');
+  final arah = ZyArah.dari(bulatkanUntukTampil(b - 0.5, 2));
+  return SelTeknikal(
+    teks: '${arah.simbol} ${formatDesimal(b, 2)}',
+    arah: arah,
+    kata: b > 1
+        ? 'di atas pita atas'
+        : b < 0
+            ? 'di bawah pita bawah'
+            : switch (arah) {
+                ZyArah.naik => 'di atas pita tengah',
+                ZyArah.turun => 'di bawah pita tengah',
+                ZyArah.nol || ZyArah.kosong => 'di pita tengah',
+              },
+    warna: arah.warna,
+  );
+}
+
+/// Support 20 bar (Detail): harga terendah 20 bar terakhir.
+SelTeknikal selSupport(String kode, RingkasanTeknikal? r) {
+  final s = r?.support20;
+  if (s == null) return const SelTeknikal.kosong('butuh ${ButuhBar.n20} bar');
+  return SelTeknikal(
+    teks: formatHargaKode(kode, s),
+    kata: 'terendah ${ButuhBar.n20} bar',
+    warna: ZyColors.text,
+  );
+}
+
+/// Resist 20 bar (Detail): harga tertinggi 20 bar terakhir.
+SelTeknikal selResist(String kode, RingkasanTeknikal? r) {
+  final t = r?.resist20;
+  if (t == null) return const SelTeknikal.kosong('butuh ${ButuhBar.n20} bar');
+  return SelTeknikal(
+    teks: formatHargaKode(kode, t),
+    kata: 'tertinggi ${ButuhBar.n20} bar',
+    warna: ZyColors.text,
+  );
+}

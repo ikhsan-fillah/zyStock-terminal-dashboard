@@ -4,10 +4,13 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/broker/keadaan_broker.dart';
 import '../../core/config/app_config.dart';
 import '../supabase/supabase_client_provider.dart';
 import 'berita_repository.dart';
 import 'broker_repository.dart';
+import 'broker_repository_contoh.dart';
+import 'broker_repository_live.dart';
 import 'harga_repository.dart';
 import 'harga_repository_contoh.dart';
 import 'harga_repository_live.dart';
@@ -98,12 +101,33 @@ final mlRepositoryProvider = Provider<MlRepository>((ref) {
   };
 });
 
-/// Repositori broker (kerangka; dibuat di P11).
+/// Keadaan data broker contoh yang dipaksakan lewat pemilih debug (hanya mode
+/// sample). Null = lengkap. Tidak berpengaruh di mode live.
+class KeadaanBrokerContohNotifier extends Notifier<KeadaanBroker?> {
+  @override
+  KeadaanBroker? build() => null;
+
+  /// Memaksa [keadaan] (null = kembali ke lengkap).
+  void paksa(KeadaanBroker? keadaan) => state = keadaan;
+}
+
+/// Keadaan broker contoh yang dipaksakan (pemilih debug).
+final keadaanBrokerContohProvider =
+    NotifierProvider<KeadaanBrokerContohNotifier, KeadaanBroker?>(
+  KeadaanBrokerContohNotifier.new,
+);
+
+/// Repositori broker sesuai mode. Live membaca `broker_daily` (kosong sejak
+/// 18 Nov 2026); sample memakai data contoh sesuai keadaan yang dipaksakan.
 final brokerRepositoryProvider = Provider<BrokerRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
-  return mode == ModeData.sample
-      ? const BrokerRepositoryContoh()
-      : const BrokerRepositoryLive();
+  return switch (mode) {
+    ModeData.sample => BrokerRepositoryContoh(
+        keadaan: ref.watch(keadaanBrokerContohProvider) ?? KeadaanBroker.lengkap,
+      ),
+    ModeData.live || null =>
+      BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
 });
 
 /// Repositori swing (kerangka; dibuat di P12).
