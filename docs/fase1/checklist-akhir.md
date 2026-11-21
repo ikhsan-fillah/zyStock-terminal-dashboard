@@ -2,7 +2,7 @@
 
 Tanggal: 21 Nov 2026. Cabang `fase1/build`. Status: **Terpenuhi** / **Sebagian** / **Belum**. Butir yang hanya terpenuhi di mode contoh ditulis Sebagian. Setiap "Sebagian" atau "Belum" adalah pekerjaan fase berikutnya, bukan kegagalan.
 
-Keadaan build: `flutter analyze` bersih, 984 uji hijau (dijalankan ulang oleh `scripts/build_windows.ps1`), build rilis berhasil.
+Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `scripts/build_windows.ps1`), build rilis berhasil.
 
 ## Tabel PUTUSAN
 
@@ -26,7 +26,7 @@ Keadaan build: `flutter analyze` bersih, 984 uji hijau (dijalankan ulang oleh `s
 | Berita: dimatikan dan "? belum dinilai" (garis putus-putus) | keputusan 7 | Sebagian | `features/berita/layar_berita_test.dart`, `logika_berita_test.dart` | UI dan status terpenuhi; data live kosong, pengambilan dimatikan, Gemini key belum dicek (Q8). |
 | ML: model produksi `ml-logit-ta-tb10`; rekam jejak dengan peringatan; kandidat tidak aktif | keputusan 8 | Sebagian | `features/utama/ml/panel_ml_test.dart`, `kebijakan/ml_klaim_test.dart` | Kesesuaian skor panel dengan data belum dilaporkan Ikhsan; arti "Hasil 10H" (`outcome_win`) belum diputuskan (Q9). |
 | Satu enum status; panel punya kosong, sebagian, basi | keputusan 3 (USULAN) | Sebagian | `core/status/sumber_status_test.dart`, `features/shell/panel_status_test.dart` | USULAN belum disetujui. Panel analisa swing belum ikut sapuan `panel_status_test`; peredupan basi hanya di teknikal dan broker. Hari libur BEI: Harga tampil basi karena kalender libur belum ada (PERLU DICEK). |
-| Kriteria rencana: indikator cocok dengan acuan untuk 3 tanggal | rencana | Belum | `core/indikator/indikator_acuan_test.dart` (acuan Python) | Pembandingan dengan Stockbit belum dikerjakan: menunggu data dari Ikhsan. Yang terbukti hanya konsistensi dengan implementasi acuan Python (toleransi 1e-9). |
+| Kriteria rencana: indikator cocok dengan acuan untuk 3 tanggal | rencana | Sebagian | `core/indikator/acuan_stockbit_test.dart`, `indikator_acuan_test.dart` | MACD BBCA cocok dengan Stockbit pada 9 tanggal (termasuk 10, 13, 17 Nov), selisih ≤ 0,005 (pembulatan acuan). Sebagian karena hanya MACD dan hanya BBCA; RSI belum dibandingkan dengan Stockbit atau TradingView. |
 | Kriteria rencana: 5 tahun data terasa lancar | rencana | Sebagian | `features/utama/chart/performa_chart_test.dart` | Frame time di jendela sungguhan belum diukur. |
 
 ## Pertanyaan yang masih terbuka

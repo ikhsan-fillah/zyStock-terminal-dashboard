@@ -1,0 +1,11 @@
+[
+  {"ticker": "BBCA", "trade_date": "2026-11-04", "close_price": null, "macd_line": "-312.14", "macd_signal": "-303.99", "macd_hist": "-8.15"},
+  {"ticker": "BBCA", "trade_date": "2026-11-06", "close_price": null, "macd_line": "-257.07", "macd_signal": "-291.80", "macd_hist": "34.73"},
+  {"ticker": "BBCA", "trade_date": "2026-11-09", "close_price": null, "macd_line": "-221.15", "macd_signal": "-277.67", "macd_hist": "56.52"},
+  {"ticker": "BBCA", "trade_date": "2026-11-10", "close_price": "5300", "macd_line": "-192.48", "macd_signal": "-260.63", "macd_hist": "68.15"},
+  {"ticker": "BBCA", "trade_date": "2026-11-11", "close_price": "5325", "macd_line": "-165.84", "macd_signal": "-241.67", "macd_hist": "75.84"},
+  {"ticker": "BBCA", "trade_date": "2026-11-12", "close_price": "5475", "macd_line": "-131.10", "macd_signal": "-219.56", "macd_hist": "88.46"},
+  {"ticker": "BBCA", "trade_date": "2026-11-13", "close_price": "5500", "macd_line": "-100.40", "macd_signal": "-195.73", "macd_hist": "95.32"},
+  {"ticker": "BBCA", "trade_date": "2026-11-16", "close_price": "5600", "macd_line": "-67.23", "macd_signal": "-170.03", "macd_hist": "102.80"},
+  {"ticker": "BBCA", "trade_date": "2026-11-17", "close_price": "5500", "macd_line": "-48.45", "macd_signal": "-145.71", "macd_hist": "97.26"}
+]
