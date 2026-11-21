@@ -1,12 +1,12 @@
 # Hasil tes Fase 1 (P15)
 
-Tanggal: 21 Nov 2026. Cabang `fase1/build`.
+Tanggal: 21 Nov 2026. Dibuat di cabang `fase1/build` (sudah di `main`). Angka di tabel ringkasan adalah keadaan P15; setelah P17 jumlah uji menjadi 1.000 hijau.
 
 ## Ringkasan
 | Pemeriksaan | Hasil |
 |---|---|
 | `flutter analyze` | Bersih, tanpa temuan |
-| `flutter test` | 995 uji hijau |
+| `flutter test` | 995 uji hijau saat P15; 1.000 setelah P17 |
 | Cakupan `lib/core/` | 96,9% (716 dari 739 baris); target USULAN > 85% tercapai |
 | Cakupan bagian lain (`lib/` selain core) | 92,7% (tanpa target) |
 | Pemindaian hasil build rilis | Tidak ada string terlarang (lihat bawah) |
@@ -44,8 +44,8 @@ Tanggal: 21 Nov 2026. Cabang `fase1/build`.
 ## P17: Stoch RSI menggantikan RSI di chart
 Permintaan Ikhsan (21 Nov 2026) setelah membandingkan dengan TradingView: area RSI di chart Utama ditampilkan sebagai Stoch RSI 14/14/3/3 (dua garis %K dan %D, pita 20 sampai 80), bukan RSI 14 satu garis. Fungsi `stochRsi` di `lib/core/indikator` mengikuti rumus Pine bawaan TradingView (RSI Wilder, stokastik 14 bar, SMA 3 untuk %K, SMA 3 untuk %D); jendela RSI datar menghasilkan null, bukan 0. RSI 14 biasa tetap ada di panel Teknikal, pemindai, dan Detail.
 - Diuji: panjang sejajar, indeks pertama (29 untuk %K, 31 untuk %D), kecocokan dengan hitung ulang dari `rsiWilder`, rentang 0 sampai 100, kasus datar, dan data pendek. 1.000 uji hijau.
-- BELUM dibandingkan dengan TradingView. Nilai hitungan app untuk BBCA (harga `price_history`): 17 Nov 2026 %K 94,90, %D 98,30; 16 Nov %K 100,00, %D 99,63. Menunggu angka TradingView untuk saham dan tanggal yang sama.
+- Sudah dibandingkan Ikhsan dengan TradingView (21 Nov 2026): cocok (laporan Ikhsan, tanpa rincian angka). Nilai hitungan app untuk BBCA (harga `price_history`) sebagai rujukan: 17 Nov 2026 %K 94,90, %D 98,30; 16 Nov %K 100,00, %D 99,63.
 
 ## Yang tidak diverifikasi
-- Frame time asli aplikasi dan tampilan visual di jendela sungguhan.
-- Perilaku terhadap Supabase live (uji memakai repositori contoh atau tiruan).
+- Frame time asli aplikasi (Ikhsan menguji kelancaran di jendela sungguhan, 21 Nov 2026, secara manual tanpa pengukuran).
+- Perilaku aplikasi terhadap Supabase live sesudah RLS baca-saja (21 Nov 2026): kebijakan sudah diverifikasi lewat `pg_policy`, tetapi pengecekan di app (panel terbaca, watchlist tambah dan nonaktifkan) menunggu Ikhsan. Uji otomatis memakai repositori contoh atau tiruan.
