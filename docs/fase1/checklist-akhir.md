@@ -1,17 +1,17 @@
 # Checklist akhir Fase 1 (P16)
 
-Tanggal: 21 Nov 2026. Cabang `fase1/build`. Status: **Terpenuhi** / **Sebagian** / **Belum**. Butir yang hanya terpenuhi di mode contoh ditulis Sebagian. Setiap "Sebagian" atau "Belum" adalah pekerjaan fase berikutnya, bukan kegagalan.
+Tanggal: 21 Nov 2026. Dibuat di cabang `fase1/build`, kini sudah di `main` (PR #1). Diperbarui 21 Nov 2026 untuk Q2 dan jumlah uji. Status: **Terpenuhi** / **Sebagian** / **Belum**. Butir yang hanya terpenuhi di mode contoh ditulis Sebagian. Setiap "Sebagian" atau "Belum" adalah pekerjaan fase berikutnya, bukan kegagalan.
 
-Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `scripts/build_windows.ps1`), build rilis berhasil.
+Keadaan build: `flutter analyze` bersih, build rilis berhasil. 995 uji hijau saat P16 (dijalankan ulang oleh `scripts/build_windows.ps1`); 1.000 uji hijau setelah P17 (angka dari `docs/hasil-tes-fase1.md` dan laporan Ikhsan, tidak dijalankan ulang untuk pembaruan dokumen ini).
 
 ## Tabel PUTUSAN
 
 | Butir | Sumber | Status | Bukti | Catatan |
 |---|---|---|---|---|
 | Flutter desktop Windows | keputusan 1 | Sebagian | `dist/zyStock-2026-11-21/zystock.exe` | `.exe` dijalankan dari `dist`, tetap hidup dan responsif 8 detik, jendela berjudul "zyStock". Login dari `.exe` dan kelancaran di jendela sungguhan sudah diuji Ikhsan (21 Nov 2026): aman dan lancar. Ikhsan melaporkan hasilnya tanpa angka frame time. |
-| App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Klaim "baca-saja" di sisi server belum (lihat Q2 di bawah). |
+| App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Klaim "baca-saja" di sisi server kini terpenuhi lewat RLS (lihat baris RLS di bawah). |
 | Hanya kunci publishable di app; tidak ada `service_role`, Gemini, Claude di repo | keputusan 2 | Terpenuhi | `tanpa_rahasia_test.dart`; pemindaian `dist` (di bawah) | `env/app.json` tidak dilacak git. |
-| RLS baca-saja di Supabase | keputusan 2 / Q2 | Belum | - | Perubahan manual oleh Ikhsan di Supabase; belum dikerjakan atau diverifikasi. |
+| RLS baca-saja di Supabase | keputusan 2 / Q2 | Terpenuhi | SQL `q2-rls-baca-saja.sql` (folder berkas proyek), dijalankan Ikhsan di SQL Editor 21 Nov 2026; verifikasi kueri baca-saja ke `pg_policy` | 17 tabel `public` hanya punya policy SELECT untuk `authenticated`; `watchlist` punya SELECT, INSERT, UPDATE (tanpa DELETE). Pipeline ML memakai `service_role` (4 Edge Function dibaca) dan `pg_cron` sebagai `postgres`, jadi tidak terpengaruh. Belum dilakukan: pengecekan di app oleh Ikhsan (panel terbaca, watchlist tambah dan nonaktifkan) dan `REVOKE` hak tulis atau `TRUNCATE` dari `authenticated` (di luar RLS, butuh izin baru). |
 | Data kosong "-", 0 tetap 0, berita kosong bukan 0 | keputusan 3 | Sebagian | `core/format/aturan_strip_test.dart`, `perubahan_test.dart` | Aturan angka terpenuhi. Hari tanpa berita tetap "-" karena tabel berita belum punya penanda pengambilan (Q8). |
 | Warna bukan satu-satunya penanda (▲▼, tag teks) | keputusan 3 | Sebagian | `ui/komponen/zy_change_text_test.dart`, `zy_tag_test.dart`, `kebijakan/warna_hanya_di_tema_test.dart` | Tinjau visual di jendela sungguhan belum dilaporkan. Glyph ▲▼ tampil kotak di render uji (fonta uji). |
 | Angka Indonesia (titik, koma, "−"), tick IDX | keputusan 3 | Sebagian | `core/format/format_angka_test.dart`, `core/idx/tick_size_test.dart` | Tabel fraksi harga masih PERLU DICEK terhadap sumber resmi BEI (Q11). |
@@ -34,7 +34,7 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | # | Status |
 |---|---|
 | Q1 login | Terpenuhi: diuji Ikhsan dari `.exe` (21 Nov 2026), aman. |
-| Q2 RLS baca-saja | Belum. Manual oleh Ikhsan. |
+| Q2 RLS baca-saja | Terpenuhi di sisi database (21 Nov 2026, lihat baris RLS). Pengecekan di app menunggu laporan Ikhsan. |
 | Q3 tanda "B" | Belum: kolom `watchlist.broker_collect` belum dibuat di thread ML; tombol dinonaktifkan. |
 | Q4 backfill saham baru | Belum: kalimat permintaan, tanpa pemicu otomatis. |
 | Q5 sumber net semua/asing | Belum. |
