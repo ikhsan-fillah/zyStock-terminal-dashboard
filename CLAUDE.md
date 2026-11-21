@@ -40,10 +40,17 @@ Kontrak data dari sisi ML ada di `docs/kontrak-data.md`.
 **m. PUTUSAN vs USULAN.** USULAN yang belum disetujui Ikhsan jangan dianggap final. Kalau dipakai di kode, tulis catatan "USULAN" di komentar.
 
 ## Status berjalan (diperbarui 21 Nov 2026)
-- Fase 1 (P1 sampai P16) selesai, ditambah P17 (Stoch RSI mengganti RSI di chart Utama). PR draft #1 (`fase1/build` ke `main`) terbuka; jangan merge tanpa diminta. Checklist jujur: `docs/fase1/checklist-akhir.md`; hasil tes: `docs/hasil-tes-fase1.md`.
-- P15 tugas 3 selesai: MACD BBCA cocok dengan Stockbit pada 9 tanggal (selisih <= 0,005). Izin kueri baca-saja ke `price_history` sudah dipakai dan HABIS; akses Supabase lagi butuh izin baru dari Ikhsan.
-- Sudah dicek Ikhsan di aplikasi: `.exe` dan login aman, panel ML aman, kalimat "Salin permintaan" aman, tag basi saham lama (mis. AALI) benar.
-- Masih terbuka: Stoch RSI belum dibandingkan dengan angka TradingView (nilai BBCA ada di hasil-tes-fase1); RLS baca-saja (Q2) dan skema (Q3 sampai Q9) menunggu thread ML; frame time dan tampilan visual belum diukur; Visual C++ Redistributable di komputer lain belum diuji; tabel tick IDX (Q11) dan split/dividen (Q12) belum diverifikasi.
+- Fase 1 (P1 sampai P16) selesai, ditambah P17 (Stoch RSI mengganti RSI di chart Utama). PR #1 (`fase1/build` ke `main`) di-merge ke `main` atas izin Ikhsan 21 Nov 2026 supaya revisi bisa dikerjakan dari titik yang stabil. Revisi dari Ikhsan menyusul Minggu 22 Nov 2026 (ada yang di luar keputusan yang tercatat); kerjakan di cabang baru dari `main`. Checklist jujur: `docs/fase1/checklist-akhir.md`; hasil tes: `docs/hasil-tes-fase1.md`.
+- P15 tugas 3 selesai: MACD BBCA cocok dengan Stockbit pada 9 tanggal (selisih <= 0,005). Izin kueri baca-saja ke `price_history` sudah dipakai dan HABIS.
+- Sudah dicek Ikhsan (21 Nov 2026): `.exe` dan login aman, lancar di jendela sungguhan, `.exe` aman tanpa Visual C++ Redistributable (laporan, tanpa rincian), Stoch RSI cocok dengan TradingView, panel ML aman, kalimat "Salin permintaan" aman, tag basi saham lama (mis. AALI) benar.
+- Masih terbuka: RLS baca-saja (Q2) belum diterapkan (Ikhsan sudah menyetujui perubahannya; lihat izin Q2 di bawah); skema Q3 sampai Q9 menunggu thread ML; tabel tick IDX (Q11) dan split/dividen (Q12) belum diverifikasi; revisi Ikhsan Minggu 22 Nov 2026.
+
+## Izin Supabase untuk Q2 (Ikhsan, 21 Nov 2026)
+Pengecualian SEMPIT atas aturan b dan k, hanya untuk RLS baca-saja (Q2):
+- Boleh lewat Supabase MCP: memeriksa kebijakan RLS yang ada (baca-saja) dan menerapkan migrasi yang membatasi role `authenticated` menjadi `select` saja, kecuali `watchlist` (insert dan nonaktifkan baris milik sendiri).
+- Wajib: tampilkan SQL lengkap dan keadaan kebijakan sekarang ke Ikhsan SEBELUM menerapkan; terapkan hanya setelah Ikhsan membalas setuju untuk SQL itu; verifikasi sesudahnya dengan kueri baca-saja.
+- Tetap dilarang: mengubah tabel, kolom, atau data; menyentuh `service_role` atau kunci; apa pun di luar RLS. Pekerjaan skema lain (Q3 sampai Q9) tetap lewat `docs/permintaan-skema.md` ke thread ML.
+- Sebelum menerapkan, periksa dulu apakah pipeline ML memakai `service_role` (melewati RLS); bila ada yang tergantung pada role `authenticated` untuk menulis, berhenti dan laporkan.
 
 ## Hal yang sering terlewat
 - `prob_up` bukan peluang naik. Itu peluang menyentuh batas atas lebih dulu. Bandingkan dengan `base_rate` (sekitar 0,27), bukan 0,5.
