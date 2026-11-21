@@ -8,7 +8,7 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 
 | Butir | Sumber | Status | Bukti | Catatan |
 |---|---|---|---|---|
-| Flutter desktop Windows | keputusan 1 | Sebagian | `dist/zyStock-2026-11-21/zystock.exe` | `.exe` dijalankan dari `dist`, tetap hidup dan responsif 8 detik, jendela berjudul "zyStock". Login dan layar Utama dari `.exe` belum saya uji karena butuh akun Ikhsan; itu titik berhenti P16. |
+| Flutter desktop Windows | keputusan 1 | Sebagian | `dist/zyStock-2026-11-21/zystock.exe` | `.exe` dijalankan dari `dist`, tetap hidup dan responsif 8 detik, jendela berjudul "zyStock". Login dari `.exe` sudah diuji Ikhsan (21 Nov 2026): aman. Layar lain dan frame time belum dilaporkan. |
 | App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Klaim "baca-saja" di sisi server belum (lihat Q2 di bawah). |
 | Hanya kunci publishable di app; tidak ada `service_role`, Gemini, Claude di repo | keputusan 2 | Terpenuhi | `tanpa_rahasia_test.dart`; pemindaian `dist` (di bawah) | `env/app.json` tidak dilacak git. |
 | RLS baca-saja di Supabase | keputusan 2 / Q2 | Belum | - | Perubahan manual oleh Ikhsan di Supabase; belum dikerjakan atau diverifikasi. |
@@ -33,7 +33,7 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 
 | # | Status |
 |---|---|
-| Q1 login | Belum dilaporkan; diuji Ikhsan dari `.exe`. |
+| Q1 login | Terpenuhi: diuji Ikhsan dari `.exe` (21 Nov 2026), aman. |
 | Q2 RLS baca-saja | Belum. Manual oleh Ikhsan. |
 | Q3 tanda "B" | Belum: kolom `watchlist.broker_collect` belum dibuat di thread ML; tombol dinonaktifkan. |
 | Q4 backfill saham baru | Belum: kalimat permintaan, tanpa pemicu otomatis. |
