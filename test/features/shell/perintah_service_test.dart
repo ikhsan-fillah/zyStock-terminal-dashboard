@@ -41,6 +41,19 @@ void main() {
     expect(w.read(sahamTerpilihProvider), 'ASII');
   });
 
+  test('DETAIL IHSG ditolak: IHSG indeks, hanya di Utama', () async {
+    final w = _wadah();
+    final layanan = w.read(perintahServiceProvider);
+    for (final m in ['DETAIL IHSG', 'detail ^JKSE']) {
+      final hasil = await layanan.jalankan(m);
+      expect(hasil, isA<PerintahGagal>(), reason: m);
+      expect((hasil as PerintahGagal).pesan, pesanDetailHanyaSaham);
+    }
+    // Saham terpilih tidak berubah, dan IHSG biasa tetap bisa dipilih.
+    expect(w.read(sahamTerpilihProvider), kodeIhsgYahoo);
+    expect(((await layanan.jalankan('IHSG')) as PerintahBerhasil).rute, rutUtama);
+  });
+
   test('IHSG dipilih tanpa memeriksa data', () async {
     final w = _wadah();
     await w.read(perintahServiceProvider).jalankan('BBCA');

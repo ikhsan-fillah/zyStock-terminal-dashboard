@@ -210,3 +210,8 @@ Langkah ukur untuk Ikhsan:
 - **Keamanan tautan**: `uriAman` (`lib/core/berita/tautan_aman.dart`) hanya meloloskan http/https dengan host terisi; selain itu tombol nonaktif dengan pesan. Pembukaan lewat `bukaTautanProvider` (bawaan `url_launcher` mode eksternal, browser sistem; tanpa WebView). Uji kebijakan `tanpa_panggilan_luar_test.dart` memindai `lib/` untuk alamat Yahoo, Google News, CNBC, Gemini, Anthropic, pemanggil HTTP langsung, dan WebView.
 - **Panel Utama dan Detail** (`PanelBerita`): 5 berita terbaru saham terpilih dalam 7 hari bursa terakhir, tautan "Lihat semua →". Pesan kosong dan dimatikan sesuai panduan. `LayarFase` tidak lagi dipakai oleh rute mana pun.
 
+
+## Revisi 21 Nov 2026 (setelah titik berhenti P13)
+- **Aturan angka** (CLAUDE.md aturan d, direvisi Ikhsan): nilai yang ADA dan nol ditulis "0"; data yang TIDAK ADA ditulis "-"; teks kosong "-". Kode yang sudah menulis "-" untuk data yang memang tidak ada tetap benar. Butir yang masih menunggu keputusan: volume 0 pada indeks (Q10, USULAN "-"; menurut aturan baru volume yang tercatat 0 seharusnya "0" bila benar-benar tercatat) dan hari tanpa berita (sekarang "-", karena tabel belum punya penanda pengambilan, Q8).
+- **Berita di panel Utama/Detail bisa diklik**: tiap baris membuka `/berita?saham=KODE&id=ID` dengan berita itu terpilih di pratinjau (tombol "Buka di situs sumber ↗" di sana). "Lihat semua →" tetap membuka daftar saham itu.
+- **IHSG tidak ada di Detail** (indeks, bukan saham; hanya di Utama): tab cepat Detail hanya watchlist, "Cari kode" dan perintah `DETAIL IHSG` ditolak dengan `pesanDetailHanyaSaham`, dan bila IHSG sedang terpilih halaman `/detail` menampilkan penjelasan itu dengan kolom "Cari kode" tetap aktif. Perintah `IHSG` (membuka Utama) tidak berubah.

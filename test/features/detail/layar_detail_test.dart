@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/detail/bar_cari_kode.dart';
 import 'package:zystock/features/detail/broker/panel_broker_net10.dart';
@@ -11,14 +12,27 @@ import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/detail/panel_ml_riwayat.dart';
 import 'package:zystock/features/detail/panel_teknikal_detail.dart';
 import 'package:zystock/features/detail/pemilih_keadaan_broker.dart';
+import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/utama/teknikal/panel_teknikal.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
 
 import '../shell/fake_harga.dart';
 
+class _Terpilih extends SahamTerpilihNotifier {
+  _Terpilih(this.kode);
+
+  final String kode;
+
+  @override
+  String build() => kode;
+}
+
+/// Membuka Detail. Bawaan memilih BBCA: IHSG indeks, bukan saham, jadi tidak
+/// punya Detail (21 Nov 2026). [kode] = IHSG dipakai untuk menguji penjelasannya.
 Future<void> _bukaDetail(
   WidgetTester tester, {
   Size ukuran = const Size(1440, 1500),
+  String kode = 'BBCA',
 }) async {
   tester.view.physicalSize = ukuran;
   tester.view.devicePixelRatio = 1;
@@ -31,6 +45,7 @@ Future<void> _bukaDetail(
         modeMentah: 'sample',
       )),
       hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+      sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
     ],
     child: const ZyStockApp(),
   ));
@@ -63,11 +78,11 @@ void main() {
       await _bukaDetail(tester);
       expect(find.byType(LayarDetail), findsOneWidget);
       for (final j in [
-        'CHART · IHSG',
-        'TEKNIKAL · IHSG',
+        'CHART · BBCA',
+        'TEKNIKAL · BBCA',
         'BROKER SUMMARY · STOCKBIT',
-        'BERITA · IHSG',
-        'ML · RIWAYAT PREDIKSI · IHSG',
+        'BERITA · BBCA',
+        'ML · RIWAYAT PREDIKSI · BBCA',
         'BROKER · NET 10 HARI',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
@@ -78,18 +93,18 @@ void main() {
         '(teknikal 268), baris 2 tinggi 330 dengan ML 420 dan net 10 hari 420',
         (tester) async {
       await _bukaDetail(tester);
-      expect(_ukuran(tester, _panel('CHART · IHSG')).height, 860);
-      final teknikal = _ukuran(tester, _panel('TEKNIKAL · IHSG'));
+      expect(_ukuran(tester, _panel('CHART · BBCA')).height, 860);
+      final teknikal = _ukuran(tester, _panel('TEKNIKAL · BBCA'));
       expect(teknikal, const Size(396, 268));
       final broker = _ukuran(tester, _panel('BROKER SUMMARY · STOCKBIT'));
       expect(broker.width, 396);
       expect(broker.height, 860 - 268 - 6);
-      expect(_ukuran(tester, _panel('BERITA · IHSG')).height, 330);
-      expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · IHSG')),
+      expect(_ukuran(tester, _panel('BERITA · BBCA')).height, 330);
+      expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
           const Size(420, 330));
       expect(_ukuran(tester, _panel('BROKER · NET 10 HARI')), const Size(420, 330));
       // 1440 - 12 (padding) - 396 - 6 = 1026 untuk chart.
-      expect(_ukuran(tester, _panel('CHART · IHSG')).width, 1026);
+      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026);
     });
 
     testWidgets('tidak overflow pada ukuran minimum 1100x700', (tester) async {
@@ -156,32 +171,35 @@ void main() {
       expect(find.text('Lihat semua →'), findsOneWidget);
     });
 
-    testWidgets('IHSG: ML riwayat "-" dan broker bukan watchlist', (tester) async {
-      await _bukaDetail(tester);
-      expect(
-        find.descendant(
-          of: find.byType(PanelMlRiwayat),
-          matching: find.text('Belum ada model IHSG yang lolos gate'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('BUKAN WATCHLIST BROKER'), findsNWidgets(2));
+    testWidgets('IHSG terpilih: penjelasan, bukan Detail (indeks hanya di Utama)',
+        (tester) async {
+      await _bukaDetail(tester, kode: '^JKSE');
+      expect(find.text('Detail hanya untuk saham'), findsOneWidget);
+      expect(find.text(pesanDetailHanyaSaham), findsOneWidget);
+      expect(find.byType(PanelMlRiwayat), findsNothing);
+      expect(find.byType(PanelBrokerNet10), findsNothing);
+      // Kolom "Cari kode" tetap ada supaya bisa langsung memilih saham.
+      expect(find.byType(BarCariKode), findsOneWidget);
     });
   });
 
   group('Cari kode', () {
-    testWidgets('kolom "Cari kode", tombol "Buka", dan tab cepat IHSG + watchlist',
+    testWidgets('kolom "Cari kode", tombol "Buka", dan tab cepat watchlist tanpa IHSG',
         (tester) async {
       await _bukaDetail(tester);
       expect(find.text('Cari kode'), findsOneWidget);
       expect(find.text('Buka'), findsOneWidget);
-      for (final k in ['IHSG', 'BBCA', 'CUAN', 'DOOH', 'MMIX']) {
+      for (final k in ['BBCA', 'CUAN', 'DOOH', 'MMIX']) {
         expect(
           find.descendant(of: find.byType(BarCariKode), matching: find.text(k)),
           findsOneWidget,
           reason: k,
         );
       }
+      expect(
+        find.descendant(of: find.byType(BarCariKode), matching: find.text('IHSG')),
+        findsNothing,
+      );
     });
 
     testWidgets('kode bukan 4 huruf ditolak: "Kode IDX harus 4 huruf."',
@@ -189,7 +207,7 @@ void main() {
       await _bukaDetail(tester);
       await _cari(tester, 'abc');
       expect(find.textContaining('Kode IDX harus 4 huruf.'), findsOneWidget);
-      expect(find.text('CHART · IHSG'), findsOneWidget);
+      expect(find.text('CHART · BBCA'), findsOneWidget);
     });
 
     testWidgets('kode valid tanpa data harga: pesanTidakAdaData', (tester) async {
@@ -199,7 +217,7 @@ void main() {
         find.textContaining('ZZZZ belum ada datanya di zyStock (harus ada dari Yahoo).'),
         findsOneWidget,
       );
-      expect(find.text('CHART · IHSG'), findsOneWidget);
+      expect(find.text('CHART · BBCA'), findsOneWidget);
     });
 
     testWidgets('saham bukan watchlist yang punya data bisa dibuka (PUTUSAN)',
@@ -227,12 +245,12 @@ void main() {
       expect(kolom.controller?.text, isEmpty);
     });
 
-    testWidgets('"IHSG" bisa diketik', (tester) async {
+    testWidgets('"IHSG" ditolak di Detail dan saham terpilih tidak berubah',
+        (tester) async {
       await _bukaDetail(tester);
-      await _cari(tester, 'bbca');
-      expect(find.text('CHART · BBCA'), findsOneWidget);
       await _cari(tester, 'ihsg');
-      expect(find.text('CHART · IHSG'), findsOneWidget);
+      expect(find.textContaining(pesanDetailHanyaSaham), findsOneWidget);
+      expect(find.text('CHART · BBCA'), findsOneWidget);
     });
 
     testWidgets('tab cepat mengganti saham', (tester) async {

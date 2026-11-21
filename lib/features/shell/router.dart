@@ -46,6 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: rutBerita,
             builder: (context, state) => LayarBerita(
               sahamAwal: state.uri.queryParameters['saham'],
+              idAwal: state.uri.queryParameters['id'],
             ),
           ),
         ],

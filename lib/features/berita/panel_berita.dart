@@ -149,7 +149,7 @@ class _Daftar extends StatelessWidget {
             status: FreshnessStatus.kosong,
           )
         else
-          for (final b in tampil) _BarisBerita(berita: b),
+          for (final b in tampil) _BarisBerita(berita: b, kode: kode),
         Align(
           alignment: Alignment.centerRight,
           child: _LihatSemua(kode: kode),
@@ -182,16 +182,27 @@ class _LihatSemua extends StatelessWidget {
       );
 }
 
+/// Satu baris berita di panel. Bisa diklik: membuka halaman Berita dengan
+/// berita ini terpilih (pratinjau, tombol buka situs sumber).
 class _BarisBerita extends StatelessWidget {
-  const _BarisBerita({required this.berita});
+  const _BarisBerita({required this.berita, required this.kode});
 
   final NewsItem berita;
+  final String kode;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => ZyFocusable(
+        radius: 3,
+        semanticLabel: 'Buka berita ${berita.title} di halaman Berita',
+        onTap: () => context.go(
+          '$rutBerita?saham=${Uri.encodeQueryComponent(kode)}'
+          '&id=${Uri.encodeQueryComponent(berita.id)}',
+        ),
+        builder: (context, hover, fokus) => Container(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+        decoration: BoxDecoration(
+          color: hover || fokus ? ZyColors.rowSel : Colors.transparent,
+          border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
         ),
         child: Row(
           children: [
@@ -211,6 +222,7 @@ class _BarisBerita extends StatelessWidget {
             const SizedBox(width: 6),
             TandaSentimen(labelEfektif(berita)),
           ],
+        ),
         ),
       );
 }

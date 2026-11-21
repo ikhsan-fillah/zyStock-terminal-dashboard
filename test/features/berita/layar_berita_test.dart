@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/app.dart';
 import 'package:zystock/core/berita/tautan_aman.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/models/news_item.dart';
 import 'package:zystock/data/repositories/berita_repository.dart';
+import 'package:zystock/data/repositories/berita_repository_contoh.dart';
 import 'package:zystock/data/repositories/berita_repository_live.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/berita/data_berita.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
+import 'package:zystock/features/berita/logika_berita.dart' show beritaPanel;
 import 'package:zystock/features/berita/panel_berita.dart';
 import 'package:zystock/features/berita/panel_pratinjau_berita.dart';
 import 'package:zystock/features/berita/tanda_sentimen.dart';
@@ -400,6 +403,51 @@ void main() {
       );
       expect(find.text('Lihat semua →'), findsOneWidget);
       expect(find.text('JUDUL CONTOH'), findsOneWidget);
+    });
+  });
+
+  group('klik berita di panel Utama membuka halaman Berita', () {
+    testWidgets('berita yang diklik terpilih di pratinjau (bisa buka situs)',
+        (tester) async {
+      tester.view.physicalSize = const Size(1440, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          appConfigProvider.overrideWithValue(_sample),
+          hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+        ],
+        child: const ZyStockApp(),
+      ));
+      await tester.pumpAndSettle();
+      // Berita ke-2 di panel IHSG (bukan yang teratas, yang bisa terpilih
+      // sendiri sebagai bawaan).
+      final panel = BeritaRepositoryContoh.buat();
+      final acuan = DateTime.utc(2026, 11, 17);
+      final dua = beritaPanel(panel, '^JKSE', acuan: acuan)[1];
+      final baris = find.descendant(
+        of: find.byType(PanelBerita),
+        matching: find.bySemanticsLabel(
+          'Buka berita ${dua.title} di halaman Berita',
+        ).first,
+      );
+      await tester.ensureVisible(baris);
+      await tester.tap(baris);
+      await tester.pumpAndSettle();
+      expect(find.byType(LayarBerita), findsOneWidget);
+      final pratinjau = find.ancestor(
+        of: find.text('PRATINJAU'),
+        matching: find.byType(ZyPanel),
+      );
+      expect(
+        find.descendant(of: pratinjau, matching: find.text(dua.title)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+            of: pratinjau, matching: find.text('Buka di situs sumber ↗')),
+        findsOneWidget,
+      );
     });
   });
 

@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/idx/kode_saham.dart';
+import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
+import '../../ui/komponen/zy_empty_state.dart';
+import '../shell/saham_terpilih.dart';
 import '../berita/panel_berita.dart';
 import '../utama/panel_chart.dart';
 import 'bar_cari_kode.dart';
@@ -35,7 +39,8 @@ abstract final class UkuranDetail {
   static const double tinggiChart = 700;
 }
 
-/// Halaman Detail saham untuk saham terpilih (juga IHSG): kolom "Cari kode"
+/// Halaman Detail saham untuk saham terpilih (bukan IHSG: indeks hanya dilihat
+/// di Utama, dan bila IHSG terpilih halaman ini menampilkan penjelasan): kolom "Cari kode"
 /// dan tab cepat, chart besar dengan Bollinger, panel Teknikal (10 baris),
 /// Broker summary (Semua/Asing), lalu baris kedua: Berita, ML riwayat
 /// prediksi, dan Broker net 10 hari.
@@ -49,8 +54,26 @@ class LayarDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final kode = ref.watch(sahamTerpilihProvider);
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
     const j = UkuranDetail.jarak;
+    if (isIndeks(kode)) {
+      return const Padding(
+        padding: EdgeInsets.all(j),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BarCariKode(),
+            SizedBox(height: 8),
+            ZyEmptyState(
+              judul: 'Detail hanya untuk saham',
+              penjelasan: pesanDetailHanyaSaham,
+              status: FreshnessStatus.kosong,
+            ),
+          ],
+        ),
+      );
+    }
     return SingleChildScrollView(
       padding: const EdgeInsets.all(j),
       child: Column(

@@ -46,10 +46,14 @@ abstract final class UkuranBerita {
 /// mencakupnya (PUTUSAN: tidak ada tab "tanpa kode saham").
 class LayarBerita extends ConsumerStatefulWidget {
   /// Membuat layar.
-  const LayarBerita({this.sahamAwal, super.key});
+  const LayarBerita({this.sahamAwal, this.idAwal, super.key});
 
   /// Parameter `saham` dari tautan (mentah), atau null.
   final String? sahamAwal;
+
+  /// Parameter `id` dari tautan: berita yang langsung dipilih (dari klik di
+  /// panel Utama atau Detail), atau null.
+  final String? idAwal;
 
   @override
   ConsumerState<LayarBerita> createState() => _LayarBeritaState();
@@ -63,15 +67,16 @@ class _LayarBeritaState extends ConsumerState<LayarBerita> {
   void initState() {
     super.initState();
     _filter = FilterBerita(saham: filterDariParameter(widget.sahamAwal));
+    _idTerpilih = widget.idAwal;
   }
 
   @override
   void didUpdateWidget(LayarBerita lama) {
     super.didUpdateWidget(lama);
-    if (lama.sahamAwal != widget.sahamAwal) {
+    if (lama.sahamAwal != widget.sahamAwal || lama.idAwal != widget.idAwal) {
       setState(() {
         _filter = _filter.salin(saham: filterDariParameter(widget.sahamAwal));
-        _idTerpilih = null;
+        _idTerpilih = widget.idAwal;
       });
     }
   }

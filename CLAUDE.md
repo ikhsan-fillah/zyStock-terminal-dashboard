@@ -15,7 +15,11 @@ Kontrak data dari sisi ML ada di `docs/kontrak-data.md`.
 - Dilarang memanggil Yahoo, Google News, CNBC, Gemini, atau Anthropic dari kode aplikasi. Semua lewat Supabase.
 - `env/app.json` tidak boleh masuk git. Hanya `env/app.example.json` (nilai kosong) yang dikomit.
 
-**d. Data kosong.** Ditulis "-" (bukan 0, bukan angka pengisi). Angka 0 sungguhan tetap "0". Hari tanpa berita kosong, bukan 0.
+**d. Nol sungguhan vs tidak ada data.** Dibedakan dengan tegas (revisi Ikhsan 21 Nov 2026):
+- Nilai yang ADA dan hasilnya nol ditulis "0" (mis. volume saham 0 lot, 0 berita pada hari yang datanya terambil, selisih tepat nol).
+- Data yang TIDAK ADA (belum terambil, belum dihitung, kolom null, tidak berlaku) ditulis "-". Tidak ada angka pengisi dan tidak pernah 0 untuk "tidak ada data".
+- Teks atau kalimat yang kosong ditulis "-".
+- Hari tanpa berita yang datanya belum pernah terambil ("tidak ada data") ditulis "-"; hari yang pengambilannya berjalan tetapi tidak ada berita ditulis "0". Selama tidak bisa dibedakan, tulis "-".
 
 **e. Satu enum status.** `segar`, `sebagian`, `basi`, `kosong`, `dimatikan`. Panel baru wajib punya tampilan untuk tiap status.
 

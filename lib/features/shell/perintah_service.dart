@@ -53,6 +53,10 @@ class PerintahService {
       case PilihSaham(:final kode):
         return _buka(kode, rutUtama);
       case BukaHalaman(:final halaman, :final kode):
+        // IHSG indeks, bukan saham: tidak punya halaman Detail (21 Nov 2026).
+        if (halaman == HalamanPerintah.detail && kode == kodeIhsgYahoo) {
+          return const PerintahGagal(pesanDetailHanyaSaham);
+        }
         return _buka(
           kode,
           switch (halaman) {

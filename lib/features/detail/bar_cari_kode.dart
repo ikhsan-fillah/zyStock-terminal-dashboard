@@ -11,7 +11,7 @@ import '../shell/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 
 /// Baris di atas chart Detail: kolom "Cari kode" + tombol "Buka", dan tab
-/// cepat berisi IHSG lalu watchlist.
+/// cepat berisi watchlist (IHSG tidak ada: indeks hanya di Utama).
 ///
 /// Aturan buka (PUTUSAN): kode harus 4 huruf; kode yang tidak punya data
 /// harga Yahoo di zyStock ditolak dengan [pesanTidakAdaData]. Semua saham yang
@@ -40,7 +40,10 @@ class _BarCariKodeState extends ConsumerState<BarCariKode> {
     final masukan = _teks.text;
     if (masukan.trim().isEmpty) return;
     setState(() => _sibuk = true);
-    final hasil = await ref.read(perintahServiceProvider).pilihKode(masukan);
+    final hasil = await ref.read(perintahServiceProvider).pilihKode(
+          masukan,
+          pesanTolakIhsg: pesanDetailHanyaSaham,
+        );
     if (!mounted) return;
     switch (hasil) {
       case PerintahBerhasil():
@@ -61,7 +64,11 @@ class _BarCariKodeState extends ConsumerState<BarCariKode> {
   Widget build(BuildContext context) {
     final terpilih = ref.watch(sahamTerpilihProvider);
     final watchlist = ref.watch(watchlistProvider).value ?? const [];
-    final kode = <String>[kodeIhsgYahoo, for (final w in watchlist) w.ticker];
+    // IHSG tidak ikut: indeks hanya dilihat di Utama.
+    final kode = <String>[
+      for (final w in watchlist)
+        if (!isIndeks(w.ticker)) w.ticker,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

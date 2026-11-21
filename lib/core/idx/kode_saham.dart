@@ -55,3 +55,9 @@ HasilKode validasiKode(String masukan) {
 /// Pesan bila [kode] valid tetapi belum punya data harga di zyStock.
 String pesanTidakAdaData(String kode) =>
     '$kode belum ada datanya di zyStock (harus ada dari Yahoo).';
+
+/// Pesan bila IHSG dibuka di Detail: IHSG adalah indeks, hanya dilihat di
+/// Utama.
+const String pesanDetailHanyaSaham =
+    'IHSG adalah indeks, bukan saham, jadi tidak ada halaman Detail untuknya. '
+    'Lihat IHSG di layar Utama.';
