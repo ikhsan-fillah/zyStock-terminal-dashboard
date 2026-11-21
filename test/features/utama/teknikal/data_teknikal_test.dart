@@ -55,10 +55,11 @@ void main() {
       expect(h.ringkasan.jumlahBar, 99);
     });
 
-    test('volume 0 pada indeks dianggap tidak ada data (Q10, USULAN)', () {
+    test('volume 0 pada indeks tetap 0 (Q10, PUTUSAN 21 Nov 2026)', () {
       final h = hitungTeknikalDariBar('^JKSE', _bar('^JKSE', 60, volumeBar: 0))!;
+      expect(h.volumeTerakhirLembar, 0);
+      // Rata-rata 0 membuat rasio null (tidak membagi nol), tetap "-".
       expect(h.ringkasan.volumeRasio, isNull);
-      expect(h.volumeTerakhirLembar, isNull);
       expect(selVolume(h.ringkasan).teks, '-');
     });
 

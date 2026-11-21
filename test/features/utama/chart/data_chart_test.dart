@@ -249,7 +249,7 @@ void main() {
       expect(isi.perubahan, '▼ −2,00%');
     });
 
-    test('IHSG: harga 2 desimal dan volume 0 ditulis "-" (USULAN Q10)', () {
+    test('IHSG: harga 2 desimal dan volume 0 yang tercatat ditulis "0" (Q10)', () {
       final bar = [
         PriceBar(
           ticker: '^JKSE',
@@ -263,7 +263,7 @@ void main() {
       ];
       final isi = IsiTooltip.dari(DataChart.dari('^JKSE', bar), 0);
       expect(isi.barisHarga.first, 'B 7.000,50   T 7.010,25');
-      expect(isi.volume, 'Vol - lot');
+      expect(isi.volume, 'Vol 0 lot');
     });
   });
 }

@@ -1,0 +1,230 @@
+/// Status kesegaran per sumber data (Harga, ML, Broker, Berita, Analisa
+/// Claude) untuk bar status. Murni Dart.
+///
+/// Semua fungsi di sini USULAN sampai Ikhsan menyetujui (keputusan-implementasi
+/// bagian 3). Kalender libur BEI belum ada (PERLU DICEK): "hari bursa" berarti
+/// Senin sampai Jumat, jadi libur bursa tidak diperhitungkan.
+library;
+
+import '../berita/hari_bursa.dart';
+import '../format/format_tanggal.dart';
+import 'freshness_status.dart';
+
+/// Batas jam (WIB) setelah itu hari bursa hari ini dianggap SUDAH seharusnya
+/// punya data: cron harian berjalan pukul 20:00 WIB (USULAN).
+const int jamBatasCronWib = 20;
+
+/// Satu sumber di bar status: status tunggal, tanggal data terbaru, dan
+/// keterangan singkat Indonesia ("Yahoo · 17 Nov", "dimatikan").
+class SumberStatus {
+  /// Membuat status sumber.
+  const SumberStatus({
+    required this.status,
+    this.tanggalData,
+    required this.keterangan,
+  });
+
+  /// Status tunggal (aturan e).
+  final FreshnessStatus status;
+
+  /// Tanggal data terbaru; null bila tidak ada atau tidak berlaku.
+  final DateTime? tanggalData;
+
+  /// Keterangan pendek di samping nama sumber. Tidak pernah kosong.
+  final String keterangan;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SumberStatus &&
+      other.status == status &&
+      other.tanggalData == tanggalData &&
+      other.keterangan == keterangan;
+
+  @override
+  int get hashCode => Object.hash(status, tanggalData, keterangan);
+
+  @override
+  String toString() => 'SumberStatus($status, $tanggalData, $keterangan)';
+}
+
+/// "17 Nov" (tanggal singkat tanpa tahun) dari tanggal kalender.
+String tanggalSingkat(DateTime tanggal) =>
+    '${tanggal.day} ${namaBulanSingkat(tanggal.month)}';
+
+/// "tertinggal 2 hari bursa".
+String teksTertinggal(int hari) => 'tertinggal $hari hari bursa';
+
+/// Hari bursa terakhir yang SEHARUSNYA sudah punya data pada [sekarang]
+/// (instan; dikonversi ke WIB): hari ini bila hari kerja dan jam WIB sudah
+/// mencapai [jamBatasCronWib]; selain itu hari kerja terakhir sebelum hari ini.
+/// Akhir pekan tidak pernah jadi hari bursa. Libur BEI tidak diperhitungkan.
+DateTime hariBursaSeharusnya(DateTime sekarang) {
+  final wib = sekarang.toUtc().add(const Duration(hours: 7));
+  final hariIni = DateTime.utc(wib.year, wib.month, wib.day);
+  if (hariKerja(hariIni) && wib.hour >= jamBatasCronWib) return hariIni;
+  return hariKerjaTerakhir(hariIni.subtract(const Duration(days: 1)));
+}
+
+/// Status sumber Harga untuk satu saham.
+///
+/// - tidak ada baris atau tanpa `last_date`: [FreshnessStatus.kosong];
+/// - status per saham dari [FreshnessStatus.dariViewHarga];
+/// - bila per saham segar tetapi `ref_date` sendiri tertinggal dari hari bursa
+///   yang seharusnya ([hariBursaSeharusnya] pada [sekarang]): basi (cron
+///   harian belum atau tidak berjalan). Selisih akhir pekan bukan basi.
+/// [sumber] dipakai di keterangan, mis. "yahoo" menjadi "Yahoo".
+SumberStatus statusHarga({
+  required String? statusView,
+  required bool isMacro,
+  required int? lagDays,
+  required DateTime? lastDate,
+  required DateTime? refDate,
+  required DateTime sekarang,
+  String? sumber,
+}) {
+  if (lastDate == null) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'kosong',
+    );
+  }
+  var status = FreshnessStatus.dariViewHarga(
+    status: statusView,
+    isMacro: isMacro,
+    lagDays: lagDays,
+  );
+  final acuanSendiri = refDate ?? lastDate;
+  var tertinggal = selisihHariBursa(lastDate, acuanSendiri);
+
+  // Acuan global: ref_date tertinggal dari hari bursa yang seharusnya.
+  final seharusnya = hariBursaSeharusnya(sekarang);
+  final tertinggalGlobal = selisihHariBursa(acuanSendiri, seharusnya);
+  if (status == FreshnessStatus.segar && tertinggalGlobal > 0 && !isMacro) {
+    status = FreshnessStatus.basi;
+    tertinggal = selisihHariBursa(lastDate, seharusnya);
+  }
+
+  final awal = (sumber == null || sumber.isEmpty)
+      ? ''
+      : '${sumber[0].toUpperCase()}${sumber.substring(1)} · ';
+  final tgl = tanggalSingkat(lastDate);
+  final ket = switch (status) {
+    FreshnessStatus.basi when tertinggal > 0 =>
+      '$awal$tgl · ${teksTertinggal(tertinggal)}',
+    FreshnessStatus.basi => '$awal$tgl · basi',
+    _ => '$awal$tgl',
+  };
+  return SumberStatus(status: status, tanggalData: lastDate, keterangan: ket);
+}
+
+/// Status sumber ML dari prediksi terbaru satu saham.
+///
+/// [tanggalPrediksi] = `trade_date`, [dibuatPada] = `created_at` (instan, untuk
+/// jam WIB), [refDate] = acuan harga. Tanpa prediksi: kosong. [refDate] belum
+/// diketahui: sebagian (ada data, tetapi kesegarannya belum bisa dinilai).
+SumberStatus statusMl({
+  required DateTime? tanggalPrediksi,
+  required DateTime? dibuatPada,
+  required DateTime? refDate,
+}) {
+  if (tanggalPrediksi == null) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'kosong',
+    );
+  }
+  final tgl = tanggalSingkat(tanggalPrediksi);
+  final jam = dibuatPada == null ? '' : ' ${formatWib(dibuatPada).substring(0, 5)}';
+  if (refDate == null) {
+    return SumberStatus(
+      status: FreshnessStatus.sebagian,
+      tanggalData: tanggalPrediksi,
+      keterangan: '$tgl$jam · acuan belum ada',
+    );
+  }
+  final tertinggal = selisihHariBursa(tanggalPrediksi, refDate);
+  if (tertinggal > 0) {
+    return SumberStatus(
+      status: FreshnessStatus.basi,
+      tanggalData: tanggalPrediksi,
+      keterangan: '$tgl · ${teksTertinggal(tertinggal)}',
+    );
+  }
+  return SumberStatus(
+    status: FreshnessStatus.segar,
+    tanggalData: tanggalPrediksi,
+    keterangan: '$tgl$jam',
+  );
+}
+
+/// Status sumber Berita. [status] dari `statusBerita` (konfigurasi fitur);
+/// [diambilTerakhir] = waktu pengambilan terbaru (instan) bila ada.
+SumberStatus statusSumberBerita({
+  required FreshnessStatus status,
+  required DateTime? diambilTerakhir,
+}) {
+  final tgl = diambilTerakhir == null ? null : tanggalWib(diambilTerakhir);
+  final ket = switch (status) {
+    FreshnessStatus.dimatikan => 'dimatikan',
+    FreshnessStatus.kosong => 'kosong',
+    FreshnessStatus.sebagian => 'sebagian',
+    FreshnessStatus.segar || FreshnessStatus.basi =>
+      tgl == null ? status.label.toLowerCase() : 'diambil ${tanggalSingkat(tgl)}',
+  };
+  return SumberStatus(status: status, tanggalData: tgl, keterangan: ket);
+}
+
+/// Status sumber Analisa Claude dari tanggal analisa terbaru ([terakhir]).
+/// Tanpa analisa: kosong. Tertinggal dari [acuan] (hari bursa): basi, dengan
+/// keterangan "terakhir 14 Nov".
+SumberStatus statusAnalisa({
+  required DateTime? terakhir,
+  required DateTime? acuan,
+}) {
+  if (terakhir == null) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'kosong',
+    );
+  }
+  final ket = 'terakhir ${tanggalSingkat(terakhir)}';
+  final basi = acuan != null && selisihHariBursa(terakhir, acuan) > 0;
+  return SumberStatus(
+    status: basi ? FreshnessStatus.basi : FreshnessStatus.segar,
+    tanggalData: terakhir,
+    keterangan: ket,
+  );
+}
+
+/// Keterangan generik untuk sumber yang statusnya sudah ditentukan di tempat
+/// lain (mis. Broker dari `KeadaanBroker`). [tanggal] opsional.
+SumberStatus statusDenganKata({
+  required FreshnessStatus status,
+  DateTime? tanggal,
+  int hariTertinggal = 0,
+  String? kata,
+}) {
+  final ket = kata ??
+      switch (status) {
+        FreshnessStatus.segar =>
+          tanggal == null ? 'segar' : tanggalSingkat(tanggal),
+        FreshnessStatus.sebagian => 'sebagian',
+        FreshnessStatus.basi => hariTertinggal > 0
+            ? teksTertinggal(hariTertinggal)
+            : 'basi',
+        FreshnessStatus.kosong => 'kosong',
+        FreshnessStatus.dimatikan => 'dimatikan',
+      };
+  return SumberStatus(status: status, tanggalData: tanggal, keterangan: ket);
+}
+
+/// Label tag harga: "HARGA SEGAR", atau untuk basi yang tertinggal
+/// "HARGA BASI · 2 HARI BURSA" (tertinggal N hari bursa, bukan hari kalender).
+String labelTagHarga(FreshnessStatus status, {int? hariTertinggal}) {
+  if (status == FreshnessStatus.basi &&
+      hariTertinggal != null &&
+      hariTertinggal > 0) {
+    return 'HARGA BASI · $hariTertinggal HARI BURSA';
+  }
+  return 'HARGA ${status.label}';
+}

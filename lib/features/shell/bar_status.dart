@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/versi_build.dart';
-import '../../core/status/freshness_status.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import '../utama/data_utama.dart';
-import 'saham_terpilih.dart';
+import 'data_status.dart';
 
 /// Bar status 26 px: "KESEGARAN DATA" dan lima sumber (Harga, ML, Broker,
 /// Berita, Analisa Claude), lalu versi di kanan.
 ///
-/// Isi nyata semua sumber dikerjakan di P14. Sampai itu, hanya Harga yang
-/// punya status nyata (dari `v_price_freshness`, sudah dimuat untuk judul
-/// harga); keempat lainnya jujur ditulis KOSONG, bukan segar.
+/// Tiap sumber: nama, tag status (ikon bentuk ● ◐ ○ plus kata) dan keterangan
+/// ("Yahoo · 17 Nov"). Statusnya dari provider per sumber di `data_status.dart`
+/// (P14); memuat dan galat tetap terlihat, tidak dianggap segar.
 class BarStatus extends ConsumerWidget {
   /// Membuat bar status.
   const BarStatus({super.key});
@@ -25,16 +23,6 @@ class BarStatus extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(sahamTerpilihProvider);
-    final segar = ref.watch(kesegaranProvider(kode));
-    final Widget harga = segar.when(
-      loading: () => const ZyTag(ZyTagVarian.info, label: '… MEMUAT'),
-      error: (_, _) => const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
-      data: (baris) => ZyStatusTag(
-        baris?.statusPanel ?? FreshnessStatus.kosong,
-      ),
-    );
-
     return Container(
       height: tinggi,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -46,15 +34,37 @@ class BarStatus extends ConsumerWidget {
         children: [
           const Text('KESEGARAN DATA', style: ZyText.panelJudul),
           const SizedBox(width: 12),
-          _Sumber(nama: 'Harga', status: harga),
-          const _Sumber(nama: 'ML', status: ZyStatusTag(FreshnessStatus.kosong)),
-          const _Sumber(nama: 'Broker', status: ZyStatusTag(FreshnessStatus.kosong)),
-          const _Sumber(nama: 'Berita', status: ZyStatusTag(FreshnessStatus.kosong)),
-          const _Sumber(
-            nama: 'Analisa Claude',
-            status: ZyStatusTag(FreshnessStatus.kosong),
+          Expanded(
+            // Tanpa gulir: pada lebar sangat sempit ujung kanan terpotong,
+            // bukan galat tata letak (jendela minimum menjamin cukup).
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                minWidth: 0,
+                maxWidth: double.infinity,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Sumber(nama: 'Harga', status: ref.watch(statusHargaProvider)),
+                  _Sumber(nama: 'ML', status: ref.watch(statusMlProvider)),
+                  _Sumber(
+                    nama: 'Broker',
+                    status: ref.watch(statusBrokerProvider),
+                  ),
+                  _Sumber(
+                    nama: 'Berita',
+                    status: ref.watch(statusSumberBeritaProvider),
+                  ),
+                  _Sumber(
+                    nama: 'Analisa Claude',
+                    status: ref.watch(statusAnalisaProvider),
+                  ),
+                ],
+                ),
+              ),
+            ),
           ),
-          const Spacer(),
+          const SizedBox(width: 12),
           const Text(
             'zyStock v$versiAplikasi · Flutter $versiFlutter',
             style: ZyText.catatan,
@@ -69,17 +79,33 @@ class _Sumber extends StatelessWidget {
   const _Sumber({required this.nama, required this.status});
 
   final String nama;
-  final Widget status;
+  final StatusSumberAsync status;
 
   @override
   Widget build(BuildContext context) {
+    final Widget isi = status.when(
+      loading: () => const ZyTag(ZyTagVarian.info, label: '… MEMUAT'),
+      error: (_, _) => const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+      data: (s) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ZyStatusTag(s.status),
+          // Keterangan yang hanya mengulang kata status ("kosong") dilewati.
+          if (s.keterangan.toLowerCase() != s.status.label.toLowerCase()) ...[
+            const SizedBox(width: 5),
+            Text(s.keterangan, style: ZyText.catatan),
+          ],
+        ],
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.only(right: 12),
+      padding: const EdgeInsets.only(right: 16),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(nama, style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim)),
           const SizedBox(width: 5),
-          status,
+          isi,
         ],
       ),
     );

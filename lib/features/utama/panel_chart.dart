@@ -5,6 +5,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/format/perubahan.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/status/sumber_status.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/freshness_row.dart';
 import '../../data/models/price_bar.dart';
@@ -181,7 +182,13 @@ class JudulHarga extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (status != null)
-                ZyStatusTag(status, label: 'HARGA ${status.label}'),
+                ZyStatusTag(
+                  status,
+                  label: labelTagHarga(
+                    status,
+                    hariTertinggal: kesegaran?.hariBursaTertinggal,
+                  ),
+                ),
               Text(
                 '${_kapital(terakhir?.source)} · ${formatTanggal(terakhir?.tradeDate)} · EOD',
                 style: ZyText.catatan,

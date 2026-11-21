@@ -1,7 +1,6 @@
 /// Perubahan harga dan format volume.
 library;
 
-import '../idx/kode_saham.dart';
 import 'format_angka.dart';
 
 /// Perubahan persen dari [sebelumnya] ke [tutup]: `(tutup - sebelumnya) /
@@ -20,24 +19,19 @@ double? bulatkanUntukTampil(double? x, int digit) {
   return double.parse(x!.toStringAsFixed(digit));
 }
 
-/// Volume dalam lot dari LEMBAR (1 lot = 100 lembar), dengan aturan indeks.
+/// Volume dalam lot dari LEMBAR (1 lot = 100 lembar).
 ///
-/// USULAN untuk Q10 (belum diputuskan Ikhsan): untuk indeks (kode berawalan
-/// "^") volume 0 dianggap tidak ada data dan ditulis "-"; untuk saham 0 tetap
-/// "0". Aturan ini sengaja ada di SATU fungsi ini.
+/// Q10 (PUTUSAN Ikhsan, 21 Nov 2026, aturan d): volume yang tercatat 0 ditulis
+/// "0", juga untuk indeks; hanya null yang ditulis "-".
 String formatVolumeLot(String kode, int? lembar) {
   final v = volumeBermakna(kode, lembar);
   return v == null ? teksKosong : formatLot(v);
 }
 
-/// Volume (LEMBAR) yang punya arti, atau null bila dianggap tidak ada data.
+/// Volume (LEMBAR) yang punya arti, atau null bila tidak ada data.
 ///
-/// SATU-SATUNYA tempat aturan Q10 (USULAN, belum diputuskan Ikhsan): untuk
-/// indeks (kode berawalan "^") volume 0 berarti tidak ada data dan menjadi
-/// null; untuk saham 0 tetap 0. Tampilan ([formatVolumeLot]) dan perhitungan
-/// (volume vs rata-rata) sama-sama lewat fungsi ini.
-int? volumeBermakna(String kode, int? lembar) {
-  if (lembar == null) return null;
-  if (isIndeks(kode) && lembar == 0) return null;
-  return lembar;
-}
+/// SATU-SATUNYA tempat aturan volume (Q10, PUTUSAN 21 Nov 2026): 0 adalah
+/// nilai yang ada dan tetap 0, untuk saham maupun indeks; hanya null yang
+/// menjadi null. Tampilan ([formatVolumeLot]) dan perhitungan (volume vs
+/// rata-rata) sama-sama lewat fungsi ini.
+int? volumeBermakna(String kode, int? lembar) => lembar;

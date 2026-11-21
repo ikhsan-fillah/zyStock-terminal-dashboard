@@ -139,9 +139,9 @@ void main() {
     });
   });
 
-  group('volumeBermakna (Q10, USULAN): satu fungsi aturan volume 0', () {
-    test('indeks: 0 menjadi null, volume lain tetap', () {
-      expect(volumeBermakna('^JKSE', 0), isNull);
+  group('volumeBermakna (Q10, PUTUSAN): 0 tetap 0, hanya null yang kosong', () {
+    test('indeks: 0 tetap 0, volume lain tetap', () {
+      expect(volumeBermakna('^JKSE', 0), 0);
       expect(volumeBermakna('^JKSE', 123456), 123456);
     });
 
@@ -153,7 +153,8 @@ void main() {
     });
 
     test('tampilan memakai aturan yang sama', () {
-      expect(formatVolumeLot('^JKSE', 0), teksKosong);
+      expect(formatVolumeLot('^JKSE', 0), '0');
+      expect(formatVolumeLot('^JKSE', null), teksKosong);
       expect(formatVolumeLot('BBCA', 0), '0');
       expect(formatVolumeLot('BBCA', 1234599), '12.345');
     });

@@ -39,13 +39,13 @@ void main() {
     });
   });
 
-  group('formatVolumeLot (USULAN Q10)', () {
+  group('formatVolumeLot (PUTUSAN Q10, 21 Nov 2026)', () {
     test('saham: 0 tetap "0"', () {
       expect(formatVolumeLot('BBCA', 0), '0');
     });
 
-    test('indeks: volume 0 dianggap tidak ada data "-"', () {
-      expect(formatVolumeLot('^JKSE', 0), '-');
+    test('indeks: volume 0 yang tercatat tetap "0"', () {
+      expect(formatVolumeLot('^JKSE', 0), '0');
     });
 
     test('indeks dengan volume nyata tetap tampil', () {

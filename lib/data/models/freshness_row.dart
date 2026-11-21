@@ -1,3 +1,4 @@
+import '../../core/berita/hari_bursa.dart';
 import '../../core/status/freshness_status.dart';
 import 'json_helper.dart';
 
@@ -58,6 +59,13 @@ class FreshnessRow {
 
   /// Status mentah: `segar` | `terlambat` | `basi`.
   final String? status;
+
+  /// Hari bursa [lastDate] tertinggal dari [refDate] (akhir pekan tidak
+  /// dihitung; libur BEI belum, PERLU DICEK). Null bila salah satu tanggal
+  /// kosong.
+  int? get hariBursaTertinggal => (lastDate == null || refDate == null)
+      ? null
+      : selisihHariBursa(lastDate!, refDate!);
 
   /// Status panel menurut pemetaan USULAN di [FreshnessStatus.dariViewHarga].
   FreshnessStatus get statusPanel => FreshnessStatus.dariViewHarga(

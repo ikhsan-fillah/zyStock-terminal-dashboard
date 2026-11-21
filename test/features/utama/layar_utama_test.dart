@@ -421,19 +421,24 @@ void main() {
   });
 
   group('bar status', () {
-    testWidgets('lima sumber, hanya Harga yang punya status nyata',
+    testWidgets('lima sumber, masing-masing dengan ikon bentuk dan kata',
         (tester) async {
       await _buka(tester);
       expect(find.text('KESEGARAN DATA'), findsOneWidget);
       for (final s in ['Harga', 'ML', 'Broker', 'Berita', 'Analisa Claude']) {
         expect(find.text(s), findsWidgets, reason: s);
       }
-      // Harga segar (contoh); empat lainnya jujur KOSONG.
       final bar = find.byType(BarStatus);
+      // Harga segar (contoh) dengan sumber dan tanggal.
       expect(find.descendant(of: bar, matching: find.text('● SEGAR')),
+          findsWidgets);
+      expect(find.descendant(of: bar, matching: find.textContaining('· 17 Nov')),
+          findsWidgets);
+      // IHSG bukan saham: broker tidak berlaku, bukan 0 dan bukan kosong.
+      expect(find.descendant(of: bar, matching: find.text('○ DIMATIKAN')),
+          findsWidgets);
+      expect(find.descendant(of: bar, matching: find.text('tidak berlaku')),
           findsOneWidget);
-      expect(find.descendant(of: bar, matching: find.text('○ KOSONG')),
-          findsNWidgets(4));
       expect(find.textContaining('zyStock v0.1.0'), findsOneWidget);
     });
   });

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/status/sumber_status.dart';
 import '../../core/status/freshness_status.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
@@ -35,13 +36,17 @@ class PanelTeknikalDetail extends ConsumerWidget {
     final kode = ref.watch(sahamTerpilihProvider);
     final nama = labelKode(kode);
     final hasil = ref.watch(teknikalProvider(kode));
-    final status = ref.watch(kesegaranProvider(kode)).value?.statusPanel;
+    final baris = ref.watch(kesegaranProvider(kode)).value;
+    final status = baris?.statusPanel;
 
     return ZyPanel(
       judul: 'Teknikal · $nama',
       aksi: status == null || hasil.value == null
           ? null
-          : ZyStatusTag(status, label: 'HARGA ${status.label}'),
+          : ZyStatusTag(
+              status,
+              label: labelTagHarga(status, hariTertinggal: baris?.hariBursaTertinggal),
+            ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: hasil.when(
         loading: () => const Padding(
