@@ -22,6 +22,8 @@ class DataChart {
     required this.ma20,
     required this.ma50,
     required this.rsi14,
+    required this.stochK,
+    required this.stochD,
     required this.macdGaris,
     required this.macdSinyal,
     required this.macdHistogram,
@@ -38,6 +40,7 @@ class DataChart {
     ];
     final tutup = [for (final b in bar) b.close!];
     final m = macd(tutup);
+    final st = stochRsi(tutup);
     final bb = bollinger(tutup);
     return DataChart._(
       kode: kode,
@@ -45,6 +48,8 @@ class DataChart {
       ma20: sma(tutup, 20),
       ma50: sma(tutup, 50),
       rsi14: rsiWilder(tutup),
+      stochK: st.k,
+      stochD: st.d,
       macdGaris: m.garis,
       macdSinyal: m.sinyal,
       macdHistogram: m.histogram,
@@ -68,6 +73,12 @@ class DataChart {
 
   /// RSI 14 (Wilder).
   final List<double?> rsi14;
+
+  /// Stoch RSI %K (14, 14, 3, 3), skala 0 sampai 100. Dipakai area "RSI" chart.
+  final List<double?> stochK;
+
+  /// Stoch RSI %D (SMA 3 dari %K).
+  final List<double?> stochD;
 
   /// Garis MACD 12/26.
   final List<double?> macdGaris;

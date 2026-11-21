@@ -202,4 +202,67 @@ void main() {
       cocok(volumeVsRataRata([0, 0, 5], 2), [null, null, 2]);
     });
   });
+
+  group('stochRsi (14, 14, 3, 3)', () {
+    // Deret naik-turun tanpa pola sederhana, deterministik.
+    final harga = [
+      for (var i = 0; i < 120; i++)
+        100 + 10 * math.sin(i / 5) + 4 * math.cos(i / 2.3) + i * 0.05,
+    ];
+
+    test('sejajar masukan; null sampai jendelanya penuh', () {
+      final r = stochRsi(harga);
+      expect(r.k, hasLength(harga.length));
+      expect(r.d, hasLength(harga.length));
+      // RSI pertama di indeks 14, StochRSI mentah di 14 + 13 = 27,
+      // %K di 27 + 2 = 29, %D di 29 + 2 = 31.
+      expect(r.k.indexWhere((e) => e != null), 29);
+      expect(r.d.indexWhere((e) => e != null), 31);
+      expect(r.k.last, isNotNull);
+      expect(r.d.last, isNotNull);
+    });
+
+    test('sama dengan rumus dihitung ulang dari rsiWilder', () {
+      final rsi = rsiWilder(harga);
+      final mentah = List<double?>.filled(harga.length, null);
+      for (var i = 27; i < harga.length; i++) {
+        final w = [for (var j = i - 13; j <= i; j++) rsi[j]!];
+        final tinggi = w.reduce(math.max);
+        final rendah = w.reduce(math.min);
+        mentah[i] = 100 * (rsi[i]! - rendah) / (tinggi - rendah);
+      }
+      final k = List<double?>.filled(harga.length, null);
+      for (var i = 29; i < harga.length; i++) {
+        k[i] = (mentah[i]! + mentah[i - 1]! + mentah[i - 2]!) / 3;
+      }
+      final d = List<double?>.filled(harga.length, null);
+      for (var i = 31; i < harga.length; i++) {
+        d[i] = (k[i]! + k[i - 1]! + k[i - 2]!) / 3;
+      }
+      final r = stochRsi(harga);
+      cocok(r.k, k);
+      cocok(r.d, d);
+    });
+
+    test('nilai selalu di antara 0 dan 100', () {
+      final r = stochRsi(harga);
+      for (final v in [...r.k, ...r.d]) {
+        if (v != null) {
+          expect(v, inInclusiveRange(0, 100));
+        }
+      }
+    });
+
+    test('harga naik terus: RSI datar di 100, jendela datar jadi null', () {
+      final r = stochRsi([for (var i = 0; i < 80; i++) 100.0 + i]);
+      expect(r.k.every((e) => e == null), isTrue);
+      expect(r.d.every((e) => e == null), isTrue);
+    });
+
+    test('29 bar (kurang 1 untuk %K): semua null', () {
+      final r = stochRsi(harga.sublist(0, 29));
+      expect(r.k.every((e) => e == null), isTrue);
+      expect(r.d.every((e) => e == null), isTrue);
+    });
+  });
 }

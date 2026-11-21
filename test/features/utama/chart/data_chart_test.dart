@@ -30,6 +30,8 @@ void main() {
         d.ma20,
         d.ma50,
         d.rsi14,
+        d.stochK,
+        d.stochD,
         d.macdGaris,
         d.macdSinyal,
         d.macdHistogram,

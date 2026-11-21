@@ -305,7 +305,7 @@ class _Toolbar extends StatelessWidget {
                   () => konfig.salin(bollinger: !konfig.bollinger)),
             tombol('Vol', konfig.volume,
                 () => konfig.salin(volume: !konfig.volume)),
-            tombol('RSI', konfig.rsi, () => konfig.salin(rsi: !konfig.rsi)),
+            tombol('Stoch RSI', konfig.rsi, () => konfig.salin(rsi: !konfig.rsi)),
             tombol('MACD', konfig.macd, () => konfig.salin(macd: !konfig.macd)),
           ],
         ),
@@ -348,7 +348,11 @@ class _Legenda extends StatelessWidget {
               '${harga(d.bollingerAtas[g])} / ${harga(d.bollingerBawah[g])}',
             ),
           if (s.konfig.rsi)
-            _ItemLegenda(ZyColors.ml, 'RSI 14', angka(d.rsi14[g], 1)),
+            _ItemLegenda(
+              ZyColors.ml,
+              'Stoch RSI 14',
+              '%K ${angka(d.stochK[g], 1)}  %D ${angka(d.stochD[g], 1)}',
+            ),
           if (s.konfig.macd)
             _ItemLegenda(
               ZyColors.accent,
@@ -496,7 +500,8 @@ class _CatatanKurang extends StatelessWidget {
       if (s.konfig.ma20 && d.ma20[akhir] == null) 'MA20',
       if (s.konfig.ma50 && d.ma50[akhir] == null) 'MA50',
       if (s.konfig.bollinger && d.bollingerAtas[akhir] == null) 'BB',
-      if (s.konfig.rsi && d.rsi14[akhir] == null) 'RSI',
+      if (s.konfig.rsi && (d.stochK[akhir] == null || d.stochD[akhir] == null))
+        'Stoch RSI',
       if (s.konfig.macd && d.macdSinyal[akhir] == null) 'MACD',
     ];
   }

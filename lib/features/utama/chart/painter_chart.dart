@@ -317,7 +317,10 @@ class PainterVolume extends CustomPainter {
   bool shouldRepaint(PainterVolume old) => old.scene != scene;
 }
 
-/// Area RSI 14: pita 30 sampai 70 dan garis ungu.
+/// Area Stoch RSI 14/14/3/3: pita 20 sampai 80, %K ungu dan %D amber.
+///
+/// Nama kelas dan `tata.rsi` tetap "Rsi" karena itu slot area chart; isinya
+/// Stoch RSI (permintaan Ikhsan 21 Nov 2026, mengikuti TradingView).
 class PainterRsi extends CustomPainter {
   /// Membuat painter untuk [scene].
   const PainterRsi(this.scene);
@@ -333,14 +336,14 @@ class PainterRsi extends CustomPainter {
     if (area == null || peta == null) return;
     gambarTeks(
       canvas,
-      'RSI 14',
+      'STOCH RSI 14 14 3 3',
       0,
       area.atas - TataLetakChart.jarakAntarArea / 2,
       gayaJudulArea,
     );
 
-    final y70 = peta.y(70);
-    final y30 = peta.y(30);
+    final y70 = peta.y(80);
+    final y30 = peta.y(20);
     canvas.drawRect(
       Rect.fromLTRB(0, y70, s.lebarPlot, y30),
       Paint()..color = ZyColors.ml.withValues(alpha: 0.07),
@@ -350,13 +353,14 @@ class PainterRsi extends CustomPainter {
       ..strokeWidth = 1;
     _garisPutus(canvas, Offset(0, y70), Offset(s.lebarPlot, y70), putus);
     _garisPutus(canvas, Offset(0, y30), Offset(s.lebarPlot, y30), putus);
-    gambarTeks(canvas, '70', s.lebarPlot + 6, y70, gayaSumbu);
-    gambarTeks(canvas, '30', s.lebarPlot + 6, y30, gayaSumbu);
+    gambarTeks(canvas, '80', s.lebarPlot + 6, y70, gayaSumbu);
+    gambarTeks(canvas, '20', s.lebarPlot + 6, y30, gayaSumbu);
 
     if (s.jumlah == 0) return;
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
-    _gambarGaris(canvas, s, s.data.rsi14, peta.y, _catGaris(ZyColors.ml));
+    _gambarGaris(canvas, s, s.data.stochK, peta.y, _catGaris(ZyColors.ml));
+    _gambarGaris(canvas, s, s.data.stochD, peta.y, _catGaris(ZyColors.warn));
     canvas.restore();
   }
 

@@ -96,6 +96,81 @@ double? _rsi(double untung, double rugi) {
   return 100 - 100 / (1 + untung / rugi);
 }
 
+/// Hasil Stochastic RSI: dua deret sejajar masukan, skala 0 sampai 100.
+class StochRsiHasil {
+  /// Membuat hasil Stochastic RSI.
+  const StochRsiHasil({required this.k, required this.d});
+
+  /// %K: rata-rata sederhana smoothK bar dari StochRSI mentah.
+  final List<double?> k;
+
+  /// %D: rata-rata sederhana smoothD bar dari [k].
+  final List<double?> d;
+}
+
+/// Stochastic RSI ([panjangRsi], [panjangStoch], [smoothK], [smoothD]) =
+/// (14, 14, 3, 3), mengikuti indikator bawaan TradingView.
+///
+/// mentah = 100 * (rsi - rsiTerendah) / (rsiTertinggi - rsiTerendah) atas
+/// [panjangStoch] bar RSI terakhir (termasuk bar itu). [StochRsiHasil.k] = SMA
+/// [smoothK] dari mentah, [StochRsiHasil.d] = SMA [smoothD] dari k. RSI memakai
+/// [rsiWilder].
+///
+/// Bar yang jendelanya belum penuh, atau jendelanya datar (tertinggi =
+/// terendah, pembagian nol), bernilai null, bukan 0; null ikut merambat ke k
+/// dan d pada bar yang jendela rata-ratanya memuat null itu.
+StochRsiHasil stochRsi(
+  List<double> nilai, {
+  int panjangRsi = 14,
+  int panjangStoch = 14,
+  int smoothK = 3,
+  int smoothD = 3,
+}) {
+  _wajibPositif(panjangStoch, 'panjangStoch');
+  final rsi = rsiWilder(nilai, panjangRsi);
+  final mentah = List<double?>.filled(nilai.length, null);
+  for (var i = panjangStoch - 1; i < nilai.length; i++) {
+    double? tinggi;
+    double? rendah;
+    var lengkap = true;
+    for (var j = i - panjangStoch + 1; j <= i; j++) {
+      final r = rsi[j];
+      if (r == null) {
+        lengkap = false;
+        break;
+      }
+      tinggi = tinggi == null ? r : math.max(tinggi, r);
+      rendah = rendah == null ? r : math.min(rendah, r);
+    }
+    if (!lengkap || tinggi == null || rendah == null || tinggi == rendah) {
+      continue;
+    }
+    mentah[i] = 100 * (rsi[i]! - rendah) / (tinggi - rendah);
+  }
+  final k = _smaDariDeret(mentah, smoothK);
+  return StochRsiHasil(k: k, d: _smaDariDeret(k, smoothD));
+}
+
+/// SMA atas deret yang boleh berisi null; hasil null bila jendela memuat null.
+List<double?> _smaDariDeret(List<double?> nilai, int n) {
+  _wajibPositif(n, 'n');
+  final hasil = List<double?>.filled(nilai.length, null);
+  for (var i = n - 1; i < nilai.length; i++) {
+    var jumlah = 0.0;
+    var lengkap = true;
+    for (var j = i - n + 1; j <= i; j++) {
+      final v = nilai[j];
+      if (v == null) {
+        lengkap = false;
+        break;
+      }
+      jumlah += v;
+    }
+    if (lengkap) hasil[i] = jumlah / n;
+  }
+  return hasil;
+}
+
 /// Hasil MACD: tiga deret sejajar masukan.
 class MacdHasil {
   /// Membuat hasil MACD.

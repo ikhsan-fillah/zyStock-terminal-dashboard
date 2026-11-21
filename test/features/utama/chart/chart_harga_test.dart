@@ -121,7 +121,7 @@ void main() {
       expect(_teksLegenda('MA50 -'), findsOneWidget);
       expect(find.textContaining('MACD -  Sinyal -  Hist -'), findsOneWidget);
       expect(
-        find.textContaining('Riwayat 20 bar belum cukup untuk MA50, MACD'),
+        find.textContaining('Riwayat 20 bar belum cukup untuk MA50, Stoch RSI, MACD'),
         findsOneWidget,
       );
       expect(_teksLegenda('MA20 -'), findsNothing);
@@ -139,7 +139,7 @@ void main() {
     testWidgets('toolbar: 60H 90H 120H 1Y dan lima indikator', (tester) async {
       await _pasang(tester, _Repo(_contoh));
       await tester.pumpAndSettle();
-      for (final t in ['60H', '90H', '120H', '1Y', 'MA20', 'MA50', 'Vol', 'RSI', 'MACD']) {
+      for (final t in ['60H', '90H', '120H', '1Y', 'MA20', 'MA50', 'Vol', 'Stoch RSI', 'MACD']) {
         expect(find.text(t), findsOneWidget, reason: t);
       }
     });
@@ -169,27 +169,27 @@ void main() {
         (tester) async {
       await _pasang(tester, _Repo(_contoh));
       await tester.pumpAndSettle();
-      expect(_teksLegenda('RSI 14'), findsOneWidget);
+      expect(_teksLegenda('Stoch RSI 14'), findsOneWidget);
       expect(_teksLegenda('MACD'), findsWidgets);
 
-      await tester.tap(find.text('RSI'));
+      await tester.tap(find.text('Stoch RSI'));
       await tester.pumpAndSettle();
-      expect(_teksLegenda('RSI 14'), findsNothing);
+      expect(_teksLegenda('Stoch RSI 14'), findsNothing);
 
       await tester.tap(find.text('MA20'));
       await tester.pumpAndSettle();
       expect(_teksLegenda('MA20 '), findsNothing);
 
-      await tester.tap(find.text('RSI'));
+      await tester.tap(find.text('Stoch RSI'));
       await tester.pumpAndSettle();
-      expect(_teksLegenda('RSI 14'), findsOneWidget);
+      expect(_teksLegenda('Stoch RSI 14'), findsOneWidget);
     });
 
     testWidgets('semua indikator mati tetap menggambar tanpa galat',
         (tester) async {
       await _pasang(tester, _Repo(_contoh));
       await tester.pumpAndSettle();
-      for (final t in ['MA20', 'MA50', 'Vol', 'RSI', 'MACD']) {
+      for (final t in ['MA20', 'MA50', 'Vol', 'Stoch RSI', 'MACD']) {
         await tester.tap(find.text(t));
         await tester.pumpAndSettle();
       }
@@ -245,7 +245,7 @@ void main() {
       expect(find.byType(IsiChart), findsOneWidget);
       expect(_teksLegenda('MA20 '), findsOneWidget);
       expect(_teksLegenda('MA50 '), findsOneWidget);
-      expect(_teksLegenda('RSI 14'), findsOneWidget);
+      expect(_teksLegenda('Stoch RSI 14'), findsOneWidget);
       expect(_teksLegenda('MACD'), findsWidgets);
     });
   });

@@ -88,7 +88,7 @@ void main() {
       }
       expect(
         find.descendant(
-            of: find.byType(PanelChart), matching: find.textContaining('RSI 14')),
+            of: find.byType(PanelChart), matching: find.textContaining('Stoch RSI 14')),
         findsOneWidget,
       );
     });

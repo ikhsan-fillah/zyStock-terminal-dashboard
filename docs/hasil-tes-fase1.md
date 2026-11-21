@@ -41,6 +41,11 @@ Tanggal: 21 Nov 2026. Cabang `fase1/build`.
   - Pengamatan sampingan (uji sementara, tidak disimpan): dengan riwayat dipotong menjadi 150 bar, satu nilai (hist 13 Nov) menyimpang 0,01 (95,33 vs 95,32); dengan 300 bar ke atas semua cocok. Ini konsisten dengan benih EMA yang belum konvergen pada riwayat pendek, tetapi hanya satu titik data, jadi bukan kesimpulan. Aplikasi sebaiknya tetap memuat riwayat panjang untuk indikator.
   - Keterbatasan: satu saham (BBCA) dan hanya MACD. Stockbit tidak dibandingkan untuk RSI, Bollinger, ATR, dan tidak untuk CUAN, DOOH, MMIX. Tanpa penyesuaian split/dividen (Q12) data tetap cocok untuk BBCA pada rentang ini, tetapi itu tidak membuktikan hal yang sama untuk saham yang pernah split. Rumus yang sama dipakai pihak lain, jadi kecocokan membuktikan konvensi EMA (benih SMA, k = 2/(n+1)) sama, bukan akurasi data.
 
+## P17: Stoch RSI menggantikan RSI di chart
+Permintaan Ikhsan (21 Nov 2026) setelah membandingkan dengan TradingView: area RSI di chart Utama ditampilkan sebagai Stoch RSI 14/14/3/3 (dua garis %K dan %D, pita 20 sampai 80), bukan RSI 14 satu garis. Fungsi `stochRsi` di `lib/core/indikator` mengikuti rumus Pine bawaan TradingView (RSI Wilder, stokastik 14 bar, SMA 3 untuk %K, SMA 3 untuk %D); jendela RSI datar menghasilkan null, bukan 0. RSI 14 biasa tetap ada di panel Teknikal, pemindai, dan Detail.
+- Diuji: panjang sejajar, indeks pertama (29 untuk %K, 31 untuk %D), kecocokan dengan hitung ulang dari `rsiWilder`, rentang 0 sampai 100, kasus datar, dan data pendek. 1.000 uji hijau.
+- BELUM dibandingkan dengan TradingView. Nilai hitungan app untuk BBCA (harga `price_history`): 17 Nov 2026 %K 94,90, %D 98,30; 16 Nov %K 100,00, %D 99,63. Menunggu angka TradingView untuk saham dan tanggal yang sama.
+
 ## Yang tidak diverifikasi
 - Frame time asli aplikasi dan tampilan visual di jendela sungguhan.
 - Perilaku terhadap Supabase live (uji memakai repositori contoh atau tiruan).
