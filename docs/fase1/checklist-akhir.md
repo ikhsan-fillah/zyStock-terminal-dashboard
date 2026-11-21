@@ -8,7 +8,7 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 
 | Butir | Sumber | Status | Bukti | Catatan |
 |---|---|---|---|---|
-| Flutter desktop Windows | keputusan 1 | Sebagian | `dist/zyStock-2026-11-21/zystock.exe` | `.exe` dijalankan dari `dist`, tetap hidup dan responsif 8 detik, jendela berjudul "zyStock". Login dari `.exe` sudah diuji Ikhsan (21 Nov 2026): aman. Layar lain dan frame time belum dilaporkan. |
+| Flutter desktop Windows | keputusan 1 | Sebagian | `dist/zyStock-2026-11-21/zystock.exe` | `.exe` dijalankan dari `dist`, tetap hidup dan responsif 8 detik, jendela berjudul "zyStock". Login dari `.exe` dan kelancaran di jendela sungguhan sudah diuji Ikhsan (21 Nov 2026): aman dan lancar. Ikhsan melaporkan hasilnya tanpa angka frame time. |
 | App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Klaim "baca-saja" di sisi server belum (lihat Q2 di bawah). |
 | Hanya kunci publishable di app; tidak ada `service_role`, Gemini, Claude di repo | keputusan 2 | Terpenuhi | `tanpa_rahasia_test.dart`; pemindaian `dist` (di bawah) | `env/app.json` tidak dilacak git. |
 | RLS baca-saja di Supabase | keputusan 2 / Q2 | Belum | - | Perubahan manual oleh Ikhsan di Supabase; belum dikerjakan atau diverifikasi. |
@@ -26,8 +26,8 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | Berita: dimatikan dan "? belum dinilai" (garis putus-putus) | keputusan 7 | Sebagian | `features/berita/layar_berita_test.dart`, `logika_berita_test.dart` | UI dan status terpenuhi; data live kosong, pengambilan dimatikan, Gemini key belum dicek (Q8). |
 | ML: model produksi `ml-logit-ta-tb10`; rekam jejak dengan peringatan; kandidat tidak aktif | keputusan 8 | Sebagian | `features/utama/ml/panel_ml_test.dart`, `kebijakan/ml_klaim_test.dart` | Kesesuaian skor panel dengan data belum dilaporkan Ikhsan; arti "Hasil 10H" (`outcome_win`) belum diputuskan (Q9). |
 | Satu enum status; panel punya kosong, sebagian, basi | keputusan 3 (USULAN) | Sebagian | `core/status/sumber_status_test.dart`, `features/shell/panel_status_test.dart` | USULAN belum disetujui. Panel analisa swing belum ikut sapuan `panel_status_test`; peredupan basi hanya di teknikal dan broker. Hari libur BEI: Harga tampil basi karena kalender libur belum ada (PERLU DICEK). |
-| Kriteria rencana: indikator cocok dengan acuan untuk 3 tanggal | rencana | Sebagian | `core/indikator/acuan_stockbit_test.dart`, `indikator_acuan_test.dart` | MACD BBCA cocok dengan Stockbit pada 9 tanggal (termasuk 10, 13, 17 Nov), selisih ≤ 0,005 (pembulatan acuan). Sebagian karena hanya MACD dan hanya BBCA; RSI belum dibandingkan dengan Stockbit atau TradingView. |
-| Kriteria rencana: 5 tahun data terasa lancar | rencana | Sebagian | `features/utama/chart/performa_chart_test.dart` | Frame time di jendela sungguhan belum diukur. |
+| Kriteria rencana: indikator cocok dengan acuan untuk 3 tanggal | rencana | Terpenuhi | `core/indikator/acuan_stockbit_test.dart`, `indikator_acuan_test.dart` | MACD BBCA cocok dengan Stockbit pada 9 tanggal (termasuk 10, 13, 17 Nov), selisih ≤ 0,005 (pembulatan acuan). Stoch RSI sudah dibandingkan Ikhsan dengan TradingView (21 Nov 2026): aman. Cakupan acuan Stockbit tetap hanya MACD dan BBCA. |
+| Kriteria rencana: 5 tahun data terasa lancar | rencana | Terpenuhi | `features/utama/chart/performa_chart_test.dart` | Ikhsan menguji di jendela sungguhan (21 Nov 2026): lancar. Pengamatan manual, bukan pengukuran frame time. |
 
 ## Pertanyaan yang masih terbuka
 
@@ -53,4 +53,4 @@ Pemindaian byte semua berkas (hanya hitungan, nilai tidak dicetak).
 - Pemindaian P16 memakai kata telanjang, lebih luas dari P15 yang mencari domain; selisih hitungan itu bukan kebocoran baru.
 
 ## Runtime Visual C++ di komputer lain
-Folder `dist` tidak menyertakan `vcruntime140.dll`, `msvcp140.dll`, atau sejenisnya (hanya `flutter_windows.dll` dan plugin). Karena itu komputer tanpa Microsoft Visual C++ Redistributable 2015–2022 (x64) kemungkinan gagal membuka `zystock.exe`. Ini dugaan dari isi folder; belum diuji di komputer bersih. Cara menguji: jalankan zip di Windows tanpa Visual Studio atau redistributable. Tidak relevan selama dipakai di komputer ini.
+Folder `dist` tidak menyertakan `vcruntime140.dll`, `msvcp140.dll`, atau sejenisnya (hanya `flutter_windows.dll` dan plugin). Karena itu komputer tanpa Microsoft Visual C++ Redistributable 2015–2022 (x64) kemungkinan gagal membuka `zystock.exe`. Ini dugaan dari isi folder. Ikhsan melaporkan `.exe` aman (21 Nov 2026) tanpa merinci apakah diuji di komputer yang redistributable-nya benar-benar tidak terpasang, jadi dicatat sebagai laporan, bukan bukti. Cara menguji: jalankan zip di Windows tanpa Visual Studio atau redistributable. Tidak relevan selama dipakai di komputer ini.
