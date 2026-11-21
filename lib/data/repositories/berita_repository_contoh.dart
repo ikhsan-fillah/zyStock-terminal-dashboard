@@ -24,6 +24,10 @@ class BeritaRepositoryContoh implements BeritaRepository {
     return saring.length > batas ? saring.sublist(0, batas) : saring;
   }
 
+  /// Data contoh tidak punya log pengambilan: hari tanpa berita tetap "-".
+  @override
+  Future<Set<DateTime>> hariTerambil({int hari = 40}) async => const {};
+
   static const List<String> _kode = [
     kodeBeritaIhsg,
     'BBCA',

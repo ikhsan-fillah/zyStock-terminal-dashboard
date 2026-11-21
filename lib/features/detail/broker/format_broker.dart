@@ -58,6 +58,14 @@ String tagRekonsiliasi(KualitasBroker k) {
   return 'Selisih beli–jual ${formatDesimal(s.abs(), 1)}%';
 }
 
+/// Tag mutu batch dari server: null bila `ok` atau tidak diketahui, selain
+/// itu "Perlu dicek: alasan" / "Janggal: alasan".
+String? tagMutu(KualitasBroker k) => switch (k.mutu) {
+      'perlu_cek' => 'Perlu dicek: ${k.catatanMutu ?? teksKosong}',
+      'janggal' => 'Janggal: ${k.catatanMutu ?? teksKosong}',
+      _ => null,
+    };
+
 /// Tag net asing: "Net asing terbaca" atau "Net asing belum ada".
 String tagAsing(KualitasBroker k) =>
     k.netAsingTerbaca == true ? 'Net asing terbaca' : 'Net asing belum ada';
@@ -69,6 +77,23 @@ List<BrokerRow> barisUntukMode(List<BrokerRow> baris, ModeBroker mode) =>
     mode == ModeBroker.semua
         ? baris
         : [for (final b in baris) if (b.asing == true) b];
+
+/// Baris satu sisi yang tampil untuk [mode]. Data live memakai bacaan
+/// investor Foreign (`beliAsing`/`jualAsing`) untuk mode Asing; data tanpa
+/// bacaan itu memakai penanda `asing` per baris ([barisUntukMode]).
+List<BrokerRow> barisSisi(BrokerRingkasan data, SisiBroker sisi, ModeBroker mode) {
+  final beli = sisi == SisiBroker.beli;
+  if (mode == ModeBroker.asing) {
+    final asing = beli ? data.beliAsing : data.jualAsing;
+    if (asing != null) return asing;
+  }
+  return barisUntukMode(beli ? data.beli : data.jual, mode);
+}
+
+/// Apakah mode Asing bisa dipilah: ada bacaan Foreign, atau ada penanda per
+/// baris.
+bool bisaMemilahAsing(BrokerRingkasan data) =>
+    data.beliAsing != null || data.jualAsing != null || punyaPenandaAsing(data);
 
 /// Apakah [data] punya penanda asing sama sekali (minimal satu baris
 /// `asing != null`).
@@ -86,9 +111,10 @@ String keteranganBroker(
   final nama = labelKode(kode);
   switch (keadaan) {
     case KeadaanBroker.lengkap:
-      return 'Data broker ${formatTanggal(tanggalData)}. Net semua dan net '
-          'asing adalah hasil fungsi Python milik Ikhsan; aplikasi hanya '
-          'menampilkan, tidak menghitung ulang.';
+      return 'Data broker ${formatTanggal(tanggalData)} dari terminal Stockbit '
+          '(Net, Regular). Net semua dan net asing adalah Net Volume di kotak '
+          'ringkasan terminal; Asing = filter Foreign terminal, bukan '
+          'klasifikasi broker. Aplikasi hanya menampilkan.';
     case KeadaanBroker.sebagian:
       return 'Sebagian broker belum terbaca; barisnya ditulis "-", bukan 0. '
           'Hari yang tidak lengkap digambar sebagai batang kosong.';
@@ -96,12 +122,11 @@ String keteranganBroker(
       return 'Data broker tertinggal ${formatInt(hariTertinggal)} hari bursa '
           '(${formatTanggal(tanggalData)}); tampilan diredupkan.';
     case KeadaanBroker.kosong:
-      return 'Koleksi dimulai ulang 18 Nov 2026. Data broker $nama belum '
-          'masuk, jadi semua nilai ditulis "-".'
+      return 'Data broker $nama belum masuk (pengambilan harian setelah '
+          'bursa tutup), jadi semua nilai ditulis "-".'
           '${brokerCollect == null ? ' Penanda watchlist broker (kolom '
-              'broker_collect) belum ada di database, jadi belum bisa '
-              'dibedakan dari saham yang memang tidak dikoleksi '
-              '(docs/permintaan-skema.md B5).' : ''}';
+              'broker_collect) tidak terbaca, jadi belum bisa dibedakan dari '
+              'saham yang memang tidak dikoleksi.' : ''}';
     case KeadaanBroker.bukanWatchlist:
       return isIndeks(kode)
           ? '$nama adalah indeks dan tidak punya data broker. Kolom ditulis "-".'

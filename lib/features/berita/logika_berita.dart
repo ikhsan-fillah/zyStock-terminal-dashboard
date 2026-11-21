@@ -245,16 +245,21 @@ RingkasanSentimen hitungSentimen(Iterable<NewsItem> berita) {
   return RingkasanSentimen(positif: p, negatif: n, netral: t, belumDinilai: b);
 }
 
-/// Jumlah berita pada satu hari bursa. [jumlah] null berarti tidak ada berita
-/// (KOSONG), bukan 0 (PUTUSAN).
+/// Jumlah berita pada satu hari bursa. [jumlah] null berarti tidak ada DATA
+/// (pengambilan hari itu tidak tercatat), bukan 0. 0 hanya bila pengambilan
+/// hari itu tercatat berhasil dan tidak ada berita (aturan d, CLAUDE.md).
 typedef HariBerita = ({DateTime tanggal, int? jumlah});
 
 /// Jumlah berita per hari untuk [hari] hari bursa terakhir (urut naik).
 /// Berita di akhir pekan tidak dihitung ke hari mana pun.
+///
+/// [hariTerambil] = tanggal pengambilan berhasil (`news_fetch_log`): hari itu
+/// tanpa berita menjadi 0, bukan null.
 List<HariBerita> beritaPerHari(
   Iterable<NewsItem> berita,
   DateTime acuan, {
   int hari = 14,
+  Set<DateTime> hariTerambil = const {},
 }) {
   final tanggal = hariBursaTerakhir(acuan, hari);
   final hitung = <DateTime, int>{};
@@ -263,13 +268,14 @@ List<HariBerita> beritaPerHari(
     if (t != null) hitung[t] = (hitung[t] ?? 0) + 1;
   }
   return [
-    for (final t in tanggal) (tanggal: t, jumlah: hitung[t]),
+    for (final t in tanggal)
+      (tanggal: t, jumlah: hitung[t] ?? (hariTerambil.contains(t) ? 0 : null)),
   ];
 }
 
 /// Status sumber berita.
 ///
-/// - [dinyalakan] false: dimatikan (konstanta `beritaDinyalakan`, USULAN).
+/// - [dinyalakan] false: dimatikan (konstanta `beritaDinyalakan`).
 /// - menyala tanpa baris: kosong.
 /// - ada baris: segar bila pengambilan terakhir (WIB) jatuh pada hari bursa
 ///   terakhir sebelum atau sama dengan [acuan]; selain itu basi. Tanpa waktu

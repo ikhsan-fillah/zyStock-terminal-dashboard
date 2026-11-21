@@ -105,7 +105,7 @@ void main() {
       expect(redup.opacity, lessThan(1));
     });
 
-    testWidgets('kosong: BELUM ADA DATA, kolom "-", koleksi dimulai ulang',
+    testWidgets('kosong: BELUM ADA DATA, kolom "-", data belum masuk',
         (tester) async {
       await _pasang(
         tester,
@@ -113,7 +113,7 @@ void main() {
         keadaan: KeadaanBroker.kosong,
       );
       expect(_t('BELUM ADA DATA'), findsOneWidget);
-      expect(_t('Koleksi dimulai ulang 18 Nov 2026'), findsOneWidget);
+      expect(_t('belum masuk'), findsOneWidget);
       // 10 baris x (kode, lot, rata²) x 2 sisi.
       expect(find.text('-'), findsNWidgets(60 + 1));
       expect(find.text('YP'), findsNothing);

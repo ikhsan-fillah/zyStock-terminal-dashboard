@@ -11,13 +11,13 @@ import '../../data/repositories/providers.dart';
 import '../utama/data_utama.dart';
 import 'logika_berita.dart';
 
-/// Apakah pengambilan berita menyala (USULAN, `beritaDinyalakan`). Uji
-/// menimpanya untuk memeriksa tiap status.
+/// Apakah pengambilan berita menyala (`beritaDinyalakan`). Uji menimpanya
+/// untuk memeriksa tiap status.
 final beritaDinyalakanProvider = Provider<bool>((ref) => beritaDinyalakan);
 
 /// Apakah panel berita boleh membaca data. Mode sample selalu memakai berita
 /// contoh; mode live mengikuti [beritaDinyalakanProvider], dan selama
-/// dimatikan aplikasi tidak membaca `market_news` sama sekali.
+/// dimatikan aplikasi tidak membaca tabel berita sama sekali.
 final beritaAktifProvider = Provider<bool>((ref) {
   final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
   return sample || ref.watch(beritaDinyalakanProvider);
@@ -37,6 +37,18 @@ final beritaSemuaProvider = FutureProvider<List<NewsItem>>(
   },
   retry: (_, _) => null,
 );
+
+/// Tanggal pengambilan berita yang berhasil (`news_fetch_log`). Kosong bila
+/// fitur dimatikan atau pembacaan gagal: hari tanpa berita lalu tetap "-",
+/// tidak pernah dianggap 0 tanpa bukti pengambilan.
+final hariTerambilBeritaProvider = FutureProvider<Set<DateTime>>((ref) async {
+  if (!ref.watch(beritaAktifProvider)) return const {};
+  try {
+    return await ref.watch(beritaRepositoryProvider).hariTerambil();
+  } on Object {
+    return const {};
+  }
+}, retry: (_, _) => null);
 
 /// Tanggal acuan hari bursa: tanggal bar IHSG terbaru bila ada; selain itu
 /// tanggal terbit berita terbaru (WIB); selain itu hari kerja terakhir sebelum

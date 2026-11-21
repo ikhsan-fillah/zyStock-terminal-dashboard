@@ -66,7 +66,7 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
         ),
         error: (_, _) => const ZyEmptyState(
           judul: 'Data broker gagal dibaca',
-          penjelasan: 'Tabel broker_daily tidak bisa dibaca.',
+          penjelasan: 'Tabel broker_capture_batch/broker_summary_row tidak bisa dibaca.',
           tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
         ),
         data: (i) => _Isi(
@@ -163,7 +163,12 @@ class _TagKualitas extends StatelessWidget {
             'Beli–jual: $teksKosong',
             'Net asing: $teksKosong',
           ]
-        : [tagKelengkapan(k), tagRekonsiliasi(k), tagAsing(k)];
+        : [
+            tagKelengkapan(k),
+            tagRekonsiliasi(k),
+            tagAsing(k),
+            ?tagMutu(k),
+          ];
     return Wrap(
       spacing: 6,
       runSpacing: 4,
@@ -189,10 +194,10 @@ class TabelBrokerDuaSisi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = data;
-    final beli = d == null ? const <BrokerRow>[] : barisUntukMode(d.beli, mode);
-    final jual = d == null ? const <BrokerRow>[] : barisUntukMode(d.jual, mode);
+    final beli = d == null ? const <BrokerRow>[] : barisSisi(d, SisiBroker.beli, mode);
+    final jual = d == null ? const <BrokerRow>[] : barisSisi(d, SisiBroker.jual, mode);
     final tanpaPenanda =
-        d != null && mode == ModeBroker.asing && !punyaPenandaAsing(d);
+        d != null && mode == ModeBroker.asing && !bisaMemilahAsing(d);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -213,8 +218,8 @@ class TabelBrokerDuaSisi extends StatelessWidget {
                     ? const Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'Penanda broker asing belum ada di data, jadi mode '
-                          'Asing belum bisa memilah. Semua nilai "-".',
+                          'Bacaan investor Foreign belum masuk, jadi mode '
+                          'Asing belum bisa menampilkan. Semua nilai "-".',
                           style: ZyText.catatan,
                         ),
                       )

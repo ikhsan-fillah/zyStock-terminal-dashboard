@@ -129,6 +129,20 @@ void main() {
       expect([for (final h in hari) h.jumlah], [1, null, 2]);
     });
 
+    test(
+      'hari tanpa berita tetapi pengambilan tercatat = 0, tanpa catatan = null',
+      () {
+        final hari = beritaPerHari(
+          [_b('1', terbit: _t(17))],
+          _acuan,
+          hari: 3,
+          hariTerambil: {DateTime.utc(2026, 11, 16)},
+        );
+        // 13 (tanpa catatan), 16 (tercatat), 17 (ada berita).
+        expect([for (final h in hari) h.jumlah], [null, 0, 1]);
+      },
+    );
+
     test('data contoh: tepat satu hari bursa kosong dalam 14 hari', () {
       final hari = beritaPerHari(BeritaRepositoryContoh.buat(), _acuan);
       expect(hari, hasLength(14));

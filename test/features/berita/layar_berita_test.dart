@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/berita/tautan_aman.dart';
 import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/data/models/json_helper.dart' show ParsingGalat;
 import 'package:zystock/data/models/news_item.dart';
 import 'package:zystock/data/repositories/berita_repository.dart';
 import 'package:zystock/data/repositories/berita_repository_contoh.dart';
@@ -41,6 +42,9 @@ class _Repo implements BeritaRepository {
 
   @override
   Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) async => isi;
+
+  @override
+  Future<Set<DateTime>> hariTerambil({int hari = 40}) async => const {};
 }
 
 /// Repositori yang tidak boleh disentuh (fitur dimatikan).
@@ -49,7 +53,11 @@ class _RepoDilarang implements BeritaRepository {
 
   @override
   Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) =>
-      throw StateError('market_news tidak boleh dibaca saat dimatikan');
+      throw StateError('tabel berita tidak boleh dibaca saat dimatikan');
+
+  @override
+  Future<Set<DateTime>> hariTerambil({int hari = 40}) =>
+      throw StateError('log berita tidak boleh dibaca saat dimatikan');
 }
 
 Future<void> _pasang(
@@ -320,6 +328,7 @@ void main() {
         tester,
         config: _live,
         repo: const _RepoDilarang(),
+        tambahan: [beritaDinyalakanProvider.overrideWithValue(false)],
         isi: const LayarBerita(),
       );
       expect(find.textContaining('DIMATIKAN'), findsWidgets);
@@ -335,6 +344,7 @@ void main() {
         tester,
         config: _live,
         repo: const _RepoDilarang(),
+        tambahan: [beritaDinyalakanProvider.overrideWithValue(false)],
         isi: const PanelBerita(),
       );
       expect(find.text(pesanBeritaDimatikan), findsOneWidget);
@@ -451,33 +461,94 @@ void main() {
     });
   });
 
-  group('BeritaRepositoryLive memakai kolom yang ada', () {
-    test('baris market_news: kode, cuplikan, label null (Q8)', () async {
-      final hasil = await BeritaRepositoryLive.muat(
-        (dari, sampai) async => dari > 0
-            ? []
-            : [
-                {
-                  'id': 1,
-                  'url': 'https://contoh.invalid/1',
-                  'title': 'Judul',
-                  'source': 'CNBC',
-                  'published_at': '2026-11-17T05:00:00Z',
-                  'sentiment': 0.4,
-                  'topics': ['a'],
-                  'fetched_at': '2026-11-17T06:00:00Z',
-                  'kolom_ekstra': 'diabaikan',
-                },
-              ],
-        batas: 10,
-      );
-      expect(hasil, hasLength(1));
-      expect(hasil.first.kodeSaham, isNull);
-      expect(hasil.first.cuplikan, isNull);
-      expect(hasil.first.label, isNull);
-      expect(hasil.first.ringkasanAi, isNull);
-      // sentiment numerik tidak dikonversi menjadi label.
-      expect(hasil.first.sentiment, 0.4);
+  group('BeritaRepositoryLive (news_item + news_ticker)', () {
+    Map<String, dynamic> baris(
+      Object id,
+      List<String> kode, {
+      String? label,
+      String? model,
+    }) => {
+      'id': id,
+      'url': 'https://contoh.invalid/$id',
+      'title': 'Judul $id',
+      'source': 'Google News',
+      'published_at': '2026-11-17T05:00:00Z',
+      'snippet': 'cuplikan',
+      'fetched_at': '2026-11-17T06:00:00Z',
+      'sentiment_label': label,
+      'sentiment_score': label == null ? null : 0.4,
+      'summary_ai': null,
+      'model': model,
+      'prompt_version': model == null ? null : 'v1',
+      'news_ticker': [
+        for (final k in kode) {'ticker': k},
+      ],
+      'kolom_ekstra': 'diabaikan',
+    };
+
+    Future<List<NewsItem>> muat(List<Map<String, dynamic>> isi) =>
+        BeritaRepositoryLive.muat(
+          (dari, sampai) async => dari > 0 ? [] : isi,
+          batas: 10,
+        );
+
+    test('satu kode, label dari server, cuplikan terbaca', () async {
+      final h = await muat([
+        baris(1, ['BBCA'], label: 'positif', model: 'm'),
+      ]);
+      expect(h, hasLength(1));
+      expect(h.first.kodeSaham, 'BBCA');
+      expect(h.first.label, SentimenLabel.positif);
+      expect(h.first.sentiment, 0.4);
+      expect(h.first.cuplikan, 'cuplikan');
+      expect(h.first.namaModel, 'm');
+      expect(h.first.versiPrompt, 'v1');
+      expect(h.first.id, '1');
+    });
+
+    test(
+      'tanpa kode: satu item kode null; belum dinilai: label null',
+      () async {
+        final h = await muat([baris(2, const [])]);
+        expect(h, hasLength(1));
+        expect(h.first.kodeSaham, isNull);
+        expect(h.first.label, isNull);
+        expect(h.first.sentiment, isNull);
+      },
+    );
+
+    test(
+      'beberapa kode: satu item per kode (urut), IHSG menjadi ^JKSE, id unik',
+      () async {
+        final h = await muat([
+          baris(3, ['MMIX', 'IHSG', 'BBCA']),
+        ]);
+        expect(h.map((b) => b.kodeSaham), ['BBCA', 'MMIX', '^JKSE']);
+        expect(h.map((b) => b.id).toSet(), hasLength(3));
+      },
+    );
+
+    test(
+      'label tidak dikenal atau kolom wajib hilang melempar ParsingGalat',
+      () {
+        expect(
+          () => muat([
+            baris(4, ['BBCA'], label: 'sangat_positif'),
+          ]),
+          throwsA(isA<ParsingGalat>()),
+        );
+        final tanpaUrl = baris(5, ['BBCA'])..remove('url');
+        expect(() => muat([tanpaUrl]), throwsA(isA<ParsingGalat>()));
+      },
+    );
+
+    test('kolom select tanpa * dan tanpa kolom rahasia', () {
+      for (final s in [
+        NewsItem.kolomSelectBerita,
+        NewsItem.kolomSelectBeritaPerKode,
+      ]) {
+        expect(s.contains('*'), isFalse);
+      }
     });
   });
 }
