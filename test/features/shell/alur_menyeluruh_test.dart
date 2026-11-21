@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/app.dart';
+import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/berita/layar_berita.dart';
+import 'package:zystock/features/detail/layar_detail.dart';
+import 'package:zystock/features/swing/layar_swing.dart';
+
+import 'fake_harga.dart';
+
+/// P15 tugas 4: uji integrasi tipis tanpa jaringan. Repositori contoh, alur
+/// Utama (IHSG pertama) -> pilih BBCA -> Detail -> salin permintaan swing ->
+/// Berita. Tidak boleh ada exception di langkah mana pun.
+Future<void> _ketik(WidgetTester tester, String teks) async {
+  await tester.enterText(find.byType(TextField).first, teks);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull, reason: 'setelah "$teks"');
+}
+
+void main() {
+  testWidgets('Utama -> BBCA -> Detail -> salin swing -> Berita', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    String? disalin;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          disalin = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(const AppConfig(
+          supabaseUrl: '',
+          supabasePublishableKey: '',
+          modeMentah: 'sample',
+        )),
+        hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+      ],
+      child: const ZyStockApp(),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'buka aplikasi');
+
+    // 1. Utama dibuka pada IHSG.
+    expect(find.text('CHART · IHSG'), findsOneWidget);
+    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+
+    // 2. Pilih BBCA.
+    await _ketik(tester, 'BBCA');
+    expect(find.text('CHART · BBCA'), findsOneWidget);
+
+    // 3. Detail.
+    await _ketik(tester, 'DETAIL BBCA');
+    expect(find.byType(LayarDetail), findsOneWidget);
+    expect(find.text('TEKNIKAL · BBCA'), findsOneWidget);
+
+    // 4. Swing, salin permintaan.
+    await _ketik(tester, 'SWING BBCA');
+    expect(find.byType(LayarSwing), findsOneWidget);
+    await tester.tap(find.text('Salin permintaan analisa'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'salin permintaan');
+    expect(disalin, isNotNull);
+    expect(disalin, contains('BBCA'));
+    expect(find.text('Tersalin ke clipboard ✓'), findsOneWidget);
+
+    // 5. Berita.
+    await _ketik(tester, 'NEWS BBCA');
+    expect(find.byType(LayarBerita), findsOneWidget);
+    expect(find.text('FEED BERITA'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'halaman berita');
+  });
+}

@@ -19,8 +19,9 @@ Label tiap butir:
 - **[PUTUSAN]** Ikhsan tidak punya API key Claude. Analisa swing tetap dijalankan manual (lihat bagian 6).
 
 ## 3. Aturan tampilan data kosong dan kesegaran
-- **[PUTUSAN]** Data kosong ditulis **"-"** (contoh: Ringkasan teknikal untuk IHSG kalau data belum ada). Tidak ada angka pengisi dan tidak pernah ditulis 0 untuk "tidak ada data".
-- **[PUTUSAN]** Hari tanpa berita ditampilkan kosong, bukan 0.
+- **[PUTUSAN, direvisi Ikhsan 21 Nov 2026]** Nilai yang ADA dan nol ditulis **"0"**; data yang TIDAK ADA ditulis **"-"** (contoh: Ringkasan teknikal untuk IHSG kalau data belum ada). Tidak ada angka pengisi dan tidak pernah ditulis 0 untuk "tidak ada data". Teks atau kalimat kosong ditulis "-". Menggantikan aturan lama "tidak pernah 0".
+- **[PUTUSAN, direvisi 21 Nov 2026]** Hari tanpa berita: "0" bila pengambilan berjalan hari itu dan tidak ada berita; "-" bila datanya tidak ada. Karena tabel berita belum punya penanda pengambilan (Q8), aplikasi belum bisa membedakan keduanya dan menulis "-".
+- **[PUTUSAN, 21 Nov 2026]** IHSG bukan saham: tidak ada di halaman Detail (tab cepat, "Cari kode", perintah `DETAIL IHSG`). IHSG hanya dilihat di Utama.
 - **[USULAN]** Satu fungsi bersama untuk format tampilan: nilai null/NaN/belum dihitung menjadi "-"; angka 0 sungguhan tetap "0". Ada uji unit untuk pembedaan ini.
 - **[USULAN]** Satu enum status yang dipakai semua panel: `segar`, `sebagian`, `basi`, `kosong`, `dimatikan`. Panel baru tidak boleh dibuat tanpa status kosong, sebagian, dan basi.
 - **[PUTUSAN]** Warna bukan satu-satunya penanda: naik/turun selalu disertai ▲▼ dan kata; status dengan tag teks.
@@ -50,6 +51,7 @@ Label tiap butir:
 - **[PUTUSAN]** Jangan hapus data analisa swing, ML, dan broker_group di Supabase.
 - **[TERBUKA]** Menjalankan Claude Code dari tombol (OAuth) belum diputuskan; ditunda ke fase lanjut. Ketentuan layanannya belum diperiksa.
 - **[TERBUKA]** Definisi hasil analisa (kena TP, kena SL, kedaluwarsa 10 hari) dan apakah tombol cukup mencatat permintaan lalu menampilkan perintah terminal.
+- **[USULAN, dikerjakan di P12, belum disetujui]** Aturan penilaian hasil (`evaluasiHasil`: SL menang bila satu bar menyentuh SL dan TP1; setelah TP1 tersentuh SL tidak dihitung; zona entry tidak diperiksa), ambang "n kecil" donat di bawah 30 analisa selesai, peringatan umur analisa mulai 1 hari bursa, arti `1.500` yang diketik di kolom level (1500, bukan 1,5; format Indonesia), dan rute `/swing` memakai saham terpilih global (bukan `/swing/:kode`). Rincian dan kebutuhan skema: permintaan-skema B1, B2, B6, B7, B8.
 
 ## 7. Berita dan AI
 - **[PUTUSAN]** Sumber: Google News RSS dan CNBC RSS. Panel Berita di Utama dan Detail menampilkan 5 berita terbaru untuk saham terpilih dan tautan "Lihat semua" ke halaman Berita. Berita pasar umum diberi kode IHSG (filter IHSG ada). Tidak ada tab "tanpa kode saham".

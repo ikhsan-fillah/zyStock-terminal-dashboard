@@ -1,0 +1,188 @@
+import 'dart:math' as math;
+import 'dart:ui' show Size;
+
+import '../../../core/chart/peta_koordinat.dart';
+import '../../../core/chart/rentang_chart.dart';
+import '../../../core/chart/tata_letak_chart.dart';
+import 'data_chart.dart';
+
+/// Lebar kolom label harga di kanan plot (artboard: 64 px).
+const double lebarSumbuHarga = 64;
+
+/// Jumlah garis grid harga.
+const int barisGridHarga = 6;
+
+/// Satu jendela chart yang siap digambar: data, potongan bar, tata letak, dan
+/// semua objek peta koordinat. Painter DAN hit-test hover memakai objek ini
+/// yang sama, jadi gambar dan penunjuk tidak pernah berbeda.
+///
+/// Nilai tak berubah. Dua scene yang sama (data identik, jendela, konfigurasi,
+/// ukuran) dianggap sama, jadi painter tidak menggambar ulang tanpa sebab.
+class SceneChart {
+  SceneChart._({
+    required this.data,
+    required this.awal,
+    required this.jumlah,
+    required this.konfig,
+    required this.ukuran,
+    required this.lebarPlot,
+    required this.tata,
+    required this.petaX,
+    required this.petaHarga,
+    required this.petaRsi,
+    required this.petaMacd,
+    required this.maksVolume,
+  });
+
+  /// Membuat scene untuk [data] pada [rentang] dan [ukuran] kanvas.
+  factory SceneChart.buat({
+    required DataChart data,
+    required RentangChart rentang,
+    required KonfigChart konfig,
+    required Size ukuran,
+  }) {
+    final j = rentang.jendela(data.jumlah);
+    final lebarPlot = math.max(0.0, ukuran.width - lebarSumbuHarga);
+    final tata = TataLetakChart.hitung(
+      tinggi: ukuran.height,
+      volume: konfig.volume,
+      rsi: konfig.rsi,
+      macd: konfig.macd,
+    );
+    final petaX = PetaX(lebar: lebarPlot, jumlah: j.jumlah);
+
+    // Rentang harga: high dan low, ditambah garis yang ikut digambar supaya
+    // tidak terpotong.
+    var tinggi = double.negativeInfinity;
+    var rendah = double.infinity;
+    var maksVolume = 0;
+    var maksMacd = 0.0;
+    void lihat(List<double?> deret, int i) {
+      final v = deret[i];
+      if (v == null) return;
+      if (v > tinggi) tinggi = v;
+      if (v < rendah) rendah = v;
+    }
+
+    for (var i = j.awal; i < j.awal + j.jumlah; i++) {
+      final b = data.bar[i];
+      if (b.high! > tinggi) tinggi = b.high!;
+      if (b.low! < rendah) rendah = b.low!;
+      if (konfig.ma20) lihat(data.ma20, i);
+      if (konfig.ma50) lihat(data.ma50, i);
+      if (konfig.bollinger) {
+        lihat(data.bollingerAtas, i);
+        lihat(data.bollingerBawah, i);
+      }
+      final v = b.volume;
+      if (v != null && v > maksVolume) maksVolume = v;
+      for (final deret in [
+        data.macdGaris,
+        data.macdSinyal,
+        data.macdHistogram,
+      ]) {
+        final n = deret[i];
+        if (n != null && n.abs() > maksMacd) maksMacd = n.abs();
+      }
+    }
+    if (j.jumlah == 0) {
+      tinggi = 1;
+      rendah = 0;
+    }
+
+    final petaHarga = PetaHarga.dengan(
+      atas: tata.harga.atas,
+      tinggi: tata.harga.tinggi,
+      tertinggi: tinggi,
+      terendah: rendah,
+    );
+    final areaRsi = tata.rsi;
+    final areaMacd = tata.macd;
+    return SceneChart._(
+      data: data,
+      awal: j.awal,
+      jumlah: j.jumlah,
+      konfig: konfig,
+      ukuran: ukuran,
+      lebarPlot: lebarPlot,
+      tata: tata,
+      petaX: petaX,
+      petaHarga: petaHarga,
+      petaRsi: areaRsi == null
+          ? null
+          : PetaHarga(
+              atas: areaRsi.atas,
+              tinggi: areaRsi.tinggi,
+              tertinggi: 100,
+              terendah: 0,
+            ),
+      petaMacd: areaMacd == null
+          ? null
+          : PetaSimetris(
+              atas: areaMacd.atas,
+              tinggi: areaMacd.tinggi,
+              maksMutlak: maksMacd,
+            ),
+      maksVolume: maksVolume,
+    );
+  }
+
+  /// Seluruh data (semua bar dan indikator).
+  final DataChart data;
+
+  /// Indeks bar pertama jendela di [data].
+  final int awal;
+
+  /// Jumlah bar di jendela.
+  final int jumlah;
+
+  /// Indikator yang menyala.
+  final KonfigChart konfig;
+
+  /// Ukuran kanvas.
+  final Size ukuran;
+
+  /// Lebar plot tanpa kolom label harga.
+  final double lebarPlot;
+
+  /// Pembagian tinggi area.
+  final TataLetakChart tata;
+
+  /// Indeks bar (relatif jendela) ke x.
+  final PetaX petaX;
+
+  /// Harga ke y di area harga.
+  final PetaHarga petaHarga;
+
+  /// RSI (0 sampai 100) ke y; null bila RSI mati.
+  final PetaHarga? petaRsi;
+
+  /// MACD ke y; null bila MACD mati.
+  final PetaSimetris? petaMacd;
+
+  /// Volume terbesar di jendela, dalam lembar. Nol bila tidak ada.
+  final int maksVolume;
+
+  /// Indeks di [data] untuk indeks jendela [i].
+  int global(int i) => awal + i;
+
+  /// Koordinat y batang volume [lembar] di area volume (dasar di bawah).
+  double yVolume(int lembar) {
+    final a = tata.volume!;
+    if (maksVolume <= 0) return a.bawah;
+    return a.bawah - (lembar / maksVolume).clamp(0.0, 1.0) * a.tinggi;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SceneChart &&
+      identical(other.data, data) &&
+      other.awal == awal &&
+      other.jumlah == jumlah &&
+      other.konfig == konfig &&
+      other.ukuran == ukuran;
+
+  @override
+  int get hashCode =>
+      Object.hash(identityHashCode(data), awal, jumlah, konfig, ukuran);
+}

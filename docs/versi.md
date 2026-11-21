@@ -15,6 +15,37 @@ Dicatat 19 Nov 2026 (P0).
 `flutter doctor`: satu peringatan, lisensi Android SDK belum diterima. Tidak relevan (target hanya Windows).
 
 ## Paket (diisi tiap tahap)
+Dicatat di P1 (19 Nov 2026). Dipasang dengan `flutter pub add`; versi di `pubspec.lock`.
+
 | Paket | Versi terpilih | Tahap | Catatan |
 |---|---|---|---|
-| | | | |
+| flutter_riverpod | 3.5.0 | P1 | Seri 3.x (API `Notifier`). Pakai `Provider`/`Notifier`, hindari `StateProvider` lama. |
+| go_router | 18.1.4 | P1 | |
+| supabase_flutter | 2.18.3 | P1 | **STABLE seri 2.x.** pub.dev: seri 3.x baru prarilis (`3.0.0-dev.1` s.d. `3.0.0-dev.18`), jadi tidak dipakai dan tidak perlu laporan migrasi. Semua akses lewat API tidak bertipe `from('tabel').select(...)` agar tahan terhadap kedua seri. Turunan: supabase 2.16.5, gotrue 2.27.3, postgrest 2.9.1, realtime_client 2.13.2. Format kunci `sb_publishable_` belum diuji ke paket (smoke test di P4). |
+| url_launcher | 6.3.3 | P1 | Untuk membuka tautan berita di browser pengguna. |
+| flutter_secure_storage | 11.2.0 | P1 | |
+| flutter_lints (dev) | 6.0.0 | P1 | |
+| mocktail (dev) | 1.0.5 | P1 | |
+
+`cupertino_icons` dihapus dari pubspec (tidak dipakai).
+
+## Verifikasi P1
+- `flutter run --help` di Flutter 3.47.5 memuat `--dart-define-from-file=<.json|.env>`. Perintah `flutter run -d windows --dart-define-from-file=<json> --dart-define=DATA_MODE=sample` dijalankan dan membuka jendela "zyStock".
+- Jika `--dart-define` dan file memakai kunci sama, `--dart-define` menang (kata `flutter run --help`).
+- Ukuran jendela terukur: awal 1440x900, dipaksa mengecil berhenti di 1100x700 (skala DPI 100%).
+
+## Fonta (P2)
+Dibundel lokal di `assets/fonts/` (tanpa `google_fonts`), didaftarkan di `pubspec.yaml`. Lisensi SIL OFL 1.1 di `assets/fonts/LICENSE` dan ikut terkemas sebagai aset.
+
+| Keluarga | Berkas | Sumber |
+|---|---|---|
+| IBMPlexMono | Regular (400), Medium (500), SemiBold (600) `.ttf` | github.com/google/fonts, `ofl/ibmplexmono` |
+| IBMPlexSans | Regular (400), Medium (500), SemiBold (600) `.ttf` | github.com/IBM/plex, `packages/plex-sans/fonts/complete/ttf` |
+
+Catatan: panduan menyuruh mengambil dari Google Fonts, tetapi di repo Google Fonts IBM Plex Sans hanya tersedia sebagai fonta variabel (`IBMPlexSans[wdth,wght].ttf`), bukan tiga berkas statis. Sans karena itu diambil dari repo resmi IBM (lisensi dan hak cipta sama, IBM Corp.). Glif bentuk (▲ ▼ ◆ ● ◐ ○ ✓ ✗) yang tidak ada di Plex jatuh ke fonta sistem Windows (Segoe UI Symbol); perlu ditinjau ulang saat macOS dikerjakan.
+
+## Verifikasi P4
+- `supabase_flutter` 2.18.3: parameter kunci `publishableKey` (`anonKey` deprecated). Dibaca dari sumber paket di `.pub-cache`.
+- Diuji terhadap server asli dengan email palsu (`@contoh.invalid`), bukan akun pengguna: kunci `sb_publishable_` DITERIMA paket (jawaban server `AuthApiException`, kode `invalid_credentials`, status 400; bukan "Invalid API key"), dan klasifikasi galat aplikasi memetakannya ke `kredensialSalah`. `select` ke `price_history` tanpa login mengembalikan 0 baris (RLS membutuhkan login), sesuai catatan "Semua tabel butuh login".
+- `flutter_secure_storage` 11.2.0: build Windows (debug) berhasil, plugin ffi, tidak butuh ATL.
+- Belum diuji: login dengan akun asli, rute `/cek` terhadap data nyata, pemulihan sesi setelah aplikasi ditutup dan dibuka lagi, dan batas baris server (PERLU DICEK). Semuanya menunggu Ikhsan menjalankan aplikasi mode live.

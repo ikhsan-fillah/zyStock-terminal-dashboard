@@ -1,0 +1,464 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../core/chart/label_sumbu.dart';
+import '../../../core/chart/tata_letak_chart.dart';
+import '../../../core/format/format_angka.dart';
+import '../../../core/idx/kode_saham.dart';
+import '../../../core/idx/tick_size.dart';
+import '../../../ui/komponen/zy_change_text.dart';
+import '../../../ui/tema/zy_colors.dart';
+import '../../../ui/tema/zy_text.dart';
+import 'scene_chart.dart';
+
+/// Gaya label sumbu: IBM Plex Mono 10 (angka tabular), redup.
+final TextStyle gayaSumbu = ZyText.isiTabelAngka.copyWith(
+  fontSize: 10,
+  color: ZyColors.mute,
+  height: 1.0,
+);
+
+/// Gaya judul kecil area ("VOLUME (lot)", "RSI 14").
+final TextStyle gayaJudulArea = ZyText.catatan.copyWith(
+  fontSize: 10,
+  letterSpacing: 0.4,
+  height: 1.0,
+);
+
+/// Label harga di sumbu: saham dibulatkan ke tick IDX (USULAN Q11, tabel
+/// tick PERLU DICEK), indeks 2 desimal.
+String teksSumbuHarga(String kode, double harga) {
+  if (isIndeks(kode)) return formatDesimal(harga, 2);
+  final tick = bulatkanKeTick(harga);
+  return tick == null ? teksKosong : formatHarga(tick);
+}
+
+/// Warna candle: hijau bila tutup > buka, merah bila lebih kecil, abu bila
+/// sama. Bentuk (badan dan sumbu) dan tooltip tetap memuat angkanya, jadi
+/// warna bukan satu-satunya penanda.
+Color warnaCandle(double buka, double tutup) {
+  if (tutup > buka) return ZyColors.up;
+  if (tutup < buka) return ZyColors.down;
+  return ZyColors.dim;
+}
+
+/// Menggambar [teks] dengan titik tambat horizontal [x] dan pusat vertikal
+/// [yTengah]. [rata]: -1 kiri (x = tepi kiri), 0 tengah, 1 kanan (x = tepi
+/// kanan).
+Size gambarTeks(
+  Canvas canvas,
+  String teks,
+  double x,
+  double yTengah,
+  TextStyle gaya, {
+  int rata = -1,
+}) {
+  final tp = TextPainter(
+    text: TextSpan(text: teks, style: gaya),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  final dx = switch (rata) {
+    0 => x - tp.width / 2,
+    1 => x - tp.width,
+    _ => x,
+  };
+  tp.paint(canvas, Offset(dx, yTengah - tp.height / 2));
+  final ukuran = Size(tp.width, tp.height);
+  tp.dispose();
+  return ukuran;
+}
+
+void _garisPutus(Canvas c, Offset a, Offset b, Paint p) {
+  const panjang = 3.0;
+  const jeda = 3.0;
+  final total = (b - a).distance;
+  if (total <= 0) return;
+  final arah = (b - a) / total;
+  for (var d = 0.0; d < total; d += panjang + jeda) {
+    c.drawLine(a + arah * d, a + arah * math.min(d + panjang, total), p);
+  }
+}
+
+/// Menggambar deret [nilai] sebagai garis, memutus di bar bernilai null.
+void _gambarGaris(
+  Canvas canvas,
+  SceneChart s,
+  List<double?> nilai,
+  double Function(double) y,
+  Paint cat,
+) {
+  final jalur = Path();
+  var sedangMenggambar = false;
+  for (var i = 0; i < s.jumlah; i++) {
+    final v = nilai[s.global(i)];
+    if (v == null) {
+      sedangMenggambar = false;
+      continue;
+    }
+    final x = s.petaX.xTengah(i);
+    if (sedangMenggambar) {
+      jalur.lineTo(x, y(v));
+    } else {
+      jalur.moveTo(x, y(v));
+      sedangMenggambar = true;
+    }
+  }
+  canvas.drawPath(jalur, cat);
+}
+
+Paint _catGaris(Color warna, {double lebar = 1.3}) => Paint()
+  ..color = warna
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = lebar
+  ..strokeJoin = StrokeJoin.round
+  ..isAntiAlias = true;
+
+/// Area harga: grid dan label, Bollinger (bila menyala), candlestick, MA20,
+/// MA50, dan tag harga terakhir.
+class PainterHarga extends CustomPainter {
+  /// Membuat painter untuk [scene].
+  const PainterHarga(this.scene);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = scene;
+    final area = s.tata.harga;
+    final garisGrid = Paint()
+      ..color = ZyColors.gridLine
+      ..strokeWidth = 1;
+
+    for (final v in s.petaHarga.nilaiGrid(barisGridHarga)) {
+      final y = s.petaHarga.y(v).roundToDouble() + 0.5;
+      canvas.drawLine(Offset(0, y), Offset(s.lebarPlot, y), garisGrid);
+      gambarTeks(
+        canvas,
+        teksSumbuHarga(s.data.kode, v),
+        s.lebarPlot + 6,
+        y,
+        gayaSumbu,
+      );
+    }
+    if (s.jumlah == 0) return;
+
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
+
+    if (s.konfig.bollinger) {
+      final cat = _catGaris(ZyColors.accent.withValues(alpha: 0.5), lebar: 1);
+      _gambarGaris(canvas, s, s.data.bollingerAtas, s.petaHarga.y, cat);
+      _gambarGaris(canvas, s, s.data.bollingerTengah, s.petaHarga.y, cat);
+      _gambarGaris(canvas, s, s.data.bollingerBawah, s.petaHarga.y, cat);
+    }
+
+    final sumbu = Paint()
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    final badan = Paint()..style = PaintingStyle.fill;
+    final lebarBadan = s.petaX.lebarBadan;
+    for (var i = 0; i < s.jumlah; i++) {
+      final b = s.data.bar[s.global(i)];
+      final warna = warnaCandle(b.open!, b.close!);
+      final x = s.petaX.xTengah(i);
+      sumbu.color = warna;
+      canvas.drawLine(
+        Offset(x, s.petaHarga.y(b.high!)),
+        Offset(x, s.petaHarga.y(b.low!)),
+        sumbu,
+      );
+      final yb = s.petaHarga.y(b.open!);
+      final yt = s.petaHarga.y(b.close!);
+      var atas = math.min(yb, yt);
+      var bawah = math.max(yb, yt);
+      if (bawah - atas < 1) {
+        final tengah = (atas + bawah) / 2;
+        atas = tengah - 0.5;
+        bawah = tengah + 0.5;
+      }
+      badan.color = warna;
+      canvas.drawRect(
+        Rect.fromLTRB(x - lebarBadan / 2, atas, x + lebarBadan / 2, bawah),
+        badan,
+      );
+    }
+
+    if (s.konfig.ma50) {
+      _gambarGaris(
+        canvas,
+        s,
+        s.data.ma50,
+        s.petaHarga.y,
+        _catGaris(ZyColors.accent),
+      );
+    }
+    if (s.konfig.ma20) {
+      _gambarGaris(
+        canvas,
+        s,
+        s.data.ma20,
+        s.petaHarga.y,
+        _catGaris(ZyColors.warn),
+      );
+    }
+    canvas.restore();
+
+    _tagHargaTerakhir(canvas);
+  }
+
+  void _tagHargaTerakhir(Canvas canvas) {
+    final s = scene;
+    final area = s.tata.harga;
+    final terakhir = s.global(s.jumlah - 1);
+    final tutup = s.data.bar[terakhir].close!;
+    final sebelumnya =
+        terakhir > 0 ? s.data.bar[terakhir - 1].close : null;
+    final arah = ZyArah.dari(sebelumnya == null ? null : tutup - sebelumnya);
+    final y = s.petaHarga.y(tutup);
+
+    _garisPutus(
+      canvas,
+      Offset(0, y),
+      Offset(s.lebarPlot, y),
+      Paint()
+        ..color = arah.warna.withValues(alpha: 0.55)
+        ..strokeWidth = 1,
+    );
+
+    const lebar = 60.0;
+    const tinggi = 16.0;
+    final yTag = y.clamp(area.atas + tinggi / 2, area.bawah - tinggi / 2);
+    final kotak = Rect.fromLTWH(
+      s.lebarPlot + 2,
+      yTag - tinggi / 2,
+      lebar,
+      tinggi,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(kotak, const Radius.circular(2)),
+      Paint()..color = arah.warna,
+    );
+    gambarTeks(
+      canvas,
+      teksSumbuHarga(s.data.kode, tutup),
+      kotak.center.dx,
+      kotak.center.dy,
+      gayaSumbu.copyWith(color: ZyColors.bg0, fontWeight: FontWeight.w600),
+      rata: 0,
+    );
+  }
+
+  @override
+  bool shouldRepaint(PainterHarga old) => old.scene != scene;
+}
+
+/// Area volume: batang redup hijau/merah (volume dalam LEMBAR, label sumbu
+/// dalam lot).
+class PainterVolume extends CustomPainter {
+  /// Membuat painter untuk [scene].
+  const PainterVolume(this.scene);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = scene;
+    final area = s.tata.volume;
+    if (area == null) return;
+    gambarTeks(
+      canvas,
+      'VOLUME (lot)',
+      0,
+      area.atas - TataLetakChart.jarakAntarArea / 2,
+      gayaJudulArea,
+    );
+    canvas.drawLine(
+      Offset(0, area.bawah + 0.5),
+      Offset(s.lebarPlot, area.bawah + 0.5),
+      Paint()
+        ..color = ZyColors.gridLine
+        ..strokeWidth = 1,
+    );
+    if (s.jumlah == 0) return;
+
+    final cat = Paint()..style = PaintingStyle.fill;
+    final lebar = s.petaX.lebarBadan;
+    for (var i = 0; i < s.jumlah; i++) {
+      final b = s.data.bar[s.global(i)];
+      final v = b.volume;
+      if (v == null) continue;
+      cat.color = b.close! > b.open!
+          ? ZyColors.volUp
+          : b.close! < b.open!
+              ? ZyColors.volDown
+              : ZyColors.lineControl;
+      final x = s.petaX.xTengah(i);
+      canvas.drawRect(
+        Rect.fromLTRB(x - lebar / 2, s.yVolume(v), x + lebar / 2, area.bawah),
+        cat,
+      );
+    }
+    if (s.maksVolume > 0) {
+      gambarTeks(
+        canvas,
+        formatLot(s.maksVolume),
+        s.lebarPlot + 6,
+        area.atas + 5,
+        gayaSumbu,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(PainterVolume old) => old.scene != scene;
+}
+
+/// Area Stoch RSI 14/14/3/3: pita 20 sampai 80, %K ungu dan %D amber.
+///
+/// Nama kelas dan `tata.rsi` tetap "Rsi" karena itu slot area chart; isinya
+/// Stoch RSI (permintaan Ikhsan 21 Nov 2026, mengikuti TradingView).
+class PainterRsi extends CustomPainter {
+  /// Membuat painter untuk [scene].
+  const PainterRsi(this.scene);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = scene;
+    final area = s.tata.rsi;
+    final peta = s.petaRsi;
+    if (area == null || peta == null) return;
+    gambarTeks(
+      canvas,
+      'STOCH RSI 14 14 3 3',
+      0,
+      area.atas - TataLetakChart.jarakAntarArea / 2,
+      gayaJudulArea,
+    );
+
+    final y70 = peta.y(80);
+    final y30 = peta.y(20);
+    canvas.drawRect(
+      Rect.fromLTRB(0, y70, s.lebarPlot, y30),
+      Paint()..color = ZyColors.ml.withValues(alpha: 0.07),
+    );
+    final putus = Paint()
+      ..color = ZyColors.ml.withValues(alpha: 0.4)
+      ..strokeWidth = 1;
+    _garisPutus(canvas, Offset(0, y70), Offset(s.lebarPlot, y70), putus);
+    _garisPutus(canvas, Offset(0, y30), Offset(s.lebarPlot, y30), putus);
+    gambarTeks(canvas, '80', s.lebarPlot + 6, y70, gayaSumbu);
+    gambarTeks(canvas, '20', s.lebarPlot + 6, y30, gayaSumbu);
+
+    if (s.jumlah == 0) return;
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
+    _gambarGaris(canvas, s, s.data.stochK, peta.y, _catGaris(ZyColors.ml));
+    _gambarGaris(canvas, s, s.data.stochD, peta.y, _catGaris(ZyColors.warn));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PainterRsi old) => old.scene != scene;
+}
+
+/// Area MACD 12/26/9: histogram, garis biru, sinyal amber.
+class PainterMacd extends CustomPainter {
+  /// Membuat painter untuk [scene].
+  const PainterMacd(this.scene);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = scene;
+    final area = s.tata.macd;
+    final peta = s.petaMacd;
+    if (area == null || peta == null) return;
+    gambarTeks(
+      canvas,
+      'MACD 12 · 26 · 9',
+      0,
+      area.atas - TataLetakChart.jarakAntarArea / 2,
+      gayaJudulArea,
+    );
+    canvas.drawLine(
+      Offset(0, peta.nol),
+      Offset(s.lebarPlot, peta.nol),
+      Paint()
+        ..color = ZyColors.gridLine
+        ..strokeWidth = 1,
+    );
+    if (s.jumlah == 0) return;
+
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
+    final cat = Paint()..style = PaintingStyle.fill;
+    final lebar = s.petaX.lebarBadan;
+    for (var i = 0; i < s.jumlah; i++) {
+      final h = s.data.macdHistogram[s.global(i)];
+      if (h == null) continue;
+      cat.color = h >= 0 ? ZyColors.volUp : ZyColors.volDown;
+      final x = s.petaX.xTengah(i);
+      final y = peta.y(h);
+      canvas.drawRect(
+        Rect.fromLTRB(
+          x - lebar / 2,
+          math.min(y, peta.nol),
+          x + lebar / 2,
+          math.max(y, peta.nol),
+        ),
+        cat,
+      );
+    }
+    _gambarGaris(canvas, s, s.data.macdGaris, peta.y, _catGaris(ZyColors.accent));
+    _gambarGaris(canvas, s, s.data.macdSinyal, peta.y, _catGaris(ZyColors.warn));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PainterMacd old) => old.scene != scene;
+}
+
+/// Baris label tanggal di bawah chart.
+class PainterSumbuTanggal extends CustomPainter {
+  /// Membuat painter untuk [scene].
+  const PainterSumbuTanggal(this.scene);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = scene;
+    if (s.jumlah == 0) return;
+    final pertama = s.data.bar[s.global(0)].tradeDate;
+    final terakhir = s.data.bar[s.global(s.jumlah - 1)].tradeDate;
+    final denganTahun = terakhir.difference(pertama).inDays > 200;
+    final y = s.tata.labelTanggalAtas + TataLetakChart.tinggiLabelTanggal / 2;
+    final banyak = math.max(2, (s.lebarPlot / 90).floor());
+    for (final i in indeksLabelTanggal(s.jumlah, banyak)) {
+      final teks = labelTanggalSumbu(
+        s.data.bar[s.global(i)].tradeDate,
+        denganTahun: denganTahun,
+      );
+      final rata = i == 0 ? -1 : (i == s.jumlah - 1 ? 1 : 0);
+      final x = rata == -1
+          ? 0.0
+          : rata == 1
+              ? s.lebarPlot
+              : s.petaX.xTengah(i);
+      gambarTeks(canvas, teks, x, y, gayaSumbu, rata: rata);
+    }
+  }
+
+  @override
+  bool shouldRepaint(PainterSumbuTanggal old) => old.scene != scene;
+}

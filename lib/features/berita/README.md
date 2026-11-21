@@ -1,0 +1,1 @@
+Fitur berita (P13): halaman `/berita`, panel Berita di Utama dan Detail. UI hanya bicara ke provider Riverpod (`data_berita.dart`); logika murni di `logika_berita.dart`. Status dimatikan berasal dari `lib/core/config/fitur.dart`. Lihat bagian Berita di `docs/arsitektur.md`.

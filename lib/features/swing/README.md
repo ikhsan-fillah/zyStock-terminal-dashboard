@@ -1,0 +1,10 @@
+Fitur analisa swing (P12). UI hanya bicara ke provider Riverpod.
+
+- `layar_swing.dart`: halaman `/swing` (daftar 300 | tengah | kanan 360), memakai saham terpilih global.
+- `data_swing.dart`: analisa dari repositori (+ simulasi sample), donat, dan level yang disesuaikan (hanya di memori).
+- `pemeriksaan.dart`: "Pemeriksaan data sebelum jalan" dari provider harga, ML, dan broker yang sudah ada.
+- `permintaan_swing.dart`: menyalin kalimat ke clipboard dan status "MENUNGGU · MANUAL" (hanya di memori).
+- `panel_minta_analisa.dart`, `panel_hasil_analisa.dart`, `kartu_level.dart`, `chart_swing.dart`, `donat_hasil.dart`, `panel_donat_riwayat.dart`, `daftar_saham_swing.dart`: panel-panelnya.
+- `panel_swing_ringkas.dart`: panel ringkas di kolom kanan baris 1 Utama.
+
+Aplikasi TIDAK memanggil Claude dan TIDAK menulis apa pun ke database untuk swing.

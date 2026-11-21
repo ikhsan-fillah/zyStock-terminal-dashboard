@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+
+import '../tema/zy_colors.dart';
+import '../tema/zy_text.dart';
+import 'zy_focusable.dart';
+
+/// Varian tombol.
+enum ZyButtonVarian {
+  /// Tombol utama (aksen).
+  utama,
+
+  /// Tombol sekunder (garis kontrol).
+  sekunder,
+}
+
+/// Tombol zyStock. Tinggi 26 px (kecil: 20 px, sama dengan target klik
+/// minimum). [selected] non-null menjadikannya tombol toggle: terpilih
+/// berlatar rowSel, bergaris aksen, dan teks tebal, jadi tidak hanya warna.
+class ZyButton extends StatelessWidget {
+  /// Membuat tombol. [onPressed] null berarti nonaktif.
+  const ZyButton({
+    required this.label,
+    required this.onPressed,
+    this.varian = ZyButtonVarian.sekunder,
+    this.kecil = false,
+    this.selected,
+    this.semanticLabel,
+    super.key,
+  });
+
+  /// Teks tombol.
+  final String label;
+
+  /// Aksi klik. Null = nonaktif.
+  final VoidCallback? onPressed;
+
+  /// Varian tampilan.
+  final ZyButtonVarian varian;
+
+  /// Ukuran kecil (tinggi 20).
+  final bool kecil;
+
+  /// Status terpilih bila ini tombol toggle; null bila bukan.
+  final bool? selected;
+
+  /// Label Semantics bila berbeda dari [label].
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final tinggi = kecil ? 20.0 : 26.0;
+    return ZyFocusable(
+      onTap: onPressed,
+      selected: selected,
+      semanticLabel: semanticLabel,
+      builder: (context, hover, fokus) {
+        final aktif = onPressed != null;
+        final terpilih = selected ?? false;
+        final utama = varian == ZyButtonVarian.utama;
+
+        final Color latar;
+        final Color teks;
+        final Color garis;
+        if (!aktif) {
+          latar = ZyColors.bg0;
+          teks = ZyColors.mute;
+          garis = ZyColors.line;
+        } else if (utama) {
+          latar = hover ? ZyColors.textBright : ZyColors.accent;
+          teks = ZyColors.bg0;
+          garis = latar;
+        } else if (terpilih) {
+          latar = ZyColors.rowSel;
+          teks = ZyColors.text;
+          garis = ZyColors.accent;
+        } else {
+          latar = hover ? ZyColors.rowSel : ZyColors.bg0;
+          teks = ZyColors.textBright;
+          garis = ZyColors.lineControl;
+        }
+
+        return Container(
+          height: tinggi,
+          padding: EdgeInsets.symmetric(horizontal: kecil ? 8 : 12),
+          decoration: BoxDecoration(
+            color: latar,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: garis),
+          ),
+          // Row (bukan alignment) agar lebar mengikuti isi, tidak melebar.
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: ZyText.isiTabel.copyWith(
+                  color: teks,
+                  fontSize: kecil ? 11 : 12,
+                  fontWeight:
+                      utama || terpilih ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

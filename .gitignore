@@ -21,3 +21,6 @@ dist/
 # Sistem operasi
 .DS_Store
 Thumbs.db
+
+# Keluaran cakupan uji
+coverage/

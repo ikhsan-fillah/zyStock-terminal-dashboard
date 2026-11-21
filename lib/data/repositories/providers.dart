@@ -1,0 +1,154 @@
+/// Composition root repositori: satu-satunya tempat yang memilih implementasi
+/// live atau contoh berdasarkan [AppConfig].
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/broker/keadaan_broker.dart';
+import '../../core/config/app_config.dart';
+import '../supabase/supabase_client_provider.dart';
+import 'berita_repository.dart';
+import 'berita_repository_contoh.dart';
+import 'berita_repository_live.dart';
+import 'broker_repository.dart';
+import 'broker_repository_contoh.dart';
+import 'broker_repository_live.dart';
+import 'harga_repository.dart';
+import 'harga_repository_contoh.dart';
+import 'harga_repository_live.dart';
+import 'ml_repository.dart';
+import 'ml_repository_contoh.dart';
+import 'ml_repository_live.dart';
+import 'auth_repository.dart';
+import 'auth_repository_contoh.dart';
+import 'auth_repository_live.dart';
+import 'cek_koneksi_repository.dart';
+import 'cek_koneksi_repository_contoh.dart';
+import 'cek_koneksi_repository_live.dart';
+import 'sumber_data_repository.dart';
+import 'sumber_data_repository_contoh.dart';
+import 'sumber_data_repository_live.dart';
+import 'swing_repository.dart';
+import 'swing_repository_contoh.dart';
+import 'swing_repository_live.dart';
+import 'watchlist_repository.dart';
+import 'watchlist_repository_contoh.dart';
+import 'watchlist_repository_live.dart';
+
+/// Konfigurasi aplikasi. Uji menimpanya dengan `overrideWithValue`.
+final appConfigProvider = Provider<AppConfig>(
+  (ref) => AppConfig.dariLingkungan(),
+);
+
+/// Repositori sumber data sesuai mode. Mode tak dikenal jatuh ke live karena
+/// layar galat env sudah mencegah aplikasi sampai ke sini.
+final sumberDataRepositoryProvider = Provider<SumberDataRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const SumberDataRepositoryContoh(),
+    ModeData.live || null => const SumberDataRepositoryLive(),
+  };
+});
+
+/// Repositori autentikasi sesuai mode. Mode sample tidak memakai Supabase dan
+/// tidak butuh login.
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const AuthRepositoryContoh(),
+    ModeData.live || null =>
+      AuthRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori smoke test koneksi (rute debug /cek).
+final cekKoneksiRepositoryProvider = Provider<CekKoneksiRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const CekKoneksiRepositoryContoh(),
+    ModeData.live || null =>
+      CekKoneksiRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Galat saat menyiapkan koneksi di main() (null = baik). Dipasang lewat
+/// override; pesannya tidak memuat detail yang bisa membocorkan kunci.
+final galatBootstrapProvider = Provider<String?>((ref) => null);
+
+/// Repositori harga sesuai mode.
+final hargaRepositoryProvider = Provider<HargaRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const HargaRepositoryContoh(),
+    ModeData.live || null =>
+      HargaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori watchlist sesuai mode.
+final watchlistRepositoryProvider = Provider<WatchlistRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => WatchlistRepositoryContoh(),
+    ModeData.live || null =>
+      WatchlistRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori ML sesuai mode.
+final mlRepositoryProvider = Provider<MlRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const MlRepositoryContoh(),
+    ModeData.live || null => MlRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Keadaan data broker contoh yang dipaksakan lewat pemilih debug (hanya mode
+/// sample). Null = lengkap. Tidak berpengaruh di mode live.
+class KeadaanBrokerContohNotifier extends Notifier<KeadaanBroker?> {
+  @override
+  KeadaanBroker? build() => null;
+
+  /// Memaksa [keadaan] (null = kembali ke lengkap).
+  void paksa(KeadaanBroker? keadaan) => state = keadaan;
+}
+
+/// Keadaan broker contoh yang dipaksakan (pemilih debug).
+final keadaanBrokerContohProvider =
+    NotifierProvider<KeadaanBrokerContohNotifier, KeadaanBroker?>(
+  KeadaanBrokerContohNotifier.new,
+);
+
+/// Repositori broker sesuai mode. Live membaca `broker_daily` (kosong sejak
+/// 18 Nov 2026); sample memakai data contoh sesuai keadaan yang dipaksakan.
+final brokerRepositoryProvider = Provider<BrokerRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => BrokerRepositoryContoh(
+        keadaan: ref.watch(keadaanBrokerContohProvider) ?? KeadaanBroker.lengkap,
+      ),
+    ModeData.live || null =>
+      BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori swing sesuai mode. Live jujur "belum ada analisa" (Q6); sample
+/// memakai analisa contoh.
+final swingRepositoryProvider = Provider<SwingRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return mode == ModeData.sample
+      ? const SwingRepositoryContoh()
+      : const SwingRepositoryLive();
+});
+
+/// Repositori berita sesuai mode. Live membaca `market_news` (dimatikan dan
+/// kosong sejak 18 Nov 2026, Q8); sample memakai berita contoh.
+final beritaRepositoryProvider = Provider<BeritaRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const BeritaRepositoryContoh(),
+    ModeData.live || null =>
+      BeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});

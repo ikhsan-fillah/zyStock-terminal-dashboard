@@ -1,0 +1,18 @@
+# Analisis statis zyStock. Dasarnya flutter_lints, ditambah aturan proyek.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - windows/**
+  errors:
+    # "Peringatan keras": dinaikkan ke error supaya `flutter analyze` gagal.
+    use_build_context_synchronously: error
+    unawaited_futures: error
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    avoid_print: true
+    unawaited_futures: true
+    use_build_context_synchronously: true

@@ -1,0 +1,62 @@
+{
+  "_catatan": "Ditulis tangan dari kolom di docs/kontrak-data.md bagian 3 dan Lampiran B.4. Bukan prediksi nyata.",
+  "baris": [
+    {
+      "id": "p-1",
+      "user_id": "tidak-dibaca",
+      "ticker": "BBCA",
+      "trade_date": "2026-11-17",
+      "model_version": "ml-logit-ta-tb10-2026-11-01",
+      "horizon_days": 10,
+      "prob_up": 0.31,
+      "base_rate": "0.27",
+      "signal": "netral",
+      "upper_pct": 0.052,
+      "lower_pct": 0.052,
+      "close_price": 9875,
+      "drivers": [
+        {"feature": "rsi14", "value": 58.3, "contribution": 0.12},
+        {"feature": "ret20", "value": "0.04", "contribution": "-0.03"},
+        {"feature": "vol_ratio", "value": null, "contribution": 0.01}
+      ],
+      "created_at": "2026-11-17T13:00:30+00:00",
+      "outcome_date": null,
+      "outcome_entry": null,
+      "outcome_exit": null,
+      "outcome_ret_net": null,
+      "outcome_win": null,
+      "outcome_hit_upper": null,
+      "outcome_checked_at": null
+    },
+    {
+      "id": "p-2",
+      "ticker": "CUAN",
+      "trade_date": "2026-11-03",
+      "model_version": "ml-logit-ta-tb10-2026-11-01",
+      "horizon_days": 10,
+      "prob_up": 0.4,
+      "base_rate": 0.27,
+      "signal": "peluang",
+      "upper_pct": 0.08,
+      "lower_pct": 0.08,
+      "close_price": 1500,
+      "drivers": [],
+      "created_at": "2026-11-03T13:00:30+00:00",
+      "outcome_date": "2026-11-17",
+      "outcome_entry": 1510,
+      "outcome_exit": 1600,
+      "outcome_ret_net": 0.0196,
+      "outcome_win": true,
+      "outcome_hit_upper": false,
+      "outcome_checked_at": "2026-11-17T13:10:00+00:00"
+    },
+    {
+      "id": "p-3",
+      "ticker": "MMIX",
+      "trade_date": "2026-11-17",
+      "model_version": "ml-logit-ta-tb10-2026-11-01",
+      "signal": null,
+      "drivers": null
+    }
+  ]
+}
