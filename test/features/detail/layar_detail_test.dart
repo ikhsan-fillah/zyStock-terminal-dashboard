@@ -148,11 +148,12 @@ void main() {
       }
     });
 
-    testWidgets('Berita: kosong dengan tag FASE BERIKUTNYA sampai P13',
+    testWidgets('Berita: mode sample menampilkan berita contoh (tag JUDUL CONTOH)',
         (tester) async {
       await _bukaDetail(tester);
-      expect(find.text('FASE BERIKUTNYA'), findsOneWidget);
-      expect(find.text('Pengambilan berita dimatikan'), findsOneWidget);
+      expect(find.text('FASE BERIKUTNYA'), findsNothing);
+      expect(find.text('JUDUL CONTOH'), findsOneWidget);
+      expect(find.text('Lihat semua →'), findsOneWidget);
     });
 
     testWidgets('IHSG: ML riwayat "-" dan broker bukan watchlist', (tester) async {

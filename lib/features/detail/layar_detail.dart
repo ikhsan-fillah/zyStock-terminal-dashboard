@@ -3,13 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
-import '../../core/idx/kode_saham.dart';
-import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
-import '../../ui/komponen/zy_empty_state.dart';
-import '../../ui/komponen/zy_panel.dart';
-import '../../ui/komponen/zy_tag.dart';
-import '../shell/saham_terpilih.dart';
+import '../berita/panel_berita.dart';
 import '../utama/panel_chart.dart';
 import 'bar_cari_kode.dart';
 import 'broker/panel_broker_net10.dart';
@@ -54,8 +49,6 @@ class LayarDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(sahamTerpilihProvider);
-    final nama = labelKode(kode);
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
     const j = UkuranDetail.jarak;
     return SingleChildScrollView(
@@ -104,19 +97,19 @@ class LayarDetail extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: j),
-          SizedBox(
+          const SizedBox(
             height: UkuranDetail.tinggiBaris2,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _PanelBerita(nama: nama)),
-                const SizedBox(width: j),
-                const SizedBox(
+                Expanded(child: PanelBerita()),
+                SizedBox(width: j),
+                SizedBox(
                   width: UkuranDetail.lebarPanelBawah,
                   child: PanelMlRiwayat(),
                 ),
-                const SizedBox(width: j),
-                const SizedBox(
+                SizedBox(width: j),
+                SizedBox(
                   width: UkuranDetail.lebarPanelBawah,
                   child: PanelBrokerNet10(),
                 ),
@@ -127,24 +120,4 @@ class LayarDetail extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Panel Berita Detail: dikerjakan di P13, sampai itu status kosong dengan
-/// tag FASE BERIKUTNYA.
-class _PanelBerita extends StatelessWidget {
-  const _PanelBerita({required this.nama});
-
-  final String nama;
-
-  @override
-  Widget build(BuildContext context) => ZyPanel(
-        judul: 'Berita · $nama',
-        child: const ZyEmptyState(
-          judul: 'Pengambilan berita dimatikan',
-          penjelasan: 'Pengambilan berita dimatikan (market-ml v7), jadi tabel '
-              'berita kosong. Panel diisi di P13.',
-          status: FreshnessStatus.kosong,
-          tag: ZyTag(ZyTagVarian.faseBerikutnya),
-        ),
-      );
 }

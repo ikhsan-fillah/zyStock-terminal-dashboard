@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/berita/layar_berita.dart';
 import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/shell/bar_status.dart';
@@ -209,11 +210,12 @@ void main() {
   });
 
   group('panel yang belum diisi jujur: status kosong dengan alasan', () {
-    testWidgets('berita: "Pengambilan berita dimatikan"', (tester) async {
+    testWidgets('berita: mode sample berisi berita contoh, bukan placeholder',
+        (tester) async {
       await _buka(tester);
-      expect(find.text('Pengambilan berita dimatikan'), findsOneWidget);
-      expect(find.text('FASE BERIKUTNYA'), findsWidgets);
-      expect(find.textContaining('KOSONG'), findsWidgets);
+      expect(find.text('FASE BERIKUTNYA'), findsNothing);
+      expect(find.text('JUDUL CONTOH'), findsOneWidget);
+      expect(find.text('Lihat semua →'), findsOneWidget);
     });
 
     testWidgets('panel ML IHSG jujur "-"; panel teknikal sudah berisi angka nyata',
@@ -326,7 +328,8 @@ void main() {
       expect(find.text('MINTA ANALISA · TLKM'), findsOneWidget);
       expect(find.text('HASIL ANALISA · TLKM'), findsOneWidget);
       await _ketik(tester, 'NEWS ASII');
-      expect(find.text('BERITA · ASII'), findsOneWidget);
+      expect(find.byType(LayarBerita), findsOneWidget);
+      expect(find.text('FEED BERITA'), findsOneWidget);
     });
 
     testWidgets('kode tidak valid: pesan "Kode IDX harus 4 huruf."', (tester) async {

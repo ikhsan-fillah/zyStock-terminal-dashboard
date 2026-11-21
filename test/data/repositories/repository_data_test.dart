@@ -4,7 +4,6 @@ import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/data/models/json_helper.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/harga_repository_live.dart';
-import 'package:zystock/data/repositories/repository_belum_dibuat.dart';
 import 'package:zystock/data/models/swing_analisa.dart';
 import 'package:zystock/data/repositories/swing_repository_contoh.dart';
 import 'package:zystock/data/repositories/swing_repository_live.dart';
@@ -196,17 +195,6 @@ void main() {
 
     test('saham di luar contoh tidak punya analisa', () {
       expect(SwingRepositoryContoh.buat('BBRI'), isEmpty);
-    });
-  });
-
-  group('kerangka yang belum dibuat melempar UnimplementedError yang jelas',
-      () {
-    Matcher belum(String tahap) => throwsA(isA<UnimplementedError>().having(
-        (e) => e.message, 'pesan', allOf(contains('belum dibuat'), contains(tahap))));
-
-    test('berita (P13)', () {
-      expect(() => const BeritaRepositoryLive().berita(), belum('P13'));
-      expect(() => const BeritaRepositoryContoh().berita(), belum('P13'));
     });
   });
 }

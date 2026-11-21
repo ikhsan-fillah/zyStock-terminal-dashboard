@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/idx/kode_saham.dart';
-import '../../core/status/freshness_status.dart';
-import '../../ui/komponen/zy_empty_state.dart';
-import '../../ui/komponen/zy_panel.dart';
-import '../../ui/komponen/zy_tag.dart';
-import '../shell/saham_terpilih.dart';
+import '../berita/panel_berita.dart';
 import '../swing/panel_swing_ringkas.dart';
 import 'panel_chart.dart';
 import 'panel_watchlist.dart';
@@ -40,21 +34,19 @@ abstract final class UkuranUtama {
 /// Baris 1 (580): watchlist 290 | chart fleksibel | analisa swing 370.
 /// Baris 2 (340): ringkasan teknikal 290 | ML 560 | berita fleksibel.
 /// Baris 3: pemindai watchlist. Layar boleh panjang dan digulir.
-class LayarUtama extends ConsumerWidget {
+class LayarUtama extends StatelessWidget {
   /// Membuat layar Utama.
   const LayarUtama({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(sahamTerpilihProvider);
-    final nama = labelKode(kode);
+  Widget build(BuildContext context) {
     const j = UkuranUtama.jarak;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(j),
+    return const SingleChildScrollView(
+      padding: EdgeInsets.all(j),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(
+          SizedBox(
             height: UkuranUtama.tinggiBaris1,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,65 +62,30 @@ class LayarUtama extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: j),
+          SizedBox(height: j),
           SizedBox(
             height: UkuranUtama.tinggiBaris2,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(
+                SizedBox(
                   width: UkuranUtama.kolomKiri,
                   child: PanelTeknikal(),
                 ),
-                const SizedBox(width: j),
-                const SizedBox(
+                SizedBox(width: j),
+                SizedBox(
                   width: UkuranUtama.lebarMl,
                   child: PanelMl(),
                 ),
-                const SizedBox(width: j),
-                Expanded(
-                  child: _PanelFase(
-                    judul: 'Berita',
-                    nama: nama,
-                    judulKosong: 'Pengambilan berita dimatikan',
-                    penjelasan: 'Pengambilan berita dimatikan (market-ml v7), '
-                        'jadi tabel berita kosong. Panel diisi di P13.',
-                  ),
-                ),
+                SizedBox(width: j),
+                Expanded(child: PanelBerita()),
               ],
             ),
           ),
-          const SizedBox(height: j),
-          const TabelPemindai(),
+          SizedBox(height: j),
+          TabelPemindai(),
         ],
       ),
     );
   }
-}
-
-/// Panel yang isinya dikerjakan di tahap berikutnya: status kosong dengan
-/// alasan spesifik dan tag FASE BERIKUTNYA (hanya selama pengembangan).
-class _PanelFase extends StatelessWidget {
-  const _PanelFase({
-    required this.judul,
-    required this.nama,
-    required this.judulKosong,
-    required this.penjelasan,
-  });
-
-  final String judul;
-  final String nama;
-  final String judulKosong;
-  final String penjelasan;
-
-  @override
-  Widget build(BuildContext context) => ZyPanel(
-        judul: '$judul · $nama',
-        child: ZyEmptyState(
-          judul: judulKosong,
-          penjelasan: penjelasan,
-          status: FreshnessStatus.kosong,
-          tag: const ZyTag(ZyTagVarian.faseBerikutnya),
-        ),
-      );
 }

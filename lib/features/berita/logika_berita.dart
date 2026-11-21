@@ -1,0 +1,406 @@
+/// Logika murni halaman Berita: penyaringan, hitungan, status, format.
+/// Tidak memakai Flutter, supaya mudah diuji.
+library;
+
+import '../../core/berita/hari_bursa.dart';
+import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
+import '../../core/idx/kode_saham.dart';
+import '../../core/status/freshness_status.dart';
+import '../../data/models/news_item.dart';
+
+/// Periode filter, dalam hari bursa (hari kerja, libur BEI belum dihitung).
+enum PeriodeBerita {
+  /// 1 hari bursa.
+  h1(1, '1H'),
+
+  /// 3 hari bursa.
+  h3(3, '3H'),
+
+  /// 7 hari bursa.
+  h7(7, '7H'),
+
+  /// 14 hari bursa.
+  h14(14, '14H');
+
+  const PeriodeBerita(this.hari, this.label);
+
+  /// Jumlah hari bursa.
+  final int hari;
+
+  /// Teks tombol.
+  final String label;
+}
+
+/// Filter sumber berita.
+enum SumberBerita {
+  /// Semua sumber.
+  semua('Semua'),
+
+  /// Google News RSS.
+  googleNews('Google News'),
+
+  /// CNBC RSS.
+  cnbc('CNBC');
+
+  const SumberBerita(this.label);
+
+  /// Teks tombol.
+  final String label;
+
+  /// Apakah [sumber] (nama sumber di data) cocok dengan filter ini.
+  bool cocok(String? sumber) {
+    if (this == semua) return true;
+    final s = (sumber ?? '').toLowerCase();
+    return this == googleNews ? s.contains('google') : s.contains('cnbc');
+  }
+}
+
+/// Jenis filter saham.
+enum JenisFilterSaham {
+  /// Semua berita.
+  semua,
+
+  /// Hanya berita berkode IHSG.
+  ihsg,
+
+  /// Satu kode (watchlist atau kode yang diminta lewat tautan).
+  kode,
+
+  /// Kode yang bukan IHSG dan bukan watchlist.
+  kodeLain,
+}
+
+/// Filter saham dengan kodenya bila [jenis] adalah [JenisFilterSaham.kode].
+class FilterSaham {
+  /// Membuat filter saham.
+  const FilterSaham(this.jenis, [this.kode]);
+
+  /// Semua berita.
+  static const FilterSaham semua = FilterSaham(JenisFilterSaham.semua);
+
+  /// Hanya IHSG.
+  static const FilterSaham ihsg = FilterSaham(JenisFilterSaham.ihsg);
+
+  /// Kode di luar IHSG dan watchlist.
+  static const FilterSaham kodeLain = FilterSaham(JenisFilterSaham.kodeLain);
+
+  /// Filter untuk satu kode.
+  const FilterSaham.untuk(String this.kode) : jenis = JenisFilterSaham.kode;
+
+  /// Jenis filter.
+  final JenisFilterSaham jenis;
+
+  /// Kode (hanya untuk [JenisFilterSaham.kode]).
+  final String? kode;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FilterSaham && other.jenis == jenis && other.kode == kode;
+
+  @override
+  int get hashCode => Object.hash(jenis, kode);
+}
+
+/// Filter halaman Berita.
+class FilterBerita {
+  /// Membuat filter.
+  const FilterBerita({
+    this.saham = FilterSaham.semua,
+    this.sentimen,
+    this.periode = PeriodeBerita.h7,
+    this.sumber = SumberBerita.semua,
+  });
+
+  /// Filter saham.
+  final FilterSaham saham;
+
+  /// Label sentimen; null = semua.
+  final SentimenLabel? sentimen;
+
+  /// Periode.
+  final PeriodeBerita periode;
+
+  /// Sumber.
+  final SumberBerita sumber;
+
+  /// Salinan dengan sebagian nilai diganti. [sentimen] memakai pembungkus agar
+  /// null (semua) bisa diatur.
+  FilterBerita salin({
+    FilterSaham? saham,
+    ({SentimenLabel? nilai})? sentimen,
+    PeriodeBerita? periode,
+    SumberBerita? sumber,
+  }) =>
+      FilterBerita(
+        saham: saham ?? this.saham,
+        sentimen: sentimen != null ? sentimen.nilai : this.sentimen,
+        periode: periode ?? this.periode,
+        sumber: sumber ?? this.sumber,
+      );
+}
+
+/// Label efektif: berita tanpa label dianggap belum dinilai, bukan netral.
+SentimenLabel labelEfektif(NewsItem b) => b.label ?? SentimenLabel.belumDinilai;
+
+/// Teks kolom saham: "-" bila berita tidak menyebut kode, "IHSG" untuk
+/// indeks.
+String kodeTampil(NewsItem b) {
+  final k = b.kodeSaham;
+  if (k == null || k.trim().isEmpty) return teksKosong;
+  return labelKode(k);
+}
+
+/// Tanggal WIB terbit berita (UTC tanpa jam), atau null bila waktu terbit
+/// tidak ada.
+DateTime? tanggalTerbit(NewsItem b) {
+  final t = b.publishedAt;
+  return t == null ? null : tanggalWib(t);
+}
+
+/// Hari pertama periode [hari] hari bursa yang berakhir pada [acuan].
+DateTime awalPeriode(DateTime acuan, int hari) =>
+    hariBursaTerakhir(acuan, hari).first;
+
+/// Menyaring [semua] dengan [filter]. [watchlist] adalah kode watchlist
+/// (untuk "Kode lain"). Berita tanpa waktu terbit tidak lolos filter periode.
+/// Hasil mempertahankan urutan [semua].
+List<NewsItem> saringBerita(
+  List<NewsItem> semua,
+  FilterBerita filter, {
+  required DateTime acuan,
+  Set<String> watchlist = const {},
+}) {
+  final awal = awalPeriode(acuan, filter.periode.hari);
+  bool saham(NewsItem b) {
+    final k = b.kodeSaham;
+    return switch (filter.saham.jenis) {
+      JenisFilterSaham.semua => true,
+      JenisFilterSaham.ihsg => k == kodeIhsgYahoo,
+      JenisFilterSaham.kode => k != null && k == filter.saham.kode,
+      JenisFilterSaham.kodeLain =>
+        k != null && k != kodeIhsgYahoo && !watchlist.contains(k),
+    };
+  }
+
+  return [
+    for (final b in semua)
+      if (saham(b) &&
+          filter.sumber.cocok(b.source) &&
+          (filter.sentimen == null || labelEfektif(b) == filter.sentimen))
+        if (tanggalTerbit(b) case final t? when !t.isBefore(awal)) b,
+  ];
+}
+
+/// Jumlah berita per label sentimen. Hanya hitungan, bukan skor.
+class RingkasanSentimen {
+  /// Membuat ringkasan.
+  const RingkasanSentimen({
+    required this.positif,
+    required this.negatif,
+    required this.netral,
+    required this.belumDinilai,
+  });
+
+  /// Jumlah ▲ positif.
+  final int positif;
+
+  /// Jumlah ▼ negatif.
+  final int negatif;
+
+  /// Jumlah ◆ netral.
+  final int netral;
+
+  /// Jumlah ? belum dinilai.
+  final int belumDinilai;
+
+  /// Jumlah seluruh berita.
+  int get total => positif + negatif + netral + belumDinilai;
+
+  /// Ambang "sedikit": kurang dari 5 berita.
+  static const int ambangSedikit = 5;
+
+  /// Kosong bila tidak ada berita (bukan 0 sebagai angka sentimen).
+  bool get kosong => total == 0;
+
+  /// Tag SEDIKIT bila ada berita tetapi kurang dari [ambangSedikit].
+  bool get sedikit => total > 0 && total < ambangSedikit;
+}
+
+/// Menghitung [RingkasanSentimen] dari [berita].
+RingkasanSentimen hitungSentimen(Iterable<NewsItem> berita) {
+  var p = 0, n = 0, t = 0, b = 0;
+  for (final item in berita) {
+    switch (labelEfektif(item)) {
+      case SentimenLabel.positif:
+        p++;
+      case SentimenLabel.negatif:
+        n++;
+      case SentimenLabel.netral:
+        t++;
+      case SentimenLabel.belumDinilai:
+        b++;
+    }
+  }
+  return RingkasanSentimen(positif: p, negatif: n, netral: t, belumDinilai: b);
+}
+
+/// Jumlah berita pada satu hari bursa. [jumlah] null berarti tidak ada berita
+/// (KOSONG), bukan 0 (PUTUSAN).
+typedef HariBerita = ({DateTime tanggal, int? jumlah});
+
+/// Jumlah berita per hari untuk [hari] hari bursa terakhir (urut naik).
+/// Berita di akhir pekan tidak dihitung ke hari mana pun.
+List<HariBerita> beritaPerHari(
+  Iterable<NewsItem> berita,
+  DateTime acuan, {
+  int hari = 14,
+}) {
+  final tanggal = hariBursaTerakhir(acuan, hari);
+  final hitung = <DateTime, int>{};
+  for (final b in berita) {
+    final t = tanggalTerbit(b);
+    if (t != null) hitung[t] = (hitung[t] ?? 0) + 1;
+  }
+  return [
+    for (final t in tanggal) (tanggal: t, jumlah: hitung[t]),
+  ];
+}
+
+/// Status sumber berita.
+///
+/// - [dinyalakan] false: dimatikan (konstanta `beritaDinyalakan`, USULAN).
+/// - menyala tanpa baris: kosong.
+/// - ada baris: segar bila pengambilan terakhir (WIB) jatuh pada hari bursa
+///   terakhir sebelum atau sama dengan [acuan]; selain itu basi. Tanpa waktu
+///   pengambilan sama sekali, basi (tidak bisa dibuktikan segar).
+FreshnessStatus statusBerita({
+  required bool dinyalakan,
+  required List<NewsItem> semua,
+  required DateTime acuan,
+}) {
+  if (!dinyalakan) return FreshnessStatus.dimatikan;
+  if (semua.isEmpty) return FreshnessStatus.kosong;
+  final terakhir = waktuAmbilTerakhir(semua);
+  if (terakhir == null) return FreshnessStatus.basi;
+  final tertinggal = selisihHariBursa(tanggalWib(terakhir), acuan);
+  return tertinggal <= 0 ? FreshnessStatus.segar : FreshnessStatus.basi;
+}
+
+/// Waktu pengambilan terbaru di [semua], atau null bila tidak ada.
+DateTime? waktuAmbilTerakhir(Iterable<NewsItem> semua) {
+  DateTime? hasil;
+  for (final b in semua) {
+    final t = b.fetchedAt;
+    if (t != null && (hasil == null || t.isAfter(hasil))) hasil = t;
+  }
+  return hasil;
+}
+
+/// Waktu terbit untuk tabel: "17 Nov 14:05" (WIB), "-" bila tidak ada.
+String formatTerbit(DateTime? waktu) {
+  if (waktu == null) return teksKosong;
+  final w = waktu.toUtc().add(const Duration(hours: 7));
+  final jam = w.hour.toString().padLeft(2, '0');
+  final menit = w.minute.toString().padLeft(2, '0');
+  return '${w.day} ${namaBulanSingkat(w.month)} $jam:$menit';
+}
+
+/// Waktu terbit lengkap untuk pratinjau: "Sel 17 Nov 2026 · 14:05 WIB".
+String formatTerbitLengkap(DateTime? waktu) {
+  if (waktu == null) return teksKosong;
+  return '${formatTanggalHari(tanggalWib(waktu))} · ${formatWib(waktu)}';
+}
+
+/// Berita untuk panel Utama/Detail: yang menyebut [kode], dalam 7 hari bursa
+/// terakhir sebelum atau pada [acuan], terbaru dulu, paling banyak [batas].
+List<NewsItem> beritaPanel(
+  List<NewsItem> semua,
+  String kode, {
+  required DateTime acuan,
+  int batas = 5,
+}) {
+  final awal = awalPeriode(acuan, 7);
+  final hasil = [
+    for (final b in semua)
+      if (b.kodeSaham == kode)
+        if (tanggalTerbit(b) case final t? when !t.isBefore(awal)) b,
+  ]..sort((a, b) => b.publishedAt!.compareTo(a.publishedAt!));
+  return hasil.length > batas ? hasil.sublist(0, batas) : hasil;
+}
+
+/// Menguraikan parameter `saham` dari tautan `/berita?saham=KODE` menjadi
+/// filter. Kosong atau tidak valid berarti semua. "IHSG" dan "^JKSE" menjadi
+/// filter IHSG; selain itu harus 4 huruf kapital.
+FilterSaham filterDariParameter(String? saham) {
+  final s = saham?.trim().toUpperCase();
+  if (s == null || s.isEmpty) return FilterSaham.semua;
+  if (s == labelIhsg || s == kodeIhsgYahoo) return FilterSaham.ihsg;
+  if (RegExp(r'^[A-Z]{4}$').hasMatch(s)) return FilterSaham.untuk(s);
+  return FilterSaham.semua;
+}
+
+/// Harga tutup di sekitar tanggal berita. HANYA urutan waktu: bukan bukti
+/// bahwa berita yang menggerakkan harga.
+class HargaSekitarBerita {
+  /// Membuat hasil.
+  const HargaSekitarBerita({
+    required this.tutup,
+    required this.indeksBerita,
+    required this.tanggalHariBursa,
+    required this.perubahanHariBerita,
+    required this.perubahanSesudah,
+  });
+
+  /// Tutup pada jendela di sekitar berita (urut naik).
+  final List<double> tutup;
+
+  /// Indeks hari bursa berita di [tutup].
+  final int indeksBerita;
+
+  /// Tanggal hari bursa yang dipakai (bar terakhir pada atau sebelum tanggal
+  /// terbit; berbeda dari tanggal terbit bila berita terbit di akhir pekan).
+  final DateTime tanggalHariBursa;
+
+  /// Perubahan persen tutup hari berita terhadap hari sebelumnya, atau null.
+  final double? perubahanHariBerita;
+
+  /// Perubahan persen tutup [hariSesudah] hari bursa sesudahnya terhadap hari
+  /// berita, atau null bila belum ada datanya.
+  final double? perubahanSesudah;
+
+  /// Jumlah hari bursa untuk baris "sesudah".
+  static const int hariSesudah = 3;
+}
+
+/// Menyusun [HargaSekitarBerita] dari [bar] (urut naik) untuk berita yang
+/// terbit pada [tanggalBerita] (WIB). Null bila tidak ada bar pada atau
+/// sebelum tanggal itu. Bar tanpa tutup dilewati.
+HargaSekitarBerita? hargaSekitarBerita(
+  List<({DateTime tanggal, double? tutup})> bar,
+  DateTime tanggalBerita, {
+  int jendela = 5,
+}) {
+  final ada = [
+    for (final b in bar)
+      if (b.tutup != null && b.tutup!.isFinite) (tanggal: b.tanggal, tutup: b.tutup!),
+  ];
+  var i = -1;
+  for (var k = 0; k < ada.length; k++) {
+    if (ada[k].tanggal.isAfter(tanggalBerita)) break;
+    i = k;
+  }
+  if (i < 0) return null;
+  final awal = i - jendela < 0 ? 0 : i - jendela;
+  final akhir = i + jendela >= ada.length ? ada.length - 1 : i + jendela;
+  double? ubah(double a, double b) => b == 0 ? null : (a - b) / b * 100;
+  final sesudah = i + HargaSekitarBerita.hariSesudah;
+  return HargaSekitarBerita(
+    tutup: [for (var k = awal; k <= akhir; k++) ada[k].tutup],
+    indeksBerita: i - awal,
+    tanggalHariBursa: ada[i].tanggal,
+    perubahanHariBerita: i > 0 ? ubah(ada[i].tutup, ada[i - 1].tutup) : null,
+    perubahanSesudah:
+        sesudah < ada.length ? ubah(ada[sesudah].tutup, ada[i].tutup) : null,
+  );
+}

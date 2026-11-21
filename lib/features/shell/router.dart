@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../berita/layar_berita.dart';
 import '../detail/layar_detail.dart';
 import '../swing/layar_swing.dart';
 import '../utama/layar_utama.dart';
 import 'auth_provider.dart';
 import 'layar_cek.dart';
-import 'layar_fase.dart';
 import 'login_page.dart';
 import 'pengalihan.dart';
 import 'rute.dart';
@@ -44,10 +44,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: rutBerita,
-            builder: (context, state) => const LayarFase(
-              judul: 'Berita',
-              tahap: 'P13',
-              keterangan: 'Daftar berita dengan label sentimen.',
+            builder: (context, state) => LayarBerita(
+              sahamAwal: state.uri.queryParameters['saham'],
             ),
           ),
         ],
