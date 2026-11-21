@@ -180,18 +180,22 @@ class _BarisJumlah extends StatelessWidget {
       );
 }
 
-/// Panel "Berita per hari · 14 hari bursa". Hari tanpa berita ditulis "-"
-/// (kosong), bukan 0 (PUTUSAN).
-class PanelBeritaPerHari extends StatelessWidget {
+/// Panel "Berita per hari · 14 hari bursa". Hari yang pengambilannya tercatat
+/// berhasil tanpa berita ditulis "0"; hari tanpa catatan pengambilan ditulis "-".
+class PanelBeritaPerHari extends ConsumerWidget {
   /// Membuat panel.
   const PanelBeritaPerHari({super.key});
 
   @override
-  Widget build(BuildContext context) => ZyPanel(
+  Widget build(BuildContext context, WidgetRef ref) => ZyPanel(
         judul: 'Berita per hari · 14 hari bursa',
         child: PenjagaStatusBerita(
           isi: (context, semua, acuan) {
-            final hari = beritaPerHari(semua, acuan);
+            final hari = beritaPerHari(
+              semua,
+              acuan,
+              hariTerambil: ref.watch(hariTerambilBeritaProvider).value ?? const {},
+            );
             var maks = 1;
             for (final h in hari) {
               if ((h.jumlah ?? 0) > maks) maks = h.jumlah!;

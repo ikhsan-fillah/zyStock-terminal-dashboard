@@ -82,7 +82,7 @@ Model aktif sekarang: `ml-logit-ta-tb10-2026-11-01` (produksi), `ml-ta5-2026-11-
 ## 6. `market_signal` (IHSG)
 
 Policy: semua pengguna login boleh `SELECT`. **Saat ini 0 baris** dan akan tetap kosong sampai ada model `ml-ihsg-%` yang lolos gate.
-Aplikasi harus menganggap tabel ini boleh kosong. Kolom berita (`news_*`) akan 0/`NULL` karena pengambilan berita dimatikan (market-ml v7).
+Aplikasi harus menganggap tabel ini boleh kosong. Kolom berita (`news_*`) di tabel ini tetap kosong; berita ada di tabel Fase 2 (bagian 9).
 
 ## 7. `analysis_result` (analisa swing Claude dan catatan otomatis)
 
@@ -96,6 +96,15 @@ lagi punya tabel pendukung (data broker dikosongkan 18 Nov).
 `daily_snapshot`, `teknikal_terminal_daily` (masih dipakai, jangan dihapus), `broker_group`, `broker_master`, `run_log`, `ml_vol`
 (prakiraan volatilitas: `ticker, as_of, model_version, forecast_move`; belum diaudit). Kosong sekarang: `broker_daily`, `broker_range_snapshot`,
 `foreign_panel_daily`, `broker_flow_check`, `market_news` (cadangan di schema `backup_20261118`).
+
+## 9. Tabel Fase 2 (22 Nov 2026, sumber: repo ML `sql/003_fase2_skema_broker_berita.sql`)
+
+Semua `SELECT` saja untuk role `authenticated`; penulisan hanya oleh Edge Function `broker-ingest` dan `news-ingest` (service_role).
+
+- `broker_capture_batch` (milik pengguna via `user_id`): satu baris per saham, investor (`all`/`foreign`), basis (`net`), rentang (`Latest`/`7D`/`1M`/`3M`). Kolom dibaca aplikasi: `id, investor, range_start, captured_at, source, quality (ok/perlu_cek/janggal), quality_note, n_buy, n_sell, summary` (`summary.net_volume` = Net Volume terminal). Hanya `Latest`; batch `janggal` tidak ditampilkan.
+- `broker_summary_row`: `batch_id, broker_code, side (buy/sell), rank_in_side, lot, value_idr, avg_price (per LEMBAR), value_is_approx`.
+- `news_item` (`url` unik; `sentiment_label` positif/negatif/netral atau null = belum dinilai; `model`, `prompt_version`, `scored_at` terisi bila dinilai), `news_ticker` (`news_id, ticker`, `ticker` bisa `IHSG` untuk pasar umum), `news_fetch_log` (`run_date, ok, n_items`: 0 berita = pengambilan `ok` tanpa berita, bukan "-").
+- Rentang 7D/1M/3M diturunkan di server dari harian (`broker_range_derive`); aplikasi belum memakainya.
 
 ## Hal yang belum diputuskan
 

@@ -141,6 +141,8 @@ class _Berita implements BeritaRepository {
   final List<NewsItem> isi;
   @override
   Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) async => isi;
+  @override
+  Future<Set<DateTime>> hariTerambil({int hari = 40}) async => const {};
 }
 
 const _sample = AppConfig(
