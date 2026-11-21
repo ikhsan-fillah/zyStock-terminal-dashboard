@@ -54,8 +54,8 @@ void main() {
       )),
     );
     expect(find.textContaining('kemungkinan RLS'), findsOneWidget);
-    expect(find.textContaining('service_role'), findsOneWidget,
-        reason: 'petunjuk: jangan diakali dengan service_role');
+    expect(find.textContaining('kunci admin'), findsOneWidget,
+        reason: 'petunjuk: jangan diakali dengan kunci admin');
     expect(find.text('0 baris'), findsNWidgets(2));
     // Tanggal terakhir tidak ada = "-".
     expect(find.text('-'), findsWidgets);

@@ -28,7 +28,7 @@ StatusRiwayat? statusRiwayat({int? nBars, int? jumlahBar}) {
 }
 
 /// Kalimat permintaan backfill yang disalin pengguna ke thread ML. Aplikasi
-/// TIDAK memanggil fungsi ingest (butuh `service_role`).
+/// TIDAK memanggil fungsi ingest (butuh kunci admin).
 ///
 /// Q4 disetujui Ikhsan (20 Nov 2026). [kode] dinormalkan ke huruf besar.
 String bangunKalimatBackfill(String kode) =>

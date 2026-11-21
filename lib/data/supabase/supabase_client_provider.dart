@@ -1,7 +1,7 @@
 /// Inisialisasi klien Supabase (kunci publishable + sesi login pengguna).
 ///
 /// HANYA MEMBACA (CLAUDE.md aturan b): satu-satunya penulisan yang diizinkan
-/// adalah tabel `watchlist` (P7). Tidak ada `service_role`, kunci AI, kata
+/// adalah tabel `watchlist` (P7). Tidak ada kunci admin, kunci AI, kata
 /// sandi, atau token di kode ini.
 library;
 

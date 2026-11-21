@@ -143,7 +143,7 @@ class _KartuBarIhsg extends StatelessWidget {
                   padding: EdgeInsets.only(top: 6),
                   child: Text(
                     'Tidak ada baris. Bila ini tidak terduga, kemungkinan RLS '
-                    '(belum login sebagai pemilik). Jangan diakali dengan service_role.',
+                    '(belum login sebagai pemilik). Jangan diakali dengan kunci admin.',
                     style: ZyText.catatan,
                   ),
                 ),
