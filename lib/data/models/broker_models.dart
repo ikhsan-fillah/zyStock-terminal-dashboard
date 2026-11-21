@@ -1,10 +1,11 @@
 /// Bentuk data broker yang dibutuhkan UI.
 ///
-/// USULAN sampai Q5 dijawab (dari mana "net semua" dan "net asing", dan
-/// definisi "asing"). Tabel `broker_daily`, `broker_range_snapshot`, dan
-/// `foreign_panel_daily` kosong sejak 18 Nov 2026. Satu-satunya pemetaan
-/// kolom adalah `broker_daily` (Lampiran B.6). Rumus "net semua" dari fungsi
-/// Python milik pengguna: aplikasi hanya menampilkan, tidak menghitung.
+/// Sumber live (Fase 2, 22 Nov 2026): `broker_capture_batch` dan
+/// `broker_summary_row`. "Asing" = bacaan terminal dengan filter Foreign
+/// (investor `foreign`), BUKAN klasifikasi broker. Net Volume diambil dari
+/// kotak ringkasan terminal yang disimpan di `summary`; aplikasi hanya
+/// menampilkan, tidak menghitung. Tabel lama `broker_daily` tidak dipakai lagi
+/// (tetap ada untuk mode contoh dan uji).
 library;
 
 import 'json_helper.dart';
@@ -29,6 +30,7 @@ class BrokerRow {
     this.nilaiIdr,
     this.rataRataHarga,
     this.asing,
+    this.nilaiPerkiraan = false,
   });
 
   /// Membaca baris `broker_daily` (Lampiran B.6): `broker_code`, `side`
@@ -51,6 +53,35 @@ class BrokerRow {
       rataRataHarga: p.desimalOpsional('avg_price'),
     );
   }
+
+  /// Membaca baris `broker_summary_row` (Fase 2). [tanggal] berasal dari
+  /// batch induknya (`range_start` batch Latest). `avg_price` per LEMBAR.
+  /// Wajib: `broker_code`, `side`, `lot`, `value_idr`.
+  factory BrokerRow.fromSummaryRow(Map<String, dynamic> json, DateTime tanggal) {
+    final p = PembacaJson(tabelSummaryRow, json);
+    final side = p.teks('side').trim();
+    return BrokerRow(
+      kodeBroker: p.teks('broker_code'),
+      sisi: switch (side) {
+        'buy' => SisiBroker.beli,
+        'sell' => SisiBroker.jual,
+        _ => throw const ParsingGalat(tabelSummaryRow, 'side', 'nilai tidak dikenal'),
+      },
+      tanggal: tanggal,
+      lot: p.desimal('lot'),
+      nilaiIdr: p.desimal('value_idr'),
+      rataRataHarga: p.desimalOpsional('avg_price'),
+      nilaiPerkiraan: p.boolOpsional('value_is_approx') ?? false,
+    );
+  }
+
+  /// Nama tabel `broker_summary_row`.
+  static const String tabelSummaryRow = 'broker_summary_row';
+
+  /// Kolom `broker_summary_row` untuk `select(...)`, satu per satu.
+  static const String kolomSelectSummaryRow =
+      'batch_id, broker_code, side, rank_in_side, lot, value_idr, avg_price, '
+      'value_is_approx';
 
   /// Nama tabel `broker_daily`.
   static const String tabelBrokerDaily = 'broker_daily';
@@ -78,8 +109,13 @@ class BrokerRow {
   /// Harga rata-rata.
   final double? rataRataHarga;
 
-  /// Apakah broker asing. Null = tidak diketahui (Q5).
+  /// Apakah broker asing. Null = tidak diketahui (Q5). Data live tidak
+  /// memakainya: asing = bacaan investor `foreign`.
   final bool? asing;
+
+  /// Nilai berasal dari label pembulatan terminal (mis. "16.0 B"), jadi
+  /// hanya perkiraan.
+  final bool nilaiPerkiraan;
 }
 
 /// Kualitas data broker. Tiga cek ini USULAN (belum diputuskan Ikhsan);
@@ -91,7 +127,16 @@ class KualitasBroker {
     this.brokerTotal,
     this.selisihBeliJualPersen,
     this.netAsingTerbaca,
+    this.mutu,
+    this.catatanMutu,
   });
+
+  /// Kualitas batch menurut server: `ok`, `perlu_cek`, atau `janggal`. Null =
+  /// tidak diketahui (mode contoh).
+  final String? mutu;
+
+  /// Alasan bila [mutu] bukan `ok`.
+  final String? catatanMutu;
 
   /// Jumlah broker yang barisnya terbaca.
   final int? brokerTerbaca;
@@ -143,6 +188,10 @@ class BrokerRingkasan {
     this.netAsingLot,
     this.kualitas = const KualitasBroker(),
     this.net10 = const [],
+    this.beliAsing,
+    this.jualAsing,
+    this.sumber,
+    this.dibacaPada,
   });
 
   /// Kode saham.
@@ -165,6 +214,19 @@ class BrokerRingkasan {
 
   /// Tiga cek kualitas (USULAN).
   final KualitasBroker kualitas;
+
+  /// Sisi beli bacaan investor Foreign. Null = bacaan Foreign belum ada
+  /// (bukan "tidak ada broker asing").
+  final List<BrokerRow>? beliAsing;
+
+  /// Sisi jual bacaan investor Foreign. Null = bacaan Foreign belum ada.
+  final List<BrokerRow>? jualAsing;
+
+  /// Sumber bacaan (mis. `stockbit_terminal`). Null = tidak diketahui.
+  final String? sumber;
+
+  /// Waktu bacaan diambil (`captured_at`). Null = tidak diketahui.
+  final DateTime? dibacaPada;
 
   /// Net 10 hari bursa terakhir yang ADA datanya. Hari yang tidak ada di
   /// daftar ini = tidak ada data (bukan net 0).

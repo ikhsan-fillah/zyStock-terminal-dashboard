@@ -105,16 +105,15 @@ void main() {
   });
 
   group('keteranganBroker per keadaan', () {
-    test('kosong: koleksi dimulai ulang 18 Nov 2026', () {
+    test('kosong: data belum masuk', () {
       final t = keteranganBroker(KeadaanBroker.kosong, kode: 'BBCA', brokerCollect: true);
-      expect(t, contains('Koleksi dimulai ulang 18 Nov 2026'));
+      expect(t, contains('belum masuk'));
       expect(t, isNot(contains('broker_collect')));
     });
 
     test('kosong tanpa penanda broker_collect: menyebut keterbatasannya', () {
       final t = keteranganBroker(KeadaanBroker.kosong, kode: 'BBCA');
       expect(t, contains('broker_collect'));
-      expect(t, contains('B5'));
     });
 
     test('bukan watchlist: saham dan indeks berbeda', () {
@@ -139,11 +138,11 @@ void main() {
       expect(t, contains('12 Nov 2026'));
     });
 
-    test('lengkap: menegaskan net adalah hasil fungsi Python, bukan hitungan app',
+    test('lengkap: net dari kotak ringkasan terminal, bukan hitungan app',
         () {
       expect(
         keteranganBroker(KeadaanBroker.lengkap, kode: 'BBCA', tanggalData: DateTime.utc(2026, 11, 17)),
-        contains('tidak menghitung ulang'),
+        contains('Aplikasi hanya menampilkan'),
       );
     });
   });
@@ -217,6 +216,36 @@ void main() {
           '5/11: belum lengkap, sementara ▲ +40 lot');
       expect(teksTitikNet(TitikNet(tgl, null, JenisBatang.kosong)),
           '5/11: belum lengkap, nilai -');
+    });
+  });
+
+  group('Asing dari bacaan Foreign (Fase 2)', () {
+    BrokerRingkasan buat({List<BrokerRow>? beliAsing}) => BrokerRingkasan(
+          ticker: 'BBCA',
+          tanggal: DateTime.utc(2026, 11, 17),
+          beli: [_r('YP'), _r('KZ')],
+          jual: const [],
+          beliAsing: beliAsing,
+        );
+
+    test('mode Asing memakai daftar bacaan Foreign, bukan penanda per baris', () {
+      final d = buat(beliAsing: [_r('BK')]);
+      expect(barisSisi(d, SisiBroker.beli, ModeBroker.asing).map((b) => b.kodeBroker), ['BK']);
+      expect(barisSisi(d, SisiBroker.beli, ModeBroker.semua).map((b) => b.kodeBroker), ['YP', 'KZ']);
+      expect(bisaMemilahAsing(d), isTrue);
+    });
+
+    test('bacaan Foreign kosong (ada tetapi tanpa baris) berbeda dari belum ada', () {
+      expect(bisaMemilahAsing(buat(beliAsing: const [])), isTrue);
+      expect(bisaMemilahAsing(buat()), isFalse);
+      expect(barisSisi(buat(), SisiBroker.beli, ModeBroker.asing), isEmpty);
+    });
+
+    test('tagMutu: hanya untuk perlu_cek dan janggal', () {
+      expect(tagMutu(const KualitasBroker(mutu: 'ok')), isNull);
+      expect(tagMutu(const KualitasBroker()), isNull);
+      expect(tagMutu(const KualitasBroker(mutu: 'perlu_cek', catatanMutu: 'X')), 'Perlu dicek: X');
+      expect(tagMutu(const KualitasBroker(mutu: 'janggal')), 'Janggal: -');
     });
   });
 }
