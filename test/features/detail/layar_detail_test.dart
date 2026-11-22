@@ -151,8 +151,9 @@ void main() {
         of: find.byType(PanelTeknikalDetail),
         matching: find.byType(BarisTeknikal),
       );
-      expect(baris, findsNWidgets(9));
+      expect(baris, findsNWidgets(10));
       for (final l in [
+        'Sinyal (belum di-backtest)',
         'Tutup vs MA20',
         'MA20 / MA50',
         'Stoch RSI %K / %D',
@@ -169,6 +170,17 @@ void main() {
           reason: l,
         );
       }
+    });
+
+    testWidgets('baris Sinyal: baris pertama, skor dari angka harian contoh',
+        (tester) async {
+      await _bukaDetail(tester);
+      final panel = find.byType(PanelTeknikalDetail);
+      final pertama = tester.widgetList<BarisTeknikal>(
+        find.descendant(of: panel, matching: find.byType(BarisTeknikal)),
+      ).first;
+      expect(pertama.label, 'Sinyal (belum di-backtest)');
+      expect(pertama.sel.teks, matches(RegExp(r'^[↗→↘] (NAIK|NETRAL|TURUN) [+−]?\d/\d$')));
     });
 
     testWidgets('Berita: mode sample menampilkan berita contoh (tag JUDUL CONTOH)',

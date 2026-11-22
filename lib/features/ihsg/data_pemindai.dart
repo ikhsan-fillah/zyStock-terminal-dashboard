@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/pemindai/pemindai.dart';
+import '../../core/pemindai/sinyal.dart';
 import '../../data/repositories/providers.dart';
 import '../watchlist/data_universe.dart';
 
@@ -31,9 +32,19 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
         volumeRasio: b.volumeRasio,
         adaB: adaB.contains(b.kode),
         kategori: b.kategori,
+        sinyal: b.sinyal,
       ),
   ];
 }, retry: (_, _) => null);
+
+/// Sinyal satu saham dari daftar harian server (K3): null bila daftar belum
+/// ada, kode tidak ada di daftar, atau sinyalnya belum terhitung.
+final sinyalSahamProvider = Provider.family<SinyalSaham?, String>((ref, kode) {
+  final daftar = ref.watch(barisPemindaiProvider).value;
+  if (daftar == null) return null;
+  final s = daftar.where((b) => b.kode == kode).firstOrNull?.sinyal;
+  return s != null && s.terhitung ? s : null;
+});
 
 /// Kolom cari kode, dipakai bersama Pemindai dan Peta panas.
 class CariKodeNotifier extends Notifier<String> {

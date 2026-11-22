@@ -6,6 +6,7 @@ library;
 
 import '../broker/kategori_broker.dart';
 import '../broker/perhatian.dart';
+import 'sinyal.dart';
 
 /// Satu baris angka harian saham. Nilai null = tidak ada data (ditulis "-").
 class BarisPemindai {
@@ -21,6 +22,7 @@ class BarisPemindai {
     this.volumeRasio,
     this.adaB = false,
     this.kategori,
+    this.sinyal,
   });
 
   /// Kode saham.
@@ -50,6 +52,9 @@ class BarisPemindai {
 
   /// Ber-B (ikut koleksi broker).
   final bool adaB;
+
+  /// Sinyal arah dari server (K3); null = belum ada (ditulis "-").
+  final SinyalSaham? sinyal;
 
   /// Kategori BIG dan RITEL. Hanya bermakna bila [adaB]; saham lain "-".
   final KategoriBroker? kategori;
@@ -136,7 +141,10 @@ enum KolomPemindai {
   stoch('Stoch RSI %K'),
 
   /// Volume terhadap rata-rata 20 hari.
-  volume('Volume×');
+  volume('Volume×'),
+
+  /// Sinyal arah (urut menurut skor dibagi maks).
+  sinyal('Sinyal');
 
   const KolomPemindai(this.label);
 
@@ -177,6 +185,7 @@ double? _nilai(BarisPemindai b, KolomPemindai k) => switch (k) {
   KolomPemindai.vsMa50 => b.vsMa50Pct,
   KolomPemindai.stoch => b.stochK,
   KolomPemindai.volume => b.volumeRasio,
+  KolomPemindai.sinyal => b.sinyal?.rasio,
 };
 
 /// Menyaring dengan [filter] dan [cari] (potongan kode, tanpa huruf besar

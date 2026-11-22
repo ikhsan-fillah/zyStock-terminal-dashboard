@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/core/pemindai/pemindai.dart';
+import 'package:zystock/core/pemindai/sinyal.dart';
+import 'package:zystock/data/repositories/harian_saham_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/ihsg/layar_ihsg.dart';
 import 'package:zystock/features/ihsg/panel_pemindai.dart';
@@ -36,9 +39,26 @@ Future<void> _buka(
   await tester.pumpAndSettle();
 }
 
+class _HarianTetap implements HarianSahamRepository {
+  const _HarianTetap(this.baris);
+
+  final List<BarisPemindai> baris;
+
+  @override
+  Future<List<BarisPemindai>> semua() async => baris;
+}
+
+class _HarianGagal implements HarianSahamRepository {
+  const _HarianGagal();
+
+  @override
+  Future<List<BarisPemindai>> semua() async => throw StateError('gagal');
+}
+
 void main() {
-  testWidgets('hero IHSG: chip 1B 3B 6B 1T, 3B terpilih, tanpa S/R dan MACD',
-      (tester) async {
+  testWidgets('hero IHSG: chip 1B 3B 6B 1T, 3B terpilih, tanpa S/R dan MACD', (
+    tester,
+  ) async {
     await _buka(tester);
     for (final c in ['1B', '3B', '6B', '1T']) {
       expect(find.text(c), findsOneWidget, reason: c);
@@ -50,7 +70,9 @@ void main() {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(
-      tester.widget<Text>(find.byKey(const ValueKey('teks-hari-terlihat'))).data,
+      tester
+          .widget<Text>(find.byKey(const ValueKey('teks-hari-terlihat')))
+          .data,
       '63 hari bursa terlihat',
     );
   });
@@ -66,13 +88,16 @@ void main() {
     expect(n, greaterThan(126));
   });
 
-  testWidgets('strip Hari ini: tren, Stoch berkata, arah dari angka harian',
-      (tester) async {
+  testWidgets('strip Hari ini: tren, Stoch berkata, arah dari angka harian', (
+    tester,
+  ) async {
     await _buka(tester);
     expect(find.text('Tren IHSG'), findsOneWidget);
     expect(find.textContaining(RegExp(r'NAIK|TURUN|CAMPURAN')), findsWidgets);
-    expect(find.textContaining(RegExp(r'jenuh beli|jenuh jual|netral')),
-        findsWidgets);
+    expect(
+      find.textContaining(RegExp(r'jenuh beli|jenuh jual|netral')),
+      findsWidgets,
+    );
     expect(find.text('Naik / turun / tetap'), findsOneWidget);
     expect(find.textContaining('MENUNGGU DATA HARIAN'), findsNothing);
     expect(find.textContaining('▲ '), findsWidgets);
@@ -106,12 +131,17 @@ void main() {
       expect(find.text('BUKAN SELURUH BEI · 13 SAHAM'), findsNWidgets(2));
     });
 
-    testWidgets('klik judul kolom mengurutkan dan klik lagi membalik',
-        (tester) async {
+    testWidgets('klik judul kolom mengurutkan dan klik lagi membalik', (
+      tester,
+    ) async {
       await _buka(tester);
       double y(String kode) => tester
-          .getTopLeft(find.descendant(
-              of: find.byType(PanelPemindai), matching: find.text(kode)))
+          .getTopLeft(
+            find.descendant(
+              of: find.byType(PanelPemindai),
+              matching: find.text(kode),
+            ),
+          )
           .dy;
       final judul = find.bySemanticsLabel(RegExp('Urutkan menurut Kode'));
       await tester.ensureVisible(judul);
@@ -124,8 +154,9 @@ void main() {
       expect(y('UNVR'), lessThan(y('TLKM')));
     });
 
-    testWidgets('klik ubin menampilkan ringkasan dan tautan ke Detail',
-        (tester) async {
+    testWidgets('klik ubin menampilkan ringkasan dan tautan ke Detail', (
+      tester,
+    ) async {
       await _buka(tester);
       final ubin = find.bySemanticsLabel(RegExp('^TLKM, ubah'));
       await tester.ensureVisible(ubin);
@@ -136,9 +167,89 @@ void main() {
       expect(find.textContaining('vs MA20'), findsWidgets);
     });
 
-    testWidgets('live tanpa angka harian server: keadaan kosong, bukan 0',
-        (tester) async {
-      await _buka(tester, mode: 'live');
+    testWidgets(
+      'kolom Sinyal: judul bisa diurutkan, sel berisi arah, kata, skor',
+      (tester) async {
+        await _buka(tester);
+        final judul = find.bySemanticsLabel(RegExp('Urutkan menurut Sinyal'));
+        await tester.ensureVisible(judul);
+        await tester.pumpAndSettle();
+        expect(judul, findsOneWidget);
+        final sel = find.descendant(
+          of: find.byType(PanelPemindai),
+          matching: find.bySemanticsLabel(RegExp(r'^Sinyal [↗→↘] ')),
+        );
+        expect(sel, findsWidgets);
+        await tester.tap(judul);
+        await tester.pumpAndSettle();
+        // Klik pertama: menurun, jadi sinyal tertinggi paling atas.
+        expect(
+          find.bySemanticsLabel(RegExp('Urutkan menurut Sinyal, menurun')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('Sinyal belum ada ditulis "-", bukan 0/0', (tester) async {
+      await _buka(
+        tester,
+        tambahan: [
+          harianSahamRepositoryProvider.overrideWithValue(
+            const _HarianTetap([
+              BarisPemindai(kode: 'AAAA', ubahPct: 1),
+              BarisPemindai(
+                kode: 'BBBB',
+                ubahPct: 2,
+                sinyal: SinyalSaham(
+                  label: LabelSinyal.turun,
+                  skor: -4,
+                  maks: 7,
+                ),
+              ),
+            ]),
+          ),
+        ],
+      );
+      await tester.ensureVisible(find.text('Sinyal'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(PanelPemindai),
+          matching: find.bySemanticsLabel(RegExp(r'^Sinyal ↘ TURUN −4/7')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('0/0'), findsNothing);
+    });
+
+    testWidgets('daftar harian gagal dibaca: panel gagal, tidak crash', (
+      tester,
+    ) async {
+      await _buka(
+        tester,
+        mode: 'live',
+        tambahan: [
+          harianSahamRepositoryProvider.overrideWithValue(const _HarianGagal()),
+        ],
+      );
+      expect(find.text('Pemindai gagal dibaca'), findsOneWidget);
+      expect(find.text('Peta panas gagal dibaca'), findsOneWidget);
+    });
+
+    testWidgets('live tanpa angka harian server: keadaan kosong, bukan 0', (
+      tester,
+    ) async {
+      await _buka(
+        tester,
+        mode: 'live',
+        // View v_orbit_harian belum ada: repositori live membacanya sebagai
+        // daftar kosong (lihat harian_saham_live_test.dart).
+        tambahan: [
+          harianSahamRepositoryProvider.overrideWithValue(
+            const _HarianTetap([]),
+          ),
+        ],
+      );
       expect(find.text('Belum ada angka harian'), findsNWidgets(2));
       expect(find.text(pesanBelumAdaAngkaHarian), findsNWidgets(2));
     });
@@ -162,7 +273,17 @@ void main() {
     });
 
     testWidgets('live: kondisi pasar kosong, bukan 0', (tester) async {
-      await _buka(tester, mode: 'live');
+      await _buka(
+        tester,
+        mode: 'live',
+        // View v_orbit_harian belum ada: repositori live membacanya sebagai
+        // daftar kosong (lihat harian_saham_live_test.dart).
+        tambahan: [
+          harianSahamRepositoryProvider.overrideWithValue(
+            const _HarianTetap([]),
+          ),
+        ],
+      );
       expect(find.text('Kondisi pasar menunggu data harian'), findsOneWidget);
       expect(find.text('Naik · tetap · turun'), findsNothing);
       expect(find.text('Broker summary'), findsOneWidget);

@@ -1,5 +1,6 @@
 import '../../core/broker/kategori_broker.dart';
 import '../../core/pemindai/pemindai.dart';
+import '../../core/pemindai/sinyal.dart';
 import '../../features/utama/chart/data_chart.dart';
 import '../../features/utama/teknikal/data_teknikal.dart';
 import 'harga_repository_contoh.dart';
@@ -63,6 +64,17 @@ class HarianSahamRepositoryContoh implements HarianSahamRepository {
           stochK: chart.stochK.lastOrNull,
           volumeRasio: r?.volumeRasio,
           kategori: _kategori[u.ticker],
+          sinyal: hitungSinyalContoh(
+            tutup: tutup,
+            ma20: r?.ma20,
+            ma50: r?.ma50,
+            stochK: chart.stochK.lastOrNull,
+            stochD: chart.stochD.lastOrNull,
+            macd: chart.macdGaris.lastOrNull,
+            macdSinyal: chart.macdSinyal.lastOrNull,
+            volumeRasio: r?.volumeRasio,
+            ubahPct: ubah,
+          ),
         ),
       );
     }

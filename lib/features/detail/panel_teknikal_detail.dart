@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/pemindai/sinyal.dart';
 import '../../core/status/sumber_status.dart';
 import '../../core/status/freshness_status.dart';
 import '../../ui/komponen/zy_empty_state.dart';
@@ -10,6 +11,8 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_text.dart';
+import '../ihsg/data_pemindai.dart' show sinyalSahamProvider;
+import '../ihsg/panel_pemindai.dart' show warnaSinyal;
 import '../shell/saham_terpilih.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
 import '../../core/indikator/sr_fibo.dart';
@@ -20,10 +23,35 @@ import '../utama/teknikal/format_teknikal.dart';
 import '../utama/teknikal/panel_teknikal.dart';
 import '../../ui/komponen/zy_change_text.dart';
 
+/// Baris "Sinyal (belum di-backtest)": teks skor dan tooltip berisi tiap
+/// komponen serta keterangan broker (di baris tidak muat). Belum ada sinyal: "-".
+class _BarisSinyal extends StatelessWidget {
+  const _BarisSinyal({required this.sinyal});
+
+  final SinyalSaham? sinyal;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = sinyal;
+    final baris = BarisTeknikal(
+      label: 'Sinyal (belum di-backtest)',
+      ringkas: true,
+      sel: s == null
+          ? const SelTeknikal.kosong()
+          : SelTeknikal(
+              teks: s.teks,
+              warna: warnaSinyal(s.label),
+            ),
+    );
+    return s == null ? baris : Tooltip(message: s.tooltip, child: baris);
+  }
+}
+
 /// Panel Teknikal Detail (10 baris, tinggi mengikuti isi): Tutup vs MA20,
 /// MA20 / MA50, Stoch RSI %K / %D, MACD / sinyal, Histogram, Bollinger %B,
 /// ATR 14, Volume vs rata² 20h, dan Support/Resist terdekat (pivot, N2).
-/// Baris "Sinyal" menunggu K3 (server). Memakai [RingkasanTeknikal] yang sama dengan
+/// Baris pertama "Sinyal (belum di-backtest)" dibaca dari server (K3, saham
+/// saja; "-" bila belum ada, tidak ada untuk IHSG). Memakai [RingkasanTeknikal] yang sama dengan
 /// Utama (bar dan fungsi yang sama dengan chart). Status dan keadaan sama
 /// dengan panel Utama: kosong, galat, memuat, basi (diredupkan), "-" dengan
 /// keterangan "butuh N bar" bila riwayat kurang.
@@ -99,8 +127,10 @@ class PanelTeknikalDetail extends ConsumerWidget {
             if (!ihsg) ('Volume vs rata² 20h', selVolume(r)),
             ('Support/Resist terdekat (pivot)', selSrTerdekat(kode, sr)),
           ];
+          final sinyal = ihsg ? null : ref.watch(sinyalSahamProvider(kode));
           final isi = Column(
             children: [
+              if (!ihsg) _BarisSinyal(sinyal: sinyal),
               for (final (label, sel) in baris)
                 BarisTeknikal(label: label, sel: sel, ringkas: true),
             ],

@@ -112,7 +112,8 @@ final harianSahamRepositoryProvider = Provider<HarianSahamRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const HarianSahamRepositoryContoh(),
-    ModeData.live || null => const HarianSahamRepositoryLive(),
+    ModeData.live || null =>
+      HarianSahamRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

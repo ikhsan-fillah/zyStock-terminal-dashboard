@@ -5,6 +5,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/format/perubahan.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/pemindai.dart';
+import '../../core/pemindai/sinyal.dart';
 import '../../core/status/freshness_status.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_change_text.dart';
@@ -198,6 +199,7 @@ const List<(KolomPemindai, int)> _lebar = [
   (KolomPemindai.vsMa50, 11),
   (KolomPemindai.stoch, 10),
   (KolomPemindai.volume, 8),
+  (KolomPemindai.sinyal, 14),
 ];
 
 class _Header extends ConsumerWidget {
@@ -221,7 +223,10 @@ class _Header extends ConsumerWidget {
                 kolom: k,
                 aktif: urutan.kolom == k,
                 naik: urutan.naik,
-                kanan: k != KolomPemindai.kode && k != KolomPemindai.b,
+                kanan:
+                    k != KolomPemindai.kode &&
+                    k != KolomPemindai.b &&
+                    k != KolomPemindai.sinyal,
                 onTap: () => ref.read(urutanPemindaiProvider.notifier).klik(k),
               ),
             ),
@@ -229,6 +234,61 @@ class _Header extends ConsumerWidget {
           const _SelTeks(14, 'Ritel', ZyText.catatan),
           const _SelTeks(18, 'Perhatian', ZyText.catatan),
         ],
+      ),
+    );
+  }
+}
+
+/// Warna sinyal: naik hijau, turun merah, netral abu (4o). Teks dan simbol
+/// arah selalu ikut, jadi warna bukan satu-satunya penanda (aturan f).
+Color warnaSinyal(LabelSinyal? l) => switch (l) {
+  LabelSinyal.naik => ZyColors.up,
+  LabelSinyal.turun => ZyColors.down,
+  LabelSinyal.netral => ZyColors.dim,
+  null => ZyColors.mute,
+};
+
+/// Sel Sinyal: `↗ NAIK +4/6`, tooltip memuat tiap komponen. Belum ada: "-".
+class _SelSinyal extends StatelessWidget {
+  const _SelSinyal({required this.sinyal});
+
+  final SinyalSaham? sinyal;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = sinyal;
+    if (s == null || !s.terhitung) {
+      return const Padding(
+        padding: EdgeInsets.only(left: 16),
+        child: Text(teksKosong, maxLines: 1, style: ZyText.catatan),
+      );
+    }
+    final warna = warnaSinyal(s.label);
+    return Semantics(
+      container: true,
+      label: 'Sinyal ${s.teks}, belum di-backtest, bukan prediksi',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: s.tooltip,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            margin: const EdgeInsets.only(left: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(
+              color: warna.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              s.teks,
+              maxLines: 1,
+              style: ZyText.isiTabelAngka.copyWith(
+                color: warna,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -339,6 +399,7 @@ class _Baris extends StatelessWidget {
                 ? teksKosong
                 : '${formatDesimal(b.volumeRasio!, 2)}×',
           ),
+          Expanded(flex: 14, child: _SelSinyal(sinyal: b.sinyal)),
           _SelTeks(14, k == null ? teksKosong : k.big.teks, ZyText.catatan),
           _SelTeks(14, k == null ? teksKosong : k.ritel.teks, ZyText.catatan),
           _SelTeks(18, alasan, ZyText.catatan),
