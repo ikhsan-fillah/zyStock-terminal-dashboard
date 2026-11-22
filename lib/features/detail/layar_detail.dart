@@ -99,6 +99,7 @@ class LayarDetail extends ConsumerWidget {
                   child: PanelChart(
                     tinggiChart: UkuranDetail.tinggiChart,
                     denganBollinger: true,
+                    denganZoom: true,
                   ),
                 ),
                 SizedBox(width: j),

@@ -43,6 +43,8 @@ class KonfigChart {
     this.rsi = true,
     this.macd = true,
     this.bollinger = false,
+    this.sr = false,
+    this.fibo = false,
   });
 
   /// Garis MA20.
@@ -63,6 +65,12 @@ class KonfigChart {
   /// Pita Bollinger (20, 2). Tidak ada tombolnya di Utama.
   final bool bollinger;
 
+  /// Garis support dan resist dari pivot (N3). Hanya di Detail.
+  final bool sr;
+
+  /// Fibonacci retracement otomatis (N3). Hanya di Detail.
+  final bool fibo;
+
   /// Salinan dengan nilai yang diubah.
   KonfigChart salin({
     bool? ma20,
@@ -71,6 +79,8 @@ class KonfigChart {
     bool? rsi,
     bool? macd,
     bool? bollinger,
+    bool? sr,
+    bool? fibo,
   }) =>
       KonfigChart(
         ma20: ma20 ?? this.ma20,
@@ -79,6 +89,8 @@ class KonfigChart {
         rsi: rsi ?? this.rsi,
         macd: macd ?? this.macd,
         bollinger: bollinger ?? this.bollinger,
+        sr: sr ?? this.sr,
+        fibo: fibo ?? this.fibo,
       );
 
   @override
@@ -89,8 +101,10 @@ class KonfigChart {
       other.volume == volume &&
       other.rsi == rsi &&
       other.macd == macd &&
-      other.bollinger == bollinger;
+      other.bollinger == bollinger &&
+      other.sr == sr &&
+      other.fibo == fibo;
 
   @override
-  int get hashCode => Object.hash(ma20, ma50, volume, rsi, macd, bollinger);
+  int get hashCode => Object.hash(ma20, ma50, volume, rsi, macd, bollinger, sr, fibo);
 }

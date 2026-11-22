@@ -63,6 +63,18 @@ abstract final class ZyColors {
   /// TP2 (hijau muda) di donat swing.
   static const Color tp2 = Color(0xFFA8F0CF);
 
+  /// Garis support (S/R pivot) di chart Detail.
+  static const Color supportSr = Color(0xFF4FD1C5);
+
+  /// Garis resistance (S/R pivot) di chart Detail.
+  static const Color resistSr = Color(0xFFFF9F7A);
+
+  /// Level Fibonacci kunci (38,2% dan 61,8%).
+  static const Color fiboKunci = Color(0xFFE6C15A);
+
+  /// Level Fibonacci lain.
+  static const Color fiboBiasa = Color(0xFFB59B4A);
+
   // Tag: pasangan latar dan teks.
   /// Tag segar: latar.
   static const Color tagSegarBg = Color(0xFF10281D);

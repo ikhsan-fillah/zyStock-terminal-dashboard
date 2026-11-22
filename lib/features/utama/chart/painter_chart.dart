@@ -214,8 +214,7 @@ class PainterHarga extends CustomPainter {
     final area = s.tata.harga;
     final terakhir = s.global(s.jumlah - 1);
     final tutup = s.data.bar[terakhir].close!;
-    final sebelumnya =
-        terakhir > 0 ? s.data.bar[terakhir - 1].close : null;
+    final sebelumnya = terakhir > 0 ? s.data.bar[terakhir - 1].close : null;
     final arah = ZyArah.dari(sebelumnya == null ? null : tutup - sebelumnya);
     final y = s.petaHarga.y(tutup);
 
@@ -294,8 +293,8 @@ class PainterVolume extends CustomPainter {
       cat.color = b.close! > b.open!
           ? ZyColors.volUp
           : b.close! < b.open!
-              ? ZyColors.volDown
-              : ZyColors.lineControl;
+          ? ZyColors.volDown
+          : ZyColors.lineControl;
       final x = s.petaX.xTengah(i);
       canvas.drawRect(
         Rect.fromLTRB(x - lebar / 2, s.yVolume(v), x + lebar / 2, area.bawah),
@@ -418,8 +417,20 @@ class PainterMacd extends CustomPainter {
         cat,
       );
     }
-    _gambarGaris(canvas, s, s.data.macdGaris, peta.y, _catGaris(ZyColors.accent));
-    _gambarGaris(canvas, s, s.data.macdSinyal, peta.y, _catGaris(ZyColors.warn));
+    _gambarGaris(
+      canvas,
+      s,
+      s.data.macdGaris,
+      peta.y,
+      _catGaris(ZyColors.accent),
+    );
+    _gambarGaris(
+      canvas,
+      s,
+      s.data.macdSinyal,
+      peta.y,
+      _catGaris(ZyColors.warn),
+    );
     canvas.restore();
   }
 
@@ -453,12 +464,150 @@ class PainterSumbuTanggal extends CustomPainter {
       final x = rata == -1
           ? 0.0
           : rata == 1
-              ? s.lebarPlot
-              : s.petaX.xTengah(i);
+          ? s.lebarPlot
+          : s.petaX.xTengah(i);
       gambarTeks(canvas, teks, x, y, gayaSumbu, rata: rata);
     }
   }
 
   @override
   bool shouldRepaint(PainterSumbuTanggal old) => old.scene != scene;
+}
+
+/// Overlay S/R pivot dan Fibonacci (N3) di area harga. Gambar garis putus-putus
+/// berlabel ("S1 · 2 sentuhan"), lalu kotak harga di kolom sumbu kanan. Warna
+/// bukan satu-satunya penanda: tiap garis punya label teks.
+class PainterOverlaySr extends CustomPainter {
+  /// Membuat painter untuk [scene].
+  const PainterOverlaySr(this.scene);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = scene;
+    if (s.jumlah == 0 || (s.sr == null && s.fibo == null)) return;
+    final area = s.tata.harga;
+    final peta = s.petaHarga;
+    bool terlihat(double h) => h >= peta.terendah && h <= peta.tertinggi;
+    final tag = <_TagSumbu>[];
+
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
+
+    final sr = s.sr;
+    if (sr != null) {
+      void garis(List<dynamic> level, String awalan, Color warna) {
+        for (var i = 0; i < level.length; i++) {
+          final harga = level[i].harga as double;
+          if (!terlihat(harga)) continue;
+          final y = peta.y(harga);
+          _garisPutus(
+            canvas,
+            Offset(0, y),
+            Offset(s.lebarPlot, y),
+            Paint()
+              ..color = warna.withValues(alpha: 0.8)
+              ..strokeWidth = 1,
+          );
+          gambarTeks(
+            canvas,
+            '$awalan${i + 1} · ${level[i].sentuhan} sentuhan',
+            4,
+            y - 7,
+            gayaSumbu.copyWith(color: warna),
+          );
+          tag.add(_TagSumbu(y, harga, warna, warna, ZyColors.bg0));
+        }
+      }
+
+      garis(sr.support, 'S', ZyColors.supportSr);
+      garis(sr.resist, 'R', ZyColors.resistSr);
+    }
+
+    final f = s.fibo;
+    if (f != null) {
+      final x1 = s.petaX.xTengah(f.indeksAwal.clamp(0, s.jumlah - 1));
+      final x2 = s.petaX.xTengah(f.indeksAkhir.clamp(0, s.jumlah - 1));
+      canvas.drawLine(
+        Offset(x1, peta.y(f.hargaAwal)),
+        Offset(x2, peta.y(f.hargaAkhir)),
+        Paint()
+          ..color = ZyColors.fiboKunci.withValues(alpha: 0.6)
+          ..strokeWidth = 1,
+      );
+      for (final l in f.level) {
+        if (!terlihat(l.harga)) continue;
+        final kunci = l.persen == 38.2 || l.persen == 61.8;
+        final warna = kunci ? ZyColors.fiboKunci : ZyColors.fiboBiasa;
+        final y = peta.y(l.harga);
+        canvas.drawLine(
+          Offset(x1, y),
+          Offset(s.lebarPlot, y),
+          Paint()
+            ..color = warna.withValues(alpha: 0.85)
+            ..strokeWidth = l.persen == 50 || l.persen == 61.8 ? 1.3 : 1,
+        );
+        gambarTeks(
+          canvas,
+          'Fibo ${_teksPersen(l.persen)}',
+          s.lebarPlot - 4,
+          y - 7,
+          gayaSumbu.copyWith(color: warna),
+          rata: 1,
+        );
+        tag.add(_TagSumbu(y, l.harga, ZyColors.panel, warna, warna));
+      }
+    }
+    canvas.restore();
+
+    // Kotak harga di sumbu kanan: urut dari atas, jarak minimal 13,5 px, dan
+    // bergeser dari tag harga terakhir bila bertabrakan.
+    final yTutup = peta.y(s.data.bar.last.close!);
+    tag.sort((a, b) => a.y.compareTo(b.y));
+    var sebelumnya = -99.0;
+    for (final t in tag) {
+      var y = math.max(t.y, sebelumnya + 13.5);
+      if ((y - yTutup).abs() < 14) y = yTutup + 15;
+      y = y.clamp(area.atas + 7, area.bawah - 7);
+      sebelumnya = y;
+      final kotak = Rect.fromLTWH(s.lebarPlot + 2, y - 6.5, 60, 13);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(kotak, const Radius.circular(2)),
+        Paint()..color = t.isi,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(kotak, const Radius.circular(2)),
+        Paint()
+          ..color = t.garis
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+      gambarTeks(
+        canvas,
+        teksSumbuHarga(s.data.kode, t.harga),
+        kotak.center.dx,
+        kotak.center.dy,
+        gayaSumbu.copyWith(color: t.teks, fontWeight: FontWeight.w600),
+        rata: 0,
+      );
+    }
+  }
+
+  static String _teksPersen(double p) =>
+      p == p.roundToDouble() ? '${p.toInt()}%' : '${formatDesimal(p, 1)}%';
+
+  @override
+  bool shouldRepaint(PainterOverlaySr old) => old.scene != scene;
+}
+
+class _TagSumbu {
+  const _TagSumbu(this.y, this.harga, this.isi, this.garis, this.teks);
+
+  final double y;
+  final double harga;
+  final Color isi;
+  final Color garis;
+  final Color teks;
 }

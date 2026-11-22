@@ -9,6 +9,8 @@
 /// gerakan. Parameter dibuka supaya mudah diubah bila Ikhsan menetapkan lain.
 library;
 
+import 'dart:math' as math;
+
 /// USULAN (K10): setengah lebar jendela pivot.
 const int jendelaPivotBawaan = 3;
 
@@ -18,7 +20,7 @@ const int riwayatSrBawaan = 150;
 /// USULAN (K10): pivot dalam jarak ini (pecahan) digabung jadi satu level.
 const double jarakGabungBawaan = 0.01;
 
-/// USULAN (K10): gerakan Fibo minimal (pecahan dari harga awal gerakan).
+/// USULAN (K10): gerakan Fibo minimal (pecahan dari harga terendah pasangan pivot).
 const double gerakanMinimalFiboBawaan = 0.04;
 
 /// Level persen Fibonacci (0% di ujung gerakan, 100% di awal gerakan).
@@ -195,8 +197,8 @@ class HasilFibo {
 ///
 /// Pivot (jendela [jendela]) disusun bergantian tinggi-rendah (pivot sejenis
 /// berurutan: yang lebih ekstrem dipakai). Gerakan antar dua pivot berurutan
-/// yang besarnya sedikitnya [gerakanMinimal] dari harga awal dihitung; dari
-/// 3 gerakan terakhir diambil yang persentasenya terbesar. Tanpa gerakan
+/// yang besarnya sedikitnya [gerakanMinimal] (dari harga terendah pasangan) dihitung; dari
+/// 3 gerakan terakhir diambil yang selisih harganya terbesar. Tanpa gerakan
 /// seperti itu, dipakai high dan low rentang. Level: harga = ujung -
 /// persen/100 x (ujung - awal), jadi 0% di ujung gerakan dan 100% di awalnya.
 ///
@@ -229,23 +231,23 @@ HasilFibo? hitungFibo(
     }
   }
 
+  // Selaras kanvas Detail (22 Nov): ambil 3 gerakan terakhir DULU, baru
+  // saring yang sedikitnya [gerakanMinimal] (basis harga yang lebih rendah),
+  // lalu pilih selisih harga mutlak terbesar (sama besar: yang lebih awal).
   final gerakan = <(Pivot, Pivot)>[];
-  for (var i = 1; i < urut.length; i++) {
+  for (var i = math.max(1, urut.length - 3); i < urut.length; i++) {
     final a = urut[i - 1];
     final b = urut[i];
-    if ((b.harga - a.harga).abs() / a.harga >= gerakanMinimal) {
+    final dasar = math.min(a.harga, b.harga);
+    if ((b.harga - a.harga).abs() / dasar >= gerakanMinimal) {
       gerakan.add((a, b));
     }
   }
 
   if (gerakan.isNotEmpty) {
-    final akhir = gerakan.length > 3
-        ? gerakan.sublist(gerakan.length - 3)
-        : gerakan;
-    var terbaik = akhir.first;
-    double besar((Pivot, Pivot) g) =>
-        (g.$2.harga - g.$1.harga).abs() / g.$1.harga;
-    for (final g in akhir) {
+    var terbaik = gerakan.first;
+    double besar((Pivot, Pivot) g) => (g.$2.harga - g.$1.harga).abs();
+    for (final g in gerakan) {
       if (besar(g) > besar(terbaik)) terbaik = g;
     }
     return _susun(

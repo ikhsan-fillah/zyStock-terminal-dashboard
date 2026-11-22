@@ -34,6 +34,7 @@ class PanelChart extends ConsumerWidget {
   const PanelChart({
     this.tinggiChart = tinggiChartUtama,
     this.denganBollinger = false,
+    this.denganZoom = false,
     super.key,
   });
 
@@ -42,6 +43,9 @@ class PanelChart extends ConsumerWidget {
 
   /// Apakah Bollinger tersedia (Detail menyalakannya; Utama tidak).
   final bool denganBollinger;
+
+  /// Mode Detail (N3): chip 30H sampai 120H, zoom scroll, tombol S/R dan Fibo.
+  final bool denganZoom;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,6 +85,7 @@ class PanelChart extends ConsumerWidget {
               kode: kode,
               tinggi: tinggiChart,
               denganBollinger: denganBollinger,
+              denganZoom: denganZoom,
             ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'dart:ui' show Size;
 import '../../../core/chart/peta_koordinat.dart';
 import '../../../core/chart/rentang_chart.dart';
 import '../../../core/chart/tata_letak_chart.dart';
+import '../../../core/indikator/sr_fibo.dart';
 import 'data_chart.dart';
 
 /// Lebar kolom label harga di kanan plot (artboard: 64 px).
@@ -32,6 +33,8 @@ class SceneChart {
     required this.petaRsi,
     required this.petaMacd,
     required this.maksVolume,
+    required this.sr,
+    required this.fibo,
   });
 
   /// Membuat scene untuk [data] pada [rentang] dan [ukuran] kanvas.
@@ -40,8 +43,15 @@ class SceneChart {
     required RentangChart rentang,
     required KonfigChart konfig,
     required Size ukuran,
+    int? jumlahBar,
   }) {
-    final j = rentang.jendela(data.jumlah);
+    // [jumlahBar] (zoom Detail, N3) menggantikan [rentang] bila diisi.
+    final j = jumlahBar == null
+        ? rentang.jendela(data.jumlah)
+        : (
+            awal: math.max(0, data.jumlah - jumlahBar),
+            jumlah: math.min(jumlahBar, data.jumlah),
+          );
     final lebarPlot = math.max(0.0, ukuran.width - lebarSumbuHarga);
     final tata = TataLetakChart.hitung(
       tinggi: ukuran.height,
@@ -96,6 +106,28 @@ class SceneChart {
       tertinggi: tinggi,
       terendah: rendah,
     );
+    // S/R dihitung dari RIWAYAT PENUH (tidak berubah saat zoom); Fibo dari
+    // jendela yang terlihat, sama dengan kanvas Detail (N3).
+    HasilSr? sr;
+    HasilFibo? fibo;
+    if (j.jumlah > 0 && (konfig.sr || konfig.fibo)) {
+      final tinggiBar = [for (final b in data.bar) b.high!];
+      final rendahBar = [for (final b in data.bar) b.low!];
+      if (konfig.sr) {
+        sr = hitungSupportResist(
+          tinggiBar,
+          rendahBar,
+          data.bar.last.close,
+        );
+      }
+      if (konfig.fibo) {
+        fibo = hitungFibo(
+          tinggiBar.sublist(j.awal),
+          rendahBar.sublist(j.awal),
+          riwayat: j.jumlah,
+        );
+      }
+    }
     final areaRsi = tata.rsi;
     final areaMacd = tata.macd;
     return SceneChart._(
@@ -124,6 +156,8 @@ class SceneChart {
               maksMutlak: maksMacd,
             ),
       maksVolume: maksVolume,
+      sr: sr,
+      fibo: fibo,
     );
   }
 
@@ -162,6 +196,13 @@ class SceneChart {
 
   /// Volume terbesar di jendela, dalam lembar. Nol bila tidak ada.
   final int maksVolume;
+
+  /// Support dan resist pivot (riwayat penuh); null bila S/R mati.
+  final HasilSr? sr;
+
+  /// Fibonacci atas jendela terlihat; indeks bar RELATIF jendela. Null bila
+  /// mati atau tidak ada gerakan.
+  final HasilFibo? fibo;
 
   /// Indeks di [data] untuk indeks jendela [i].
   int global(int i) => awal + i;
