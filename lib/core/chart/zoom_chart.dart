@@ -86,8 +86,8 @@ const PengaturanZoom zoomDetail = PengaturanZoom(
 );
 
 /// Zoom tab IHSG (revisi 4f): 1B, 3B, 6B, 1T = 21, 63, 126, 250 hari bursa;
-/// batas 10 sampai 250. Rentang awal 3B (USULAN: revisi tidak menyebut
-/// bawaannya).
+/// batas 10 sampai 250. Rentang awal 3B (PUTUSAN Ikhsan 23 Nov 2026;
+/// revisi tidak menyebut bawaannya).
 const PengaturanZoom zoomIhsg = PengaturanZoom(
   chip: [21, 63, 126, 250],
   bawaan: 63,

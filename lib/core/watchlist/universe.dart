@@ -5,7 +5,7 @@ import 'riwayat.dart';
 
 /// Jumlah bar minimum agar saham masuk universe "riwayat 5 tahun".
 ///
-/// USULAN (K5 menetapkan kriteria "5 tahun", angka persisnya belum dikunci):
+/// PUTUSAN Ikhsan 23 Nov 2026 (K5: kriteria "5 tahun", ambang 1.000 bar):
 /// 5 tahun bursa kira-kira 1.240 bar; 1.000 memberi ruang untuk saham yang
 /// baru tercatat dan hari yang bolong.
 const int minimumBarUniverse = 1000;
