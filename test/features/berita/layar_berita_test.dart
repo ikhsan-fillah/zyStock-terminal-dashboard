@@ -14,7 +14,7 @@ import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/berita/data_berita.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
-import 'package:zystock/features/berita/logika_berita.dart' show beritaPanel;
+import 'package:zystock/features/berita/logika_berita.dart' show beritaPanel, labelEfektif;
 import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/berita/panel_berita.dart';
 import 'package:zystock/features/berita/panel_pratinjau_berita.dart';
@@ -512,6 +512,7 @@ void main() {
       'published_at': '2026-11-17T05:00:00Z',
       'snippet': 'Cuplikan $id',
       'fetched_at': '2026-11-17T06:00:00Z',
+      'sentiment_label': null,
       'sentiment_score': 0.4,
       'summary_ai': null,
       'model': null,
@@ -533,7 +534,28 @@ void main() {
       expect([for (final b in hasil) b.kodeSaham], ['BBCA', '^JKSE', null, null]);
     });
 
-    test('kolom baru terbaca; label null (kosakata belum diketahui)', () {
+    test('label dipetakan dari kosakata; null atau tak dikenal = belum dinilai', () {
+      final hasil = BeritaRepositoryLive.susun([
+        {...item(1), 'sentiment_label': 'positif'},
+        {...item(2), 'sentiment_label': ' Negatif '},
+        {...item(3), 'sentiment_label': 'netral'},
+        {...item(4), 'sentiment_label': null},
+        {...item(5), 'sentiment_label': 'campuran'},
+      ], const []);
+      expect([for (final b in hasil) b.label], [
+        SentimenLabel.positif,
+        SentimenLabel.negatif,
+        SentimenLabel.netral,
+        null,
+        null,
+      ]);
+      expect([for (final b in hasil) labelEfektif(b)].sublist(3), [
+        SentimenLabel.belumDinilai,
+        SentimenLabel.belumDinilai,
+      ]);
+    });
+
+    test('kolom baru terbaca; label null bila sentiment_label null', () {
       final b = BeritaRepositoryLive.susun([item(1)], const []).single;
       expect(b.id, '1');
       expect(b.cuplikan, 'Cuplikan 1');

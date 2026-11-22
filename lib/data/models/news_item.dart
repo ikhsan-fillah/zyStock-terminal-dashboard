@@ -69,9 +69,9 @@ class NewsItem {
   /// 2026). Wajib: `id`, `url`, `title`. [kodeSaham] berasal dari
   /// `news_ticker` (lihat [pilihKodeBerita]).
   ///
-  /// `sentiment_label` BELUM dipetakan: nilainya belum pernah terisi (semua
-  /// null saat dicek), jadi kosakatanya PERLU DICEK. Label tetap null
-  /// ("belum dinilai"); `sentiment_score` dibaca apa adanya.
+  /// `sentiment_label` dipetakan lewat [labelDariTeks] (kosakata dari rencana
+  /// Fase 2, 23 Nov 2026: positif, negatif, netral, null = belum dinilai);
+  /// `sentiment_score` dibaca apa adanya.
   factory NewsItem.dariNewsItem(
     Map<String, dynamic> json, {
     String? kodeSaham,
@@ -86,12 +86,27 @@ class NewsItem {
       sentiment: p.desimalOpsional('sentiment_score'),
       fetchedAt: p.waktuOpsional('fetched_at'),
       kodeSaham: kodeSaham,
+      label: labelDariTeks(p.teksOpsional('sentiment_label')),
       cuplikan: p.teksOpsional('snippet'),
       ringkasanAi: p.teksOpsional('summary_ai'),
       namaModel: p.teksOpsional('model'),
       versiPrompt: p.teksOpsional('prompt_version'),
     );
   }
+
+  /// Memetakan nilai `news_item.sentiment_label` ke [SentimenLabel]. Kosakata
+  /// (rencana Fase 2, disampaikan Ikhsan 23 Nov 2026): `positif`, `negatif`,
+  /// `netral`; null = belum dinilai (garis putus, BUKAN netral). Huruf besar
+  /// dan spasi di tepi diabaikan. Nilai di luar daftar juga menghasilkan null
+  /// (tampil "belum dinilai"), bukan netral, supaya nilai baru tidak
+  /// dianggap netral secara diam-diam.
+  static SentimenLabel? labelDariTeks(String? nilai) =>
+      switch (nilai?.trim().toLowerCase()) {
+        'positif' => SentimenLabel.positif,
+        'negatif' => SentimenLabel.negatif,
+        'netral' => SentimenLabel.netral,
+        _ => null,
+      };
 
   /// Memilih satu kode untuk berita dari [tag] (kolom `ticker` di
   /// `news_ticker`). Kode saham didahulukan; hanya `IHSG` menjadi
@@ -130,7 +145,7 @@ class NewsItem {
   /// Kolom `news_item` untuk `select(...)`, satu per satu.
   static const String kolomSelectNewsItem =
       'id, url, title, source, published_at, snippet, fetched_at, '
-      'sentiment_score, summary_ai, model, prompt_version';
+      'sentiment_label, sentiment_score, summary_ai, model, prompt_version';
 
   /// Kolom untuk `select(...)`, satu per satu.
   static const String kolomSelect =
