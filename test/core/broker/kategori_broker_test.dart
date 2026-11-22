@@ -90,7 +90,7 @@ void main() {
       );
       expect(a.map((e) => e.teks), ['RITEL ▲']);
     });
-    test('Stoch RSI di luar batas (USULAN K11)', () {
+    test('Stoch RSI di luar batas (K11)', () {
       expect(alasanPerhatian(stochK: 95.1).single.teks, 'STOCH RSI >95');
       expect(alasanPerhatian(stochK: 4.9).single.teks, 'STOCH RSI <5');
       expect(alasanPerhatian(stochK: 95), isEmpty);

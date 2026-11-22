@@ -6,15 +6,15 @@ library;
 
 import 'kategori_broker.dart';
 
-/// USULAN (K11, belum final): batas atas Stoch RSI %K. Di atas ini masuk
+/// PUTUSAN (K11, disetujui Ikhsan 23 Nov 2026): batas atas Stoch RSI %K. Di atas ini masuk
 /// Perhatian. Kalibrasi dengan data nyata.
 const double ambangStochAtas = 95;
 
-/// USULAN (K11, belum final): batas bawah Stoch RSI %K. Di bawah ini masuk
+/// PUTUSAN (K11, disetujui Ikhsan 23 Nov 2026): batas bawah Stoch RSI %K. Di bawah ini masuk
 /// Perhatian.
 const double ambangStochBawah = 5;
 
-/// USULAN (K11, belum final): |ubah harian| dalam persen, sama atau lebih
+/// PUTUSAN (K11, disetujui Ikhsan 23 Nov 2026): |ubah harian| dalam persen, sama atau lebih
 /// besar masuk Perhatian.
 const double ambangUbahHarianPersen = 4;
 
@@ -70,7 +70,7 @@ class AlasanPerhatian {
 ///
 /// [kategori] null = saham tanpa data broker: alasan BIG dan RITEL tidak ada.
 /// [stochK] dan [ubahPct] null = tidak ada data: tidak pernah dianggap 0.
-/// Ambang mengikuti konstanta USULAN K11 di berkas ini.
+/// Ambang mengikuti konstanta K11 (PUTUSAN) di berkas ini.
 List<AlasanPerhatian> alasanPerhatian({
   KategoriBroker? kategori,
   double? stochK,

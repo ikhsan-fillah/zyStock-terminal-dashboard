@@ -52,7 +52,7 @@ class BarisPemindai {
   /// Kategori yang boleh ditampilkan: hanya saham ber-B.
   KategoriBroker? get kategoriTampil => adaB ? kategori : null;
 
-  /// Alasan Perhatian (N1, ambang USULAN K11).
+  /// Alasan Perhatian (N1, ambang K11, PUTUSAN).
   List<AlasanPerhatian> get alasan => alasanPerhatian(
     kategori: kategoriTampil,
     stochK: stochK,

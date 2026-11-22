@@ -10,8 +10,8 @@ Yang BELUM diperiksa terhadap server sungguhan: semua kueri baru (`news_item`, `
 
 | Tahap | Status | Commit | Bukti | Catatan dan blokir |
 |---|---|---|---|---|
-| N1 aturan bersama (kategori broker, Perhatian, cakupan hari) | Terpenuhi | `c325143` | `test/core/broker/` | Ambang Perhatian USULAN (K11). |
-| N2 S/R pivot dan Fibo | Terpenuhi | `f8dca4e` | `test/core/indikator/` | Parameter USULAN (K10). Belum dibandingkan dengan hitungan independen Ikhsan. |
+| N1 aturan bersama (kategori broker, Perhatian, cakupan hari) | Terpenuhi | `c325143` | `test/core/broker/` | Ambang Perhatian PUTUSAN Ikhsan 23 Nov (K11). |
+| N2 S/R pivot dan Fibo | Terpenuhi | `f8dca4e` | `test/core/indikator/` | Parameter PUTUSAN Ikhsan 23 Nov (K10). Belum dibandingkan dengan hitungan independen Ikhsan. |
 | N3 chart Detail (chip, zoom, overlay) | Terpenuhi | `5f874c0` | `test/features/detail/`, `test/features/utama/chart/` | Tinjau visual belum dilaporkan. |
 | N4 watchlist Detail dan universe | Sebagian | `e161c62` | `test/features/detail/panel_watchlist_test.dart`, `test/features/watchlist/` | Tombol B aktif karena `broker_collect` sudah ada. Ambang universe 1000 bar USULAN (K5). Tombol B hanya diuji dengan repositori tiruan. |
 | N5 layout Detail, Teknikal, Broker summary | Sebagian | `9ac7f07`, `4d25ad8`, (N6, lihat git log) | `test/features/detail/`, `test/core/broker/info_data_hilang_test.dart` | Broker summary live memakai batch `Latest`. Baris info data hilang (strip 20 hari, teks Bolong, perlu cek, berturut-turut) kini dibaca dari `v_broker_coverage` dan `v_broker_streak`. Rentang 7D, 1M, 3M kosong (S3). Baris Sinyal belum ada (K3). |
@@ -20,7 +20,7 @@ Yang BELUM diperiksa terhadap server sungguhan: semua kueri baru (`news_item`, `
 | N8 tab IHSG: hero, strip, Teknikal | Sebagian | `0a7609c` | `test/features/ihsg/`, `test/core/teknikal/` | Rentang awal 3B USULAN. ATR 14 dihitung di app. Kalender libur BEI 2026 sudah dipakai (K12, dari IDX); tahun selain 2026 hanya melewati akhir pekan. |
 | N9 Pemindai dan Peta panas | Sebagian | `188d937` | `test/core/pemindai/`, `test/features/ihsg/` | Di mode live KOSONG: `v_orbit_harian` dan `sinyal_harian` belum ada (S5, K3). Draf SQL ada di `zyStock-machine-learning/sql/004_angka_harian_fitur_tambahan.sql` (belum diterapkan). Kolom kategori kosong (S3). Kolom Sinyal belum ada. Virtualisasi daftar ratusan belum diputuskan. |
 | N10 Kondisi pasar, Pasar global, Status data, Berita pasar, Swing dan ML | Sebagian | `df04335`, `4d25ad8` | `test/core/pemindai/kondisi_pasar_test.dart`, `test/features/ihsg/` | Kondisi pasar live kosong (S5, K3). Pasar global hanya 10 simbol yang sudah di-ingest; Nasdaq, Nikkei, Straits Times, WTI belum di-ingest (S7). `BZ=F` dilabel "Minyak (BZ=F)", VERIFIKASI. Status data: jumlah "perlu cek" broker belum ditampilkan. ML IHSG: "Belum ada model aktif" (F6). Kondisi pasar belum bisa berstatus basi (daftar harian belum membawa tanggal). Tabel swing hanya berisi saham ber-B dengan analisa; analisa swing live belum ada (Q6, K14). |
-| N11 navigasi dan pemensiunan Utama | Sebagian | (lihat di bawah) | `test/features/utama/layar_utama_test.dart`, `test/features/shell/perintah_service_test.dart`, `test/kebijakan/tanpa_teks_utama_test.dart` | Tab pertama kini "Orbit" dengan tag SEMENTARA, isinya layar Utama lama (keputusan Ikhsan 22 Nov). Perintah `KODE` membuka Detail saham, `IHSG` membuka tab IHSG. Layar Utama BELUM dihapus: menunggu Orbit T0 sampai T12 (K6 dan N11). Fundamental tetap tersembunyi/nonaktif DITUNDA (K13). |
+| N11 navigasi dan pemensiunan Utama | Sebagian | (lihat di bawah) | `test/features/utama/layar_utama_test.dart`, `test/features/shell/perintah_service_test.dart`, `test/kebijakan/tanpa_teks_utama_test.dart` | Tab pertama kini "Orbit" dengan tag SEMENTARA, isinya layar Utama lama (keputusan Ikhsan 22 Nov). Perintah `KODE` membuka Detail saham, `IHSG` membuka tab IHSG. Layar Utama BELUM dihapus: menunggu Orbit T0 sampai T12 (K6 dan N11). Fundamental tetap tersembunyi/nonaktif DITUNDA (K13, ditunda dulu: putusan Ikhsan 23 Nov). |
 | N12 uji, dokumen, penutup | Sebagian | (lihat di bawah) | `test/golden/golden_1440x900_test.dart`, `test/kebijakan/` | Golden 1440x900 untuk IHSG dan Detail pada segar, kosong, basi. Font uji menyebabkan glyph ▲▼ tampil kotak; golden menjaga tata letak, bukan bentuk huruf. Dibuat di Windows; platform lain bisa berbeda. Uji kebijakan baru: tidak ada teks "Utama" di string UI. Uji kebijakan lama (hanya baca, tanpa panggilan luar, tanpa "bagus/waspada") berlaku untuk kode baru. README belum diperbarui. |
 
 ## Keputusan yang masih TERBUKA
@@ -28,8 +28,6 @@ Yang BELUM diperiksa terhadap server sungguhan: semua kueri baru (`news_item`, `
 | ID | Isi | Memblokir |
 |---|---|---|
 | K4 | Sumber klasifikasi sektor (IDX-IC atau 10 kelompok) | Orbit T0 |
-| K10, K11 | Parameter S/R, Fibo, dan ambang Perhatian masih USULAN | Kalibrasi dengan data nyata |
-| K13 | Tab Fundamental disembunyikan atau tampil DITUNDA | N11 |
 | K14 | Tempat simpan hasil analisa swing | Tidak memblokir tahap N |
 | S3 | Rentang broker 7D, 1M, 3M | Kategori BIG dan RITEL per rentang, bar top 5 selain Latest, kolom kategori Pemindai |
 | S5 (K3) | Angka harian dan sinyal di server | N9 dan N10 live, kolom Sinyal, Orbit T1 |

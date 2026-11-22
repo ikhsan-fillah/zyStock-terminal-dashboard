@@ -4,23 +4,23 @@
 /// RIWAYAT PENUH, bukan dari jendela tampilan: memotong tampilan chart tidak
 /// boleh mengubah level (mencegah bug zoom).
 ///
-/// USULAN (K10, belum final): jendela pivot ±3 bar, pivot 150 bar terakhir,
+/// PUTUSAN (K10, disetujui Ikhsan 23 Nov 2026): jendela pivot ±3 bar, pivot 150 bar terakhir,
 /// gabung dalam 1%, gerakan Fibo minimal 4% dengan konvensi 0% di ujung
 /// gerakan. Parameter dibuka supaya mudah diubah bila Ikhsan menetapkan lain.
 library;
 
 import 'dart:math' as math;
 
-/// USULAN (K10): setengah lebar jendela pivot.
+/// PUTUSAN (K10): setengah lebar jendela pivot.
 const int jendelaPivotBawaan = 3;
 
-/// USULAN (K10): banyak bar terakhir yang dicari pivotnya.
+/// PUTUSAN (K10): banyak bar terakhir yang dicari pivotnya.
 const int riwayatSrBawaan = 150;
 
-/// USULAN (K10): pivot dalam jarak ini (pecahan) digabung jadi satu level.
+/// PUTUSAN (K10): pivot dalam jarak ini (pecahan) digabung jadi satu level.
 const double jarakGabungBawaan = 0.01;
 
-/// USULAN (K10): gerakan Fibo minimal (pecahan dari harga terendah pasangan pivot).
+/// PUTUSAN (K10): gerakan Fibo minimal (pecahan dari harga terendah pasangan pivot).
 const double gerakanMinimalFiboBawaan = 0.04;
 
 /// Level persen Fibonacci (0% di ujung gerakan, 100% di awal gerakan).
