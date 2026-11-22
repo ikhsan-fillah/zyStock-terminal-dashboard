@@ -197,7 +197,8 @@ class _Daftar extends StatelessWidget {
 /// Peringatan salah cocok untuk CUAN.
 const String pesanSalahCocokCuan =
     'Kata "cuan" huruf kecil (untung) tidak dihitung; hanya "CUAN" huruf '
-    'besar utuh yang dianggap menyebut saham ini.';
+    'besar utuh atau nama "Petrindo Jaya Kreasi" yang dianggap menyebut '
+    'saham ini.';
 
 /// Info di bawah daftar: jumlah berita per hari bursa (7 hari) dan bar
 /// sentimen dengan segmen "belum dinilai" bergaris putus.

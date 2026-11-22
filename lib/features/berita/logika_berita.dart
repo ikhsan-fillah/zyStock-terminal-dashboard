@@ -441,10 +441,36 @@ int jumlahDinilai(RingkasanSentimen r) => r.total - r.belumDinilai;
 String teksDinilai(RingkasanSentimen r) =>
     r.kosong ? teksKosong : '${jumlahDinilai(r)} dari ${r.total} dinilai';
 
-/// Apakah [judul] benar-benar menyebut saham [kode]. Untuk CUAN, kata gaul
-/// "cuan" (untung) tidak dihitung: hanya "CUAN" huruf besar utuh yang cocok.
-/// Kode lain: cocok bila ada sebagai kata utuh huruf besar. Nama perusahaan
-/// belum dipakai (PERLU DICEK: tidak ada daftar nama di kontrak).
-bool judulMenyebutKode(String judul, String kode) =>
-    RegExp('(?<![A-Za-z0-9])${RegExp.escape(kode)}(?![A-Za-z0-9])')
-        .hasMatch(judul);
+/// Nama perusahaan untuk pencocokan judul, hanya untuk kode yang kodenya sendiri
+/// kata biasa. CUAN: "Petrindo Jaya Kreasi Tbk." (sumber: berkas sektor IDX-IC,
+/// PR #4; nama pada berkas itu terpotong 30 karakter di beberapa baris, jadi
+/// daftar ini TIDAK diperluas dari berkas itu untuk kode lain).
+const Map<String, String> namaPerusahaanPencocokan = {
+  'CUAN': 'Petrindo Jaya Kreasi Tbk.',
+};
+
+/// Pola nama perusahaan tanpa akhiran "Tbk." (judul jarang memuatnya), huruf
+/// besar atau kecil sama, spasi berapa pun, dan batas kata di kedua sisi.
+RegExp _polaNama(String nama) {
+  final inti = nama
+      .replaceAll(RegExp(r'\s*Tbk\.?\s*$', caseSensitive: false), '')
+      .trim();
+  final bagian = inti.split(RegExp(r'\s+')).map(RegExp.escape).join(r'\s+');
+  return RegExp(
+    '(?<![A-Za-z0-9])$bagian(?![A-Za-z0-9])',
+    caseSensitive: false,
+  );
+}
+
+/// Apakah [judul] benar-benar menyebut saham [kode]. Cocok bila kode ada
+/// sebagai kata utuh HURUF BESAR (jadi kata gaul "cuan" huruf kecil tidak
+/// dihitung dan "CUANTUM" bukan CUAN), atau bila judul menyebut nama
+/// perusahaannya ([namaPerusahaanPencocokan]).
+bool judulMenyebutKode(String judul, String kode) {
+  final adaKode = RegExp(
+    '(?<![A-Za-z0-9])${RegExp.escape(kode)}(?![A-Za-z0-9])',
+  ).hasMatch(judul);
+  if (adaKode) return true;
+  final nama = namaPerusahaanPencocokan[kode];
+  return nama != null && _polaNama(nama).hasMatch(judul);
+}

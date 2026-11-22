@@ -260,6 +260,34 @@ void main() {
       expect(judulMenyebutKode('CUANTUM rilis', 'CUAN'), isFalse);
     });
 
+    test('CUAN: nama perusahaan cocok, huruf besar kecil dan Tbk. bebas', () {
+      expect(
+        judulMenyebutKode('Petrindo Jaya Kreasi Tbk. bagi dividen', 'CUAN'),
+        isTrue,
+      );
+      expect(
+        judulMenyebutKode('petrindo   jaya kreasi umumkan laba', 'CUAN'),
+        isTrue,
+      );
+      expect(
+        judulMenyebutKode('PETRINDO JAYA KREASI (CUAN) ekspansi', 'CUAN'),
+        isTrue,
+      );
+    });
+
+    test('CUAN: nama sebagian atau kata gaul bersama nama lain tidak cocok', () {
+      expect(judulMenyebutKode('Petrindo naik tipis', 'CUAN'), isFalse);
+      expect(judulMenyebutKode('Jaya Kreasi Mandiri rilis', 'CUAN'), isFalse);
+      expect(judulMenyebutKode('Cuan besar dari batu bara', 'CUAN'), isFalse);
+    });
+
+    test('kode lain tidak ikut pencocokan nama', () {
+      expect(
+        judulMenyebutKode('Petrindo Jaya Kreasi naik', 'BBCA'),
+        isFalse,
+      );
+    });
+
     test('beritaPanel CUAN menyaring judul gaul dan batas 12', () {
       NewsItem c(String id, String judul) => NewsItem(
             id: id,
