@@ -102,7 +102,8 @@ void main() {
       await tester.pumpAndSettle();
       // BBCA, BBRI.
       expect(find.text('2 dari 13'), findsNWidgets(2));
-      expect(find.text('BUKAN SELURUH BEI · 13 SAHAM'), findsOneWidget);
+      // Peta panas dan Kondisi pasar.
+      expect(find.text('BUKAN SELURUH BEI · 13 SAHAM'), findsNWidgets(2));
     });
 
     testWidgets('klik judul kolom mengurutkan dan klik lagi membalik',
@@ -126,7 +127,10 @@ void main() {
     testWidgets('klik ubin menampilkan ringkasan dan tautan ke Detail',
         (tester) async {
       await _buka(tester);
-      await tester.tap(find.bySemanticsLabel(RegExp('^TLKM, ubah')));
+      final ubin = find.bySemanticsLabel(RegExp('^TLKM, ubah'));
+      await tester.ensureVisible(ubin);
+      await tester.pumpAndSettle();
+      await tester.tap(ubin);
       await tester.pumpAndSettle();
       expect(find.text('Buka di Detail saham'), findsOneWidget);
       expect(find.textContaining('vs MA20'), findsWidgets);
@@ -137,6 +141,32 @@ void main() {
       await _buka(tester, mode: 'live');
       expect(find.text('Belum ada angka harian'), findsNWidgets(2));
       expect(find.text(pesanBelumAdaAngkaHarian), findsNWidgets(2));
+    });
+  });
+
+  group('N10: kondisi pasar, global, status, berita, swing', () {
+    testWidgets('sample: semua panel baru tampil', (tester) async {
+      await _buka(tester);
+      for (final j in [
+        'KONDISI PASAR',
+        'PASAR GLOBAL',
+        'STATUS DATA HARI INI',
+        'BERITA PASAR',
+        'ANALISA SWING DAN ML',
+      ]) {
+        expect(find.text(j), findsOneWidget, reason: j);
+      }
+      expect(find.text('Naik · tetap · turun'), findsOneWidget);
+      expect(find.text('Di atas MA20'), findsOneWidget);
+      expect(find.text('ML IHSG: Belum ada model aktif'), findsWidgets);
+    });
+
+    testWidgets('live: kondisi pasar kosong, bukan 0', (tester) async {
+      await _buka(tester, mode: 'live');
+      expect(find.text('Kondisi pasar menunggu data harian'), findsOneWidget);
+      expect(find.text('Naik · tetap · turun'), findsNothing);
+      expect(find.text('Broker summary'), findsOneWidget);
+      expect(find.text('- (belum dipetakan)'), findsOneWidget);
     });
   });
 }

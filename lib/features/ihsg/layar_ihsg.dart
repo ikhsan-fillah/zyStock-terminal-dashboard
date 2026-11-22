@@ -11,7 +11,9 @@ import '../../ui/tema/zy_text.dart';
 import '../detail/panel_teknikal_detail.dart';
 import '../utama/chart/data_chart.dart';
 import 'data_pemindai.dart';
+import 'panel_kondisi_global.dart';
 import 'panel_peta_panas.dart';
+import 'panel_status_berita_swing.dart';
 import 'panel_pemindai.dart';
 import '../utama/panel_chart.dart';
 import '../utama/teknikal/data_teknikal.dart';
@@ -26,6 +28,9 @@ abstract final class UkuranIhsg {
 
   /// Tinggi baris Peta panas.
   static const double tinggiBarisB = 400;
+
+  /// Tinggi baris kondisi pasar, pasar global, status data, berita, swing.
+  static const double tinggiBarisC = 300;
 
   /// Lebar kolom kanan.
   static const double lebarKolomKanan = 396;
@@ -76,6 +81,32 @@ class LayarIhsg extends ConsumerWidget {
                     children: [PanelTeknikalDetail(kodeTetap: kodeIhsgYahoo)],
                   ),
                 ),
+              ],
+            ),
+          ),
+          SizedBox(height: UkuranIhsg.jarak),
+          SizedBox(
+            height: UkuranIhsg.tinggiBarisC,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: PanelKondisiPasar()),
+                SizedBox(width: UkuranIhsg.jarak),
+                Expanded(child: PanelPasarGlobal()),
+                SizedBox(width: UkuranIhsg.jarak),
+                Expanded(child: PanelStatusData()),
+              ],
+            ),
+          ),
+          SizedBox(height: UkuranIhsg.jarak),
+          SizedBox(
+            height: UkuranIhsg.tinggiBarisC,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: PanelBeritaPasar()),
+                SizedBox(width: UkuranIhsg.jarak),
+                Expanded(child: PanelSwingMlIhsg()),
               ],
             ),
           ),
