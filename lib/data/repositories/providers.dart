@@ -13,6 +13,9 @@ import 'berita_repository_live.dart';
 import 'log_berita_repository.dart';
 import 'log_berita_repository_contoh.dart';
 import 'log_berita_repository_live.dart';
+import 'broker_lanjutan_repository.dart';
+import 'broker_lanjutan_repository_contoh.dart';
+import 'broker_lanjutan_repository_live.dart';
 import 'broker_repository.dart';
 import 'broker_repository_contoh.dart';
 import 'broker_repository_live.dart';
@@ -158,6 +161,18 @@ final brokerRepositoryProvider = Provider<BrokerRepository>((ref) {
       ),
     ModeData.live || null =>
       BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori broker lanjutan (kelompok dan net harian) sesuai mode.
+final brokerLanjutanRepositoryProvider = Provider<BrokerLanjutanRepository>((
+  ref,
+) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const BrokerLanjutanRepositoryContoh(),
+    ModeData.live || null =>
+      BrokerLanjutanRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

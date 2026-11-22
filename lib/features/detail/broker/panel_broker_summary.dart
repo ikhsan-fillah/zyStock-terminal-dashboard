@@ -15,6 +15,7 @@ import '../../../ui/tema/zy_text.dart';
 import '../../shell/saham_terpilih.dart';
 import 'data_broker.dart';
 import 'format_broker.dart';
+import 'info_data_hilang_widget.dart';
 import 'rentang_broker.dart';
 
 /// Jumlah baris tabel per sisi yang disiapkan saat belum ada data.
@@ -126,6 +127,10 @@ class _Isi extends StatelessWidget {
           ),
         const SizedBox(height: 6),
         _TagKualitas(kualitas: data?.kualitas, ada: data != null),
+        if (info.keadaan != KeadaanBroker.bukanWatchlist) ...[
+          const SizedBox(height: 6),
+          InfoDataHilang(kode: kode),
+        ],
         const SizedBox(height: 8),
         ZyToggleGroup<ModeBroker>(
           kecil: true,

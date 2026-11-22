@@ -363,11 +363,14 @@ void _n5() {
       expect(find.text('7D · -'), findsNothing);
     });
 
-    testWidgets('BIG dan RITEL tanpa data ditulis "-"', (tester) async {
+    testWidgets('kategori BIG dan RITEL tanpa data ditulis "-"; N6 ada', (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       expect(_semantik('BIG: -'), findsOneWidget);
       expect(_semantik('RITEL: -'), findsOneWidget);
-      expect(find.text('Menunggu definisi net (Q5)'), findsOneWidget);
+      // N6: panel net per hari dan bar top 5 sudah ada (mode contoh).
+      expect(find.text('Menunggu definisi net (Q5)'), findsNothing);
+      expect(find.text('NET SEMUA BROKER (LOT)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
     });
 
     test('keteranganRentang', () {

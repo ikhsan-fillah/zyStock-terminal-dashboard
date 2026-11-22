@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/broker/cakupan_hari.dart';
+import 'package:zystock/core/broker/top5_kelompok.dart';
+import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/core/status/freshness_status.dart';
+import 'package:zystock/data/models/broker_models.dart';
+import 'package:zystock/data/repositories/broker_lanjutan_repository_live.dart';
+import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/detail/broker/panel_big_ritel.dart';
+import 'package:zystock/features/detail/broker/info_data_hilang_widget.dart';
+import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
+import 'package:zystock/features/detail/broker/rentang_broker.dart';
+import 'package:zystock/features/shell/saham_terpilih.dart';
+
+import '../shell/fake_harga.dart';
+
+class _Terpilih extends SahamTerpilihNotifier {
+  @override
+  String build() => 'BBCA';
+}
+
+Future<void> _buka(WidgetTester tester, Widget panel) async {
+  tester.view.physicalSize = const Size(1000, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(
+          const AppConfig(
+            supabaseUrl: '',
+            supabasePublishableKey: '',
+            modeMentah: 'sample',
+          ),
+        ),
+        hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+        sahamTerpilihProvider.overrideWith(_Terpilih.new),
+      ],
+      child: MaterialApp(
+        home: Scaffold(body: SizedBox(width: 520, height: 700, child: panel)),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('Big player vs ritel (N6)', () {
+    testWidgets('Latest: tiga batang, total top 5, tiga baris info', (t) async {
+      await _buka(t, const PanelBigRitel());
+      expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
+      for (final k in ['BIG', 'RITEL', 'BELUM']) {
+        expect(find.bySemanticsLabel(RegExp('^$k: ')), findsWidgets, reason: k);
+      }
+      expect(find.textContaining('Beli:'), findsWidgets);
+    });
+
+    testWidgets('rentang 7D: keadaan kosong, tidak ada bar', (t) async {
+      await _buka(t, const PanelBigRitel());
+      await t.tap(find.text('7D'));
+      await t.pumpAndSettle();
+      expect(find.text('Menunggu data broker'), findsOneWidget);
+      expect(find.byKey(const ValueKey('total-top5')), findsNothing);
+    });
+
+    test('teks net: simbol arah dan tanda, nol sungguhan "0"', () {
+      expect(teksNetLot(1234), '▲ +1.234 lot');
+      expect(teksNetLot(-50), '▼ −50 lot');
+      expect(teksNetLot(0), '◆ 0 lot');
+    });
+
+    test('keterangan: kelompok tanpa broker di top 5', () {
+      final h = hitungTop5(
+        beli: [(kode: 'AA', lot: 5)],
+        jual: const [],
+        grup: {'AA': KelompokBroker.big},
+      );
+      expect(
+        keteranganKelompok(h, KelompokBroker.ritel),
+        'tidak ada broker kelompok ini di top 5',
+      );
+      expect(
+        keteranganKelompok(h, KelompokBroker.big),
+        contains('Beli: AA | Jual: -'),
+      );
+    });
+
+    test('rentang bersama tetap Latest sebagai awal', () {
+      expect(RentangBroker.values.first, RentangBroker.latest);
+    });
+  });
+
+  group('Info data hilang (N5)', () {
+    testWidgets('sample: strip dan teks singkat', (t) async {
+      await _buka(t, const InfoDataHilang(kode: 'BBCA'));
+      expect(find.byKey(const ValueKey('teks-data-hilang')), findsOneWidget);
+      final teks = t.widget<Text>(
+        find.byKey(const ValueKey('teks-data-hilang')),
+      );
+      expect(teks.data, startsWith('Bolong:'));
+      expect(find.text('○'), findsWidgets);
+    });
+  });
+
+  group('Net per hari (N6)', () {
+    testWidgets('sample: grafik net semua dan asing, cakupan', (t) async {
+      await _buka(t, const PanelNetPerHari());
+      expect(find.text('NET SEMUA BROKER (LOT)'), findsOneWidget);
+      // Contoh punya net asing, jadi grafiknya tampil (bukan "-").
+      expect(find.text('NET ASING (LOT)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('net-asing-kosong')), findsNothing);
+      expect(find.byKey(const ValueKey('cakupan-net')), findsOneWidget);
+      // 15H dengan 10 hari contoh: 15 sel, sebagian bolong ditulis ○.
+      expect(find.text('○'), findsWidgets);
+    });
+
+    testWidgets('30H memperbanyak sel', (t) async {
+      await _buka(t, const PanelNetPerHari());
+      final sebelum = find.textContaining('hari bursa terisi');
+      expect(sebelum, findsOneWidget);
+      await t.tap(find.text('30H'));
+      await t.pumpAndSettle();
+      expect(
+        (t.widget<Text>(find.byKey(const ValueKey('cakupan-net')))).data,
+        startsWith('30H · '),
+      );
+    });
+
+    test('susunSelNet: hari tanpa data tetap ada sebagai sel kosong', () {
+      final data = [
+        NetHarianBroker(tanggal: DateTime.utc(2026, 11, 20), netSemuaLot: 10),
+      ];
+      final sel = susunSelNet(data, DateTime.utc(2026, 11, 20), 3);
+      expect(sel, hasLength(3));
+      expect(sel.last.data?.netSemuaLot, 10);
+      expect(sel.first.data, isNull);
+    });
+
+    test('status dari cakupan', () {
+      expect(
+        statusNetPerHari(const CakupanHari(terisi: 0, total: 5)),
+        FreshnessStatus.kosong,
+      );
+      expect(
+        statusNetPerHari(const CakupanHari(terisi: 2, total: 5)),
+        FreshnessStatus.sebagian,
+      );
+      expect(
+        statusNetPerHari(const CakupanHari(terisi: 5, total: 5)),
+        FreshnessStatus.segar,
+      );
+    });
+  });
+
+  group('BrokerLanjutanRepositoryLive.susun', () {
+    test('kelompok: hanya big_player dan ritel', () {
+      final p = BrokerLanjutanRepositoryLive.susunKelompok([
+        {'broker_code': 'AK', 'grp': 'big_player'},
+        {'broker_code': 'YP', 'grp': 'ritel'},
+        {'broker_code': 'ZZ', 'grp': 'lain'},
+        {'broker_code': null, 'grp': 'ritel'},
+      ]);
+      expect(p, {'AK': KelompokBroker.big, 'YP': KelompokBroker.ritel});
+    });
+
+    test('net harian: beli dikurangi jual, satu batch per hari, janggal '
+        'dilewati, perlu_cek tidak lengkap', () {
+      final batch = [
+        {'id': 'b2', 'range_end': '2026-11-20', 'quality': 'perlu_cek'},
+        {
+          'id': 'b1',
+          'range_end': '2026-11-20',
+          'quality': 'ok',
+        }, // duplikat hari
+        {'id': 'b3', 'range_end': '2026-11-19', 'quality': 'janggal'},
+        {'id': 'b4', 'range_end': '2026-11-18', 'quality': 'ok'},
+      ];
+      final baris = [
+        {'batch_id': 'b2', 'side': 'buy', 'lot': 100, 'broker_code': 'A'},
+        {'batch_id': 'b2', 'side': 'sell', 'lot': 30, 'broker_code': 'B'},
+        {'batch_id': 'b1', 'side': 'buy', 'lot': 999, 'broker_code': 'A'},
+        {'batch_id': 'b3', 'side': 'buy', 'lot': 5, 'broker_code': 'A'},
+        {'batch_id': 'b4', 'side': 'buy', 'lot': 10, 'broker_code': 'A'},
+        {'batch_id': 'b4', 'side': 'sell', 'lot': 40, 'broker_code': 'B'},
+      ];
+      final p = BrokerLanjutanRepositoryLive.susunPerHari(batch, baris);
+      expect(p.keys.toList()..sort(), [
+        DateTime.utc(2026, 11, 18),
+        DateTime.utc(2026, 11, 20),
+      ]);
+      expect(p[DateTime.utc(2026, 11, 18)]!.net, -30);
+      expect(p[DateTime.utc(2026, 11, 18)]!.lengkap, isTrue);
+      expect(p[DateTime.utc(2026, 11, 20)]!.net, 70);
+      expect(p[DateTime.utc(2026, 11, 20)]!.lengkap, isFalse);
+    });
+
+    test('gabung: net asing dari batch Foreign, null bila tidak ada', () {
+      final semua = {
+        DateTime.utc(2026, 11, 19): (net: 5.0, lengkap: true),
+        DateTime.utc(2026, 11, 20): (net: 9.0, lengkap: true),
+      };
+      final asing = {DateTime.utc(2026, 11, 20): (net: -3.0, lengkap: true)};
+      final seri = BrokerLanjutanRepositoryLive.gabung(semua, asing);
+      expect(seri[0].netAsingLot, isNull);
+      expect(seri[1].netAsingLot, -3);
+      // Hari yang hanya punya batch Foreign tidak muncul.
+      expect(BrokerLanjutanRepositoryLive.gabung(const {}, asing), isEmpty);
+    });
+
+    test('info data hilang: cakupan dan streak', () {
+      final info = BrokerLanjutanRepositoryLive.susunInfo(
+        [
+          {'trade_date': '2026-11-20', 'ada': true, 'quality': 'ok'},
+          {'trade_date': '2026-11-19', 'ada': false, 'quality': null},
+          {'trade_date': '2026-11-18', 'ada': true, 'quality': 'perlu_cek'},
+        ],
+        [
+          {
+            'bolong_terakhir': '2026-11-19',
+            'hari_berturut': 1,
+            'data_terakhir': '2026-11-20',
+            'jumlah_perlu_cek': 1,
+          },
+        ],
+      );
+      expect(info.hari.first.tanggal, DateTime.utc(2026, 11, 18));
+      expect(info.hari.last.ada, isTrue);
+      expect(info.streak?.hariBerturut, 1);
+      expect(info.streak?.bolongTerakhir, DateTime.utc(2026, 11, 19));
+      expect(
+        BrokerLanjutanRepositoryLive.susunInfo(const [], const []).streak,
+        isNull,
+      );
+    });
+
+    test('batch tanpa baris atau lot kosong: tidak ada hari itu (bukan 0)', () {
+      final net = BrokerLanjutanRepositoryLive.susunPerHari(
+        [
+          {'id': 'x', 'range_end': '2026-11-20', 'quality': 'ok'},
+          {'id': 'y', 'range_end': '2026-11-19', 'quality': 'ok'},
+        ],
+        [
+          {'batch_id': 'y', 'side': 'buy', 'lot': null, 'broker_code': 'A'},
+        ],
+      );
+      expect(net, isEmpty);
+    });
+  });
+}
