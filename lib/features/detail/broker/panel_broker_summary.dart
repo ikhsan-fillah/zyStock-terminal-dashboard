@@ -15,6 +15,7 @@ import '../../../ui/tema/zy_text.dart';
 import '../../shell/saham_terpilih.dart';
 import 'data_broker.dart';
 import 'format_broker.dart';
+import 'rentang_broker.dart';
 
 /// Jumlah baris tabel per sisi yang disiapkan saat belum ada data.
 const int barisKosongBroker = 10;
@@ -74,6 +75,8 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
           info: i,
           mode: _mode,
           onMode: (m) => setState(() => _mode = m),
+          rentang: ref.watch(rentangBrokerProvider),
+          onRentang: (r) => ref.read(rentangBrokerProvider.notifier).pilih(r),
         ),
       ),
     );
@@ -86,7 +89,13 @@ class _Isi extends StatelessWidget {
     required this.info,
     required this.mode,
     required this.onMode,
+    required this.rentang,
+    required this.onRentang,
   });
+
+  /// Rentang terpilih (state bersama dengan Big player vs ritel).
+  final RentangBroker rentang;
+  final ValueChanged<RentangBroker> onRentang;
 
   final String kode;
   final InfoBroker info;
@@ -95,10 +104,27 @@ class _Isi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = info.data;
+    // Hanya Latest yang punya data; 7D, 1M, 3M belum ada (K1) dan tidak
+    // diisi 0, jadi tabel menulis "-".
+    final data = rentang == RentangBroker.latest ? info.data : null;
+    final ket = keteranganRentang(rentang);
     final isi = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ZyToggleGroup<RentangBroker>(
+          kecil: true,
+          value: rentang,
+          onChanged: onRentang,
+          items: [
+            for (final r in RentangBroker.values) ZyToggleItem(r, r.label),
+          ],
+        ),
+        if (ket != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(ket, style: ZyText.catatan),
+          ),
+        const SizedBox(height: 6),
         _TagKualitas(kualitas: data?.kualitas, ada: data != null),
         const SizedBox(height: 8),
         ZyToggleGroup<ModeBroker>(

@@ -12,18 +12,18 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_text.dart';
 import '../shell/saham_terpilih.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
+import '../../core/indikator/sr_fibo.dart';
+import '../utama/chart/data_chart.dart';
 import '../utama/data_utama.dart';
 import '../utama/teknikal/data_teknikal.dart';
 import '../utama/teknikal/format_teknikal.dart';
 import '../utama/teknikal/panel_teknikal.dart';
 import '../../ui/komponen/zy_change_text.dart';
 
-/// Tinggi panel Teknikal di Detail (kanvas).
-const double tinggiPanelTeknikalDetail = 268;
-
-/// Panel Teknikal Detail (10 baris): Tutup vs MA20, MA20 / MA50, RSI 14,
-/// MACD / sinyal, Histogram, Bollinger %B, ATR 14, Volume vs rata² 20h,
-/// Support 20h, Resist 20h. Memakai [RingkasanTeknikal] yang sama dengan
+/// Panel Teknikal Detail (10 baris, tinggi mengikuti isi): Tutup vs MA20,
+/// MA20 / MA50, Stoch RSI %K / %D, MACD / sinyal, Histogram, Bollinger %B,
+/// ATR 14, Volume vs rata² 20h, dan Support/Resist terdekat (pivot, N2).
+/// Baris "Sinyal" menunggu K3 (server). Memakai [RingkasanTeknikal] yang sama dengan
 /// Utama (bar dan fungsi yang sama dengan chart). Status dan keadaan sama
 /// dengan panel Utama: kosong, galat, memuat, basi (diredupkan), "-" dengan
 /// keterangan "butuh N bar" bila riwayat kurang.
@@ -69,17 +69,26 @@ class PanelTeknikalDetail extends ConsumerWidget {
             );
           }
           final r = h.ringkasan;
+          final d = ref.watch(dataChartProvider(kode)).value;
+          final stochK = d?.stochK.lastOrNull;
+          final stochD = d?.stochD.lastOrNull;
+          final sr = d == null || d.kosong
+              ? null
+              : hitungSupportResist(
+                  [for (final b in d.bar) b.high!],
+                  [for (final b in d.bar) b.low!],
+                  d.bar.last.close,
+                );
           final baris = <(String, SelTeknikal)>[
             ('Tutup vs MA20', selTutupVsMa20(r)),
             ('MA20 / MA50', selMa20VsMa50(r)),
-            ('RSI 14', selRsi(r)),
+            ('Stoch RSI %K / %D', selStochRsi(stochK, stochD)),
             ('MACD / sinyal', selMacdSinyal(r)),
             ('Histogram', selHistogram(r)),
             ('Bollinger %B', selPersenB(r)),
             ('ATR 14', selAtr(kode, r)),
             ('Volume vs rata² 20h', selVolume(r)),
-            ('Support 20h', selSupport(kode, r)),
-            ('Resist 20h', selResist(kode, r)),
+            ('Support/Resist terdekat (pivot)', selSrTerdekat(kode, sr)),
           ];
           final isi = Column(
             children: [

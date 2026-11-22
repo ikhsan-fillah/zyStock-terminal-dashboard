@@ -6,10 +6,15 @@ import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/detail/bar_cari_kode.dart';
-import 'package:zystock/features/detail/broker/panel_broker_net10.dart';
+import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
+import 'package:zystock/features/swing/panel_swing_ringkas.dart';
 import 'package:zystock/features/detail/broker/panel_broker_summary.dart';
 import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/detail/panel_ml_riwayat.dart';
+import 'package:zystock/core/broker/cakupan_hari.dart';
+import 'package:zystock/core/indikator/sr_fibo.dart';
+import 'package:zystock/features/detail/broker/rentang_broker.dart';
+import 'package:zystock/features/utama/teknikal/format_teknikal.dart';
 import 'package:zystock/features/detail/panel_watchlist_detail.dart';
 import 'package:zystock/features/detail/panel_teknikal_detail.dart';
 import 'package:zystock/features/detail/pemilih_keadaan_broker.dart';
@@ -68,6 +73,7 @@ Finder _panel(String judulKapital) => find.ancestor(
     );
 
 void main() {
+  _n5();
   group('halaman Detail', () {
     testWidgets('semua panel tampil untuk saham terpilih (IHSG awalnya)',
         (tester) async {
@@ -79,26 +85,32 @@ void main() {
         'BROKER SUMMARY · STOCKBIT',
         'BERITA · BBCA',
         'ML · RIWAYAT PREDIKSI · BBCA',
-        'BROKER · NET 10 HARI',
+        'BIG PLAYER VS RITEL',
+        'BROKER · NET PER HARI',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
       }
     });
 
-    testWidgets('tata letak kanvas: baris 1 tinggi 860, kolom kanan 396 '
-        '(teknikal 268), baris 2 tinggi 330 dengan ML 420 dan net 10 hari 420',
-        (tester) async {
-      await _bukaDetail(tester);
-      expect(_ukuran(tester, _panel('CHART · BBCA')).height, 860);
+    testWidgets('tata letak kanvas: baris 1 tinggi 900, kolom kanan 396 '
+        '(teknikal setinggi isi), baris 2 dan 3 tinggi 380', (tester) async {
+      await _bukaDetail(tester, ukuran: const Size(1440, 2000));
+      expect(_ukuran(tester, _panel('CHART · BBCA')).height, 900);
       final teknikal = _ukuran(tester, _panel('TEKNIKAL · BBCA'));
-      expect(teknikal, const Size(396, 268));
+      expect(teknikal.width, 396);
+      expect(teknikal.height, lessThan(300));
       final broker = _ukuran(tester, _panel('BROKER SUMMARY · STOCKBIT'));
       expect(broker.width, 396);
-      expect(broker.height, 860 - 268 - 6);
-      expect(_ukuran(tester, _panel('BERITA · BBCA')).height, 330);
+      expect(broker.height, 900 - teknikal.height - 6);
+      expect(_ukuran(tester, _panel('BROKER · NET PER HARI')),
+          const Size(420, 380));
+      expect(_ukuran(tester, _panel('BIG PLAYER VS RITEL')).height, 380);
       expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
-          const Size(420, 330));
-      expect(_ukuran(tester, _panel('BROKER · NET 10 HARI')), const Size(420, 330));
+          const Size(420, 380));
+      expect(_ukuran(tester, _panel('BERITA · BBCA')).height, 380);
+      // Teknikal dan swing berdampingan dengan broker net per hari di baris 2.
+      expect(find.byType(PanelSwingRingkas), findsOneWidget);
+      expect(_ukuran(tester, find.byType(PanelSwingRingkas)).width, 480);
       // 1440 - 12 (padding) - 396 - 6 = 1026; watchlist terbuka (256 + 6)
       // mengambil sebagian: 764 untuk chart.
       expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
@@ -133,24 +145,23 @@ void main() {
       expect(find.textContaining('BB 20,2'), findsOneWidget);
     });
 
-    testWidgets('panel Teknikal punya 10 baris sesuai kanvas', (tester) async {
+    testWidgets('panel Teknikal punya baris sesuai revisi (Stoch RSI dan S/R pivot, tanpa RSI 14)', (tester) async {
       await _bukaDetail(tester);
       final baris = find.descendant(
         of: find.byType(PanelTeknikalDetail),
         matching: find.byType(BarisTeknikal),
       );
-      expect(baris, findsNWidgets(10));
+      expect(baris, findsNWidgets(9));
       for (final l in [
         'Tutup vs MA20',
         'MA20 / MA50',
-        'RSI 14',
+        'Stoch RSI %K / %D',
         'MACD / sinyal',
         'Histogram',
         'Bollinger %B',
         'ATR 14',
         'Volume vs rata² 20h',
-        'Support 20h',
-        'Resist 20h',
+        'Support/Resist terdekat (pivot)',
       ]) {
         expect(
           find.descendant(of: find.byType(PanelTeknikalDetail), matching: find.text(l)),
@@ -174,7 +185,7 @@ void main() {
       expect(find.text('Detail hanya untuk saham'), findsOneWidget);
       expect(find.text(pesanDetailHanyaSaham), findsOneWidget);
       expect(find.byType(PanelMlRiwayat), findsNothing);
-      expect(find.byType(PanelBrokerNet10), findsNothing);
+      expect(find.byType(PanelNetPerHari), findsNothing);
       // Kolom "Cari kode" hanya ada di keadaan ini, supaya bisa keluar dari IHSG.
       expect(find.byType(BarCariKode), findsOneWidget);
     });
@@ -280,11 +291,11 @@ void main() {
       }
     });
 
-    testWidgets('memilih keadaan mengubah kedua panel broker', (tester) async {
+    testWidgets('memilih keadaan mengubah panel Broker summary', (tester) async {
       await _bukaDetail(tester);
       await tester.tap(find.text('BBCA').first);
       await tester.pumpAndSettle();
-      expect(find.textContaining('LENGKAP'), findsNWidgets(2));
+      expect(find.textContaining('LENGKAP'), findsOneWidget);
 
       for (final (tombol, tag) in [
         ('Sebagian', 'SEBAGIAN'),
@@ -299,12 +310,6 @@ void main() {
               of: find.byType(PanelBrokerSummary), matching: find.textContaining(tag)),
           findsOneWidget,
           reason: '$tombol: ringkasan',
-        );
-        expect(
-          find.descendant(
-              of: find.byType(PanelBrokerNet10), matching: find.textContaining(tag)),
-          findsOneWidget,
-          reason: '$tombol: net 10 hari',
         );
       }
     });
@@ -333,6 +338,63 @@ void main() {
         find.descendant(of: panel, matching: find.text('Bukan saran investasi.')),
         findsOneWidget,
       );
+    });
+  });
+}
+
+void _n5() {
+  group('N5: rentang bersama dan Big player vs ritel', () {
+    testWidgets('rentang dibagi dua panel; 7D menulis "7D · -", bukan 0',
+        (tester) async {
+      await _bukaDetail(tester, ukuran: const Size(1440, 2000));
+      expect(find.text('7D · -'), findsNothing);
+      final d7 = find.text('7D');
+      expect(d7, findsNWidgets(2));
+      await tester.tap(d7.first);
+      await tester.pumpAndSettle();
+      // Satu state: kedua panel menampilkan keterangan.
+      expect(find.text('7D · -'), findsNWidgets(2));
+      await tester.tap(find.text('Latest').first);
+      await tester.pumpAndSettle();
+      expect(find.text('7D · -'), findsNothing);
+    });
+
+    testWidgets('BIG dan RITEL tanpa data ditulis "-"', (tester) async {
+      await _bukaDetail(tester, ukuran: const Size(1440, 2000));
+      expect(_semantik('BIG: -'), findsOneWidget);
+      expect(_semantik('RITEL: -'), findsOneWidget);
+      expect(find.text('Menunggu definisi net (Q5)'), findsOneWidget);
+    });
+
+    test('keteranganRentang', () {
+      expect(keteranganRentang(RentangBroker.latest), isNull);
+      expect(keteranganRentang(RentangBroker.m1), '1M · -');
+      expect(
+        keteranganRentang(
+          RentangBroker.m1,
+          cakupan: const CakupanHari(terisi: 11, total: 21),
+        ),
+        '1M · 11 dari 21 hari bursa terisi',
+      );
+    });
+  });
+
+  group('N5: baris teknikal baru', () {
+    test('Stoch RSI: kata menyertai warna', () {
+      expect(selStochRsi(85, 80).kata, 'jenuh beli');
+      expect(selStochRsi(15, 20).kata, 'jenuh jual');
+      expect(selStochRsi(50, 55).kata, 'netral');
+      expect(selStochRsi(null, 50).kosong, isTrue);
+      expect(selStochRsi(85.25, 80.5).teks, '85,3 / 80,5');
+    });
+
+    test('S/R terdekat: sisi kosong ditulis "-"', () {
+      expect(selSrTerdekat('BBCA', null).kosong, isTrue);
+      final sel = selSrTerdekat(
+        'BBCA',
+        const HasilSr(support: [LevelSr(9000, 2)], resist: []),
+      );
+      expect(sel.teks, '9.000 / -');
     });
   });
 }

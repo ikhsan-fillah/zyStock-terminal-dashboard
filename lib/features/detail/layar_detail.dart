@@ -14,7 +14,9 @@ import '../../ui/komponen/zy_button.dart';
 import '../watchlist/data_universe.dart';
 import 'bar_cari_kode.dart';
 import 'panel_watchlist_detail.dart';
-import 'broker/panel_broker_net10.dart';
+import '../swing/panel_swing_ringkas.dart';
+import 'broker/panel_big_ritel.dart';
+import 'broker/panel_net_per_hari.dart';
 import 'broker/panel_broker_summary.dart';
 import 'panel_ml_riwayat.dart';
 import 'panel_teknikal_detail.dart';
@@ -23,15 +25,18 @@ import 'pemilih_keadaan_broker.dart';
 /// Ukuran tata letak Detail (kanvas), dalam piksel logis.
 abstract final class UkuranDetail {
   /// Tinggi baris 1 (chart | teknikal + broker summary).
-  static const double tinggiBaris1 = 860;
+  static const double tinggiBaris1 = 900;
 
-  /// Tinggi baris 2 (berita | ML riwayat | broker net 10 hari).
-  static const double tinggiBaris2 = 330;
+  /// Tinggi baris 2 (swing | big vs ritel | net per hari), baris 3 (ML | berita).
+  static const double tinggiBaris2 = 380;
 
   /// Lebar kolom kanan baris 1.
   static const double lebarKolomKanan = 396;
 
-  /// Lebar panel ML riwayat dan Broker net 10 hari.
+  /// Lebar panel Analisa swing (baris 2).
+  static const double lebarPanelSwing = 480;
+
+  /// Lebar panel ML riwayat dan Broker net per hari.
   static const double lebarPanelBawah = 420;
 
   /// Jarak antarpanel.
@@ -39,7 +44,7 @@ abstract final class UkuranDetail {
 
   /// Tinggi area gambar chart besar (baris 1 dikurangi header panel, judul
   /// harga, toolbar, dan legenda).
-  static const double tinggiChart = 700;
+  static const double tinggiChart = 740;
 }
 
 /// Halaman Detail saham untuk saham terpilih (bukan IHSG: indeks hanya dilihat
@@ -129,10 +134,7 @@ class LayarDetail extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(
-                        height: tinggiPanelTeknikalDetail,
-                        child: PanelTeknikalDetail(),
-                      ),
+                      PanelTeknikalDetail(),
                       SizedBox(height: j),
                       Expanded(child: PanelBrokerSummary()),
                     ],
@@ -147,17 +149,32 @@ class LayarDetail extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: PanelBerita()),
+                SizedBox(
+                  width: UkuranDetail.lebarPanelSwing,
+                  child: PanelSwingRingkas(),
+                ),
                 SizedBox(width: j),
+                Expanded(child: PanelBigRitel()),
+                SizedBox(width: j),
+                SizedBox(
+                  width: UkuranDetail.lebarPanelBawah,
+                  child: PanelNetPerHari(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: j),
+          const SizedBox(
+            height: UkuranDetail.tinggiBaris2,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 SizedBox(
                   width: UkuranDetail.lebarPanelBawah,
                   child: PanelMlRiwayat(),
                 ),
                 SizedBox(width: j),
-                SizedBox(
-                  width: UkuranDetail.lebarPanelBawah,
-                  child: PanelBrokerNet10(),
-                ),
+                Expanded(child: PanelBerita()),
               ],
             ),
           ),
