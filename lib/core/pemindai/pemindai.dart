@@ -12,6 +12,7 @@ class BarisPemindai {
   /// Membuat baris.
   const BarisPemindai({
     required this.kode,
+    this.tanggal,
     this.tutup,
     this.ubahPct,
     this.vsMa20Pct,
@@ -24,6 +25,10 @@ class BarisPemindai {
 
   /// Kode saham.
   final String kode;
+
+  /// Tanggal bursa angka baris ini (null = tidak diketahui, ditulis "-").
+  /// Dipakai untuk menilai kesegaran daftar (basi bila tertinggal).
+  final DateTime? tanggal;
 
   /// Harga tutup terakhir.
   final double? tutup;

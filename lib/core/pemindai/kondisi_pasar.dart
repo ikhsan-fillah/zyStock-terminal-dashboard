@@ -4,6 +4,8 @@
 /// Nilai null tidak dihitung ke kelompok mana pun (aturan d).
 library;
 
+import '../berita/hari_bursa.dart';
+import '../status/freshness_status.dart';
 import 'pemindai.dart';
 
 /// Ambang Stoch RSI kondisi pasar (revisi 4f: di atas 80, di bawah 20).
@@ -30,7 +32,16 @@ class KondisiPasar {
     required this.terisiStoch,
     required this.naikTerbesar,
     required this.turunTerbesar,
+    this.tanggalTerbaru,
+    this.terisiTanggal = 0,
   });
+
+  /// Tanggal data terbaru di antara saham pada daftar; null bila tak satu pun
+  /// membawa tanggal.
+  final DateTime? tanggalTerbaru;
+
+  /// Jumlah saham yang tanggalnya sama dengan [tanggalTerbaru].
+  final int terisiTanggal;
 
   /// Jumlah saham pada daftar.
   final int total;
@@ -93,6 +104,9 @@ KondisiPasar hitungKondisiPasar(List<BarisPemindai> daftar) {
       if (k < ambangJenuhJual) sb++;
     }
   }
+  final tanggalTerbaru = [
+    for (final b in daftar) ?b.tanggal,
+  ].fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
   final denganUbah = [
     for (final b in daftar)
       if (b.ubahPct != null && b.ubahPct!.isFinite) b,
@@ -120,7 +134,32 @@ KondisiPasar hitungKondisiPasar(List<BarisPemindai> daftar) {
     terisiStoch: ts,
     naikTerbesar: naikUrut.take(3).toList(),
     turunTerbesar: turunUrut.take(3).toList(),
+    tanggalTerbaru: tanggalTerbaru,
+    terisiTanggal: tanggalTerbaru == null
+        ? 0
+        : daftar.where((b) => b.tanggal == tanggalTerbaru).length,
   );
+}
+
+/// Status daftar angka harian dan panel Kondisi pasar (N10). Panel tanpa
+/// saklar, jadi `dimatikan` tidak pernah muncul.
+/// - kosong: daftar kosong.
+/// - basi: tanggal terbaru tertinggal dari [acuan] (acuan IHSG) lebih dari nol
+///   hari bursa.
+/// - sebagian: ada saham yang ubah harinya belum terisi, atau yang tanggalnya
+///   tertinggal dari tanggal terbaru daftar.
+/// - segar: selain itu.
+/// Tanpa tanggal sama sekali, basi tidak bisa dinilai: tidak pernah dilaporkan.
+FreshnessStatus statusKondisiPasar(KondisiPasar k, {DateTime? acuan}) {
+  if (k.total == 0) return FreshnessStatus.kosong;
+  final terbaru = k.tanggalTerbaru;
+  if (terbaru != null && acuan != null && selisihHariBursa(terbaru, acuan) > 0) {
+    return FreshnessStatus.basi;
+  }
+  if (k.terisiUbah < k.total || (terbaru != null && k.terisiTanggal < k.total)) {
+    return FreshnessStatus.sebagian;
+  }
+  return FreshnessStatus.segar;
 }
 
 // Urut stabil: kunci dulu, kode sebagai pemutus seri.

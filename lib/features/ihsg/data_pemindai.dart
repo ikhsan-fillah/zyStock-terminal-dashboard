@@ -22,6 +22,7 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
     for (final b in harian)
       BarisPemindai(
         kode: b.kode,
+        tanggal: b.tanggal,
         tutup: b.tutup,
         ubahPct: b.ubahPct,
         vsMa20Pct: b.vsMa20Pct,

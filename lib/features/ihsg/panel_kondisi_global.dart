@@ -7,7 +7,10 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/kondisi_pasar.dart';
 import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/pasar_global.dart';
+import '../../core/berita/hari_bursa.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/status/sumber_status.dart'
+    show tanggalSingkat, teksTertinggal;
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_status_tag.dart';
@@ -17,15 +20,6 @@ import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
 import 'data_pasar.dart';
 import 'panel_pemindai.dart' show teksPersenArah, warnaArah;
-
-/// Status panel Kondisi pasar dari [k]: kosong bila daftar kosong, sebagian
-/// bila ada saham yang ubahnya belum terisi, selain itu segar. Daftar harian
-/// belum membawa tanggal, jadi `basi` belum bisa dibedakan (K3).
-FreshnessStatus statusKondisiPasar(KondisiPasar k) {
-  if (k.total == 0) return FreshnessStatus.kosong;
-  if (k.terisiUbah < k.total) return FreshnessStatus.sebagian;
-  return FreshnessStatus.segar;
-}
 
 /// Teks "a dari t" untuk hitungan yang bergantung pada kolom terisi.
 String teksDariTerisi(int n, int terisi) => '$n dari $terisi terisi';
@@ -40,6 +34,7 @@ class PanelKondisiPasar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(kondisiPasarProvider);
+    final acuan = ref.watch(tanggalAcuanProvider);
     final k = data.value;
     return ZyPanel(
       judul: 'Kondisi pasar',
@@ -53,7 +48,7 @@ class PanelKondisiPasar extends ConsumerWidget {
                   label: 'BUKAN SELURUH BEI · ${k.total} SAHAM',
                 ),
                 const SizedBox(width: 4),
-                ZyStatusTag(statusKondisiPasar(k)),
+                ZyStatusTag(statusKondisiPasar(k, acuan: acuan)),
               ],
             ),
       child: data.when(
@@ -71,22 +66,47 @@ class PanelKondisiPasar extends ConsumerWidget {
                     'yang belum tersedia.',
                 status: FreshnessStatus.kosong,
               )
-            : _Isi(k: k),
+            : _Isi(k: k, acuan: acuan),
       ),
     );
   }
 }
 
+/// Keterangan tanggal data daftar: "Data per 20 Nov", ditambah
+/// "tertinggal n hari bursa" bila basi dan "n dari N saham pada tanggal itu"
+/// bila sebagian saham lebih lama. Null bila tak ada tanggal.
+String? teksTanggalKondisi(KondisiPasar k, DateTime? acuan) {
+  final t = k.tanggalTerbaru;
+  if (t == null) return null;
+  final bagian = <String>['Data per ${tanggalSingkat(t)}'];
+  final lag = acuan == null ? 0 : selisihHariBursa(t, acuan);
+  if (lag > 0) bagian.add(teksTertinggal(lag));
+  if (k.terisiTanggal < k.total) {
+    bagian.add('${k.terisiTanggal} dari ${k.total} saham pada tanggal itu');
+  }
+  return bagian.join(' · ');
+}
+
 class _Isi extends StatelessWidget {
-  const _Isi({required this.k});
+  const _Isi({required this.k, required this.acuan});
 
   final KondisiPasar k;
+  final DateTime? acuan;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (teksTanggalKondisi(k, acuan) case final teks?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              teks,
+              key: const ValueKey('tanggal-kondisi'),
+              style: ZyText.catatan,
+            ),
+          ),
         if (k.terisiUbah > 0) _BarProporsi(k: k),
         _Baris(
           'Naik · tetap · turun',

@@ -5,7 +5,8 @@ import 'package:zystock/core/pemindai/pemindai.dart';
 import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/features/ihsg/data_pasar.dart';
-import 'package:zystock/features/ihsg/panel_kondisi_global.dart';
+import 'package:zystock/features/ihsg/panel_kondisi_global.dart'
+    show teksTanggalKondisi;
 
 PriceBar _bar(String t, DateTime d, double? c) =>
     PriceBar(ticker: t, tradeDate: d, close: c);
@@ -73,6 +74,146 @@ void main() {
         ),
         FreshnessStatus.segar,
       );
+    });
+  });
+
+  group('status Kondisi pasar dan tanggal data (lima keadaan)', () {
+    final acuan = DateTime.utc(2026, 11, 20); // Jumat
+    BarisPemindai b(String kode, DateTime? t, {double? ubah = 1}) =>
+        BarisPemindai(kode: kode, tanggal: t, ubahPct: ubah);
+    FreshnessStatus status(List<BarisPemindai> d, [DateTime? a]) =>
+        statusKondisiPasar(hitungKondisiPasar(d), acuan: a);
+
+    test('tanggal terbaru dan jumlah saham pada tanggal itu', () {
+      final k = hitungKondisiPasar([
+        b('AAAA', acuan),
+        b('BBBB', DateTime.utc(2026, 11, 19)),
+        b('CCCC', acuan),
+        b('DDDD', null),
+      ]);
+      expect(k.tanggalTerbaru, acuan);
+      expect(k.terisiTanggal, 2);
+    });
+
+    test('tanpa tanggal sama sekali: tanggal terbaru null, bukan nol', () {
+      final k = hitungKondisiPasar([b('AAAA', null)]);
+      expect(k.tanggalTerbaru, isNull);
+      expect(k.terisiTanggal, 0);
+    });
+
+    test('segar: semua pada tanggal acuan', () {
+      expect(
+        status([b('A', acuan), b('B', acuan)], acuan),
+        FreshnessStatus.segar,
+      );
+    });
+
+    test('sebagian: ada saham yang tanggalnya lebih lama', () {
+      expect(
+        status([b('A', acuan), b('B', DateTime.utc(2026, 11, 19))], acuan),
+        FreshnessStatus.sebagian,
+      );
+    });
+
+    test('sebagian: ubah harian belum terisi', () {
+      expect(
+        status([b('A', acuan), b('B', acuan, ubah: null)], acuan),
+        FreshnessStatus.sebagian,
+      );
+    });
+
+    test(
+      'basi: data tertinggal dari acuan IHSG; akhir pekan tidak dihitung',
+      () {
+        final kamis = DateTime.utc(2026, 11, 19);
+        expect(status([b('A', kamis)], acuan), FreshnessStatus.basi);
+        // Acuan Senin, data Jumat: Senin satu hari bursa setelah Jumat.
+        expect(
+          status([
+            b('A', DateTime.utc(2026, 11, 20)),
+          ], DateTime.utc(2026, 11, 23)),
+          FreshnessStatus.basi,
+        );
+        // Acuan Sabtu, data Jumat: sama-sama hari bursa Jumat, segar.
+        expect(
+          status([
+            b('A', DateTime.utc(2026, 11, 20)),
+          ], DateTime.utc(2026, 11, 21)),
+          FreshnessStatus.segar,
+        );
+      },
+    );
+
+    test('kosong: daftar kosong, apa pun acuannya', () {
+      expect(status(const [], acuan), FreshnessStatus.kosong);
+    });
+
+    test('dimatikan tidak pernah muncul (panel tanpa saklar)', () {
+      for (final d in [
+        const <BarisPemindai>[],
+        [b('A', acuan)],
+        [b('A', DateTime.utc(2026, 11, 10))],
+        [b('A', null)],
+      ]) {
+        expect(status(d, acuan), isNot(FreshnessStatus.dimatikan));
+      }
+    });
+
+    test('tanpa tanggal: basi tidak bisa dinilai, jadi tidak dilaporkan', () {
+      expect(status([b('A', null)], acuan), FreshnessStatus.segar);
+    });
+
+    test('tanpa acuan IHSG: basi tidak dilaporkan', () {
+      expect(
+        status([b('A', DateTime.utc(2026, 11, 1))]),
+        FreshnessStatus.segar,
+      );
+    });
+
+    test('teks tanggal: tanggal, tertinggal, dan sebagian', () {
+      final k = hitungKondisiPasar([
+        b('A', DateTime.utc(2026, 11, 18)),
+        b('B', DateTime.utc(2026, 11, 17)),
+      ]);
+      expect(
+        teksTanggalKondisi(k, acuan),
+        'Data per 18 Nov · tertinggal 2 hari bursa · 1 dari 2 saham pada tanggal itu',
+      );
+      expect(
+        teksTanggalKondisi(hitungKondisiPasar([b('A', null)]), acuan),
+        isNull,
+      );
+    });
+  });
+
+  group('statusAngkaHarian (baris Status data)', () {
+    final acuan = DateTime.utc(2026, 11, 20);
+
+    test('kosong: menunggu data harian', () {
+      final s = statusAngkaHarian(const [], acuan);
+      expect(s.status, FreshnessStatus.kosong);
+      expect(s.keterangan, contains('menunggu'));
+      expect(statusAngkaHarian(null, acuan).status, FreshnessStatus.kosong);
+    });
+
+    test('segar memuat jumlah saham dan tanggal', () {
+      final s = statusAngkaHarian([
+        BarisPemindai(kode: 'A', tanggal: acuan, ubahPct: 1),
+      ], acuan);
+      expect(s.status, FreshnessStatus.segar);
+      expect(s.keterangan, '1 saham · 20 Nov');
+    });
+
+    test('basi memuat tertinggal berapa hari bursa', () {
+      final s = statusAngkaHarian([
+        BarisPemindai(
+          kode: 'A',
+          tanggal: DateTime.utc(2026, 11, 18),
+          ubahPct: 1,
+        ),
+      ], acuan);
+      expect(s.status, FreshnessStatus.basi);
+      expect(s.keterangan, '1 saham · 18 Nov · tertinggal 2 hari bursa');
     });
   });
 

@@ -55,6 +55,7 @@ class HarianSahamRepositoryContoh implements HarianSahamRepository {
       hasil.add(
         BarisPemindai(
           kode: u.ticker,
+          tanggal: chart.bar.isEmpty ? null : chart.bar.last.tradeDate,
           tutup: tutup,
           ubahPct: ubah,
           vsMa20Pct: vs(r?.ma20),

@@ -4,6 +4,7 @@ import '../../core/berita/hari_bursa.dart';
 import '../../core/broker/info_data_hilang.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/kondisi_pasar.dart';
+import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/pasar_global.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart';
@@ -158,6 +159,30 @@ SumberStatus statusBrokerB(
   );
 }
 
+/// Status baris "Angka harian saham": sumbernya sama dengan Kondisi pasar
+/// ([statusKondisiPasar]). Keterangan memuat jumlah saham dan tanggal data;
+/// belum ada daftar: "menunggu data harian (K3)".
+SumberStatus statusAngkaHarian(List<BarisPemindai>? harian, DateTime? acuan) {
+  if (harian == null || harian.isEmpty) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'menunggu data harian (K3)',
+    );
+  }
+  final k = hitungKondisiPasar(harian);
+  final status = statusKondisiPasar(k, acuan: acuan);
+  final t = k.tanggalTerbaru;
+  final lag = t == null || acuan == null ? 0 : selisihHariBursa(t, acuan);
+  return statusDenganKata(
+    status: status,
+    tanggal: t,
+    hariTertinggal: lag,
+    kata:
+        '${harian.length} saham${t == null ? '' : ' · ${tanggalSingkat(t)}'}'
+        '${status == FreshnessStatus.basi && lag > 0 ? ' · ${teksTertinggal(lag)}' : ''}',
+  );
+}
+
 /// Satu baris "Status data hari ini".
 typedef BarisStatusData = ({String sumber, SumberStatus status});
 
@@ -186,15 +211,7 @@ final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
             sekarang: sekarang,
           );
     final harian = ref.watch(barisPemindaiProvider).value;
-    final saham = harian == null || harian.isEmpty
-        ? const SumberStatus(
-            status: FreshnessStatus.kosong,
-            keterangan: 'menunggu data harian (K3)',
-          )
-        : SumberStatus(
-            status: FreshnessStatus.segar,
-            keterangan: '${harian.length} saham',
-          );
+    final saham = statusAngkaHarian(harian, acuan);
     final berita = ref.watch(statusBeritaProvider).value;
     final semuaBerita = ref.watch(beritaSemuaProvider).value ?? const [];
     final sinyal = ref.watch(sinyalPasarProvider).value;
