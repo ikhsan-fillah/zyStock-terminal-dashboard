@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/ihsg/layar_ihsg.dart';
+import 'package:zystock/features/ihsg/panel_pemindai.dart';
 
 import '../shell/fake_harga.dart';
 
-Future<void> _buka(WidgetTester tester) async {
+Future<void> _buka(
+  WidgetTester tester, {
+  String mode = 'sample',
+  List<Override> tambahan = const [],
+}) async {
   tester.view.physicalSize = const Size(1440, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -15,12 +21,13 @@ Future<void> _buka(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         appConfigProvider.overrideWithValue(
-          const AppConfig(
+          AppConfig(
             supabaseUrl: '',
             supabasePublishableKey: '',
-            modeMentah: 'sample',
+            modeMentah: mode,
           ),
         ),
+        ...tambahan,
         hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
       ],
       child: const MaterialApp(home: Scaffold(body: LayarIhsg())),
@@ -59,18 +66,16 @@ void main() {
     expect(n, greaterThan(126));
   });
 
-  testWidgets('strip Hari ini: tren dan Stoch berkata; daftar saham "-"',
+  testWidgets('strip Hari ini: tren, Stoch berkata, arah dari angka harian',
       (tester) async {
     await _buka(tester);
     expect(find.text('Tren IHSG'), findsOneWidget);
-    expect(
-      find.textContaining(RegExp(r'NAIK|TURUN|CAMPURAN')),
-      findsWidgets,
-    );
+    expect(find.textContaining(RegExp(r'NAIK|TURUN|CAMPURAN')), findsWidgets);
     expect(find.textContaining(RegExp(r'jenuh beli|jenuh jual|netral')),
         findsWidgets);
     expect(find.text('Naik / turun / tetap'), findsOneWidget);
-    expect(find.textContaining('MENUNGGU DATA HARIAN'), findsOneWidget);
+    expect(find.textContaining('MENUNGGU DATA HARIAN'), findsNothing);
+    expect(find.textContaining('▲ '), findsWidgets);
   });
 
   testWidgets('panel Teknikal IHSG: baris sesuai revisi', (tester) async {
@@ -86,5 +91,52 @@ void main() {
     ]) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
+  });
+
+  group('N9: Pemindai dan Peta panas', () {
+    testWidgets('n dari N di kedua panel; cari dibagi bersama', (tester) async {
+      await _buka(tester);
+      expect(find.text('13 dari 13'), findsNWidgets(2));
+      final kolom = find.byType(TextField).first;
+      await tester.enterText(kolom, 'bb');
+      await tester.pumpAndSettle();
+      // BBCA, BBRI.
+      expect(find.text('2 dari 13'), findsNWidgets(2));
+      expect(find.text('BUKAN SELURUH BEI · 13 SAHAM'), findsOneWidget);
+    });
+
+    testWidgets('klik judul kolom mengurutkan dan klik lagi membalik',
+        (tester) async {
+      await _buka(tester);
+      double y(String kode) => tester
+          .getTopLeft(find.descendant(
+              of: find.byType(PanelPemindai), matching: find.text(kode)))
+          .dy;
+      final judul = find.bySemanticsLabel(RegExp('Urutkan menurut Kode'));
+      await tester.ensureVisible(judul);
+      await tester.pumpAndSettle();
+      await tester.tap(judul);
+      await tester.pumpAndSettle();
+      expect(y('AALI'), lessThan(y('ADRO')));
+      await tester.tap(judul);
+      await tester.pumpAndSettle();
+      expect(y('UNVR'), lessThan(y('TLKM')));
+    });
+
+    testWidgets('klik ubin menampilkan ringkasan dan tautan ke Detail',
+        (tester) async {
+      await _buka(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp('^TLKM, ubah')));
+      await tester.pumpAndSettle();
+      expect(find.text('Buka di Detail saham'), findsOneWidget);
+      expect(find.textContaining('vs MA20'), findsWidgets);
+    });
+
+    testWidgets('live tanpa angka harian server: keadaan kosong, bukan 0',
+        (tester) async {
+      await _buka(tester, mode: 'live');
+      expect(find.text('Belum ada angka harian'), findsNWidgets(2));
+      expect(find.text(pesanBelumAdaAngkaHarian), findsNWidgets(2));
+    });
   });
 }

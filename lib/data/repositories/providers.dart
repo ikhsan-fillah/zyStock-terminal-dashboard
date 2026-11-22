@@ -14,6 +14,9 @@ import 'broker_repository.dart';
 import 'broker_repository_contoh.dart';
 import 'broker_repository_live.dart';
 import 'harga_repository.dart';
+import 'harian_saham_repository.dart';
+import 'harian_saham_repository_contoh.dart';
+import 'harian_saham_repository_live.dart';
 import 'harga_repository_contoh.dart';
 import 'harga_repository_live.dart';
 import 'ml_repository.dart';
@@ -95,6 +98,15 @@ final universeRepositoryProvider = Provider<UniverseRepository>((ref) {
     ModeData.sample => const UniverseRepositoryContoh(),
     ModeData.live || null =>
       UniverseRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori angka harian semua saham (Pemindai, Peta panas) sesuai mode.
+final harianSahamRepositoryProvider = Provider<HarianSahamRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const HarianSahamRepositoryContoh(),
+    ModeData.live || null => const HarianSahamRepositoryLive(),
   };
 });
 

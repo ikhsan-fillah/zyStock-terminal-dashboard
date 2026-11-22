@@ -10,6 +10,9 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../detail/panel_teknikal_detail.dart';
 import '../utama/chart/data_chart.dart';
+import 'data_pemindai.dart';
+import 'panel_peta_panas.dart';
+import 'panel_pemindai.dart';
 import '../utama/panel_chart.dart';
 import '../utama/teknikal/data_teknikal.dart';
 
@@ -20,6 +23,9 @@ abstract final class UkuranIhsg {
 
   /// Tinggi baris hero dan teknikal.
   static const double tinggiBarisA = 640;
+
+  /// Tinggi baris Peta panas.
+  static const double tinggiBarisB = 400;
 
   /// Lebar kolom kanan.
   static const double lebarKolomKanan = 396;
@@ -73,6 +79,10 @@ class LayarIhsg extends ConsumerWidget {
               ],
             ),
           ),
+          SizedBox(height: UkuranIhsg.jarak),
+          SizedBox(height: UkuranIhsg.tinggiBarisB, child: PanelPetaPanas()),
+          SizedBox(height: UkuranIhsg.jarak),
+          PanelPemindai(),
         ],
       ),
     );
@@ -97,6 +107,17 @@ class StripHariIni extends ConsumerWidget {
         ?.stochK
         .lastOrNull;
     final zona = zonaStoch(k);
+    final daftar = ref.watch(barisPemindaiProvider).value;
+    final arah = daftar == null || daftar.isEmpty
+        ? null
+        : hitungArahSaham([for (final b in daftar) b.ubahPct]);
+    final teksArah = arah == null
+        ? teksKosong
+        : '▲ ${arah.naik} · ▼ ${arah.turun} · ◆ ${arah.tetap}'
+              '${arah.terisi < arah.total ? ' (dari ${arah.terisi} terisi)' : ''}';
+    final teksPerhatian = daftar == null || daftar.isEmpty
+        ? teksKosong
+        : '${daftar.where((b) => b.perhatian).length}';
     return Container(
       height: UkuranIhsg.tinggiStrip,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -117,13 +138,14 @@ class StripHariIni extends ConsumerWidget {
                 ? teksKosong
                 : '${formatDesimal(k, 1)} · ${zona!.kata}',
           ),
-          const _Butir(judul: 'Naik / turun / tetap', nilai: teksKosong),
-          const _Butir(judul: 'Perlu perhatian', nilai: teksKosong),
+          _Butir(judul: 'Naik / turun / tetap', nilai: teksArah),
+          _Butir(judul: 'Perlu perhatian', nilai: teksPerhatian),
           const Spacer(),
-          const ZyTag(
-            ZyTagVarian.info,
-            label: 'DAFTAR SAHAM MENUNGGU DATA HARIAN (K3)',
-          ),
+          if (daftar == null || daftar.isEmpty)
+            const ZyTag(
+              ZyTagVarian.info,
+              label: 'DAFTAR SAHAM MENUNGGU DATA HARIAN (K3)',
+            ),
         ],
       ),
     );
