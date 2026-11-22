@@ -14,6 +14,7 @@ import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/berita/data_berita.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
 import 'package:zystock/features/berita/logika_berita.dart' show beritaPanel;
+import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/berita/panel_berita.dart';
 import 'package:zystock/features/berita/panel_pratinjau_berita.dart';
 import 'package:zystock/features/berita/tanda_sentimen.dart';
@@ -86,6 +87,11 @@ NewsItem _berita(String id, {String? url, SentimenLabel? label, String? kode}) =
       kodeSaham: kode,
       label: label,
     );
+
+class _PilihCuan extends SahamTerpilihNotifier {
+  @override
+  String build() => 'CUAN';
+}
 
 void main() {
   group('Halaman Berita (mode sample)', () {
@@ -394,15 +400,60 @@ void main() {
   });
 
   group('panel Berita Utama dan Detail (sample)', () {
-    testWidgets('IHSG: tepat 5 berita dan tautan Lihat semua', (tester) async {
+    testWidgets('IHSG: berita 7 hari bursa (maks. 12) dan tautan Lihat semua', (tester) async {
       await _pasang(tester, isi: const PanelBerita());
       expect(
         find.descendant(
             of: find.byType(PanelBerita), matching: find.byType(TandaSentimen)),
-        findsNWidgets(PanelBerita.jumlah),
+        findsNWidgets(beritaPanel(
+          BeritaRepositoryContoh.buat(),
+          '^JKSE',
+          acuan: DateTime.utc(2026, 11, 17),
+          batas: PanelBerita.batasDaftar,
+        ).length),
       );
+      expect(find.textContaining('dinilai'), findsWidgets);
       expect(find.text('Lihat semua →'), findsOneWidget);
       expect(find.text('JUDUL CONTOH'), findsOneWidget);
+    });
+  });
+
+  group('N7: panel Berita (daftar 12, cakupan, sentimen)', () {
+    testWidgets('14 berita: 12 dalam daftar yang bisa digulir, 5 terlihat',
+        (tester) async {
+      await _pasang(
+        tester,
+        config: _live,
+        repo: _Repo([
+          for (var i = 0; i < 14; i++)
+            _berita('b$i', kode: '^JKSE', label: i < 6 ? SentimenLabel.positif : null),
+        ]),
+        tambahan: [beritaDinyalakanProvider.overrideWithValue(true)],
+        isi: const PanelBerita(),
+      );
+      final daftar = find.byKey(const ValueKey('daftar-berita'));
+      expect(tester.getSize(daftar).height, 5 * 34);
+      expect(
+        find.descendant(of: daftar, matching: find.byType(TandaSentimen)),
+        findsNWidgets(12),
+      );
+      // Tanpa log pengambilan: hari kosong "-", bukan 0.
+      expect(find.text('-'), findsWidgets);
+      expect(find.textContaining('dinilai'), findsOneWidget);
+    });
+
+    testWidgets('CUAN: peringatan salah cocok tampil', (tester) async {
+      await _pasang(
+        tester,
+        config: _live,
+        repo: _Repo([_berita('c', kode: 'CUAN')]),
+        tambahan: [
+          beritaDinyalakanProvider.overrideWithValue(true),
+          sahamTerpilihProvider.overrideWith(() => _PilihCuan()),
+        ],
+        isi: const PanelBerita(),
+      );
+      expect(find.text(pesanSalahCocokCuan), findsOneWidget);
     });
   });
 

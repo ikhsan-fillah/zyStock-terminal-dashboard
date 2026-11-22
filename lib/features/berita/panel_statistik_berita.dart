@@ -213,7 +213,8 @@ class PanelBeritaPerHari extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${formatTanggal(hari.first.tanggal)} sampai '
+                  'Total ${hari.every((h) => h.jumlah == null) ? teksKosong : formatInt(hari.fold<int>(0, (a, h) => a + (h.jumlah ?? 0)))} '
+                  'berita · ${formatTanggal(hari.first.tanggal)} sampai '
                   '${formatTanggal(hari.last.tanggal)}. Hari tanpa berita '
                   'kosong ("-"), bukan 0.',
                   style: ZyText.catatan,

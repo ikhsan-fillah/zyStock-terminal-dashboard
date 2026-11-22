@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/news_item.dart';
@@ -50,8 +52,11 @@ class PanelBerita extends ConsumerWidget {
   /// Membuat panel.
   const PanelBerita({super.key});
 
-  /// Jumlah berita yang ditampilkan.
+  /// Jumlah baris yang terlihat tanpa menggulir.
   static const int jumlah = 5;
+
+  /// Paling banyak berita dalam daftar (7 hari bursa), sisanya digulir.
+  static const int batasDaftar = 12;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -136,9 +141,23 @@ class _Daftar extends StatelessWidget {
   final List<NewsItem> semua;
   final DateTime acuan;
 
+  /// Tinggi daftar: lima baris, sisanya digulir.
+  static const double tinggiDaftar = 5 * 34;
+
   @override
   Widget build(BuildContext context) {
-    final tampil = beritaPanel(semua, kode, acuan: acuan, batas: PanelBerita.jumlah);
+    final tampil = beritaPanel(
+      semua,
+      kode,
+      acuan: acuan,
+      batas: PanelBerita.batasDaftar,
+    );
+    final untukKode = [
+      for (final b in semua)
+        if (b.kodeSaham == kode &&
+            (kode != 'CUAN' || judulMenyebutKode(b.title, kode)))
+          b,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -149,12 +168,138 @@ class _Daftar extends StatelessWidget {
             status: FreshnessStatus.kosong,
           )
         else
-          for (final b in tampil) _BarisBerita(berita: b, kode: kode),
+          SizedBox(
+            height: tinggiDaftar,
+            child: SingleChildScrollView(
+              key: const ValueKey('daftar-berita'),
+              child: Column(
+                children: [
+                  for (final b in tampil) _BarisBerita(berita: b, kode: kode),
+                ],
+              ),
+            ),
+          ),
         Align(
           alignment: Alignment.centerRight,
           child: _LihatSemua(kode: kode),
         ),
+        if (kode == 'CUAN')
+          const Padding(
+            padding: EdgeInsets.only(bottom: 4),
+            child: Text(pesanSalahCocokCuan, style: ZyText.catatan),
+          ),
+        _CakupanBerita(berita: untukKode, acuan: acuan),
       ],
+    );
+  }
+}
+
+/// Peringatan salah cocok untuk CUAN.
+const String pesanSalahCocokCuan =
+    'Kata "cuan" huruf kecil (untung) tidak dihitung; hanya "CUAN" huruf '
+    'besar utuh yang dianggap menyebut saham ini.';
+
+/// Info di bawah daftar: jumlah berita per hari bursa (7 hari) dan bar
+/// sentimen dengan segmen "belum dinilai" bergaris putus.
+class _CakupanBerita extends StatelessWidget {
+  const _CakupanBerita({required this.berita, required this.acuan});
+
+  final List<NewsItem> berita;
+  final DateTime acuan;
+
+  @override
+  Widget build(BuildContext context) {
+    // Log pengambilan (S8) belum dipetakan: hari kosong ditulis "-".
+    final hari = beritaPerHariBedaNol(berita, acuan);
+    final dalam = [
+      for (final h in hari) ?h.jumlah,
+    ].fold<int>(0, (a, b) => a + b);
+    final r = hitungSentimen([
+      for (final b in berita)
+        if (tanggalTerbit(b) case final t? when !t.isBefore(hari.first.tanggal))
+          b,
+    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            for (final h in hari)
+              Expanded(
+                child: Semantics(
+                  label:
+                      '${formatTanggal(h.tanggal)}: ${h.jumlah == null ? 'tidak ada data' : '${h.jumlah} berita'}',
+                  excludeSemantics: true,
+                  child: Column(
+                    children: [
+                      Text(
+                        h.jumlah == null ? teksKosong : '${h.jumlah}',
+                        style: ZyText.isiTabelAngka.copyWith(
+                          color: h.jumlah == null || h.jumlah == 0
+                              ? ZyColors.mute
+                              : ZyColors.text,
+                        ),
+                      ),
+                      Text('${h.tanggal.day}', style: ZyText.catatan),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '7 hari bursa · ${dalam == 0 ? teksKosong : formatInt(dalam)} berita',
+          style: ZyText.catatan,
+        ),
+        const SizedBox(height: 6),
+        BarSentimen(ringkasan: r),
+        const SizedBox(height: 2),
+        Text(teksDinilai(r), style: ZyText.catatan),
+      ],
+    );
+  }
+}
+
+/// Bar sentimen: positif, netral, negatif, dan "belum dinilai" bergaris putus
+/// (bukan netral). Tanpa berita: tidak ada bar, hanya "-".
+class BarSentimen extends StatelessWidget {
+  /// Membuat bar dari [ringkasan].
+  const BarSentimen({required this.ringkasan, super.key});
+
+  /// Hitungan per label.
+  final RingkasanSentimen ringkasan;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = ringkasan;
+    if (r.kosong) {
+      return const Text(teksKosong, style: ZyText.isiTabelAngka);
+    }
+    Widget segmen(int n, Color warna, {bool putus = false}) => n == 0
+        ? const SizedBox.shrink()
+        : Expanded(
+            flex: n,
+            child: Container(
+              height: 8,
+              decoration: BoxDecoration(
+                color: putus ? Colors.transparent : warna,
+                border: putus ? Border.all(color: ZyColors.mute) : null,
+              ),
+            ),
+          );
+    return Semantics(
+      label: 'Sentimen: ${r.positif} positif, ${r.netral} netral, '
+          '${r.negatif} negatif, ${r.belumDinilai} belum dinilai',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          segmen(r.positif, ZyColors.up),
+          segmen(r.netral, ZyColors.dim),
+          segmen(r.negatif, ZyColors.down),
+          segmen(r.belumDinilai, ZyColors.mute, putus: true),
+        ],
+      ),
     );
   }
 }

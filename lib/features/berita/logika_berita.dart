@@ -323,7 +323,9 @@ List<NewsItem> beritaPanel(
   final awal = awalPeriode(acuan, 7);
   final hasil = [
     for (final b in semua)
-      if (b.kodeSaham == kode)
+      // CUAN: "cuan" huruf kecil adalah kata gaul, bukan saham (N7).
+      if (b.kodeSaham == kode &&
+          (kode != 'CUAN' || judulMenyebutKode(b.title, kode)))
         if (tanggalTerbit(b) case final t? when !t.isBefore(awal)) b,
   ]..sort((a, b) => b.publishedAt!.compareTo(a.publishedAt!));
   return hasil.length > batas ? hasil.sublist(0, batas) : hasil;
@@ -404,3 +406,45 @@ HargaSekitarBerita? hargaSekitarBerita(
         sesudah < ada.length ? ubah(ada[sesudah].tutup, ada[i].tutup) : null,
   );
 }
+
+/// Jumlah berita per hari bursa untuk [hari] hari terakhir (N7), dengan
+/// pembeda "0" dan "-" (aturan d):
+/// - ada berita: jumlahnya;
+/// - tidak ada berita dan hari itu tercatat DIAMBIL ([hariDiambil], dari log
+///   pengambilan): 0, yaitu pengambilan berjalan tanpa hasil;
+/// - tidak ada berita dan [hariDiambil] null atau tidak memuat hari itu: null
+///   (ditulis "-"), karena tidak bisa dibedakan dari hari yang tidak diambil.
+///
+/// Sumber log (`news_fetch_log`) belum dipetakan (S8, PERLU DICEK), jadi
+/// pemanggil live masih mengirim null.
+List<HariBerita> beritaPerHariBedaNol(
+  Iterable<NewsItem> berita,
+  DateTime acuan, {
+  int hari = 7,
+  Set<DateTime>? hariDiambil,
+}) {
+  final dasar = beritaPerHari(berita, acuan, hari: hari);
+  return [
+    for (final h in dasar)
+      (
+        tanggal: h.tanggal,
+        jumlah:
+            h.jumlah ?? ((hariDiambil?.contains(h.tanggal) ?? false) ? 0 : null),
+      ),
+  ];
+}
+
+/// Berita yang dinilai: bukan "belum dinilai".
+int jumlahDinilai(RingkasanSentimen r) => r.total - r.belumDinilai;
+
+/// Keterangan "n dari N dinilai". Tanpa berita: "-".
+String teksDinilai(RingkasanSentimen r) =>
+    r.kosong ? teksKosong : '${jumlahDinilai(r)} dari ${r.total} dinilai';
+
+/// Apakah [judul] benar-benar menyebut saham [kode]. Untuk CUAN, kata gaul
+/// "cuan" (untung) tidak dihitung: hanya "CUAN" huruf besar utuh yang cocok.
+/// Kode lain: cocok bila ada sebagai kata utuh huruf besar. Nama perusahaan
+/// belum dipakai (PERLU DICEK: tidak ada daftar nama di kontrak).
+bool judulMenyebutKode(String judul, String kode) =>
+    RegExp('(?<![A-Za-z0-9])${RegExp.escape(kode)}(?![A-Za-z0-9])')
+        .hasMatch(judul);

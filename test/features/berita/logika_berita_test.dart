@@ -225,4 +225,57 @@ void main() {
       expect(hargaSekitarBerita(bar, DateTime.utc(2026, 10, 1)), isNull);
     });
   });
+
+  group('N7: nol vs tidak ada data, dinilai, CUAN', () {
+    test('hari tanpa berita: "-" bila tak diketahui, 0 bila tercatat diambil',
+        () {
+      final semua = [_b('a', terbit: _t(17), kode: 'BBCA')];
+      final tanpaLog = beritaPerHariBedaNol(semua, _acuan);
+      expect(tanpaLog, hasLength(7));
+      expect(tanpaLog.last.jumlah, 1);
+      expect(tanpaLog.first.jumlah, isNull);
+
+      final hariAmbil = {for (final h in tanpaLog) h.tanggal};
+      final denganLog =
+          beritaPerHariBedaNol(semua, _acuan, hariDiambil: hariAmbil);
+      expect(denganLog.last.jumlah, 1);
+      expect(denganLog.first.jumlah, 0);
+    });
+
+    test('n dari N dinilai; tanpa berita "-"', () {
+      final r = hitungSentimen([
+        _b('1', label: SentimenLabel.positif),
+        _b('2', label: SentimenLabel.negatif),
+        _b('3'),
+      ]);
+      expect(jumlahDinilai(r), 2);
+      expect(teksDinilai(r), '2 dari 3 dinilai');
+      expect(teksDinilai(hitungSentimen(const [])), '-');
+    });
+
+    test('CUAN: "cuan" huruf kecil bukan saham; "CUAN" utuh cocok', () {
+      expect(judulMenyebutKode('Investor raup cuan besar', 'CUAN'), isFalse);
+      expect(judulMenyebutKode('Cuan lagi di pasar', 'CUAN'), isFalse);
+      expect(judulMenyebutKode('Saham CUAN naik 5%', 'CUAN'), isTrue);
+      expect(judulMenyebutKode('CUANTUM rilis', 'CUAN'), isFalse);
+    });
+
+    test('beritaPanel CUAN menyaring judul gaul dan batas 12', () {
+      NewsItem c(String id, String judul) => NewsItem(
+            id: id,
+            url: 'https://contoh.invalid/$id',
+            title: judul,
+            publishedAt: DateTime.utc(2026, 11, 17, int.parse(id)),
+            kodeSaham: 'CUAN',
+          );
+      final semua = [c('1', 'raup cuan'), c('2', 'CUAN umumkan dividen')];
+      final hasil = beritaPanel(semua, 'CUAN', acuan: _acuan);
+      expect(hasil.map((e) => e.id), ['2']);
+      final banyak = [
+        for (var i = 0; i < 15; i++)
+          _b('$i', terbit: DateTime.utc(2026, 11, 17, i), kode: 'BBCA'),
+      ];
+      expect(beritaPanel(banyak, 'BBCA', acuan: _acuan, batas: 12), hasLength(12));
+    });
+  });
 }
