@@ -141,6 +141,37 @@ void main() {
       final s = statusBrokerB([(kode: 'A', data: data(acuan))], acuan);
       expect(s.status, FreshnessStatus.segar);
       expect(s.keterangan, startsWith('1 dari 1 saham ber-B'));
+      expect(s.keterangan, isNot(contains('perlu cek')));
+    });
+
+    test('jumlah perlu cek ikut di keterangan; 0 sungguhan ditulis 0', () {
+      final dua = statusBrokerB(
+        [(kode: 'A', data: data(acuan))],
+        acuan,
+        perluCek: 4,
+      );
+      expect(dua.keterangan, endsWith('· 4 perlu cek'));
+      final nol = statusBrokerB(
+        [(kode: 'A', data: data(acuan))],
+        acuan,
+        perluCek: 0,
+      );
+      expect(nol.keterangan, endsWith('· 0 perlu cek'));
+    });
+  });
+
+  group('totalPerluCek', () {
+    test('menjumlahkan yang terbaca dan melewati yang null', () {
+      expect(totalPerluCek([1, null, 2, 0]), 3);
+    });
+
+    test('null bila tak satu pun terbaca, bukan 0', () {
+      expect(totalPerluCek(const []), isNull);
+      expect(totalPerluCek([null, null]), isNull);
+    });
+
+    test('semua terbaca nol memberi 0', () {
+      expect(totalPerluCek([0, 0]), 0);
     });
   });
 }

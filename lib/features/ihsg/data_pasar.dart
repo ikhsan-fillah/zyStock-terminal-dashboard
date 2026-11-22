@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/berita/hari_bursa.dart';
+import '../../core/broker/info_data_hilang.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/kondisi_pasar.dart';
 import '../../core/pemindai/pasar_global.dart';
@@ -10,6 +11,7 @@ import '../../data/models/broker_models.dart';
 import '../../data/models/news_item.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
+import '../detail/broker/data_broker.dart';
 import '../berita/data_berita.dart';
 import '../berita/logika_berita.dart';
 import '../swing/data_swing.dart';
@@ -74,13 +76,51 @@ final ringkasanBrokerBProvider =
       ]);
     }, retry: (_, _) => null);
 
+/// Jumlah hari broker berstatus "perlu cek" dijumlahkan dari saham ber-B.
+/// Saham yang cakupannya tidak terbaca (null) dilewati; null bila tak satu pun
+/// terbaca, supaya "tidak ada data" tidak tampil sebagai 0.
+int? totalPerluCek(Iterable<int?> perSaham) {
+  final ada = [for (final n in perSaham) ?n];
+  return ada.isEmpty ? null : ada.fold<int>(0, (a, b) => a + b);
+}
+
+/// Jumlah hari "perlu cek" broker (investor `all`) di seluruh saham ber-B,
+/// dari `v_broker_streak` (cadangan: dihitung dari strip `v_broker_coverage`).
+/// Gagal baca satu saham dilewati, bukan galat seluruh angka.
+final perluCekBrokerBProvider = FutureProvider<int?>((ref) async {
+  final wl = await ref.watch(watchlistProvider.future);
+  final kode = [
+    for (final i in wl)
+      if (i.isActive != false && i.brokerCollect == true) i.ticker,
+  ]..sort();
+  final hasil = await Future.wait([
+    for (final k in kode)
+      ref
+          .watch(infoDataBrokerProvider(k).future)
+          .then<int?>(
+            (info) =>
+                info.streak?.jumlahPerluCek ??
+                (info.hari.isEmpty
+                    ? null
+                    : info.hari
+                          .where((h) => keadaanSel(h) == KeadaanSel.perluCek)
+                          .length),
+          )
+          .catchError((Object _) => null),
+  ]);
+  return totalPerluCek(hasil);
+}, retry: (_, _) => null);
+
 /// Status baris broker dari [daftar] saham ber-B. Kosong bila tidak ada saham
 /// ber-B atau tak satu pun punya data; sebagian bila hanya sebagian;
 /// basi bila data terbaru tertinggal dari [acuan]; selain itu segar.
+/// [perluCek] (null = tidak terbaca) ditambahkan ke keterangan; "0" berarti
+/// terbaca dan tidak ada yang perlu dicek.
 SumberStatus statusBrokerB(
   List<({String kode, BrokerRingkasan? data})> daftar,
-  DateTime? acuan,
-) {
+  DateTime? acuan, {
+  int? perluCek,
+}) {
   if (daftar.isEmpty) {
     return const SumberStatus(
       status: FreshnessStatus.kosong,
@@ -113,7 +153,8 @@ SumberStatus statusBrokerB(
     tanggal: terbaru,
     kata:
         '${ada.length} dari ${daftar.length} saham ber-B · '
-        '${tanggalSingkat(terbaru)}',
+        '${tanggalSingkat(terbaru)}'
+        '${perluCek == null ? '' : ' · $perluCek perlu cek'}',
   );
 }
 
@@ -123,8 +164,7 @@ typedef BarisStatusData = ({String sumber, SumberStatus status});
 /// Status data hari ini: satu baris per sumber, acuan IHSG (N10).
 ///
 /// Baris broker dihitung dari ringkasan terbaru saham ber-B (batch tangkapan
-/// baru). `v_broker_coverage` dan `v_broker_streak` ada di Supabase tetapi
-/// belum dibaca; jumlah "perlu cek" belum ditampilkan.
+/// baru); jumlah "perlu cek" dari `v_broker_streak` ([perluCekBrokerBProvider]).
 final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
   ref,
 ) {
@@ -161,6 +201,7 @@ final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
     final analisa = ref.watch(swingSemuaProvider).value;
     final brokerAsync = ref.watch(ringkasanBrokerBProvider);
     final brokerB = brokerAsync.value;
+    final perluCek = ref.watch(perluCekBrokerBProvider).value;
     return [
       (sumber: 'Harga IHSG (Yahoo)', status: harga),
       (sumber: 'Teknikal IHSG', status: harga),
@@ -177,7 +218,7 @@ final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
                 status: FreshnessStatus.kosong,
                 keterangan: 'memuat',
               )
-            : statusBrokerB(brokerB, acuan),
+            : statusBrokerB(brokerB, acuan, perluCek: perluCek),
       ),
       (
         sumber: 'Berita',
