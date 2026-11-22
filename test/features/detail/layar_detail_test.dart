@@ -116,8 +116,8 @@ void main() {
       expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
     });
 
-    testWidgets('tidak overflow pada ukuran minimum 1100x700', (tester) async {
-      await _bukaDetail(tester, ukuran: const Size(1100, 700));
+    testWidgets('tidak overflow pada ukuran minimum 1280x700 (K9)', (tester) async {
+      await _bukaDetail(tester, ukuran: const Size(1280, 700));
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('BBCA').first);
       await tester.pumpAndSettle();

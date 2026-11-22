@@ -1,8 +1,11 @@
 /// Penanggalan hari bursa untuk halaman Berita.
 ///
-/// Kalender libur BEI belum ada (PERLU DICEK): "hari bursa" di sini berarti
-/// hari kerja Senin sampai Jumat, libur bursa tidak diperhitungkan.
+/// "Hari bursa" berarti Senin sampai Jumat yang bukan libur bursa. Kalender
+/// libur BEI tercatat untuk 2026 saja (`libur_bursa.dart`, dari IDX); tahun
+/// lain hanya melewati akhir pekan.
 library;
+
+import 'libur_bursa.dart';
 
 /// Tanggal WIB (UTC+7) dari [waktu], sebagai tanggal UTC tanpa jam.
 DateTime tanggalWib(DateTime waktu) {
@@ -10,11 +13,13 @@ DateTime tanggalWib(DateTime waktu) {
   return DateTime.utc(w.year, w.month, w.day);
 }
 
-/// Apakah [tanggal] jatuh pada Senin sampai Jumat.
+/// Apakah [tanggal] hari bursa: Senin sampai Jumat dan bukan libur bursa.
 bool hariKerja(DateTime tanggal) =>
-    tanggal.weekday != DateTime.saturday && tanggal.weekday != DateTime.sunday;
+    tanggal.weekday != DateTime.saturday &&
+    tanggal.weekday != DateTime.sunday &&
+    !liburBursa(tanggal);
 
-/// Hari kerja terakhir pada atau sebelum [acuan] (tanggal UTC tanpa jam).
+/// Hari bursa terakhir pada atau sebelum [acuan] (tanggal UTC tanpa jam).
 DateTime hariKerjaTerakhir(DateTime acuan) {
   var t = DateTime.utc(acuan.year, acuan.month, acuan.day);
   while (!hariKerja(t)) {

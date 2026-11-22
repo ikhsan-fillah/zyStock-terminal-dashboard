@@ -28,7 +28,7 @@ abstract interface class BrokerLanjutanRepository {
   /// Net per hari bursa untuk [ticker], paling banyak [hari] hari terbaru,
   /// urut naik. Hari tanpa batch tidak muncul (ditulis bolong, bukan 0).
   /// `netSemuaLot` dari batch investor `all`; `netAsingLot` dari batch investor
-  /// `foreign` pada hari yang sama (USULAN, Q5: filter Foreign), null bila
+  /// `foreign` pada hari yang sama (PUTUSAN Ikhsan 22 Nov 2026, Q5: net asing = net filter Foreign), null bila
   /// batch itu tidak ada. Batch `perlu_cek` bertanda `lengkap` false.
   Future<List<NetHarianBroker>> netHarian(String ticker, {int hari = 30});
 

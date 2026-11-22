@@ -32,7 +32,7 @@ Dicatat di P1 (19 Nov 2026). Dipasang dengan `flutter pub add`; versi di `pubspe
 ## Verifikasi P1
 - `flutter run --help` di Flutter 3.47.5 memuat `--dart-define-from-file=<.json|.env>`. Perintah `flutter run -d windows --dart-define-from-file=<json> --dart-define=DATA_MODE=sample` dijalankan dan membuka jendela "zyStock".
 - Jika `--dart-define` dan file memakai kunci sama, `--dart-define` menang (kata `flutter run --help`).
-- Ukuran jendela terukur: awal 1440x900, dipaksa mengecil berhenti di 1100x700 (skala DPI 100%).
+- Ukuran jendela terukur: awal 1440x900, dipaksa mengecil berhenti di 1100x700 (skala DPI 100%). Sejak 22 Nov 2026 (K9) minimum dinaikkan ke 1280x700 di `windows/runner/main.cpp`; belum diukur ulang di jendela sungguhan.
 
 ## Fonta (P2)
 Dibundel lokal di `assets/fonts/` (tanpa `google_fonts`), didaftarkan di `pubspec.yaml`. Lisensi SIL OFL 1.1 di `assets/fonts/LICENSE` dan ikut terkemas sebagai aset.

@@ -2,8 +2,8 @@
 /// Claude) untuk bar status. Murni Dart.
 ///
 /// Semua fungsi di sini USULAN sampai Ikhsan menyetujui (keputusan-implementasi
-/// bagian 3). Kalender libur BEI belum ada (PERLU DICEK): "hari bursa" berarti
-/// Senin sampai Jumat, jadi libur bursa tidak diperhitungkan.
+/// bagian 3). "Hari bursa" berarti Senin sampai Jumat yang bukan libur bursa;
+/// kalender libur BEI tercatat untuk 2026 saja (`core/berita/libur_bursa.dart`).
 library;
 
 import '../berita/hari_bursa.dart';
@@ -57,7 +57,7 @@ String teksTertinggal(int hari) => 'tertinggal $hari hari bursa';
 /// Hari bursa terakhir yang SEHARUSNYA sudah punya data pada [sekarang]
 /// (instan; dikonversi ke WIB): hari ini bila hari kerja dan jam WIB sudah
 /// mencapai [jamBatasCronWib]; selain itu hari kerja terakhir sebelum hari ini.
-/// Akhir pekan tidak pernah jadi hari bursa. Libur BEI tidak diperhitungkan.
+/// Akhir pekan dan libur BEI (kalender 2026) tidak pernah jadi hari bursa.
 DateTime hariBursaSeharusnya(DateTime sekarang) {
   final wib = sekarang.toUtc().add(const Duration(hours: 7));
   final hariIni = DateTime.utc(wib.year, wib.month, wib.day);
