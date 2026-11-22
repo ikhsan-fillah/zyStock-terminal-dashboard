@@ -27,7 +27,7 @@ Yang BELUM diperiksa terhadap server sungguhan: semua kueri baru (`news_item`, `
 
 | ID | Isi | Memblokir |
 |---|---|---|
-| K4 | Sumber klasifikasi sektor (IDX-IC atau 10 kelompok) | Orbit T0 |
+| K4b | 51 saham di database belum ada di berkas sektor IDX-IC (daftar di `docs/permintaan-skema.md` bagian G); isi atau "Lainnya" | Orbit T0 |
 | K14 | Tempat simpan hasil analisa swing | Tidak memblokir tahap N |
 | S3 | Rentang broker 7D, 1M, 3M | Kategori BIG dan RITEL per rentang, bar top 5 selain Latest, kolom kategori Pemindai |
 | S5 (K3) | Angka harian dan sinyal di server | N9 dan N10 live, kolom Sinyal, Orbit T1 |
