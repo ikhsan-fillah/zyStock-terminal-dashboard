@@ -1,0 +1,146 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/status/freshness_status.dart';
+import 'package:zystock/data/models/broker_models.dart';
+import 'package:zystock/data/models/json_helper.dart';
+import 'package:zystock/data/repositories/broker_repository_live.dart';
+import 'package:zystock/features/ihsg/data_pasar.dart';
+
+Map<String, dynamic> _batch({
+  Object? rangeEnd = '2026-11-20',
+  Object? nBuy = 25,
+  Object? nSell = 18,
+  Object? summary = const {'buyer': 55, 'seller': 18, 'net_volume': 566687},
+}) => {
+  'id': 'b1',
+  'range_end': rangeEnd,
+  'n_buy': nBuy,
+  'n_sell': nSell,
+  'summary': summary,
+};
+
+Map<String, dynamic> _baris(String kode, String side, {Object? lot = 5500}) => {
+  'broker_code': kode,
+  'side': side,
+  'rank_in_side': 1,
+  'lot': lot,
+  'value_idr': 191400000,
+  'avg_price': '351',
+};
+
+void main() {
+  group('BrokerRow.fromSummaryRow', () {
+    test('mengurai baris dengan tanggal dari batch', () {
+      final r = BrokerRow.fromSummaryRow(
+        _baris('PD', 'buy'),
+        tanggal: DateTime.utc(2026, 11, 20),
+      );
+      expect(r.kodeBroker, 'PD');
+      expect(r.sisi, SisiBroker.beli);
+      expect(r.tanggal, DateTime.utc(2026, 11, 20));
+      expect((r.lot, r.nilaiIdr, r.rataRataHarga), (5500, 191400000, 351));
+      expect(r.asing, isNull);
+    });
+
+    test('lot kosong menjadi null, bukan 0; side asing melempar', () {
+      final t = DateTime.utc(2026, 11, 20);
+      expect(
+        BrokerRow.fromSummaryRow(
+          _baris('PD', 'buy', lot: null),
+          tanggal: t,
+        ).lot,
+        isNull,
+      );
+      expect(
+        () => BrokerRow.fromSummaryRow(_baris('PD', 'x'), tanggal: t),
+        throwsA(isA<ParsingGalat>()),
+      );
+    });
+
+    test('kolom select tanpa bintang', () {
+      expect(BrokerRow.kolomSelectSummaryRow, isNot(contains('*')));
+    });
+  });
+
+  group('BrokerRepositoryLive.susunBatch', () {
+    test('memisah beli dan jual, kualitas dari n dan ringkasan', () {
+      final r = BrokerRepositoryLive.susunBatch('BBCA', _batch(), [
+        _baris('PD', 'buy'),
+        _baris('XL', 'sell'),
+        _baris('IN', 'buy'),
+      ])!;
+      expect(r.tanggal, DateTime.utc(2026, 11, 20));
+      expect([for (final b in r.beli) b.kodeBroker], ['PD', 'IN']);
+      expect([for (final b in r.jual) b.kodeBroker], ['XL']);
+      expect(r.kualitas.brokerTerbaca, 43);
+      expect(r.kualitas.brokerTotal, 73);
+    });
+
+    test('net semua dan net asing tidak diisi (K2, Q5 belum dikunci)', () {
+      final r = BrokerRepositoryLive.susunBatch('BBCA', _batch(), [
+        _baris('PD', 'buy'),
+      ])!;
+      expect(r.netSemuaLot, isNull);
+      expect(r.netAsingLot, isNull);
+    });
+
+    test('ringkasan atau jumlah hilang: kualitas null, bukan 0', () {
+      final r = BrokerRepositoryLive.susunBatch(
+        'BBCA',
+        _batch(summary: null, nBuy: null),
+        [_baris('PD', 'buy')],
+      )!;
+      expect(r.kualitas.brokerTerbaca, isNull);
+      expect(r.kualitas.brokerTotal, isNull);
+    });
+
+    test('tanpa baris atau tanpa range_end: null', () {
+      expect(
+        BrokerRepositoryLive.susunBatch('BBCA', _batch(), const []),
+        isNull,
+      );
+      expect(
+        BrokerRepositoryLive.susunBatch('BBCA', _batch(rangeEnd: null), [
+          _baris('PD', 'buy'),
+        ]),
+        isNull,
+      );
+    });
+  });
+
+  group('statusBrokerB', () {
+    BrokerRingkasan data(DateTime t) => BrokerRingkasan(
+      ticker: 'X',
+      tanggal: t,
+      beli: const [],
+      jual: const [],
+    );
+    final acuan = DateTime.utc(2026, 11, 20);
+
+    test('kosong tanpa saham ber-B atau tanpa data', () {
+      expect(statusBrokerB(const [], acuan).status, FreshnessStatus.kosong);
+      expect(
+        statusBrokerB([(kode: 'A', data: null)], acuan).status,
+        FreshnessStatus.kosong,
+      );
+    });
+
+    test('sebagian, basi, segar', () {
+      expect(
+        statusBrokerB([
+          (kode: 'A', data: data(acuan)),
+          (kode: 'B', data: null),
+        ], acuan).status,
+        FreshnessStatus.sebagian,
+      );
+      expect(
+        statusBrokerB([
+          (kode: 'A', data: data(DateTime.utc(2026, 11, 18))),
+        ], acuan).status,
+        FreshnessStatus.basi,
+      );
+      final s = statusBrokerB([(kode: 'A', data: data(acuan))], acuan);
+      expect(s.status, FreshnessStatus.segar);
+      expect(s.keterangan, startsWith('1 dari 1 saham ber-B'));
+    });
+  });
+}

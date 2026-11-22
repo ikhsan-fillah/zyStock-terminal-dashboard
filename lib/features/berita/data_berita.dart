@@ -72,3 +72,15 @@ final statusBeritaProvider = Provider<AsyncValue<FreshnessStatus>>((ref) {
 final bukaTautanProvider = Provider<Future<bool> Function(Uri)>(
   (ref) => (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
+
+/// Tanggal yang tercatat diambil di log pengambilan berita untuk satu kode. Gagal baca atau
+/// berita dimatikan: himpunan kosong, jadi hari tanpa berita ditulis "-".
+final hariDiambilBeritaProvider =
+    FutureProvider.family<Set<DateTime>, String>((ref, kode) async {
+  if (!ref.watch(beritaAktifProvider)) return const {};
+  try {
+    return await ref.watch(logBeritaRepositoryProvider).hariDiambil(kode);
+  } on Object {
+    return const {};
+  }
+}, retry: (_, _) => null);

@@ -9,6 +9,7 @@ import 'package:zystock/data/models/news_item.dart';
 import 'package:zystock/data/repositories/berita_repository.dart';
 import 'package:zystock/data/repositories/berita_repository_contoh.dart';
 import 'package:zystock/data/repositories/berita_repository_live.dart';
+import 'package:zystock/data/repositories/log_berita_repository_live.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/berita/data_berita.dart';
@@ -502,33 +503,56 @@ void main() {
     });
   });
 
-  group('BeritaRepositoryLive memakai kolom yang ada', () {
-    test('baris market_news: kode, cuplikan, label null (Q8)', () async {
-      final hasil = await BeritaRepositoryLive.muat(
-        (dari, sampai) async => dari > 0
-            ? []
-            : [
-                {
-                  'id': 1,
-                  'url': 'https://contoh.invalid/1',
-                  'title': 'Judul',
-                  'source': 'CNBC',
-                  'published_at': '2026-11-17T05:00:00Z',
-                  'sentiment': 0.4,
-                  'topics': ['a'],
-                  'fetched_at': '2026-11-17T06:00:00Z',
-                  'kolom_ekstra': 'diabaikan',
-                },
-              ],
-        batas: 10,
+  group('BeritaRepositoryLive memakai news_item dan news_ticker', () {
+    Map<String, dynamic> item(int id, {String? kolomEkstra}) => {
+      'id': id,
+      'url': 'https://contoh.invalid/$id',
+      'title': 'Judul $id',
+      'source': 'CNBC',
+      'published_at': '2026-11-17T05:00:00Z',
+      'snippet': 'Cuplikan $id',
+      'fetched_at': '2026-11-17T06:00:00Z',
+      'sentiment_score': 0.4,
+      'summary_ai': null,
+      'model': null,
+      'prompt_version': null,
+      'kolom_ekstra': ?kolomEkstra,
+    };
+
+    test('kode dari tag: saham didahulukan, IHSG menjadi ^JKSE, tanpa tag null',
+        () {
+      final hasil = BeritaRepositoryLive.susun(
+        [item(1), item(2), item(3), item(4, kolomEkstra: 'diabaikan')],
+        [
+          {'news_id': 1, 'ticker': 'IHSG'},
+          {'news_id': 1, 'ticker': 'BBCA'},
+          {'news_id': 2, 'ticker': 'IHSG'},
+          {'news_id': 3, 'ticker': ' '},
+        ],
       );
-      expect(hasil, hasLength(1));
-      expect(hasil.first.kodeSaham, isNull);
-      expect(hasil.first.cuplikan, isNull);
-      expect(hasil.first.label, isNull);
-      expect(hasil.first.ringkasanAi, isNull);
-      // sentiment numerik tidak dikonversi menjadi label.
-      expect(hasil.first.sentiment, 0.4);
+      expect([for (final b in hasil) b.kodeSaham], ['BBCA', '^JKSE', null, null]);
+    });
+
+    test('kolom baru terbaca; label null (kosakata belum diketahui)', () {
+      final b = BeritaRepositoryLive.susun([item(1)], const []).single;
+      expect(b.id, '1');
+      expect(b.cuplikan, 'Cuplikan 1');
+      expect(b.sentiment, 0.4);
+      expect(b.label, isNull);
+      expect(b.ringkasanAi, isNull);
+    });
+  });
+
+  group('LogBeritaRepositoryLive.susun', () {
+    test('hanya baris ok benar; hari dengan ok salah saja tidak dihitung', () {
+      final hasil = LogBeritaRepositoryLive.susun([
+        {'run_date': '2026-11-22', 'ok': true},
+        {'run_date': '2026-11-21', 'ok': false},
+        {'run_date': '2026-11-20', 'ok': false},
+        {'run_date': '2026-11-20', 'ok': true},
+        {'run_date': null, 'ok': true},
+      ]);
+      expect(hasil, {DateTime.utc(2026, 11, 22), DateTime.utc(2026, 11, 20)});
     });
   });
 }

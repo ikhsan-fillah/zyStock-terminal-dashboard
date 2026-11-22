@@ -1,3 +1,4 @@
+import '../../core/idx/kode_saham.dart';
 import 'json_helper.dart';
 
 /// Label sentimen berita. Berita gagal dinilai = [belumDinilai] (tag
@@ -64,6 +65,48 @@ class NewsItem {
     );
   }
 
+  /// Membaca baris `news_item` (skema baru, dicek lewat SELECT baca-saja 22 Nov
+  /// 2026). Wajib: `id`, `url`, `title`. [kodeSaham] berasal dari
+  /// `news_ticker` (lihat [pilihKodeBerita]).
+  ///
+  /// `sentiment_label` BELUM dipetakan: nilainya belum pernah terisi (semua
+  /// null saat dicek), jadi kosakatanya PERLU DICEK. Label tetap null
+  /// ("belum dinilai"); `sentiment_score` dibaca apa adanya.
+  factory NewsItem.dariNewsItem(
+    Map<String, dynamic> json, {
+    String? kodeSaham,
+  }) {
+    final p = PembacaJson(tabelNewsItem, json);
+    return NewsItem(
+      id: p.teks('id'),
+      url: p.teks('url'),
+      title: p.teks('title'),
+      source: p.teksOpsional('source'),
+      publishedAt: p.waktuOpsional('published_at'),
+      sentiment: p.desimalOpsional('sentiment_score'),
+      fetchedAt: p.waktuOpsional('fetched_at'),
+      kodeSaham: kodeSaham,
+      cuplikan: p.teksOpsional('snippet'),
+      ringkasanAi: p.teksOpsional('summary_ai'),
+      namaModel: p.teksOpsional('model'),
+      versiPrompt: p.teksOpsional('prompt_version'),
+    );
+  }
+
+  /// Memilih satu kode untuk berita dari [tag] (kolom `ticker` di
+  /// `news_ticker`). Kode saham didahulukan; hanya `IHSG` menjadi
+  /// [kodeIhsgYahoo]; tanpa tag null. Saat dicek tidak ada berita dengan dua
+  /// saham, jadi pilihan ini tidak menghilangkan kaitan saham; 14 berita
+  /// bertag saham dan IHSG kehilangan kaitan IHSG-nya.
+  static String? pilihKodeBerita(Iterable<String> tag) {
+    final urut = tag.map((t) => t.trim()).where((t) => t.isNotEmpty).toList()
+      ..sort();
+    for (final t in urut) {
+      if (t != 'IHSG') return t;
+    }
+    return urut.isEmpty ? null : kodeIhsgYahoo;
+  }
+
   /// `topics` bisa larik atau teks tunggal; tipe kolomnya tidak tercatat
   /// (PERLU DICEK).
   static List<String>? _topik(PembacaJson p) {
@@ -77,6 +120,17 @@ class NewsItem {
 
   /// Nama tabel.
   static const String tabel = 'market_news';
+
+  /// Tabel berita baru.
+  static const String tabelNewsItem = 'news_item';
+
+  /// Tabel kaitan berita dan kode (`news_id`, `ticker`, `match_method`).
+  static const String tabelNewsTicker = 'news_ticker';
+
+  /// Kolom `news_item` untuk `select(...)`, satu per satu.
+  static const String kolomSelectNewsItem =
+      'id, url, title, source, published_at, snippet, fetched_at, '
+      'sentiment_score, summary_ai, model, prompt_version';
 
   /// Kolom untuk `select(...)`, satu per satu.
   static const String kolomSelect =

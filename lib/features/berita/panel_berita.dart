@@ -188,7 +188,7 @@ class _Daftar extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 4),
             child: Text(pesanSalahCocokCuan, style: ZyText.catatan),
           ),
-        _CakupanBerita(berita: untukKode, acuan: acuan),
+        _CakupanBerita(berita: untukKode, acuan: acuan, kode: kode),
       ],
     );
   }
@@ -201,16 +201,26 @@ const String pesanSalahCocokCuan =
 
 /// Info di bawah daftar: jumlah berita per hari bursa (7 hari) dan bar
 /// sentimen dengan segmen "belum dinilai" bergaris putus.
-class _CakupanBerita extends StatelessWidget {
-  const _CakupanBerita({required this.berita, required this.acuan});
+class _CakupanBerita extends ConsumerWidget {
+  const _CakupanBerita({
+    required this.berita,
+    required this.acuan,
+    required this.kode,
+  });
+
+  final String kode;
 
   final List<NewsItem> berita;
   final DateTime acuan;
 
   @override
-  Widget build(BuildContext context) {
-    // Log pengambilan (S8) belum dipetakan: hari kosong ditulis "-".
-    final hari = beritaPerHariBedaNol(berita, acuan);
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Hari tanpa berita: "0" bila log mencatat pengambilan, selain itu "-".
+    final hari = beritaPerHariBedaNol(
+      berita,
+      acuan,
+      hariDiambil: ref.watch(hariDiambilBeritaProvider(kode)).value,
+    );
     final dalam = [
       for (final h in hari) ?h.jumlah,
     ].fold<int>(0, (a, b) => a + b);

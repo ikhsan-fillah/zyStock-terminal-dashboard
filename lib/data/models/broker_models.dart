@@ -52,6 +52,38 @@ class BrokerRow {
     );
   }
 
+  /// Membaca baris `broker_summary_row` (skema baru, dicek SELECT baca-saja
+  /// 22 Nov 2026): `broker_code`, `side` (`buy`|`sell`), `lot`, `value_idr`,
+  /// `avg_price`. Tanggal tidak ada di baris; ia berasal dari `range_end`
+  /// batas (`broker_capture_batch`), jadi dikirim lewat [tanggal]. Penanda
+  /// asing tidak ada (Q5): null.
+  factory BrokerRow.fromSummaryRow(
+    Map<String, dynamic> json, {
+    required DateTime tanggal,
+  }) {
+    final p = PembacaJson(tabelSummaryRow, json);
+    final side = p.teks('side').trim();
+    return BrokerRow(
+      kodeBroker: p.teks('broker_code'),
+      sisi: switch (side) {
+        'buy' => SisiBroker.beli,
+        'sell' => SisiBroker.jual,
+        _ => throw const ParsingGalat(tabelSummaryRow, 'side', 'nilai tidak dikenal'),
+      },
+      tanggal: tanggal,
+      lot: p.desimalOpsional('lot'),
+      nilaiIdr: p.desimalOpsional('value_idr'),
+      rataRataHarga: p.desimalOpsional('avg_price'),
+    );
+  }
+
+  /// Nama tabel `broker_summary_row`.
+  static const String tabelSummaryRow = 'broker_summary_row';
+
+  /// Kolom `broker_summary_row` untuk `select(...)`, satu per satu.
+  static const String kolomSelectSummaryRow =
+      'broker_code, side, rank_in_side, lot, value_idr, avg_price';
+
   /// Nama tabel `broker_daily`.
   static const String tabelBrokerDaily = 'broker_daily';
 

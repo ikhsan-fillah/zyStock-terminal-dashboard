@@ -6,6 +6,7 @@ import '../../core/pemindai/kondisi_pasar.dart';
 import '../../core/pemindai/pasar_global.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart';
+import '../../data/models/broker_models.dart';
 import '../../data/models/news_item.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
@@ -52,14 +53,78 @@ FreshnessStatus statusPasarGlobal(List<BarisGlobal> baris, DateTime? acuan) {
   return FreshnessStatus.segar;
 }
 
+/// Ringkasan broker terbaru tiap saham ber-B (null bila belum ada data).
+/// Hanya saham aktif dengan `broker_collect` benar; gagal baca satu saham
+/// menjadi null untuk saham itu, bukan galat seluruh daftar.
+final ringkasanBrokerBProvider =
+    FutureProvider<List<({String kode, BrokerRingkasan? data})>>((ref) async {
+      final wl = await ref.watch(watchlistProvider.future);
+      final kode = [
+        for (final i in wl)
+          if (i.isActive != false && i.brokerCollect == true) i.ticker,
+      ]..sort();
+      final repo = ref.watch(brokerRepositoryProvider);
+      return Future.wait([
+        for (final k in kode)
+          repo
+              .ringkasan(k)
+              .then<BrokerRingkasan?>((d) => d)
+              .catchError((Object _) => null)
+              .then((d) => (kode: k, data: d)),
+      ]);
+    }, retry: (_, _) => null);
+
+/// Status baris broker dari [daftar] saham ber-B. Kosong bila tidak ada saham
+/// ber-B atau tak satu pun punya data; sebagian bila hanya sebagian;
+/// basi bila data terbaru tertinggal dari [acuan]; selain itu segar.
+SumberStatus statusBrokerB(
+  List<({String kode, BrokerRingkasan? data})> daftar,
+  DateTime? acuan,
+) {
+  if (daftar.isEmpty) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'tidak ada saham ber-B',
+    );
+  }
+  final ada = [
+    for (final d in daftar)
+      if (d.data != null) d.data!,
+  ];
+  if (ada.isEmpty) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'belum ada data',
+    );
+  }
+  final terbaru = ada
+      .map((d) => d.tanggal)
+      .reduce((a, b) => a.isAfter(b) ? a : b);
+  final tertinggal = acuan == null || !acuan.isAfter(terbaru)
+      ? 0
+      : selisihHariBursa(terbaru, acuan);
+  final status = ada.length < daftar.length
+      ? FreshnessStatus.sebagian
+      : tertinggal > 0
+      ? FreshnessStatus.basi
+      : FreshnessStatus.segar;
+  return statusDenganKata(
+    status: status,
+    tanggal: terbaru,
+    kata:
+        '${ada.length} dari ${daftar.length} saham ber-B · '
+        '${tanggalSingkat(terbaru)}',
+  );
+}
+
 /// Satu baris "Status data hari ini".
 typedef BarisStatusData = ({String sumber, SumberStatus status});
 
 /// Status data hari ini: satu baris per sumber, acuan IHSG (N10).
 ///
-/// Baris broker belum dipetakan: `v_broker_coverage` dan `v_broker_streak`
-/// sudah ada di Supabase (dicek 22 Nov 2026) tetapi belum dibaca repositori,
-/// jadi ditulis "-" dengan keterangan, bukan angka karangan.
+/// Baris broker dihitung dari ringkasan terbaru saham ber-B (batch tangkapan
+/// baru). `v_broker_coverage` dan `v_broker_streak` ada di Supabase tetapi
+/// belum dibaca; jumlah "perlu cek" belum ditampilkan.
 final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
   ref,
 ) {
@@ -94,16 +159,25 @@ final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
     final semuaBerita = ref.watch(beritaSemuaProvider).value ?? const [];
     final sinyal = ref.watch(sinyalPasarProvider).value;
     final analisa = ref.watch(swingSemuaProvider).value;
+    final brokerAsync = ref.watch(ringkasanBrokerBProvider);
+    final brokerB = brokerAsync.value;
     return [
       (sumber: 'Harga IHSG (Yahoo)', status: harga),
       (sumber: 'Teknikal IHSG', status: harga),
       (sumber: 'Angka harian saham', status: saham),
       (
         sumber: 'Broker summary',
-        status: const SumberStatus(
-          status: FreshnessStatus.kosong,
-          keterangan: '- (belum dipetakan)',
-        ),
+        status: brokerAsync.hasError
+            ? const SumberStatus(
+                status: FreshnessStatus.kosong,
+                keterangan: 'gagal dibaca',
+              )
+            : brokerB == null
+            ? const SumberStatus(
+                status: FreshnessStatus.kosong,
+                keterangan: 'memuat',
+              )
+            : statusBrokerB(brokerB, acuan),
       ),
       (
         sumber: 'Berita',

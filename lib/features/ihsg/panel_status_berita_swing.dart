@@ -29,7 +29,7 @@ const _galat = ZyEmptyState(
 const _memuat = Text('Memuat…', style: ZyText.catatan);
 
 /// Panel Status data hari ini (N10): satu baris per sumber dengan tag status
-/// dan keterangan. Sumber yang belum dipetakan ditulis "-".
+/// dan keterangan. Keterangan kosong ditulis "-".
 class PanelStatusData extends ConsumerWidget {
   /// Membuat panel.
   const PanelStatusData({super.key});

@@ -166,7 +166,7 @@ void main() {
       expect(find.text('Kondisi pasar menunggu data harian'), findsOneWidget);
       expect(find.text('Naik · tetap · turun'), findsNothing);
       expect(find.text('Broker summary'), findsOneWidget);
-      expect(find.text('- (belum dipetakan)'), findsOneWidget);
+      expect(find.text('gagal dibaca'), findsOneWidget);
     });
   });
 }

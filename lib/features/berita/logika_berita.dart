@@ -415,8 +415,8 @@ HargaSekitarBerita? hargaSekitarBerita(
 /// - tidak ada berita dan [hariDiambil] null atau tidak memuat hari itu: null
 ///   (ditulis "-"), karena tidak bisa dibedakan dari hari yang tidak diambil.
 ///
-/// Sumber log (`news_fetch_log`) belum dipetakan (S8, PERLU DICEK), jadi
-/// pemanggil live masih mengirim null.
+/// Sumber log: `news_fetch_log` lewat `hariDiambilBeritaProvider` (satu
+/// kode per panggilan).
 List<HariBerita> beritaPerHariBedaNol(
   Iterable<NewsItem> berita,
   DateTime acuan, {

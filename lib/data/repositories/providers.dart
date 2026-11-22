@@ -10,6 +10,9 @@ import '../supabase/supabase_client_provider.dart';
 import 'berita_repository.dart';
 import 'berita_repository_contoh.dart';
 import 'berita_repository_live.dart';
+import 'log_berita_repository.dart';
+import 'log_berita_repository_contoh.dart';
+import 'log_berita_repository_live.dart';
 import 'broker_repository.dart';
 import 'broker_repository_contoh.dart';
 import 'broker_repository_live.dart';
@@ -167,13 +170,23 @@ final swingRepositoryProvider = Provider<SwingRepository>((ref) {
       : const SwingRepositoryLive();
 });
 
-/// Repositori berita sesuai mode. Live membaca `market_news` (dimatikan dan
-/// kosong sejak 18 Nov 2026, Q8); sample memakai berita contoh.
+/// Repositori berita sesuai mode. Live membaca `news_item` dan `news_ticker`
+/// (skema baru); sample memakai berita contoh.
 final beritaRepositoryProvider = Provider<BeritaRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const BeritaRepositoryContoh(),
     ModeData.live || null =>
       BeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Log pengambilan berita sesuai mode (membedakan "0" dan "-").
+final logBeritaRepositoryProvider = Provider<LogBeritaRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const LogBeritaRepositoryContoh(),
+    ModeData.live || null =>
+      LogBeritaRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
