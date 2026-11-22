@@ -10,7 +10,10 @@ import '../../ui/komponen/zy_empty_state.dart';
 import '../shell/saham_terpilih.dart';
 import '../berita/panel_berita.dart';
 import '../utama/panel_chart.dart';
+import '../../ui/komponen/zy_button.dart';
+import '../watchlist/data_universe.dart';
 import 'bar_cari_kode.dart';
+import 'panel_watchlist_detail.dart';
 import 'broker/panel_broker_net10.dart';
 import 'broker/panel_broker_summary.dart';
 import 'panel_ml_riwayat.dart';
@@ -56,6 +59,7 @@ class LayarDetail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kode = ref.watch(sahamTerpilihProvider);
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
+    final terbuka = ref.watch(watchlistTerbukaProvider);
     const j = UkuranDetail.jarak;
     if (isIndeks(kode)) {
       return const Padding(
@@ -79,31 +83,48 @@ class LayarDetail extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(child: BarCariKode()),
-              if (kDebugMode && sample) ...[
-                const SizedBox(width: 12),
-                const PemilihKeadaanBroker(),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          const SizedBox(
+          if (kDebugMode && sample) ...const [
+            Align(
+              alignment: Alignment.centerRight,
+              child: PemilihKeadaanBroker(),
+            ),
+            SizedBox(height: 8),
+          ],
+          SizedBox(
             height: UkuranDetail.tinggiBaris1,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (terbuka) ...const [
+                  SizedBox(
+                    width: lebarWatchlistDetail,
+                    child: PanelWatchlistDetail(),
+                  ),
+                  SizedBox(width: j),
+                ],
                 Expanded(
                   child: PanelChart(
                     tinggiChart: UkuranDetail.tinggiChart,
                     denganBollinger: true,
                     denganZoom: true,
+                    // Watchlist terbuka tidak mengecilkan candle: plot
+                    // menyempit, jadi hari yang terlihat berkurang (4d).
+                    selisihLebarPenuh:
+                        terbuka ? lebarWatchlistDetail + j : 0,
+                    tombolAwalJudul: ZyButton(
+                      label: terbuka ? '< Watchlist' : '> Watchlist',
+                      kecil: true,
+                      semanticLabel: terbuka
+                          ? 'Sembunyikan watchlist'
+                          : 'Tampilkan watchlist',
+                      onPressed: () => ref
+                          .read(watchlistTerbukaProvider.notifier)
+                          .balik(),
+                    ),
                   ),
                 ),
-                SizedBox(width: j),
-                SizedBox(
+                const SizedBox(width: j),
+                const SizedBox(
                   width: UkuranDetail.lebarKolomKanan,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,4 +1,5 @@
 import '../../core/idx/kode_saham.dart';
+import '../../core/watchlist/riwayat.dart';
 import '../../data/models/watchlist_item.dart';
 import '../../data/repositories/harga_repository.dart';
 import '../../data/repositories/watchlist_galat.dart';
@@ -34,6 +35,12 @@ final class TambahDitolak extends HasilTambah {
 const String pesanIhsgTersemat =
     'IHSG sudah tersemat di paling atas watchlist.';
 
+/// Pesan bila kode punya data tetapi belum cukup (masih backfill) dan
+/// penambahan menuntut riwayat cukup (Detail, N4).
+String pesanRiwayatBelumCukup(String kode) =>
+    '$kode belum punya riwayat cukup (masih backfill). Di Detail hanya saham '
+    'yang datanya sudah ada yang bisa ditambahkan.';
+
 /// Pesan bila kode sudah aktif di watchlist.
 String pesanSudahAda(String kode) => '$kode sudah ada di watchlist.';
 
@@ -42,6 +49,7 @@ String pesanSudahAda(String kode) => '$kode sudah ada di watchlist.';
 ///  b. belum ada di [aktif];
 ///  c. bukan IHSG;
 ///  d. punya bar di `price_history` (lewat [harga]);
+///  d2. bila [syaratRiwayatCukup]: riwayatnya tidak backfill (Detail, N4);
 ///  e. tulis lewat [watchlist] (satu-satunya penulisan yang diizinkan).
 ///
 /// Penolakan dikembalikan sebagai [TambahDitolak]. Galat jaringan atau RLS
@@ -52,6 +60,7 @@ Future<HasilTambah> tambahKeWatchlist(
   required List<WatchlistItem> aktif,
   required HargaRepository harga,
   required WatchlistRepository watchlist,
+  bool syaratRiwayatCukup = false,
 }) async {
   final hasil = validasiKode(masukan);
   if (hasil is KodeTidakValid) return TambahDitolak(hasil.pesan);
@@ -64,6 +73,14 @@ Future<HasilTambah> tambahKeWatchlist(
 
   final bar = await harga.bar(kode, jumlah: 1);
   if (bar.isEmpty) return TambahDitolak(pesanTidakAdaData(kode));
+
+  if (syaratRiwayatCukup) {
+    final segar = await harga.kesegaran(kode);
+    final status = statusRiwayat(nBars: segar?.nBars);
+    if (status != StatusRiwayat.cukup) {
+      return TambahDitolak(pesanRiwayatBelumCukup(kode));
+    }
+  }
 
   final tulis = await watchlist.tambah(kode);
   return switch (tulis) {

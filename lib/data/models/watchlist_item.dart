@@ -2,9 +2,8 @@ import 'json_helper.dart';
 
 /// Satu baris `watchlist` milik pengguna. `user_id` tidak dibaca.
 ///
-/// IHSG (`^JKSE`) hanya ada di aplikasi dan tidak masuk tabel ini. Tabel ini
-/// belum punya kolom penanda broker; kolom `broker_collect` diminta di
-/// `docs/permintaan-skema.md` (B5, Q3 disetujui Ikhsan).
+/// IHSG (`^JKSE`) hanya ada di aplikasi dan tidak masuk tabel ini. Kolom
+/// penanda broker `broker_collect` sudah ada di database (Q3, 22 Nov 2026).
 class WatchlistItem {
   /// Membuat item.
   const WatchlistItem({
@@ -32,10 +31,9 @@ class WatchlistItem {
   /// Nama tabel.
   static const String tabel = 'watchlist';
 
-  /// Kolom untuk `select(...)` (tanpa `user_id`). Sengaja TANPA
-  /// `broker_collect`: memilih kolom yang belum ada membuat seluruh permintaan
-  /// gagal. Tambahkan setelah kolomnya dibuat di database.
-  static const String kolomSelect = 'id, ticker, is_active, note, created_at';
+  /// Kolom untuk `select(...)` (tanpa `user_id`).
+  static const String kolomSelect =
+      'id, ticker, is_active, note, created_at, broker_collect';
 
   /// Kunci baris. Tipe kolom di database tidak tercatat di kontrak (PERLU
   /// DICEK), jadi dibaca sebagai teks.

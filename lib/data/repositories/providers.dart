@@ -31,6 +31,9 @@ import 'sumber_data_repository_live.dart';
 import 'swing_repository.dart';
 import 'swing_repository_contoh.dart';
 import 'swing_repository_live.dart';
+import 'universe_repository.dart';
+import 'universe_repository_contoh.dart';
+import 'universe_repository_live.dart';
 import 'watchlist_repository.dart';
 import 'watchlist_repository_contoh.dart';
 import 'watchlist_repository_live.dart';
@@ -82,6 +85,16 @@ final hargaRepositoryProvider = Provider<HargaRepository>((ref) {
     ModeData.sample => const HargaRepositoryContoh(),
     ModeData.live || null =>
       HargaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori daftar saham ber-data (universe watchlist Detail) sesuai mode.
+final universeRepositoryProvider = Provider<UniverseRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const UniverseRepositoryContoh(),
+    ModeData.live || null =>
+      UniverseRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

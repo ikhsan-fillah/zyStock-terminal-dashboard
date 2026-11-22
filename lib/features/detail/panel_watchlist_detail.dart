@@ -1,0 +1,442 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/format/format_angka.dart';
+import '../../core/idx/kode_saham.dart';
+import '../../core/status/freshness_status.dart';
+import '../../core/watchlist/riwayat.dart';
+import '../../core/watchlist/universe.dart';
+import '../../data/repositories/providers.dart';
+import '../../ui/komponen/zy_button.dart';
+import '../../ui/komponen/zy_empty_state.dart';
+import '../../ui/komponen/zy_focusable.dart';
+import '../../ui/komponen/zy_panel.dart';
+import '../../ui/komponen/zy_sparkline.dart';
+import '../../ui/komponen/zy_tag.dart';
+import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_text.dart';
+import '../shell/saham_terpilih.dart';
+import '../utama/data_utama.dart';
+import '../utama/ringkasan_harga.dart';
+import '../utama/teks_ubah.dart';
+import '../watchlist/data_universe.dart';
+import '../watchlist/form_tambah.dart';
+import '../watchlist/tambah_watchlist.dart';
+
+/// Lebar panel watchlist Detail (kanvas, revisi 4e).
+const double lebarWatchlistDetail = 256;
+
+const double _kKode = 42;
+const double _kSpark = 52;
+const double _kUbah = 66;
+const double _kB = 24;
+const double _kHapus = 20;
+
+/// Pesan bila B ditolak karena batas [maksBrokerWatchlist] tercapai.
+const String pesanBatasB =
+    'Batas B $maksBrokerWatchlist sudah tercapai. Lepas B pada saham lain dulu.';
+
+/// Panel watchlist di halaman Detail (N4). Urutan: judul + "+ Tambah", chip
+/// Semua/B, pesan galat, lalu tabel. IHSG tidak ada di sini (K8: tidak).
+///
+/// Satu-satunya tombol sembunyi ada di judul saham pada chart, bukan di panel.
+class PanelWatchlistDetail extends ConsumerStatefulWidget {
+  /// Membuat panel.
+  const PanelWatchlistDetail({super.key});
+
+  @override
+  ConsumerState<PanelWatchlistDetail> createState() => _PanelState();
+}
+
+class _PanelState extends ConsumerState<PanelWatchlistDetail> {
+  bool _formTerbuka = false;
+  String? _galat;
+  String? _sibukKode;
+
+  Future<void> _ubahB(BarisUniverse baris, List<BarisUniverse> daftar) async {
+    if (_sibukKode != null) return;
+    if (!baris.adaB && !bolehTambahB(daftar)) {
+      setState(() => _galat = pesanBatasB);
+      return;
+    }
+    final repo = ref.read(watchlistRepositoryProvider);
+    setState(() {
+      _sibukKode = baris.kode;
+      _galat = null;
+    });
+    try {
+      // Saham universe yang belum punya baris watchlist ditambahkan dulu.
+      if (!baris.diWatchlist) await repo.tambah(baris.kode);
+      await repo.ubahBroker(baris.kode, nilai: !baris.adaB);
+      if (!mounted) return;
+      ref.invalidate(watchlistProvider);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _galat = pesanGalatTulis(e));
+    } finally {
+      if (mounted) setState(() => _sibukKode = null);
+    }
+  }
+
+  Future<void> _hapus(BarisUniverse baris) async {
+    if (_sibukKode != null) return;
+    final repo = ref.read(watchlistRepositoryProvider);
+    setState(() {
+      _sibukKode = baris.kode;
+      _galat = null;
+    });
+    try {
+      await repo.nonaktifkan(baris.kode);
+      if (!mounted) return;
+      ref.invalidate(watchlistProvider);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _galat = pesanGalatTulis(e));
+    } finally {
+      if (mounted) setState(() => _sibukKode = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(daftarUniverseProvider);
+    final filter = ref.watch(filterUniverseProvider);
+    final daftar = async.value;
+    final judul = daftar == null
+        ? 'Watchlist'
+        : 'Watchlist · ${daftar.length} saham';
+    return ZyPanel(
+      judul: judul,
+      aksi: ZyButton(
+        label: '+ Tambah',
+        kecil: true,
+        selected: _formTerbuka,
+        semanticLabel: 'Tambah saham ke watchlist',
+        onPressed: () => setState(() => _formTerbuka = !_formTerbuka),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_formTerbuka)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: FormTambahWatchlist(
+                syaratRiwayatCukup: true,
+                onSelesai: () {
+                  ref.invalidate(universeMentahProvider);
+                  setState(() => _formTerbuka = false);
+                },
+              ),
+            ),
+          if (daftar != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  for (final f in FilterUniverse.values) ...[
+                    ZyButton(
+                      label: labelChip(f, daftar),
+                      kecil: true,
+                      selected: filter == f,
+                      onPressed: () =>
+                          ref.read(filterUniverseProvider.notifier).pilih(f),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  const Spacer(),
+                  Text(
+                    'Broker ${jumlahB(daftar)}/$maksBrokerWatchlist',
+                    style: ZyText.catatan,
+                  ),
+                ],
+              ),
+            ),
+          if (_galat != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  '✕ $_galat',
+                  style: ZyText.catatan.copyWith(color: ZyColors.down),
+                ),
+              ),
+            ),
+          const _Header(),
+          ...async.when(
+            loading: () => const [
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('Memuat watchlist…', style: ZyText.catatan),
+              ),
+            ],
+            error: (_, _) => const [
+              Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: ZyEmptyState(
+                  judul: 'Watchlist gagal dibaca',
+                  penjelasan: 'Daftar saham tidak bisa dibaca.',
+                  tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+                ),
+              ),
+            ],
+            data: (semua) {
+              final tampil = saringUniverse(semua, filter);
+              if (tampil.isEmpty) {
+                return const [
+                  Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: ZyEmptyState(
+                      judul: 'Tidak ada saham',
+                      penjelasan:
+                          'Belum ada saham yang cocok dengan filter ini.',
+                      status: FreshnessStatus.kosong,
+                    ),
+                  ),
+                ];
+              }
+              return [
+                for (final b in tampil)
+                  BarisWatchlistDetail(
+                    baris: b,
+                    sibuk: _sibukKode == b.kode,
+                    onB: () => _ubahB(b, semua),
+                    onHapus: () => _hapus(b),
+                  ),
+              ];
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    const gaya = ZyText.catatan;
+    return Container(
+      height: 22,
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      ),
+      child: const Row(
+        children: [
+          SizedBox(
+            width: _kKode,
+            child: Text('Kode', style: gaya),
+          ),
+          SizedBox(
+            width: _kSpark,
+            child: Text('20 hari', style: gaya),
+          ),
+          Expanded(
+            child: Text('Tutup', style: gaya, textAlign: TextAlign.right),
+          ),
+          SizedBox(
+            width: _kUbah,
+            child: Text('Ubah', style: gaya, textAlign: TextAlign.right),
+          ),
+          SizedBox(
+            width: _kB,
+            child: Text('B', style: gaya, textAlign: TextAlign.center),
+          ),
+          SizedBox(width: _kHapus),
+        ],
+      ),
+    );
+  }
+}
+
+/// Satu baris watchlist Detail: kode, grafik mini 20 hari, tutup, ubah,
+/// tombol B (bisa diklik), dan × (hanya untuk saham backfill).
+class BarisWatchlistDetail extends ConsumerWidget {
+  /// Membuat baris.
+  const BarisWatchlistDetail({
+    required this.baris,
+    required this.onB,
+    required this.onHapus,
+    this.sibuk = false,
+    super.key,
+  });
+
+  /// Data baris.
+  final BarisUniverse baris;
+
+  /// Klik tombol B.
+  final VoidCallback onB;
+
+  /// Klik ×.
+  final VoidCallback onHapus;
+
+  /// Sedang menulis (tombol dinonaktifkan).
+  final bool sibuk;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kode = baris.kode;
+    final terpilih = ref.watch(sahamTerpilihProvider) == kode;
+    final backfill = baris.backfill;
+    final bar = backfill ? null : ref.watch(barUtamaProvider(kode)).value;
+    final ringkasan = bar == null ? null : RingkasanHarga.dariBar(kode, bar);
+    final semua =
+        bar?.map((b) => b.close).whereType<double>().toList() ??
+        const <double>[];
+    final penutupan = semua.length > 20
+        ? semua.sublist(semua.length - 20)
+        : semua;
+    final nama = labelKode(kode);
+    final harga = backfill
+        ? 'riwayat belum cukup, backfill'
+        : ringkasan == null
+        ? 'tidak ada data'
+        : 'tutup ${formatHargaKode(kode, ringkasan.tutup)}';
+
+    return ZyFocusable(
+      selected: terpilih,
+      radius: 3,
+      semanticLabel:
+          '$nama, $harga${baris.adaB ? ', ikut koleksi broker' : ''}'
+          '${terpilih ? ', terpilih' : ''}',
+      onTap: () => ref.read(sahamTerpilihProvider.notifier).pilih(kode),
+      builder: (context, hover, fokus) => Container(
+        height: 26,
+        decoration: BoxDecoration(
+          color: terpilih
+              ? ZyColors.rowSel
+              : (hover ? ZyColors.panel : Colors.transparent),
+          border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: _kKode,
+              child: Text(
+                nama,
+                maxLines: 1,
+                style: ZyText.isiTabelAngka.copyWith(
+                  fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ),
+            SizedBox(
+              width: _kSpark,
+              child: backfill
+                  ? Text(
+                      'backfill',
+                      maxLines: 1,
+                      style: ZyText.catatan.copyWith(
+                        color: ZyColors.warn,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  : penutupan.length >= 2
+                  ? ZySparkline(
+                      nilai: penutupan,
+                      semanticLabel: 'Grafik mini 20 hari $nama',
+                      lebar: _kSpark - 4,
+                    )
+                  : const Text(teksKosong, style: ZyText.isiTabelAngka),
+            ),
+            Expanded(
+              child: Text(
+                ringkasan == null
+                    ? teksKosong
+                    : formatHargaKode(kode, ringkasan.tutup),
+                textAlign: TextAlign.right,
+                maxLines: 1,
+                style: ZyText.isiTabelAngka,
+              ),
+            ),
+            SizedBox(
+              width: _kUbah,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TeksUbah(ringkasan: ringkasan),
+              ),
+            ),
+            SizedBox(
+              width: _kB,
+              child: Center(
+                child: _TombolB(
+                  nama: nama,
+                  adaB: baris.adaB,
+                  onPressed: sibuk ? null : onB,
+                ),
+              ),
+            ),
+            SizedBox(
+              width: _kHapus,
+              child: baris.bolehDihapus
+                  ? Semantics(
+                      button: true,
+                      label: 'Batalkan $nama dari watchlist',
+                      excludeSemantics: true,
+                      child: Tooltip(
+                        message: 'Batalkan (masih backfill)',
+                        child: InkWell(
+                          onTap: sibuk ? null : onHapus,
+                          child: const Center(
+                            child: Text('×', style: ZyText.isiTabelAngka),
+                          ),
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kotak B 20 x 18: huruf B di tengah. Status selalu dengan teks ("B" atau
+/// "·"), bukan warna saja.
+class _TombolB extends StatelessWidget {
+  const _TombolB({
+    required this.nama,
+    required this.adaB,
+    required this.onPressed,
+  });
+
+  final String nama;
+  final bool adaB;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      toggled: adaB,
+      label: adaB ? 'Lepas penanda broker $nama' : 'Beri penanda broker $nama',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: adaB ? 'Lepas B' : 'Beri B',
+        child: InkWell(
+          onTap: onPressed,
+          child: Container(
+            width: 20,
+            height: 18,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(color: adaB ? ZyColors.accent : ZyColors.line),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Text(
+              adaB ? 'B' : '·',
+              style: ZyText.isiTabelAngka.copyWith(
+                color: adaB ? ZyColors.accent : ZyColors.mute,
+                fontWeight: adaB ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

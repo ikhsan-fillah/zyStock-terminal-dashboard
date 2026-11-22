@@ -42,4 +42,18 @@ class WatchlistRepositoryContoh implements WatchlistRepository {
     }
     _item[i] = WatchlistItem(id: _item[i].id, ticker: kode, isActive: false);
   }
+
+  @override
+  Future<void> ubahBroker(String kode, {required bool nilai}) async {
+    final i = _item.indexWhere((e) => e.ticker == kode && e.aktif);
+    if (i < 0) {
+      throw WatchlistGalat('$kode tidak ditemukan di watchlist aktif.');
+    }
+    _item[i] = WatchlistItem(
+      id: _item[i].id,
+      ticker: kode,
+      isActive: true,
+      brokerCollect: nilai,
+    );
+  }
 }

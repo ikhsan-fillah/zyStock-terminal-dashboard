@@ -35,8 +35,16 @@ class PanelChart extends ConsumerWidget {
     this.tinggiChart = tinggiChartUtama,
     this.denganBollinger = false,
     this.denganZoom = false,
+    this.tombolAwalJudul,
+    this.selisihLebarPenuh = 0,
     super.key,
   });
+
+  /// Tombol di kiri judul saham (Detail: "< Watchlist").
+  final Widget? tombolAwalJudul;
+
+  /// Lebar plot yang hilang karena watchlist Detail terbuka (0 = tertutup).
+  final double selisihLebarPenuh;
 
   /// Tinggi area gambar chart.
   final double tinggiChart;
@@ -61,10 +69,11 @@ class PanelChart extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (backfill)
-            _JudulSementara(nama: nama, teks: 'Riwayat harga belum cukup')
-          else
-            bar.when(
+          _BarisJudul(
+            tombolAwal: tombolAwalJudul,
+            judul: backfill
+            ? _JudulSementara(nama: nama, teks: 'Riwayat harga belum cukup')
+            : bar.when(
             loading: () => _JudulSementara(nama: nama, teks: 'Memuat harga…'),
             error: (_, _) => _JudulSementara(
               nama: nama,
@@ -77,6 +86,7 @@ class PanelChart extends ConsumerWidget {
               kesegaran: segar.value,
             ),
           ),
+          ),
           const SizedBox(height: 12),
           if (backfill)
             BelumAdaRiwayat(kode: kode)
@@ -86,9 +96,31 @@ class PanelChart extends ConsumerWidget {
               tinggi: tinggiChart,
               denganBollinger: denganBollinger,
               denganZoom: denganZoom,
+              selisihLebarPenuh: selisihLebarPenuh,
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Baris judul: [tombolAwal] (bila ada) di kiri, lalu [judul].
+class _BarisJudul extends StatelessWidget {
+  const _BarisJudul({required this.judul, this.tombolAwal});
+
+  final Widget judul;
+  final Widget? tombolAwal;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tombolAwal == null) return judul;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tombolAwal!,
+        const SizedBox(width: 10),
+        Expanded(child: judul),
+      ],
     );
   }
 }

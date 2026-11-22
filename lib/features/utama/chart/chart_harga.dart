@@ -42,8 +42,13 @@ class ChartHarga extends ConsumerWidget {
     this.tinggi = tinggiChart,
     this.denganBollinger = false,
     this.denganZoom = false,
+    this.selisihLebarPenuh = 0,
     super.key,
   });
+
+  /// Lebar plot yang hilang karena panel samping terbuka (Detail, N4). Lebar
+  /// plot penuh = lebar plot sekarang + selisih ini; 0 bila panel tertutup.
+  final double selisihLebarPenuh;
 
   /// Kode saham atau `^JKSE`.
   final String kode;
@@ -83,6 +88,7 @@ class ChartHarga extends ConsumerWidget {
                   tinggi: tinggi,
                   denganBollinger: denganBollinger,
                   denganZoom: denganZoom,
+                  selisihLebarPenuh: selisihLebarPenuh,
                 ),
         );
   }
@@ -179,8 +185,13 @@ class IsiChart extends StatefulWidget {
     this.denganBollinger = false,
     this.denganZoom = false,
     this.lebarPlotPenuh,
+    this.selisihLebarPenuh = 0,
     super.key,
   });
+
+  /// Dipakai bila [lebarPlotPenuh] null: lebar plot penuh = lebar sekarang +
+  /// selisih ini (lebar panel watchlist yang sedang terbuka).
+  final double selisihLebarPenuh;
 
   /// Bar dan indikator.
   final DataChart data;
@@ -269,7 +280,8 @@ class _IsiChartState extends State<IsiChart> {
                   ? candleTerlihat(
                       rentangPenuh: _rentangPenuh,
                       lebarPlot: lebarPlot,
-                      lebarPlotPenuh: widget.lebarPlotPenuh ?? lebarPlot,
+                      lebarPlotPenuh: widget.lebarPlotPenuh ??
+                          (lebarPlot + widget.selisihLebarPenuh),
                     )
                   : null,
             );
