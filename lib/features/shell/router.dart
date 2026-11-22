@@ -10,6 +10,7 @@ import 'auth_provider.dart';
 import 'layar_cek.dart';
 import 'login_page.dart';
 import 'pengalihan.dart';
+import '../ihsg/layar_ihsg.dart';
 import 'rute.dart';
 import 'shell_page.dart';
 
@@ -33,6 +34,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: rutUtama,
             builder: (context, state) => const LayarUtama(),
+          ),
+          GoRoute(
+            path: rutIhsg,
+            builder: (context, state) => const LayarIhsg(),
           ),
           GoRoute(
             path: rutDetail,

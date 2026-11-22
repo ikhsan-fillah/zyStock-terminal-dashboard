@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/ihsg/layar_ihsg.dart';
+
+import '../shell/fake_harga.dart';
+
+Future<void> _buka(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1440, 1200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(
+          const AppConfig(
+            supabaseUrl: '',
+            supabasePublishableKey: '',
+            modeMentah: 'sample',
+          ),
+        ),
+        hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+      ],
+      child: const MaterialApp(home: Scaffold(body: LayarIhsg())),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('hero IHSG: chip 1B 3B 6B 1T, 3B terpilih, tanpa S/R dan MACD',
+      (tester) async {
+    await _buka(tester);
+    for (final c in ['1B', '3B', '6B', '1T']) {
+      expect(find.text(c), findsOneWidget, reason: c);
+    }
+    expect(find.text('S/R'), findsNothing);
+    expect(find.text('Fibo'), findsNothing);
+    expect(find.text('MACD'), findsNothing);
+    for (final t in ['MA20', 'MA50', 'Stoch RSI', 'Vol']) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('teks-hari-terlihat'))).data,
+      '63 hari bursa terlihat',
+    );
+  });
+
+  testWidgets('klik 1T melebarkan ke 250 hari bursa', (tester) async {
+    await _buka(tester);
+    await tester.tap(find.text('1T'));
+    await tester.pumpAndSettle();
+    final teks = tester
+        .widget<Text>(find.byKey(const ValueKey('teks-hari-terlihat')))
+        .data!;
+    final n = int.parse(teks.split(' ').first);
+    expect(n, greaterThan(126));
+  });
+
+  testWidgets('strip Hari ini: tren dan Stoch berkata; daftar saham "-"',
+      (tester) async {
+    await _buka(tester);
+    expect(find.text('Tren IHSG'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'NAIK|TURUN|CAMPURAN')),
+      findsWidgets,
+    );
+    expect(find.textContaining(RegExp(r'jenuh beli|jenuh jual|netral')),
+        findsWidgets);
+    expect(find.text('Naik / turun / tetap'), findsOneWidget);
+    expect(find.textContaining('MENUNGGU DATA HARIAN'), findsOneWidget);
+  });
+
+  testWidgets('panel Teknikal IHSG: baris sesuai revisi', (tester) async {
+    await _buka(tester);
+    expect(find.text('TEKNIKAL IHSG'), findsOneWidget);
+    for (final l in [
+      'Tutup vs MA20',
+      'MA20 / MA50',
+      'Stoch RSI %K / %D',
+      'Histogram MACD 12·26·9',
+      'ATR 14',
+      'Support/Resist terdekat (pivot)',
+    ]) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+  });
+}

@@ -30,32 +30,111 @@ const int candleTerlihatMin = 10;
 /// Batas atas jumlah candle terlihat.
 const int candleTerlihatMaks = 150;
 
+/// Pengaturan zoom satu chart: chip, bawaan, dan batas. Detail memakai
+/// [zoomDetail]; tab IHSG memakai [zoomIhsg] (N8).
+class PengaturanZoom {
+  /// Membuat pengaturan.
+  const PengaturanZoom({
+    required this.chip,
+    required this.bawaan,
+    required this.min,
+    required this.maks,
+    required this.labelChip,
+    this.candleMin = candleTerlihatMin,
+    this.candleMaks = candleTerlihatMaks,
+  });
+
+  /// Chip rentang (hari bursa pada lebar penuh).
+  final List<int> chip;
+
+  /// Rentang awal.
+  final int bawaan;
+
+  /// Batas bawah rentang penuh.
+  final int min;
+
+  /// Batas atas rentang penuh.
+  final int maks;
+
+  /// Label chip dari nilainya, mis. 90 menjadi `90H`.
+  final String Function(int rentang) labelChip;
+
+  /// Batas bawah candle terlihat.
+  final int candleMin;
+
+  /// Batas atas candle terlihat.
+  final int candleMaks;
+
+  /// Rentang penuh dijepit ke [min] sampai [maks].
+  int jepit(num rentang) => rentang.round().clamp(min, maks).toInt();
+
+  /// Rentang baru setelah satu langkah scroll.
+  int zoom(int rentangPenuh, {required bool masuk}) =>
+      jepit(rentangPenuh * (masuk ? faktorZoomMasuk : faktorZoomKeluar));
+
+  /// Apakah [rentang] sama dengan salah satu chip.
+  bool adalahPreset(int rentang) => chip.contains(rentang);
+}
+
+/// Zoom Detail (revisi 4d): 30H, 60H, 90H, 120H; batas 15 sampai 140.
+const PengaturanZoom zoomDetail = PengaturanZoom(
+  chip: chipRentang,
+  bawaan: rentangBawaan,
+  min: rentangMin,
+  maks: rentangMaks,
+  labelChip: _labelH,
+);
+
+/// Zoom tab IHSG (revisi 4f): 1B, 3B, 6B, 1T = 21, 63, 126, 250 hari bursa;
+/// batas 10 sampai 250. Rentang awal 3B (USULAN: revisi tidak menyebut
+/// bawaannya).
+const PengaturanZoom zoomIhsg = PengaturanZoom(
+  chip: [21, 63, 126, 250],
+  bawaan: 63,
+  min: 10,
+  maks: 250,
+  labelChip: _labelIhsg,
+  candleMaks: 250,
+);
+
+String _labelH(int r) => '${r}H';
+
+String _labelIhsg(int r) => switch (r) {
+  21 => '1B',
+  63 => '3B',
+  126 => '6B',
+  250 => '1T',
+  _ => '${r}H',
+};
+
 /// Rentang penuh dijepit ke [rentangMin] sampai [rentangMaks].
-int jepitRentang(num rentang) =>
-    rentang.round().clamp(rentangMin, rentangMaks).toInt();
+int jepitRentang(num rentang) => zoomDetail.jepit(rentang);
 
 /// Rentang baru setelah satu langkah scroll. [masuk] true = scroll naik
 /// (menyempitkan rentang), false = scroll turun (melebarkan).
 int zoomRentang(int rentangPenuh, {required bool masuk}) =>
-    jepitRentang(rentangPenuh * (masuk ? faktorZoomMasuk : faktorZoomKeluar));
+    zoomDetail.zoom(rentangPenuh, masuk: masuk);
 
 /// Apakah [rentang] sama dengan salah satu chip. Rentang hasil zoom (custom)
 /// tidak menyalakan chip mana pun.
-bool adalahPreset(int rentang) => chipRentang.contains(rentang);
+bool adalahPreset(int rentang) => zoomDetail.adalahPreset(rentang);
 
 /// Jumlah candle yang terlihat: `round(rentangPenuh x lebarPlot / lebarPlotPenuh)`,
-/// dijepit ke [candleTerlihatMin] sampai [candleTerlihatMaks]. Lebar plot
-/// penuh tidak positif memberi rentang penuh apa adanya (tidak menebak).
+/// dijepit ke batas [pengaturan] (bawaan [zoomDetail]). Lebar plot penuh tidak
+/// positif memberi rentang penuh apa adanya (tidak menebak).
 int candleTerlihat({
   required int rentangPenuh,
   required double lebarPlot,
   required double lebarPlotPenuh,
+  PengaturanZoom pengaturan = zoomDetail,
 }) {
+  final lo = pengaturan.candleMin;
+  final hi = pengaturan.candleMaks;
   if (lebarPlotPenuh <= 0 || lebarPlot <= 0) {
-    return rentangPenuh.clamp(candleTerlihatMin, candleTerlihatMaks).toInt();
+    return rentangPenuh.clamp(lo, hi).toInt();
   }
   final n = (rentangPenuh * lebarPlot / lebarPlotPenuh).round();
-  return n.clamp(candleTerlihatMin, candleTerlihatMaks).toInt();
+  return n.clamp(lo, hi).toInt();
 }
 
 /// Lebar satu slot hari (piksel). Tetap selama [rentangPenuh] tetap, berapa

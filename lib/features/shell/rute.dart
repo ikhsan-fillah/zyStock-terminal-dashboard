@@ -4,6 +4,9 @@ const String rutUtama = '/';
 /// Rute login.
 const String rutLogin = '/login';
 
+/// Rute tab IHSG.
+const String rutIhsg = '/ihsg';
+
 /// Rute Detail saham.
 const String rutDetail = '/detail';
 

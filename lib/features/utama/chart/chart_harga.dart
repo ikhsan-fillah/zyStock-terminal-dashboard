@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/chart/rentang_chart.dart';
 import '../../../core/chart/zoom_chart.dart' hide rentangBawaan;
-import '../../../core/chart/zoom_chart.dart' as zoom show rentangBawaan;
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/perubahan.dart';
 import '../../../core/idx/kode_saham.dart';
@@ -43,8 +42,20 @@ class ChartHarga extends ConsumerWidget {
     this.denganBollinger = false,
     this.denganZoom = false,
     this.selisihLebarPenuh = 0,
+    this.pengaturanZoom = zoomDetail,
+    this.denganSrFibo = true,
+    this.denganMacd = true,
     super.key,
   });
+
+  /// Chip dan batas zoom (Detail: [zoomDetail]; IHSG: [zoomIhsg]).
+  final PengaturanZoom pengaturanZoom;
+
+  /// Tombol S/R dan Fibo tersedia (Detail). IHSG: tidak.
+  final bool denganSrFibo;
+
+  /// Tombol MACD tersedia (Detail dan Utama). IHSG: tidak (revisi 4f).
+  final bool denganMacd;
 
   /// Lebar plot yang hilang karena panel samping terbuka (Detail, N4). Lebar
   /// plot penuh = lebar plot sekarang + selisih ini; 0 bila panel tertutup.
@@ -89,6 +100,9 @@ class ChartHarga extends ConsumerWidget {
                   denganBollinger: denganBollinger,
                   denganZoom: denganZoom,
                   selisihLebarPenuh: selisihLebarPenuh,
+                  pengaturanZoom: pengaturanZoom,
+                  denganSrFibo: denganSrFibo,
+                  denganMacd: denganMacd,
                 ),
         );
   }
@@ -186,8 +200,20 @@ class IsiChart extends StatefulWidget {
     this.denganZoom = false,
     this.lebarPlotPenuh,
     this.selisihLebarPenuh = 0,
+    this.pengaturanZoom = zoomDetail,
+    this.denganSrFibo = true,
+    this.denganMacd = true,
     super.key,
   });
+
+  /// Chip dan batas zoom.
+  final PengaturanZoom pengaturanZoom;
+
+  /// Tombol S/R dan Fibo (dan overlay S/R bawaan nyala) tersedia.
+  final bool denganSrFibo;
+
+  /// Tombol MACD tersedia.
+  final bool denganMacd;
 
   /// Dipakai bila [lebarPlotPenuh] null: lebar plot penuh = lebar sekarang +
   /// selisih ini (lebar panel watchlist yang sedang terbuka).
@@ -216,10 +242,10 @@ class IsiChart extends StatefulWidget {
 
 class _IsiChartState extends State<IsiChart> {
   RentangChart _rentang = rentangBawaan;
-  int _rentangPenuh = zoom.rentangBawaan;
+  late int _rentangPenuh = widget.pengaturanZoom.bawaan;
   late KonfigChart _konfig = KonfigChart(
     bollinger: widget.denganBollinger,
-    sr: widget.denganZoom, // bawaan kanvas: S/R menyala, Fibo mati
+    sr: widget.denganZoom && widget.denganSrFibo, // bawaan kanvas: S/R menyala, Fibo mati
   );
   final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
   final ValueNotifier<Offset?> _posisi = ValueNotifier<Offset?>(null);
@@ -262,6 +288,9 @@ class _IsiChartState extends State<IsiChart> {
           konfig: _konfig,
           denganBollinger: widget.denganBollinger,
           denganZoom: widget.denganZoom,
+          pengaturanZoom: widget.pengaturanZoom,
+          denganSrFibo: widget.denganSrFibo,
+          denganMacd: widget.denganMacd,
           rentangPenuh: _rentangPenuh,
           onRentangPenuh: (r) => _ubah(rentangPenuh: r),
           onRentang: (r) => _ubah(rentang: r),
@@ -280,6 +309,7 @@ class _IsiChartState extends State<IsiChart> {
                   ? candleTerlihat(
                       rentangPenuh: _rentangPenuh,
                       lebarPlot: lebarPlot,
+                      pengaturan: widget.pengaturanZoom,
                       lebarPlotPenuh: widget.lebarPlotPenuh ??
                           (lebarPlot + widget.selisihLebarPenuh),
                     )
@@ -302,7 +332,10 @@ class _IsiChartState extends State<IsiChart> {
                 _AreaGambar(
                   zoom: widget.denganZoom,
                   onZoom: (masuk) => _ubah(
-                    rentangPenuh: zoomRentang(_rentangPenuh, masuk: masuk),
+                    rentangPenuh: widget.pengaturanZoom.zoom(
+                      _rentangPenuh,
+                      masuk: masuk,
+                    ),
                   ),
                   scene: scene,
                   indeks: _indeks,
@@ -326,6 +359,9 @@ class _Toolbar extends StatelessWidget {
     required this.konfig,
     required this.denganBollinger,
     required this.denganZoom,
+    required this.pengaturanZoom,
+    required this.denganSrFibo,
+    required this.denganMacd,
     required this.rentangPenuh,
     required this.onRentangPenuh,
     required this.onRentang,
@@ -336,6 +372,9 @@ class _Toolbar extends StatelessWidget {
   final KonfigChart konfig;
   final bool denganBollinger;
   final bool denganZoom;
+  final PengaturanZoom pengaturanZoom;
+  final bool denganSrFibo;
+  final bool denganMacd;
   final int rentangPenuh;
   final ValueChanged<int> onRentangPenuh;
   final ValueChanged<RentangChart> onRentang;
@@ -361,9 +400,12 @@ class _Toolbar extends StatelessWidget {
           // Rentang custom (hasil zoom): tidak ada chip menyala (nilai -1).
           ZyToggleGroup<int>(
             kecil: true,
-            value: adalahPreset(rentangPenuh) ? rentangPenuh : -1,
+            value: pengaturanZoom.adalahPreset(rentangPenuh) ? rentangPenuh : -1,
             onChanged: onRentangPenuh,
-            items: [for (final r in chipRentang) ZyToggleItem(r, '${r}H')],
+            items: [
+              for (final r in pengaturanZoom.chip)
+                ZyToggleItem(r, pengaturanZoom.labelChip(r)),
+            ],
           )
         else
           ZyToggleGroup<RentangChart>(
@@ -386,7 +428,7 @@ class _Toolbar extends StatelessWidget {
                 konfig.bollinger,
                 () => konfig.salin(bollinger: !konfig.bollinger),
               ),
-            if (denganZoom) ...[
+            if (denganZoom && denganSrFibo) ...[
               tombol('S/R', konfig.sr, () => konfig.salin(sr: !konfig.sr)),
               tombol(
                 'Fibo',
@@ -404,7 +446,8 @@ class _Toolbar extends StatelessWidget {
               konfig.rsi,
               () => konfig.salin(rsi: !konfig.rsi),
             ),
-            tombol('MACD', konfig.macd, () => konfig.salin(macd: !konfig.macd)),
+            if (denganMacd)
+              tombol('MACD', konfig.macd, () => konfig.salin(macd: !konfig.macd)),
           ],
         ),
       ],

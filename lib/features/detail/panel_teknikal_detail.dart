@@ -29,18 +29,23 @@ import '../../ui/komponen/zy_change_text.dart';
 /// keterangan "butuh N bar" bila riwayat kurang.
 class PanelTeknikalDetail extends ConsumerWidget {
   /// Membuat panel untuk saham terpilih.
-  const PanelTeknikalDetail({super.key});
+  const PanelTeknikalDetail({this.kodeTetap, super.key});
+
+  /// Kode tetap (tab IHSG: `^JKSE`, dengan baris IHSG). Null = saham terpilih.
+  final String? kodeTetap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(sahamTerpilihProvider);
+    final terpilih = ref.watch(sahamTerpilihProvider);
+    final String kode = kodeTetap ?? terpilih;
+    final ihsg = kodeTetap != null;
     final nama = labelKode(kode);
     final hasil = ref.watch(teknikalProvider(kode));
     final baris = ref.watch(kesegaranProvider(kode)).value;
     final status = baris?.statusPanel;
 
     return ZyPanel(
-      judul: 'Teknikal · $nama',
+      judul: ihsg ? 'Teknikal IHSG' : 'Teknikal · $nama',
       aksi: status == null || hasil.value == null
           ? null
           : ZyStatusTag(
@@ -83,11 +88,15 @@ class PanelTeknikalDetail extends ConsumerWidget {
             ('Tutup vs MA20', selTutupVsMa20(r)),
             ('MA20 / MA50', selMa20VsMa50(r)),
             ('Stoch RSI %K / %D', selStochRsi(stochK, stochD)),
-            ('MACD / sinyal', selMacdSinyal(r)),
-            ('Histogram', selHistogram(r)),
-            ('Bollinger %B', selPersenB(r)),
+            if (ihsg)
+              ('Histogram MACD 12·26·9', selHistogram(r))
+            else ...[
+              ('MACD / sinyal', selMacdSinyal(r)),
+              ('Histogram', selHistogram(r)),
+              ('Bollinger %B', selPersenB(r)),
+            ],
             ('ATR 14', selAtr(kode, r)),
-            ('Volume vs rata² 20h', selVolume(r)),
+            if (!ihsg) ('Volume vs rata² 20h', selVolume(r)),
             ('Support/Resist terdekat (pivot)', selSrTerdekat(kode, sr)),
           ];
           final isi = Column(

@@ -31,6 +31,7 @@ class TabHalaman extends StatelessWidget {
       child: Row(
         children: [
           _Tab(label: 'Utama', rute: rutUtama, aktif: lokasi == rutUtama),
+          _Tab(label: 'IHSG', rute: rutIhsg, aktif: lokasi == rutIhsg),
           _Tab(label: 'Detail saham', rute: rutDetail, aktif: lokasi == rutDetail),
           _Tab(label: 'Analisa swing', rute: rutSwing, aktif: lokasi == rutSwing),
           _Tab(label: 'Berita', rute: rutBerita, aktif: lokasi == rutBerita),

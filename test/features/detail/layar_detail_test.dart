@@ -197,7 +197,11 @@ void main() {
       await _bukaDetail(tester);
       expect(find.byType(BarCariKode), findsNothing);
       expect(find.byType(PanelWatchlistDetail), findsOneWidget);
-      expect(find.text('IHSG'), findsNothing);
+      expect(
+        find.descendant(
+            of: find.byType(PanelWatchlistDetail), matching: find.text('IHSG')),
+        findsNothing,
+      );
     });
 
     testWidgets('urutan: ber-B dulu, lalu abjad; chip Semua n dan B n',

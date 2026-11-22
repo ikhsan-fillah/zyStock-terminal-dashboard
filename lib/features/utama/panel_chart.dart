@@ -19,6 +19,7 @@ import '../../core/watchlist/riwayat.dart';
 import '../shell/saham_terpilih.dart';
 import '../watchlist/belum_ada_riwayat.dart';
 import '../watchlist/data_watchlist.dart';
+import '../../core/chart/zoom_chart.dart' show PengaturanZoom, zoomDetail;
 import 'chart/chart_harga.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
@@ -37,8 +38,24 @@ class PanelChart extends ConsumerWidget {
     this.denganZoom = false,
     this.tombolAwalJudul,
     this.selisihLebarPenuh = 0,
+    this.kodeTetap,
+    this.pengaturanZoom = zoomDetail,
+    this.denganSrFibo = true,
+    this.denganMacd = true,
     super.key,
   });
+
+  /// Kode tetap (tab IHSG: `^JKSE`). Null = saham terpilih.
+  final String? kodeTetap;
+
+  /// Chip dan batas zoom.
+  final PengaturanZoom pengaturanZoom;
+
+  /// Tombol S/R dan Fibo tersedia.
+  final bool denganSrFibo;
+
+  /// Tombol MACD tersedia.
+  final bool denganMacd;
 
   /// Tombol di kiri judul saham (Detail: "< Watchlist").
   final Widget? tombolAwalJudul;
@@ -57,7 +74,8 @@ class PanelChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(sahamTerpilihProvider);
+    final terpilih = ref.watch(sahamTerpilihProvider);
+    final String kode = kodeTetap ?? terpilih;
     final bar = ref.watch(barUtamaProvider(kode));
     final segar = ref.watch(kesegaranProvider(kode));
     final nama = labelKode(kode);
@@ -97,6 +115,9 @@ class PanelChart extends ConsumerWidget {
               denganBollinger: denganBollinger,
               denganZoom: denganZoom,
               selisihLebarPenuh: selisihLebarPenuh,
+              pengaturanZoom: pengaturanZoom,
+              denganSrFibo: denganSrFibo,
+              denganMacd: denganMacd,
             ),
         ],
       ),
