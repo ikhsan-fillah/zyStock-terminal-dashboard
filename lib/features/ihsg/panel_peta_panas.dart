@@ -68,51 +68,70 @@ class PanelPetaPanas extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  for (final f in FilterPeta.values)
-                    ZyButton(
-                      label: f.label,
-                      kecil: true,
-                      selected: filter == f,
-                      onPressed: () =>
-                          ref.read(filterPetaProvider.notifier).pilih(f),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final f in FilterPeta.values)
+                          ZyButton(
+                            label: f.label,
+                            kecil: true,
+                            selected: filter == f,
+                            onPressed: () =>
+                                ref.read(filterPetaProvider.notifier).pilih(f),
+                          ),
+                        const SizedBox(width: 4),
+                        Text(
+                          teksNdariN(ubin.length, daftar.length),
+                          key: const ValueKey('jumlah-peta'),
+                          style: ZyText.catatan,
+                        ),
+                      ],
                     ),
+                  ),
                   const SizedBox(width: 8),
                   const SizedBox(width: 160, child: KolomCariKode()),
-                  Text(
-                    teksNdariN(ubin.length, daftar.length),
-                    key: const ValueKey('jumlah-peta'),
-                    style: ZyText.catatan,
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
               SizedBox(
-                height: 200,
+                height: tinggiAreaUbin,
                 child: ubin.isEmpty
                     ? const Text(
                         'Tidak ada saham yang cocok.',
                         style: ZyText.catatan,
                       )
-                    : SingleChildScrollView(
-                        child: Wrap(
-                          spacing: 4,
-                          runSpacing: 4,
-                          children: [
-                            for (final b in ubin)
-                              _Ubin(
-                                baris: b,
-                                dipilih: b.kode == terpilih,
-                                onTap: () => ref
-                                    .read(ubinTerpilihProvider.notifier)
-                                    .pilih(b.kode),
-                              ),
-                          ],
-                        ),
+                    : LayoutBuilder(
+                        builder: (context, batas) {
+                          // Ubin mengisi lebar penuh: jumlah kolom dari lebar
+                          // dasar, lalu lebar ubin dibagi rata.
+                          final kolom = jumlahKolomUbin(batas.maxWidth);
+                          final lebar =
+                              (batas.maxWidth - jarakUbin * (kolom - 1)) /
+                              kolom;
+                          return SingleChildScrollView(
+                            child: Wrap(
+                              spacing: jarakUbin,
+                              runSpacing: jarakUbin,
+                              children: [
+                                for (final b in ubin)
+                                  _Ubin(
+                                    baris: b,
+                                    lebar: lebar,
+                                    dipilih: b.kode == terpilih,
+                                    onTap: () => ref
+                                        .read(ubinTerpilihProvider.notifier)
+                                        .pilih(b.kode),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
               ),
               if (pilih != null) _Ringkasan(baris: pilih),
@@ -124,14 +143,31 @@ class PanelPetaPanas extends ConsumerWidget {
   }
 }
 
+/// Jarak antarubin.
+const double jarakUbin = 4;
+
+/// Lebar dasar ubin; menentukan jumlah kolom.
+const double lebarDasarUbin = 84;
+
+/// Tinggi area ubin yang bisa digulir.
+const double tinggiAreaUbin = 232;
+
+/// Jumlah kolom ubin yang muat pada [lebar] (paling sedikit satu).
+int jumlahKolomUbin(double lebar) {
+  final n = ((lebar + jarakUbin) / (lebarDasarUbin + jarakUbin)).floor();
+  return n < 1 ? 1 : n;
+}
+
 class _Ubin extends StatelessWidget {
   const _Ubin({
     required this.baris,
+    required this.lebar,
     required this.dipilih,
     required this.onTap,
   });
 
   final BarisPemindai baris;
+  final double lebar;
   final bool dipilih;
   final VoidCallback onTap;
 
@@ -147,8 +183,8 @@ class _Ubin extends StatelessWidget {
           '${labelKode(b.kode)}, ubah $teks${b.adaB ? ', ikut koleksi broker' : ''}',
       onTap: onTap,
       builder: (context, hover, fokus) => Container(
-        width: 84,
-        height: 50,
+        width: lebar,
+        height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         decoration: BoxDecoration(
           color: b.ubahPct == null

@@ -28,6 +28,10 @@ const _galat = ZyEmptyState(
 
 const _memuat = Text('Memuat…', style: ZyText.catatan);
 
+/// Tinggi daftar Berita pasar di baris C tab IHSG (360 px, dikurangi header
+/// panel, baris total, dan padding).
+const double tinggiDaftarBerita = 270;
+
 /// Panel Status data hari ini (N10): satu baris per sumber dengan tag status
 /// dan keterangan. Keterangan kosong ditulis "-".
 class PanelStatusData extends ConsumerWidget {
@@ -51,12 +55,22 @@ class PanelStatusData extends ConsumerWidget {
                     '${b.sumber}: ${b.status.status.label}, '
                     '${b.status.keterangan}',
                 excludeSemantics: true,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+                  ),
                   child: Row(
                     children: [
-                      Expanded(child: Text(b.sumber, style: ZyText.isiTabel)),
-                      Text(b.status.keterangan, style: ZyText.catatan),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(b.sumber, style: ZyText.isiTabel),
+                            Text(b.status.keterangan, style: ZyText.catatan),
+                          ],
+                        ),
+                      ),
                       const SizedBox(width: 6),
                       SizedBox(
                         width: 96,
@@ -144,37 +158,40 @@ class _IsiBeritaPasar extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         SizedBox(
-          height: 200,
+          height: tinggiDaftarBerita,
           child: ListView(
             children: [
               for (final b in tampil)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+                  ),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 44,
-                        child: Text(
-                          labelBeritaPasar(b.kodeSaham),
-                          style: ZyText.catatan,
-                        ),
-                      ),
                       Expanded(
-                        child: Text(
-                          b.title,
-                          style: ZyText.isiTabel,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              b.title,
+                              style: ZyText.isiTabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              '${labelBeritaPasar(b.kodeSaham)} · '
+                              '${b.source ?? teksKosong} · '
+                              '${formatTerbit(b.publishedAt)}',
+                              style: ZyText.catatan,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${b.source ?? teksKosong} · '
-                        '${formatTerbit(b.publishedAt)}',
-                        style: ZyText.catatan,
-                      ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       TandaSentimen(labelEfektif(b)),
                     ],
                   ),
@@ -203,6 +220,10 @@ FreshnessStatus statusSwingB(List<BarisSwingB> baris, DateTime? acuan) {
   }
   return FreshnessStatus.segar;
 }
+
+/// Tinggi area tabel swing di baris C tab IHSG (360 px dikurangi header panel,
+/// padding, dan baris ML IHSG di dasar).
+const double tinggiTabelSwing = 262;
 
 /// Teks umur analisa: "hari ini" atau "n hari bursa"; "-" tanpa acuan.
 String teksUmurAnalisa(DateTime tanggal, DateTime? acuan) {
@@ -244,25 +265,34 @@ class PanelSwingMlIhsg extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
+              height: tinggiTabelSwing,
               child: baris.isEmpty
                   ? const ZyEmptyState(
                       judul: 'Belum ada saham ber-B',
                       penjelasan: 'Tabel ini memuat saham yang ikut koleksi broker (B).',
                       status: FreshnessStatus.kosong,
                     )
-                  : _Tabel(baris: baris, acuan: acuan),
+                  : SingleChildScrollView(
+                      child: _Tabel(baris: baris, acuan: acuan),
+                    ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              sinyal.when(
-                loading: () => 'ML IHSG: memuat…',
-                error: (_, _) => 'ML IHSG: gagal dibaca',
-                data: (d) => d.isEmpty
-                    ? 'ML IHSG: Belum ada model aktif'
-                    : 'ML IHSG: ${d.first.kondisi ?? teksKosong} '
-                          '(${d.first.modelVersion})',
+            Container(
+              margin: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: 8),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: ZyColors.line)),
               ),
-              style: ZyText.catatan.copyWith(color: ZyColors.ml),
+              child: Text(
+                sinyal.when(
+                  loading: () => 'ML IHSG: memuat…',
+                  error: (_, _) => 'ML IHSG: gagal dibaca',
+                  data: (d) => d.isEmpty
+                      ? 'ML IHSG: Belum ada model aktif'
+                      : 'ML IHSG: ${d.first.kondisi ?? teksKosong} '
+                            '(${d.first.modelVersion})',
+                ),
+                style: ZyText.catatan.copyWith(color: ZyColors.ml),
+              ),
             ),
           ],
         ),
@@ -279,20 +309,27 @@ class _Tabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget sel(String t, double lebar, {TextStyle? gaya}) => SizedBox(
-      width: lebar,
-      child: Text(t, style: gaya ?? ZyText.isiTabelAngka, maxLines: 1),
-    );
+    // Lebar kolom sebanding (flex) supaya tabel mengisi lebar panel.
+    Widget sel(String t, int bobot, {TextStyle? gaya, bool kanan = false}) =>
+        Expanded(
+          flex: bobot,
+          child: Text(
+            t,
+            style: gaya ?? ZyText.isiTabelAngka,
+            maxLines: 1,
+            textAlign: kanan ? TextAlign.right : TextAlign.left,
+          ),
+        );
     return Column(
       children: [
         Row(
           children: [
-            sel('Kode', 56, gaya: ZyText.catatan),
-            sel('Bias', 70, gaya: ZyText.catatan),
-            sel('Zona entry', 110, gaya: ZyText.catatan),
-            sel('R:R', 60, gaya: ZyText.catatan),
-            sel('Yakin', 44, gaya: ZyText.catatan),
-            sel('Umur', 90, gaya: ZyText.catatan),
+            sel('Kode', 10, gaya: ZyText.catatan),
+            sel('Bias', 13, gaya: ZyText.catatan),
+            sel('Zona entry', 22, gaya: ZyText.catatan),
+            sel('R:R', 10, gaya: ZyText.catatan, kanan: true),
+            sel('Yakin', 12, gaya: ZyText.catatan, kanan: true),
+            sel('Umur', 12, gaya: ZyText.catatan, kanan: true),
           ],
         ),
         for (final b in baris)
@@ -304,30 +341,36 @@ class _Tabel extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
-                  sel(b.kode, 56, gaya: ZyText.isiTabel),
+                  sel(b.kode, 10, gaya: ZyText.isiTabel),
                   sel(
                     b.analisa?.bias == null
                         ? teksKosong
                         : '${b.analisa!.bias!.simbol} '
                               '${b.analisa!.bias == BiasSwing.naik ? 'Naik' : 'Tunggu'}',
-                    70,
+                    13,
                   ),
                   sel(
                     b.analisa == null ? teksKosong : teksZona(b.analisa!),
-                    110,
+                    22,
                   ),
-                  sel(b.analisa == null ? teksKosong : teksRr(b.analisa!), 60),
+                  sel(
+                    b.analisa == null ? teksKosong : teksRr(b.analisa!),
+                    10,
+                    kanan: true,
+                  ),
                   sel(
                     b.analisa?.keyakinan == null
                         ? teksKosong
                         : '${b.analisa!.keyakinan}/5',
-                    44,
+                    12,
+                    kanan: true,
                   ),
                   sel(
                     b.analisa == null
                         ? teksKosong
                         : teksUmurAnalisa(b.analisa!.tanggal, acuan),
-                    90,
+                    12,
+                    kanan: true,
                   ),
                 ],
               ),

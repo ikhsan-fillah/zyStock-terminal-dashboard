@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
+import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/kondisi_pasar.dart';
 import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/pasar_global.dart';
@@ -86,6 +87,7 @@ class _Isi extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (k.terisiUbah > 0) _BarProporsi(k: k),
         _Baris(
           'Naik · tetap · turun',
           '▲ ${k.naik} · ◆ ${k.tetap} · ▼ ${k.turun}'
@@ -101,11 +103,59 @@ class _Isi extends StatelessWidget {
           'Stoch RSI di bawah 20',
           teksDariTerisi(k.stochBawah, k.terisiStoch),
         ),
-        const SizedBox(height: 6),
-        _Terbesar(judul: 'Tiga naik terbesar', baris: k.naikTerbesar),
-        const SizedBox(height: 4),
-        _Terbesar(judul: 'Tiga turun terbesar', baris: k.turunTerbesar),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _Terbesar(
+                judul: 'Tiga naik terbesar',
+                baris: k.naikTerbesar,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _Terbesar(
+                judul: 'Tiga turun terbesar',
+                baris: k.turunTerbesar,
+              ),
+            ),
+          ],
+        ),
       ],
+    );
+  }
+}
+
+/// Bar proporsi naik, tetap, turun. Lebar segmen sebanding jumlah; angkanya
+/// ada di baris di bawahnya, jadi bar bukan satu-satunya penanda (aturan f).
+class _BarProporsi extends StatelessWidget {
+  const _BarProporsi({required this.k});
+
+  final KondisiPasar k;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget segmen(int n, Color warna) => n == 0
+        ? const SizedBox.shrink()
+        : Expanded(
+            flex: n,
+            child: Container(height: 10, color: warna),
+          );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: Row(
+            children: [
+              segmen(k.naik, ZyColors.up),
+              segmen(k.tetap, ZyColors.mute),
+              segmen(k.turun, ZyColors.down),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -146,16 +196,35 @@ class _Terbesar extends StatelessWidget {
         : baris
               .map((b) => '${b.kode} ${teksPersenArah(b.ubahPct)}')
               .join(' · ');
-    final warna = baris.isEmpty ? ZyColors.dim : warnaArah(baris.first.ubahPct);
     return Semantics(
       container: true,
       label: '$judul: $teks',
       excludeSemantics: true,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(judul, style: ZyText.catatan),
-          Text(teks, style: ZyText.isiTabelAngka.copyWith(color: warna)),
+          Text(judul.toUpperCase(), style: ZyText.panelJudul),
+          const SizedBox(height: 2),
+          if (baris.isEmpty)
+            const Text(teksKosong, style: ZyText.catatan)
+          else
+            for (final b in baris)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(labelKode(b.kode), style: ZyText.isiTabel),
+                    ),
+                    Text(
+                      teksPersenArah(b.ubahPct),
+                      style: ZyText.isiTabelAngka.copyWith(
+                        color: warnaArah(b.ubahPct),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
         ],
       ),
     );

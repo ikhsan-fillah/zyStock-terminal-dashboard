@@ -18,33 +18,39 @@ import 'panel_pemindai.dart';
 import '../utama/panel_chart.dart';
 import '../utama/teknikal/data_teknikal.dart';
 
-/// Ukuran tata letak tab IHSG (kanvas MainRevisi), piksel logis.
+/// Ukuran tata letak tab IHSG (kanvas MainRevisi, 1440 x 900), piksel logis.
 abstract final class UkuranIhsg {
-  /// Tinggi strip "Hari ini".
-  static const double tinggiStrip = 48;
+  /// Tinggi strip "Hari ini" (satu baris).
+  static const double tinggiStrip = 40;
 
-  /// Tinggi baris hero dan teknikal.
-  static const double tinggiBarisA = 640;
+  /// Tinggi baris hero dan kolom kanan (Teknikal, Pasar global).
+  static const double tinggiBarisA = 540;
 
-  /// Tinggi baris Peta panas.
-  static const double tinggiBarisB = 400;
+  /// Tinggi baris Peta panas, Kondisi pasar, Status data.
+  static const double tinggiBarisB = 380;
 
-  /// Tinggi baris kondisi pasar, pasar global, status data, berita, swing.
-  static const double tinggiBarisC = 300;
+  /// Tinggi baris Berita pasar dan Analisa swing dan ML.
+  static const double tinggiBarisC = 360;
 
-  /// Lebar kolom kanan.
+  /// Lebar kolom kanan baris hero.
   static const double lebarKolomKanan = 396;
 
-  /// Tinggi area gambar chart hero.
-  static const double tinggiChart = 440;
+  /// Tinggi area gambar chart hero (tanpa MACD).
+  static const double tinggiChart = 340;
 
   /// Jarak antarpanel.
   static const double jarak = 6;
+
+  /// Bobot lebar (flex) baris B: Peta panas, Kondisi pasar, Status data.
+  static const List<int> bobotBarisB = [614, 419, 379];
+
+  /// Bobot lebar (flex) baris C: Berita pasar, Analisa swing dan ML.
+  static const List<int> bobotBarisC = [861, 558];
 }
 
-/// Tab IHSG (N8): strip "Hari ini", hero candlestick IHSG, dan Teknikal IHSG.
-/// Panel lain (pasar global, peta panas, pemindai, kondisi pasar, status data,
-/// berita pasar, swing dan ML) dikerjakan di N9 dan N10.
+/// Tab IHSG (N8 sampai N10), urutan panel mengikuti kanvas: strip "Hari ini";
+/// hero dengan Teknikal dan Pasar global di kanan; Peta panas, Kondisi pasar,
+/// Status data; Berita pasar dan Analisa swing dan ML; Pemindai saham.
 class LayarIhsg extends ConsumerWidget {
   /// Membuat layar.
   const LayarIhsg({super.key});
@@ -78,46 +84,61 @@ class LayarIhsg extends ConsumerWidget {
                   width: UkuranIhsg.lebarKolomKanan,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [PanelTeknikalDetail(kodeTetap: kodeIhsgYahoo)],
+                    children: [
+                      PanelTeknikalDetail(kodeTetap: kodeIhsgYahoo),
+                      SizedBox(height: UkuranIhsg.jarak),
+                      Expanded(child: PanelPasarGlobal()),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
           SizedBox(height: UkuranIhsg.jarak),
-          SizedBox(
-            height: UkuranIhsg.tinggiBarisC,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: PanelKondisiPasar()),
-                SizedBox(width: UkuranIhsg.jarak),
-                Expanded(child: PanelPasarGlobal()),
-                SizedBox(width: UkuranIhsg.jarak),
-                Expanded(child: PanelStatusData()),
-              ],
-            ),
+          _Baris(
+            tinggi: UkuranIhsg.tinggiBarisB,
+            bobot: UkuranIhsg.bobotBarisB,
+            anak: [
+              PanelPetaPanas(),
+              PanelKondisiPasar(),
+              PanelStatusData(),
+            ],
           ),
           SizedBox(height: UkuranIhsg.jarak),
-          SizedBox(
-            height: UkuranIhsg.tinggiBarisC,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: PanelBeritaPasar()),
-                SizedBox(width: UkuranIhsg.jarak),
-                Expanded(child: PanelSwingMlIhsg()),
-              ],
-            ),
+          _Baris(
+            tinggi: UkuranIhsg.tinggiBarisC,
+            bobot: UkuranIhsg.bobotBarisC,
+            anak: [PanelBeritaPasar(), PanelSwingMlIhsg()],
           ),
-          SizedBox(height: UkuranIhsg.jarak),
-          SizedBox(height: UkuranIhsg.tinggiBarisB, child: PanelPetaPanas()),
           SizedBox(height: UkuranIhsg.jarak),
           PanelPemindai(),
         ],
       ),
     );
   }
+}
+
+/// Satu baris panel setinggi [tinggi], lebar tiap panel sebanding [bobot].
+class _Baris extends StatelessWidget {
+  const _Baris({required this.tinggi, required this.bobot, required this.anak});
+
+  final double tinggi;
+  final List<int> bobot;
+  final List<Widget> anak;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: tinggi,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < anak.length; i++) ...[
+          if (i > 0) const SizedBox(width: UkuranIhsg.jarak),
+          Expanded(flex: bobot[i], child: anak[i]),
+        ],
+      ],
+    ),
+  );
 }
 
 /// Strip "Hari ini": tren IHSG, Stoch RSI %K dengan kata, serta jumlah naik,
@@ -159,6 +180,10 @@ class StripHariIni extends ConsumerWidget {
       ),
       child: Row(
         children: [
+          const Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Text('HARI INI', style: ZyText.panelJudul),
+          ),
           _Butir(
             judul: 'Tren IHSG',
             nilai: tren == null ? teksKosong : '${tren.simbol} ${tren.label}',
@@ -196,12 +221,12 @@ class _Butir extends StatelessWidget {
       label: '$judul: $nilai',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.only(right: 28),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.only(right: 24),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(judul, style: ZyText.catatan),
+            const SizedBox(width: 8),
             Text(nilai, style: ZyText.isiTabelAngka),
           ],
         ),

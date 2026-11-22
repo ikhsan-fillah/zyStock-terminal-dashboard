@@ -246,6 +246,7 @@ class _IsiChartState extends State<IsiChart> {
   late KonfigChart _konfig = KonfigChart(
     bollinger: widget.denganBollinger,
     sr: widget.denganZoom && widget.denganSrFibo, // bawaan kanvas: S/R menyala, Fibo mati
+    macd: widget.denganMacd, // tab IHSG tanpa MACD: areanya ikut hilang
   );
   final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
   final ValueNotifier<Offset?> _posisi = ValueNotifier<Offset?>(null);

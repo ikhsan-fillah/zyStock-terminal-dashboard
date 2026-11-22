@@ -59,10 +59,20 @@ class PanelPemindai extends ConsumerWidget {
       judul: 'Pemindai saham',
       aksi: semua == null || semua.isEmpty
           ? null
-          : Text(
-              teksNdariN(tampil.length, semua.length),
-              style: ZyText.catatan,
-              key: const ValueKey('jumlah-pemindai'),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'klik judul kolom untuk mengurutkan',
+                  style: ZyText.catatan,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  teksNdariN(tampil.length, semua.length),
+                  style: ZyText.catatan,
+                  key: const ValueKey('jumlah-pemindai'),
+                ),
+              ],
             ),
       child: data.when(
         loading: () => const Padding(
@@ -118,18 +128,26 @@ class _BarFilter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(filterPemindaiProvider);
-    return Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        for (final f in FilterPemindai.values)
-          ZyButton(
-            label: f.label,
-            kecil: true,
-            selected: filter == f,
-            onPressed: () => ref.read(filterPemindaiProvider.notifier).pilih(f),
+        Expanded(
+          child: Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final f in FilterPemindai.values)
+                ZyButton(
+                  label: f.label,
+                  kecil: true,
+                  selected: filter == f,
+                  onPressed: () =>
+                      ref.read(filterPemindaiProvider.notifier).pilih(f),
+                ),
+            ],
           ),
+        ),
         const SizedBox(width: 8),
         const SizedBox(width: 180, child: KolomCariKode()),
       ],
@@ -207,19 +225,31 @@ class _Header extends ConsumerWidget {
                 onTap: () => ref.read(urutanPemindaiProvider.notifier).klik(k),
               ),
             ),
-          const Expanded(
-            flex: 18,
-            child: Text('Perhatian', style: ZyText.catatan),
-          ),
-          const Expanded(
-            flex: 14,
-            child: Text('Big player', style: ZyText.catatan),
-          ),
-          const Expanded(flex: 14, child: Text('Ritel', style: ZyText.catatan)),
+          const _SelTeks(14, 'Big player', ZyText.catatan),
+          const _SelTeks(14, 'Ritel', ZyText.catatan),
+          const _SelTeks(18, 'Perhatian', ZyText.catatan),
         ],
       ),
     );
   }
+}
+
+/// Sel teks rata kiri dengan jarak dari kolom angka di sebelah kirinya.
+class _SelTeks extends StatelessWidget {
+  const _SelTeks(this.flex, this.teks, this.gaya);
+
+  final int flex;
+  final String teks;
+  final TextStyle gaya;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    flex: flex,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 16),
+      child: Text(teks, maxLines: 1, style: gaya),
+    ),
+  );
 }
 
 class _Judul extends StatelessWidget {
@@ -309,26 +339,9 @@ class _Baris extends StatelessWidget {
                 ? teksKosong
                 : '${formatDesimal(b.volumeRasio!, 2)}×',
           ),
-          Expanded(
-            flex: 18,
-            child: Text(alasan, maxLines: 1, style: ZyText.catatan),
-          ),
-          Expanded(
-            flex: 14,
-            child: Text(
-              k == null ? teksKosong : k.big.teks,
-              maxLines: 1,
-              style: ZyText.catatan,
-            ),
-          ),
-          Expanded(
-            flex: 14,
-            child: Text(
-              k == null ? teksKosong : k.ritel.teks,
-              maxLines: 1,
-              style: ZyText.catatan,
-            ),
-          ),
+          _SelTeks(14, k == null ? teksKosong : k.big.teks, ZyText.catatan),
+          _SelTeks(14, k == null ? teksKosong : k.ritel.teks, ZyText.catatan),
+          _SelTeks(18, alasan, ZyText.catatan),
         ],
       ),
     );
