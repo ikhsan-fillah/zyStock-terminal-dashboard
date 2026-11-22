@@ -124,11 +124,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Bollinger tersedia di Detail, tidak di Utama', (tester) async {
+    testWidgets('Bollinger tersedia di Detail, tidak di Orbit (Utama sementara)', (tester) async {
       await _bukaDetail(tester);
       expect(find.text('BB'), findsOneWidget);
       expect(find.textContaining('BB 20,2'), findsOneWidget);
-      await tester.tap(find.text('Utama'));
+      await tester.tap(find.text('Orbit'));
       await tester.pumpAndSettle();
       expect(find.text('BB'), findsNothing);
       expect(find.textContaining('BB 20,2'), findsNothing);

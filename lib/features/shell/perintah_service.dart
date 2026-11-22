@@ -51,7 +51,9 @@ class PerintahService {
       case PerintahSalah(:final pesan):
         return PerintahGagal(pesan);
       case PilihSaham(:final kode):
-        return _buka(kode, rutUtama);
+        // Utama tidak lagi tujuan perintah (N11): saham ke Detail, IHSG ke
+        // tab IHSG.
+        return _buka(kode, kode == kodeIhsgYahoo ? rutIhsg : rutDetail);
       case BukaHalaman(:final halaman, :final kode):
         // IHSG indeks, bukan saham: tidak punya halaman Detail (21 Nov 2026).
         if (halaman == HalamanPerintah.detail && kode == kodeIhsgYahoo) {

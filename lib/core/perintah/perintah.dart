@@ -3,8 +3,8 @@
 /// TATA BAHASA INI USULAN (belum diputuskan Ikhsan; panduan C.4 menyebut
 /// "tata bahasa belum diputuskan"). Dukungan minimal:
 ///
-/// - `KODE`            memilih saham dan membuka Utama (mis. `BBCA`);
-/// - `IHSG`            memilih IHSG (`^JKSE`);
+/// - `KODE`            memilih saham dan membuka Detail saham (mis. `BBCA`);
+/// - `IHSG`            memilih IHSG (`^JKSE`) dan membuka tab IHSG;
 /// - `DETAIL KODE`     membuka Detail saham untuk KODE;
 /// - `SWING KODE`      membuka Analisa swing untuk KODE;
 /// - `NEWS KODE`       membuka Berita untuk KODE.
@@ -38,7 +38,7 @@ final class PerintahKosong extends Perintah {
   const PerintahKosong();
 }
 
-/// Memilih saham dan membuka Utama.
+/// Memilih saham dan membuka Detail (IHSG: tab IHSG).
 final class PilihSaham extends Perintah {
   /// Membuat perintah pilih saham.
   const PilihSaham(this.kode);

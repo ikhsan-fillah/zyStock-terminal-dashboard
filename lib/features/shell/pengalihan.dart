@@ -9,6 +9,6 @@ import 'rute.dart';
 String? tentukanPengalihan(StatusAuth status, String lokasi) {
   return switch (status) {
     AuthKeluar() => lokasi == rutLogin ? null : rutLogin,
-    AuthMasuk() => lokasi == rutLogin ? rutUtama : null,
+    AuthMasuk() => lokasi == rutLogin ? rutOrbit : null,
   };
 }

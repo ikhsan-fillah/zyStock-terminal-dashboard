@@ -60,7 +60,8 @@ void main() {
 
     // 2. Pilih BBCA.
     await _ketik(tester, 'BBCA');
-    expect(find.text('CHART · BBCA'), findsOneWidget);
+    // N11: kode saham membuka Detail saham.
+    expect(find.byType(LayarDetail), findsOneWidget);
 
     // 3. Detail.
     await _ketik(tester, 'DETAIL BBCA');

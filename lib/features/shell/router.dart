@@ -32,7 +32,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ShellPage(lokasi: state.matchedLocation, child: child),
         routes: [
           GoRoute(
-            path: rutUtama,
+            path: rutOrbit,
             builder: (context, state) => const LayarUtama(),
           ),
           GoRoute(

@@ -60,4 +60,4 @@ String pesanTidakAdaData(String kode) =>
 /// Utama.
 const String pesanDetailHanyaSaham =
     'IHSG adalah indeks, bukan saham, jadi tidak ada halaman Detail untuknya. '
-    'Lihat IHSG di layar Utama.';
+    'Lihat IHSG di tab IHSG.';

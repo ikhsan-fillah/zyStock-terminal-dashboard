@@ -371,7 +371,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.textContaining('ZZZZ belum ada datanya di zyStock, jadi belum bisa '
-            'dianalisa. Tambahkan dulu ke watchlist di layar Utama; data Yahoo '
+            'dianalisa. Tambahkan dulu ke watchlist di tab Detail saham; data Yahoo '
             'akan diambil.'),
         findsOneWidget,
       );

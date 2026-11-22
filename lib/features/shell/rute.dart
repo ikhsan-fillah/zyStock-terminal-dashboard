@@ -1,5 +1,6 @@
-/// Rute utama.
-const String rutUtama = '/';
+/// Rute tab Orbit (tab pertama). SEMENTARA menampilkan layar Utama lama
+/// sampai Orbit T12 selesai (K6, N11).
+const String rutOrbit = '/';
 
 /// Rute login.
 const String rutLogin = '/login';

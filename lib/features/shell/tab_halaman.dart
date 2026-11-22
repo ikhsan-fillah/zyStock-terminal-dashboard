@@ -7,7 +7,7 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'rute.dart';
 
-/// Tab halaman 30 px: Utama, Detail saham, Analisa swing, Berita, Fundamental
+/// Tab halaman 30 px: Orbit (sementara layar Utama lama), IHSG, Detail saham, Analisa swing, Berita, Fundamental
 /// (nonaktif, DITUNDA).
 class TabHalaman extends StatelessWidget {
   /// Membuat tab halaman. [lokasi] adalah rute yang sedang aktif.
@@ -30,7 +30,12 @@ class TabHalaman extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _Tab(label: 'Utama', rute: rutUtama, aktif: lokasi == rutUtama),
+          _Tab(
+            label: 'Orbit',
+            rute: rutOrbit,
+            aktif: lokasi == rutOrbit,
+            tag: 'SEMENTARA',
+          ),
           _Tab(label: 'IHSG', rute: rutIhsg, aktif: lokasi == rutIhsg),
           _Tab(label: 'Detail saham', rute: rutDetail, aktif: lokasi == rutDetail),
           _Tab(label: 'Analisa swing', rute: rutSwing, aktif: lokasi == rutSwing),
@@ -44,7 +49,15 @@ class TabHalaman extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.rute, required this.aktif});
+  const _Tab({
+    required this.label,
+    required this.rute,
+    required this.aktif,
+    this.tag,
+  });
+
+  /// Tag kecil di samping label (mis. SEMENTARA), atau null.
+  final String? tag;
 
   final String label;
   final String rute;

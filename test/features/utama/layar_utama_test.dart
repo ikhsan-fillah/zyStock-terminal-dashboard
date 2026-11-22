@@ -391,7 +391,7 @@ void main() {
   group('tab halaman', () {
     testWidgets('empat tab plus Fundamental nonaktif DITUNDA', (tester) async {
       await _buka(tester);
-      for (final t in ['Utama', 'Detail saham', 'Analisa swing', 'Berita']) {
+      for (final t in ['Orbit', 'Detail saham', 'Analisa swing', 'Berita']) {
         expect(find.text(t), findsWidgets, reason: t);
       }
       expect(find.text('Fundamental'), findsOneWidget);
@@ -407,7 +407,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LayarDetail), findsOneWidget);
       expect(find.text('CHART · BBCA'), findsOneWidget);
-      await tester.tap(find.text('Utama'));
+      await tester.tap(find.text('Orbit'));
       await tester.pumpAndSettle();
       expect(find.text('CHART · BBCA'), findsOneWidget);
     });
