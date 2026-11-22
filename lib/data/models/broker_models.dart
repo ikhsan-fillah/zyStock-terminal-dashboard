@@ -147,10 +147,19 @@ class NetHarianBroker {
     this.netSemuaLot,
     this.netAsingLot,
     this.lengkap = true,
+    this.janggal = false,
+    this.asingJanggal = false,
   });
 
   /// Tanggal bursa.
   final DateTime tanggal;
+
+  /// Batch net semua hari ini berkualitas `janggal`: tidak dihitung, jadi
+  /// [netSemuaLot] null dan grafik menandainya ✕ (bukan ○ bolong).
+  final bool janggal;
+
+  /// Sama seperti [janggal] untuk batch net asing (investor `foreign`).
+  final bool asingJanggal;
 
   /// Net semua broker (lot), null bila belum terbaca.
   final double? netSemuaLot;

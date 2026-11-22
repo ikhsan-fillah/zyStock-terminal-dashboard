@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/broker/cakupan_hari.dart';
 import 'package:zystock/core/broker/top5_kelompok.dart';
@@ -9,6 +10,7 @@ import 'package:zystock/data/models/broker_models.dart';
 import 'package:zystock/data/repositories/broker_lanjutan_repository_live.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/detail/broker/panel_big_ritel.dart';
+import 'package:zystock/features/detail/broker/data_broker.dart';
 import 'package:zystock/features/detail/broker/info_data_hilang_widget.dart';
 import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/detail/broker/rentang_broker.dart';
@@ -21,7 +23,11 @@ class _Terpilih extends SahamTerpilihNotifier {
   String build() => 'BBCA';
 }
 
-Future<void> _buka(WidgetTester tester, Widget panel) async {
+Future<void> _buka(
+  WidgetTester tester,
+  Widget panel, {
+  List<Override> tambahan = const [],
+}) async {
   tester.view.physicalSize = const Size(1000, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -37,6 +43,7 @@ Future<void> _buka(WidgetTester tester, Widget panel) async {
         ),
         hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
         sahamTerpilihProvider.overrideWith(_Terpilih.new),
+        ...tambahan,
       ],
       child: MaterialApp(
         home: Scaffold(body: SizedBox(width: 520, height: 700, child: panel)),
@@ -105,6 +112,41 @@ void main() {
   });
 
   group('Net per hari (N6)', () {
+    testWidgets('hari janggal: ✕ terpisah dari ○, tidak dihitung terisi', (
+      t,
+    ) async {
+      await _buka(
+        t,
+        const PanelNetPerHari(),
+        tambahan: [
+          netHarianProvider('BBCA').overrideWith(
+            (ref) async => [
+              NetHarianBroker(
+                tanggal: DateTime.utc(2026, 11, 16),
+                netSemuaLot: 50,
+              ),
+              NetHarianBroker(
+                tanggal: DateTime.utc(2026, 11, 17),
+                janggal: true,
+                lengkap: false,
+              ),
+            ],
+          ),
+        ],
+      );
+      // Satu ✕ di grafik net semua; asing tidak punya data, jadi tidak ada.
+      expect(find.byKey(const ValueKey('hari-janggal')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^17/11: janggal, tidak dihitung')),
+        findsOneWidget,
+      );
+      // 15 hari, hanya satu yang terisi (yang janggal tidak dihitung).
+      expect(
+        (t.widget<Text>(find.byKey(const ValueKey('cakupan-net')))).data,
+        contains('1 dari'),
+      );
+    });
+
     testWidgets('sample: grafik net semua dan asing, cakupan', (t) async {
       await _buka(t, const PanelNetPerHari());
       expect(find.text('NET SEMUA BROKER (LOT)'), findsOneWidget);
@@ -166,7 +208,7 @@ void main() {
     });
 
     test('net harian: beli dikurangi jual, satu batch per hari, janggal '
-        'dilewati, perlu_cek tidak lengkap', () {
+        'ditandai tanpa net, perlu_cek tidak lengkap', () {
       final batch = [
         {'id': 'b2', 'range_end': '2026-11-20', 'quality': 'perlu_cek'},
         {
@@ -188,8 +230,13 @@ void main() {
       final p = BrokerLanjutanRepositoryLive.susunPerHari(batch, baris);
       expect(p.keys.toList()..sort(), [
         DateTime.utc(2026, 11, 18),
+        DateTime.utc(2026, 11, 19),
         DateTime.utc(2026, 11, 20),
       ]);
+      // Hari janggal ada, tanpa net (tidak dihitung, bukan 0), bertanda janggal.
+      expect(p[DateTime.utc(2026, 11, 19)]!.net, isNull);
+      expect(p[DateTime.utc(2026, 11, 19)]!.janggal, isTrue);
+      expect(p[DateTime.utc(2026, 11, 18)]!.janggal, isFalse);
       expect(p[DateTime.utc(2026, 11, 18)]!.net, -30);
       expect(p[DateTime.utc(2026, 11, 18)]!.lengkap, isTrue);
       expect(p[DateTime.utc(2026, 11, 20)]!.net, 70);
@@ -198,16 +245,46 @@ void main() {
 
     test('gabung: net asing dari batch Foreign, null bila tidak ada', () {
       final semua = {
-        DateTime.utc(2026, 11, 19): (net: 5.0, lengkap: true),
-        DateTime.utc(2026, 11, 20): (net: 9.0, lengkap: true),
+        DateTime.utc(2026, 11, 19): (net: 5.0, lengkap: true, janggal: false),
+        DateTime.utc(2026, 11, 20): (net: 9.0, lengkap: true, janggal: false),
       };
-      final asing = {DateTime.utc(2026, 11, 20): (net: -3.0, lengkap: true)};
+      final asing = {
+        DateTime.utc(2026, 11, 20): (net: -3.0, lengkap: true, janggal: false),
+      };
       final seri = BrokerLanjutanRepositoryLive.gabung(semua, asing);
       expect(seri[0].netAsingLot, isNull);
       expect(seri[1].netAsingLot, -3);
       // Hari yang hanya punya batch Foreign tidak muncul.
       expect(BrokerLanjutanRepositoryLive.gabung(const {}, asing), isEmpty);
     });
+
+    test(
+      'gabung: hari janggal ikut dengan penanda, net asing janggal terpisah',
+      () {
+        final semua = {
+          DateTime.utc(2026, 11, 19): (
+            net: null,
+            lengkap: false,
+            janggal: true,
+          ),
+          DateTime.utc(2026, 11, 20): (net: 9.0, lengkap: true, janggal: false),
+        };
+        final asing = {
+          DateTime.utc(2026, 11, 20): (
+            net: null,
+            lengkap: false,
+            janggal: true,
+          ),
+        };
+        final seri = BrokerLanjutanRepositoryLive.gabung(semua, asing);
+        expect(seri[0].janggal, isTrue);
+        expect(seri[0].netSemuaLot, isNull);
+        expect(seri[0].asingJanggal, isFalse);
+        expect(seri[1].janggal, isFalse);
+        expect(seri[1].netAsingLot, isNull);
+        expect(seri[1].asingJanggal, isTrue);
+      },
+    );
 
     test('info data hilang: cakupan dan streak', () {
       final info = BrokerLanjutanRepositoryLive.susunInfo(

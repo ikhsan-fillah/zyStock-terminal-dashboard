@@ -32,6 +32,11 @@ List<SelNet> susunSelNet(List<NetHarianBroker> data, DateTime acuan, int hari) {
   ];
 }
 
+/// Apakah [s] hari janggal pada grafik yang membaca [janggal] (✕, tidak
+/// dihitung). Hari janggal tidak dianggap terisi.
+bool selJanggal(SelNet s, bool Function(NetHarianBroker) janggal) =>
+    s.data != null && janggal(s.data!);
+
 /// Status panel dari cakupan: kosong, sebagian, atau segar.
 FreshnessStatus statusNetPerHari(CakupanHari c) => c.kosong
     ? FreshnessStatus.kosong
@@ -66,7 +71,7 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
     final cakupan = CakupanHari(
       terisi: [
         for (final s in sel)
-          if (s.data != null) s,
+          if (s.data != null && !s.data!.janggal) s,
       ].length,
       total: sel.length,
     );
@@ -113,11 +118,23 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                     'NET SEMUA BROKER (LOT)',
                     style: ZyText.panelJudul,
                   ),
-                  _Grafik(sel: sel, nilai: (d) => d.netSemuaLot),
+                  _Grafik(
+                    sel: sel,
+                    nilai: (d) => d.netSemuaLot,
+                    janggal: (d) => d.janggal,
+                  ),
                   const SizedBox(height: 8),
                   const Text('NET ASING (LOT)', style: ZyText.panelJudul),
-                  if (sel.any((s) => s.data?.netAsingLot != null))
-                    _Grafik(sel: sel, nilai: (d) => d.netAsingLot)
+                  if (sel.any(
+                    (s) =>
+                        s.data?.netAsingLot != null ||
+                        (s.data?.asingJanggal ?? false),
+                  ))
+                    _Grafik(
+                      sel: sel,
+                      nilai: (d) => d.netAsingLot,
+                      janggal: (d) => d.asingJanggal,
+                    )
                   else
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
@@ -128,7 +145,8 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                       ),
                     ),
                   const Text(
-                    '○ hari bolong · bar kosong bergaris = perlu cek',
+                    '○ hari bolong · ✕ janggal, tidak dihitung · '
+                    'bar kosong bergaris = perlu cek',
                     style: ZyText.catatan,
                   ),
                 ],
@@ -139,10 +157,15 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
 }
 
 class _Grafik extends StatelessWidget {
-  const _Grafik({required this.sel, required this.nilai});
+  const _Grafik({
+    required this.sel,
+    required this.nilai,
+    required this.janggal,
+  });
 
   final List<SelNet> sel;
   final double? Function(NetHarianBroker) nilai;
+  final bool Function(NetHarianBroker) janggal;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +186,7 @@ class _Grafik extends StatelessWidget {
               child: _Kolom(
                 sel: sel[i],
                 nilai: nilai,
+                janggal: selJanggal(sel[i], janggal),
                 maks: maks,
                 labelTanggal: i % 3 == 0,
               ),
@@ -177,12 +201,14 @@ class _Kolom extends StatelessWidget {
   const _Kolom({
     required this.sel,
     required this.nilai,
+    required this.janggal,
     required this.maks,
     required this.labelTanggal,
   });
 
   final SelNet sel;
   final double? Function(NetHarianBroker) nilai;
+  final bool janggal;
   final double maks;
   final bool labelTanggal;
 
@@ -191,7 +217,9 @@ class _Kolom extends StatelessWidget {
     final d = sel.data;
     final v = d == null ? null : nilai(d);
     final tgl = '${sel.tanggal.day}/${sel.tanggal.month}';
-    final teks = v == null
+    final teks = janggal
+        ? 'janggal, tidak dihitung'
+        : v == null
         ? 'bolong'
         : '${v > 0 ? 'naik' : (v < 0 ? 'turun' : 'nol')} ${formatTanda(v, 0)} lot'
               '${d!.lengkap ? '' : ', perlu cek'}';
@@ -225,7 +253,13 @@ class _Kolom extends StatelessWidget {
           ),
           SizedBox(
             height: 10,
-            child: v == null
+            child: janggal
+                ? const Text(
+                    '✕',
+                    key: ValueKey('hari-janggal'),
+                    style: TextStyle(fontSize: 9, color: ZyColors.warn),
+                  )
+                : v == null
                 ? const Text(
                     '○',
                     style: TextStyle(fontSize: 9, color: ZyColors.mute),

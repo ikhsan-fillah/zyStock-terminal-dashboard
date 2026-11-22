@@ -39,10 +39,11 @@ class BrokerLanjutanRepositoryLive implements BrokerLanjutanRepository {
   /// Menyusun net harian (satu investor) dari batch [batch] dan baris
   /// ringkasannya [baris]: tanggal ke (net, lengkap). Satu hari satu batch:
   /// bila ada beberapa tangkapan untuk `range_end` yang sama, yang pertama pada
-  /// [batch] (diurut terbaru dulu) dipakai. Batch `janggal` tidak dihitung;
-  /// `perlu_cek` ikut dengan `lengkap` false. Dipisah dari klien supaya bisa
-  /// diuji.
-  static Map<DateTime, ({double net, bool lengkap})> susunPerHari(
+  /// [batch] (diurut terbaru dulu) dipakai. Batch `janggal` tidak dihitung:
+  /// harinya tetap ada dengan `net` null dan `janggal` true (grafik menandai
+  /// ✕, beda dari hari bolong yang tidak ada di peta). `perlu_cek` ikut dengan
+  /// `lengkap` false. Dipisah dari klien supaya bisa diuji.
+  static Map<DateTime, ({double? net, bool lengkap, bool janggal})> susunPerHari(
     List<Map<String, dynamic>> batch,
     List<Map<String, dynamic>> baris,
   ) {
@@ -51,13 +52,16 @@ class BrokerLanjutanRepositoryLive implements BrokerLanjutanRepository {
       final id = b['batch_id']?.toString();
       if (id != null) perBatch.putIfAbsent(id, () => []).add(b);
     }
-    final hasil = <DateTime, ({double net, bool lengkap})>{};
+    final hasil = <DateTime, ({double? net, bool lengkap, bool janggal})>{};
     final dilihat = <DateTime>{};
     for (final b in batch) {
       final tgl = toDateOrNull(b['range_end']);
       if (tgl == null || !dilihat.add(tgl)) continue;
       final mutu = b['quality'];
-      if (mutu == 'janggal') continue;
+      if (mutu == 'janggal') {
+        hasil[tgl] = (net: null, lengkap: false, janggal: true);
+        continue;
+      }
       final isi = perBatch[b['id']?.toString()] ?? const [];
       List<BarisNet> sisi(String s) => [
         for (final r in isi)
@@ -69,17 +73,17 @@ class BrokerLanjutanRepositoryLive implements BrokerLanjutanRepository {
       ];
       final net = netSemuaLot(sisi('buy'), sisi('sell'));
       if (net == null) continue;
-      hasil[tgl] = (net: net, lengkap: mutu == 'ok');
+      hasil[tgl] = (net: net, lengkap: mutu == 'ok', janggal: false);
     }
     return hasil;
   }
 
   /// Menggabungkan net semua [semua] dan net asing [asing] menjadi seri harian
-  /// urut naik. Hari hanya ada bila net semua ada; net asing null bila batch
-  /// Foreign hari itu tidak ada.
+  /// urut naik. Hari hanya ada bila net semua ada atau batch semua janggal;
+  /// net asing null bila batch Foreign hari itu tidak ada (atau janggal).
   static List<NetHarianBroker> gabung(
-    Map<DateTime, ({double net, bool lengkap})> semua,
-    Map<DateTime, ({double net, bool lengkap})> asing,
+    Map<DateTime, ({double? net, bool lengkap, bool janggal})> semua,
+    Map<DateTime, ({double? net, bool lengkap, bool janggal})> asing,
   ) {
     final hasil = [
       for (final e in semua.entries)
@@ -88,6 +92,8 @@ class BrokerLanjutanRepositoryLive implements BrokerLanjutanRepository {
           netSemuaLot: e.value.net,
           netAsingLot: asing[e.key]?.net,
           lengkap: e.value.lengkap,
+          janggal: e.value.janggal,
+          asingJanggal: asing[e.key]?.janggal ?? false,
         ),
     ]..sort((a, b) => a.tanggal.compareTo(b.tanggal));
     return hasil;
@@ -135,7 +141,7 @@ class BrokerLanjutanRepositoryLive implements BrokerLanjutanRepository {
     return susunKelompok(baris);
   }
 
-  Future<Map<DateTime, ({double net, bool lengkap})>> _perHari(
+  Future<Map<DateTime, ({double? net, bool lengkap, bool janggal})>> _perHari(
     String ticker,
     String investor,
     int hari,
