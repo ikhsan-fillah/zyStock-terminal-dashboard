@@ -59,14 +59,28 @@ class BarisGlobal {
   final DateTime? tanggal;
 }
 
+/// Close [bar] bila masuk akal, selain itu null ("-"). Close Yahoo kadang
+/// salah, mis. `IDR=X` (20 bar di 2026, temuan thread ML 23 Nov): close di
+/// luar rentang low sampai high tidak dipakai tanpa pemeriksaan. Bila high
+/// atau low tidak ada, pemeriksaan tidak bisa dilakukan dan close dipakai.
+double? closeWajar(PriceBar bar) {
+  final c = bar.close;
+  if (c == null) return null;
+  final tinggi = bar.high;
+  final rendah = bar.low;
+  if (tinggi == null || rendah == null) return c;
+  final toleransi = 1e-9 * (tinggi.abs() + rendah.abs());
+  return c > tinggi + toleransi || c < rendah - toleransi ? null : c;
+}
+
 /// Membentuk [BarisGlobal] dari bar [bar] (urut naik, terlama dulu).
 BarisGlobal barisGlobalDariBar(SimbolGlobal simbol, List<PriceBar> bar) {
   if (bar.isEmpty) return BarisGlobal(simbol: simbol);
   final akhir = bar.last;
-  final tutup = akhir.close;
+  final tutup = closeWajar(akhir);
   double? ubah;
   if (bar.length >= 2 && tutup != null) {
-    final sebelum = bar[bar.length - 2].close;
+    final sebelum = closeWajar(bar[bar.length - 2]);
     if (sebelum != null && sebelum != 0) {
       ubah = (tutup - sebelum) / sebelum * 100;
     }

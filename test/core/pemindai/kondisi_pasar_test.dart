@@ -238,17 +238,56 @@ void main() {
       );
     });
 
+    test(
+      'close di luar low-high (Yahoo salah) tidak dipakai: "-", bukan angka',
+      () {
+        final salah = PriceBar(
+          ticker: 'IDR=X',
+          tradeDate: t,
+          open: 16000,
+          high: 16100,
+          low: 15900,
+          close: 1600,
+        );
+        final b = barisGlobalDariBar(s, [
+          _bar('x', DateTime.utc(2026, 11, 19), 16000),
+          salah,
+        ]);
+        expect(b.tutup, isNull);
+        expect(b.ubahPct, isNull);
+        expect(b.tanggal, t);
+        // Bar sebelumnya salah: ubah tidak dihitung dari angka itu.
+        final c = barisGlobalDariBar(s, [
+          PriceBar(
+            ticker: 'x',
+            tradeDate: DateTime.utc(2026, 11, 19),
+            high: 10,
+            low: 9,
+            close: 99,
+          ),
+          _bar('x', t, 16000),
+        ]);
+        expect(c.tutup, 16000);
+        expect(c.ubahPct, isNull);
+        // Tanpa high/low pemeriksaan tidak bisa dilakukan: close dipakai.
+        expect(closeWajar(_bar('x', t, 5)), 5);
+      },
+    );
+
     test('tanpa bar: baris kosong', () {
       final b = barisGlobalDariBar(s, const []);
       expect((b.tutup, b.ubahPct, b.tanggal), (null, null, null));
     });
 
-    test('memuat simbol makro baru (^IXIC, ^N225, ^STI, CL=F), tanpa ^JKSE', () {
-      final kode = [for (final x in daftarPasarGlobal) x.simbol];
-      expect(kode, containsAll(['^IXIC', '^N225', '^STI', 'CL=F', 'BZ=F']));
-      expect(kode, isNot(contains('^JKSE')));
-      expect(kode.toSet(), hasLength(kode.length)); // tanpa simbol ganda
-    });
+    test(
+      'memuat simbol makro baru (^IXIC, ^N225, ^STI, CL=F), tanpa ^JKSE',
+      () {
+        final kode = [for (final x in daftarPasarGlobal) x.simbol];
+        expect(kode, containsAll(['^IXIC', '^N225', '^STI', 'CL=F', 'BZ=F']));
+        expect(kode, isNot(contains('^JKSE')));
+        expect(kode.toSet(), hasLength(kode.length)); // tanpa simbol ganda
+      },
+    );
 
     test('status lima keadaan yang relevan', () {
       final acuan = DateTime.utc(2026, 11, 20);
