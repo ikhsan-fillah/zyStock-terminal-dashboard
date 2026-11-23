@@ -75,12 +75,22 @@ void main() {
       expect(r.kualitas.brokerTotal, 73);
     });
 
-    test('net semua dan net asing tidak diisi (K2, Q5 belum dikunci)', () {
+    test('net semua = lot beli dikurangi jual (K2); net asing tidak diisi', () {
       final r = BrokerRepositoryLive.susunBatch('BBCA', _batch(), [
-        _baris('PD', 'buy'),
+        _baris('PD', 'buy', lot: 5500),
+        _baris('YP', 'buy', lot: 500),
+        _baris('KZ', 'sell', lot: 4000),
+      ])!;
+      expect(r.netSemuaLot, 2000);
+      expect(r.netAsingLot, isNull);
+    });
+
+    test('lot yang tidak terbaca: net semua null ("-"), bukan 0', () {
+      final r = BrokerRepositoryLive.susunBatch('BBCA', _batch(), [
+        _baris('PD', 'buy', lot: null),
+        _baris('KZ', 'sell'),
       ])!;
       expect(r.netSemuaLot, isNull);
-      expect(r.netAsingLot, isNull);
     });
 
     test('ringkasan atau jumlah hilang: kualitas null, bukan 0', () {

@@ -160,7 +160,6 @@ class OrbitPainter extends CustomPainter {
   void _benang(Canvas canvas, OrbitScene s) {
     final m = s.matahari;
     if (m == null) return;
-    final menyeret = gerak.menyeret;
     final aliran = (gerak.waktu * 28) % 14;
     final rMatahari = m.diameter / 2;
     for (final p in s.planet) {
@@ -181,9 +180,6 @@ class OrbitPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeWidth = 0.7 + p.mag * 1.6
         ..color = warnaOrbit(p.arah).withValues(alpha: alpha);
-      if (!menyeret) {
-        paint.maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2);
-      }
       if (p.volTinggi) {
         _garisPutus(canvas, a, p.pos, paint, aliran);
       } else {
@@ -217,21 +213,25 @@ class OrbitPainter extends CustomPainter {
         ? 1.0
         : 1 + 0.045 * (0.5 - 0.5 * math.cos(2 * math.pi * gerak.waktu / 3.2));
     final r = m.diameter / 2 * denyut;
-    if (!gerak.menyeret) {
-      for (final (blur, alpha) in const [
-        (160.0, .18),
-        (80.0, .35),
-        (28.0, .55),
-      ]) {
-        canvas.drawCircle(
+    // Cahaya matahari: satu gradien radial (jauh lebih murah daripada tiga
+    // lingkaran dengan blur Gaussian yang digambar ulang tiap frame).
+    final luar = r + 130;
+    canvas.drawCircle(
+      m.pos,
+      luar,
+      Paint()
+        ..shader = ui.Gradient.radial(
           m.pos,
-          r,
-          Paint()
-            ..color = warna.withValues(alpha: alpha)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2),
-        );
-      }
-    }
+          luar,
+          [
+            warna.withValues(alpha: 0.5),
+            warna.withValues(alpha: 0.22),
+            warna.withValues(alpha: 0.07),
+            warna.withValues(alpha: 0),
+          ],
+          [r / luar, (r + 22) / luar, (r + 70) / luar, 1],
+        ),
+    );
     canvas.drawCircle(
       m.pos,
       r,
@@ -251,16 +251,6 @@ class OrbitPainter extends CustomPainter {
         ..strokeWidth = 2
         ..color = warna,
     );
-    if (m.terpilih) {
-      canvas.drawCircle(
-        m.pos,
-        r + 5,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = ZyColors.accent.withValues(alpha: 0.9),
-      );
-    }
     final judul = _teks('IHSG', 15, ZyColors.text, tebal: true);
     final tutup = _teks(
       m.tutup == null ? '-' : formatDesimal(m.tutup, 2),
@@ -286,21 +276,23 @@ class OrbitPainter extends CustomPainter {
     final op = redup ? base * 0.6 : base;
     final warna = warnaOrbit(p.arah);
     final r = p.diameter / 2;
-    if (p.aktif && !gerak.menyeret) {
+    if (p.aktif) {
+      // Cahaya planet: gradien radial, bukan blur (murah saat berputar).
       final gl = 4 + p.mag * 12;
+      final luar = r + gl * 1.6;
       canvas.drawCircle(
         p.pos,
-        r,
+        luar,
         Paint()
-          ..color = warna.withValues(alpha: 0.5 * op)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, gl),
-      );
-      canvas.drawCircle(
-        p.pos,
-        r,
-        Paint()
-          ..color = warna.withValues(alpha: 0.95 * op)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, gl / 2),
+          ..shader = ui.Gradient.radial(
+            p.pos,
+            luar,
+            [
+              warna.withValues(alpha: 0.55 * op),
+              warna.withValues(alpha: 0),
+            ],
+            [r / luar, 1],
+          ),
       );
     }
     canvas.drawCircle(p.pos, r, Paint()..color = warna.withValues(alpha: op));

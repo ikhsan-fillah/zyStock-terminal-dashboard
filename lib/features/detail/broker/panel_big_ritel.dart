@@ -191,7 +191,7 @@ class _IsiTop5 extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         SizedBox(
-          height: 130,
+          height: 96,
           child: Row(
             children: [
               for (final k in KelompokBroker.values)
@@ -231,15 +231,6 @@ class _IsiTop5 extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ),
-        if (sebagian)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              peringatanSebagian,
-              key: const ValueKey('peringatan-sebagian'),
-              style: ZyText.catatan.copyWith(color: ZyColors.warn),
             ),
           ),
       ],

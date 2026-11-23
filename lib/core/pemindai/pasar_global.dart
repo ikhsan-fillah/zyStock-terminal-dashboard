@@ -16,17 +16,16 @@ import '../../data/models/price_bar.dart';
 /// Satu baris pasar global: simbol Yahoo dan nama tampilan.
 typedef SimbolGlobal = ({String simbol, String nama});
 
-/// Simbol makro yang sudah di-ingest, kecuali `^JKSE` (IHSG sudah jadi hero).
+/// Simbol makro yang ditampilkan: hanya yang paling penting bagi pasar saham
+/// Indonesia (permintaan Ikhsan 23 Nov: Hang Seng, ETF EIDO dan EEM, serta
+/// imbal hasil UST dibuang). Semuanya sudah di-ingest; `^JKSE` (IHSG) sudah
+/// jadi hero.
 const List<SimbolGlobal> daftarPasarGlobal = [
   (simbol: '^GSPC', nama: 'S&P 500'),
   (simbol: '^IXIC', nama: 'Nasdaq'),
   (simbol: '^N225', nama: 'Nikkei 225'),
   (simbol: '^STI', nama: 'Straits Times'),
-  (simbol: '^HSI', nama: 'Hang Seng'),
-  (simbol: 'EIDO', nama: 'ETF Indonesia (EIDO)'),
-  (simbol: 'EEM', nama: 'ETF negara berkembang (EEM)'),
   (simbol: '^VIX', nama: 'VIX'),
-  (simbol: '^TNX', nama: 'Imbal hasil UST 10T (^TNX)'),
   (simbol: 'DX-Y.NYB', nama: 'Indeks dolar'),
   (simbol: 'IDR=X', nama: 'USD/IDR'),
   (simbol: 'GC=F', nama: 'Emas (GC=F)'),

@@ -28,8 +28,12 @@ abstract final class UkuranDetail {
   /// Tinggi baris 1 (chart | teknikal + broker summary).
   static const double tinggiBaris1 = 900;
 
-  /// Tinggi baris 2 (swing | big vs ritel | net per hari), baris 3 (ML | berita).
-  static const double tinggiBaris2 = 380;
+  /// Tinggi baris 2 (swing | big vs ritel), disesuaikan secukupnya.
+  static const double tinggiBaris2 = 340;
+
+  /// Tinggi baris 3 (ML | berita). Broker net per hari berdiri di kolom kanan
+  /// setinggi baris 2 dan 3 sekaligus.
+  static const double tinggiBaris3 = 380;
 
   /// Lebar kolom kanan baris 1.
   static const double lebarKolomKanan = 396;
@@ -183,36 +187,57 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
           ),
           const SizedBox(height: j),
           const SizedBox(
-            height: UkuranDetail.tinggiBaris2,
+            height:
+                UkuranDetail.tinggiBaris2 +
+                j +
+                UkuranDetail.tinggiBaris3,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  width: UkuranDetail.lebarPanelSwing,
-                  child: PanelSwingRingkas(),
+                // Kiri: Swing | Big vs ritel, lalu ML | Berita. Kanan: Broker
+                // net per hari setinggi dua baris, supaya empat grafiknya
+                // tampil tanpa digulir.
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: UkuranDetail.tinggiBaris2,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(
+                              width: UkuranDetail.lebarPanelSwing,
+                              child: PanelSwingRingkas(),
+                            ),
+                            SizedBox(width: j),
+                            Expanded(child: PanelBigRitel()),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: j),
+                      SizedBox(
+                        height: UkuranDetail.tinggiBaris3,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(
+                              width: UkuranDetail.lebarPanelBawah,
+                              child: PanelMlRiwayat(),
+                            ),
+                            SizedBox(width: j),
+                            Expanded(child: PanelBerita()),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(width: j),
-                Expanded(child: PanelBigRitel()),
                 SizedBox(width: j),
                 SizedBox(
                   width: UkuranDetail.lebarPanelBawah,
                   child: PanelNetPerHari(),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: j),
-          const SizedBox(
-            height: UkuranDetail.tinggiBaris2,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: UkuranDetail.lebarPanelBawah,
-                  child: PanelMlRiwayat(),
-                ),
-                SizedBox(width: j),
-                Expanded(child: PanelBerita()),
               ],
             ),
           ),

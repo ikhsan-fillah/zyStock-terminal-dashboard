@@ -182,16 +182,6 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Text('-', style: ZyText.catatan),
                     ),
-                  const Text(
-                    'BIG dan RITEL: selisih beli dan jual kelompok dibagi '
-                    'total transaksi, dari server (usulan, belum '
-                    'divalidasi). Hanya broker yang sudah diklasifikasi '
-                    '(35 dari 89); sisanya masuk "lain". Hijau = net beli '
-                    '(A), merah = net jual (D); batang kosong bergaris = '
-                    'perlu cek. Bukan sinyal beli atau jual.',
-                    key: ValueKey('net-kelompok-catatan'),
-                    style: ZyText.catatan,
-                  ),
                   const SizedBox(height: 6),
                   const Text(
                     '○ hari bolong · ✕ janggal, tidak dihitung · '

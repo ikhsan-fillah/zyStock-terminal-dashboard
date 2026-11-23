@@ -169,12 +169,8 @@ void main() {
       );
       expect(find.byKey(const ValueKey('net-big-pct')), findsOneWidget);
       expect(find.byKey(const ValueKey('net-ritel-pct')), findsOneWidget);
-      final catatan = t
-          .widget<Text>(find.byKey(const ValueKey('net-kelompok-catatan')))
-          .data!;
-      expect(catatan, contains('belum divalidasi'));
-      expect(catatan, contains('35 dari 89'));
-      expect(catatan, contains('Bukan sinyal'));
+      // Keterangan panjang dihapus (Ikhsan 23 Nov): judul memuat USULAN.
+      expect(find.byKey(const ValueKey('net-kelompok-catatan')), findsNothing);
     });
 
     testWidgets('30H memperbanyak sel', (t) async {

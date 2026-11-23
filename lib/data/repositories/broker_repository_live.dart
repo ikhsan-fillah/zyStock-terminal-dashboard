@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/broker/top5_kelompok.dart' show netSemuaLot;
 import '../models/broker_models.dart';
 import '../models/json_helper.dart';
 import 'broker_repository.dart';
@@ -48,8 +49,8 @@ class BrokerRepositoryLive implements BrokerRepository {
   ///
   /// Kualitas (USULAN, dari data 22 Nov): `brokerTerbaca` = `n_buy + n_sell`
   /// (baris yang ditangkap), `brokerTotal` = `summary.buyer + summary.seller`
-  /// (broker yang ada di ringkasan sumber). Net semua dan net asing TIDAK
-  /// diisi (K2 dan Q5 belum dikunci).
+  /// (broker yang ada di ringkasan sumber). Net semua dijumlahkan dari baris
+  /// (K2); net asing TIDAK diisi (butuh batch Foreign, Q5).
   static BrokerRingkasan? susunBatch(
     String ticker,
     Map<String, dynamic> batch,
@@ -77,6 +78,19 @@ class BrokerRepositoryLive implements BrokerRepository {
         for (final r in semua)
           if (r.sisi == SisiBroker.jual) r,
       ],
+      // Net semua = jumlah lot beli dikurangi jual dari baris yang terbaca
+      // (K2, fungsi yang sama dengan net per hari). Null bila ada lot yang
+      // tidak terbaca.
+      netSemuaLot: netSemuaLot(
+        [
+          for (final r in semua)
+            if (r.sisi == SisiBroker.beli) (kode: r.kodeBroker, lot: r.lot),
+        ],
+        [
+          for (final r in semua)
+            if (r.sisi == SisiBroker.jual) (kode: r.kodeBroker, lot: r.lot),
+        ],
+      ),
       kualitas: KualitasBroker(
         brokerTerbaca: nBeli == null || nJual == null ? null : nBeli + nJual,
         brokerTotal: pembeli == null || penjual == null

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/broker/kategori_broker.dart' show ArahKategori;
+import '../../core/broker/perhatian.dart' show AlasanPerhatian;
 import '../../core/format/format_angka.dart';
 import '../../core/format/perubahan.dart';
 import '../../core/idx/kode_saham.dart';
@@ -45,6 +47,10 @@ class PanelPemindai extends ConsumerWidget {
 
   /// Tinggi baris.
   static const double tinggiBaris = 26;
+
+  /// Baris yang terlihat tanpa menggulir (permintaan Ikhsan 23 Nov: 20).
+  /// Sisanya digulir di dalam panel.
+  static const int barisTerlihat = 20;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,7 +106,7 @@ class PanelPemindai extends ConsumerWidget {
               const SizedBox(height: 6),
               _Header(urutan: urutan),
               SizedBox(
-                height: 8 * tinggiBaris,
+                height: barisTerlihat * tinggiBaris,
                 child: tampil.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(8),
@@ -294,6 +300,73 @@ class _SelSinyal extends StatelessWidget {
   }
 }
 
+/// Sel Perhatian: tiap alasan diberi latar berwarna supaya terbaca (kontras
+/// dengan baris gelap). Akumulasi hijau dan distribusi merah (BIG maupun
+/// RITEL); Stoch RSI dan ubah harian netral arah, jadi kuning. Teks dan
+/// simbol selalu ikut: warna bukan satu-satunya penanda. Tanpa alasan: "-".
+class _SelPerhatian extends StatelessWidget {
+  const _SelPerhatian({required this.alasan});
+
+  final List<AlasanPerhatian> alasan;
+
+  @override
+  Widget build(BuildContext context) {
+    if (alasan.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(left: 16),
+        child: Text(teksKosong, maxLines: 1, style: ZyText.catatan),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: 16),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final a in alasan)
+                Container(
+                  margin: const EdgeInsets.only(right: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _latar(a),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                  child: Text(
+                    a.teks,
+                    maxLines: 1,
+                    style: ZyText.catatan.copyWith(
+                      color: _huruf(a),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Color _latar(AlasanPerhatian a) => switch (a.arah) {
+    ArahKategori.akumulasi => ZyColors.tagSegarBg,
+    ArahKategori.distribusi => ZyColors.tagNegBg,
+    _ => ZyColors.tagSebagianBg,
+  };
+
+  static Color _huruf(AlasanPerhatian a) => switch (a.arah) {
+    ArahKategori.akumulasi => ZyColors.tagSegarFg,
+    ArahKategori.distribusi => ZyColors.tagNegFg,
+    _ => ZyColors.tagSebagianFg,
+  };
+}
+
 /// Sel teks rata kiri dengan jarak dari kolom angka di sebelah kirinya.
 class _SelTeks extends StatelessWidget {
   const _SelTeks(this.flex, this.teks, this.gaya);
@@ -371,9 +444,6 @@ class _Baris extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = baris;
     final k = b.kategoriTampil;
-    final alasan = b.alasan.isEmpty
-        ? teksKosong
-        : b.alasan.map((a) => a.teks).join(' · ');
     return Container(
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
@@ -402,7 +472,7 @@ class _Baris extends StatelessWidget {
           Expanded(flex: 14, child: _SelSinyal(sinyal: b.sinyal)),
           _SelTeks(14, k == null ? teksKosong : k.big.teks, ZyText.catatan),
           _SelTeks(14, k == null ? teksKosong : k.ritel.teks, ZyText.catatan),
-          _SelTeks(18, alasan, ZyText.catatan),
+          Expanded(flex: 18, child: _SelPerhatian(alasan: b.alasan)),
         ],
       ),
     );

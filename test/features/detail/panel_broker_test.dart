@@ -63,7 +63,7 @@ void main() {
     testWidgets('lengkap: 10/10 broker, tag LENGKAP, tabel terisi, net semua',
         (tester) async {
       await _pasang(tester, panel: const PanelBrokerSummary());
-      expect(find.text('BROKER SUMMARY · STOCKBIT'), findsOneWidget);
+      expect(find.text('BROKER SUMMARY'), findsOneWidget);
       expect(_t('LENGKAP'), findsOneWidget);
       expect(find.text('10/10 broker terbaca'), findsOneWidget);
       expect(find.text('Total beli = total jual ✓'), findsOneWidget);
@@ -85,7 +85,7 @@ void main() {
       expect(find.text('7/10 broker terbaca'), findsOneWidget);
       // 3 baris x 2 kolom (lot, rata²) x 2 sisi tak terbaca.
       expect(find.text('-'), findsNWidgets(12));
-      expect(_t('belum terbaca'), findsOneWidget);
+      expect(_t('belum terbaca'), findsNothing); // keterangan dihapus
     });
 
     testWidgets('basi: tag tertinggal N hari bursa dan isi diredupkan',

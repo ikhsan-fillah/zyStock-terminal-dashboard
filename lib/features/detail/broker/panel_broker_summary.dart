@@ -21,7 +21,7 @@ import 'rentang_broker.dart';
 /// Jumlah baris tabel per sisi yang disiapkan saat belum ada data.
 const int barisKosongBroker = 10;
 
-/// Panel "Broker summary · Stockbit" (Detail): header dengan tag tanggal dan
+/// Panel "Broker summary" (Detail): header dengan tag tanggal dan
 /// keadaan, tiga tag kualitas (USULAN), toggle Semua broker / Asing, tabel dua
 /// sisi (Beli dan Jual) yang bisa digulir, dan baris penutup "Net semua
 /// (beli − jual)" atau "Net asing".
@@ -47,7 +47,7 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
     final info = ref.watch(infoBrokerProvider(kode));
     final nilai = info.value;
     return ZyPanel(
-      judul: 'Broker summary · Stockbit',
+      judul: 'Broker summary',
       aksi: nilai == null
           ? null
           : Wrap(
@@ -149,8 +149,8 @@ class _Isi extends StatelessWidget {
       children: [
         // Basi: diredupkan, bukan disembunyikan (Lampiran C.5).
         info.keadaan == KeadaanBroker.basi ? Opacity(opacity: 0.6, child: isi) : isi,
-        const SizedBox(height: 8),
-        if (info.keadaan == KeadaanBroker.basi)
+        if (info.keadaan == KeadaanBroker.basi) ...[
+          const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: ZyTag(
@@ -158,22 +158,24 @@ class _Isi extends StatelessWidget {
               label: 'tertinggal ${formatInt(info.hariTertinggal)} hari bursa',
             ),
           ),
-        Text(
-          keteranganBroker(
-            info.keadaan,
-            kode: kode,
-            brokerCollect: info.brokerCollect,
-            hariTertinggal: info.hariTertinggal,
-            tanggalData: data?.tanggal,
+        ],
+        // Keterangan hanya bila tabel kosong dan pembaca perlu alasannya
+        // (belum ada data, bukan watchlist broker, indeks). Keadaan lain sudah
+        // dijelaskan tag di atas.
+        if (info.keadaan == KeadaanBroker.kosong ||
+            info.keadaan == KeadaanBroker.bukanWatchlist) ...[
+          const SizedBox(height: 8),
+          Text(
+            keteranganBroker(
+              info.keadaan,
+              kode: kode,
+              brokerCollect: info.brokerCollect,
+              hariTertinggal: info.hariTertinggal,
+              tanggalData: data?.tanggal,
+            ),
+            style: ZyText.catatan,
           ),
-          style: ZyText.catatan,
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Tiga cek kualitas (kelengkapan, total beli = total jual, net asing) '
-          'masih USULAN.',
-          style: ZyText.catatan,
-        ),
+        ],
       ],
     );
   }
@@ -236,7 +238,7 @@ class TabelBrokerDuaSisi extends StatelessWidget {
           ],
         ),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 280),
+          constraints: const BoxConstraints(maxHeight: 520),
           child: SingleChildScrollView(
             child: d == null
                 ? const _SisiKosong()

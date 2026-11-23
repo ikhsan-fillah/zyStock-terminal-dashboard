@@ -83,7 +83,7 @@ void main() {
       for (final j in [
         'CHART · BBCA',
         'TEKNIKAL · BBCA',
-        'BROKER SUMMARY · STOCKBIT',
+        'BROKER SUMMARY',
         'BERITA · BBCA',
         'ML · RIWAYAT PREDIKSI · BBCA',
         'BIG PLAYER VS RITEL',
@@ -94,18 +94,20 @@ void main() {
     });
 
     testWidgets('tata letak kanvas: baris 1 tinggi 900, kolom kanan 396 '
-        '(teknikal setinggi isi), baris 2 dan 3 tinggi 380', (tester) async {
+        '(teknikal setinggi isi), baris 2 tinggi 340, baris 3 tinggi 380, net per '
+        'hari setinggi dua baris', (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       expect(_ukuran(tester, _panel('CHART · BBCA')).height, 900);
       final teknikal = _ukuran(tester, _panel('TEKNIKAL · BBCA'));
       expect(teknikal.width, 396);
       expect(teknikal.height, lessThan(300));
-      final broker = _ukuran(tester, _panel('BROKER SUMMARY · STOCKBIT'));
+      final broker = _ukuran(tester, _panel('BROKER SUMMARY'));
       expect(broker.width, 396);
       expect(broker.height, 900 - teknikal.height - 6);
+      // Net per hari berdiri di kolom kanan setinggi baris 2 + 6 + baris 3.
       expect(_ukuran(tester, _panel('BROKER · NET PER HARI')),
-          const Size(420, 380));
-      expect(_ukuran(tester, _panel('BIG PLAYER VS RITEL')).height, 380);
+          const Size(420, 340 + 6 + 380));
+      expect(_ukuran(tester, _panel('BIG PLAYER VS RITEL')).height, 340);
       expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
           const Size(420, 380));
       expect(_ukuran(tester, _panel('BERITA · BBCA')).height, 380);
