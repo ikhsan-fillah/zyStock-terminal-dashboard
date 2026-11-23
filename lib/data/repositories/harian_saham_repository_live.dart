@@ -62,7 +62,7 @@ class HarianSahamRepositoryLive implements HarianSahamRepository {
           vsMa50Pct: toDoubleOrNull(b['vs_ma50_pct']),
           stochK: toDoubleOrNull(b['stoch_k']),
           volumeRasio: toDoubleOrNull(b['vol_rasio']),
-          sinyal: _sinyal(b),
+          sinyal: sinyalDariBaris(b),
           // K3: alasan Perhatian dihitung server; app hanya menampilkan.
           alasanServer: alasanDariServer(
             b['perhatian_alasan'] is String
@@ -73,7 +73,8 @@ class HarianSahamRepositoryLive implements HarianSahamRepository {
         ),
   ];
 
-  static SinyalSaham _sinyal(Map<String, dynamic> b) {
+  /// Sinyal dari satu baris `v_orbit_harian` (dipakai juga repositori Orbit).
+  static SinyalSaham sinyalDariBaris(Map<String, dynamic> b) {
     int? komp(String k) {
       final n = toIntOrNull(b[k]);
       return n != null && n >= -1 && n <= 1 ? n : null;

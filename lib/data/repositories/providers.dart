@@ -24,6 +24,9 @@ import 'harian_saham_repository.dart';
 import 'harian_saham_repository_contoh.dart';
 import 'harian_saham_repository_live.dart';
 import 'kategori_broker_repository.dart';
+import 'orbit_repository.dart';
+import 'orbit_repository_contoh.dart';
+import 'orbit_repository_live.dart';
 import 'kategori_broker_repository_contoh.dart';
 import 'kategori_broker_repository_live.dart';
 import 'harga_repository_contoh.dart';
@@ -219,5 +222,16 @@ final logBeritaRepositoryProvider = Provider<LogBeritaRepository>((ref) {
     ModeData.sample => const LogBeritaRepositoryContoh(),
     ModeData.live || null =>
       LogBeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori data Orbit sesuai mode.
+final orbitRepositoryProvider = Provider<OrbitRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const OrbitRepositoryContoh(),
+    ModeData.live || null => OrbitRepositoryLive(
+      ref.watch(supabaseClientProvider),
+    ),
   };
 });

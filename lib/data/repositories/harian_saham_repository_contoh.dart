@@ -14,7 +14,7 @@ class HarianSahamRepositoryContoh implements HarianSahamRepository {
   static const _harga = HargaRepositoryContoh();
 
   /// Kategori contoh untuk beberapa saham (hanya tampil bila ber-B).
-  static final Map<String, KategoriBroker> _kategori = {
+  static final Map<String, KategoriBroker> kategoriContoh = {
     'BBCA': KategoriBroker(
       big: KategoriKelompok.dariString('AAD'),
       ritel: KategoriKelompok.dariString('DDA'),
@@ -40,7 +40,7 @@ class HarianSahamRepositoryContoh implements HarianSahamRepository {
     for (final u in universe) {
       final bar = await _harga.bar(u.ticker);
       hasil.add(
-        barisPemindaiDariBar(u.ticker, bar, kategori: _kategori[u.ticker]),
+        barisPemindaiDariBar(u.ticker, bar, kategori: kategoriContoh[u.ticker]),
       );
     }
     return hasil;
