@@ -13,6 +13,14 @@ import 'riwayat.dart';
 /// Universe di server (`v_orbit_harian`, model ML) tidak berubah oleh ini.
 const int minimumBarUniverse = 120;
 
+/// Kode saham yang disembunyikan dari daftar Detail walau riwayatnya cukup.
+///
+/// PUTUSAN Ikhsan 23 Nov 2026: PTPP disembunyikan sampai datanya diperbarui
+/// (Yahoo belum punya bar baru sejak 2 Okt 2026). Hanya mengubah tampilan;
+/// data di Supabase tidak diubah. Hapus kode dari daftar ini untuk
+/// menampilkannya lagi.
+const Set<String> kodeDisembunyikanDetail = {'PTPP'};
+
 /// Satu baris watchlist Detail.
 class BarisUniverse {
   /// Membuat baris.
@@ -64,6 +72,7 @@ List<BarisUniverse> susunUniverse({
   final peta = <String, BarisUniverse>{};
   for (final u in universe) {
     if (!dalamUniverse(u.nBars)) continue;
+    if (kodeDisembunyikanDetail.contains(u.kode)) continue;
     peta[u.kode] = BarisUniverse(kode: u.kode, nBars: u.nBars);
   }
   final jumlahBar = {for (final u in universe) u.kode: u.nBars};

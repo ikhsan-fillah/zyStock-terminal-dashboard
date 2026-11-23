@@ -39,6 +39,24 @@ void main() {
       expect(d.single.nBars, 12);
     });
 
+    test('kode yang disembunyikan tidak tampil dari universe', () {
+      final d = susunUniverse(
+        universe: [_u('PTPP', 1240), _u('AALI', 1240)],
+        watchlist: const [],
+      );
+      expect(d.map((e) => e.kode), ['AALI']);
+      expect(kodeDisembunyikanDetail, contains('PTPP'));
+    });
+
+    test('kode disembunyikan tetap tampil bila ada di watchlist', () {
+      // Supaya pengguna masih bisa menonaktifkannya.
+      final d = susunUniverse(
+        universe: [_u('PTPP', 1240)],
+        watchlist: [_w('PTPP', false)],
+      );
+      expect(d.single.kode, 'PTPP');
+    });
+
     test('tepat di ambang masuk universe', () {
       expect(dalamUniverse(minimumBarUniverse), isTrue);
       expect(dalamUniverse(minimumBarUniverse - 1), isFalse);
