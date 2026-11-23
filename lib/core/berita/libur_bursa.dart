@@ -5,14 +5,22 @@
 /// Libur Bursa Tahun 2026", dibaca 22 Nov 2026. Total di halaman: 239 hari
 /// bursa; angka per bulan dipakai sebagai uji (`libur_bursa_test.dart`).
 ///
-/// Hanya tahun 2026 yang dicatat. Untuk tahun lain [liburBursa] mengembalikan
-/// false (hanya Sabtu dan Minggu yang dilewati) dan [kalenderLiburTersedia]
-/// false: tambahkan tahunnya dari halaman yang sama, jangan dari ingatan.
-/// Kalender bisa berubah bila IDX menerbitkan pembaruan; periksa ulang.
+/// Tahun 2027: BELUM dari halaman IDX. Dibaca 23 Nov 2026 dari tiga halaman
+/// media yang daftarnya sama (IDX Channel, EmitenNews, RCTI+ yang menayangkan
+/// ulang IDX Channel), yang melaporkan pengumuman BEI 16 atau 17 September
+/// 2026 berdasar SKB 3 Menteri tentang hari libur nasional dan cuti bersama
+/// 2027. 20 hari libur pada hari kerja (241 hari bursa). Nomor surat BEI tidak
+/// disebut di halaman tersebut. TERBUKA: Ikhsan mencocokkan dengan halaman IDX
+/// "Jadwal Libur Bursa" bila sudah memuat 2027; kalender dapat ditetapkan
+/// ulang bila kalender kliring Bank Indonesia atau libur pemerintah berubah.
+///
+/// Tahun lain: [liburBursa] mengembalikan false (hanya Sabtu dan Minggu yang
+/// dilewati) dan [kalenderLiburTersedia] false: tambahkan tahunnya dari sumber
+/// yang dicatat, jangan dari ingatan. Kalender bisa berubah; periksa ulang.
 library;
 
 /// Tahun yang kalendernya tercatat.
-const Set<int> tahunKalenderLibur = {2026};
+const Set<int> tahunKalenderLibur = {2026, 2027};
 
 /// Tanggal libur bursa 2026 yang jatuh pada hari kerja, apa adanya dari IDX.
 /// Idul Fitri 21 dan 22 Maret, Paskah 5 April, dan Waisak 31 Mei jatuh pada
@@ -42,12 +50,44 @@ final Set<DateTime> _libur2026 = {
   DateTime.utc(2026, 12, 31), // Libur Bursa
 };
 
+/// Libur bursa 2027 pada hari kerja (sumber media, lihat catatan di atas).
+/// Libur yang jatuh Sabtu atau Minggu (Imlek 6 Feb, Paskah 28 Mar, Buruh 1 Mei,
+/// 1 Muharam 6 Jun, Maulid 15 Agu, Natal 25 Des, Isra Mikraj 26 Des) tidak
+/// ada di daftar bursa.
+final Set<DateTime> _libur2027 = {
+  DateTime.utc(2027, 1, 1), // Tahun Baru 2027 Masehi
+  DateTime.utc(2027, 1, 5), // Isra Mikraj Nabi Muhammad SAW 1448 H
+  DateTime.utc(2027, 2, 5), // Cuti Bersama Tahun Baru Imlek 2578
+  DateTime.utc(2027, 3, 8), // Hari Suci Nyepi Tahun Baru Saka 1949
+  DateTime.utc(2027, 3, 9), // Cuti Bersama Idul Fitri 1448 H
+  DateTime.utc(2027, 3, 10), // Idul Fitri 1448 H
+  DateTime.utc(2027, 3, 11), // Idul Fitri 1448 H
+  DateTime.utc(2027, 3, 12), // Cuti Bersama Idul Fitri 1448 H
+  DateTime.utc(2027, 3, 15), // Cuti Bersama Idul Fitri 1448 H
+  DateTime.utc(2027, 3, 25), // Cuti Bersama Wafat Yesus Kristus
+  DateTime.utc(2027, 3, 26), // Wafat Yesus Kristus
+  DateTime.utc(2027, 5, 6), // Kenaikan Yesus Kristus
+  DateTime.utc(2027, 5, 17), // Idul Adha 1448 H
+  DateTime.utc(2027, 5, 18), // Cuti Bersama Idul Adha 1448 H
+  DateTime.utc(2027, 5, 19), // Cuti Bersama Waisak 2571 BE
+  DateTime.utc(2027, 5, 20), // Hari Raya Waisak 2571 BE
+  DateTime.utc(2027, 6, 1), // Hari Lahir Pancasila
+  DateTime.utc(2027, 8, 17), // Proklamasi Kemerdekaan
+  DateTime.utc(2027, 12, 24), // Cuti Bersama Kelahiran Yesus Kristus
+  DateTime.utc(2027, 12, 31), // Libur Bursa
+};
+
+/// Daftar libur bursa 2027 (salinan baca-saja), untuk uji.
+Set<DateTime> get daftarLibur2027 => Set.unmodifiable(_libur2027);
+
 /// Daftar libur bursa 2026 (salinan baca-saja), untuk uji.
 Set<DateTime> get daftarLibur2026 => Set.unmodifiable(_libur2026);
 
 /// Apakah [tanggal] ada di kalender libur bursa yang tercatat.
-bool liburBursa(DateTime tanggal) =>
-    _libur2026.contains(DateTime.utc(tanggal.year, tanggal.month, tanggal.day));
+bool liburBursa(DateTime tanggal) {
+  final t = DateTime.utc(tanggal.year, tanggal.month, tanggal.day);
+  return _libur2026.contains(t) || _libur2027.contains(t);
+}
 
 /// Apakah kalender libur untuk tahun [tanggal] tercatat. False berarti libur
 /// bursa pada tahun itu TIDAK diperhitungkan (hanya akhir pekan).
