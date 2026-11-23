@@ -3,12 +3,15 @@ library;
 
 import 'riwayat.dart';
 
-/// Jumlah bar minimum agar saham masuk universe "riwayat 5 tahun".
+/// Jumlah bar minimum agar saham masuk daftar Detail.
 ///
-/// PUTUSAN Ikhsan 23 Nov 2026 (K5: kriteria "5 tahun", ambang 1.000 bar):
-/// 5 tahun bursa kira-kira 1.240 bar; 1.000 memberi ruang untuk saham yang
-/// baru tercatat dan hari yang bolong.
-const int minimumBarUniverse = 1000;
+/// PUTUSAN Ikhsan 23 Nov 2026 (revisi K5): 120 bar. Semula 1.000 bar (kriteria
+/// "riwayat 5 tahun"), tetapi chart hanya menampilkan sampai 120 bar (zoom
+/// maksimum 140), jadi riwayat 5 tahun tidak perlu untuk melihat saham.
+/// Catatan: indikator di awal jendela 120 bar yang butuh pemanasan (MA50,
+/// MACD, Stoch RSI) bisa kosong ("-") pada saham yang riwayatnya pas 120 bar.
+/// Universe di server (`v_orbit_harian`, model ML) tidak berubah oleh ini.
+const int minimumBarUniverse = 120;
 
 /// Satu baris watchlist Detail.
 class BarisUniverse {
