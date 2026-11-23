@@ -9,7 +9,8 @@ library;
 
 import '../format/format_angka.dart' show teksKosong;
 
-/// Label sinyal. Kosakata mengikuti kolom `label` pada draf 004.
+/// Label sinyal. Kosakata mengikuti kolom `sinyal` pada view `v_orbit_harian`
+/// (kontrak PR #3 thread ML, 23 Nov 2026): huruf kecil `naik`, `netral`, `turun`.
 enum LabelSinyal {
   /// Skor/maks di atas atau sama dengan +0,5.
   naik('NAIK', '↗'),
@@ -28,10 +29,11 @@ enum LabelSinyal {
   /// Simbol arah (bukan satu-satunya penanda: kata dan skor selalu ikut).
   final String simbol;
 
-  /// Label dari teks server; null untuk null atau nilai di luar daftar.
+  /// Label dari teks server (huruf kecil, persis nilai kontrak); null untuk
+  /// null atau nilai di luar daftar.
   static LabelSinyal? dari(Object? teks) {
     for (final l in values) {
-      if (l.kata == teks) return l;
+      if (l.name == teks) return l;
     }
     return null;
   }
@@ -55,6 +57,8 @@ class SinyalSaham {
     this.ms,
     this.m0,
     this.vc,
+    this.cb,
+    this.cr,
   });
 
   /// Label NAIK, NETRAL, atau TURUN; null bila belum terhitung.
@@ -87,6 +91,15 @@ class SinyalSaham {
   /// Volume di atas rata-rata 20 hari, searah ubah harian.
   final int? vc;
 
+  /// Komponen broker BIG: +1 konsisten akumulasi, −1 konsisten distribusi.
+  /// Ada hanya pada hari terbaru dan bila broker 7D dan 1M lengkap; selain itu
+  /// null (tidak ikut [maks]).
+  final int? cb;
+
+  /// Komponen broker RITEL: −1 konsisten akumulasi, +1 konsisten distribusi.
+  /// Aturan ketersediaan sama dengan [cb].
+  final int? cr;
+
   /// Apakah sinyal bisa ditampilkan: label, skor, dan maks semuanya ada.
   bool get terhitung => label != null && skor != null && maks != null;
 
@@ -99,7 +112,8 @@ class SinyalSaham {
       ? '${label!.simbol} ${label!.kata} ${teksSkor(skor!)}/$maks'
       : teksKosong;
 
-  /// Komponen berurutan seperti pada 4o, untuk tooltip.
+  /// Komponen berurutan seperti pada 4o, untuk tooltip. CB dan CR hanya bila
+  /// ada (broker lengkap).
   List<KomponenSinyal> get komponen => [
     (kode: 'C20', arti: 'Harga vs MA20', nilai: c20),
     (kode: 'M2050', arti: 'MA20 vs MA50', nilai: m2050),
@@ -107,6 +121,8 @@ class SinyalSaham {
     (kode: 'MS', arti: 'MACD vs garis sinyal', nilai: ms),
     (kode: 'M0', arti: 'MACD vs nol', nilai: m0),
     (kode: 'VC', arti: 'Volume vs rata-rata 20 hari', nilai: vc),
+    if (cb != null) (kode: 'CB', arti: 'Broker BIG konsisten', nilai: cb),
+    if (cr != null) (kode: 'CR', arti: 'Broker RITEL konsisten', nilai: cr),
   ];
 
   /// Keterangan broker untuk tooltip.

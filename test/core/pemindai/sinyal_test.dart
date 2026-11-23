@@ -34,9 +34,10 @@ void main() {
     });
 
     test('label dari teks server; di luar daftar menjadi null', () {
-      expect(LabelSinyal.dari('NAIK'), LabelSinyal.naik);
-      expect(LabelSinyal.dari('TURUN'), LabelSinyal.turun);
-      expect(LabelSinyal.dari('naik'), isNull);
+      expect(LabelSinyal.dari('naik'), LabelSinyal.naik);
+      expect(LabelSinyal.dari('netral'), LabelSinyal.netral);
+      expect(LabelSinyal.dari('turun'), LabelSinyal.turun);
+      expect(LabelSinyal.dari('NAIK'), isNull);
       expect(LabelSinyal.dari(null), isNull);
     });
 

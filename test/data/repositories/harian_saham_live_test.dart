@@ -4,7 +4,7 @@ import 'package:zystock/core/pemindai/sinyal.dart';
 import 'package:zystock/data/repositories/harian_saham_repository_live.dart';
 
 void main() {
-  group('HarianSahamRepositoryLive.susun (kolom persis draf 004)', () {
+  group('HarianSahamRepositoryLive.susun (kolom nyata v_orbit_harian, 23 Nov 2026)', () {
     final penuh = <String, dynamic>{
       'kode': 'BBCA',
       'tanggal': '2026-11-20',
@@ -22,7 +22,7 @@ void main() {
       'vc': 1,
       'skor': 3,
       'maks': 6,
-      'label': 'NAIK',
+      'sinyal': 'naik',
       'ada_broker': false,
     };
 
@@ -51,7 +51,7 @@ void main() {
           'c20': null,
           'skor': null,
           'maks': null,
-          'label': null,
+          'sinyal': null,
         },
       ]).single;
       expect(b.tutup, isNull);
@@ -66,13 +66,72 @@ void main() {
       'komponen di luar −1, 0, 1 dan label asing dianggap tak terhitung',
       () {
         final b = HarianSahamRepositoryLive.susun([
-          {...penuh, 'c20': 5, 'label': 'BELI'},
+          {...penuh, 'c20': 5, 'sinyal': 'beli'},
         ]).single;
         expect(b.sinyal!.c20, isNull);
         expect(b.sinyal!.label, isNull);
         expect(b.sinyal!.terhitung, isFalse);
       },
     );
+
+    test('label huruf besar (draf lama) tidak dikenali', () {
+      final b = HarianSahamRepositoryLive.susun([
+        {...penuh, 'sinyal': 'NAIK'},
+      ]).single;
+      expect(b.sinyal!.label, isNull);
+    });
+
+    test('kode IHSG dibuang dari daftar saham', () {
+      final hasil = HarianSahamRepositoryLive.susun([
+        {...penuh, 'kode': 'IHSG'},
+        penuh,
+      ]);
+      expect(hasil.map((b) => b.kode), ['BBCA']);
+    });
+
+    test('komponen broker cb dan cr dibaca; NULL tetap null', () {
+      final tanpa = HarianSahamRepositoryLive.susun([penuh]).single.sinyal!;
+      expect(tanpa.cb, isNull);
+      expect(tanpa.cr, isNull);
+      expect(tanpa.komponen.map((k) => k.kode), isNot(contains('CB')));
+      final dengan = HarianSahamRepositoryLive.susun([
+        {...penuh, 'cb': 1, 'cr': -1, 'maks': 8, 'ada_broker': true},
+      ]).single.sinyal!;
+      expect((dengan.cb, dengan.cr), (1, -1));
+      expect(dengan.komponen.map((k) => k.kode), containsAll(['CB', 'CR']));
+      expect(dengan.tooltip, contains('CB +1'));
+      expect(dengan.tooltip, contains('CR −1'));
+    });
+
+    test('BBCA 20 Nov 2026: baris nyata dari server', () {
+      final b = HarianSahamRepositoryLive.susun([
+        {
+          'kode': 'BBCA',
+          'tanggal': '2026-11-20',
+          'tutup': 5550,
+          'ubah_pct': -1.76991150442478,
+          'vs_ma20_pct': 5.6,
+          'vs_ma50_pct': -2.2,
+          'stoch_k': 86.8951491575301,
+          'vol_rasio': 0.613978750070828,
+          'c20': 1,
+          'm2050': -1,
+          'kd': -1,
+          'ms': 1,
+          'm0': 1,
+          'vc': 0,
+          'cb': null,
+          'cr': null,
+          'skor': 1,
+          'maks': 6,
+          'sinyal': 'netral',
+          'ada_broker': false,
+        },
+      ]).single;
+      expect(b.sinyal!.teks, '→ NETRAL +1/6');
+      expect(b.sinyal!.vc, 0); // 0 sungguhan, bukan "tidak ada"
+      expect(b.sinyal!.cb, isNull);
+    });
 
     test('baris tanpa kode diabaikan', () {
       expect(
@@ -89,7 +148,7 @@ void main() {
       for (final l in LabelSinyal.values) {
         expect(
           HarianSahamRepositoryLive.susun([
-            {...penuh, 'label': l.kata},
+            {...penuh, 'sinyal': l.name},
           ]).single.sinyal!.label,
           l,
         );
