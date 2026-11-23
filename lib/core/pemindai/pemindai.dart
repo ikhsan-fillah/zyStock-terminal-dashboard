@@ -23,6 +23,7 @@ class BarisPemindai {
     this.adaB = false,
     this.kategori,
     this.sinyal,
+    this.alasanServer,
   });
 
   /// Kode saham.
@@ -62,12 +63,21 @@ class BarisPemindai {
   /// Kategori yang boleh ditampilkan: hanya saham ber-B.
   KategoriBroker? get kategoriTampil => adaB ? kategori : null;
 
-  /// Alasan Perhatian (N1, ambang K11, PUTUSAN).
-  List<AlasanPerhatian> get alasan => alasanPerhatian(
-    kategori: kategoriTampil,
-    stochK: stochK,
-    ubahPct: ubahPct,
-  );
+  /// Alasan Perhatian dari server (K3, kolom `perhatian_alasan`), sudah
+  /// diurai. Null = tidak dari server (mode sample dan uji): [alasan] lalu
+  /// dihitung dari angka baris. Kosong = server menyatakan tidak ada alasan
+  /// atau tidak ada data.
+  final List<AlasanPerhatian>? alasanServer;
+
+  /// Alasan Perhatian (N1, ambang K11, PUTUSAN). Mode live memakai
+  /// [alasanServer]; hitungan app hanya bila itu null.
+  List<AlasanPerhatian> get alasan =>
+      alasanServer ??
+      alasanPerhatian(
+        kategori: kategoriTampil,
+        stochK: stochK,
+        ubahPct: ubahPct,
+      );
 
   /// Apakah masuk Perhatian.
   bool get perhatian => alasan.isNotEmpty;
@@ -103,16 +113,22 @@ enum FilterPemindai {
 
   /// Apakah [b] lolos filter ini.
   bool lolos(BarisPemindai b) {
-    final k = b.kategoriTampil;
+    bool ada(JenisAlasan j, ArahKategori a) =>
+        b.alasan.any((x) => x.jenis == j && x.arah == a);
     return switch (this) {
       FilterPemindai.semua => true,
       FilterPemindai.b => b.adaB,
       FilterPemindai.perhatian => b.perhatian,
-      FilterPemindai.bigAkum => k?.big.konsisten == ArahKategori.akumulasi,
-      FilterPemindai.bigDist => k?.big.konsisten == ArahKategori.distribusi,
-      FilterPemindai.ritelAkum => k?.ritel.konsisten == ArahKategori.akumulasi,
-      FilterPemindai.ritelDist =>
-        k?.ritel.konsisten == ArahKategori.distribusi,
+      FilterPemindai.bigAkum => ada(JenisAlasan.big, ArahKategori.akumulasi),
+      FilterPemindai.bigDist => ada(JenisAlasan.big, ArahKategori.distribusi),
+      FilterPemindai.ritelAkum => ada(
+        JenisAlasan.ritel,
+        ArahKategori.akumulasi,
+      ),
+      FilterPemindai.ritelDist => ada(
+        JenisAlasan.ritel,
+        ArahKategori.distribusi,
+      ),
     };
   }
 }
@@ -260,13 +276,10 @@ List<BarisPemindai> ubinPeta(
   String cari = '',
 }) {
   final q = cari.trim().toUpperCase();
-  return saringDanUrut(
-    [
-      for (final b in semua)
-        if (filter.lolos(b) && (q.isEmpty || b.kode.contains(q))) b,
-    ],
-    urutan: UrutanPemindai.bawaan,
-  );
+  return saringDanUrut([
+    for (final b in semua)
+      if (filter.lolos(b) && (q.isEmpty || b.kode.contains(q))) b,
+  ], urutan: UrutanPemindai.bawaan);
 }
 
 /// Teks "n dari N".

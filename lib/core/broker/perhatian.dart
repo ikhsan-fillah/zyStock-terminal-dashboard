@@ -1,5 +1,9 @@
 /// Aturan Perhatian (revisi 4l, 4m, N1). Murni Dart.
 ///
+/// Mode live: alasan dihitung SERVER (`v_orbit_harian.perhatian_alasan`, K3
+/// satu sumber) dan app hanya menampilkannya lewat [alasanDariServer].
+/// [alasanPerhatian] (hitungan app) tinggal untuk mode sample dan uji.
+///
 /// Perhatian netral arah: menyatakan "perlu dilihat", bukan baik atau buruk.
 /// Kata penilaian tidak dipakai di UI.
 library;
@@ -31,6 +35,10 @@ enum JenisAlasan {
 
   /// Ubah harian besar.
   ubahHarian,
+
+  /// Alasan dari server yang belum dikenal app; teks aslinya ditampilkan apa
+  /// adanya supaya tidak ada alasan yang hilang diam-diam.
+  lain,
 }
 
 /// Satu alasan Perhatian.
@@ -99,6 +107,62 @@ List<AlasanPerhatian> alasanPerhatian({
     );
   }
   return hasil;
+}
+
+/// Mengubah kolom `perhatian_alasan` dari `v_orbit_harian` (K3: satu sumber di
+/// server, PUTUSAN Ikhsan 23 Nov 2026) menjadi daftar alasan untuk ditampilkan.
+///
+/// Token dipisah `;` (server memakai `; `): `stoch>95`, `stoch<5`, `ubah>=4%`,
+/// `big_akum`, `big_dist`, `ritel_akum`, `ritel_dist`. [teks] null (tidak ada
+/// data) dan `''` (tidak ada alasan) sama-sama memberi daftar kosong. [ubahPct]
+/// hanya dipakai untuk arah panah pada `ubah>=4%`; null memberi `UBAH ≥4%`
+/// tanpa panah. Token tak dikenal jadi [JenisAlasan.lain] dengan teks aslinya.
+/// Perhatian netral arah: tidak ada kata penilaian.
+List<AlasanPerhatian> alasanDariServer(String? teks, {double? ubahPct}) {
+  if (teks == null) return const [];
+  AlasanPerhatian kelompok(JenisAlasan j, String nama, ArahKategori a) =>
+      AlasanPerhatian(j, '$nama ${a.panah}', arah: a);
+  return [
+    for (final token in teks.split(';').map((t) => t.trim()))
+      if (token.isNotEmpty)
+        switch (token) {
+          'stoch>95' => const AlasanPerhatian(
+            JenisAlasan.stochRsi,
+            'STOCH RSI >95',
+          ),
+          'stoch<5' => const AlasanPerhatian(
+            JenisAlasan.stochRsi,
+            'STOCH RSI <5',
+          ),
+          'ubah>=4%' => AlasanPerhatian(
+            JenisAlasan.ubahHarian,
+            ubahPct == null
+                ? 'UBAH ≥4%'
+                : (ubahPct > 0 ? 'UBAH ▲ ≥4%' : 'UBAH ▼ ≥4%'),
+          ),
+          'big_akum' => kelompok(
+            JenisAlasan.big,
+            'BIG',
+            ArahKategori.akumulasi,
+          ),
+          'big_dist' => kelompok(
+            JenisAlasan.big,
+            'BIG',
+            ArahKategori.distribusi,
+          ),
+          'ritel_akum' => kelompok(
+            JenisAlasan.ritel,
+            'RITEL',
+            ArahKategori.akumulasi,
+          ),
+          'ritel_dist' => kelompok(
+            JenisAlasan.ritel,
+            'RITEL',
+            ArahKategori.distribusi,
+          ),
+          _ => AlasanPerhatian(JenisAlasan.lain, token),
+        },
+  ];
 }
 
 /// Apakah saham masuk Perhatian.

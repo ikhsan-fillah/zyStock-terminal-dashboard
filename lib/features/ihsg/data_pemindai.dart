@@ -33,6 +33,7 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
         adaB: adaB.contains(b.kode),
         kategori: b.kategori,
         sinyal: b.sinyal,
+        alasanServer: b.alasanServer,
       ),
   ];
 }, retry: (_, _) => null);

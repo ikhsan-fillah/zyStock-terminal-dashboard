@@ -133,6 +133,22 @@ void main() {
       expect(b.sinyal!.cb, isNull);
     });
 
+    test('perhatian_alasan dari server diurai; NULL dan kosong tanpa alasan', () {
+      List<String> teks(Object? alasan, [Object? ubah = 1.0]) =>
+          HarianSahamRepositoryLive.susun([
+            {...penuh, 'perhatian_alasan': alasan, 'ubah_pct': ubah},
+          ]).single.alasan.map((a) => a.teks).toList();
+      expect(teks('stoch>95; big_akum'), ['STOCH RSI >95', 'BIG ▲']);
+      expect(teks('ubah>=4%', -4.5), ['UBAH ▼ ≥4%']);
+      expect(teks(''), isEmpty);
+      expect(teks(null), isEmpty);
+      // Server mengatakan tak ada alasan: hitungan app tidak ikut campur.
+      final b = HarianSahamRepositoryLive.susun([
+        {...penuh, 'perhatian_alasan': '', 'stoch_k': 99.0},
+      ]).single;
+      expect(b.perhatian, isFalse);
+    });
+
     test('baris tanpa kode diabaikan', () {
       expect(
         HarianSahamRepositoryLive.susun([

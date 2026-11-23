@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/broker/perhatian.dart';
 import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/sinyal.dart';
 import '../models/json_helper.dart';
@@ -30,7 +31,7 @@ class HarianSahamRepositoryLive implements HarianSahamRepository {
   /// Kolom yang dibaca (semuanya ada pada view nyata).
   static const String kolom =
       'kode, tanggal, tutup, ubah_pct, vs_ma20_pct, vs_ma50_pct, stoch_k, '
-      'vol_rasio, c20, m2050, kd, ms, m0, vc, cb, cr, skor, '
+      'vol_rasio, perhatian_alasan, c20, m2050, kd, ms, m0, vc, cb, cr, skor, '
       'maks, sinyal, ada_broker';
 
   /// Apakah [galat] berarti tabel atau view-nya belum ada (PostgREST
@@ -62,6 +63,13 @@ class HarianSahamRepositoryLive implements HarianSahamRepository {
           stochK: toDoubleOrNull(b['stoch_k']),
           volumeRasio: toDoubleOrNull(b['vol_rasio']),
           sinyal: _sinyal(b),
+          // K3: alasan Perhatian dihitung server; app hanya menampilkan.
+          alasanServer: alasanDariServer(
+            b['perhatian_alasan'] is String
+                ? b['perhatian_alasan'] as String
+                : null,
+            ubahPct: toDoubleOrNull(b['ubah_pct']),
+          ),
         ),
   ];
 
