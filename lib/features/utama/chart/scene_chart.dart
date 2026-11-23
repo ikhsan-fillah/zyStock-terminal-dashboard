@@ -13,6 +13,11 @@ const double lebarSumbuHarga = 64;
 /// Jumlah garis grid harga.
 const int barisGridHarga = 6;
 
+/// Banyak level S/R per sisi di chart (PUTUSAN Ikhsan, 23 Nov 2026). Tiga
+/// terdekat selalu ada; dua lagi ikut bila jendela zoom out memuatnya. Detail
+/// dan Orbit tetap memakai bawaan 3.
+const int maksLevelSrChart = 5;
+
 /// Satu jendela chart yang siap digambar: data, potongan bar, tata letak, dan
 /// semua objek peta koordinat. Painter DAN hit-test hover memakai objek ini
 /// yang sama, jadi gambar dan penunjuk tidak pernah berbeda.
@@ -106,18 +111,22 @@ class SceneChart {
       tertinggi: tinggi,
       terendah: rendah,
     );
-    // S/R dihitung dari RIWAYAT PENUH (tidak berubah saat zoom); Fibo dari
-    // jendela yang terlihat, sama dengan kanvas Detail (N3).
+    // S/R dan Fibo dihitung dari jendela yang terlihat (USULAN, 23 Nov 2026:
+    // S/R mengikuti zoom seperti Fibo). Acuan = close bar terakhir jendela.
     HasilSr? sr;
     HasilFibo? fibo;
     if (j.jumlah > 0 && (konfig.sr || konfig.fibo)) {
       final tinggiBar = [for (final b in data.bar) b.high!];
       final rendahBar = [for (final b in data.bar) b.low!];
       if (konfig.sr) {
+        final akhir = j.awal + j.jumlah;
         sr = hitungSupportResist(
-          tinggiBar,
-          rendahBar,
-          data.bar.last.close,
+          tinggiBar.sublist(j.awal, akhir),
+          rendahBar.sublist(j.awal, akhir),
+          data.bar[akhir - 1].close,
+          riwayat: j.jumlah,
+          maksLevel: maksLevelSrChart,
+          sertakanRentang: true,
         );
       }
       if (konfig.fibo) {

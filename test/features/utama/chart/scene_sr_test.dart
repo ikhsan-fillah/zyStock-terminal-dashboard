@@ -20,20 +20,32 @@ SceneChart _scene(DataChart d, int jumlahBar, KonfigChart k) => SceneChart.buat(
 
 void main() {
   test(
-    'level S/R sama untuk jendela 30 dan 140 hari (tidak bergantung zoom)',
+    'S/R mengikuti jendela: zoom out menambah level jauh, level tetap di dalam rentang jendela',
     () async {
       final d = await _data();
       const k = KonfigChart(sr: true);
-      final a = _scene(d, 30, k).sr!;
-      final b = _scene(d, 140, k).sr!;
+      final kecil = _scene(d, 30, k);
+      final besar = _scene(d, 140, k);
       List<(double, int)> ringkas(List<dynamic> l) => [
         for (final x in l) (x.harga as double, x.sentuhan as int),
       ];
-      expect(ringkas(a.support), ringkas(b.support));
-      expect(ringkas(a.resist), ringkas(b.resist));
-      expect(a.support.length + a.resist.length, greaterThan(0));
-      expect(a.support.length, lessThanOrEqualTo(3));
-      expect(a.resist.length, lessThanOrEqualTo(3));
+      // Jendela berbeda, jadi hasilnya berbeda.
+      expect(
+        ringkas(kecil.sr!.resist) == ringkas(besar.sr!.resist) &&
+            ringkas(kecil.sr!.support) == ringkas(besar.sr!.support),
+        isFalse,
+      );
+      for (final s in [kecil, besar]) {
+        final hi = [for (var i = s.awal; i < s.awal + s.jumlah; i++) d.bar[i].high!]
+            .reduce((a, b) => a > b ? a : b);
+        final lo = [for (var i = s.awal; i < s.awal + s.jumlah; i++) d.bar[i].low!]
+            .reduce((a, b) => a < b ? a : b);
+        for (final l in [...s.sr!.support, ...s.sr!.resist]) {
+          expect(l.harga, inInclusiveRange(lo, hi));
+        }
+        expect(s.sr!.support.length, lessThanOrEqualTo(maksLevelSrChart));
+        expect(s.sr!.resist.length, lessThanOrEqualTo(maksLevelSrChart));
+      }
     },
   );
 

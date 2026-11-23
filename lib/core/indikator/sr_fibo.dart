@@ -101,6 +101,11 @@ List<Pivot> cariPivot(
 /// [jarakGabung] dari rata-rata kelompoknya digabung; sentuhan = jumlah
 /// pivot. Support = level di bawah [hargaAcuan], resist = di atasnya; level
 /// tepat di harga acuan tidak dihitung. [hargaAcuan] null: kedua daftar kosong.
+///
+/// [sertakanRentang] (USULAN, 23 Nov 2026, untuk chart Utama): high tertinggi
+/// dan low terendah dalam [high]/[low] ikut sebagai kandidat level bila
+/// belum berupa pivot, supaya level jauh di ujung jendela ikut terbaca saat
+/// chart di-zoom out. Bawaan false: perilaku Detail dan Orbit tidak berubah.
 HasilSr hitungSupportResist(
   List<double> high,
   List<double> low,
@@ -109,15 +114,30 @@ HasilSr hitungSupportResist(
   int riwayat = riwayatSrBawaan,
   double jarakGabung = jarakGabungBawaan,
   int maksLevel = 3,
+  bool sertakanRentang = false,
 }) {
   if (hargaAcuan == null) return const HasilSr(support: [], resist: []);
-  final pivot = cariPivot(
-    high,
-    low,
-    jendela: jendela,
-    mulai: high.length - riwayat,
-  );
-  final level = _gabung(pivot.map((p) => p.harga).toList(), jarakGabung);
+  final mulai = high.length - riwayat;
+  final pivot = cariPivot(high, low, jendela: jendela, mulai: mulai);
+  final harga = pivot.map((p) => p.harga).toList();
+  if (sertakanRentang && high.isNotEmpty) {
+    final dari = mulai < 0 ? 0 : mulai;
+    var iTinggi = dari;
+    var iRendah = dari;
+    for (var i = dari; i < high.length; i++) {
+      if (high[i] > high[iTinggi]) iTinggi = i;
+      if (low[i] < low[iRendah]) iRendah = i;
+    }
+    // Yang sudah berupa pivot (bar yang sama, atau harga yang sama persis di
+    // sisi yang sama) jangan dihitung dua kali: sentuhan tetap jujur.
+    if (!pivot.any((p) => p.tinggi && p.harga == high[iTinggi])) {
+      harga.add(high[iTinggi]);
+    }
+    if (!pivot.any((p) => !p.tinggi && p.harga == low[iRendah])) {
+      harga.add(low[iRendah]);
+    }
+  }
+  final level = _gabung(harga, jarakGabung);
   final support = level.where((l) => l.harga < hargaAcuan).toList()
     ..sort((a, b) => b.harga.compareTo(a.harga));
   final resist = level.where((l) => l.harga > hargaAcuan).toList()

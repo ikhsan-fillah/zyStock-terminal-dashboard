@@ -82,6 +82,33 @@ void main() {
     });
   });
 
+  group('hitungSupportResist sertakanRentang (USULAN, S/R ikut zoom)', () {
+    // Bar 3 sampai 5 hanya pengisi: tidak ada pivot. High tertinggi 20 ada
+    // di tepi kanan (bukan pivot); low terendah 8 di tepi kiri (bukan pivot).
+    final h = <double>[13, 11, 12, 13, 14, 20];
+    final l = <double>[8, 9, 10, 11, 12, 18];
+    test('bawaan (false): tanpa pivot tidak ada level', () {
+      final sr = hitungSupportResist(h, l, 12);
+      expect(sr.support, isEmpty);
+      expect(sr.resist, isEmpty);
+    });
+    test('true: high dan low rentang ikut sebagai level', () {
+      final sr = hitungSupportResist(h, l, 12, sertakanRentang: true);
+      expect(sr.resist.single.harga, 20);
+      expect(sr.resist.single.sentuhan, 1);
+      expect(sr.support.single.harga, 8);
+      expect(sr.support.single.sentuhan, 1);
+    });
+    test('true: pivot yang sama tidak dihitung dua kali', () {
+      // Vektor emas: pivot tinggi 15.1 (bar 15) dan rendah 8 (bar 10, 20).
+      final sr = hitungSupportResist(_h, _l, 12, sertakanRentang: true);
+      expect(sr.resist.single.harga, closeTo(15.05, 1e-9));
+      expect(sr.resist.single.sentuhan, 2);
+      expect(sr.support.single.harga, closeTo(8, 1e-9));
+      expect(sr.support.single.sentuhan, 2);
+    });
+  });
+
   group('hitungFibo', () {
     test('gerakan terbesar dari pivot: 8 naik ke 15,1; 0% di ujung', () {
       final f = hitungFibo(_h, _l)!;
