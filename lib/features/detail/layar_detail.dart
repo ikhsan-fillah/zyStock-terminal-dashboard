@@ -160,7 +160,7 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
                         terbuka ? lebarWatchlistDetail + j : 0,
                     tombolAwalJudul: ZyButton(
                       label: terbuka ? '< Watchlist' : '> Watchlist',
-                      kecil: true,
+                      besar: true,
                       semanticLabel: terbuka
                           ? 'Sembunyikan watchlist'
                           : 'Tampilkan watchlist',

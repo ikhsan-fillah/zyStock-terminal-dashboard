@@ -23,6 +23,7 @@ class ZyButton extends StatelessWidget {
     required this.onPressed,
     this.varian = ZyButtonVarian.sekunder,
     this.kecil = false,
+    this.besar = false,
     this.selected,
     this.semanticLabel,
     super.key,
@@ -40,6 +41,10 @@ class ZyButton extends StatelessWidget {
   /// Ukuran kecil (tinggi 20).
   final bool kecil;
 
+  /// Ukuran besar (tinggi 30, setinggi judul kode saham 26 px), untuk tombol
+  /// yang sebaris dengan judul besar. Menang atas [kecil].
+  final bool besar;
+
   /// Status terpilih bila ini tombol toggle; null bila bukan.
   final bool? selected;
 
@@ -48,7 +53,7 @@ class ZyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tinggi = kecil ? 20.0 : 26.0;
+    final tinggi = besar ? 30.0 : (kecil ? 20.0 : 26.0);
     return ZyFocusable(
       onTap: onPressed,
       selected: selected,
@@ -81,7 +86,7 @@ class ZyButton extends StatelessWidget {
 
         return Container(
           height: tinggi,
-          padding: EdgeInsets.symmetric(horizontal: kecil ? 8 : 12),
+          padding: EdgeInsets.symmetric(horizontal: besar ? 14 : (kecil ? 8 : 12)),
           decoration: BoxDecoration(
             color: latar,
             borderRadius: BorderRadius.circular(4),
@@ -98,7 +103,7 @@ class ZyButton extends StatelessWidget {
                 softWrap: false,
                 style: ZyText.isiTabel.copyWith(
                   color: teks,
-                  fontSize: kecil ? 11 : 12,
+                  fontSize: besar ? 14 : (kecil ? 11 : 12),
                   fontWeight:
                       utama || terpilih ? FontWeight.w600 : FontWeight.w500,
                 ),

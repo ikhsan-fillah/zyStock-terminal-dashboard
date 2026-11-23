@@ -215,43 +215,51 @@ class JudulHarga extends StatelessWidget {
       container: true,
       label: '$nama, harga $harga, ${arah.kata}${besaran == null ? '' : ' $besaran'}',
       excludeSemantics: true,
-      child: Column(
+      // Satu baris: judul dan harga di kiri, kesegaran dan sumber di sudut
+      // kanan atas (Ikhsan 23 Nov: jangan dua baris).
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 14,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(nama, style: ZyText.kodeBesar),
-              Text(harga, style: ZyText.hargaBesar),
-              ZyChangeText(
-                arah: arah,
-                besaran: besaran,
-                gaya: ZyText.angkaKunci,
-              ),
-              Text(infoOhlc, style: ZyText.catatan),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (status != null)
-                ZyStatusTag(
-                  status,
-                  label: labelTagHarga(
-                    status,
-                    hariTertinggal: kesegaran?.hariBursaTertinggal,
-                  ),
+          Expanded(
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(nama, style: ZyText.kodeBesar),
+                Text(harga, style: ZyText.hargaBesar),
+                ZyChangeText(
+                  arah: arah,
+                  besaran: besaran,
+                  gaya: ZyText.angkaKunci,
                 ),
-              Text(
-                '${_kapital(terakhir?.source)} · ${formatTanggal(terakhir?.tradeDate)} · EOD',
-                style: ZyText.catatan,
-              ),
-            ],
+                Text(infoOhlc, style: ZyText.catatan),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (status != null) ...[
+                  ZyStatusTag(
+                    status,
+                    label: labelTagHarga(
+                      status,
+                      hariTertinggal: kesegaran?.hariBursaTertinggal,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Text(
+                  '${_kapital(terakhir?.source)} · '
+                  '${formatTanggal(terakhir?.tradeDate)} · EOD',
+                  style: ZyText.catatan,
+                ),
+              ],
+            ),
           ),
         ],
       ),
