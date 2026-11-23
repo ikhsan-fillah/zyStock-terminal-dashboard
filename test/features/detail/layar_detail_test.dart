@@ -10,6 +10,7 @@ import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/swing/panel_swing_ringkas.dart';
 import 'package:zystock/features/detail/broker/panel_broker_summary.dart';
 import 'package:zystock/features/detail/layar_detail.dart';
+import 'package:zystock/features/watchlist/data_universe.dart';
 import 'package:zystock/features/detail/panel_ml_riwayat.dart';
 import 'package:zystock/core/broker/cakupan_hari.dart';
 import 'package:zystock/core/indikator/sr_fibo.dart';
@@ -191,9 +192,35 @@ void main() {
       expect(find.text('Lihat semua →'), findsOneWidget);
     });
 
-    testWidgets('IHSG terpilih: penjelasan, bukan Detail (indeks hanya di Utama)',
+    testWidgets('dibuka dengan IHSG terpilih: saham teratas watchlist dipilih',
         (tester) async {
       await _bukaDetail(tester, kode: '^JKSE');
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(LayarDetail)),
+      );
+      final teratas = (await wadah.read(daftarUniverseProvider.future)).first.kode;
+      expect(wadah.read(sahamTerpilihProvider), teratas);
+      expect(find.text('Detail hanya untuk saham'), findsNothing);
+      expect(find.byType(PanelMlRiwayat), findsOneWidget);
+    });
+
+    testWidgets('saham yang sudah terpilih tidak diganti saat Detail dibuka',
+        (tester) async {
+      await _bukaDetail(tester, kode: 'BBCA');
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(LayarDetail)),
+      );
+      expect(wadah.read(sahamTerpilihProvider), 'BBCA');
+    });
+
+    testWidgets('IHSG terpilih: penjelasan, bukan Detail (indeks hanya di Utama)',
+        (tester) async {
+      await _bukaDetail(tester);
+      // Dipilih sesudah pilihan awal (mis. dari kolom Cari kode): tidak dibatalkan.
+      ProviderScope.containerOf(tester.element(find.byType(LayarDetail)))
+          .read(sahamTerpilihProvider.notifier)
+          .pilih('^JKSE');
+      await tester.pumpAndSettle();
       expect(find.text('Detail hanya untuk saham'), findsOneWidget);
       expect(find.text(pesanDetailHanyaSaham), findsOneWidget);
       expect(find.byType(PanelMlRiwayat), findsNothing);
