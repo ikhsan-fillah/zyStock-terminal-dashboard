@@ -15,6 +15,7 @@ import 'package:zystock/features/orbit/layar_orbit.dart';
 import 'package:zystock/features/orbit/orbit_scene.dart';
 import 'package:zystock/features/orbit/orbit_state.dart';
 import 'package:zystock/features/orbit/orbit_view.dart';
+import 'package:zystock/features/orbit/panel_orbit.dart';
 import 'package:zystock/features/utama/data_utama.dart'
     show tanggalAcuanProvider;
 import 'package:zystock/features/watchlist/data_universe.dart';
@@ -109,6 +110,46 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('dari 97 saham'), findsOneWidget);
+    });
+
+    testWidgets('saham universe di luar data harian: catatan jumlahnya', (
+      t,
+    ) async {
+      final d = dataOrbitUji();
+      final data = OrbitSnapshot(
+        matahari: d.matahari,
+        sektor: d.sektor,
+        saham: d.saham,
+        luarData: const ['AALI', 'HMSP', 'BJBR'],
+      );
+      t.view.physicalSize = const Size(1440, 900);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(child: PanelOrbitPasar(data: data)),
+            ),
+          ),
+        ),
+      );
+      final teks = t
+          .widget<Text>(find.byKey(const ValueKey('orbit-luar-data')))
+          .data!;
+      expect(teks, startsWith('3 saham lain di universe'));
+      expect(teks, contains('data basi'));
+      // Tanpa saham luar data: catatan tidak ada.
+      await t.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(child: PanelOrbitPasar(data: d)),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey('orbit-luar-data')), findsNothing);
     });
 
     testWidgets('basi: tertinggal dari acuan, tag BASI', (t) async {

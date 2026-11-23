@@ -154,6 +154,7 @@ class OrbitSnapshot {
     required this.matahari,
     required this.saham,
     required this.sektor,
+    this.luarData = const [],
   });
 
   /// Kosong: tanpa matahari, saham, atau sektor.
@@ -162,6 +163,12 @@ class OrbitSnapshot {
     saham: [],
     sektor: [],
   );
+
+  /// Kode saham di universe (watchlist dan riwayat 5 tahun) yang TIDAK ada di
+  /// `v_orbit_harian`: view hanya memuat saham yang punya bar dalam 10 hari
+  /// bursa terakhir, jadi ini saham yang datanya basi. Tidak digambar; hanya
+  /// dihitung supaya selisih dengan jumlah universe bisa dijelaskan.
+  final List<String> luarData;
 
   /// IHSG (matahari); null bila view tidak memuatnya.
   final OrbitSaham? matahari;

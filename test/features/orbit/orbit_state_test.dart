@@ -6,6 +6,7 @@ import 'package:zystock/core/orbit/orbit_filter.dart';
 import 'package:zystock/core/orbit/orbit_math.dart';
 import 'package:zystock/core/orbit/orbit_model.dart';
 import 'package:zystock/core/status/freshness_status.dart';
+import 'package:zystock/core/watchlist/universe.dart';
 import 'package:zystock/data/repositories/orbit_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/detail/broker/data_broker.dart';
@@ -137,6 +138,28 @@ void main() {
       addTearDown(c.dispose);
       final d = await c.read(orbitSnapshotProvider.future);
       expect(d.saham.every((s) => !s.adaB), isTrue);
+      expect(d.saham, hasLength(3));
+    });
+
+    test('saham universe yang tidak ada di data harian dihitung (luarData)', () async {
+      final c = ProviderContainer(
+        overrides: <Override>[
+          orbitRepositoryProvider.overrideWithValue(_Repo(() async => _data())),
+          daftarUniverseProvider.overrideWith(
+            (ref) async => const [
+              BarisUniverse(kode: 'BBCA'),
+              BarisUniverse(kode: 'AALI'),
+              BarisUniverse(kode: 'HMSP'),
+            ],
+          ),
+          kategoriBrokerProvider.overrideWith(
+            (ref) async => <String, KategoriBroker>{},
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      final d = await c.read(orbitSnapshotProvider.future);
+      expect(d.luarData, ['AALI', 'HMSP']);
       expect(d.saham, hasLength(3));
     });
 

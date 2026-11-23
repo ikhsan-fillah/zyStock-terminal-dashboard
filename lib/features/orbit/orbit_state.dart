@@ -53,19 +53,26 @@ enum ModeLabelOrbit {
 final orbitSnapshotProvider = FutureProvider<OrbitSnapshot>((ref) async {
   final dasar = await ref.watch(orbitRepositoryProvider).baca();
   var adaB = <String>{};
+  var luarData = <String>[];
   try {
     final universe = await ref.watch(daftarUniverseProvider.future);
     adaB = {
       for (final u in universe)
         if (u.adaB) u.kode,
     };
+    final digambar = {for (final s in dasar.saham) s.kode};
+    luarData = [
+      for (final u in universe)
+        if (!digambar.contains(u.kode)) u.kode,
+    ];
   } on Object {
-    // B tidak diketahui: tidak ditandai.
+    // Universe tidak terbaca: B tidak ditandai dan selisih tidak diketahui.
   }
   final kategori = await ref.watch(kategoriBrokerProvider.future);
   return OrbitSnapshot(
     matahari: dasar.matahari,
     sektor: dasar.sektor,
+    luarData: luarData,
     saham: [
       for (final s in dasar.saham)
         s.dengan(adaB: adaB.contains(s.kode), kategori: kategori[s.kode]),

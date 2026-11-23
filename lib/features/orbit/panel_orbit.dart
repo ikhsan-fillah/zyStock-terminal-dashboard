@@ -232,6 +232,17 @@ class _PanelOrbitPasarState extends ConsumerState<PanelOrbitPasar> {
                 style: ZyText.catatan,
               ),
             ),
+          if (d.luarData.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                '${d.luarData.length} saham lain di universe tidak punya bar '
+                'dalam 10 hari bursa terakhir (data basi), jadi tidak ada di '
+                'data harian dan tidak digambar.',
+                key: const ValueKey('orbit-luar-data'),
+                style: ZyText.catatan,
+              ),
+            ),
         ],
       ),
     );
