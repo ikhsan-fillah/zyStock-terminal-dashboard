@@ -85,10 +85,9 @@ class _BelumAda extends ConsumerWidget {
       judul: 'Belum ada analisa swing untuk $nama',
       penjelasan: sample
           ? 'Salin permintaan di atas, lalu pakai "Simulasikan hasil masuk" '
-              'untuk melihat tampilan hasil (data contoh).'
-          : 'Skema hasil swing belum ada di database (Q6, permintaan-skema B1), '
-              'jadi hasilnya belum bisa dibaca. Jalankan permintaan di Claude '
-              'Code; hasilnya tampil di sini setelah ada tempat menyimpannya.',
+                'untuk melihat tampilan hasil (data contoh).'
+          : 'Belum ada analisa swing Claude untuk $nama di database. Salin '
+                'permintaan di atas, lalu jalankan di Claude Code.',
       status: FreshnessStatus.kosong,
     );
   }
@@ -145,6 +144,10 @@ class HasilAnalisa extends ConsumerWidget {
         const SizedBox(height: 8),
         KartuKeyakinan(keyakinan: analisa.keyakinan),
         const SizedBox(height: 8),
+        if (analisa.catatan != null) ...[
+          _CatatanTeks(teks: analisa.catatan!),
+          const SizedBox(height: 8),
+        ],
         if (analisa.saran != null)
           KartuLevel(key: ValueKey(analisa.kunci), analisa: analisa)
         else
@@ -174,6 +177,33 @@ class HasilAnalisa extends ConsumerWidget {
         const SizedBox(height: 10),
         const Text(keteranganHasil, style: ZyText.catatan),
       ],
+    );
+  }
+}
+
+/// Catatan analisa Claude apa adanya (`technical_note`). Aplikasi tidak
+/// mengambil level dari teks ini; sampai skema B1 ada, level tetap "-".
+class _CatatanTeks extends StatelessWidget {
+  const _CatatanTeks({required this.teks});
+
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        border: Border.all(color: ZyColors.line),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('CATATAN CLAUDE (teks utuh)', style: ZyText.catatan),
+          const SizedBox(height: 4),
+          SelectableText(teks, style: ZyText.isiTabelRapat),
+        ],
+      ),
     );
   }
 }

@@ -74,8 +74,8 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const AuthRepositoryContoh(),
-    ModeData.live || null =>
-      AuthRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => AuthRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -84,8 +84,8 @@ final cekKoneksiRepositoryProvider = Provider<CekKoneksiRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const CekKoneksiRepositoryContoh(),
-    ModeData.live || null =>
-      CekKoneksiRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => CekKoneksiRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -98,8 +98,8 @@ final hargaRepositoryProvider = Provider<HargaRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const HargaRepositoryContoh(),
-    ModeData.live || null =>
-      HargaRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => HargaRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -108,8 +108,8 @@ final universeRepositoryProvider = Provider<UniverseRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const UniverseRepositoryContoh(),
-    ModeData.live || null =>
-      UniverseRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => UniverseRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -118,8 +118,8 @@ final harianSahamRepositoryProvider = Provider<HarianSahamRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const HarianSahamRepositoryContoh(),
-    ModeData.live || null =>
-      HarianSahamRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => HarianSahamRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -130,8 +130,8 @@ final kategoriBrokerRepositoryProvider = Provider<KategoriBrokerRepository>((
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const KategoriBrokerRepositoryContoh(),
-    ModeData.live || null =>
-      KategoriBrokerRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => KategoriBrokerRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -140,8 +140,8 @@ final watchlistRepositoryProvider = Provider<WatchlistRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => WatchlistRepositoryContoh(),
-    ModeData.live || null =>
-      WatchlistRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => WatchlistRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -150,7 +150,8 @@ final mlRepositoryProvider = Provider<MlRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const MlRepositoryContoh(),
-    ModeData.live || null => MlRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => MlRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -167,8 +168,8 @@ class KeadaanBrokerContohNotifier extends Notifier<KeadaanBroker?> {
 /// Keadaan broker contoh yang dipaksakan (pemilih debug).
 final keadaanBrokerContohProvider =
     NotifierProvider<KeadaanBrokerContohNotifier, KeadaanBroker?>(
-  KeadaanBrokerContohNotifier.new,
-);
+      KeadaanBrokerContohNotifier.new,
+    );
 
 /// Repositori broker sesuai mode. Live membaca `broker_daily` (kosong sejak
 /// 18 Nov 2026); sample memakai data contoh sesuai keadaan yang dipaksakan.
@@ -176,10 +177,10 @@ final brokerRepositoryProvider = Provider<BrokerRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => BrokerRepositoryContoh(
-        keadaan: ref.watch(keadaanBrokerContohProvider) ?? KeadaanBroker.lengkap,
-      ),
-    ModeData.live || null =>
-      BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
+      keadaan: ref.watch(keadaanBrokerContohProvider) ?? KeadaanBroker.lengkap,
+    ),
+    ModeData.live ||
+    null => BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -190,18 +191,18 @@ final brokerLanjutanRepositoryProvider = Provider<BrokerLanjutanRepository>((
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const BrokerLanjutanRepositoryContoh(),
-    ModeData.live || null =>
-      BrokerLanjutanRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => BrokerLanjutanRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
-/// Repositori swing sesuai mode. Live jujur "belum ada analisa" (Q6); sample
+/// Repositori swing sesuai mode. Live membaca catatan `analysis_result` (Q6); sample
 /// memakai analisa contoh.
 final swingRepositoryProvider = Provider<SwingRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return mode == ModeData.sample
       ? const SwingRepositoryContoh()
-      : const SwingRepositoryLive();
+      : SwingRepositoryLive(ref.watch(supabaseClientProvider));
 });
 
 /// Repositori berita sesuai mode. Live membaca `news_item` dan `news_ticker`
@@ -210,8 +211,8 @@ final beritaRepositoryProvider = Provider<BeritaRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const BeritaRepositoryContoh(),
-    ModeData.live || null =>
-      BeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => BeritaRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -220,8 +221,8 @@ final logBeritaRepositoryProvider = Provider<LogBeritaRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const LogBeritaRepositoryContoh(),
-    ModeData.live || null =>
-      LogBeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => LogBeritaRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -230,8 +231,7 @@ final orbitRepositoryProvider = Provider<OrbitRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const OrbitRepositoryContoh(),
-    ModeData.live || null => OrbitRepositoryLive(
-      ref.watch(supabaseClientProvider),
-    ),
+    ModeData.live ||
+    null => OrbitRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });

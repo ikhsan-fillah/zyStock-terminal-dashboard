@@ -1,9 +1,8 @@
 /// Hasil analisa swing.
 ///
-/// Seluruhnya PERLU SKEMA (Q6): `analysis_result` tidak punya kolom entry, SL,
-/// TP1, TP2, keyakinan, atau hasil. Hanya dipakai oleh implementasi contoh
-/// sampai skemanya diputuskan di thread ML (lihat `docs/permintaan-skema.md`
-/// B1).
+/// Level, keyakinan, dan hasil PERLU SKEMA (Q6): `analysis_result` tidak punya
+/// kolomnya. Dari `analysis_result` hanya [SwingAnalisa.catatan] yang terisi
+/// (teks utuh); sisanya null sampai skema B1 (`docs/permintaan-skema.md`) dibuat.
 library;
 
 import '../../core/swing/istilah_swing.dart';
@@ -28,10 +27,11 @@ class SwingAnalisa {
     this.argumen = const [],
     this.syaratBatal,
     this.hasil,
+    this.catatan,
   }) : assert(
-          keyakinan == null || (keyakinan >= 1 && keyakinan <= 5),
-          'keyakinan 1 sampai 5',
-        );
+         keyakinan == null || (keyakinan >= 1 && keyakinan <= 5),
+         'keyakinan 1 sampai 5',
+       );
 
   /// Kode saham.
   final String ticker;
@@ -68,6 +68,10 @@ class SwingAnalisa {
 
   /// Hasil akhir, null bila belum tercatat (dianggap berjalan).
   final HasilSwing? hasil;
+
+  /// Teks utuh analisa dari `analysis_result.technical_note` (catatan Claude).
+  /// Tidak di-parse menjadi level; bila [saran] null, teks ini yang dibaca.
+  final String? catatan;
 
   /// Saran level dari Claude, atau null bila ada satu saja yang kosong
   /// (aplikasi tidak melengkapi level sendiri).

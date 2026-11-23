@@ -7,10 +7,11 @@ import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/data_contoh/bar_contoh.dart';
 import 'package:zystock/core/swing/kalimat_permintaan.dart';
 import 'package:zystock/core/swing/ringkasan_hasil.dart';
+import 'package:zystock/data/models/swing_analisa.dart';
 import 'package:zystock/data/repositories/broker_repository_contoh.dart';
 import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/data/repositories/swing_repository_live.dart';
+import 'package:zystock/data/repositories/swing_repository.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
@@ -20,6 +21,15 @@ import 'package:zystock/ui/komponen/zy_panel.dart';
 import 'package:zystock/ui/komponen/zy_text_field.dart';
 
 import '../shell/fake_harga.dart';
+
+/// Repositori swing live tiruan: database belum punya analisa, jadi kosong.
+/// Tes tidak boleh menyentuh jaringan, jadi tidak memakai klien Supabase.
+class _SwingKosong implements SwingRepository {
+  const _SwingKosong();
+
+  @override
+  Future<List<SwingAnalisa>> semua({int batas = 200}) async => const [];
+}
 
 class _Terpilih extends SahamTerpilihNotifier {
   _Terpilih(this.kode);
@@ -63,7 +73,7 @@ Future<void> _pasang(
       brokerRepositoryProvider.overrideWithValue(
         const BrokerRepositoryContoh(keadaan: KeadaanBroker.kosong),
       ),
-      if (live) swingRepositoryProvider.overrideWithValue(const SwingRepositoryLive()),
+      if (live) swingRepositoryProvider.overrideWithValue(const _SwingKosong()),
       sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
     ],
     child: MaterialApp(home: Scaffold(body: isi)),
@@ -424,7 +434,10 @@ void main() {
         (tester) async {
       await _pasang(tester, live: true);
       expect(find.text('Belum ada analisa swing untuk BBCA'), findsOneWidget);
-      expect(find.textContaining('Skema hasil swing belum ada di database'), findsOneWidget);
+      expect(
+        find.textContaining('Belum ada analisa swing Claude untuk BBCA di database'),
+        findsOneWidget,
+      );
       expect(find.text('n = -'), findsOneWidget);
       expect(find.text('Belum ada riwayat'), findsOneWidget);
       expect(find.text('Simulasikan hasil masuk'), findsNothing);
