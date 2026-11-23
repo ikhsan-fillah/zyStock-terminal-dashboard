@@ -144,6 +144,55 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                         style: ZyText.catatan,
                       ),
                     ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'NET BIG (% DARI TRANSAKSI) · USULAN',
+                    style: ZyText.panelJudul,
+                  ),
+                  if (sel.any((s) => s.data?.netBigPct != null))
+                    _Grafik(
+                      key: const ValueKey('net-big-pct'),
+                      sel: sel,
+                      nilai: (d) => d.netBigPct,
+                      janggal: (d) => false,
+                      satuan: '%',
+                      digit: 1,
+                    )
+                  else
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Text('-', style: ZyText.catatan),
+                    ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'NET RITEL (% DARI TRANSAKSI) · USULAN',
+                    style: ZyText.panelJudul,
+                  ),
+                  if (sel.any((s) => s.data?.netRitelPct != null))
+                    _Grafik(
+                      key: const ValueKey('net-ritel-pct'),
+                      sel: sel,
+                      nilai: (d) => d.netRitelPct,
+                      janggal: (d) => false,
+                      satuan: '%',
+                      digit: 1,
+                    )
+                  else
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Text('-', style: ZyText.catatan),
+                    ),
+                  const Text(
+                    'BIG dan RITEL: selisih beli dan jual kelompok dibagi '
+                    'total transaksi, dari server (usulan, belum '
+                    'divalidasi). Hanya broker yang sudah diklasifikasi '
+                    '(35 dari 89); sisanya masuk "lain". Hijau = net beli '
+                    '(A), merah = net jual (D); batang kosong bergaris = '
+                    'perlu cek. Bukan sinyal beli atau jual.',
+                    key: ValueKey('net-kelompok-catatan'),
+                    style: ZyText.catatan,
+                  ),
+                  const SizedBox(height: 6),
                   const Text(
                     '○ hari bolong · ✕ janggal, tidak dihitung · '
                     'bar kosong bergaris = perlu cek',
@@ -161,11 +210,20 @@ class _Grafik extends StatelessWidget {
     required this.sel,
     required this.nilai,
     required this.janggal,
+    this.satuan = 'lot',
+    this.digit = 0,
+    super.key,
   });
 
   final List<SelNet> sel;
   final double? Function(NetHarianBroker) nilai;
   final bool Function(NetHarianBroker) janggal;
+
+  /// Satuan tooltip: `lot` atau `%`.
+  final String satuan;
+
+  /// Digit desimal tooltip.
+  final int digit;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +245,8 @@ class _Grafik extends StatelessWidget {
                 sel: sel[i],
                 nilai: nilai,
                 janggal: selJanggal(sel[i], janggal),
+                satuan: satuan,
+                digit: digit,
                 maks: maks,
                 labelTanggal: i % 3 == 0,
               ),
@@ -204,11 +264,15 @@ class _Kolom extends StatelessWidget {
     required this.janggal,
     required this.maks,
     required this.labelTanggal,
+    required this.satuan,
+    required this.digit,
   });
 
   final SelNet sel;
   final double? Function(NetHarianBroker) nilai;
   final bool janggal;
+  final String satuan;
+  final int digit;
   final double maks;
   final bool labelTanggal;
 
@@ -221,7 +285,7 @@ class _Kolom extends StatelessWidget {
         ? 'janggal, tidak dihitung'
         : v == null
         ? 'bolong'
-        : '${v > 0 ? 'naik' : (v < 0 ? 'turun' : 'nol')} ${formatTanda(v, 0)} lot'
+        : '${v > 0 ? 'naik' : (v < 0 ? 'turun' : 'nol')} ${formatTanda(v, digit)} $satuan'
               '${d!.lengkap ? '' : ', perlu cek'}';
     final warna = v == null || v == 0
         ? ZyColors.mute

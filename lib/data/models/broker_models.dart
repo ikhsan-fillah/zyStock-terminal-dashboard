@@ -149,10 +149,47 @@ class NetHarianBroker {
     this.lengkap = true,
     this.janggal = false,
     this.asingJanggal = false,
+    this.netBigPct,
+    this.netRitelPct,
+    this.hurufBig,
+    this.hurufRitel,
   });
 
   /// Tanggal bursa.
   final DateTime tanggal;
+
+  /// Net kelompok BIG hari itu, persen dari total transaksi (server,
+  /// `v_broker_net_harian.net_big_pct`; USULAN thread ML, belum divalidasi).
+  /// Null = tidak ada data (bukan 0).
+  final double? netBigPct;
+
+  /// Net kelompok RITEL hari itu, persen (sama seperti [netBigPct]).
+  final double? netRitelPct;
+
+  /// Huruf BIG hari itu: `A` net beli, `D` net jual; null bila tidak ada.
+  final String? hurufBig;
+
+  /// Huruf RITEL hari itu: `A` atau `D`; null bila tidak ada.
+  final String? hurufRitel;
+
+  /// Salinan dengan net kelompok diisi.
+  NetHarianBroker denganKelompok({
+    double? netBigPct,
+    double? netRitelPct,
+    String? hurufBig,
+    String? hurufRitel,
+  }) => NetHarianBroker(
+    tanggal: tanggal,
+    netSemuaLot: netSemuaLot,
+    netAsingLot: netAsingLot,
+    lengkap: lengkap,
+    janggal: janggal,
+    asingJanggal: asingJanggal,
+    netBigPct: netBigPct,
+    netRitelPct: netRitelPct,
+    hurufBig: hurufBig,
+    hurufRitel: hurufRitel,
+  );
 
   /// Batch net semua hari ini berkualitas `janggal`: tidak dihitung, jadi
   /// [netSemuaLot] null dan grafik menandainya ✕ (bukan ○ bolong).

@@ -38,12 +38,17 @@ class BrokerLanjutanRepositoryContoh implements BrokerLanjutanRepository {
     final r = await _broker.ringkasan(ticker);
     if (r == null) return const [];
     final semua = [
-      for (final n in r.net10)
+      for (var i = 0; i < r.net10.length; i++)
         NetHarianBroker(
-          tanggal: n.tanggal,
-          netSemuaLot: n.netSemuaLot,
-          netAsingLot: n.netAsingLot,
-          lengkap: n.lengkap,
+          tanggal: r.net10[i].tanggal,
+          netSemuaLot: r.net10[i].netSemuaLot,
+          netAsingLot: r.net10[i].netAsingLot,
+          lengkap: r.net10[i].lengkap,
+          // Contoh deterministik; bukan data pasar.
+          netBigPct: ((i * 7) % 21 - 10).toDouble(),
+          netRitelPct: -((i * 7) % 21 - 10) * 0.6,
+          hurufBig: ((i * 7) % 21 - 10) >= 0 ? 'A' : 'D',
+          hurufRitel: ((i * 7) % 21 - 10) >= 0 ? 'D' : 'A',
         ),
     ];
     return semua.length > hari ? semua.sublist(semua.length - hari) : semua;

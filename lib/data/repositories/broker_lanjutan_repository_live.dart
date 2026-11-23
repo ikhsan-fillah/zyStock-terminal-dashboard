@@ -188,7 +188,60 @@ class BrokerLanjutanRepositoryLive implements BrokerLanjutanRepository {
     if (semua.isEmpty) return const [];
     final asing = await _perHari(ticker, 'foreign', hari);
     final seri = gabung(semua, asing);
-    return seri.length > hari ? seri.sublist(seri.length - hari) : seri;
+    final potong = seri.length > hari ? seri.sublist(seri.length - hari) : seri;
+    final kelompok = await _netKelompok(ticker, hari);
+    return gabungKelompok(potong, kelompok);
+  }
+
+  /// Net BIG dan RITEL per hari dari `v_broker_net_harian` (investor `all`,
+  /// kolom diverifikasi 23 Nov 2026). View belum ada atau gagal baca: kosong,
+  /// panel menulis "-" (net semua tidak ikut gagal).
+  Future<List<Map<String, dynamic>>> _netKelompok(
+    String ticker,
+    int hari,
+  ) async {
+    try {
+      final baris = await _klien
+          .from('v_broker_net_harian')
+          .select(
+            'tanggal, net_big_pct, net_ritel_pct, huruf_big_hari, '
+            'huruf_ritel_hari',
+          )
+          .eq('ticker', ticker)
+          .eq('investor', 'all')
+          .order('tanggal', ascending: false)
+          .limit(hari * 3);
+      return [for (final b in baris) b];
+    } on PostgrestException {
+      return const [];
+    }
+  }
+
+  /// Menempelkan net BIG dan RITEL ([kelompok], baris `v_broker_net_harian`)
+  /// ke seri [seri] menurut tanggal. Huruf selain `A` dan `D` menjadi null.
+  /// Hari tanpa baris kelompok tetap null ("-"), bukan 0.
+  static List<NetHarianBroker> gabungKelompok(
+    List<NetHarianBroker> seri,
+    List<Map<String, dynamic>> kelompok,
+  ) {
+    String? huruf(Object? v) => v == 'A' || v == 'D' ? v as String : null;
+    final peta = <DateTime, Map<String, dynamic>>{};
+    for (final k in kelompok) {
+      final t = toDateOrNull(k['tanggal']);
+      if (t != null) peta.putIfAbsent(t, () => k);
+    }
+    return [
+      for (final n in seri)
+        if (peta[n.tanggal] case final k?)
+          n.denganKelompok(
+            netBigPct: toDoubleOrNull(k['net_big_pct']),
+            netRitelPct: toDoubleOrNull(k['net_ritel_pct']),
+            hurufBig: huruf(k['huruf_big_hari']),
+            hurufRitel: huruf(k['huruf_ritel_hari']),
+          )
+        else
+          n,
+    ];
   }
 
   @override

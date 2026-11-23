@@ -158,6 +158,25 @@ void main() {
       expect(find.text('○'), findsWidgets);
     });
 
+    testWidgets('net BIG dan RITEL per hari (usulan) tampil dengan catatan', (
+      t,
+    ) async {
+      await _buka(t, const PanelNetPerHari());
+      expect(find.text('NET BIG (% DARI TRANSAKSI) · USULAN'), findsOneWidget);
+      expect(
+        find.text('NET RITEL (% DARI TRANSAKSI) · USULAN'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('net-big-pct')), findsOneWidget);
+      expect(find.byKey(const ValueKey('net-ritel-pct')), findsOneWidget);
+      final catatan = t
+          .widget<Text>(find.byKey(const ValueKey('net-kelompok-catatan')))
+          .data!;
+      expect(catatan, contains('belum divalidasi'));
+      expect(catatan, contains('35 dari 89'));
+      expect(catatan, contains('Bukan sinyal'));
+    });
+
     testWidgets('30H memperbanyak sel', (t) async {
       await _buka(t, const PanelNetPerHari());
       final sebelum = find.textContaining('hari bursa terisi');
