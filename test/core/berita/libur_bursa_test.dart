@@ -67,6 +67,21 @@ void main() {
       expect(libur[3] + libur[6] + libur[8] + libur[9] + libur[10], 0);
     });
 
+    test('hari bursa per bulan sama dengan gambar kalender dari Ikhsan', () {
+      // Transkripsi gambar "Kalender Libur Bursa Tahun 2027" (diduga dokumen
+      // BEI): kolom hari bursa Januari sampai Desember, total 241.
+      const gambar = [19, 19, 15, 22, 16, 21, 22, 21, 22, 21, 22, 21];
+      final hitung = List.filled(12, 0);
+      for (
+        var t = DateTime.utc(2027, 1, 1);
+        t.year == 2027;
+        t = t.add(const Duration(days: 1))
+      ) {
+        if (hariKerja(t)) hitung[t.month - 1]++;
+      }
+      expect(hitung, gambar);
+    });
+
     test('libur akhir pekan tidak ada di daftar bursa; hari ramai tetap bursa', () {
       // Imlek 6 Feb (Sabtu), Natal 25 Des (Sabtu), Isra Mikraj 26 Des (Minggu).
       expect(liburBursa(DateTime.utc(2027, 2, 6)), isFalse);

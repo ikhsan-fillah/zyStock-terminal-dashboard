@@ -7,12 +7,14 @@
 ///
 /// Tahun 2027: BELUM dari halaman IDX. Dibaca 23 Nov 2026 dari tiga halaman
 /// media yang daftarnya sama (IDX Channel, EmitenNews, RCTI+ yang menayangkan
-/// ulang IDX Channel), yang melaporkan pengumuman BEI 16 atau 17 September
-/// 2026 berdasar SKB 3 Menteri tentang hari libur nasional dan cuti bersama
-/// 2027. 20 hari libur pada hari kerja (241 hari bursa). Nomor surat BEI tidak
-/// disebut di halaman tersebut. TERBUKA: Ikhsan mencocokkan dengan halaman IDX
-/// "Jadwal Libur Bursa" bila sudah memuat 2027; kalender dapat ditetapkan
-/// ulang bila kalender kliring Bank Indonesia atau libur pemerintah berubah.
+/// ulang IDX Channel), dan cocok dengan transkripsi gambar "Kalender Libur
+/// Bursa Tahun 2027" dari Ikhsan (diduga dokumen BEI, `kalender-libur-bursa-
+/// 2027.md`): 20 tanggal yang sama dan hari bursa per bulan yang sama (total
+/// 241). Berdasar SKB 3 Menteri tentang hari libur nasional dan cuti bersama
+/// 2027. TERBUKA: Ikhsan mencocokkan sekali lagi dengan halaman IDX "Jadwal
+/// Libur Bursa" sebelum dianggap final; libur bursa tambahan bisa ditetapkan
+/// kemudian (kegiatan kliring Bank Indonesia ditiadakan atau pengumuman
+/// Pemerintah), jadi daftar ini bisa bertambah.
 ///
 /// Tahun lain: [liburBursa] mengembalikan false (hanya Sabtu dan Minggu yang
 /// dilewati) dan [kalenderLiburTersedia] false: tambahkan tahunnya dari sumber

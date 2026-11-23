@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,12 +19,6 @@ import 'shell_page.dart';
 /// untuk lebar uji yang sempit).
 @visibleForTesting
 String rutAwalUji = rutOrbit;
-
-/// Hanya untuk uji: pengganti isi tab Orbit. Uji layar Utama lama (yang tidak
-/// lagi dirute di aplikasi, N11) memasangnya pada `/`. Selalu null di
-/// aplikasi.
-@visibleForTesting
-Widget Function()? layarOrbitUji;
 
 /// Router aplikasi. Belum masuk dialihkan ke /login, sudah masuk ke /.
 /// Halaman utama berada di dalam shell (bar perintah, tab, bar status);
@@ -48,7 +41,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: rutOrbit,
             builder: (context, state) =>
-                layarOrbitUji?.call() ??
                 LayarOrbit(kodeAwal: state.uri.queryParameters['kode']),
           ),
           GoRoute(
