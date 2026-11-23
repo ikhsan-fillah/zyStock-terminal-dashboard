@@ -57,9 +57,15 @@ class PanelBigRitel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rentang = ref.watch(rentangBrokerProvider);
-    final k = kategori;
-    final ket = keteranganRentang(rentang);
     final kode = ref.watch(sahamTerpilihProvider);
+    final dariServer = ref.watch(kategoriBrokerProvider).value?[kode];
+    final semuaK = kategori ?? dariServer;
+    // Huruf hanya bila hari terisinya cukup; satu hari bukan tren.
+    final k = (semuaK?.cukup ?? false) ? semuaK : null;
+    final belumCukup = semuaK != null && !semuaK.cukup
+        ? semuaK.ketersediaan?.teks
+        : null;
+    final ket = keteranganRentang(rentang);
     final ringkasan = rentang == RentangBroker.latest
         ? ref.watch(brokerRingkasanProvider(kode))
         : null;
@@ -88,6 +94,15 @@ class PanelBigRitel extends ConsumerWidget {
               child: Text(ket, style: ZyText.catatan),
             ),
           const SizedBox(height: 10),
+          if (belumCukup != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                'Kategori belum bisa dibaca sebagai tren: $belumCukup.',
+                key: const ValueKey('kategori-belum-cukup'),
+                style: ZyText.catatan,
+              ),
+            ),
           _BarisKelompok(
             nama: 'BIG',
             teks: (k?.big ?? KategoriKelompok.kosong).teks,

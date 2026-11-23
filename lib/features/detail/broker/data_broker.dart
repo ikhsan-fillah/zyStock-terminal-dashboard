@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/broker/kategori_broker.dart';
 import '../../../core/broker/keadaan_broker.dart';
 import '../../../core/broker/top5_kelompok.dart';
 import '../../../core/idx/kode_saham.dart';
@@ -14,6 +15,18 @@ final brokerRingkasanProvider = FutureProvider.family<BrokerRingkasan?, String>(
   (ref, kode) => ref.watch(brokerRepositoryProvider).ringkasan(kode),
   retry: (_, _) => null,
 );
+
+/// Kategori BIG dan RITEL per saham dari server (`v_broker_kategori`). Gagal
+/// baca menjadi peta kosong: kolom kategori ditulis "-", panel lain jalan.
+final kategoriBrokerProvider = FutureProvider<Map<String, KategoriBroker>>((
+  ref,
+) async {
+  try {
+    return await ref.watch(kategoriBrokerRepositoryProvider).semua();
+  } on Object {
+    return const {};
+  }
+}, retry: (_, _) => null);
 
 /// Apakah [kode] ada di watchlist broker (penanda "B", Q3). False untuk
 /// indeks dan saham yang tidak ada di watchlist sama sekali (watchlist broker

@@ -170,11 +170,102 @@ class KategoriKelompok {
   String toString() => 'KategoriKelompok($kode)';
 }
 
+/// Berapa hari bursa yang terisi pada tiap rentang (view
+/// `v_broker_kategori`). Dasar menilai apakah huruf kategori sudah boleh
+/// dibaca sebagai tren: hari bolong tidak diisi 0.
+class KetersediaanKategori {
+  /// Membuat ketersediaan.
+  const KetersediaanKategori({
+    required this.terisi7d,
+    required this.bursa7d,
+    required this.terisi1m,
+    required this.bursa1m,
+    required this.terisi3m,
+    required this.bursa3m,
+    required this.lengkap7d1m,
+  });
+
+  /// Hari terisi pada 7D (null = tidak diketahui).
+  final int? terisi7d;
+
+  /// Hari bursa pada 7D.
+  final int? bursa7d;
+
+  /// Hari terisi pada 1M.
+  final int? terisi1m;
+
+  /// Hari bursa pada 1M.
+  final int? bursa1m;
+
+  /// Hari terisi pada 3M.
+  final int? terisi3m;
+
+  /// Hari bursa pada 3M.
+  final int? bursa3m;
+
+  /// Semua hari bursa pada 7D dan 1M terisi. Hanya itu yang membuat huruf
+  /// kategori boleh ditampilkan (aturan server untuk sinyal dan Perhatian).
+  /// Null = tidak diketahui, dianggap belum cukup.
+  final bool? lengkap7d1m;
+
+  /// Apakah huruf kategori sudah boleh dibaca.
+  bool get cukup => lengkap7d1m == true;
+
+  static String _bagian(String rentang, int? n, int? total) =>
+      n == null || total == null
+      ? '$rentang -'
+      : '$rentang $n dari $total hari terisi';
+
+  /// Teks per rentang, mis. `7D 1 dari 5 hari terisi`.
+  List<String> get teksRentang => [
+    _bagian('7D', terisi7d, bursa7d),
+    _bagian('1M', terisi1m, bursa1m),
+    _bagian('3M', terisi3m, bursa3m),
+  ];
+
+  /// Satu baris: `7D 1 dari 5 hari terisi · 1M 1 dari 24 hari terisi · …`.
+  String get teks => teksRentang.join(' · ');
+
+  @override
+  bool operator ==(Object other) =>
+      other is KetersediaanKategori &&
+      other.terisi7d == terisi7d &&
+      other.bursa7d == bursa7d &&
+      other.terisi1m == terisi1m &&
+      other.bursa1m == bursa1m &&
+      other.terisi3m == terisi3m &&
+      other.bursa3m == bursa3m &&
+      other.lengkap7d1m == lengkap7d1m;
+
+  @override
+  int get hashCode => Object.hash(
+    terisi7d,
+    bursa7d,
+    terisi1m,
+    bursa1m,
+    terisi3m,
+    bursa3m,
+    lengkap7d1m,
+  );
+}
+
 /// Kategori BIG dan RITEL sebuah saham. Null di tempat pemakaian berarti
 /// saham tidak punya data broker (tampil "-").
 class KategoriBroker {
-  /// Membuat pasangan kategori.
-  const KategoriBroker({required this.big, required this.ritel});
+  /// Membuat pasangan kategori. [ketersediaan] null (sample, uji) = dianggap
+  /// cukup; dari server selalu terisi.
+  const KategoriBroker({
+    required this.big,
+    required this.ritel,
+    this.ketersediaan,
+  });
+
+  /// Hari terisi per rentang; null bila sumbernya tidak membawa.
+  final KetersediaanKategori? ketersediaan;
+
+  /// Apakah huruf boleh ditampilkan. Dari server: hanya bila 7D dan 1M
+  /// lengkap, supaya satu hari tidak terbaca sebagai tren.
+  bool get cukup => ketersediaan?.cukup ?? true;
 
   /// Kelompok BIG.
   final KategoriKelompok big;
@@ -184,8 +275,11 @@ class KategoriBroker {
 
   @override
   bool operator ==(Object other) =>
-      other is KategoriBroker && other.big == big && other.ritel == ritel;
+      other is KategoriBroker &&
+      other.big == big &&
+      other.ritel == ritel &&
+      other.ketersediaan == ketersediaan;
 
   @override
-  int get hashCode => Object.hash(big, ritel);
+  int get hashCode => Object.hash(big, ritel, ketersediaan);
 }

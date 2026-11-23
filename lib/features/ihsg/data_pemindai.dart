@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/sinyal.dart';
 import '../../data/repositories/providers.dart';
+import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
 import '../watchlist/data_universe.dart';
 
 /// Angka harian semua saham (dari server, K3) digabung dengan penanda B dari
-/// watchlist. Bila daftar universe belum terbaca, B dianggap tidak ada.
+/// watchlist dan kategori broker. Bila daftar universe belum terbaca, B
+/// dianggap tidak ada.
 final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
   final harian = await ref.watch(harianSahamRepositoryProvider).semua();
+  final kategori = await ref.watch(kategoriBrokerProvider.future);
   var adaB = <String>{};
   try {
     final universe = await ref.watch(daftarUniverseProvider.future);
@@ -31,7 +34,7 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
         stochK: b.stochK,
         volumeRasio: b.volumeRasio,
         adaB: adaB.contains(b.kode),
-        kategori: b.kategori,
+        kategori: b.kategori ?? kategori[b.kode],
         sinyal: b.sinyal,
         alasanServer: b.alasanServer,
       ),

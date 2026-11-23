@@ -60,8 +60,11 @@ class BarisPemindai {
   /// Kategori BIG dan RITEL. Hanya bermakna bila [adaB]; saham lain "-".
   final KategoriBroker? kategori;
 
-  /// Kategori yang boleh ditampilkan: hanya saham ber-B.
-  KategoriBroker? get kategoriTampil => adaB ? kategori : null;
+  /// Kategori yang boleh ditampilkan: hanya saham ber-B, dan hanya bila hari
+  /// terisinya cukup ([KategoriBroker.cukup]); satu hari tidak boleh terbaca
+  /// sebagai tren.
+  KategoriBroker? get kategoriTampil =>
+      adaB && (kategori?.cukup ?? false) ? kategori : null;
 
   /// Alasan Perhatian dari server (K3, kolom `perhatian_alasan`), sudah
   /// diurai. Null = tidak dari server (mode sample dan uji): [alasan] lalu

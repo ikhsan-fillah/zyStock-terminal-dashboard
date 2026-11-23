@@ -23,6 +23,9 @@ import 'harga_repository.dart';
 import 'harian_saham_repository.dart';
 import 'harian_saham_repository_contoh.dart';
 import 'harian_saham_repository_live.dart';
+import 'kategori_broker_repository.dart';
+import 'kategori_broker_repository_contoh.dart';
+import 'kategori_broker_repository_live.dart';
 import 'harga_repository_contoh.dart';
 import 'harga_repository_live.dart';
 import 'ml_repository.dart';
@@ -114,6 +117,18 @@ final harianSahamRepositoryProvider = Provider<HarianSahamRepository>((ref) {
     ModeData.sample => const HarianSahamRepositoryContoh(),
     ModeData.live || null =>
       HarianSahamRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori kategori broker BIG dan RITEL sesuai mode.
+final kategoriBrokerRepositoryProvider = Provider<KategoriBrokerRepository>((
+  ref,
+) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const KategoriBrokerRepositoryContoh(),
+    ModeData.live || null =>
+      KategoriBrokerRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
