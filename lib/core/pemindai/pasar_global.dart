@@ -35,6 +35,9 @@ const List<SimbolGlobal> daftarPasarGlobal = [
   (simbol: 'CL=F', nama: 'Minyak WTI (CL=F)'),
 ];
 
+/// Banyak bar yang dibaca per simbol untuk sparkline (sekitar sebulan).
+const int jumlahBarSparkline = 30;
+
 /// Hasil satu baris pasar global. Nilai null = tidak ada data (ditulis "-").
 class BarisGlobal {
   /// Membuat baris.
@@ -43,7 +46,12 @@ class BarisGlobal {
     this.tutup,
     this.ubahPct,
     this.tanggal,
+    this.deret = const [],
   });
+
+  /// Close wajar bar terakhir (terlama dulu, paling banyak
+  /// [jumlahBarSparkline]) untuk sparkline. Kosong = tidak ada deret ("-").
+  final List<double> deret;
 
   /// Simbol dan nama.
   final SimbolGlobal simbol;
@@ -85,10 +93,14 @@ BarisGlobal barisGlobalDariBar(SimbolGlobal simbol, List<PriceBar> bar) {
       ubah = (tutup - sebelum) / sebelum * 100;
     }
   }
+  final deret = <double>[for (final b in bar) ?closeWajar(b)];
   return BarisGlobal(
     simbol: simbol,
     tutup: tutup,
     ubahPct: ubah,
     tanggal: akhir.tradeDate,
+    deret: deret.length > jumlahBarSparkline
+        ? deret.sublist(deret.length - jumlahBarSparkline)
+        : deret,
   );
 }

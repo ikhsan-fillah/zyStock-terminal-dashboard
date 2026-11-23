@@ -13,6 +13,7 @@ import '../../core/status/sumber_status.dart'
     show tanggalSingkat, teksTertinggal;
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
+import '../../ui/komponen/zy_sparkline.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
@@ -303,6 +304,22 @@ class _BarisGlobalTile extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text(b.simbol.nama, style: ZyText.isiTabel)),
+            SizedBox(
+              width: 64,
+              child: b.deret.length < 2
+                  ? const Text(
+                      teksKosong,
+                      textAlign: TextAlign.center,
+                      style: ZyText.catatan,
+                    )
+                  : ZySparkline(
+                      nilai: b.deret,
+                      semanticLabel:
+                          '${b.simbol.nama}: ${b.deret.length} penutupan '
+                          'terakhir',
+                      lebar: 56,
+                    ),
+            ),
             SizedBox(
               width: 80,
               child: Text(

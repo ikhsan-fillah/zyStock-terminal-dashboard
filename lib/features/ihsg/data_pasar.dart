@@ -33,7 +33,7 @@ final pasarGlobalProvider = FutureProvider<List<BarisGlobal>>((ref) async {
   return Future.wait([
     for (final s in daftarPasarGlobal)
       repo
-          .bar(s.simbol, jumlah: 2)
+          .bar(s.simbol, jumlah: jumlahBarSparkline)
           .then((bar) => barisGlobalDariBar(s, bar))
           .catchError((Object _) => BarisGlobal(simbol: s)),
   ]);

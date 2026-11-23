@@ -274,6 +274,38 @@ void main() {
       },
     );
 
+    test('deret sparkline: close wajar, paling banyak 30, terlama dulu', () {
+      final bar = [
+        for (var i = 0; i < 40; i++)
+          _bar('x', DateTime.utc(2026, 10, 1).add(Duration(days: i)), 100.0 + i),
+      ];
+      final b = barisGlobalDariBar(s, bar);
+      expect(b.deret, hasLength(jumlahBarSparkline));
+      expect(b.deret.first, 110);
+      expect(b.deret.last, 139);
+    });
+
+    test('deret membuang close salah (di luar low-high) dan bar tanpa close', () {
+      final bar = [
+        _bar('x', DateTime.utc(2026, 11, 17), 10),
+        PriceBar(
+          ticker: 'x',
+          tradeDate: DateTime.utc(2026, 11, 18),
+          high: 12,
+          low: 11,
+          close: 99,
+        ),
+        _bar('x', DateTime.utc(2026, 11, 19), null),
+        _bar('x', DateTime.utc(2026, 11, 20), 12),
+      ];
+      expect(barisGlobalDariBar(s, bar).deret, [10, 12]);
+    });
+
+    test('satu bar atau tanpa bar: deret kosong ("-"), bukan 0', () {
+      expect(barisGlobalDariBar(s, [_bar('x', t, 5)]).deret, [5]);
+      expect(barisGlobalDariBar(s, const []).deret, isEmpty);
+    });
+
     test('tanpa bar: baris kosong', () {
       final b = barisGlobalDariBar(s, const []);
       expect((b.tutup, b.ubahPct, b.tanggal), (null, null, null));
