@@ -352,8 +352,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('YP'), findsOneWidget);
       expect(find.text('XL'), findsOneWidget);
-      expect(find.text('13,1 mi'), findsOneWidget);
-      expect(find.text('725,8 jt'), findsOneWidget);
+      expect(find.text('13,1B'), findsOneWidget);
+      expect(find.text('725,8M'), findsOneWidget);
       expect(find.text('7D · 17 Nov 2026 – 23 Nov 2026'), findsOneWidget);
     });
 

@@ -160,9 +160,10 @@ class _Isi extends ConsumerWidget {
           items: [for (final m in ModeBroker.values) ZyToggleItem(m, m.label)],
         ),
         const SizedBox(height: 8),
-        TabelBrokerDuaSisi(data: data, mode: mode),
-        const SizedBox(height: 6),
+        // Net di atas tabel: terlihat langsung tanpa menggulir.
         BarisPenutupBroker(data: data, mode: mode),
+        const SizedBox(height: 6),
+        TabelBrokerDuaSisi(data: data, mode: mode),
       ],
     );
     return Column(
@@ -228,8 +229,15 @@ class _TagKualitas extends StatelessWidget {
   }
 }
 
-/// Tabel dua sisi: Beli | Jual, masing-masing Kode, Lot, Rata² harga. Bisa
-/// digulir. Tanpa data: [barisKosongBroker] baris berisi "-".
+/// Batas baris per sisi yang ditampilkan di tabel (15 teratas). Sisanya tidak
+/// digulir: baris Net ada di atas tabel supaya selalu terlihat.
+const int maksBarisBroker = 15;
+
+/// Tabel satu baris per peringkat seperti terminal Stockbit:
+/// Buy · B.Val · B.Lot · B.Avg | Sell · S.Val · S.Lot · S.Avg. Sisi Buy hijau
+/// dan Sell merah (judul kolom "Buy" dan "Sell" ikut jadi penanda, bukan warna
+/// saja). Maksimal [maksBarisBroker] baris per sisi. Tanpa data:
+/// [barisKosongBroker] baris berisi "-".
 class TabelBrokerDuaSisi extends StatelessWidget {
   /// Membuat tabel untuk [data] (null = kosong) pada [mode].
   const TabelBrokerDuaSisi({required this.data, required this.mode, super.key});
@@ -252,59 +260,84 @@ class TabelBrokerDuaSisi extends StatelessWidget {
         mode == ModeBroker.asing &&
         (d.beli.isNotEmpty || d.jual.isNotEmpty) &&
         !punyaPenandaAsing(d);
+    const kepala = _KepalaTabel();
+    if (d == null) {
+      return Column(
+        children: [
+          kepala,
+          for (var i = 0; i < barisKosongBroker; i++)
+            const _BarisPeringkat(beli: null, jual: null),
+        ],
+      );
+    }
+    if (tanpaPenanda) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          'Penanda broker asing belum ada di data, jadi mode '
+          'Asing belum bisa memilah. Semua nilai "-".',
+          style: ZyText.catatan,
+        ),
+      );
+    }
+    if (beli.isEmpty && jual.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          'Terminal melaporkan tidak ada transaksi broker pada pilihan ini (0).',
+          style: ZyText.catatan,
+        ),
+      );
+    }
+    final tampilBeli = beli.take(maksBarisBroker).toList();
+    final tampilJual = jual.take(maksBarisBroker).toList();
+    final n = tampilBeli.length > tampilJual.length
+        ? tampilBeli.length
+        : tampilJual.length;
+    final terpotong = beli.length > maksBarisBroker || jual.length > maksBarisBroker;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: _KepalaSisi(judul: 'BELI')),
-            SizedBox(width: 12),
-            Expanded(child: _KepalaSisi(judul: 'JUAL')),
-          ],
-        ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 520),
-          child: SingleChildScrollView(
-            child: d == null
-                ? const _SisiKosong()
-                : tanpaPenanda
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          'Penanda broker asing belum ada di data, jadi mode '
-                          'Asing belum bisa memilah. Semua nilai "-".',
-                          style: ZyText.catatan,
-                        ),
-                      )
-                    : beli.isEmpty && jual.isEmpty
-                        ? const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Text(
-                              'Terminal melaporkan tidak ada transaksi broker '
-                              'pada pilihan ini (0).',
-                              style: ZyText.catatan,
-                            ),
-                          )
-                        : Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: _KolomSisi(baris: beli)),
-                              const SizedBox(width: 12),
-                              Expanded(child: _KolomSisi(baris: jual)),
-                            ],
-                          ),
+        kepala,
+        for (var i = 0; i < n; i++)
+          _BarisPeringkat(
+            beli: i < tampilBeli.length ? tampilBeli[i] : null,
+            jual: i < tampilJual.length ? tampilJual[i] : null,
           ),
-        ),
+        if (terpotong)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'Tampil $maksBarisBroker teratas per sisi (tersedia '
+              '${formatInt(beli.length)} beli, ${formatInt(jual.length)} jual).',
+              style: ZyText.catatan,
+            ),
+          ),
       ],
     );
   }
 }
 
-class _KepalaSisi extends StatelessWidget {
-  const _KepalaSisi({required this.judul});
+/// Lebar relatif kolom per sisi: kode, nilai, lot, rata-rata.
+const List<int> _flexKolom = [3, 5, 5, 4];
 
-  final String judul;
+/// Jarak antara sisi Buy dan Sell.
+const double _jarakSisi = 12;
+
+class _KepalaTabel extends StatelessWidget {
+  const _KepalaTabel();
+
+  static Widget _sel(String teks, int flex, {Color? warna, bool rata = true}) =>
+      Expanded(
+        flex: flex,
+        child: Text(
+          teks,
+          maxLines: 1,
+          softWrap: false,
+          textAlign: rata ? TextAlign.end : TextAlign.start,
+          style: ZyText.catatan.copyWith(color: warna, fontSize: 10),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => Container(
@@ -314,163 +347,108 @@ class _KepalaSisi extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Judul sisi saja ("BELI"/"JUAL"): kolom pertama selalu kode broker.
-            Expanded(
-              flex: 3,
-              child: Text(judul, maxLines: 1, softWrap: false, style: ZyText.catatan),
-            ),
-            const Expanded(
-              flex: 5,
-              child: Text(
-                'Nilai Rp',
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.end,
-                style: ZyText.catatan,
-              ),
-            ),
-            const Expanded(
-              flex: 3,
-              child: Text(
-                'Lot',
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.end,
-                style: ZyText.catatan,
-              ),
-            ),
-            const Expanded(
-              flex: 3,
-              child: Text(
-                'Rata²',
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.end,
-                style: ZyText.catatan,
-              ),
-            ),
+            _sel('Buy', _flexKolom[0], warna: ZyColors.up, rata: false),
+            _sel('B.Val', _flexKolom[1]),
+            _sel('B.Lot', _flexKolom[2]),
+            _sel('B.Avg', _flexKolom[3]),
+            const SizedBox(width: _jarakSisi),
+            _sel('Sell', _flexKolom[0], warna: ZyColors.down, rata: false),
+            _sel('S.Val', _flexKolom[1]),
+            _sel('S.Lot', _flexKolom[2]),
+            _sel('S.Avg', _flexKolom[3]),
           ],
         ),
       );
 }
 
-class _SisiKosong extends StatelessWidget {
-  const _SisiKosong();
+/// Satu baris peringkat: broker beli di kiri, broker jual di kanan. Null =
+/// sel kosong ("-").
+class _BarisPeringkat extends StatelessWidget {
+  const _BarisPeringkat({required this.beli, required this.jual});
 
-  @override
-  Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: _KolomSisi(baris: _kosong)),
-          const SizedBox(width: 12),
-          Expanded(child: _KolomSisi(baris: _kosong)),
-        ],
-      );
+  final BrokerRow? beli;
+  final BrokerRow? jual;
 
-  static final List<BrokerRow?> _kosong = List.filled(barisKosongBroker, null);
-}
+  static String _suara(String sisi, BrokerRow? b) => b == null
+      ? '$sisi: tidak ada data'
+      : '$sisi ${b.kodeBroker}${b.asing == true ? ' (broker asing)' : ''}, '
+          'nilai ${teksRingkas(b.nilaiIdr)} rupiah, lot ${teksLot(b.lot)}';
 
-class _KolomSisi extends StatelessWidget {
-  const _KolomSisi({required this.baris});
-
-  /// Baris; elemen null = baris placeholder "-".
-  final List<BrokerRow?> baris;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        children: [for (final b in baris) _BarisBroker(baris: b)],
-      );
-}
-
-class _BarisBroker extends StatelessWidget {
-  const _BarisBroker({required this.baris});
-
-  final BrokerRow? baris;
-
-  @override
-  Widget build(BuildContext context) {
-    final b = baris;
+  List<Widget> _sisi(BrokerRow? b, Color warna) {
+    final gaya = ZyText.isiTabelAngka.copyWith(fontSize: 10.5);
     final asing = b?.asing == true;
-    final gaya = ZyText.isiTabelAngka.copyWith(fontSize: 11.5);
-    return Semantics(
-      container: true,
-      label: b == null
-          ? 'Tidak ada data'
-          : '${b.kodeBroker}${asing ? ', broker asing' : ''}, '
-              'nilai ${teksNilaiRp(b.nilaiIdr)} rupiah, lot ${teksLot(b.lot)}',
-      excludeSemantics: true,
-      child: Container(
-        height: 24,
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
-        ),
+    Widget angka(String teks, int flex, {Color? w}) => Expanded(
+          flex: flex,
+          child: Text(
+            teks,
+            maxLines: 1,
+            softWrap: false,
+            textAlign: TextAlign.end,
+            style: gaya.copyWith(color: w),
+          ),
+        );
+    return [
+      Expanded(
+        flex: _flexKolom[0],
         child: Row(
           children: [
-            Expanded(
-              flex: 3,
-              child: Row(
-                children: [
-                  Text(
-                    b?.kodeBroker ?? teksKosong,
-                    style: gaya.copyWith(color: asing ? ZyColors.ml : ZyColors.text),
+            Text(
+              b?.kodeBroker ?? teksKosong,
+              style: gaya.copyWith(
+                color: asing ? ZyColors.ml : ZyColors.text,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (asing) ...[
+              const SizedBox(width: 2),
+              // Huruf penanda asing: bukan warna saja.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                decoration: BoxDecoration(
+                  border: Border.all(color: ZyColors.ml),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: Text(
+                  'A',
+                  style: ZyText.catatan.copyWith(
+                    color: ZyColors.ml,
+                    fontSize: 8,
+                    fontWeight: FontWeight.w700,
                   ),
-                  if (asing) ...[
-                    const SizedBox(width: 4),
-                    // Huruf penanda asing: bukan warna saja.
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: ZyColors.ml),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      child: Text(
-                        'A',
-                        style: ZyText.catatan.copyWith(
-                          color: ZyColors.ml,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
-            ),
-            Expanded(
-              flex: 5,
-              child: Text(
-                teksNilaiRp(b?.nilaiIdr),
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.end,
-                style: gaya.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Text(
-                teksLot(b?.lot),
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.end,
-                style: gaya,
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Text(
-                b?.rataRataHarga == null ? teksKosong : formatHarga(b!.rataRataHarga),
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.end,
-                style: gaya,
-              ),
-            ),
+            ],
           ],
         ),
       ),
-    );
+      angka(teksRingkas(b?.nilaiIdr), _flexKolom[1], w: warna),
+      angka(teksRingkas(b?.lot), _flexKolom[2], w: warna),
+      angka(
+        b?.rataRataHarga == null ? teksKosong : formatHarga(b!.rataRataHarga),
+        _flexKolom[3],
+      ),
+    ];
   }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        label: '${_suara('beli', beli)}; ${_suara('jual', jual)}',
+        excludeSemantics: true,
+        child: Container(
+          height: 22,
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+          ),
+          child: Row(
+            children: [
+              ..._sisi(beli, ZyColors.up),
+              const SizedBox(width: _jarakSisi),
+              ..._sisi(jual, ZyColors.down),
+            ],
+          ),
+        ),
+      );
 }
 
 /// Baris penutup: "Net semua (beli − jual)" pada mode Semua, "Net asing" pada

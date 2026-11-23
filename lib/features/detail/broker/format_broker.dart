@@ -23,19 +23,19 @@ enum ModeBroker {
 String teksLot(double? lot) =>
     lot == null ? teksKosong : formatInt(lot.round());
 
-/// Nilai rupiah ringkas untuk kolom tabel: "725,8 jt", "1,3 mi", "2,9 tr",
-/// "950" untuk di bawah seribu; null menjadi "-" (bukan 0), 0 sungguhan "0".
+/// Angka ringkas ala tabel terminal Stockbit untuk nilai rupiah dan lot:
+/// "246,5M", "6,4B", "164,4K", "5K" (satu desimal, ",0" dibuang); di bawah
+/// seribu ditulis penuh ("360"). null menjadi "-" (bukan 0), 0 sungguhan "0".
 ///
-/// Satuan sengaja `rb` (ribu), `jt` (juta), `mi` (miliar), `tr` (triliun)
-/// supaya tidak tertukar dengan "M" = million di terminal Stockbit.
-/// Satu digit desimal, koma Indonesia. Nilai yang membulat ke 1.000 satuan
-/// naik ke satuan berikutnya (mis. 999,96 jt menjadi "1,0 mi").
-String teksNilaiRp(double? nilai) {
+/// Huruf satuan sama dengan terminal (K ribu, M juta, B miliar, T triliun),
+/// tetapi desimalnya memakai koma Indonesia (aturan g). Nilai yang membulat ke
+/// 1.000 satuan naik ke satuan berikutnya (999,96M menjadi "1B").
+String teksRingkas(double? nilai) {
   if (!adaNilai(nilai)) return teksKosong;
   final tanda = nilai! < 0 ? tandaMinus : '';
   final mutlak = nilai.abs();
   if (mutlak < 1000) return '$tanda${formatInt(mutlak)}';
-  const satuan = [(1e3, 'rb'), (1e6, 'jt'), (1e9, 'mi'), (1e12, 'tr')];
+  const satuan = [(1e3, 'K'), (1e6, 'M'), (1e9, 'B'), (1e12, 'T')];
   var i = 0;
   while (i < satuan.length - 1 && mutlak >= satuan[i + 1].$1) {
     i++;
@@ -45,7 +45,9 @@ String teksNilaiRp(double? nilai) {
       double.parse((mutlak / satuan[i].$1).toStringAsFixed(1)) >= 1000) {
     i++;
   }
-  return '$tanda${formatDesimal(mutlak / satuan[i].$1, 1)} ${satuan[i].$2}';
+  final angka = formatDesimal(mutlak / satuan[i].$1, 1);
+  final ringkas = angka.endsWith(',0') ? angka.substring(0, angka.length - 2) : angka;
+  return '$tanda$ringkas${satuan[i].$2}';
 }
 
 /// Net lot bertanda dengan ▲ ▼ ◆ (warna bukan satu-satunya penanda):
