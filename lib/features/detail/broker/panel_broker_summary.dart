@@ -84,7 +84,7 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
   }
 }
 
-class _Isi extends StatelessWidget {
+class _Isi extends ConsumerWidget {
   const _Isi({
     required this.kode,
     required this.info,
@@ -104,11 +104,32 @@ class _Isi extends StatelessWidget {
   final ValueChanged<ModeBroker> onMode;
 
   @override
-  Widget build(BuildContext context) {
-    // Hanya Latest yang punya data; 7D, 1M, 3M belum ada (K1) dan tidak
-    // diisi 0, jadi tabel menulis "-".
-    final data = rentang == RentangBroker.latest ? info.data : null;
-    final ket = keteranganRentang(rentang);
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Latest + Semua memakai data keadaan (sudah dimuat). Rentang lain dan
+    // mode Asing dibaca dari batch tangkapan terminal sesuai pilihan; tanpa
+    // batch tabel menulis "-", tidak pernah 0.
+    final langsung = rentang == RentangBroker.latest && mode == ModeBroker.semua;
+    final tabel = langsung
+        ? AsyncData<BrokerRingkasan?>(info.data)
+        : ref.watch(
+            brokerRingkasanRentangProvider((
+              kode: kode,
+              rentang: rentang.label,
+              investor: mode == ModeBroker.asing ? 'foreign' : 'all',
+            )),
+          );
+    final data = info.keadaan == KeadaanBroker.bukanWatchlist ? null : tabel.value;
+    final String? ket;
+    if (rentang == RentangBroker.latest) {
+      ket = null;
+    } else if (tabel.hasError) {
+      ket = '${rentang.label} · gagal dibaca';
+    } else if (data?.tanggalMulai != null) {
+      ket = '${rentang.label} · ${formatTanggal(data!.tanggalMulai)} – '
+          '${formatTanggal(data.tanggal)}';
+    } else {
+      ket = keteranganRentang(rentang);
+    }
     final isi = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -224,8 +245,13 @@ class TabelBrokerDuaSisi extends StatelessWidget {
     final d = data;
     final beli = d == null ? const <BrokerRow>[] : barisUntukMode(d.beli, mode);
     final jual = d == null ? const <BrokerRow>[] : barisUntukMode(d.jual, mode);
-    final tanpaPenanda =
-        d != null && mode == ModeBroker.asing && !punyaPenandaAsing(d);
+    // Tanpa penanda hanya bila ada baris yang tidak bisa dipilah. Batch tanpa
+    // baris adalah nol sungguhan (terminal melaporkan 0 transaksi), bukan
+    // "penanda belum ada".
+    final tanpaPenanda = d != null &&
+        mode == ModeBroker.asing &&
+        (d.beli.isNotEmpty || d.jual.isNotEmpty) &&
+        !punyaPenandaAsing(d);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -251,14 +277,23 @@ class TabelBrokerDuaSisi extends StatelessWidget {
                           style: ZyText.catatan,
                         ),
                       )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _KolomSisi(baris: beli)),
-                          const SizedBox(width: 12),
-                          Expanded(child: _KolomSisi(baris: jual)),
-                        ],
-                      ),
+                    : beli.isEmpty && jual.isEmpty
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              'Terminal melaporkan tidak ada transaksi broker '
+                              'pada pilihan ini (0).',
+                              style: ZyText.catatan,
+                            ),
+                          )
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: _KolomSisi(baris: beli)),
+                              const SizedBox(width: 12),
+                              Expanded(child: _KolomSisi(baris: jual)),
+                            ],
+                          ),
           ),
         ),
       ],
@@ -279,17 +314,40 @@ class _KepalaSisi extends StatelessWidget {
         ),
         child: Row(
           children: [
+            // Judul sisi saja ("BELI"/"JUAL"): kolom pertama selalu kode broker.
             Expanded(
-              flex: 4,
-              child: Text('$judul · Kode', style: ZyText.catatan),
+              flex: 3,
+              child: Text(judul, maxLines: 1, softWrap: false, style: ZyText.catatan),
+            ),
+            const Expanded(
+              flex: 5,
+              child: Text(
+                'Nilai Rp',
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.end,
+                style: ZyText.catatan,
+              ),
             ),
             const Expanded(
               flex: 3,
-              child: Text('Lot', textAlign: TextAlign.end, style: ZyText.catatan),
+              child: Text(
+                'Lot',
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.end,
+                style: ZyText.catatan,
+              ),
             ),
             const Expanded(
               flex: 3,
-              child: Text('Rata²', textAlign: TextAlign.end, style: ZyText.catatan),
+              child: Text(
+                'Rata²',
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.end,
+                style: ZyText.catatan,
+              ),
             ),
           ],
         ),
@@ -339,7 +397,7 @@ class _BarisBroker extends StatelessWidget {
       label: b == null
           ? 'Tidak ada data'
           : '${b.kodeBroker}${asing ? ', broker asing' : ''}, '
-              'lot ${teksLot(b.lot)}',
+              'nilai ${teksNilaiRp(b.nilaiIdr)} rupiah, lot ${teksLot(b.lot)}',
       excludeSemantics: true,
       child: Container(
         height: 24,
@@ -349,7 +407,7 @@ class _BarisBroker extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              flex: 4,
+              flex: 3,
               child: Row(
                 children: [
                   Text(
@@ -379,13 +437,31 @@ class _BarisBroker extends StatelessWidget {
               ),
             ),
             Expanded(
+              flex: 5,
+              child: Text(
+                teksNilaiRp(b?.nilaiIdr),
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.end,
+                style: gaya.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            Expanded(
               flex: 3,
-              child: Text(teksLot(b?.lot), textAlign: TextAlign.end, style: gaya),
+              child: Text(
+                teksLot(b?.lot),
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.end,
+                style: gaya,
+              ),
             ),
             Expanded(
               flex: 3,
               child: Text(
                 b?.rataRataHarga == null ? teksKosong : formatHarga(b!.rataRataHarga),
+                maxLines: 1,
+                softWrap: false,
                 textAlign: TextAlign.end,
                 style: gaya,
               ),

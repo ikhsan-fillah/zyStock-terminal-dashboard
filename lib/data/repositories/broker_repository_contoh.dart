@@ -46,7 +46,15 @@ class BrokerRepositoryContoh implements BrokerRepository {
       ((seed + i * 7919 + garam * 104729) % 1000) / 1000;
 
   @override
-  Future<BrokerRingkasan?> ringkasan(String ticker, {DateTime? tanggal}) async {
+  Future<BrokerRingkasan?> ringkasan(
+    String ticker, {
+    DateTime? tanggal,
+    String rentang = 'Latest',
+    String investor = 'all',
+  }) async {
+    // Data contoh hanya punya satu hari; rentang lain kosong ("-"). Investor
+    // Foreign memakai data yang sama (baris contoh sudah bertanda asing).
+    if (rentang != 'Latest') return null;
     if (!_punyaData(ticker)) return null;
     if (keadaan == KeadaanBroker.kosong ||
         keadaan == KeadaanBroker.bukanWatchlist) {
@@ -66,14 +74,18 @@ class BrokerRepositoryContoh implements BrokerRepository {
           : kodeBrokerContoh[jumlahBrokerContoh - 1 - i];
       final terbaca = !sebagian || i < 7;
       final salt = sisi == SisiBroker.beli ? 1 : 2;
+      final lot = terbaca ? (500 + 4000 * _u(seed, i, salt)).roundToDouble() : null;
+      final rata = terbaca
+          ? (harga * (1 + (_u(seed, i, salt + 5) - 0.5) * 0.01)).roundToDouble()
+          : null;
       return BrokerRow(
         kodeBroker: kode,
         sisi: sisi,
         tanggal: tgl,
-        lot: terbaca ? (500 + 4000 * _u(seed, i, salt)).roundToDouble() : null,
-        rataRataHarga: terbaca
-            ? (harga * (1 + (_u(seed, i, salt + 5) - 0.5) * 0.01)).roundToDouble()
-            : null,
+        lot: lot,
+        // Data contoh: nilai = lot x 100 lembar x rata-rata (hanya untuk mode sample).
+        nilaiIdr: lot == null || rata == null ? null : lot * 100 * rata,
+        rataRataHarga: rata,
         asing: brokerAsingContoh.contains(kode),
       );
     }

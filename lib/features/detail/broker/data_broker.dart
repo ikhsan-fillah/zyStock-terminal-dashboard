@@ -16,6 +16,22 @@ final brokerRingkasanProvider = FutureProvider.family<BrokerRingkasan?, String>(
   retry: (_, _) => null,
 );
 
+/// Kunci ringkasan broker: saham, label rentang batch (`Latest`, `7D`, `1M`,
+/// `3M`), dan investor (`all`/`foreign`).
+typedef KunciRingkasanBroker = ({String kode, String rentang, String investor});
+
+/// Ringkasan broker untuk rentang dan investor tertentu, dibaca dari batch
+/// tangkapan terminal (`broker_capture_batch` + `broker_summary_row`). Null =
+/// tidak ada batch (ditulis "-"); batch tanpa baris = ringkasan kosong (0).
+/// Tanpa pengulangan otomatis: galat ditampilkan di panel.
+final brokerRingkasanRentangProvider =
+    FutureProvider.family<BrokerRingkasan?, KunciRingkasanBroker>(
+      (ref, k) => ref
+          .watch(brokerRepositoryProvider)
+          .ringkasan(k.kode, rentang: k.rentang, investor: k.investor),
+      retry: (_, _) => null,
+    );
+
 /// Kategori BIG dan RITEL per saham dari server (`v_broker_kategori`). Gagal
 /// baca menjadi peta kosong: kolom kategori ditulis "-", panel lain jalan.
 final kategoriBrokerProvider = FutureProvider<Map<String, KategoriBroker>>((

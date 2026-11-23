@@ -103,6 +103,53 @@ void main() {
       expect(r.kualitas.brokerTotal, isNull);
     });
 
+    test('batch Foreign: baris bertanda asing, lot beli-jual jadi NET ASING', () {
+      final r = BrokerRepositoryLive.susunBatch('BBCA', _batch(), [
+        _baris('KZ', 'buy', lot: 6000),
+        _baris('YP', 'sell', lot: 2500),
+      ], investor: 'foreign')!;
+      expect(r.beli.single.asing, isTrue);
+      expect(r.jual.single.asing, isTrue);
+      expect(r.netAsingLot, 3500);
+      expect(r.netSemuaLot, isNull);
+      expect(r.kualitas.netAsingTerbaca, isTrue);
+    });
+
+    test('batch All: net semua terisi, net asing tidak', () {
+      final r = BrokerRepositoryLive.susunBatch('BBCA', _batch(), [
+        _baris('PD', 'buy', lot: 100),
+      ])!;
+      expect(r.beli.single.asing, isNull);
+      expect(r.netAsingLot, isNull);
+      expect(r.kualitas.netAsingTerbaca, isNull);
+    });
+
+    test('awal rentang dibaca dari range_start; nilai rupiah ikut', () {
+      final r = BrokerRepositoryLive.susunBatch(
+        'BBCA',
+        {..._batch(rangeEnd: '2026-11-23'), 'range_start': '2026-11-17'},
+        [_baris('PD', 'buy')],
+      )!;
+      expect(r.tanggalMulai, DateTime.utc(2026, 11, 17));
+      expect(r.tanggal, DateTime.utc(2026, 11, 23));
+      expect(r.beli.single.nilaiIdr, 191400000);
+    });
+
+    test('batch tanpa baris yang sah: ringkasan kosong dengan net 0, bukan null',
+        () {
+      final r = BrokerRepositoryLive.susunBatch(
+        'CBRE',
+        _batch(nBuy: 0, nSell: 0, summary: const {'buyer': 0, 'seller': 0}),
+        const [],
+        investor: 'foreign',
+        izinkanKosong: true,
+      )!;
+      expect(r.beli, isEmpty);
+      expect(r.jual, isEmpty);
+      expect(r.netAsingLot, 0);
+      expect(r.kualitas.brokerTerbaca, 0);
+    });
+
     test('tanpa baris atau tanpa range_end: null', () {
       expect(
         BrokerRepositoryLive.susunBatch('BBCA', _batch(), const []),

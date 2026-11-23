@@ -44,22 +44,32 @@ class BrokerRepositoryLive implements BrokerRepository {
   static const String tabelBatch = 'broker_capture_batch';
 
   /// Menyusun ringkasan dari satu batch [batch] dan barisnya [baris]
-  /// (`broker_summary_row`). Null bila [baris] kosong atau `range_end` tidak
-  /// ada. Dipisah dari klien supaya bisa diuji.
+  /// (`broker_summary_row`). Null bila `range_end` tidak ada, atau [baris]
+  /// kosong dan [izinkanKosong] false. Dipisah dari klien supaya bisa diuji.
+  ///
+  /// [investor] `foreign`: semua baris asli broker asing, jadi `asing` diisi
+  /// `true` dan jumlah lot beli dikurangi jual menjadi NET ASING (bukan net
+  /// semua). Investor `all`: net semua, net asing tidak diisi (Q5).
+  /// [izinkanKosong]: batch tanpa baris berarti terminal melaporkan nol
+  /// transaksi (mis. tak ada asing yang bertransaksi); dikembalikan sebagai
+  /// ringkasan kosong dengan net 0, bukan null ("0" bukan "-").
   ///
   /// Kualitas (USULAN, dari data 22 Nov): `brokerTerbaca` = `n_buy + n_sell`
   /// (baris yang ditangkap), `brokerTotal` = `summary.buyer + summary.seller`
-  /// (broker yang ada di ringkasan sumber). Net semua dijumlahkan dari baris
-  /// (K2); net asing TIDAK diisi (butuh batch Foreign, Q5).
+  /// (broker yang ada di ringkasan sumber). Net dijumlahkan dari baris (K2).
   static BrokerRingkasan? susunBatch(
     String ticker,
     Map<String, dynamic> batch,
-    List<Map<String, dynamic>> baris,
-  ) {
+    List<Map<String, dynamic>> baris, {
+    String investor = 'all',
+    bool izinkanKosong = false,
+  }) {
     final tanggal = toDateOrNull(batch['range_end']);
-    if (tanggal == null || baris.isEmpty) return null;
+    if (tanggal == null || (baris.isEmpty && !izinkanKosong)) return null;
+    final asing = investor == 'foreign';
     final semua = [
-      for (final b in baris) BrokerRow.fromSummaryRow(b, tanggal: tanggal),
+      for (final b in baris)
+        BrokerRow.fromSummaryRow(b, tanggal: tanggal, asing: asing ? true : null),
     ];
     int? angka(Object? v) => v is num && v.isFinite ? v.toInt() : null;
     final nBeli = angka(batch['n_buy']);
@@ -67,51 +77,63 @@ class BrokerRepositoryLive implements BrokerRepository {
     final ringkas = batch['summary'];
     final pembeli = ringkas is Map ? angka(ringkas['buyer']) : null;
     final penjual = ringkas is Map ? angka(ringkas['seller']) : null;
+    final beli = [
+      for (final r in semua)
+        if (r.sisi == SisiBroker.beli) r,
+    ];
+    final jual = [
+      for (final r in semua)
+        if (r.sisi == SisiBroker.jual) r,
+    ];
+    // Net = jumlah lot beli dikurangi jual dari baris yang terbaca (K2). Batch
+    // kosong yang sah (izinkanKosong) adalah nol sungguhan; lot yang tidak
+    // terbaca membuatnya null ("-").
+    final net = baris.isEmpty
+        ? 0.0
+        : netSemuaLot(
+            [for (final r in beli) (kode: r.kodeBroker, lot: r.lot)],
+            [for (final r in jual) (kode: r.kodeBroker, lot: r.lot)],
+          );
     return BrokerRingkasan(
       ticker: ticker,
       tanggal: tanggal,
-      beli: [
-        for (final r in semua)
-          if (r.sisi == SisiBroker.beli) r,
-      ],
-      jual: [
-        for (final r in semua)
-          if (r.sisi == SisiBroker.jual) r,
-      ],
-      // Net semua = jumlah lot beli dikurangi jual dari baris yang terbaca
-      // (K2, fungsi yang sama dengan net per hari). Null bila ada lot yang
-      // tidak terbaca.
-      netSemuaLot: netSemuaLot(
-        [
-          for (final r in semua)
-            if (r.sisi == SisiBroker.beli) (kode: r.kodeBroker, lot: r.lot),
-        ],
-        [
-          for (final r in semua)
-            if (r.sisi == SisiBroker.jual) (kode: r.kodeBroker, lot: r.lot),
-        ],
-      ),
+      tanggalMulai: toDateOrNull(batch['range_start']),
+      beli: beli,
+      jual: jual,
+      netSemuaLot: asing ? null : net,
+      netAsingLot: asing ? net : null,
       kualitas: KualitasBroker(
         brokerTerbaca: nBeli == null || nJual == null ? null : nBeli + nJual,
         brokerTotal: pembeli == null || penjual == null
             ? null
             : pembeli + penjual,
+        netAsingTerbaca: asing ? net != null : null,
       ),
     );
   }
 
-  /// Ringkasan dari batch rentang `Latest` (investor `all`, papan `regular`,
-  /// basis `net`). Terbaru menurut `range_end`, lalu `captured_at`.
-  Future<BrokerRingkasan?> _dariBatch(String ticker, DateTime? tanggal) async {
+  /// Ringkasan dari batch terbaru untuk [rentang] (`Latest`, `7D`, `1M`,
+  /// `3M`) dan [investor] (`all`/`foreign`), papan `regular`, basis `net`.
+  /// Terbaru menurut `range_end`, lalu `captured_at`. [tanggal] hanya
+  /// dipakai untuk Latest.
+  Future<BrokerRingkasan?> _dariBatch(
+    String ticker,
+    DateTime? tanggal, {
+    String rentang = 'Latest',
+    String investor = 'all',
+    bool izinkanKosong = false,
+  }) async {
     var q = _klien
         .from(tabelBatch)
-        .select('id, range_end, n_buy, n_sell, summary')
+        .select('id, range_start, range_end, n_buy, n_sell, summary')
         .eq('ticker', ticker)
-        .eq('investor', 'all')
+        .eq('investor', investor)
         .eq('board', 'regular')
         .eq('basis', 'net')
-        .eq('range_label', 'Latest');
-    if (tanggal != null) q = q.eq('range_end', _iso(tanggal));
+        .eq('range_label', rentang);
+    if (tanggal != null && rentang == 'Latest') {
+      q = q.eq('range_end', _iso(tanggal));
+    }
     final batch = await q
         .order('range_end', ascending: false)
         .order('captured_at', ascending: false)
@@ -122,11 +144,32 @@ class BrokerRepositoryLive implements BrokerRepository {
         .select(BrokerRow.kolomSelectSummaryRow)
         .eq('batch_id', batch.first['id'])
         .order('rank_in_side', ascending: true);
-    return susunBatch(ticker, batch.first, baris);
+    return susunBatch(
+      ticker,
+      batch.first,
+      baris,
+      investor: investor,
+      izinkanKosong: izinkanKosong,
+    );
   }
 
   @override
-  Future<BrokerRingkasan?> ringkasan(String ticker, {DateTime? tanggal}) async {
+  Future<BrokerRingkasan?> ringkasan(
+    String ticker, {
+    DateTime? tanggal,
+    String rentang = 'Latest',
+    String investor = 'all',
+  }) async {
+    // Rentang dan investor selain Latest/all hanya ada di batch tangkapan.
+    if (rentang != 'Latest' || investor != 'all') {
+      return _dariBatch(
+        ticker,
+        tanggal,
+        rentang: rentang,
+        investor: investor,
+        izinkanKosong: true,
+      );
+    }
     var hari = tanggal;
     if (hari == null) {
       final terbaru = await _klien

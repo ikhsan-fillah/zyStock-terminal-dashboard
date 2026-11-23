@@ -57,9 +57,14 @@ class BrokerRow {
   /// `avg_price`. Tanggal tidak ada di baris; ia berasal dari `range_end`
   /// batas (`broker_capture_batch`), jadi dikirim lewat [tanggal]. Penanda
   /// asing tidak ada (Q5): null.
+  ///
+  /// [asing]: batch investor `foreign` hanya berisi broker asing, jadi
+  /// pemanggil mengisi `true` untuk baris dari batch itu; batch `all` tidak
+  /// membawa penanda (null, Q5).
   factory BrokerRow.fromSummaryRow(
     Map<String, dynamic> json, {
     required DateTime tanggal,
+    bool? asing,
   }) {
     final p = PembacaJson(tabelSummaryRow, json);
     final side = p.teks('side').trim();
@@ -74,6 +79,7 @@ class BrokerRow {
       lot: p.desimalOpsional('lot'),
       nilaiIdr: p.desimalOpsional('value_idr'),
       rataRataHarga: p.desimalOpsional('avg_price'),
+      asing: asing,
     );
   }
 
@@ -217,6 +223,7 @@ class BrokerRingkasan {
     required this.tanggal,
     required this.beli,
     required this.jual,
+    this.tanggalMulai,
     this.netSemuaLot,
     this.netAsingLot,
     this.kualitas = const KualitasBroker(),
@@ -226,8 +233,13 @@ class BrokerRingkasan {
   /// Kode saham.
   final String ticker;
 
-  /// Tanggal bursa.
+  /// Tanggal bursa. Untuk rentang 7D, 1M, 3M ini adalah akhir rentang
+  /// (`range_end`).
   final DateTime tanggal;
+
+  /// Awal rentang (`range_start`). Null bila tidak diketahui; untuk Latest
+  /// sama dengan [tanggal].
+  final DateTime? tanggalMulai;
 
   /// Sisi beli.
   final List<BrokerRow> beli;

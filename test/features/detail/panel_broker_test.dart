@@ -23,10 +23,61 @@ class _Terpilih extends SahamTerpilihNotifier {
   String build() => _awal;
 }
 
+/// Latest dari data contoh; rentang lain dan investor Foreign dari data
+/// buatan yang meniru batch tangkapan terminal.
+class _RepoRentang implements BrokerRepository {
+  const _RepoRentang();
+
+  @override
+  Future<BrokerRingkasan?> ringkasan(
+    String ticker, {
+    DateTime? tanggal,
+    String rentang = 'Latest',
+    String investor = 'all',
+  }) async {
+    if (rentang == 'Latest' && investor == 'all') {
+      return const BrokerRepositoryContoh().ringkasan(ticker);
+    }
+    final akhir = DateTime.utc(2026, 11, 23);
+    if (investor == 'foreign') {
+      // Terminal melaporkan nol transaksi asing: batch ada, tanpa baris.
+      return BrokerRingkasan(
+        ticker: ticker,
+        tanggal: akhir,
+        tanggalMulai: DateTime.utc(2026, 11, 17),
+        beli: const [],
+        jual: const [],
+        netAsingLot: 0,
+      );
+    }
+    BrokerRow r(String kode, SisiBroker sisi, double lot, double nilai) =>
+        BrokerRow(
+          kodeBroker: kode,
+          sisi: sisi,
+          tanggal: akhir,
+          lot: lot,
+          nilaiIdr: nilai,
+          rataRataHarga: 351,
+        );
+    return BrokerRingkasan(
+      ticker: ticker,
+      tanggal: akhir,
+      tanggalMulai: DateTime.utc(2026, 11, 17),
+      beli: [r('YP', SisiBroker.beli, 372921, 13090000000)],
+      jual: [r('XL', SisiBroker.jual, 391184, 725800000)],
+      netSemuaLot: -18263,
+    );
+  }
+}
+
 class _RepoGalat implements BrokerRepository {
   @override
-  Future<BrokerRingkasan?> ringkasan(String ticker, {DateTime? tanggal}) =>
-      Future.error(StateError('putus'));
+  Future<BrokerRingkasan?> ringkasan(
+    String ticker, {
+    DateTime? tanggal,
+    String rentang = 'Latest',
+    String investor = 'all',
+  }) => Future.error(StateError('putus'));
 }
 
 Future<void> _pasang(
@@ -83,8 +134,8 @@ void main() {
       );
       expect(_t('SEBAGIAN'), findsOneWidget);
       expect(find.text('7/10 broker terbaca'), findsOneWidget);
-      // 3 baris x 2 kolom (lot, rata²) x 2 sisi tak terbaca.
-      expect(find.text('-'), findsNWidgets(12));
+      // 3 baris x 3 kolom (nilai, lot, rata²) x 2 sisi tak terbaca.
+      expect(find.text('-'), findsNWidgets(18));
       expect(_t('belum terbaca'), findsNothing); // keterangan dihapus
     });
 
@@ -114,8 +165,8 @@ void main() {
       );
       expect(_t('BELUM ADA DATA'), findsOneWidget);
       expect(_t('Koleksi dimulai ulang 18 Nov 2026'), findsOneWidget);
-      // 10 baris x (kode, lot, rata²) x 2 sisi.
-      expect(find.text('-'), findsNWidgets(60 + 1));
+      // 10 baris x (kode, nilai, lot, rata²) x 2 sisi.
+      expect(find.text('-'), findsNWidgets(80 + 1));
       expect(find.text('YP'), findsNothing);
     });
 
@@ -127,7 +178,7 @@ void main() {
       expect(_t('tidak ada di watchlist broker'), findsOneWidget);
       expect(find.text('Net semua (beli − jual)'), findsOneWidget);
       expect(find.text('Semua broker'), findsOneWidget);
-      expect(find.text('-'), findsNWidgets(60 + 1));
+      expect(find.text('-'), findsNWidgets(80 + 1));
       expect(find.text('YP'), findsNothing);
     });
 
@@ -286,6 +337,36 @@ void main() {
     testWidgets('galat membaca: pesan', (tester) async {
       await _pasang(tester, panel: const PanelBrokerNet10(), repo: _RepoGalat());
       expect(find.text('Data broker gagal dibaca'), findsOneWidget);
+    });
+  });
+
+  group('Broker summary: rentang dan investor dari batch tangkapan', () {
+    testWidgets('7D: tabel terisi, nilai Rp tampil, keterangan rentang tanggal',
+        (tester) async {
+      await _pasang(
+        tester,
+        panel: const PanelBrokerSummary(),
+        repo: const _RepoRentang(),
+      );
+      await tester.tap(find.text('7D'));
+      await tester.pumpAndSettle();
+      expect(find.text('YP'), findsOneWidget);
+      expect(find.text('XL'), findsOneWidget);
+      expect(find.text('13,1 mi'), findsOneWidget);
+      expect(find.text('725,8 jt'), findsOneWidget);
+      expect(find.text('7D · 17 Nov 2026 – 23 Nov 2026'), findsOneWidget);
+    });
+
+    testWidgets('Asing tanpa transaksi: tertulis 0, bukan "-"', (tester) async {
+      await _pasang(
+        tester,
+        panel: const PanelBrokerSummary(),
+        repo: const _RepoRentang(),
+      );
+      await tester.tap(find.text('Asing'));
+      await tester.pumpAndSettle();
+      expect(_t('tidak ada transaksi broker'), findsOneWidget);
+      expect(find.text('Net asing'), findsOneWidget);
     });
   });
 }
