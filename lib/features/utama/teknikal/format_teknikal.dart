@@ -273,7 +273,6 @@ SelTeknikal selSrTerdekat(String kode, HasilSr? sr) {
       l.isEmpty ? teksKosong : formatHargaKode(kode, l.first.harga);
   return SelTeknikal(
     teks: '${sisi(sr.support)} / ${sisi(sr.resist)}',
-    kata: 'support / resist pivot',
     warna: ZyColors.text,
   );
 }
