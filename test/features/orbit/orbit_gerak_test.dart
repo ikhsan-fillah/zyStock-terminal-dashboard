@@ -91,7 +91,7 @@ void main() {
       g.langkah(1 / 60);
     }
     expect(g.pisah, 1);
-    expect(g.bergerak, isFalse);
+    expect(g.bergerak, isTrue);
     g.setPisah(false);
     for (var i = 0; i < 600; i++) {
       g.langkah(1 / 60);

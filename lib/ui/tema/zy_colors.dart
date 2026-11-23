@@ -128,4 +128,31 @@ abstract final class ZyColors {
 
   /// Batang turun redup.
   static const Color volDown = Color(0xFF8F4343);
+
+  // Tab Orbit (kanvas 3D, 1c).
+  /// Latar kanvas Orbit.
+  static const Color orbitLatar = Color(0xFF05080C);
+
+  /// Pusat gradien radial latar Orbit.
+  static const Color orbitLatarTengah = Color(0xFF0E1722);
+
+  /// Panel kaca gelap yang melayang di atas kanvas Orbit (rgba 12,18,26,.82).
+  static const Color orbitKaca = Color(0xD10C121A);
+
+  /// Warna cincin sektor (11 sektor IDX-IC, urut A sampai K). Bukan warna naik
+  /// atau turun: cincin tipis hanya penanda gugus, nama sektor selalu ada.
+  static const List<Color> sektorOrbit = [
+    Color(0xFFF2994A),
+    Color(0xFFD4B483),
+    Color(0xFF8FA3BF),
+    Color(0xFF9BD36B),
+    Color(0xFFE58BC2),
+    Color(0xFF56CCF2),
+    Color(0xFF5AAEFF),
+    Color(0xFFB49CFF),
+    Color(0xFF4FD1C5),
+    Color(0xFFF2C94C),
+    Color(0xFFC77DFF),
+    Color(0xFF93A1B3),
+  ];
 }

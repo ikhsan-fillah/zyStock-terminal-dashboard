@@ -33,6 +33,10 @@ class OrbitGerak extends ChangeNotifier {
   /// Putar otomatis menyala.
   bool auto;
 
+  /// Waktu berjalan (detik) untuk aliran benang dan denyut matahari. Tidak
+  /// bertambah saat [kurangiGerak].
+  double waktu = 0;
+
   /// Gerak dikurangi (reduce-motion): terbang dan pisahkan langsung, tanpa
   /// putar otomatis.
   bool kurangiGerak = false;
@@ -141,6 +145,10 @@ class OrbitGerak extends ChangeNotifier {
   bool langkah(double dt) {
     if (dt <= 0) return false;
     var berubah = false;
+    if (!kurangiGerak) {
+      waktu += dt;
+      berubah = true; // aliran benang dan denyut matahari
+    }
     // Putar otomatis hanya saat tidak menyeret dan tidak terbang.
     if (auto && !kurangiGerak && !_menyeret && !terbang) {
       _kamera = _kamera.salin(yaw: _kamera.yaw + kecepatanPutar * dt);
@@ -182,9 +190,7 @@ class OrbitGerak extends ChangeNotifier {
 
   /// Apakah ada yang masih bergerak (untuk menghentikan Ticker saat diam).
   bool get bergerak =>
-      (auto && !kurangiGerak) ||
-      terbang ||
-      _pisah != (_pisahTarget ? 1.0 : 0.0);
+      !kurangiGerak || terbang || _pisah != (_pisahTarget ? 1.0 : 0.0);
 
   /// Normalisasi yaw ke (-pi, pi] supaya tidak membesar tanpa batas.
   double get yawNormal =>
