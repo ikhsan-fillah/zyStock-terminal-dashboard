@@ -243,11 +243,11 @@ void main() {
       expect((b.tutup, b.ubahPct, b.tanggal), (null, null, null));
     });
 
-    test('tidak memuat simbol yang belum di-ingest', () {
+    test('memuat simbol makro baru (^IXIC, ^N225, ^STI, CL=F), tanpa ^JKSE', () {
       final kode = [for (final x in daftarPasarGlobal) x.simbol];
-      expect(kode, isNot(contains('CL=F')));
-      expect(kode, isNot(contains('^IXIC')));
+      expect(kode, containsAll(['^IXIC', '^N225', '^STI', 'CL=F', 'BZ=F']));
       expect(kode, isNot(contains('^JKSE')));
+      expect(kode.toSet(), hasLength(kode.length)); // tanpa simbol ganda
     });
 
     test('status lima keadaan yang relevan', () {
