@@ -277,10 +277,10 @@ class OrbitPainter extends CustomPainter {
     final warna = warnaOrbit(p.arah);
     final r = p.diameter / 2;
     if (p.aktif) {
-      // Halo planet tipis saja (permintaan Ikhsan 23 Nov: cahaya yang lebar
-      // tidak bermakna). Besaran ubah sudah terbaca dari tebal benang, jadi
-      // halo tidak membawa informasi dan hanya mempertegas titik.
-      final luar = r + 4;
+      // Halo planet tipis tetapi terlihat (Ikhsan 23 Nov: jangan lebar, jangan
+      // hilang). Besaran ubah sudah terbaca dari tebal benang; halo hanya
+      // mempertegas titik.
+      final luar = r + 10;
       canvas.drawCircle(
         p.pos,
         luar,
@@ -289,10 +289,11 @@ class OrbitPainter extends CustomPainter {
             p.pos,
             luar,
             [
-              warna.withValues(alpha: 0.4 * op),
+              warna.withValues(alpha: 0.6 * op),
+              warna.withValues(alpha: 0.24 * op),
               warna.withValues(alpha: 0),
             ],
-            [r / luar, 1],
+            [r / luar, (r + 4) / luar, 1],
           ),
       );
     }
