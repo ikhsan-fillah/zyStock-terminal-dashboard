@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../berita/layar_berita.dart';
 import '../detail/layar_detail.dart';
 import '../swing/layar_swing.dart';
-import '../utama/layar_utama.dart';
+import '../orbit/layar_orbit.dart';
 import 'auth_provider.dart';
 import 'layar_cek.dart';
 import 'login_page.dart';
@@ -13,6 +14,18 @@ import 'pengalihan.dart';
 import '../ihsg/layar_ihsg.dart';
 import 'rute.dart';
 import 'shell_page.dart';
+
+/// Hanya untuk uji: rute awal router. Selalu [rutOrbit] di aplikasi; uji
+/// yang tidak menguji Orbit memulai dari tab lain (Orbit 3D tidak dirancang
+/// untuk lebar uji yang sempit).
+@visibleForTesting
+String rutAwalUji = rutOrbit;
+
+/// Hanya untuk uji: pengganti isi tab Orbit. Uji layar Utama lama (yang tidak
+/// lagi dirute di aplikasi, N11) memasangnya pada `/`. Selalu null di
+/// aplikasi.
+@visibleForTesting
+Widget Function()? layarOrbitUji;
 
 /// Router aplikasi. Belum masuk dialihkan ke /login, sudah masuk ke /.
 /// Halaman utama berada di dalam shell (bar perintah, tab, bar status);
@@ -23,6 +36,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(segarkan.dispose);
 
   return GoRouter(
+    initialLocation: rutAwalUji,
     refreshListenable: segarkan,
     redirect: (context, state) =>
         tentukanPengalihan(ref.read(authProvider), state.matchedLocation),
@@ -33,7 +47,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: rutOrbit,
-            builder: (context, state) => const LayarUtama(),
+            builder: (context, state) =>
+                layarOrbitUji?.call() ??
+                LayarOrbit(kodeAwal: state.uri.queryParameters['kode']),
           ),
           GoRoute(
             path: rutIhsg,

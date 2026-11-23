@@ -1,5 +1,5 @@
-/// Rute tab Orbit (tab pertama). SEMENTARA menampilkan layar Utama lama
-/// sampai Orbit T12 selesai (K6, N11).
+/// Rute tab Orbit (tab pertama). Deep link: `/?kode=BBCA` memilih dan
+/// menerbangkan kamera ke saham itu.
 const String rutOrbit = '/';
 
 /// Rute login.

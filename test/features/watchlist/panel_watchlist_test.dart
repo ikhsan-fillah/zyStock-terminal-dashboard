@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/utama/layar_utama.dart';
+import 'package:zystock/features/shell/router.dart';
+import 'package:zystock/features/shell/rute.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
@@ -62,6 +65,16 @@ Finder get _kolom =>
     find.descendant(of: _panel, matching: find.byType(TextField));
 
 void main() {
+  // Layar Utama lama tidak lagi dirute di aplikasi (N11); uji ini memasangnya
+  // pada `/` lewat kait uji supaya panel-panelnya tetap teruji.
+  setUp(() {
+    rutAwalUji = rutOrbit;
+    layarOrbitUji = () => const LayarUtama();
+  });
+  tearDown(() {
+    rutAwalUji = rutIhsg;
+    layarOrbitUji = null;
+  });
   group('tambah saham', () {
     testWidgets('tombol + Tambah membuka dan menutup kolom input',
         (tester) async {

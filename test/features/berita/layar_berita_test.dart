@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/shell/router.dart';
+import 'package:zystock/features/shell/rute.dart';
+import 'package:zystock/features/utama/layar_utama.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/berita/tautan_aman.dart';
 import 'package:zystock/core/config/app_config.dart';
@@ -461,6 +464,13 @@ void main() {
   group('klik berita di panel Utama membuka halaman Berita', () {
     testWidgets('berita yang diklik terpilih di pratinjau (bisa buka situs)',
         (tester) async {
+      // Layar Utama lama tidak lagi dirute (N11): dipasang lewat kait uji.
+      rutAwalUji = rutOrbit;
+      layarOrbitUji = () => const LayarUtama();
+      addTearDown(() {
+        rutAwalUji = rutIhsg;
+        layarOrbitUji = null;
+      });
       tester.view.physicalSize = const Size(1440, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
