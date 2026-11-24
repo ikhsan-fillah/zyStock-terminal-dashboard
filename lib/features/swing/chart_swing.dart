@@ -17,6 +17,8 @@ import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_toggle_group.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../utama/chart/painter_chart.dart'
+    show gayaSumbu, gambarTeks, teksSumbuHarga;
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
 import '../utama/data_utama.dart';
 import 'format_swing.dart';
@@ -67,14 +69,23 @@ class _ChartSwingState extends ConsumerState<ChartSwing> {
   /// Indeks bar yang ditunjuk mouse (relatif jendela), null = tidak ada.
   final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
 
+  /// Posisi mouse di area chart, untuk garis datar dan tag harga di sumbu.
+  final ValueNotifier<Offset?> _posisi = ValueNotifier<Offset?>(null);
+
   @override
   void dispose() {
     _indeks.dispose();
+    _posisi.dispose();
     super.dispose();
   }
 
-  void _atur(int jumlah) {
+  void _keluar() {
     _indeks.value = null;
+    _posisi.value = null;
+  }
+
+  void _atur(int jumlah) {
+    _keluar();
     setState(() => _jumlah = zoomDetail.jepit(jumlah));
   }
 
@@ -156,13 +167,16 @@ class _ChartSwingState extends ConsumerState<ChartSwing> {
                   return MouseRegion(
                     key: const ValueKey('area-chart-swing'),
                     cursor: SystemMouseCursors.precise,
-                    onHover: (e) => _indeks.value = lebarPlot <= 0
-                        ? null
-                        : PetaX(
-                            lebar: lebarPlot,
-                            jumlah: painter.jendela.length,
-                          ).indeksDariX(e.localPosition.dx),
-                    onExit: (_) => _indeks.value = null,
+                    onHover: (e) {
+                      _posisi.value = e.localPosition;
+                      _indeks.value = lebarPlot <= 0
+                          ? null
+                          : PetaX(
+                              lebar: lebarPlot,
+                              jumlah: painter.jendela.length,
+                            ).indeksDariX(e.localPosition.dx);
+                    },
+                    onExit: (_) => _keluar(),
                     child: Semantics(
                       label: ringkas,
                       image: true,
@@ -185,7 +199,9 @@ class _ChartSwingState extends ConsumerState<ChartSwing> {
                                       kode: widget.kode,
                                       bar: lengkap,
                                       jumlah: _jumlah,
+                                      level: widget.level,
                                       indeks: _indeks,
+                                      posisi: _posisi,
                                     ),
                                   ),
                                 ),
@@ -204,6 +220,41 @@ class _ChartSwingState extends ConsumerState<ChartSwing> {
       },
     );
   }
+}
+
+/// Peta harga ke y untuk chart swing: rentang bar di [jendela] ditambah semua
+/// level di [level], supaya garis level selalu terlihat. Dipakai bersama oleh
+/// painter chart dan crosshair, jadi tag harga di sumbu persis sejajar garis.
+PetaHarga petaHargaSwing(
+  List<PriceBar> jendela,
+  RencanaLevel? level,
+  double tinggiPlot,
+) {
+  var tinggi = double.negativeInfinity;
+  var rendah = double.infinity;
+  for (final b in jendela) {
+    tinggi = math.max(tinggi, b.high!);
+    rendah = math.min(rendah, b.low!);
+  }
+  if (level != null) {
+    for (final v in [
+      level.zonaBawah,
+      level.zonaAtas,
+      level.sl,
+      level.tp1,
+      level.tp2,
+    ]) {
+      if (!v.isFinite) continue;
+      tinggi = math.max(tinggi, v);
+      rendah = math.min(rendah, v);
+    }
+  }
+  return PetaHarga.dengan(
+    atas: 4,
+    tinggi: tinggiPlot - 8,
+    tertinggi: tinggi,
+    terendah: rendah,
+  );
 }
 
 /// Painter chart swing. Candle sederhana, zona entry sebagai pita, dan tiga
@@ -274,27 +325,9 @@ class PainterChartSwing extends CustomPainter {
     final lebarPlot = size.width - lebarSumbuChartSwing;
     final tinggiPlot = size.height - _tinggiTanggal;
 
-    var tinggi = double.negativeInfinity;
-    var rendah = double.infinity;
-    for (final b in data) {
-      tinggi = math.max(tinggi, b.high!);
-      rendah = math.min(rendah, b.low!);
-    }
     final l = level;
-    if (l != null) {
-      for (final v in [l.zonaBawah, l.zonaAtas, l.sl, l.tp1, l.tp2]) {
-        if (!v.isFinite) continue;
-        tinggi = math.max(tinggi, v);
-        rendah = math.min(rendah, v);
-      }
-    }
     final petaX = PetaX(lebar: lebarPlot, jumlah: data.length);
-    final peta = PetaHarga.dengan(
-      atas: 4,
-      tinggi: tinggiPlot - 8,
-      tertinggi: tinggi,
-      terendah: rendah,
-    );
+    final peta = petaHargaSwing(data, l, tinggiPlot);
 
     final cat = Paint()
       ..strokeWidth = 1
@@ -465,8 +498,10 @@ class PainterCrosshairSwing extends CustomPainter {
     required this.kode,
     required this.bar,
     required this.jumlah,
+    required this.level,
     required this.indeks,
-  }) : super(repaint: indeks);
+    required this.posisi,
+  }) : super(repaint: Listenable.merge([indeks, posisi]));
 
   /// Kode saham.
   final String kode;
@@ -477,8 +512,14 @@ class PainterCrosshairSwing extends CustomPainter {
   /// Jumlah bar terakhir yang digambar.
   final int jumlah;
 
+  /// Level yang digambar chart (ikut menentukan rentang harga di sumbu).
+  final RencanaLevel? level;
+
   /// Indeks bar yang ditunjuk (relatif jendela), null = tidak ada.
   final ValueListenable<int?> indeks;
+
+  /// Posisi mouse di kanvas.
+  final ValueListenable<Offset?> posisi;
 
   static final TextStyle _gaya = ZyText.isiTabelAngka.copyWith(
     fontSize: 11,
@@ -502,6 +543,34 @@ class PainterCrosshairSwing extends CustomPainter {
         ..color = ZyColors.dim.withValues(alpha: 0.55)
         ..strokeWidth = 1,
     );
+
+    // Garis datar dan tag harga di sumbu kanan, bila mouse di area plot.
+    final p = posisi.value;
+    final tinggiPlot = size.height - _tinggiTanggal;
+    if (p != null && p.dy >= 4 && p.dy <= tinggiPlot - 4) {
+      final peta = petaHargaSwing(bar.sublist(awal), level, tinggiPlot);
+      final y = p.dy.roundToDouble() + 0.5;
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(lebarPlot, y),
+        Paint()
+          ..color = ZyColors.dim.withValues(alpha: 0.55)
+          ..strokeWidth = 1,
+      );
+      final tag = Rect.fromLTWH(lebarPlot + 2, y - 8, 60, 16);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(tag, const Radius.circular(2)),
+        Paint()..color = ZyColors.lineControl,
+      );
+      gambarTeks(
+        canvas,
+        teksSumbuHarga(kode, peta.harga(p.dy)),
+        tag.center.dx,
+        tag.center.dy,
+        gayaSumbu.copyWith(color: ZyColors.text),
+        rata: 0,
+      );
+    }
 
     final isi = IsiTooltipSwing.dari(kode, bar, awal + i);
     final painters = <TextPainter>[
@@ -551,5 +620,8 @@ class PainterCrosshairSwing extends CustomPainter {
 
   @override
   bool shouldRepaint(PainterCrosshairSwing lama) =>
-      !identical(lama.bar, bar) || lama.jumlah != jumlah || lama.kode != kode;
+      !identical(lama.bar, bar) ||
+      lama.jumlah != jumlah ||
+      lama.kode != kode ||
+      lama.level != level;
 }
