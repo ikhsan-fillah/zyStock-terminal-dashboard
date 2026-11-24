@@ -26,7 +26,12 @@ String teksRR(HasilRR rr) => switch (rr) {
 
 /// Lebar minimum agar kartu keputusan memakai tata letak lebar (kolom kiri
 /// "Keputusan Claude" di samping lima kotak level).
-const double _lebarLebar = 640;
+///
+/// Di bawah ini lima kotak terlalu sempit: pada 640 angka seperti "5.475" dan
+/// "1:1,6" terpotong di kotak Zona entry dan R : R (lihat tangkapan layar
+/// Ikhsan 24 Nov 2026). Perkiraan kebutuhan: kolom kiri 160 + dua celah 24 +
+/// padding kartu 20 + lima kotak sekitar 625 + celah 24 = sekitar 855.
+const double _lebarLebar = 880;
 
 /// Lebar kolom kiri kartu keputusan.
 const double _lebarKiri = 160;
