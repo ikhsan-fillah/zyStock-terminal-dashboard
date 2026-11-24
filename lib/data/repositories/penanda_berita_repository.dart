@@ -14,7 +14,7 @@ class PenandaBeritaRepository {
   /// Teks penanda (waktu ambil terbaru); kosong bila tabel tanpa baris.
   Future<String> terbaru() async {
     final baris = await _klien
-        .from(NewsItem.tabelNewsItem)
+        .from(NewsItem.tabel)
         .select('fetched_at')
         .order('fetched_at', ascending: false)
         .limit(1);

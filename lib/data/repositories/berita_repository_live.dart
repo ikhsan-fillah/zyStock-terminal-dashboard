@@ -6,8 +6,18 @@ import '../supabase/ambil_berhalaman.dart';
 import 'berita_repository.dart';
 
 /// Implementasi live [BeritaRepository]: membaca `news_item` dan
-/// `news_ticker` (skema baru, dicek SELECT baca-saja 22 Nov 2026). Hanya
-/// membaca. `market_news` lama kosong dan tidak dibaca lagi.
+/// `news_ticker` (skema di `docs/kontrak-data.md` bagian 8). Hanya membaca.
+/// `market_news` lama kosong dan tidak dibaca lagi.
+///
+/// Kolom `news_item.source` dibawa apa adanya (tidak ditebak). Nilai nyata
+/// setelah news-ingest versi RSS (v10) berjalan, dicek SELECT baca-saja 24 Nov
+/// 2026: `CNBC Indonesia` (11), `Bloomberg Technoz` (6), `IDN Financials` (1).
+/// Dua penerbit lain (`IDX Channel`, `Investor.id`) belum muncul karena belum
+/// ada judulnya yang cocok. Tabel sudah dikosongkan dari berita Google News.
+///
+/// `news_ticker.ticker`: empat huruf kode saham (nyata: `BRIS`, `BBCA`) atau
+/// `IHSG` untuk berita pasar umum (`match_method` `pasar_umum`); satu berita
+/// bisa punya beberapa baris. `IHSG` menjadi [kodeIhsgYahoo] di sisi aplikasi.
 class BeritaRepositoryLive implements BeritaRepository {
   /// Membuat repositori dari [klien] yang sudah diinisialisasi.
   const BeritaRepositoryLive(this._klien);
@@ -29,9 +39,12 @@ class BeritaRepositoryLive implements BeritaRepository {
     }
     return [
       for (final b in item)
-        NewsItem.dariNewsItem(
+        NewsItem.fromJson(
           b,
           kodeSaham: NewsItem.pilihKodeBerita(
+            perBerita[b['id']?.toString()] ?? const [],
+          ),
+          kodeTag: NewsItem.kodeDariTag(
             perBerita[b['id']?.toString()] ?? const [],
           ),
         ),
@@ -56,8 +69,8 @@ class BeritaRepositoryLive implements BeritaRepository {
       item.addAll(
         await ambilBerhalaman(
           (dari, sampai) => _klien
-              .from(NewsItem.tabelNewsItem)
-              .select(NewsItem.kolomSelectNewsItem)
+              .from(NewsItem.tabel)
+              .select(NewsItem.kolomSelect)
               // Eksplisit: arah urutan bawaan berbeda antar versi paket. `id`
               // sebagai pemutus seri agar urutan deterministik.
               .order('published_at', ascending: false)
@@ -70,7 +83,7 @@ class BeritaRepositoryLive implements BeritaRepository {
       final tag = kodeSaham == kodeIhsgYahoo ? 'IHSG' : kodeSaham;
       final baris = await ambilBerhalaman(
         (dari, sampai) => _klien
-            .from(NewsItem.tabelNewsTicker)
+            .from(NewsItem.tabelTicker)
             .select('news_id')
             .eq('ticker', tag)
             .order('news_id', ascending: false)
@@ -84,8 +97,8 @@ class BeritaRepositoryLive implements BeritaRepository {
       for (final potong in _potong(ids)) {
         item.addAll(
           await _klien
-              .from(NewsItem.tabelNewsItem)
-              .select(NewsItem.kolomSelectNewsItem)
+              .from(NewsItem.tabel)
+              .select(NewsItem.kolomSelect)
               .inFilter('id', potong),
         );
       }
@@ -103,7 +116,7 @@ class BeritaRepositoryLive implements BeritaRepository {
     ])) {
       tag.addAll(
         await _klien
-            .from(NewsItem.tabelNewsTicker)
+            .from(NewsItem.tabelTicker)
             .select('news_id, ticker')
             .inFilter('news_id', potong),
       );

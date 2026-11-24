@@ -17,7 +17,7 @@ final beritaDinyalakanProvider = Provider<bool>((ref) => beritaDinyalakan);
 
 /// Apakah panel berita boleh membaca data. Mode sample selalu memakai berita
 /// contoh; mode live mengikuti [beritaDinyalakanProvider], dan selama
-/// dimatikan aplikasi tidak membaca `market_news` sama sekali.
+/// dimatikan aplikasi tidak membaca `news_item` sama sekali.
 final beritaAktifProvider = Provider<bool>((ref) {
   final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
   return sample || ref.watch(beritaDinyalakanProvider);

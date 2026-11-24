@@ -112,7 +112,9 @@ Satu baris per sumber per run; `ticker` null setelah pindah ke RSS penerbit lang
 
 RLS: `news_item`, `news_ticker`, `news_fetch_log` (dan `emiten_alias`) hanya `SELECT` untuk role `authenticated`; `anon` tidak punya akses.
 Masa simpan: cron `news-hapus-lama` menghapus `news_item` yang lebih lama dari 5 hari bursa (`news_ticker` ikut terhapus); `news_fetch_log` 30 hari.
-Nilai `source` di `news_item` dan `news_ticker.ticker` yang nyata belum diverifikasi di database setelah news-ingest versi RSS dijalankan: PERLU DICEK.
+Nilai nyata (SELECT baca-saja, 24 Nov 2026, setelah news-ingest v10 berjalan dan berita lama dihapus): `source` = `CNBC Indonesia`, `Bloomberg Technoz`,
+`IDN Financials` (IDX Channel dan Investor.id belum muncul karena belum ada judul yang cocok); `news_ticker.ticker` = `IHSG` (`pasar_umum`), `BRIS`, `BBCA` (`kode_di_judul`).
+Sebelum 24 Nov 2026 kolom `source` berisi 100+ nama media dari Google News; seluruhnya sudah dihapus.
 
 ## 9. Tabel lain yang boleh dibaca app tetapi bukan milik ML
 

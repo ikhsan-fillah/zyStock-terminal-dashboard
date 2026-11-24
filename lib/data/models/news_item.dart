@@ -17,13 +17,13 @@ enum SentimenLabel {
   belumDinilai,
 }
 
-/// Satu berita (`market_news`, SELECT semua pengguna login, 0 baris saat ini).
+/// Satu berita dari `news_item` (SELECT semua pengguna login). Kolom mengikuti
+/// `sql/009_fase2_skema_broker_berita.sql` di repo ML (lihat
+/// `docs/kontrak-data.md` bagian 8). Tabel lama `market_news` tidak dipakai lagi.
 ///
-/// Tabel sekarang TIDAK punya kolom kode saham per berita, cuplikan RSS, label
-/// sentimen, ringkasan AI, nama model, versi prompt, atau waktu penilaian
-/// (Q8). Field [kodeSaham], [cuplikan], [label], [ringkasanAi], [namaModel],
-/// dan [versiPrompt] di bawah PERLU SKEMA (Q8): tidak dibaca dari JSON dan
-/// hanya terisi dari implementasi contoh.
+/// `news_item` tidak punya kolom kode saham; kode berasal dari `news_ticker`
+/// (satu berita bisa punya beberapa ticker): [kodeTag] memuat semuanya,
+/// [kodeSaham] satu kode untuk tampilan (lihat [pilihKodeBerita]).
 class NewsItem {
   /// Membuat berita.
   const NewsItem({
@@ -32,13 +32,10 @@ class NewsItem {
     required this.title,
     this.source,
     this.publishedAt,
-    this.query,
     this.sentiment,
-    this.posHits,
-    this.negHits,
-    this.topics,
     this.fetchedAt,
     this.kodeSaham,
+    this.kodeTag = const [],
     this.cuplikan,
     this.label,
     this.ringkasanAi,
@@ -46,37 +43,19 @@ class NewsItem {
     this.versiPrompt,
   });
 
-  /// Membaca baris `market_news`. Wajib: `id`, `url`, `title`. Field PERLU
-  /// SKEMA (Q8) tidak ikut dibaca.
-  factory NewsItem.fromJson(Map<String, dynamic> json) {
-    final p = PembacaJson(tabel, json);
-    return NewsItem(
-      id: p.teks('id'),
-      url: p.teks('url'),
-      title: p.teks('title'),
-      source: p.teksOpsional('source'),
-      publishedAt: p.waktuOpsional('published_at'),
-      query: p.teksOpsional('query'),
-      sentiment: p.desimalOpsional('sentiment'),
-      posHits: p.bulatOpsional('pos_hits'),
-      negHits: p.bulatOpsional('neg_hits'),
-      topics: _topik(p),
-      fetchedAt: p.waktuOpsional('fetched_at'),
-    );
-  }
-
-  /// Membaca baris `news_item` (skema baru, dicek lewat SELECT baca-saja 22 Nov
-  /// 2026). Wajib: `id`, `url`, `title`. [kodeSaham] berasal dari
-  /// `news_ticker` (lihat [pilihKodeBerita]).
+  /// Membaca baris `news_item` (dicek lewat SELECT baca-saja 22 Nov 2026).
+  /// Wajib: `id`, `url`, `title`. [kodeSaham] dan [kodeTag] berasal dari
+  /// `news_ticker` (lihat [pilihKodeBerita] dan [kodeDariTag]).
   ///
   /// `sentiment_label` dipetakan lewat [labelDariTeks] (kosakata dari rencana
   /// Fase 2, 23 Nov 2026: positif, negatif, netral, null = belum dinilai);
   /// `sentiment_score` dibaca apa adanya.
-  factory NewsItem.dariNewsItem(
+  factory NewsItem.fromJson(
     Map<String, dynamic> json, {
     String? kodeSaham,
+    List<String> kodeTag = const [],
   }) {
-    final p = PembacaJson(tabelNewsItem, json);
+    final p = PembacaJson(tabel, json);
     return NewsItem(
       id: p.teks('id'),
       url: p.teks('url'),
@@ -86,6 +65,7 @@ class NewsItem {
       sentiment: p.desimalOpsional('sentiment_score'),
       fetchedAt: p.waktuOpsional('fetched_at'),
       kodeSaham: kodeSaham,
+      kodeTag: kodeTag,
       label: labelDariTeks(p.teksOpsional('sentiment_label')),
       cuplikan: p.teksOpsional('snippet'),
       ringkasanAi: p.teksOpsional('summary_ai'),
@@ -108,49 +88,39 @@ class NewsItem {
         _ => null,
       };
 
-  /// Memilih satu kode untuk berita dari [tag] (kolom `ticker` di
-  /// `news_ticker`). Kode saham didahulukan; hanya `IHSG` menjadi
-  /// [kodeIhsgYahoo]; tanpa tag null. Saat dicek tidak ada berita dengan dua
-  /// saham, jadi pilihan ini tidak menghilangkan kaitan saham; 14 berita
-  /// bertag saham dan IHSG kehilangan kaitan IHSG-nya.
+  /// Menormalkan [tag] (kolom `ticker` di `news_ticker`): spasi di tepi
+  /// dibuang, yang kosong dibuang, `IHSG` menjadi [kodeIhsgYahoo], tanpa
+  /// duplikat, urut abjad.
+  static List<String> kodeDariTag(Iterable<String> tag) {
+    final hasil = <String>{
+      for (final t in tag)
+        if (t.trim().isNotEmpty) t.trim() == 'IHSG' ? kodeIhsgYahoo : t.trim(),
+    }.toList()..sort();
+    return hasil;
+  }
+
+  /// Memilih satu kode untuk tampilan dari [tag]. Kode saham didahulukan
+  /// (urut abjad); berita yang hanya bertag `IHSG` menjadi [kodeIhsgYahoo]
+  /// (tampil "IHSG", bukan kode saham); tanpa tag null. Kaitan lengkap ada di
+  /// [kodeTag], jadi berita bertag saham dan IHSG tetap muncul di filter IHSG.
   static String? pilihKodeBerita(Iterable<String> tag) {
-    final urut = tag.map((t) => t.trim()).where((t) => t.isNotEmpty).toList()
-      ..sort();
-    for (final t in urut) {
-      if (t != 'IHSG') return t;
+    final kode = kodeDariTag(tag);
+    for (final k in kode) {
+      if (k != kodeIhsgYahoo) return k;
     }
-    return urut.isEmpty ? null : kodeIhsgYahoo;
+    return kode.isEmpty ? null : kodeIhsgYahoo;
   }
 
-  /// `topics` bisa larik atau teks tunggal; tipe kolomnya tidak tercatat
-  /// (PERLU DICEK).
-  static List<String>? _topik(PembacaJson p) {
-    final mentah = p.json['topics'];
-    if (mentah == null) return null;
-    if (mentah is List) return [for (final e in mentah) e.toString()];
-    if (mentah is String) return mentah.trim().isEmpty ? null : [mentah];
-    throw ParsingGalat(
-        p.tabel, 'topics', 'bukan larik atau teks (tipe ${mentah.runtimeType})');
-  }
-
-  /// Nama tabel.
-  static const String tabel = 'market_news';
-
-  /// Tabel berita baru.
-  static const String tabelNewsItem = 'news_item';
+  /// Tabel berita.
+  static const String tabel = 'news_item';
 
   /// Tabel kaitan berita dan kode (`news_id`, `ticker`, `match_method`).
-  static const String tabelNewsTicker = 'news_ticker';
+  static const String tabelTicker = 'news_ticker';
 
   /// Kolom `news_item` untuk `select(...)`, satu per satu.
-  static const String kolomSelectNewsItem =
+  static const String kolomSelect =
       'id, url, title, source, published_at, snippet, fetched_at, '
       'sentiment_label, sentiment_score, summary_ai, model, prompt_version';
-
-  /// Kolom untuk `select(...)`, satu per satu.
-  static const String kolomSelect =
-      'id, url, title, source, published_at, query, sentiment, pos_hits, '
-      'neg_hits, topics, fetched_at';
 
   /// Kunci baris.
   final String id;
@@ -161,45 +131,47 @@ class NewsItem {
   /// Judul.
   final String title;
 
-  /// Sumber (Google News RSS, CNBC RSS).
+  /// Nama penerbit (`news_item.source`). Dari kode news-ingest versi RSS
+  /// (`SUMBER_RSS`, repo ML): `CNBC Indonesia`, `Bloomberg Technoz`,
+  /// `IDX Channel`, `IDN Financials`, `Investor.id`. Nilai nyata yang sudah
+  /// muncul (24 Nov 2026): `CNBC Indonesia`, `Bloomberg Technoz`,
+  /// `IDN Financials`. Lihat [SumberBerita].
   final String? source;
 
   /// Waktu terbit.
   final DateTime? publishedAt;
 
-  /// Kueri pencarian.
-  final String? query;
-
-  /// Skor sentimen numerik (belum berupa label).
+  /// Skor sentimen (`sentiment_score`, -1 sampai 1); null = belum dinilai.
   final double? sentiment;
-
-  /// Jumlah kata positif terdeteksi.
-  final int? posHits;
-
-  /// Jumlah kata negatif terdeteksi.
-  final int? negHits;
-
-  /// Topik.
-  final List<String>? topics;
 
   /// Waktu diambil.
   final DateTime? fetchedAt;
 
-  /// PERLU SKEMA (Q8): kode saham per berita.
+  /// Satu kode untuk tampilan, dari `news_ticker.ticker` (lihat
+  /// [pilihKodeBerita]); null bila berita tanpa tag.
   final String? kodeSaham;
 
-  /// PERLU SKEMA (Q8): cuplikan.
+  /// Semua kode berita ini dari `news_ticker` (ternormalkan, lihat
+  /// [kodeDariTag]; IHSG = [kodeIhsgYahoo]). Satu berita bisa punya beberapa.
+  final List<String> kodeTag;
+
+  /// Apakah berita ini bertag [kode] (kode saham atau [kodeIhsgYahoo]).
+  /// Memakai [kodeTag]; bila kosong, jatuh ke [kodeSaham].
+  bool menyebut(String kode) =>
+      kodeTag.isNotEmpty ? kodeTag.contains(kode) : kodeSaham == kode;
+
+  /// Cuplikan (`snippet`).
   final String? cuplikan;
 
-  /// PERLU SKEMA (Q8): label sentimen.
+  /// Label sentimen (`sentiment_label`); null = belum dinilai.
   final SentimenLabel? label;
 
-  /// PERLU SKEMA (Q8): ringkasan AI.
+  /// Ringkasan AI (`summary_ai`).
   final String? ringkasanAi;
 
-  /// PERLU SKEMA (Q8): nama model penilai.
+  /// Nama model penilai (`model`).
   final String? namaModel;
 
-  /// PERLU SKEMA (Q8): versi prompt.
+  /// Versi prompt (`prompt_version`).
   final String? versiPrompt;
 }

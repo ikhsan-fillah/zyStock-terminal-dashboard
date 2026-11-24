@@ -49,8 +49,8 @@ class SumberPembaruan {
 /// Tabel yang diamati. Menambah panel baru ke pembaruan otomatis cukup dengan
 /// menambah baris di sini.
 final List<SumberPembaruan> daftarSumberPembaruan = [
-  SumberPembaruan(NewsItem.tabelNewsItem, [beritaSemuaProvider]),
-  SumberPembaruan(NewsItem.tabelNewsTicker, [beritaSemuaProvider]),
+  SumberPembaruan(NewsItem.tabel, [beritaSemuaProvider]),
+  SumberPembaruan(NewsItem.tabelTicker, [beritaSemuaProvider]),
   SumberPembaruan('news_fetch_log', [hariDiambilBeritaProvider]),
   SumberPembaruan('price_history', [
     barUtamaProvider,
