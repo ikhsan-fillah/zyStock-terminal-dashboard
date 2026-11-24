@@ -91,7 +91,30 @@ Dipakai juga oleh cron harian untuk menulis catatan teknikal otomatis (`rule_ver
 Analisa swing Claude (dijalankan manual) memakai `rule_version` lain; **jangan hapus**. `broker_note` bisa berisi data broker lama yang tidak
 lagi punya tabel pendukung (data broker dikosongkan 18 Nov).
 
-## 8. Tabel lain yang boleh dibaca app tetapi bukan milik ML
+## 8. `news_item` dan `news_ticker` (berita, pipeline baru)
+
+Sumber salinan: `sql/009_fase2_skema_broker_berita.sql` di repo `zyStock-machine-learning` (bagian 4 dan 5, dibaca 24 Nov 2026). Perubahan dokumen
+saja; tidak ada kolom yang ditambahkan dari sisi app. Menggantikan `market_news` (kosong, tidak dibaca lagi). Diisi Edge Function `news-ingest`
+dari lima RSS penerbit langsung: CNBC Indonesia, Bloomberg Technoz, IDX Channel, IDN Financials, Investor.id (cabang `fase2/berita-rss` di repo ML).
+
+`news_item`: `id` (bigint identity, PK), `url` (text, unik, wajib), `title` (text, wajib), `source` (text, boleh null), `published_at` (timestamptz, wajib),
+`snippet` (text, null), `fetched_at` (timestamptz, default `now()`), `sentiment_label` (text, null; hanya `positif`, `negatif`, `netral`),
+`sentiment_score` (numeric, null; -1 sampai 1), `summary_ai` (text, null), `model` (text, null), `prompt_version` (text, null), `scored_at` (timestamptz, null).
+Constraint: bila `sentiment_label` terisi maka `model`, `prompt_version`, dan `scored_at` juga terisi. Indeks pada `published_at` menurun.
+`sentiment_label` null berarti belum dinilai (bukan netral).
+
+`news_ticker`: `news_id` (bigint, FK ke `news_item.id`, `on delete cascade`), `ticker` (text; empat huruf besar atau `IHSG`), `match_method`
+(`kode_di_judul`, `nama_di_judul`, `kueri`, `pasar_umum`), `confidence` (numeric, null; 0 sampai 1). PK (`news_id`, `ticker`), jadi satu berita bisa
+punya lebih dari satu ticker. Berita pasar umum bertag `ticker = 'IHSG'` (bukan kode saham).
+
+`news_fetch_log`: `id`, `run_date` (date), `source` (text), `ticker` (text, null), `ok` (boolean), `n_items` (integer, null), `error` (text, null), `fetched_at`.
+Satu baris per sumber per run; `ticker` null setelah pindah ke RSS penerbit langsung.
+
+RLS: `news_item`, `news_ticker`, `news_fetch_log` (dan `emiten_alias`) hanya `SELECT` untuk role `authenticated`; `anon` tidak punya akses.
+Masa simpan: cron `news-hapus-lama` menghapus `news_item` yang lebih lama dari 5 hari bursa (`news_ticker` ikut terhapus); `news_fetch_log` 30 hari.
+Nilai `source` di `news_item` dan `news_ticker.ticker` yang nyata belum diverifikasi di database setelah news-ingest versi RSS dijalankan: PERLU DICEK.
+
+## 9. Tabel lain yang boleh dibaca app tetapi bukan milik ML
 
 `daily_snapshot`, `teknikal_terminal_daily` (masih dipakai, jangan dihapus), `broker_group`, `broker_master`, `run_log`, `ml_vol`
 (prakiraan volatilitas: `ticker, as_of, model_version, forecast_move`; belum diaudit). Kosong sekarang: `broker_daily`, `broker_range_snapshot`,
