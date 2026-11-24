@@ -42,8 +42,9 @@ abstract final class UkuranBerita {
 /// ringkasan. [sahamAwal] berasal dari tautan `/berita?saham=KODE`.
 ///
 /// Berita pasar umum berkode IHSG; berita tanpa kode menampilkan "-" di kolom
-/// saham dan hanya muncul di filter Semua dan "Kode lain" tidak
-/// mencakupnya (PUTUSAN: tidak ada tab "tanpa kode saham").
+/// saham dan hanya muncul di filter Semua (PUTUSAN: tidak ada tab "tanpa kode
+/// saham"). Pilihan saham di panel Filter hanya Semua, IHSG, dan saham
+/// watchlist yang ditandai broker (`broker_collect`), seperti kanvas Berita.
 class LayarBerita extends ConsumerStatefulWidget {
   /// Membuat layar.
   const LayarBerita({this.sahamAwal, this.idAwal, super.key});
@@ -92,6 +93,15 @@ class _LayarBeritaState extends ConsumerState<LayarBerita> {
         for (final w in daftar)
           if (!isIndeks(w.ticker)) w.ticker,
     ];
+    // Chip filter saham: hanya yang ditandai broker (aktif dan broker_collect).
+    final broker = <String>[
+      if (daftar != null)
+        for (final w in daftar)
+          if (!isIndeks(w.ticker) &&
+              w.isActive != false &&
+              w.brokerCollect == true)
+            w.ticker,
+    ];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(j),
       child: Column(
@@ -106,7 +116,7 @@ class _LayarBeritaState extends ConsumerState<LayarBerita> {
                   width: UkuranBerita.lebarFilter,
                   child: _PanelFilter(
                     filter: _filter,
-                    watchlist: watch,
+                    pilihanSaham: broker,
                     onChanged: _ubah,
                   ),
                 ),
@@ -167,12 +177,14 @@ List<NewsItem>? _lolos(
 class _PanelFilter extends StatelessWidget {
   const _PanelFilter({
     required this.filter,
-    required this.watchlist,
+    required this.pilihanSaham,
     required this.onChanged,
   });
 
   final FilterBerita filter;
-  final List<String> watchlist;
+
+  /// Kode saham ber-broker yang jadi chip (selain Semua dan IHSG).
+  final List<String> pilihanSaham;
   final ValueChanged<FilterBerita> onChanged;
 
   @override
@@ -190,14 +202,12 @@ class _PanelFilter extends StatelessWidget {
                   () => onChanged(filter.salin(saham: FilterSaham.semua))),
               _Pilihan('IHSG', filter.saham == FilterSaham.ihsg,
                   () => onChanged(filter.salin(saham: FilterSaham.ihsg))),
-              for (final k in watchlist)
+              for (final k in pilihanSaham)
                 _Pilihan(k, kodeAktif == k,
                     () => onChanged(filter.salin(saham: FilterSaham.untuk(k)))),
-              // Kode dari tautan yang bukan watchlist tetap terlihat dipilih.
-              if (kodeAktif != null && !watchlist.contains(kodeAktif))
+              // Kode dari tautan yang bukan pilihan broker tetap terlihat dipilih.
+              if (kodeAktif != null && !pilihanSaham.contains(kodeAktif))
                 _Pilihan(kodeAktif, true, () {}),
-              _Pilihan('Kode lain', filter.saham == FilterSaham.kodeLain,
-                  () => onChanged(filter.salin(saham: FilterSaham.kodeLain))),
             ],
           ),
           _Grup(

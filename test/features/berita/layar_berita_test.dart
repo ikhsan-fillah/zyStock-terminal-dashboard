@@ -58,6 +58,7 @@ Future<void> _pasang(
   required Widget isi,
   AppConfig config = _sample,
   BeritaRepository? repo,
+  WatchlistRepositoryContoh? watchlist,
   List<Override> tambahan = const [],
 }) async {
   tester.view.physicalSize = const Size(1440, 1100);
@@ -67,7 +68,8 @@ Future<void> _pasang(
     overrides: [
       appConfigProvider.overrideWithValue(config),
       hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
-      watchlistRepositoryProvider.overrideWithValue(WatchlistRepositoryContoh()),
+      watchlistRepositoryProvider
+          .overrideWithValue(watchlist ?? WatchlistRepositoryContoh()),
       if (repo != null) beritaRepositoryProvider.overrideWithValue(repo),
       ...tambahan,
     ],
@@ -163,6 +165,31 @@ void main() {
       await _pasang(tester, isi: const LayarBerita(sahamAwal: 'bbca'));
       final tombol = tester.widget<ZyButton>(find.widgetWithText(ZyButton, 'BBCA'));
       expect(tombol.selected, isTrue);
+    });
+
+    testWidgets('chip Saham: hanya Semua, IHSG, dan saham ber-broker',
+        (tester) async {
+      final repo = WatchlistRepositoryContoh();
+      await repo.ubahBroker('BBCA', nilai: true);
+      await repo.ubahBroker('CUAN', nilai: false);
+      await _pasang(
+        tester,
+        isi: const LayarBerita(),
+        watchlist: repo,
+      );
+      final filter = find.ancestor(
+        of: find.text('FILTER'),
+        matching: find.byType(ZyPanel),
+      );
+      Finder chip(String t) =>
+          find.descendant(of: filter, matching: find.widgetWithText(ZyButton, t));
+      expect(chip('Semua'), findsWidgets);
+      expect(chip('IHSG'), findsOneWidget);
+      expect(chip('BBCA'), findsOneWidget);
+      expect(chip('CUAN'), findsNothing);
+      expect(chip('DOOH'), findsNothing);
+      expect(chip('MMIX'), findsNothing);
+      expect(chip('Kode lain'), findsNothing);
     });
 
     testWidgets('hari tanpa berita ditulis "-", bukan 0', (tester) async {
