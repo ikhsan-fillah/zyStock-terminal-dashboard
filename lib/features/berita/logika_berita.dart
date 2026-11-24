@@ -9,6 +9,11 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/news_item.dart';
 
+/// Berapa hari bursa berita disimpan di database (cron `news-hapus-lama`).
+/// Periode dan jendela panel tidak melebihi ini: berita lebih tua sudah tidak
+/// ada, jadi periode yang lebih panjang hanya menyesatkan.
+const int hariBursaSimpanBerita = 5;
+
 /// Periode filter, dalam hari bursa (hari kerja, libur BEI belum dihitung).
 enum PeriodeBerita {
   /// 1 hari bursa.
@@ -17,11 +22,8 @@ enum PeriodeBerita {
   /// 3 hari bursa.
   h3(3, '3H'),
 
-  /// 7 hari bursa.
-  h7(7, '7H'),
-
-  /// 14 hari bursa.
-  h14(14, '14H');
+  /// 5 hari bursa (seluruh masa simpan).
+  h5(hariBursaSimpanBerita, '5H');
 
   const PeriodeBerita(this.hari, this.label);
 
@@ -32,28 +34,55 @@ enum PeriodeBerita {
   final String label;
 }
 
-/// Filter sumber berita.
+/// Filter sumber berita: lima penerbit RSS yang diambil news-ingest.
+///
+/// Pemetaan eksplisit dari nama persis di `news_item.source` (huruf besar dan
+/// kecil serta spasi berlebih diabaikan), tidak menebak dari potongan kata.
+/// Sumber di luar lima penerbit (mis. berita lama dari Google News yang
+/// membawa nama media lain) tidak masuk kategori mana pun: hanya tampil pada
+/// "Semua", dan namanya ditampilkan apa adanya.
 enum SumberBerita {
-  /// Semua sumber.
-  semua('Semua'),
+  /// Semua sumber, termasuk yang tidak dikenal.
+  semua('Semua', null),
 
-  /// Google News RSS.
-  googleNews('Google News'),
+  /// CNBC Indonesia.
+  cnbc('CNBC Indonesia', 'cnbc indonesia'),
 
-  /// CNBC RSS.
-  cnbc('CNBC');
+  /// Bloomberg Technoz.
+  technoz('Bloomberg Technoz', 'bloomberg technoz'),
 
-  const SumberBerita(this.label);
+  /// IDX Channel.
+  idxChannel('IDX Channel', 'idx channel'),
+
+  /// IDN Financials.
+  idnFinancials('IDN Financials', 'idn financials'),
+
+  /// Investor.id.
+  investorId('Investor.id', 'investor.id');
+
+  const SumberBerita(this.label, this._kunci);
 
   /// Teks tombol.
   final String label;
 
-  /// Apakah [sumber] (nama sumber di data) cocok dengan filter ini.
-  bool cocok(String? sumber) {
-    if (this == semua) return true;
-    final s = (sumber ?? '').toLowerCase();
-    return this == googleNews ? s.contains('google') : s.contains('cnbc');
+  final String? _kunci;
+
+  static String _normal(String? nama) =>
+      (nama ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Penerbit yang cocok dengan [nama] di data, atau null bila tidak dikenal
+  /// (tidak pernah [semua]).
+  static SumberBerita? dariNama(String? nama) {
+    final n = _normal(nama);
+    for (final s in values) {
+      if (s._kunci != null && s._kunci == n) return s;
+    }
+    return null;
   }
+
+  /// Apakah [sumber] (nama sumber di data) cocok dengan filter ini. [semua]
+  /// meloloskan apa pun, termasuk sumber tak dikenal dan kosong.
+  bool cocok(String? sumber) => this == semua || dariNama(sumber) == this;
 }
 
 /// Jenis filter saham.
@@ -108,7 +137,7 @@ class FilterBerita {
   const FilterBerita({
     this.saham = FilterSaham.semua,
     this.sentimen,
-    this.periode = PeriodeBerita.h7,
+    this.periode = PeriodeBerita.h5,
     this.sumber = SumberBerita.semua,
   });
 
@@ -171,14 +200,18 @@ List<NewsItem> saringBerita(
   Set<String> watchlist = const {},
 }) {
   final awal = awalPeriode(acuan, filter.periode.hari);
+  // Satu berita bisa punya beberapa tag (news_ticker): filter memakai semuanya,
+  // bukan hanya kode tampilan. Tanpa kodeTag (data contoh) jatuh ke kodeSaham.
   bool saham(NewsItem b) {
-    final k = b.kodeSaham;
+    final tag = b.kodeTag.isNotEmpty ? b.kodeTag : [?b.kodeSaham];
     return switch (filter.saham.jenis) {
       JenisFilterSaham.semua => true,
-      JenisFilterSaham.ihsg => k == kodeIhsgYahoo,
-      JenisFilterSaham.kode => k != null && k == filter.saham.kode,
-      JenisFilterSaham.kodeLain =>
-        k != null && k != kodeIhsgYahoo && !watchlist.contains(k),
+      JenisFilterSaham.ihsg => tag.contains(kodeIhsgYahoo),
+      JenisFilterSaham.kode =>
+        filter.saham.kode != null && tag.contains(filter.saham.kode),
+      JenisFilterSaham.kodeLain => tag.any(
+        (k) => k != kodeIhsgYahoo && !watchlist.contains(k),
+      ),
     };
   }
 
@@ -253,7 +286,7 @@ typedef HariBerita = ({DateTime tanggal, int? jumlah});
 List<HariBerita> beritaPerHari(
   Iterable<NewsItem> berita,
   DateTime acuan, {
-  int hari = 14,
+  int hari = hariBursaSimpanBerita,
 }) {
   final tanggal = hariBursaTerakhir(acuan, hari);
   final hitung = <DateTime, int>{};
@@ -356,7 +389,7 @@ String formatTerbitLengkap(DateTime? waktu) {
   return '${formatTanggalHari(tanggalWib(waktu))} · ${formatWib(waktu)}';
 }
 
-/// Berita untuk panel Utama/Detail: yang menyebut [kode], dalam 7 hari bursa
+/// Berita untuk panel Utama/Detail: yang menyebut [kode], dalam 5 hari bursa
 /// terakhir sebelum atau pada [acuan], terbaru dulu, paling banyak [batas].
 List<NewsItem> beritaPanel(
   List<NewsItem> semua,
@@ -364,11 +397,11 @@ List<NewsItem> beritaPanel(
   required DateTime acuan,
   int batas = 5,
 }) {
-  final awal = awalPeriode(acuan, 7);
+  final awal = awalPeriode(acuan, hariBursaSimpanBerita);
   final hasil = [
     for (final b in semua)
       // CUAN: "cuan" huruf kecil adalah kata gaul, bukan saham (N7).
-      if (b.kodeSaham == kode &&
+      if (b.menyebut(kode) &&
           (kode != 'CUAN' || judulMenyebutKode(b.title, kode)))
         if (tanggalTerbit(b) case final t? when !t.isBefore(awal)) b,
   ]..sort((a, b) => b.publishedAt!.compareTo(a.publishedAt!));

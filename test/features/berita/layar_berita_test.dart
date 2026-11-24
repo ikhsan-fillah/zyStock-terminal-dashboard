@@ -13,7 +13,8 @@ import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/berita/data_berita.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
-import 'package:zystock/features/berita/logika_berita.dart' show beritaPanel, labelEfektif;
+import 'package:zystock/features/berita/logika_berita.dart'
+    show beritaPanel, labelEfektif;
 import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/berita/panel_berita.dart';
 import 'package:zystock/features/berita/panel_pratinjau_berita.dart';
@@ -41,7 +42,8 @@ class _Repo implements BeritaRepository {
   final List<NewsItem> isi;
 
   @override
-  Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) async => isi;
+  Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) async =>
+      isi;
 }
 
 /// Repositori yang tidak boleh disentuh (fitur dimatikan).
@@ -50,7 +52,7 @@ class _RepoDilarang implements BeritaRepository {
 
   @override
   Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) =>
-      throw StateError('market_news tidak boleh dibaca saat dimatikan');
+      throw StateError('news_item tidak boleh dibaca saat dimatikan');
 }
 
 Future<void> _pasang(
@@ -64,31 +66,38 @@ Future<void> _pasang(
   tester.view.physicalSize = const Size(1440, 1100);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      appConfigProvider.overrideWithValue(config),
-      hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
-      watchlistRepositoryProvider
-          .overrideWithValue(watchlist ?? WatchlistRepositoryContoh()),
-      if (repo != null) beritaRepositoryProvider.overrideWithValue(repo),
-      ...tambahan,
-    ],
-    child: MaterialApp(home: Scaffold(body: isi)),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+        watchlistRepositoryProvider.overrideWithValue(
+          watchlist ?? WatchlistRepositoryContoh(),
+        ),
+        if (repo != null) beritaRepositoryProvider.overrideWithValue(repo),
+        ...tambahan,
+      ],
+      child: MaterialApp(home: Scaffold(body: isi)),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
-NewsItem _berita(String id, {String? url, SentimenLabel? label, String? kode}) =>
-    NewsItem(
-      id: id,
-      url: url ?? 'https://contoh.invalid/$id',
-      title: 'Judul $id',
-      source: 'CNBC',
-      publishedAt: DateTime.utc(2026, 11, 17, 5),
-      fetchedAt: DateTime.utc(2026, 11, 17, 6),
-      kodeSaham: kode,
-      label: label,
-    );
+NewsItem _berita(
+  String id, {
+  String? url,
+  SentimenLabel? label,
+  String? kode,
+}) => NewsItem(
+  id: id,
+  url: url ?? 'https://contoh.invalid/$id',
+  title: 'Judul $id',
+  source: 'CNBC Indonesia',
+  publishedAt: DateTime.utc(2026, 11, 17, 5),
+  fetchedAt: DateTime.utc(2026, 11, 17, 6),
+  kodeSaham: kode,
+  label: label,
+);
 
 class _PilihCuan extends SahamTerpilihNotifier {
   @override
@@ -103,8 +112,8 @@ void main() {
         'FILTER',
         'BERITA',
         'PRATINJAU',
-        'SENTIMEN 7 HARI · IHSG & WATCHLIST',
-        'BERITA PER HARI · 14 HARI BURSA',
+        'SENTIMEN 5 HARI · IHSG & WATCHLIST',
+        'BERITA PER HARI · 5 HARI BURSA',
         'KUALITAS & KESEGARAN',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
@@ -115,26 +124,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('ukuran kolom: filter 290, pratinjau 420, baris 640 dan 322',
-        (tester) async {
+    testWidgets('ukuran kolom: filter 290, pratinjau 420, baris 640 dan 322', (
+      tester,
+    ) async {
       await _pasang(tester, isi: const LayarBerita());
-      Size ukuran(String judul) => tester.getSize(find.ancestor(
-            of: find.text(judul),
-            matching: find.byType(Container),
-          ).first);
-      expect(tester.getSize(find.ancestor(
-        of: find.text('FILTER'),
-        matching: find.byType(SizedBox),
-      ).first).width, 290);
-      expect(tester.getSize(find.ancestor(
-        of: find.text('PRATINJAU'),
-        matching: find.byType(SizedBox),
-      ).first).width, 420);
+      Size ukuran(String judul) => tester.getSize(
+        find
+            .ancestor(of: find.text(judul), matching: find.byType(Container))
+            .first,
+      );
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.text('FILTER'),
+                    matching: find.byType(SizedBox),
+                  )
+                  .first,
+            )
+            .width,
+        290,
+      );
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.text('PRATINJAU'),
+                    matching: find.byType(SizedBox),
+                  )
+                  .first,
+            )
+            .width,
+        420,
+      );
       expect(ukuran('BERITA').height, greaterThan(0));
     });
 
-    testWidgets('filter Sentimen "? Belum dinilai": hanya yang belum dinilai',
-        (tester) async {
+    testWidgets('filter Sentimen "? Belum dinilai": hanya yang belum dinilai', (
+      tester,
+    ) async {
       await _pasang(tester, isi: const LayarBerita());
       // Sebelum disaring, ada berita dengan label lain.
       expect(find.text('▲ positif'), findsWidgets);
@@ -156,33 +186,36 @@ void main() {
     testWidgets('filter Sumber CNBC mengurangi baris', (tester) async {
       await _pasang(tester, isi: const LayarBerita());
       final sebelum = find.byType(TandaSentimen).evaluate().length;
-      await tester.tap(find.widgetWithText(ZyButton, 'CNBC'));
+      await tester.tap(find.widgetWithText(ZyButton, 'CNBC Indonesia'));
       await tester.pumpAndSettle();
       expect(find.byType(TandaSentimen).evaluate().length, lessThan(sebelum));
     });
 
-    testWidgets('tautan /berita?saham=BBCA: filter BBCA terpilih', (tester) async {
+    testWidgets('tautan /berita?saham=BBCA: filter BBCA terpilih', (
+      tester,
+    ) async {
       await _pasang(tester, isi: const LayarBerita(sahamAwal: 'bbca'));
-      final tombol = tester.widget<ZyButton>(find.widgetWithText(ZyButton, 'BBCA'));
+      final tombol = tester.widget<ZyButton>(
+        find.widgetWithText(ZyButton, 'BBCA'),
+      );
       expect(tombol.selected, isTrue);
     });
 
-    testWidgets('chip Saham: hanya Semua, IHSG, dan saham ber-broker',
-        (tester) async {
+    testWidgets('chip Saham: hanya Semua, IHSG, dan saham ber-broker', (
+      tester,
+    ) async {
       final repo = WatchlistRepositoryContoh();
       await repo.ubahBroker('BBCA', nilai: true);
       await repo.ubahBroker('CUAN', nilai: false);
-      await _pasang(
-        tester,
-        isi: const LayarBerita(),
-        watchlist: repo,
-      );
+      await _pasang(tester, isi: const LayarBerita(), watchlist: repo);
       final filter = find.ancestor(
         of: find.text('FILTER'),
         matching: find.byType(ZyPanel),
       );
-      Finder chip(String t) =>
-          find.descendant(of: filter, matching: find.widgetWithText(ZyButton, t));
+      Finder chip(String t) => find.descendant(
+        of: filter,
+        matching: find.widgetWithText(ZyButton, t),
+      );
       expect(chip('Semua'), findsWidgets);
       expect(chip('IHSG'), findsOneWidget);
       expect(chip('BBCA'), findsOneWidget);
@@ -192,8 +225,9 @@ void main() {
       expect(chip('Kode lain'), findsNothing);
     });
 
-    testWidgets('kolom "Cari kode lain": 4 huruf valid, selain itu galat',
-        (tester) async {
+    testWidgets('kolom "Cari kode lain": 4 huruf valid, selain itu galat', (
+      tester,
+    ) async {
       await _pasang(tester, isi: const LayarBerita());
       await tester.enterText(find.byType(TextField), 'ab');
       await tester.tap(find.widgetWithText(ZyButton, 'Pilih'));
@@ -203,29 +237,31 @@ void main() {
       await tester.tap(find.widgetWithText(ZyButton, 'Pilih'));
       await tester.pumpAndSettle();
       expect(find.text('Kode IDX harus 4 huruf.'), findsNothing);
-      final tombol = tester.widget<ZyButton>(find.widgetWithText(ZyButton, 'TLKM'));
+      final tombol = tester.widget<ZyButton>(
+        find.widgetWithText(ZyButton, 'TLKM'),
+      );
       expect(tombol.selected, isTrue);
     });
 
     testWidgets('hari tanpa berita ditulis "-", bukan 0', (tester) async {
       await _pasang(tester, isi: const LayarBerita());
-      expect(
-        find.bySemanticsLabel(RegExp('tidak ada berita')),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(RegExp('tidak ada berita')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r': 0 berita')), findsNothing);
     });
   });
 
   group('tag "? belum dinilai" berbeda dari netral', () {
-    testWidgets('belum dinilai: garis putus-putus tanpa isi; netral: berisi',
-        (tester) async {
+    testWidgets('belum dinilai: garis putus-putus tanpa isi; netral: berisi', (
+      tester,
+    ) async {
       await _pasang(
         tester,
-        isi: const Column(children: [
-          TandaSentimen(SentimenLabel.netral),
-          TandaSentimen(SentimenLabel.belumDinilai),
-        ]),
+        isi: const Column(
+          children: [
+            TandaSentimen(SentimenLabel.netral),
+            TandaSentimen(SentimenLabel.belumDinilai),
+          ],
+        ),
       );
       expect(find.text('◆ netral'), findsOneWidget);
       expect(find.text('? belum dinilai'), findsOneWidget);
@@ -233,21 +269,23 @@ void main() {
           .descendant(of: dalam, matching: find.byType(CustomPaint))
           .evaluate()
           .any((e) => (e.widget as CustomPaint).foregroundPainter != null);
-      final tagBelum = find.ancestor(
-        of: find.text('? belum dinilai'),
-        matching: find.byType(Semantics),
-      ).first;
-      final tagNetral = find.ancestor(
-        of: find.text('◆ netral'),
-        matching: find.byType(Semantics),
-      ).first;
+      final tagBelum = find
+          .ancestor(
+            of: find.text('? belum dinilai'),
+            matching: find.byType(Semantics),
+          )
+          .first;
+      final tagNetral = find
+          .ancestor(of: find.text('◆ netral'), matching: find.byType(Semantics))
+          .first;
       expect(adaGarisPutus(tagBelum), isTrue);
       expect(adaGarisPutus(tagNetral), isFalse);
       // Latar: transparan untuk belum dinilai.
       Color? latar(Finder f) {
-        for (final e in find
-            .descendant(of: f, matching: find.byType(Container))
-            .evaluate()) {
+        for (final e
+            in find
+                .descendant(of: f, matching: find.byType(Container))
+                .evaluate()) {
           final d = (e.widget as Container).decoration;
           if (d is BoxDecoration) return d.color;
         }
@@ -260,8 +298,9 @@ void main() {
   });
 
   group('keamanan tautan', () {
-    testWidgets('javascript: dan file: ditolak, tombol nonaktif dengan pesan',
-        (tester) async {
+    testWidgets('javascript: dan file: ditolak, tombol nonaktif dengan pesan', (
+      tester,
+    ) async {
       for (final url in ['javascript:alert(1)', 'file:///C:/x.txt']) {
         final dibuka = <Uri>[];
         await _pasang(
@@ -284,8 +323,9 @@ void main() {
       }
     });
 
-    testWidgets('https dibuka lewat pembuka tautan (browser sistem)',
-        (tester) async {
+    testWidgets('https dibuka lewat pembuka tautan (browser sistem)', (
+      tester,
+    ) async {
       final dibuka = <Uri>[];
       await _pasang(
         tester,
@@ -307,8 +347,9 @@ void main() {
   });
 
   group('pratinjau', () {
-    testWidgets('berita tanpa kode: "-" dan tidak ada harga dikaitkan',
-        (tester) async {
+    testWidgets('berita tanpa kode: "-" dan tidak ada harga dikaitkan', (
+      tester,
+    ) async {
       await _pasang(
         tester,
         isi: SingleChildScrollView(
@@ -323,8 +364,9 @@ void main() {
       expect(find.text('RINGKASAN AI'), findsNothing);
     });
 
-    testWidgets('berita berkode: keterangan wajib dan dua baris perubahan',
-        (tester) async {
+    testWidgets('berita berkode: keterangan wajib dan dua baris perubahan', (
+      tester,
+    ) async {
       await _pasang(
         tester,
         isi: SingleChildScrollView(
@@ -335,8 +377,10 @@ void main() {
       );
       expect(find.text(keteranganHargaBerita), findsOneWidget);
       expect(find.text('Tutup hari berita vs hari sebelumnya'), findsOneWidget);
-      expect(find.textContaining('hari bursa sesudahnya vs hari berita'),
-          findsOneWidget);
+      expect(
+        find.textContaining('hari bursa sesudahnya vs hari berita'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('ringkasan AI bertag USULAN hanya bila ada', (tester) async {
@@ -362,8 +406,9 @@ void main() {
   });
 
   group('status panel berita', () {
-    testWidgets('live dimatikan: tanpa membaca repositori, tanpa galat',
-        (tester) async {
+    testWidgets('live dimatikan: tanpa membaca repositori, tanpa galat', (
+      tester,
+    ) async {
       await _pasang(
         tester,
         config: _live,
@@ -378,8 +423,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('panel Utama/Detail live dimatikan: pesan wajib',
-        (tester) async {
+    testWidgets('panel Utama/Detail live dimatikan: pesan wajib', (
+      tester,
+    ) async {
       await _pasang(
         tester,
         config: _live,
@@ -392,17 +438,14 @@ void main() {
     });
 
     testWidgets('menyala tanpa baris: KOSONG', (tester) async {
-      await _pasang(
-        tester,
-        repo: const _Repo([]),
-        isi: const PanelBerita(),
-      );
+      await _pasang(tester, repo: const _Repo([]), isi: const PanelBerita());
       expect(find.textContaining('KOSONG'), findsWidgets);
       expect(find.text('Belum ada berita'), findsOneWidget);
     });
 
-    testWidgets('menyala dan pengambilan lama: BASI, baris tetap tampil',
-        (tester) async {
+    testWidgets('menyala dan pengambilan lama: BASI, baris tetap tampil', (
+      tester,
+    ) async {
       final lama = NewsItem(
         id: 'l',
         url: 'https://contoh.invalid/l',
@@ -411,11 +454,7 @@ void main() {
         fetchedAt: DateTime.utc(2026, 11, 3, 6),
         kodeSaham: '^JKSE',
       );
-      await _pasang(
-        tester,
-        repo: _Repo([lama]),
-        isi: const PanelBerita(),
-      );
+      await _pasang(tester, repo: _Repo([lama]), isi: const PanelBerita());
       expect(find.textContaining('BASI'), findsOneWidget);
       expect(find.text('Berita lama'), findsOneWidget);
     });
@@ -429,32 +468,42 @@ void main() {
       expect(find.textContaining('SEGAR'), findsOneWidget);
     });
 
-    testWidgets('menyala di live tetapi tanpa kode: "Tidak ada berita" untuk IHSG',
-        (tester) async {
-      await _pasang(
-        tester,
-        config: _live,
-        repo: _Repo([_berita('s')]),
-        tambahan: [beritaDinyalakanProvider.overrideWithValue(true)],
-        isi: const PanelBerita(),
-      );
-      expect(find.textContaining('Tidak ada berita yang menyebut IHSG'),
-          findsOneWidget);
-    });
+    testWidgets(
+      'menyala di live tetapi tanpa kode: "Tidak ada berita" untuk IHSG',
+      (tester) async {
+        await _pasang(
+          tester,
+          config: _live,
+          repo: _Repo([_berita('s')]),
+          tambahan: [beritaDinyalakanProvider.overrideWithValue(true)],
+          isi: const PanelBerita(),
+        );
+        expect(
+          find.textContaining('Tidak ada berita yang menyebut IHSG'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('panel Berita Utama dan Detail (sample)', () {
-    testWidgets('IHSG: berita 7 hari bursa (maks. 12) dan tautan Lihat semua', (tester) async {
+    testWidgets('IHSG: berita 5 hari bursa (maks. 12) dan tautan Lihat semua', (
+      tester,
+    ) async {
       await _pasang(tester, isi: const PanelBerita());
       expect(
         find.descendant(
-            of: find.byType(PanelBerita), matching: find.byType(TandaSentimen)),
-        findsNWidgets(beritaPanel(
-          BeritaRepositoryContoh.buat(),
-          '^JKSE',
-          acuan: DateTime.utc(2026, 11, 17),
-          batas: PanelBerita.batasDaftar,
-        ).length),
+          of: find.byType(PanelBerita),
+          matching: find.byType(TandaSentimen),
+        ),
+        findsNWidgets(
+          beritaPanel(
+            BeritaRepositoryContoh.buat(),
+            '^JKSE',
+            acuan: DateTime.utc(2026, 11, 17),
+            batas: PanelBerita.batasDaftar,
+          ).length,
+        ),
       );
       expect(find.textContaining('dinilai'), findsWidgets);
       expect(find.text('Lihat semua →'), findsOneWidget);
@@ -463,14 +512,19 @@ void main() {
   });
 
   group('N7: panel Berita (daftar 12, cakupan, sentimen)', () {
-    testWidgets('14 berita: 12 dalam daftar yang bisa digulir, 5 terlihat',
-        (tester) async {
+    testWidgets('14 berita: 12 dalam daftar yang bisa digulir, 5 terlihat', (
+      tester,
+    ) async {
       await _pasang(
         tester,
         config: _live,
         repo: _Repo([
           for (var i = 0; i < 14; i++)
-            _berita('b$i', kode: '^JKSE', label: i < 6 ? SentimenLabel.positif : null),
+            _berita(
+              'b$i',
+              kode: '^JKSE',
+              label: i < 6 ? SentimenLabel.positif : null,
+            ),
         ]),
         tambahan: [beritaDinyalakanProvider.overrideWithValue(true)],
         isi: const PanelBerita(),
@@ -506,7 +560,7 @@ void main() {
       'id': id,
       'url': 'https://contoh.invalid/$id',
       'title': 'Judul $id',
-      'source': 'CNBC',
+      'source': 'CNBC Indonesia',
       'published_at': '2026-11-17T05:00:00Z',
       'snippet': 'Cuplikan $id',
       'fetched_at': '2026-11-17T06:00:00Z',
@@ -518,40 +572,51 @@ void main() {
       'kolom_ekstra': ?kolomEkstra,
     };
 
-    test('kode dari tag: saham didahulukan, IHSG menjadi ^JKSE, tanpa tag null',
-        () {
-      final hasil = BeritaRepositoryLive.susun(
-        [item(1), item(2), item(3), item(4, kolomEkstra: 'diabaikan')],
-        [
-          {'news_id': 1, 'ticker': 'IHSG'},
-          {'news_id': 1, 'ticker': 'BBCA'},
-          {'news_id': 2, 'ticker': 'IHSG'},
-          {'news_id': 3, 'ticker': ' '},
-        ],
-      );
-      expect([for (final b in hasil) b.kodeSaham], ['BBCA', '^JKSE', null, null]);
-    });
+    test(
+      'kode dari tag: saham didahulukan, IHSG menjadi ^JKSE, tanpa tag null',
+      () {
+        final hasil = BeritaRepositoryLive.susun(
+          [item(1), item(2), item(3), item(4, kolomEkstra: 'diabaikan')],
+          [
+            {'news_id': 1, 'ticker': 'IHSG'},
+            {'news_id': 1, 'ticker': 'BBCA'},
+            {'news_id': 2, 'ticker': 'IHSG'},
+            {'news_id': 3, 'ticker': ' '},
+          ],
+        );
+        expect(
+          [for (final b in hasil) b.kodeSaham],
+          ['BBCA', '^JKSE', null, null],
+        );
+      },
+    );
 
-    test('label dipetakan dari kosakata; null atau tak dikenal = belum dinilai', () {
-      final hasil = BeritaRepositoryLive.susun([
-        {...item(1), 'sentiment_label': 'positif'},
-        {...item(2), 'sentiment_label': ' Negatif '},
-        {...item(3), 'sentiment_label': 'netral'},
-        {...item(4), 'sentiment_label': null},
-        {...item(5), 'sentiment_label': 'campuran'},
-      ], const []);
-      expect([for (final b in hasil) b.label], [
-        SentimenLabel.positif,
-        SentimenLabel.negatif,
-        SentimenLabel.netral,
-        null,
-        null,
-      ]);
-      expect([for (final b in hasil) labelEfektif(b)].sublist(3), [
-        SentimenLabel.belumDinilai,
-        SentimenLabel.belumDinilai,
-      ]);
-    });
+    test(
+      'label dipetakan dari kosakata; null atau tak dikenal = belum dinilai',
+      () {
+        final hasil = BeritaRepositoryLive.susun([
+          {...item(1), 'sentiment_label': 'positif'},
+          {...item(2), 'sentiment_label': ' Negatif '},
+          {...item(3), 'sentiment_label': 'netral'},
+          {...item(4), 'sentiment_label': null},
+          {...item(5), 'sentiment_label': 'campuran'},
+        ], const []);
+        expect(
+          [for (final b in hasil) b.label],
+          [
+            SentimenLabel.positif,
+            SentimenLabel.negatif,
+            SentimenLabel.netral,
+            null,
+            null,
+          ],
+        );
+        expect([for (final b in hasil) labelEfektif(b)].sublist(3), [
+          SentimenLabel.belumDinilai,
+          SentimenLabel.belumDinilai,
+        ]);
+      },
+    );
 
     test('kolom baru terbaca; label null bila sentiment_label null', () {
       final b = BeritaRepositoryLive.susun([item(1)], const []).single;

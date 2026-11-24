@@ -90,13 +90,13 @@ class _Ml implements MlRepository {
 
   @override
   Future<List<MlModelInfo>> semuaModel() async => [
-        MlModelInfo(
-          version: _versi,
-          trainedAt: DateTime.utc(2026, 11, 6),
-          horizonDays: 10,
-          isActive: true,
-        ),
-      ];
+    MlModelInfo(
+      version: _versi,
+      trainedAt: DateTime.utc(2026, 11, 6),
+      horizonDays: 10,
+      isActive: true,
+    ),
+  ];
 
   @override
   Future<List<MlModelInfo>> modelAktif() => semuaModel();
@@ -106,28 +106,26 @@ class _Ml implements MlRepository {
     String ticker, {
     int batas = 30,
     String? modelVersion,
-  }) async =>
-      tanggal == null
-          ? []
-          : [
-              MlPrediction(
-                ticker: ticker,
-                tradeDate: tanggal!,
-                modelVersion: _versi,
-                horizonDays: 10,
-                probUp: 0.35,
-                baseRate: 0.27,
-                signal: SinyalMl.peluang,
-                createdAt: tanggal!.add(const Duration(hours: 13)),
-              ),
-            ];
+  }) async => tanggal == null
+      ? []
+      : [
+          MlPrediction(
+            ticker: ticker,
+            tradeDate: tanggal!,
+            modelVersion: _versi,
+            horizonDays: 10,
+            probUp: 0.35,
+            baseRate: 0.27,
+            signal: SinyalMl.peluang,
+            createdAt: tanggal!.add(const Duration(hours: 13)),
+          ),
+        ];
 
   @override
   Future<List<MlPrediction>> prediksiSelesai(
     String modelVersion, {
     int batas = 5000,
-  }) async =>
-      [];
+  }) async => [];
 
   @override
   Future<List<MlCycle>> siklus(String ticker) async => const [];
@@ -140,7 +138,8 @@ class _Berita implements BeritaRepository {
   const _Berita(this.isi);
   final List<NewsItem> isi;
   @override
-  Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) async => isi;
+  Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) async =>
+      isi;
 }
 
 const _sample = AppConfig(
@@ -167,23 +166,27 @@ Future<void> _pasang(
   tester.view.physicalSize = const Size(1200, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      appConfigProvider.overrideWithValue(config),
-      hargaRepositoryProvider.overrideWithValue(harga),
-      watchlistRepositoryProvider.overrideWithValue(WatchlistRepositoryContoh()),
-      sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
-      ...tambahan,
-    ],
-    child: MaterialApp(
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(width: lebar, height: tinggi, child: panel),
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        hargaRepositoryProvider.overrideWithValue(harga),
+        watchlistRepositoryProvider.overrideWithValue(
+          WatchlistRepositoryContoh(),
+        ),
+        sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
+        ...tambahan,
+      ],
+      child: MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(width: lebar, height: tinggi, child: panel),
+          ),
         ),
       ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
@@ -193,8 +196,11 @@ void _periksaAdaPenjelasan(WidgetTester tester, String konteks) {
   expect(tester.takeException(), isNull, reason: konteks);
   final adaTag = find.byType(ZyStatusTag).evaluate().isNotEmpty;
   final adaKotak = find.byType(ZyEmptyState).evaluate().isNotEmpty;
-  expect(adaTag || adaKotak, isTrue,
-      reason: '$konteks: tidak ada tag status maupun kotak penjelasan');
+  expect(
+    adaTag || adaKotak,
+    isTrue,
+    reason: '$konteks: tidak ada tag status maupun kotak penjelasan',
+  );
 }
 
 /// Status yang secara desain tidak dihasilkan sumbernya (dicatat, bukan
@@ -211,23 +217,29 @@ const _tidakTercapai = {
 void main() {
   group('komponen bersama: lima status', () {
     for (final st in FreshnessStatus.values) {
-      testWidgets('ZyStatusTag dan ZyEmptyState untuk ${st.name}', (tester) async {
-        await tester.pumpWidget(MaterialApp(
-          home: Scaffold(
-            body: Column(children: [
-              ZyStatusTag(st),
-              SizedBox(
-                width: 300,
-                height: 200,
-                child: ZyEmptyState(
-                  judul: 'Judul ${st.name}',
-                  penjelasan: 'Penjelasan ${st.name}',
-                  status: st,
-                ),
+      testWidgets('ZyStatusTag dan ZyEmptyState untuk ${st.name}', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  ZyStatusTag(st),
+                  SizedBox(
+                    width: 300,
+                    height: 200,
+                    child: ZyEmptyState(
+                      judul: 'Judul ${st.name}',
+                      penjelasan: 'Penjelasan ${st.name}',
+                      status: st,
+                    ),
+                  ),
+                ],
               ),
-            ]),
+            ),
           ),
-        ));
+        );
         expect(find.text('${st.ikon} ${st.label}'), findsWidgets);
         expect(find.text('Penjelasan ${st.name}'), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -260,9 +272,14 @@ void main() {
           tinggi: 26,
           tambahan: [
             for (final p in sumber.values)
-              p.overrideWithValue(AsyncData(
-                statusDenganKata(status: st, tanggal: DateTime.utc(2026, 11, 17)),
-              )),
+              p.overrideWithValue(
+                AsyncData(
+                  statusDenganKata(
+                    status: st,
+                    tanggal: DateTime.utc(2026, 11, 17),
+                  ),
+                ),
+              ),
           ],
         );
         expect(find.text('${st.ikon} ${st.label}'), findsNWidgets(5));
@@ -273,8 +290,9 @@ void main() {
       });
     }
 
-    testWidgets('memuat dan galat terlihat, tidak dianggap segar',
-        (tester) async {
+    testWidgets('memuat dan galat terlihat, tidak dianggap segar', (
+      tester,
+    ) async {
       await _pasang(
         tester,
         const BarStatus(),
@@ -291,8 +309,9 @@ void main() {
       expect(find.textContaining('GAGAL DIBACA'), findsOneWidget);
     });
 
-    testWidgets('mode live: Berita dimatikan, Analisa kosong, Broker kosong',
-        (tester) async {
+    testWidgets('mode live: Berita dimatikan, Analisa kosong, Broker kosong', (
+      tester,
+    ) async {
       await _pasang(
         tester,
         const BarStatus(),
@@ -303,7 +322,9 @@ void main() {
         tambahan: [
           beritaDinyalakanProvider.overrideWithValue(false),
           // Selasa 17 Nov 2026 21:00 WIB, bukan jam komputer.
-          waktuSekarangProvider.overrideWithValue(DateTime.utc(2026, 11, 17, 14)),
+          waktuSekarangProvider.overrideWithValue(
+            DateTime.utc(2026, 11, 17, 14),
+          ),
           mlRepositoryProvider.overrideWithValue(const _Ml(null)),
           swingDasarProvider.overrideWith((ref) async => const []),
         ],
@@ -330,22 +351,26 @@ void main() {
 
     for (final e in kasus.entries) {
       testWidgets('PanelTeknikal ${e.key}', (tester) async {
-        await _pasang(tester, const PanelTeknikal(),
-            harga: e.value.$1);
+        await _pasang(tester, const PanelTeknikal(), harga: e.value.$1);
         _periksaAdaPenjelasan(tester, 'PanelTeknikal ${e.key}');
       });
       testWidgets('PanelTeknikalDetail ${e.key}', (tester) async {
-        await _pasang(tester, const PanelTeknikalDetail(),
-            harga: e.value.$1);
+        await _pasang(tester, const PanelTeknikalDetail(), harga: e.value.$1);
         _periksaAdaPenjelasan(tester, 'PanelTeknikalDetail ${e.key}');
       });
       testWidgets('JudulHarga ${e.key}', (tester) async {
         final harga = e.value.$1;
         final bar = await harga.bar('BBCA');
         final baris = await harga.kesegaran('BBCA');
-        await _pasang(tester, JudulHarga(kode: 'BBCA', bar: bar, kesegaran: baris));
+        await _pasang(
+          tester,
+          JudulHarga(kode: 'BBCA', bar: bar, kesegaran: baris),
+        );
         _periksaAdaPenjelasan(tester, 'JudulHarga ${e.key}');
-        expect(find.textContaining('HARGA ${e.value.$2.label}'), findsOneWidget);
+        expect(
+          find.textContaining('HARGA ${e.value.$2.label}'),
+          findsOneWidget,
+        );
       });
     }
 
@@ -381,8 +406,10 @@ void main() {
         );
         _periksaAdaPenjelasan(tester, 'PanelMl ${e.key}');
         if (e.value.$2 != FreshnessStatus.kosong) {
-          expect(find.textContaining('PREDIKSI ${e.value.$2.label}'),
-              findsOneWidget);
+          expect(
+            find.textContaining('PREDIKSI ${e.value.$2.label}'),
+            findsOneWidget,
+          );
         }
       });
     }
@@ -395,10 +422,15 @@ void main() {
         ('Net 10 hari', const PanelBrokerNet10()),
       ]) {
         testWidgets('$nama ${k.name}', (tester) async {
-          await _pasang(tester, panel, tambahan: [
-            brokerRepositoryProvider
-                .overrideWithValue(BrokerRepositoryContoh(keadaan: k)),
-          ]);
+          await _pasang(
+            tester,
+            panel,
+            tambahan: [
+              brokerRepositoryProvider.overrideWithValue(
+                BrokerRepositoryContoh(keadaan: k),
+              ),
+            ],
+          );
           _periksaAdaPenjelasan(tester, '$nama ${k.name}');
         });
       }
@@ -407,13 +439,13 @@ void main() {
 
   group('panel Berita', () {
     NewsItem item(DateTime ambil) => NewsItem(
-          id: 'a1',
-          url: 'https://contoh.invalid/a1',
-          title: 'Judul a1',
-          source: 'CNBC',
-          publishedAt: ambil,
-          fetchedAt: ambil,
-        );
+      id: 'a1',
+      url: 'https://contoh.invalid/a1',
+      title: 'Judul a1',
+      source: 'CNBC Indonesia',
+      publishedAt: ambil,
+      fetchedAt: ambil,
+    );
 
     final acuan = DateTime.utc(2026, 11, 17);
     final kasus = <String, (AppConfig, bool, List<NewsItem>, FreshnessStatus)>{
@@ -435,11 +467,17 @@ void main() {
     for (final e in kasus.entries) {
       testWidgets('PanelBerita ${e.key}', (tester) async {
         final (config, nyala, isi, status) = e.value;
-        await _pasang(tester, const PanelBerita(), lebar: 440, config: config, tambahan: [
-          beritaDinyalakanProvider.overrideWithValue(nyala),
-          beritaRepositoryProvider.overrideWithValue(_Berita(isi)),
-          tanggalAcuanBeritaProvider.overrideWithValue(acuan),
-        ]);
+        await _pasang(
+          tester,
+          const PanelBerita(),
+          lebar: 440,
+          config: config,
+          tambahan: [
+            beritaDinyalakanProvider.overrideWithValue(nyala),
+            beritaRepositoryProvider.overrideWithValue(_Berita(isi)),
+            tanggalAcuanBeritaProvider.overrideWithValue(acuan),
+          ],
+        );
         _periksaAdaPenjelasan(tester, 'PanelBerita ${e.key}');
         expect(find.byType(ZyStatusTag), findsWidgets);
         expect(find.textContaining(status.label), findsWidgets);

@@ -15,7 +15,7 @@ NewsItem _n(String id, DateTime? t, {String? kode}) => NewsItem(
 
 void main() {
   group('beritaPasar', () {
-    // Rabu 19 Nov 2026 sebagai acuan; 7 hari bursa mulai Kamis 11 Nov? (Rabu).
+    // Rabu 19 Nov 2026 sebagai acuan; 5 hari bursa mulai Kamis 13 Nov.
     final acuan = DateTime.utc(2026, 11, 19);
     test('hanya tanpa kode atau berlabel indeks; saham ditolak', () {
       final hasil = beritaPasar([

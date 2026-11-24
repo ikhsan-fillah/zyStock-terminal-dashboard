@@ -265,11 +265,11 @@ final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
   });
 });
 
-/// Berita pasar: tanpa kode saham atau berlabel IHSG, 7 hari bursa terakhir
+/// Berita pasar: tanpa kode saham atau berlabel IHSG, 5 hari bursa terakhir
 /// sebelum atau pada acuan, terbaru dulu. Panel menampilkan [batasBeritaPasar]
 /// pertama; totalnya tetap dihitung dari seluruh hasil.
 List<NewsItem> beritaPasar(List<NewsItem> semua, {required DateTime acuan}) {
-  final awal = awalPeriode(acuan, 7);
+  final awal = awalPeriode(acuan, hariBursaSimpanBerita);
   final hasil = [
     for (final b in semua)
       if (b.kodeSaham == null ||

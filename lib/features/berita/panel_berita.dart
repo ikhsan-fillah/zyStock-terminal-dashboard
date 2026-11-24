@@ -27,9 +27,10 @@ const String pesanBeritaDimatikan =
     'Pengambilan berita dimatikan. Data dikosongkan 18 Nov 2026; tidak ada '
     'angka pengisi.';
 
-/// Pesan panel bila tidak ada berita yang menyebut [kode] dalam 7 hari bursa.
+/// Pesan panel bila tidak ada berita yang menyebut [kode] dalam 5 hari bursa
+/// (berita dihapus dari database setelah 5 hari bursa, cron `news-hapus-lama`).
 String pesanBeritaKosong(String kode) =>
-    'Tidak ada berita yang menyebut ${labelKode(kode)} dalam 7 hari bursa '
+    'Tidak ada berita yang menyebut ${labelKode(kode)} dalam 5 hari bursa '
     'terakhir. Kosong berarti tidak ada yang terambil, bukan berarti tidak ada '
     'kabar.';
 
@@ -46,7 +47,7 @@ class TagJudulContoh extends ConsumerWidget {
 }
 
 /// Panel Berita di Utama dan Detail: 5 berita terbaru untuk saham terpilih
-/// dalam 7 hari bursa terakhir, dengan tautan "Lihat semua →" ke
+/// dalam 5 hari bursa terakhir, dengan tautan "Lihat semua →" ke
 /// `/berita?saham=KODE`. Punya tampilan untuk kelima status.
 class PanelBerita extends ConsumerWidget {
   /// Membuat panel.
@@ -55,7 +56,7 @@ class PanelBerita extends ConsumerWidget {
   /// Jumlah baris yang terlihat tanpa menggulir.
   static const int jumlah = 5;
 
-  /// Paling banyak berita dalam daftar (7 hari bursa), sisanya digulir.
+  /// Paling banyak berita dalam daftar (5 hari bursa), sisanya digulir.
   static const int batasDaftar = 12;
 
   @override
@@ -159,7 +160,7 @@ class _Daftar extends StatelessWidget {
     );
     final untukKode = [
       for (final b in semua)
-        if (b.kodeSaham == kode &&
+        if (b.menyebut(kode) &&
             (kode != 'CUAN' || judulMenyebutKode(b.title, kode)))
           b,
     ];
@@ -205,7 +206,7 @@ const String pesanSalahCocokCuan =
     'besar utuh atau nama "Petrindo Jaya Kreasi" yang dianggap menyebut '
     'saham ini.';
 
-/// Info di bawah daftar: jumlah berita per hari bursa (7 hari) dan bar
+/// Info di bawah daftar: jumlah berita per hari bursa (5 hari) dan bar
 /// sentimen dengan segmen "belum dinilai" bergaris putus.
 class _CakupanBerita extends ConsumerWidget {
   const _CakupanBerita({
@@ -264,7 +265,7 @@ class _CakupanBerita extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '7 hari bursa · ${dalam == 0 ? teksKosong : formatInt(dalam)} berita',
+          '5 hari bursa · ${dalam == 0 ? teksKosong : formatInt(dalam)} berita',
           style: ZyText.catatan,
         ),
         const SizedBox(height: 6),

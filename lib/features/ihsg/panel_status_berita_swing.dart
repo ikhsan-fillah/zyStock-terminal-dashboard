@@ -95,7 +95,7 @@ String labelBeritaPasar(String? kodeSaham) =>
     kodeSaham == null || kodeSaham.trim().isEmpty ? 'UMUM' : 'IHSG';
 
 /// Panel Berita pasar (N10): berita tanpa kode saham atau berlabel IHSG dalam
-/// 7 hari bursa. Judul, sumber, waktu, sentimen; total dan "n dari N dinilai".
+/// 5 hari bursa. Judul, sumber, waktu, sentimen; total dan "n dari N dinilai".
 class PanelBeritaPasar extends ConsumerWidget {
   /// Membuat panel.
   const PanelBeritaPasar({super.key});
@@ -140,7 +140,7 @@ class _IsiBeritaPasar extends StatelessWidget {
       return const ZyEmptyState(
         judul: 'Belum ada berita pasar',
         penjelasan:
-            'Tidak ada berita umum atau berlabel IHSG dalam 7 hari bursa '
+            'Tidak ada berita umum atau berlabel IHSG dalam 5 hari bursa '
             'terakhir. Kosong berarti tidak ada yang terambil, bukan berarti '
             'tidak ada kabar.',
         status: FreshnessStatus.kosong,
@@ -152,7 +152,7 @@ class _IsiBeritaPasar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Total 7 hari bursa: ${berita.length} · ${teksDinilai(ringkas)}',
+          'Total 5 hari bursa: ${berita.length} · ${teksDinilai(ringkas)}',
           key: const ValueKey('total-berita-pasar'),
           style: ZyText.catatan,
         ),

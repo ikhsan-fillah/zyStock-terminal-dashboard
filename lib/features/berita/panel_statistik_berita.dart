@@ -78,7 +78,7 @@ class PenjagaStatusBerita extends ConsumerWidget {
   }
 }
 
-/// Panel "Sentimen 7 hari · IHSG & watchlist" (kanvas Berita): satu baris per
+/// Panel "Sentimen 5 hari · IHSG & watchlist" (kanvas Berita): satu baris per
 /// IHSG dan saham ber-broker, berisi bar bertumpuk dan hitungan per label.
 /// Jumlah berita, bukan skor. Tag SEDIKIT bila n < 5, KOSONG bila 0.
 class PanelSentimenBerita extends ConsumerWidget {
@@ -98,7 +98,7 @@ class PanelSentimenBerita extends ConsumerWidget {
             w.ticker,
     ];
     return ZyPanel(
-      judul: 'Sentimen 7 hari · IHSG & watchlist',
+      judul: 'Sentimen 5 hari · IHSG & watchlist',
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: PenjagaStatusBerita(
         isi: (context, semua, acuan) => Column(
@@ -111,7 +111,7 @@ class PanelSentimenBerita extends ConsumerWidget {
                   saringBerita(
                     [
                       for (final b in semua)
-                        if (b.kodeSaham == k) b,
+                        if (b.menyebut(k)) b,
                     ],
                     const FilterBerita(),
                     acuan: acuan,
@@ -228,7 +228,7 @@ class _BarisSentimenSaham extends StatelessWidget {
   }
 }
 
-/// Panel "Berita per hari · 14 hari bursa" (kanvas Berita): batang per hari
+/// Panel "Berita per hari · 5 hari bursa" (kanvas Berita): batang per hari
 /// bursa menurut saham dan sumber yang dipilih di filter; hari terbaru
 /// berwarna aksen. Hari tanpa berita ditulis "-" (aturan d), bukan 0.
 class PanelBeritaPerHari extends ConsumerWidget {
@@ -250,7 +250,7 @@ class PanelBeritaPerHari extends ConsumerWidget {
               FilterBerita(
                 saham: filter.saham,
                 sumber: filter.sumber,
-                periode: PeriodeBerita.h14,
+                periode: PeriodeBerita.h5,
               ),
               acuan: acuan,
             ),
@@ -261,7 +261,7 @@ class PanelBeritaPerHari extends ConsumerWidget {
         ? 0
         : hari.fold<int>(0, (a, h) => a + (h.jumlah ?? 0));
     return ZyPanel(
-      judul: 'Berita per hari · 14 hari bursa',
+      judul: 'Berita per hari · 5 hari bursa',
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
       aksi: hari == null
           ? null
@@ -275,7 +275,7 @@ class PanelBeritaPerHari extends ConsumerWidget {
       judulKustom: Row(
         children: [
           const Text(
-            'BERITA PER HARI · 14 HARI BURSA',
+            'BERITA PER HARI · 5 HARI BURSA',
             style: ZyText.panelJudul,
           ),
           const SizedBox(width: 8),
