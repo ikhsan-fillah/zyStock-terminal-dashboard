@@ -55,20 +55,21 @@ class IsiPratinjauBerita extends ConsumerWidget {
         Row(
           children: [
             Flexible(
-              child: Container(
-                height: 18,
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                alignment: Alignment.center,
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: ZyColors.rowSel,
                   borderRadius: BorderRadius.circular(3),
                   border: Border.all(color: ZyColors.lineControl),
                 ),
-                child: Text(
-                  berita.source ?? teksKosong,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ZyText.tag.copyWith(color: ZyColors.textBright),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  child: Text(
+                    berita.source ?? teksKosong,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZyText.tag.copyWith(color: ZyColors.textBright),
+                  ),
                 ),
               ),
             ),
