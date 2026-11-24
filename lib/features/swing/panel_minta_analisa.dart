@@ -306,21 +306,22 @@ class _StatusMenunggu extends StatelessWidget {
       container: true,
       label: 'Menunggu, manual. $pesanTersalin',
       excludeSemantics: true,
-      child: Row(
+      // Ditumpuk, bukan sebaris: di lebar 270 px keduanya tidak muat satu
+      // baris dan tanda ✓ terputus ke baris sendiri.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const ZyTag(
             ZyTagVarian.manual,
             label: 'MENUNGGU · MANUAL',
             ikon: '◐',
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              pesanTersalin,
-              style: ZyText.isiTabelRapat.copyWith(
-                color: ZyColors.tagSegarFg,
-                fontWeight: FontWeight.w600,
-              ),
+          const SizedBox(height: 4),
+          Text(
+            pesanTersalin,
+            style: ZyText.isiTabelRapat.copyWith(
+              color: ZyColors.tagSegarFg,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
