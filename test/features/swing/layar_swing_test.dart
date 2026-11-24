@@ -155,12 +155,13 @@ void main() {
     testWidgets('kalimat memakai tanggal penutupan data, bukan jam komputer',
         (tester) async {
       await _pasang(tester);
-      // Seperti kanvas: kalimat baru tampil setelah tombol salin ditekan.
+      // Kalimat tidak ditampilkan; ia hanya disalin ke clipboard.
       expect(find.text(_kalimatBbca), findsNothing);
-      _clipboardTiruan(tester);
+      final disalin = _clipboardTiruan(tester);
       await tester.tap(find.text('Salin permintaan analisa'));
       await tester.pumpAndSettle();
-      expect(find.text(_kalimatBbca), findsOneWidget);
+      expect(find.text(_kalimatBbca), findsNothing);
+      expect(disalin(), _kalimatBbca);
       expect(_kalimatBbca, contains('per penutupan 17 Nov 2026'));
       expect(_kalimatBbca, contains('Simpan hasilnya ke $targetSimpanSwing.'));
     });

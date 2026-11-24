@@ -174,7 +174,12 @@ class PanelMintaAnalisa extends ConsumerWidget {
         ],
         if (menunggu != null) ...[
           const SizedBox(height: 6),
-          KartuMenunggu(permintaan: menunggu),
+          // Berhasil: satu baris status saja (kalimatnya sudah di clipboard).
+          // Gagal: kartu lengkap supaya kalimat bisa diblok dan disalin sendiri.
+          if (menunggu.tersalin)
+            _StatusMenunggu(permintaan: menunggu)
+          else
+            KartuMenunggu(permintaan: menunggu),
           if (sample) ...[
             const SizedBox(height: 6),
             ZyButton(
@@ -282,6 +287,43 @@ class _BarisPeriksaView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Status ringkas setelah kalimat berhasil disalin: tag MENUNGGU · MANUAL dan
+/// "Tersalin ke clipboard ✓", tanpa menampilkan kalimatnya.
+class _StatusMenunggu extends StatelessWidget {
+  const _StatusMenunggu({required this.permintaan});
+
+  final PermintaanSwing permintaan;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      label: 'Menunggu, manual. $pesanTersalin',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          const ZyTag(
+            ZyTagVarian.manual,
+            label: 'MENUNGGU · MANUAL',
+            ikon: '◐',
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              pesanTersalin,
+              style: ZyText.isiTabelRapat.copyWith(
+                color: ZyColors.tagSegarFg,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
