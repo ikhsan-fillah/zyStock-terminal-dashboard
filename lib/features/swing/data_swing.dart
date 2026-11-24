@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/data_contoh/bar_contoh.dart';
 import '../../core/swing/ringkasan_hasil.dart';
 import '../../core/swing/rencana_level.dart';
@@ -7,10 +10,23 @@ import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
 import '../../data/repositories/swing_repository_contoh.dart';
 
+/// Selang baca ulang analisa swing di mode live. Analisa disimpan dari luar
+/// aplikasi (Claude Code), jadi tanpa ini baris baru baru terlihat setelah
+/// aplikasi dimulai ulang. Hanya membaca, jadi aman.
+const Duration selangBacaUlangSwing = Duration(seconds: 30);
+
 /// Semua analisa swing dari repositori (live: kosong sampai skemanya ada, Q6).
-/// Tanpa pengulangan otomatis: galat ditampilkan di panel.
+/// Di mode live dibaca ulang tiap [selangBacaUlangSwing]; data lama tetap
+/// tampil selama pembacaan ulang berjalan. Galat tidak diulang otomatis:
+/// ditampilkan di panel, dan pembacaan berikutnya mencoba lagi.
 final swingDasarProvider = FutureProvider<List<SwingAnalisa>>(
-  (ref) => ref.watch(swingRepositoryProvider).semua(),
+  (ref) {
+    if (ref.watch(appConfigProvider).mode != ModeData.sample) {
+      final pewaktu = Timer(selangBacaUlangSwing, ref.invalidateSelf);
+      ref.onDispose(pewaktu.cancel);
+    }
+    return ref.watch(swingRepositoryProvider).semua();
+  },
   retry: (_, _) => null,
 );
 
