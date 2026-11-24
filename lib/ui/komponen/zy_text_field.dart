@@ -19,6 +19,8 @@ class ZyTextField extends StatefulWidget {
     this.textInputAction,
     this.onSubmitted,
     this.onChanged,
+    this.warnaTeks,
+    this.labelTampak = true,
     super.key,
   });
 
@@ -48,6 +50,13 @@ class ZyTextField extends StatefulWidget {
 
   /// Dipanggil saat teks berubah.
   final ValueChanged<String>? onChanged;
+
+  /// Warna isian; null memakai warna angka bawaan.
+  final Color? warnaTeks;
+
+  /// Apakah [label] digambar di atas kolom. Bila false, label tetap dipakai
+  /// Semantics (untuk dua kolom yang berbagi satu judul).
+  final bool labelTampak;
 
   @override
   State<ZyTextField> createState() => _ZyTextFieldState();
@@ -91,8 +100,10 @@ class _ZyTextFieldState extends State<ZyTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.label, style: ZyText.catatan),
-        const SizedBox(height: 4),
+        if (widget.labelTampak) ...[
+          Text(widget.label, style: ZyText.catatan),
+          const SizedBox(height: 4),
+        ],
         Container(
           height: 30,
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -119,7 +130,9 @@ class _ZyTextFieldState extends State<ZyTextField> {
               onChanged: widget.onChanged,
               enableSuggestions: false,
               autocorrect: false,
-              style: ZyText.isiTabelAngka,
+              style: widget.warnaTeks == null
+                  ? ZyText.isiTabelAngka
+                  : ZyText.isiTabelAngka.copyWith(color: widget.warnaTeks),
               cursorColor: ZyColors.accent,
               cursorWidth: 1.5,
               decoration: const InputDecoration(

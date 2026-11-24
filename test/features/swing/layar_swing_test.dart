@@ -158,7 +158,6 @@ void main() {
       await _pasang(tester);
       expect(find.text('Keyakinan Claude'), findsOneWidget);
       expect(find.textContaining('/5'), findsOneWidget);
-      expect(find.text('Level rencana'), findsOneWidget);
       for (final k in ['Zona entry bawah', 'Zona entry atas', 'Stop loss', 'TP 1', 'TP 2']) {
         expect(_kolom(k), findsOneWidget, reason: k);
       }

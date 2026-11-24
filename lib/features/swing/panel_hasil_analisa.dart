@@ -137,21 +137,23 @@ class HasilAnalisa extends ConsumerWidget {
             TagHasilSwing(analisa.hasil),
           ],
         ),
+        const SizedBox(height: 8),
+        if (analisa.saran != null)
+          KartuLevel(key: ValueKey(analisa.kunci), analisa: analisa)
+        else
+          BarisLevelKosong(analisa: analisa),
         if (peringatan != null) ...[
           const SizedBox(height: 8),
           ZyHonestWarning(judul: 'UMUR ANALISA', pesan: peringatan),
         ],
-        const SizedBox(height: 8),
-        KartuKeyakinan(keyakinan: analisa.keyakinan),
-        const SizedBox(height: 8),
-        if (analisa.catatan != null) ...[
-          _CatatanTeks(teks: analisa.catatan!),
+        if (analisa.saran == null) ...[
           const SizedBox(height: 8),
+          const _LevelTidakLengkap(),
         ],
-        if (analisa.saran != null)
-          KartuLevel(key: ValueKey(analisa.kunci), analisa: analisa)
-        else
-          _LevelTidakLengkap(analisa: analisa),
+        if (analisa.catatan != null) ...[
+          const SizedBox(height: 8),
+          _CatatanTeks(teks: analisa.catatan!),
+        ],
         const SizedBox(height: 8),
         const Text('Chart 45 hari', style: ZyText.catatan),
         const SizedBox(height: 4),
@@ -161,19 +163,7 @@ class HasilAnalisa extends ConsumerWidget {
           tanggalAnalisa: analisa.tanggal,
         ),
         const SizedBox(height: 10),
-        const Text('Dasar argumen', style: ZyText.judulIsi),
-        const SizedBox(height: 4),
-        if (analisa.argumen.isEmpty)
-          const Text(teksKosong, style: ZyText.isiTabel)
-        else
-          for (final a in analisa.argumen) _BarisArgumen(argumen: a),
-        const SizedBox(height: 8),
-        const Text('Batal bila', style: ZyText.judulIsi),
-        const SizedBox(height: 4),
-        Text(
-          analisa.syaratBatal ?? teksKosong,
-          style: ZyText.isiTabelRapat.copyWith(color: ZyColors.textBright),
-        ),
+        _ArgumenDanBatal(analisa: analisa),
         const SizedBox(height: 10),
         const Text(keteranganHasil, style: ZyText.catatan),
       ],
@@ -208,14 +198,12 @@ class _CatatanTeks extends StatelessWidget {
   }
 }
 
+/// Penjelasan di bawah enam kotak bila level belum lengkap.
 class _LevelTidakLengkap extends StatelessWidget {
-  const _LevelTidakLengkap({required this.analisa});
-
-  final SwingAnalisa analisa;
+  const _LevelTidakLengkap();
 
   @override
   Widget build(BuildContext context) {
-    String t(double? v) => teksLevel(v);
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -224,11 +212,83 @@ class _LevelTidakLengkap extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
-        'Level belum lengkap, R:R tidak dihitung. Zona ${t(analisa.zonaBawah)}'
-        '–${t(analisa.zonaAtas)} · SL ${t(analisa.sl)} · TP1 ${t(analisa.tp1)} '
-        '· TP2 ${t(analisa.tp2)}',
+        'Level belum lengkap, R:R tidak dihitung. Hasil ini belum tersimpan '
+        'sebagai kolom terstruktur (swing_analisa); teks Claude ada di bawah.',
         style: ZyText.isiTabelRapat.copyWith(color: ZyColors.warn),
       ),
+    );
+  }
+}
+
+/// "Dasar argumen" dan "Batal bila": dua kolom bila lebar cukup (desain),
+/// bertumpuk bila sempit. Syarat batal dipecah per baris menjadi butir.
+class _ArgumenDanBatal extends StatelessWidget {
+  const _ArgumenDanBatal({required this.analisa});
+
+  final SwingAnalisa analisa;
+
+  /// Memecah syarat batal per baris dan membuang nomor di depan ("1. ").
+  static List<String> butir(String? teks) {
+    if (teks == null) return const [];
+    final nomor = RegExp(r'^\s*(\d+[.)]|[-•])\s*');
+    return [
+      for (final baris in teks.split('\n'))
+        if (baris.replaceFirst(nomor, '').trim().isNotEmpty)
+          baris.replaceFirst(nomor, '').trim(),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kolomArgumen = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Dasar argumen', style: ZyText.judulIsi),
+        const SizedBox(height: 4),
+        if (analisa.argumen.isEmpty)
+          const Text(teksKosong, style: ZyText.isiTabel)
+        else
+          for (final a in analisa.argumen) _BarisArgumen(argumen: a),
+      ],
+    );
+    final daftarButir = butir(analisa.syaratBatal);
+    final kolomBatal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Batal bila', style: ZyText.judulIsi),
+        const SizedBox(height: 4),
+        if (daftarButir.isEmpty)
+          const Text(teksKosong, style: ZyText.isiTabel)
+        else
+          for (final b in daftarButir)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                '• $b',
+                style: ZyText.isiTabelRapat.copyWith(
+                  color: ZyColors.textBright,
+                ),
+              ),
+            ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, c) {
+        if (c.maxWidth < 560) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [kolomArgumen, const SizedBox(height: 8), kolomBatal],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: kolomArgumen),
+            const SizedBox(width: 12),
+            Expanded(child: kolomBatal),
+          ],
+        );
+      },
     );
   }
 }
@@ -252,7 +312,7 @@ class _BarisArgumen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 84,
+            width: 72,
             child: Align(
               alignment: Alignment.centerLeft,
               child: ZyTag(varian, label: argumen.sumber.label),
