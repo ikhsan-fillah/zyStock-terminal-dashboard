@@ -129,17 +129,23 @@ class _JudulAnalisa extends ConsumerWidget {
           const SizedBox(width: 8),
           const ZyTag(ZyTagVarian.sebagian, label: 'MENUNGGU · MANUAL'),
         ],
-        const Spacer(),
-        if (a != null)
-          Flexible(
-            child: Text(
-              'Analisa ${formatTanggal(a.tanggal)}',
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: ZyText.catatan.copyWith(color: ZyColors.mute),
-            ),
-          ),
+        // Satu Expanded yang meratakan tanggal ke kanan, supaya tanggal dan
+        // tombol rapat di pojok kanan (Spacer + Flexible membagi sisa ruang
+        // dan membuat tanggal bergeser ke tengah).
+        Expanded(
+          child: a == null
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'Analisa ${formatTanggal(a.tanggal)}',
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZyText.catatan.copyWith(color: ZyColors.mute),
+                  ),
+                ),
+        ),
         if (!menunggu) ...[
           const SizedBox(width: 10),
           TombolSalinSwing(kode: kode, label: 'Minta analisa', kecil: true),
