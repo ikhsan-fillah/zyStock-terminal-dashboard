@@ -1,19 +1,23 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/chart/peta_koordinat.dart';
+import '../../core/chart/zoom_chart.dart' show zoomDetail;
 import '../../core/format/format_tanggal.dart';
 import '../../core/swing/rencana_level.dart';
 import '../../data/models/price_bar.dart';
 import '../../ui/komponen/zy_empty_state.dart';
+import '../../ui/komponen/zy_toggle_group.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
 import 'format_swing.dart';
 
-/// Jumlah bar yang digambar di chart swing.
+/// Jumlah bar awal yang digambar di chart swing (bisa diubah dengan chip atau
+/// scroll mouse, seperti chart Detail).
 const int jumlahBarChartSwing = 45;
 
 /// Tinggi chart swing.
@@ -25,10 +29,11 @@ const double _lebarSumbu = 78;
 /// Tinggi baris tanggal di bawah plot.
 const double _tinggiTanggal = 16;
 
-/// Chart 45 hari terakhir saham [kode] dengan zona entry, SL, TP1, dan TP2
+/// Chart harga terakhir saham [kode] dengan zona entry, SL, TP1, dan TP2
 /// dari [level]. Tiap garis diberi label teks (SL, TP1, TP2) dan gaya garis
-/// putus-putus, bukan hanya warna.
-class ChartSwing extends ConsumerWidget {
+/// putus-putus, bukan hanya warna. Zoom seperti chart Detail: chip 30H sampai
+/// 120H dan scroll mouse di atas chart (naik: masuk, turun: keluar).
+class ChartSwing extends ConsumerStatefulWidget {
   /// Membuat chart. [tanggalAnalisa] ditandai dengan garis tegak bila ada di
   /// jendela.
   const ChartSwing({
@@ -48,8 +53,17 @@ class ChartSwing extends ConsumerWidget {
   final DateTime tanggalAnalisa;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bar = ref.watch(barUtamaProvider(kode));
+  ConsumerState<ChartSwing> createState() => _ChartSwingState();
+}
+
+class _ChartSwingState extends ConsumerState<ChartSwing> {
+  int _jumlah = jumlahBarChartSwing;
+
+  void _atur(int jumlah) => setState(() => _jumlah = zoomDetail.jepit(jumlah));
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = ref.watch(barUtamaProvider(widget.kode));
     return bar.when(
       loading: () => const SizedBox(
         height: tinggiChartSwing,
@@ -70,29 +84,70 @@ class ChartSwing extends ConsumerWidget {
             penjelasan: 'Chart analisa tidak bisa digambar tanpa harga.',
           );
         }
-        final l = level;
+        final l = widget.level;
+        final tampil = math.min(_jumlah, lengkap.length);
         final ringkas =
-            'Chart $jumlahBarChartSwing hari terakhir $kode'
+            'Chart $tampil hari terakhir ${widget.kode}'
             '${l == null ? '' : ', zona entry ${teksLevel(l.zonaBawah)} sampai '
                       '${teksLevel(l.zonaAtas)}, stop loss ${teksLevel(l.sl)}, '
                       'TP1 ${teksLevel(l.tp1)}, TP2 ${teksLevel(l.tp2)}'}';
-        return Semantics(
-          label: ringkas,
-          image: true,
-          excludeSemantics: true,
-          child: ExcludeSemantics(
-            child: SizedBox(
-              height: tinggiChartSwing,
-              width: double.infinity,
-              child: CustomPaint(
-                painter: PainterChartSwing(
-                  bar: lengkap,
-                  level: level,
-                  tanggalAnalisa: tanggalAnalisa,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                // Rentang hasil zoom (bukan chip): tidak ada chip menyala (-1).
+                ZyToggleGroup<int>(
+                  kecil: true,
+                  value: zoomDetail.adalahPreset(_jumlah) ? _jumlah : -1,
+                  onChanged: _atur,
+                  items: [
+                    for (final r in zoomDetail.chip)
+                      ZyToggleItem(r, zoomDetail.labelChip(r)),
+                  ],
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '$tampil hari bursa terlihat',
+                  key: const ValueKey('teks-hari-terlihat-swing'),
+                  style: ZyText.catatan,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Listener(
+              // Scroll di atas chart = zoom (naik: masuk, turun: keluar).
+              onPointerSignal: (e) {
+                if (e is PointerScrollEvent && e.scrollDelta.dy != 0) {
+                  GestureBinding.instance.pointerSignalResolver.register(
+                    e,
+                    (_) => _atur(
+                      zoomDetail.zoom(_jumlah, masuk: e.scrollDelta.dy < 0),
+                    ),
+                  );
+                }
+              },
+              child: Semantics(
+                label: ringkas,
+                image: true,
+                excludeSemantics: true,
+                child: ExcludeSemantics(
+                  child: SizedBox(
+                    height: tinggiChartSwing,
+                    width: double.infinity,
+                    child: CustomPaint(
+                      painter: PainterChartSwing(
+                        bar: lengkap,
+                        level: widget.level,
+                        tanggalAnalisa: widget.tanggalAnalisa,
+                        jumlah: _jumlah,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         );
       },
     );
@@ -107,9 +162,13 @@ class PainterChartSwing extends CustomPainter {
     required this.bar,
     required this.level,
     required this.tanggalAnalisa,
+    this.jumlah = jumlahBarChartSwing,
   });
 
-  /// Semua bar yang tersedia; yang digambar [jumlahBarChartSwing] terakhir.
+  /// Jumlah bar terakhir yang digambar.
+  final int jumlah;
+
+  /// Semua bar yang tersedia; yang digambar [jumlah] terakhir.
   final List<PriceBar> bar;
 
   /// Level yang digambar; null berarti hanya candle.
@@ -119,9 +178,8 @@ class PainterChartSwing extends CustomPainter {
   final DateTime tanggalAnalisa;
 
   /// Bar yang digambar.
-  List<PriceBar> get jendela => bar.length <= jumlahBarChartSwing
-      ? bar
-      : bar.sublist(bar.length - jumlahBarChartSwing);
+  List<PriceBar> get jendela =>
+      bar.length <= jumlah ? bar : bar.sublist(bar.length - jumlah);
 
   void _teks(
     Canvas canvas,
@@ -302,5 +360,6 @@ class PainterChartSwing extends CustomPainter {
   bool shouldRepaint(PainterChartSwing lama) =>
       !identical(lama.bar, bar) ||
       lama.level != level ||
-      lama.tanggalAnalisa != tanggalAnalisa;
+      lama.tanggalAnalisa != tanggalAnalisa ||
+      lama.jumlah != jumlah;
 }
