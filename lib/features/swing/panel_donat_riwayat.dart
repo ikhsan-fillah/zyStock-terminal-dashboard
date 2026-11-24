@@ -9,7 +9,6 @@ import '../../core/swing/ringkasan_hasil.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_focusable.dart';
-import '../../ui/komponen/zy_honest_warning.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
@@ -84,35 +83,71 @@ class IsiDonat extends StatelessWidget {
             Expanded(child: LegendaDonat(ringkasan: r)),
           ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          r.selesai == 0 ? 'n = -' : 'n = ${formatInt(r.selesai)}',
-          style: ZyText.angkaKunci,
+        const SizedBox(height: 10),
+        // Kotak amber "n = N." seperti kanvas; bila n kecil, alasannya
+        // ditulis di kotak yang sama (ambang USULAN).
+        Semantics(
+          container: true,
+          label: r.selesai == 0
+              ? 'n tidak ada'
+              : 'n = ${formatInt(r.selesai)}'
+                    '${r.nKecil ? ', di bawah $ambangNKecilSwing' : ''}',
+          excludeSemantics: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+            decoration: BoxDecoration(
+              color: ZyColors.warnBoxBg,
+              border: Border.all(color: ZyColors.warnBoxLine),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: r.selesai == 0
+                        ? 'n = -.'
+                        : 'n = ${formatInt(r.selesai)}.',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  if (r.selesai > 0 && r.nKecil)
+                    const TextSpan(
+                      text:
+                          ' Di bawah $ambangNKecilSwing (ambang USULAN); '
+                          'persentase belum bisa dipercaya.',
+                    ),
+                ],
+              ),
+              style: ZyText.isiTabelRapat.copyWith(
+                color: ZyColors.warnBoxText,
+                fontSize: 11,
+                height: 1.5,
+              ),
+            ),
+          ),
         ),
         if (r.berjalan > 0) ...[
-          const SizedBox(height: 2),
+          const SizedBox(height: 6),
           Text(pesanMasihBerjalan(r.berjalan), style: ZyText.catatan),
         ],
         if (r.total == 0) ...[
           const SizedBox(height: 8),
           const ZyEmptyState(
             judul: 'Belum ada analisa swing',
-            penjelasan: 'Belum ada hasil yang bisa dihitung. Donat terisi '
+            penjelasan:
+                'Belum ada hasil yang bisa dihitung. Donat terisi '
                 'setelah ada analisa yang selesai.',
             status: FreshnessStatus.kosong,
           ),
-        ] else if (r.selesai > 0 && r.nKecil) ...[
-          const SizedBox(height: 8),
-          ZyHonestWarning(pesan: pesanNKecil(r.selesai)),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         const Text(catatanDefinisiHasil, style: ZyText.catatan),
       ],
     );
   }
 }
 
-/// Panel "Riwayat": tabel Tanggal, Kode, Bias, Hasil yang bisa digulir.
+/// Panel "Riwayat" gaya kanvas: tabel Tanggal, Kode, Bias, Hasil yang bisa
+/// digulir; di kanan header jumlah analisa.
 class PanelRiwayatSwing extends ConsumerWidget {
   /// Membuat panel.
   const PanelRiwayatSwing({super.key});
@@ -120,9 +155,22 @@ class PanelRiwayatSwing extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final semua = ref.watch(swingSemuaProvider);
+    final jumlah = semua.value?.length;
     return ZyPanel(
       judul: 'Riwayat',
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      judulKustom: Row(
+        children: [
+          const Text('RIWAYAT', style: ZyText.panelJudul),
+          const Spacer(),
+          Text(
+            jumlah == null
+                ? teksKosong
+                : '${formatInt(jumlah)} analisa · gulir',
+            style: ZyText.catatan.copyWith(color: ZyColors.mute),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: semua.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(8),
@@ -152,29 +200,40 @@ class PanelRiwayatSwing extends ConsumerWidget {
   }
 }
 
-const List<(String, int)> _kolomRiwayat = [
-  ('Tanggal', 12),
-  ('Kode', 8),
-  ('Bias', 13),
-  ('Hasil', 15),
-];
+const double _lebarTanggal = 46;
+const double _lebarKode = 44;
+const double _lebarHasil = 112;
 
 class _HeaderRiwayat extends StatelessWidget {
   const _HeaderRiwayat();
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: 22,
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: ZyColors.line)),
-        ),
-        child: Row(
-          children: [
-            for (final (nama, bobot) in _kolomRiwayat)
-              Expanded(flex: bobot, child: Text(nama, style: ZyText.catatan)),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    final gaya = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    return SizedBox(
+      height: 22,
+      child: Row(
+        children: [
+          SizedBox(
+            width: _lebarTanggal,
+            child: Text('TANGGAL', style: gaya, maxLines: 1, softWrap: false),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: _lebarKode,
+            child: Text('KODE', style: gaya, maxLines: 1, softWrap: false),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text('BIAS', style: gaya)),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: _lebarHasil,
+            child: Text('HASIL', style: gaya, textAlign: TextAlign.right),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _BarisRiwayat extends ConsumerWidget {
@@ -185,62 +244,74 @@ class _BarisRiwayat extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider) == analisa.ticker;
-    final teksHasil = teksHasilPendek(analisa.hasil);
+    final teksHasil = teksHasilRiwayat(analisa.hasil);
     return ZyFocusable(
       selected: terpilih,
       radius: 3,
-      semanticLabel: 'Riwayat ${analisa.ticker} ${formatTanggal(analisa.tanggal)}, '
+      semanticLabel:
+          'Riwayat ${analisa.ticker} ${formatTanggal(analisa.tanggal)}, '
           'bias ${analisa.bias?.label ?? 'tidak ada'}, hasil $teksHasil',
-      onTap: () => ref.read(sahamTerpilihProvider.notifier).pilih(analisa.ticker),
+      onTap: () =>
+          ref.read(sahamTerpilihProvider.notifier).pilih(analisa.ticker),
       builder: (context, hover, fokus) => Container(
-        height: 24,
+        height: 26,
         decoration: BoxDecoration(
           color: terpilih
               ? ZyColors.rowSel
-              : (hover ? ZyColors.panel : Colors.transparent),
-          border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
+              : (hover ? ZyColors.bg1 : Colors.transparent),
+          border: const Border(top: BorderSide(color: ZyColors.rowLine)),
         ),
         child: Row(
           children: [
-            Expanded(
-              flex: _kolomRiwayat[0].$2,
+            SizedBox(
+              width: _lebarTanggal,
               child: Text(
-                formatTanggal(analisa.tanggal),
+                tanggalPendek(analisa.tanggal),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.clip,
-                style: ZyText.isiTabelAngka.copyWith(fontSize: 11.5),
-              ),
-            ),
-            Expanded(
-              flex: _kolomRiwayat[1].$2,
-              child: Text(
-                labelKode(analisa.ticker),
                 style: ZyText.isiTabelAngka.copyWith(
-                  fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
+                  fontSize: 11.5,
+                  color: ZyColors.dim,
                 ),
               ),
             ),
-            Expanded(
-              flex: _kolomRiwayat[2].$2,
+            const SizedBox(width: 8),
+            SizedBox(
+              width: _lebarKode,
               child: Text(
-                teksBiasPendek(analisa.bias),
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.clip,
-                style: ZyText.isiTabelRapat,
+                labelKode(analisa.ticker),
+                style: ZyText.isiTabelAngka.copyWith(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Expanded(
-              flex: _kolomRiwayat[3].$2,
               child: Text(
-                teksHasil,
+                teksBiasRiwayat(analisa.bias),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.clip,
-                style: ZyText.isiTabelRapat.copyWith(
+                style: ZyText.isiTabel.copyWith(
+                  color: ZyColors.textBright,
+                  fontSize: 11.5,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: _lebarHasil,
+              child: Text(
+                teksHasil,
+                textAlign: TextAlign.right,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.clip,
+                style: ZyText.isiTabel.copyWith(
                   color: warnaHasil(analisa.hasil),
-                  fontWeight: FontWeight.w600,
+                  fontSize: 11.5,
                 ),
               ),
             ),

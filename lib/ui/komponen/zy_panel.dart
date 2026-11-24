@@ -13,6 +13,7 @@ class ZyPanel extends StatelessWidget {
     required this.judul,
     required this.child,
     this.aksi,
+    this.judulKustom,
     this.padding = const EdgeInsets.all(8),
     super.key,
   });
@@ -25,6 +26,10 @@ class ZyPanel extends StatelessWidget {
 
   /// Widget di kanan header (tag, tombol).
   final Widget? aksi;
+
+  /// Pengganti teks judul di header (mis. judul + kode + tag). [judul] tetap
+  /// dipakai sebagai label Semantics.
+  final Widget? judulKustom;
 
   /// Padding isi.
   final EdgeInsetsGeometry padding;
@@ -52,7 +57,7 @@ class ZyPanel extends StatelessWidget {
               mainAxisSize: terbatas ? MainAxisSize.max : MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(judul: judul, aksi: aksi),
+                _Header(judul: judul, aksi: aksi, judulKustom: judulKustom),
                 if (terbatas)
                   Expanded(child: SingleChildScrollView(child: isi))
                 else
@@ -67,10 +72,15 @@ class ZyPanel extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.judul, required this.aksi});
+  const _Header({
+    required this.judul,
+    required this.aksi,
+    required this.judulKustom,
+  });
 
   final String judul;
   final Widget? aksi;
+  final Widget? judulKustom;
 
   @override
   Widget build(BuildContext context) {
@@ -83,13 +93,15 @@ class _Header extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              judul.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.clip,
-              softWrap: false,
-              style: ZyText.panelJudul,
-            ),
+            child:
+                judulKustom ??
+                Text(
+                  judul.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                  softWrap: false,
+                  style: ZyText.panelJudul,
+                ),
           ),
           ?aksi,
         ],

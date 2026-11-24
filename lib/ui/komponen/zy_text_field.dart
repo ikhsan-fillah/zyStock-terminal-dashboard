@@ -21,6 +21,7 @@ class ZyTextField extends StatefulWidget {
     this.onChanged,
     this.warnaTeks,
     this.labelTampak = true,
+    this.hint,
     super.key,
   });
 
@@ -57,6 +58,9 @@ class ZyTextField extends StatefulWidget {
   /// Apakah [label] digambar di atas kolom. Bila false, label tetap dipakai
   /// Semantics (untuk dua kolom yang berbagi satu judul).
   final bool labelTampak;
+
+  /// Teks petunjuk di dalam kolom saat kosong; null = tanpa petunjuk.
+  final String? hint;
 
   @override
   State<ZyTextField> createState() => _ZyTextFieldState();
@@ -135,10 +139,12 @@ class _ZyTextFieldState extends State<ZyTextField> {
                   : ZyText.isiTabelAngka.copyWith(color: widget.warnaTeks),
               cursorColor: ZyColors.accent,
               cursorWidth: 1.5,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
+                hintText: widget.hint,
+                hintStyle: ZyText.isiTabel.copyWith(color: ZyColors.mute),
               ),
             ),
           ),

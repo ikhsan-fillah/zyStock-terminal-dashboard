@@ -17,10 +17,10 @@ import 'format_swing.dart';
 const int jumlahBarChartSwing = 45;
 
 /// Tinggi chart swing.
-const double tinggiChartSwing = 240;
+const double tinggiChartSwing = 226;
 
-/// Lebar kolom label harga di kanan plot.
-const double _lebarSumbu = 56;
+/// Lebar margin kanan untuk label garis level (TP2, TP1, Entry, SL).
+const double _lebarSumbu = 78;
 
 /// Tinggi baris tanggal di bawah plot.
 const double _tinggiTanggal = 16;
@@ -60,7 +60,10 @@ class ChartSwing extends ConsumerWidget {
         penjelasan: 'Chart analisa tidak bisa digambar tanpa harga.',
       ),
       data: (daftar) {
-        final lengkap = [for (final b in daftar) if (b.lengkap) b];
+        final lengkap = [
+          for (final b in daftar)
+            if (b.lengkap) b,
+        ];
         if (lengkap.isEmpty) {
           return const ZyEmptyState(
             judul: 'Belum ada data harga',
@@ -68,10 +71,11 @@ class ChartSwing extends ConsumerWidget {
           );
         }
         final l = level;
-        final ringkas = 'Chart $jumlahBarChartSwing hari terakhir $kode'
+        final ringkas =
+            'Chart $jumlahBarChartSwing hari terakhir $kode'
             '${l == null ? '' : ', zona entry ${teksLevel(l.zonaBawah)} sampai '
-                '${teksLevel(l.zonaAtas)}, stop loss ${teksLevel(l.sl)}, '
-                'TP1 ${teksLevel(l.tp1)}, TP2 ${teksLevel(l.tp2)}'}';
+                      '${teksLevel(l.zonaAtas)}, stop loss ${teksLevel(l.sl)}, '
+                      'TP1 ${teksLevel(l.tp1)}, TP2 ${teksLevel(l.tp2)}'}';
         return Semantics(
           label: ringkas,
           image: true,
@@ -144,8 +148,8 @@ class PainterChartSwing extends CustomPainter {
   }
 
   void _garisPutus(Canvas canvas, double y, double lebar, Paint cat) {
-    for (var x = 0.0; x < lebar; x += 7) {
-      canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, lebar), y), cat);
+    for (var x = 0.0; x < lebar; x += 8) {
+      canvas.drawLine(Offset(x, y), Offset(math.min(x + 5, lebar), y), cat);
     }
   }
 
@@ -178,31 +182,18 @@ class PainterChartSwing extends CustomPainter {
       terendah: rendah,
     );
 
-    // Grid dan label harga.
     final cat = Paint()
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
-    cat.color = ZyColors.gridLine;
-    for (final nilai in peta.nilaiGrid(5)) {
-      final y = peta.y(nilai);
-      canvas.drawLine(Offset(0, y), Offset(lebarPlot, y), cat);
-      _teks(canvas, teksLevel(nilai.roundToDouble()), Offset(lebarPlot + 6, y - 6),
-          ZyColors.mute);
-    }
 
-    // Zona entry (pita) dengan labelnya.
+    // Zona entry (pita biru tipis), seperti kanvas. Angkanya ada di label
+    // garis Entry dan di kotak Zona entry.
     if (l != null) {
       final atas = peta.y(math.max(l.zonaBawah, l.zonaAtas));
       final bawah = peta.y(math.min(l.zonaBawah, l.zonaAtas));
       canvas.drawRect(
-        Rect.fromLTRB(0, atas, lebarPlot, math.max(bawah, atas + 1)),
-        Paint()..color = ZyColors.accent.withValues(alpha: 0.16),
-      );
-      _teks(
-        canvas,
-        'ZONA ENTRY ${teksLevel(l.zonaBawah)}–${teksLevel(l.zonaAtas)}',
-        Offset(6, atas + 2),
-        ZyColors.accent,
+        Rect.fromLTRB(0, atas, lebarPlot, math.max(bawah, atas + 2)),
+        Paint()..color = ZyColors.accent.withValues(alpha: 0.12),
       );
     }
 
@@ -212,11 +203,17 @@ class PainterChartSwing extends CustomPainter {
       final x = petaX.xTengah(i);
       final naik = b.close! > b.open!;
       final turun = b.close! < b.open!;
-      final warna = naik ? ZyColors.up : (turun ? ZyColors.down : ZyColors.mute);
+      final warna = naik
+          ? ZyColors.up
+          : (turun ? ZyColors.down : ZyColors.mute);
       cat
         ..color = warna
         ..strokeWidth = 1;
-      canvas.drawLine(Offset(x, peta.y(b.high!)), Offset(x, peta.y(b.low!)), cat);
+      canvas.drawLine(
+        Offset(x, peta.y(b.high!)),
+        Offset(x, peta.y(b.low!)),
+        cat,
+      );
       final atasBadan = peta.y(math.max(b.open!, b.close!));
       final bawahBadan = peta.y(math.min(b.open!, b.close!));
       canvas.drawRect(
@@ -237,7 +234,9 @@ class PainterChartSwing extends CustomPainter {
       tanggalAnalisa.day,
     );
     final idx = data.indexWhere(
-      (b) => DateTime.utc(b.tradeDate.year, b.tradeDate.month, b.tradeDate.day) == hari,
+      (b) =>
+          DateTime.utc(b.tradeDate.year, b.tradeDate.month, b.tradeDate.day) ==
+          hari,
     );
     if (idx >= 0) {
       final x = petaX.xTengah(idx);
@@ -245,9 +244,18 @@ class PainterChartSwing extends CustomPainter {
         ..color = ZyColors.dim
         ..strokeWidth = 1;
       for (var y = 0.0; y < tinggiPlot; y += 6) {
-        canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 3, tinggiPlot)), cat);
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x, math.min(y + 3, tinggiPlot)),
+          cat,
+        );
       }
-      _teks(canvas, 'ANALISA', Offset(math.min(x + 4, lebarPlot - 50), 2), ZyColors.dim);
+      _teks(
+        canvas,
+        'ANALISA',
+        Offset(math.min(x + 4, lebarPlot - 50), 2),
+        ZyColors.dim,
+      );
     }
 
     // Garis level berlabel (putus-putus + teks).
@@ -257,23 +265,37 @@ class PainterChartSwing extends CustomPainter {
         final y = peta.y(nilai);
         cat
           ..color = warna
-          ..strokeWidth = 1.2;
+          ..strokeWidth = 1;
         _garisPutus(canvas, y, lebarPlot, cat);
-        _teks(canvas, '$nama ${teksLevel(nilai)}', Offset(lebarPlot - 4, y - 12), warna,
-            rataKanan: true, berat: FontWeight.w600);
+        // Label di margin kanan, sejajar garis (seperti kanvas).
+        _teks(
+          canvas,
+          '$nama ${teksLevel(nilai)}',
+          Offset(lebarPlot + 6, y - 6),
+          warna,
+        );
       }
 
-      garisLevel(l.sl, 'SL', ZyColors.down);
+      garisLevel(l.tp2, 'TP2', ZyColors.up);
       garisLevel(l.tp1, 'TP1', ZyColors.up);
-      garisLevel(l.tp2, 'TP2', ZyColors.tp2);
+      garisLevel((l.zonaBawah + l.zonaAtas) / 2, 'Entry', ZyColors.accent);
+      garisLevel(l.sl, 'SL', ZyColors.down);
     }
 
     // Tanggal awal dan akhir jendela.
-    _teks(canvas, formatTanggal(data.first.tradeDate), Offset(0, tinggiPlot + 2),
-        ZyColors.mute);
-    _teks(canvas, formatTanggal(data.last.tradeDate),
-        Offset(lebarPlot, tinggiPlot + 2), ZyColors.mute,
-        rataKanan: true);
+    _teks(
+      canvas,
+      formatTanggal(data.first.tradeDate),
+      Offset(0, tinggiPlot + 2),
+      ZyColors.mute,
+    );
+    _teks(
+      canvas,
+      formatTanggal(data.last.tradeDate),
+      Offset(lebarPlot, tinggiPlot + 2),
+      ZyColors.mute,
+      rataKanan: true,
+    );
   }
 
   @override

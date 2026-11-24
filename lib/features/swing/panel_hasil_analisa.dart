@@ -10,7 +10,6 @@ import '../../core/swing/umur_analisa.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_empty_state.dart';
-import '../../ui/komponen/zy_honest_warning.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
@@ -21,15 +20,18 @@ import 'data_swing.dart';
 import 'format_swing.dart';
 import 'kartu_level.dart';
 
-/// Keterangan di bawah hasil. Dari panduan P12 tugas 6.
+/// Keterangan di bawah hasil. Dari panduan P12 tugas 6; kalimat pertamanya
+/// sama dengan kanvas ("Skenario, bukan saran investasi.").
 const String keteranganHasil =
     'Skenario, bukan saran investasi. Fundamental dan berita tidak dipakai; '
     'keputusan tetap di kamu. Keyakinan dilaporkan Claude sendiri dan belum '
     'terkalibrasi; nilainya baru berarti setelah dicocokkan dengan hasil nyata '
     'di riwayat.';
 
-/// Panel "Hasil analisa" untuk saham [kode]: analisa terbaru, atau status
-/// kosong yang jujur bila belum ada.
+/// Panel "Hasil analisa" untuk saham [kode], gaya kanvas: header berisi kode,
+/// tag bias, dan tanggal analisa; isi berisi enam kotak level, peringatan umur,
+/// chart, dasar argumen, dan syarat batal. Bila belum ada analisa, keadaan
+/// kosong yang jujur.
 class PanelHasilAnalisa extends ConsumerWidget {
   /// Membuat panel.
   const PanelHasilAnalisa({required this.kode, super.key});
@@ -51,9 +53,11 @@ class PanelHasilAnalisa extends ConsumerWidget {
       );
     }
     final terbaru = ref.watch(swingTerbaruProvider(kode));
+    final analisa = terbaru.value;
     return ZyPanel(
       judul: 'Hasil analisa · $nama',
-      aksi: const ZyTag(ZyTagVarian.manual),
+      judulKustom: _JudulHasil(nama: nama, analisa: analisa),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: terbaru.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(8),
@@ -65,10 +69,53 @@ class PanelHasilAnalisa extends ConsumerWidget {
           status: FreshnessStatus.kosong,
           tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
         ),
-        data: (analisa) => analisa == null
-            ? _BelumAda(nama: nama)
-            : HasilAnalisa(analisa: analisa),
+        data: (a) =>
+            a == null ? _BelumAda(nama: nama) : HasilAnalisa(analisa: a),
       ),
+    );
+  }
+}
+
+/// Header panel hasil: "HASIL ANALISA", kode, tag bias, dan di kanan
+/// "Analisa 14 Nov 2026". Tag bias "BIAS: -" bila bias tidak ada.
+class _JudulHasil extends StatelessWidget {
+  const _JudulHasil({required this.nama, required this.analisa});
+
+  final String nama;
+  final SwingAnalisa? analisa;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = analisa;
+    final hasil = a?.hasil;
+    return Row(
+      children: [
+        const Text('HASIL ANALISA', style: ZyText.panelJudul),
+        const SizedBox(width: 8),
+        Text(
+          nama,
+          style: ZyText.isiTabelAngka.copyWith(
+            color: ZyColors.accent,
+            fontSize: 11,
+          ),
+        ),
+        if (a != null) ...[
+          const SizedBox(width: 8),
+          if (a.bias != null)
+            TagBiasSwing(a.bias!)
+          else
+            const ZyTag(ZyTagVarian.kosong, label: 'BIAS: -'),
+          if (hasil != null && hasil.selesai) ...[
+            const SizedBox(width: 6),
+            TagHasilSwing(hasil),
+          ],
+          const Spacer(),
+          Text(
+            'Analisa ${formatTanggal(a.tanggal)}',
+            style: ZyText.catatan.copyWith(color: ZyColors.mute),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -81,22 +128,33 @@ class _BelumAda extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
-    return ZyEmptyState(
-      judul: 'Belum ada analisa swing untuk $nama',
-      penjelasan: sample
-          ? 'Salin permintaan di atas, lalu pakai "Simulasikan hasil masuk" '
-                'untuk melihat tampilan hasil (data contoh).'
-          : 'Belum ada analisa swing Claude untuk $nama di database. Salin '
-                'permintaan di atas, lalu jalankan di Claude Code.',
-      status: FreshnessStatus.kosong,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 40),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const ZyTag(ZyTagVarian.kosong, label: 'BELUM ADA ANALISA'),
+          const SizedBox(height: 8),
+          Text(
+            sample
+                ? 'Belum pernah ada analisa swing untuk $nama. Salin '
+                      'permintaan di atas, lalu pakai "Simulasikan hasil '
+                      'masuk" untuk melihat tampilan hasil (data contoh).'
+                : 'Belum pernah ada analisa swing untuk $nama. Datanya sudah '
+                      'ada di zyStock, jadi bisa diminta lewat tombol di atas; '
+                      'analisa memakai teknikal dan ML, dan broker bila ada.',
+            textAlign: TextAlign.center,
+            style: ZyText.isiTabel.copyWith(color: ZyColors.dim, height: 1.55),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// Tampilan lengkap satu hasil analisa: keyakinan, level yang bisa diubah,
-/// R:R, bias, tanggal, peringatan umur, chart 45 hari, dasar argumen, syarat
-/// batal, dan keterangan. Level yang tidak lengkap ditulis "-" dan tidak
-/// dilengkapi sendiri.
+/// Isi satu hasil analisa: enam kotak (keyakinan, zona entry, SL, TP1, TP2,
+/// R:R), peringatan umur, chart 45 hari, dasar argumen, dan syarat batal.
+/// Level yang tidak lengkap ditulis "-" dan tidak dilengkapi sendiri.
 class HasilAnalisa extends ConsumerWidget {
   /// Membuat tampilan untuk [analisa].
   const HasilAnalisa({required this.analisa, super.key});
@@ -121,107 +179,69 @@ class HasilAnalisa extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (analisa.bias != null)
-              TagBiasSwing(analisa.bias!)
-            else
-              const ZyTag(ZyTagVarian.kosong, label: 'BIAS: -'),
-            Text(
-              'Analisa per ${formatTanggalHari(analisa.tanggal)}',
-              style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
-            ),
-            TagHasilSwing(analisa.hasil),
-          ],
-        ),
-        const SizedBox(height: 8),
         if (analisa.saran != null)
           KartuLevel(key: ValueKey(analisa.kunci), analisa: analisa)
         else
           BarisLevelKosong(analisa: analisa),
-        if (peringatan != null) ...[
-          const SizedBox(height: 8),
-          ZyHonestWarning(judul: 'UMUR ANALISA', pesan: peringatan),
-        ],
         if (analisa.saran == null) ...[
           const SizedBox(height: 8),
-          const _LevelTidakLengkap(),
+          const _KotakPeringatan(
+            teks: 'Level belum lengkap, R:R tidak dihitung.',
+          ),
         ],
-        if (analisa.catatan != null) ...[
+        if (peringatan != null) ...[
           const SizedBox(height: 8),
-          _CatatanTeks(teks: analisa.catatan!),
+          _KotakPeringatan(teks: peringatan),
         ],
         const SizedBox(height: 8),
-        const Text('Chart 45 hari', style: ZyText.catatan),
-        const SizedBox(height: 4),
         ChartSwing(
           kode: analisa.ticker,
           level: level,
           tanggalAnalisa: analisa.tanggal,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         _ArgumenDanBatal(analisa: analisa),
-        const SizedBox(height: 10),
-        const Text(keteranganHasil, style: ZyText.catatan),
       ],
     );
   }
 }
 
-/// Catatan analisa Claude apa adanya (`technical_note`). Aplikasi tidak
-/// mengambil level dari teks ini; sampai skema B1 ada, level tetap "-".
-class _CatatanTeks extends StatelessWidget {
-  const _CatatanTeks({required this.teks});
+/// Kotak amber satu kalimat (peringatan umur analisa, level belum lengkap).
+class _KotakPeringatan extends StatelessWidget {
+  const _KotakPeringatan({required this.teks});
 
   final String teks;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        border: Border.all(color: ZyColors.line),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('CATATAN CLAUDE (teks utuh)', style: ZyText.catatan),
-          const SizedBox(height: 4),
-          SelectableText(teks, style: ZyText.isiTabelRapat),
-        ],
-      ),
-    );
-  }
-}
-
-/// Penjelasan di bawah enam kotak bila level belum lengkap.
-class _LevelTidakLengkap extends StatelessWidget {
-  const _LevelTidakLengkap();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: ZyColors.bg0,
-        border: Border.all(color: ZyColors.line),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        'Level belum lengkap, R:R tidak dihitung. Hasil ini belum tersimpan '
-        'sebagai kolom terstruktur (swing_analisa); teks Claude ada di bawah.',
-        style: ZyText.isiTabelRapat.copyWith(color: ZyColors.warn),
+    return Semantics(
+      container: true,
+      label: 'Peringatan. $teks',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: ZyColors.warnBoxBg,
+          border: Border.all(color: ZyColors.warnBoxLine),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Text(
+          teks,
+          style: ZyText.isiTabelRapat.copyWith(
+            color: ZyColors.warnBoxText,
+            fontSize: 11,
+            height: 1.45,
+          ),
+        ),
       ),
     );
   }
 }
 
-/// "Dasar argumen" dan "Batal bila": dua kolom bila lebar cukup (desain),
+/// "Dasar argumen" dan "Batal bila": dua kolom bila lebar cukup (kanvas),
 /// bertumpuk bila sempit. Syarat batal dipecah per baris menjadi butir.
+/// Kalimat keterangan ("Skenario, bukan saran investasi...") ada di bawah
+/// kolom "Batal bila", seperti di kanvas.
 class _ArgumenDanBatal extends StatelessWidget {
   const _ArgumenDanBatal({required this.analisa});
 
@@ -243,8 +263,8 @@ class _ArgumenDanBatal extends StatelessWidget {
     final kolomArgumen = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Dasar argumen', style: ZyText.judulIsi),
-        const SizedBox(height: 4),
+        const _JudulKecil('Dasar argumen'),
+        const SizedBox(height: 3),
         if (analisa.argumen.isEmpty)
           const Text(teksKosong, style: ZyText.isiTabel)
         else
@@ -255,21 +275,24 @@ class _ArgumenDanBatal extends StatelessWidget {
     final kolomBatal = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Batal bila', style: ZyText.judulIsi),
-        const SizedBox(height: 4),
+        const _JudulKecil('Batal bila'),
+        const SizedBox(height: 3),
         if (daftarButir.isEmpty)
           const Text(teksKosong, style: ZyText.isiTabel)
         else
           for (final b in daftarButir)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
+              padding: const EdgeInsets.symmetric(vertical: 1.5),
               child: Text(
                 '• $b',
                 style: ZyText.isiTabelRapat.copyWith(
                   color: ZyColors.textBright,
+                  fontSize: 11,
                 ),
               ),
             ),
+        const SizedBox(height: 6),
+        Text(keteranganHasil, style: ZyText.catatan.copyWith(height: 1.45)),
       ],
     );
     return LayoutBuilder(
@@ -293,6 +316,26 @@ class _ArgumenDanBatal extends StatelessWidget {
   }
 }
 
+/// Judul kecil kapital di dalam panel ("DASAR ARGUMEN", "BATAL BILA").
+class _JudulKecil extends StatelessWidget {
+  const _JudulKecil(this.teks);
+
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    teks.toUpperCase(),
+    style: const TextStyle(
+      fontFamily: ZyText.sans,
+      fontFamilyFallback: ZyText.cadangan,
+      fontSize: 10.5,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.63,
+      color: ZyColors.dim,
+    ),
+  );
+}
+
 class _BarisArgumen extends StatelessWidget {
   const _BarisArgumen({required this.argumen});
 
@@ -307,12 +350,12 @@ class _BarisArgumen extends StatelessWidget {
       SumberArgumen.konteks => ZyTagVarian.info,
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 72,
+            width: 70,
             child: Align(
               alignment: Alignment.centerLeft,
               child: ZyTag(varian, label: argumen.sumber.label),
@@ -321,7 +364,10 @@ class _BarisArgumen extends StatelessWidget {
           Expanded(
             child: Text(
               argumen.teks,
-              style: ZyText.isiTabelRapat.copyWith(color: ZyColors.textBright),
+              style: ZyText.isiTabelRapat.copyWith(
+                color: ZyColors.textBright,
+                fontSize: 11,
+              ),
             ),
           ),
         ],

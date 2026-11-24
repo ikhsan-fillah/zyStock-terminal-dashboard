@@ -196,8 +196,8 @@ final brokerLanjutanRepositoryProvider = Provider<BrokerLanjutanRepository>((
   };
 });
 
-/// Repositori swing sesuai mode. Live membaca catatan `analysis_result` (Q6); sample
-/// memakai analisa contoh.
+/// Repositori swing sesuai mode. Live membaca `swing_analisa` (B1); sample memakai
+/// analisa contoh.
 final swingRepositoryProvider = Provider<SwingRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return mode == ModeData.sample

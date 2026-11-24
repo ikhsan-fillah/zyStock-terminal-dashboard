@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/data_contoh/bar_contoh.dart';
 import 'package:zystock/core/status/freshness_status.dart';
-import 'package:zystock/data/models/analysis_result.dart';
 import 'package:zystock/data/models/json_helper.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/harga_repository_live.dart';
@@ -172,22 +171,6 @@ void main() {
   });
 
   group('swing (P12)', () {
-    test('live: catatan teks dibaca utuh, level tidak diarang', () {
-      final a = SwingRepositoryLive.dari(
-        AnalysisResult.fromJson({
-          'id': 'x',
-          'ticker': 'BBCA',
-          'trade_date': '2026-11-23',
-          'technical_note': 'Zona entry: 5.500-5.600',
-          'rule_version': 'swing-claude-v1-2026-11-23',
-        }),
-      );
-      expect(a.ticker, 'BBCA');
-      expect(a.catatan, 'Zona entry: 5.500-5.600');
-      expect(a.saran, isNull);
-      expect(a.zonaBawah, isNull);
-    });
-
     test(
       'swing_analisa: level, keyakinan, argumen, hasil dibaca; nilai aneh null',
       () {

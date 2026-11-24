@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../models/analysis_result.dart';
 import '../models/json_helper.dart';
 import '../models/swing_analisa.dart';
 import 'swing_repository.dart';
@@ -8,18 +7,11 @@ import 'swing_repository.dart';
 /// Implementasi live [SwingRepository]. Hanya membaca; RLS membatasi ke baris
 /// milik pengguna yang sedang login.
 ///
-/// Dua sumber, yang terstruktur lebih dulu:
-/// 1. `swing_analisa` (skema B1, dibuat 23 Nov 2026): level, keyakinan,
-///    argumen, dan hasil sebagai kolom. Ditulis dari sisi Claude/ML.
-/// 2. `analysis_result` dengan `rule_version` diawali [prefiksRuleSwing]:
-///    hanya teks `technical_note`, lewat [SwingAnalisa.catatan]. Level tidak
-///    di-parse dari teks, jadi tetap "-".
-///
-/// Bila ticker dan tanggal sama, baris terstruktur yang dipakai.
+/// Sumber tunggal: `swing_analisa` (skema B1, dibuat 23 Nov 2026), berisi level,
+/// keyakinan, argumen, dan hasil sebagai kolom. Catatan teks bebas di
+/// `analysis_result` tidak dibaca (permintaan Ikhsan 24 Nov 2026): level tidak
+/// pernah diambil dari teks.
 class SwingRepositoryLive implements SwingRepository {
-  /// Awalan `rule_version` untuk analisa swing Claude (bukan catatan ML).
-  static const String prefiksRuleSwing = 'swing-claude';
-
   /// Nama tabel skema B1.
   static const String tabelSwingAnalisa = 'swing_analisa';
 
@@ -32,13 +24,6 @@ class SwingRepositoryLive implements SwingRepository {
   const SwingRepositoryLive(this._klien);
 
   final SupabaseClient _klien;
-
-  /// Menyusun analisa dari satu baris `analysis_result` (catatan teks saja).
-  static SwingAnalisa dari(AnalysisResult r) => SwingAnalisa(
-    ticker: r.ticker,
-    tanggal: r.tradeDate,
-    catatan: r.technicalNote,
-  );
 
   /// Menyusun analisa dari satu baris `swing_analisa`. Nilai yang tidak
   /// dikenali menjadi null, tidak ditebak. Keyakinan di luar 1 sampai 5 juga
@@ -99,27 +84,15 @@ class SwingRepositoryLive implements SwingRepository {
 
   @override
   Future<List<SwingAnalisa>> semua({int batas = 200}) async {
-    final terstruktur = await _klien
+    final baris = await _klien
         .from(tabelSwingAnalisa)
         .select(kolomSwingAnalisa)
         .order('tanggal', ascending: false)
         .order('ticker', ascending: true)
         .limit(batas);
-    final teks = await _klien
-        .from(AnalysisResult.tabel)
-        .select(AnalysisResult.kolomSelect)
-        .like('rule_version', '$prefiksRuleSwing%')
-        .order('trade_date', ascending: false)
-        .order('created_at', ascending: false)
-        .order('id', ascending: false)
-        .limit(batas);
     final per = <String, SwingAnalisa>{};
-    for (final b in terstruktur) {
+    for (final b in baris) {
       final a = dariSwingAnalisa(b);
-      per.putIfAbsent(a.kunci, () => a);
-    }
-    for (final b in teks) {
-      final a = dari(AnalysisResult.fromJson(b));
       per.putIfAbsent(a.kunci, () => a);
     }
     return per.values.toList();

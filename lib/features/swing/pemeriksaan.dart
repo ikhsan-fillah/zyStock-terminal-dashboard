@@ -58,40 +58,46 @@ class PemeriksaanSwing {
 /// Pemeriksaan data [kode] dari provider yang sudah ada (harga, ML, broker).
 /// Berita dimatikan dan Fundamental ditunda, keduanya dilewati. Isinya dari
 /// data nyata, bukan teks tetap.
-final pemeriksaanSwingProvider =
-    Provider.family<PemeriksaanSwing, String>((ref, kode) {
+final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
+  ref,
+  kode,
+) {
   final bar = ref.watch(barUtamaProvider(kode));
   final segar = ref.watch(kesegaranProvider(kode));
   final daftarBar = bar.value;
-  final tanggal = segar.value?.refDate ??
-      ((daftarBar == null || daftarBar.isEmpty) ? null : daftarBar.last.tradeDate);
+  final tanggal =
+      segar.value?.refDate ??
+      ((daftarBar == null || daftarBar.isEmpty)
+          ? null
+          : daftarBar.last.tradeDate);
   final hargaAda = daftarBar != null && daftarBar.isNotEmpty;
 
   final BarisPeriksa harga;
   if (bar.hasError) {
     harga = const BarisPeriksa(
-      label: 'Harga (Yahoo)',
+      label: 'Harga harian (Yahoo)',
       status: FreshnessStatus.kosong,
       tagLabel: 'GAGAL DIBACA',
       keterangan: 'Harga gagal dibaca. Permintaan tidak bisa disalin.',
     );
   } else if (daftarBar == null) {
     harga = const BarisPeriksa(
-      label: 'Harga (Yahoo)',
+      label: 'Harga harian (Yahoo)',
       status: null,
       keterangan: 'Memuat…',
     );
   } else if (daftarBar.isEmpty) {
     harga = BarisPeriksa(
-      label: 'Harga (Yahoo)',
+      label: 'Harga harian (Yahoo)',
       status: FreshnessStatus.kosong,
       keterangan: 'Belum ada data harga $kode. Permintaan tidak bisa disalin.',
     );
   } else {
     harga = BarisPeriksa(
-      label: 'Harga (Yahoo)',
+      label: 'Harga harian (Yahoo)',
       status: segar.value?.statusPanel ?? FreshnessStatus.sebagian,
-      keterangan: 'penutupan ${formatTanggal(tanggal)} · ${daftarBar.length} bar'
+      keterangan:
+          'penutupan ${formatTanggal(tanggal)} · ${daftarBar.length} bar'
           '${segar.value == null ? ' · kesegaran tidak diketahui' : ''}',
     );
   }
@@ -100,28 +106,29 @@ final pemeriksaanSwingProvider =
   final BarisPeriksa skor;
   if (ml.hasError) {
     skor = const BarisPeriksa(
-      label: 'Skor ML',
+      label: 'Skor ML model aktif',
       status: FreshnessStatus.kosong,
       tagLabel: 'GAGAL DIBACA',
       keterangan: 'Skor gagal dibaca; analisa jalan tanpa skor.',
     );
   } else if (ml.value == null) {
     skor = const BarisPeriksa(
-      label: 'Skor ML',
+      label: 'Skor ML model aktif',
       status: null,
       keterangan: 'Memuat…',
     );
   } else if (ml.value!.isEmpty) {
     skor = const BarisPeriksa(
-      label: 'Skor ML',
+      label: 'Skor ML model aktif',
       status: FreshnessStatus.kosong,
       keterangan: 'Tidak tersedia; analisa jalan tanpa skor.',
     );
   } else {
     final terbaru = ml.value!.first.tradeDate;
     skor = BarisPeriksa(
-      label: 'Skor ML',
-      status: statusPrediksi(tanggalPrediksi: terbaru, refDate: tanggal) ??
+      label: 'Skor ML model aktif',
+      status:
+          statusPrediksi(tanggalPrediksi: terbaru, refDate: tanggal) ??
           FreshnessStatus.sebagian,
       keterangan: 'tersedia · skor per ${formatTanggal(terbaru)}',
     );
@@ -131,21 +138,21 @@ final pemeriksaanSwingProvider =
   final BarisPeriksa brokerBaris;
   if (broker.hasError) {
     brokerBaris = const BarisPeriksa(
-      label: 'Broker summary',
+      label: 'Broker summary (Stockbit)',
       status: FreshnessStatus.kosong,
       tagLabel: 'GAGAL DIBACA',
       keterangan: 'Gagal dibaca; dilewati.',
     );
   } else if (broker.value == null) {
     brokerBaris = const BarisPeriksa(
-      label: 'Broker summary',
+      label: 'Broker summary (Stockbit)',
       status: null,
       keterangan: 'Memuat…',
     );
   } else {
     final info = broker.value!;
     brokerBaris = BarisPeriksa(
-      label: 'Broker summary',
+      label: 'Broker summary (Stockbit)',
       status: info.keadaan.status,
       keterangan: switch (info.keadaan) {
         KeadaanBroker.lengkap => 'lengkap; dipakai',
