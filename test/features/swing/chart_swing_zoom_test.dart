@@ -53,6 +53,37 @@ String _teksHari(WidgetTester tester) => tester
     .data!;
 
 void main() {
+  test('isi tooltip: tanggal, B/T/R/P, volume lot, perubahan dengan simbol', () {
+    final bar = _bar(3);
+    final isi = IsiTooltipSwing.dari('BBCA', bar, 1);
+    expect(isi.baris, hasLength(5));
+    expect(isi.baris[1], 'B 5.001   T 5.011');
+    expect(isi.baris[2], 'R 4.991   P 5.006');
+    expect(isi.baris[3], 'Vol 10 lot');
+    expect(isi.baris[4], startsWith('▲ +'));
+  });
+
+  test('isi tooltip bar pertama: perubahan "-" (tidak ada tutup sebelumnya)', () {
+    final isi = IsiTooltipSwing.dari('BBCA', _bar(3), 0);
+    expect(isi.baris[4], '-');
+  });
+
+  testWidgets('hover di atas chart tidak error dan keluar menghapusnya', (
+    tester,
+  ) async {
+    await _pasang(tester);
+    final area = find.byKey(const ValueKey('area-chart-swing'));
+    final tetikus = TestPointer(1, PointerDeviceKind.mouse);
+    await tester.sendEventToBinding(
+      tetikus.hover(tester.getTopLeft(area) + const Offset(120, 80)),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await tester.sendEventToBinding(tetikus.hover(const Offset(-50, -50)));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('awalnya 45 hari bursa terlihat', (tester) async {
     await _pasang(tester);
     expect(_teksHari(tester), '45 hari bursa terlihat');

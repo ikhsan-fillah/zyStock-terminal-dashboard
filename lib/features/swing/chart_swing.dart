@@ -1,18 +1,23 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/chart/peta_koordinat.dart';
 import '../../core/chart/zoom_chart.dart' show zoomDetail;
+import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
+import '../../core/format/perubahan.dart';
 import '../../core/swing/rencana_level.dart';
 import '../../data/models/price_bar.dart';
+import '../../ui/komponen/zy_change_text.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_toggle_group.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
 import '../utama/data_utama.dart';
 import 'format_swing.dart';
 
@@ -24,7 +29,7 @@ const int jumlahBarChartSwing = 45;
 const double tinggiChartSwing = 226;
 
 /// Lebar margin kanan untuk label garis level (TP2, TP1, Entry, SL).
-const double _lebarSumbu = 78;
+const double lebarSumbuChartSwing = 78;
 
 /// Tinggi baris tanggal di bawah plot.
 const double _tinggiTanggal = 16;
@@ -59,7 +64,19 @@ class ChartSwing extends ConsumerStatefulWidget {
 class _ChartSwingState extends ConsumerState<ChartSwing> {
   int _jumlah = jumlahBarChartSwing;
 
-  void _atur(int jumlah) => setState(() => _jumlah = zoomDetail.jepit(jumlah));
+  /// Indeks bar yang ditunjuk mouse (relatif jendela), null = tidak ada.
+  final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    _indeks.dispose();
+    super.dispose();
+  }
+
+  void _atur(int jumlah) {
+    _indeks.value = null;
+    setState(() => _jumlah = zoomDetail.jepit(jumlah));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,24 +144,59 @@ class _ChartSwingState extends ConsumerState<ChartSwing> {
                   );
                 }
               },
-              child: Semantics(
-                label: ringkas,
-                image: true,
-                excludeSemantics: true,
-                child: ExcludeSemantics(
-                  child: SizedBox(
-                    height: tinggiChartSwing,
-                    width: double.infinity,
-                    child: CustomPaint(
-                      painter: PainterChartSwing(
-                        bar: lengkap,
-                        level: widget.level,
-                        tanggalAnalisa: widget.tanggalAnalisa,
-                        jumlah: _jumlah,
+              child: LayoutBuilder(
+                builder: (context, batas) {
+                  final painter = PainterChartSwing(
+                    bar: lengkap,
+                    level: widget.level,
+                    tanggalAnalisa: widget.tanggalAnalisa,
+                    jumlah: _jumlah,
+                  );
+                  final lebarPlot = batas.maxWidth - lebarSumbuChartSwing;
+                  return MouseRegion(
+                    key: const ValueKey('area-chart-swing'),
+                    cursor: SystemMouseCursors.precise,
+                    onHover: (e) => _indeks.value = lebarPlot <= 0
+                        ? null
+                        : PetaX(
+                            lebar: lebarPlot,
+                            jumlah: painter.jendela.length,
+                          ).indeksDariX(e.localPosition.dx),
+                    onExit: (_) => _indeks.value = null,
+                    child: Semantics(
+                      label: ringkas,
+                      image: true,
+                      excludeSemantics: true,
+                      child: ExcludeSemantics(
+                        child: SizedBox(
+                          height: tinggiChartSwing,
+                          width: double.infinity,
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: RepaintBoundary(
+                                  child: CustomPaint(painter: painter),
+                                ),
+                              ),
+                              Positioned.fill(
+                                child: RepaintBoundary(
+                                  child: CustomPaint(
+                                    painter: PainterCrosshairSwing(
+                                      kode: widget.kode,
+                                      bar: lengkap,
+                                      jumlah: _jumlah,
+                                      indeks: _indeks,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],
@@ -214,8 +266,12 @@ class PainterChartSwing extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final data = jendela;
-    if (data.isEmpty || size.width <= _lebarSumbu || size.height <= 40) return;
-    final lebarPlot = size.width - _lebarSumbu;
+    if (data.isEmpty ||
+        size.width <= lebarSumbuChartSwing ||
+        size.height <= 40) {
+      return;
+    }
+    final lebarPlot = size.width - lebarSumbuChartSwing;
     final tinggiPlot = size.height - _tinggiTanggal;
 
     var tinggi = double.negativeInfinity;
@@ -362,4 +418,138 @@ class PainterChartSwing extends CustomPainter {
       lama.level != level ||
       lama.tanggalAnalisa != tanggalAnalisa ||
       lama.jumlah != jumlah;
+}
+
+/// Isi tooltip hover satu bar chart swing: tanggal, B/T/R/P, volume lot, dan
+/// perubahan terhadap tutup sebelumnya dengan ▲▼ dan tanda (bukan hanya warna).
+/// Nilai yang tidak ada ditulis "-".
+class IsiTooltipSwing {
+  /// Membuat isi tooltip.
+  const IsiTooltipSwing({required this.baris, required this.arah});
+
+  /// Menyusun isi untuk bar ke-[indeks] pada [bar] (terlama dulu).
+  factory IsiTooltipSwing.dari(String kode, List<PriceBar> bar, int indeks) {
+    final b = bar[indeks];
+    String h(double? v) => formatHargaKode(kode, v);
+    double? persen;
+    if (indeks > 0 && b.close != null) {
+      final lalu = bar[indeks - 1].close;
+      if (lalu != null && lalu != 0) persen = (b.close! - lalu) / lalu * 100;
+    }
+    persen = bulatkanUntukTampil(persen, 2);
+    final arah = ZyArah.dari(persen);
+    return IsiTooltipSwing(
+      baris: [
+        formatTanggalHari(b.tradeDate),
+        'B ${h(b.open)}   T ${h(b.high)}',
+        'R ${h(b.low)}   P ${h(b.close)}',
+        'Vol ${formatVolumeLot(kode, b.volume)} lot',
+        teksPerubahan(arah, persen),
+      ],
+      arah: arah,
+    );
+  }
+
+  /// Lima baris: tanggal, "B … T …", "R … P …", volume, perubahan.
+  final List<String> baris;
+
+  /// Arah perubahan, untuk warna baris terakhir.
+  final ZyArah arah;
+}
+
+/// Lapisan crosshair (garis tegak) dan tooltip chart swing. Hanya mendengarkan
+/// [indeks], jadi gerak mouse tidak menggambar ulang candle.
+class PainterCrosshairSwing extends CustomPainter {
+  /// Membuat painter. [indeks] relatif jendela [jumlah] bar terakhir.
+  PainterCrosshairSwing({
+    required this.kode,
+    required this.bar,
+    required this.jumlah,
+    required this.indeks,
+  }) : super(repaint: indeks);
+
+  /// Kode saham.
+  final String kode;
+
+  /// Semua bar (terlama dulu, OHLC lengkap).
+  final List<PriceBar> bar;
+
+  /// Jumlah bar terakhir yang digambar.
+  final int jumlah;
+
+  /// Indeks bar yang ditunjuk (relatif jendela), null = tidak ada.
+  final ValueListenable<int?> indeks;
+
+  static final TextStyle _gaya = ZyText.isiTabelAngka.copyWith(
+    fontSize: 11,
+    color: ZyColors.text,
+    height: 1.25,
+  );
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final i = indeks.value;
+    final awal = bar.length <= jumlah ? 0 : bar.length - jumlah;
+    final n = bar.length - awal;
+    final lebarPlot = size.width - lebarSumbuChartSwing;
+    if (i == null || i < 0 || i >= n || lebarPlot <= 0) return;
+    final x = PetaX(lebar: lebarPlot, jumlah: n).xTengah(i);
+    final xPiksel = x.roundToDouble() + 0.5;
+    canvas.drawLine(
+      Offset(xPiksel, 0),
+      Offset(xPiksel, size.height - _tinggiTanggal),
+      Paint()
+        ..color = ZyColors.dim.withValues(alpha: 0.55)
+        ..strokeWidth = 1,
+    );
+
+    final isi = IsiTooltipSwing.dari(kode, bar, awal + i);
+    final painters = <TextPainter>[
+      for (var k = 0; k < isi.baris.length; k++)
+        TextPainter(
+          text: TextSpan(
+            text: isi.baris[k],
+            style: k == isi.baris.length - 1
+                ? _gaya.copyWith(
+                    color: isi.arah.warna,
+                    fontWeight: FontWeight.w600,
+                  )
+                : k == 0
+                ? _gaya.copyWith(fontWeight: FontWeight.w600)
+                : _gaya,
+          ),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout(),
+    ];
+    final lebarIsi = painters.fold<double>(0, (m, t) => math.max(m, t.width));
+    final tinggiIsi = painters.fold<double>(0, (m, t) => m + t.height);
+    const pad = 8.0;
+    final lebar = lebarIsi + pad * 2;
+    final tinggi = tinggiIsi + pad * 2;
+    // Di kanan kursor; pindah ke kiri bila tidak muat.
+    var kiri = x + 14;
+    if (kiri + lebar > lebarPlot) kiri = x - 14 - lebar;
+    kiri = math.max(0, kiri);
+    final kotak = Rect.fromLTWH(kiri, 4, lebar, tinggi);
+    final bentuk = RRect.fromRectAndRadius(kotak, const Radius.circular(4));
+    canvas.drawRRect(bentuk, Paint()..color = ZyColors.rowSel);
+    canvas.drawRRect(
+      bentuk,
+      Paint()
+        ..color = ZyColors.lineControl
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+    var y = kotak.top + pad;
+    for (final t in painters) {
+      t.paint(canvas, Offset(kiri + pad, y));
+      y += t.height;
+      t.dispose();
+    }
+  }
+
+  @override
+  bool shouldRepaint(PainterCrosshairSwing lama) =>
+      !identical(lama.bar, bar) || lama.jumlah != jumlah || lama.kode != kode;
 }
