@@ -41,8 +41,8 @@ class TagJudulContoh extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       ref.watch(appConfigProvider).mode == ModeData.sample
-          ? const ZyTag(ZyTagVarian.info, label: 'JUDUL CONTOH')
-          : const SizedBox.shrink();
+      ? const ZyTag(ZyTagVarian.info, label: 'JUDUL CONTOH')
+      : const SizedBox.shrink();
 }
 
 /// Panel Berita di Utama dan Detail: 5 berita terbaru untuk saham terpilih
@@ -78,17 +78,22 @@ class PanelBerita extends ConsumerWidget {
       ),
       child: switch ((status, berita)) {
         (AsyncError(), _) || (_, AsyncError()) => const ZyEmptyState(
-            judul: 'Berita belum bisa dimuat',
-            penjelasan: 'Terjadi galat saat membaca berita. Panel lain tidak '
-                'terpengaruh.',
-            status: FreshnessStatus.kosong,
-          ),
-        (AsyncData(value: final s), AsyncData(value: final semua)) =>
-          _Isi(status: s, kode: kode, semua: semua, acuan: acuan),
+          judul: 'Berita belum bisa dimuat',
+          penjelasan:
+              'Terjadi galat saat membaca berita. Panel lain tidak '
+              'terpengaruh.',
+          status: FreshnessStatus.kosong,
+        ),
+        (AsyncData(value: final s), AsyncData(value: final semua)) => _Isi(
+          status: s,
+          kode: kode,
+          semua: semua,
+          acuan: acuan,
+        ),
         _ => const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text('Memuat berita…', style: ZyText.catatan),
-          ),
+          padding: EdgeInsets.all(8),
+          child: Text('Memuat berita…', style: ZyText.catatan),
+        ),
       },
     );
   }
@@ -111,25 +116,25 @@ class _Isi extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (status) {
       FreshnessStatus.dimatikan => const ZyEmptyState(
-          judul: 'Pengambilan berita dimatikan',
-          penjelasan: pesanBeritaDimatikan,
-          status: FreshnessStatus.dimatikan,
-        ),
+        judul: 'Pengambilan berita dimatikan',
+        penjelasan: pesanBeritaDimatikan,
+        status: FreshnessStatus.dimatikan,
+      ),
       FreshnessStatus.kosong => const ZyEmptyState(
-          judul: 'Belum ada berita',
-          penjelasan: 'Tabel berita kosong. Kosong berarti tidak ada yang '
-              'terambil, bukan berarti tidak ada kabar.',
-          status: FreshnessStatus.kosong,
-        ),
+        judul: 'Belum ada berita',
+        penjelasan:
+            'Tabel berita kosong. Kosong berarti tidak ada yang '
+            'terambil, bukan berarti tidak ada kabar.',
+        status: FreshnessStatus.kosong,
+      ),
       // segar, sebagian, dan basi sama-sama menampilkan baris; basi diredupkan
       // (bukan disembunyikan) dan tag di header menyebut statusnya.
       FreshnessStatus.segar ||
       FreshnessStatus.sebagian ||
-      FreshnessStatus.basi =>
-        Opacity(
-          opacity: status == FreshnessStatus.basi ? 0.6 : 1,
-          child: _Daftar(kode: kode, semua: semua, acuan: acuan),
-        ),
+      FreshnessStatus.basi => Opacity(
+        opacity: status == FreshnessStatus.basi ? 0.6 : 1,
+        child: _Daftar(kode: kode, semua: semua, acuan: acuan),
+      ),
     };
   }
 }
@@ -222,9 +227,8 @@ class _CakupanBerita extends ConsumerWidget {
       acuan,
       hariDiambil: ref.watch(hariDiambilBeritaProvider(kode)).value,
     );
-    final dalam = [
-      for (final h in hari) ?h.jumlah,
-    ].fold<int>(0, (a, b) => a + b);
+    final dalam = [for (final h in hari) ?h.jumlah]
+        .fold<int>(0, (a, b) => a + b);
     final r = hitungSentimen([
       for (final b in berita)
         if (tanggalTerbit(b) case final t? when !t.isBefore(hari.first.tanggal))
@@ -300,7 +304,8 @@ class BarSentimen extends StatelessWidget {
             ),
           );
     return Semantics(
-      label: 'Sentimen: ${r.positif} positif, ${r.netral} netral, '
+      label:
+          'Sentimen: ${r.positif} positif, ${r.netral} netral, '
           '${r.negatif} negatif, ${r.belumDinilai} belum dinilai',
       excludeSemantics: true,
       child: Row(
@@ -322,20 +327,20 @@ class _LihatSemua extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ZyFocusable(
-        radius: 3,
-        semanticLabel: 'Lihat semua berita ${labelKode(kode)}',
-        onTap: () => context
-            .go('$rutBerita?saham=${Uri.encodeQueryComponent(kode)}'),
-        builder: (context, hover, fokus) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-          child: Text(
-            'Lihat semua →',
-            style: ZyText.catatan.copyWith(
-              color: hover || fokus ? ZyColors.text : ZyColors.accent,
-            ),
-          ),
+    radius: 3,
+    semanticLabel: 'Lihat semua berita ${labelKode(kode)}',
+    onTap: () =>
+        context.go('$rutBerita?saham=${Uri.encodeQueryComponent(kode)}'),
+    builder: (context, hover, fokus) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+      child: Text(
+        'Lihat semua →',
+        style: ZyText.catatan.copyWith(
+          color: hover || fokus ? ZyColors.text : ZyColors.accent,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Satu baris berita di panel. Bisa diklik: membuka halaman Berita dengan
@@ -348,37 +353,39 @@ class _BarisBerita extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ZyFocusable(
-        radius: 3,
-        semanticLabel: 'Buka berita ${berita.title} di halaman Berita',
-        onTap: () => context.go(
-          '$rutBerita?saham=${Uri.encodeQueryComponent(kode)}'
-          '&id=${Uri.encodeQueryComponent(berita.id)}',
-        ),
-        builder: (context, hover, fokus) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        decoration: BoxDecoration(
-          color: hover || fokus ? ZyColors.rowSel : Colors.transparent,
-          border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 78,
-              child: Text(formatTerbit(berita.publishedAt),
-                  style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim)),
+    radius: 3,
+    semanticLabel: 'Buka berita ${berita.title} di halaman Berita',
+    onTap: () => context.go(
+      '$rutBerita?saham=${Uri.encodeQueryComponent(kode)}'
+      '&id=${Uri.encodeQueryComponent(berita.id)}',
+    ),
+    builder: (context, hover, fokus) => Container(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: hover || fokus ? ZyColors.rowSel : Colors.transparent,
+        border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 78,
+            child: Text(
+              formatTerbit(berita.publishedAt),
+              style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim),
             ),
-            Expanded(
-              child: Text(
-                berita.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: ZyText.isiTabel,
-              ),
+          ),
+          Expanded(
+            child: Text(
+              berita.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: ZyText.isiTabel,
             ),
-            const SizedBox(width: 6),
-            TandaSentimen(labelEfektif(berita)),
-          ],
-        ),
-        ),
-      );
+          ),
+          const SizedBox(width: 6),
+          TandaSentimen(labelEfektif(berita)),
+        ],
+      ),
+    ),
+  );
 }

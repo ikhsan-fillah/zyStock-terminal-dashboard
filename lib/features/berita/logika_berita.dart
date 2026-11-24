@@ -131,13 +131,12 @@ class FilterBerita {
     ({SentimenLabel? nilai})? sentimen,
     PeriodeBerita? periode,
     SumberBerita? sumber,
-  }) =>
-      FilterBerita(
-        saham: saham ?? this.saham,
-        sentimen: sentimen != null ? sentimen.nilai : this.sentimen,
-        periode: periode ?? this.periode,
-        sumber: sumber ?? this.sumber,
-      );
+  }) => FilterBerita(
+    saham: saham ?? this.saham,
+    sentimen: sentimen != null ? sentimen.nilai : this.sentimen,
+    periode: periode ?? this.periode,
+    sumber: sumber ?? this.sumber,
+  );
 }
 
 /// Label efektif: berita tanpa label dianggap belum dinilai, bukan netral.
@@ -262,9 +261,7 @@ List<HariBerita> beritaPerHari(
     final t = tanggalTerbit(b);
     if (t != null) hitung[t] = (hitung[t] ?? 0) + 1;
   }
-  return [
-    for (final t in tanggal) (tanggal: t, jumlah: hitung[t]),
-  ];
+  return [for (final t in tanggal) (tanggal: t, jumlah: hitung[t])];
 }
 
 /// Status sumber berita.
@@ -304,6 +301,53 @@ String formatTerbit(DateTime? waktu) {
   final jam = w.hour.toString().padLeft(2, '0');
   final menit = w.minute.toString().padLeft(2, '0');
   return '${w.day} ${namaBulanSingkat(w.month)} $jam:$menit';
+}
+
+/// Jam terbit WIB untuk kolom feed: "14:05", "-" bila tidak ada.
+String jamTerbit(DateTime? waktu) {
+  if (waktu == null) return teksKosong;
+  final w = waktu.toUtc().add(const Duration(hours: 7));
+  return '${w.hour.toString().padLeft(2, '0')}:'
+      '${w.minute.toString().padLeft(2, '0')}';
+}
+
+/// Tanggal terbit WIB singkat untuk kolom feed: "17 Nov", "-" bila tidak ada.
+String tanggalTerbitSingkat(DateTime? waktu) {
+  if (waktu == null) return teksKosong;
+  final w = waktu.toUtc().add(const Duration(hours: 7));
+  return '${w.day} ${namaBulanSingkat(w.month)}';
+}
+
+/// Waktu terbit untuk pratinjau: "17 Nov 2026 · 18:39 WIB", "-" bila tidak ada.
+String formatTerbitPratinjau(DateTime? waktu) {
+  if (waktu == null) return teksKosong;
+  return '${formatTanggal(tanggalWib(waktu))} · ${formatWib(waktu)}';
+}
+
+/// Membersihkan cuplikan RSS: membuang tag HTML, mengurai entitas umum, dan
+/// merapikan spasi. RSS Google News mengirim cuplikan berupa HTML (tautan dan
+/// font), yang tidak boleh tampil mentah. Hasil kosong menjadi null.
+String? bersihkanCuplikan(String? mentah) {
+  if (mentah == null) return null;
+  var t = mentah.replaceAll(RegExp(r'<[^>]*>'), ' ');
+  const entitas = {
+    '&nbsp;': ' ',
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&#39;': "'",
+    '&apos;': "'",
+  };
+  entitas.forEach((k, v) => t = t.replaceAll(k, v));
+  t = t.replaceAllMapped(RegExp(r'&#(\d+);'), (m) {
+    final kode = int.tryParse(m[1]!);
+    return kode == null || kode < 32 || kode > 0x10FFFF
+        ? ' '
+        : String.fromCharCode(kode);
+  });
+  t = t.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return t.isEmpty ? null : t;
 }
 
 /// Waktu terbit lengkap untuk pratinjau: "Sel 17 Nov 2026 · 14:05 WIB".
@@ -385,7 +429,8 @@ HargaSekitarBerita? hargaSekitarBerita(
 }) {
   final ada = [
     for (final b in bar)
-      if (b.tutup != null && b.tutup!.isFinite) (tanggal: b.tanggal, tutup: b.tutup!),
+      if (b.tutup != null && b.tutup!.isFinite)
+        (tanggal: b.tanggal, tutup: b.tutup!),
   ];
   var i = -1;
   for (var k = 0; k < ada.length; k++) {
@@ -402,8 +447,9 @@ HargaSekitarBerita? hargaSekitarBerita(
     indeksBerita: i - awal,
     tanggalHariBursa: ada[i].tanggal,
     perubahanHariBerita: i > 0 ? ubah(ada[i].tutup, ada[i - 1].tutup) : null,
-    perubahanSesudah:
-        sesudah < ada.length ? ubah(ada[sesudah].tutup, ada[i].tutup) : null,
+    perubahanSesudah: sesudah < ada.length
+        ? ubah(ada[sesudah].tutup, ada[i].tutup)
+        : null,
   );
 }
 
@@ -429,7 +475,8 @@ List<HariBerita> beritaPerHariBedaNol(
       (
         tanggal: h.tanggal,
         jumlah:
-            h.jumlah ?? ((hariDiambil?.contains(h.tanggal) ?? false) ? 0 : null),
+            h.jumlah ??
+            ((hariDiambil?.contains(h.tanggal) ?? false) ? 0 : null),
       ),
   ];
 }
@@ -456,10 +503,7 @@ RegExp _polaNama(String nama) {
       .replaceAll(RegExp(r'\s*Tbk\.?\s*$', caseSensitive: false), '')
       .trim();
   final bagian = inti.split(RegExp(r'\s+')).map(RegExp.escape).join(r'\s+');
-  return RegExp(
-    '(?<![A-Za-z0-9])$bagian(?![A-Za-z0-9])',
-    caseSensitive: false,
-  );
+  return RegExp('(?<![A-Za-z0-9])$bagian(?![A-Za-z0-9])', caseSensitive: false);
 }
 
 /// Apakah [judul] benar-benar menyebut saham [kode]. Cocok bila kode ada

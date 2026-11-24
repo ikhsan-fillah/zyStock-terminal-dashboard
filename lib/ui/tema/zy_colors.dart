@@ -139,6 +139,13 @@ abstract final class ZyColors {
   /// Batang turun redup.
   static const Color volDown = Color(0xFF8F4343);
 
+  // Panel statistik Berita (kanvas Berita).
+  /// Segmen netral pada bar sentimen per saham.
+  static const Color beritaNetral = Color(0xFF6E7F95);
+
+  /// Batang berita per hari (selain hari terbaru).
+  static const Color beritaBatang = Color(0xFF3B4B5E);
+
   // Tab Orbit (kanvas 3D, 1c).
   /// Latar kanvas Orbit.
   static const Color orbitLatar = Color(0xFF05080C);

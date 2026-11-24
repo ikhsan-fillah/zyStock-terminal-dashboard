@@ -81,7 +81,7 @@ void main() {
     // 5. Berita.
     await _ketik(tester, 'NEWS BBCA');
     expect(find.byType(LayarBerita), findsOneWidget);
-    expect(find.text('FEED BERITA'), findsOneWidget);
+    expect(find.text('BERITA'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'halaman berita');
   });
 }

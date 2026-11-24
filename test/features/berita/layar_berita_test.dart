@@ -101,7 +101,7 @@ void main() {
       await _pasang(tester, isi: const LayarBerita());
       for (final j in [
         'FILTER',
-        'FEED BERITA',
+        'BERITA',
         'PRATINJAU',
         'SENTIMEN 7 HARI · IHSG & WATCHLIST',
         'BERITA PER HARI · 14 HARI BURSA',
@@ -109,7 +109,7 @@ void main() {
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
       }
-      expect(find.text('Terbit WIB'), findsOneWidget);
+      expect(find.text('TERBIT (WIB)'), findsOneWidget);
       expect(find.text('JUDUL CONTOH'), findsWidgets);
       expect(find.text('Buka di situs sumber ↗'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -130,27 +130,27 @@ void main() {
         of: find.text('PRATINJAU'),
         matching: find.byType(SizedBox),
       ).first).width, 420);
-      expect(ukuran('FEED BERITA').height, greaterThan(0));
+      expect(ukuran('BERITA').height, greaterThan(0));
     });
 
     testWidgets('filter Sentimen "? Belum dinilai": hanya yang belum dinilai',
         (tester) async {
       await _pasang(tester, isi: const LayarBerita());
       // Sebelum disaring, ada berita dengan label lain.
-      expect(find.text('▲ POSITIF'), findsWidgets);
+      expect(find.text('▲ positif'), findsWidgets);
       await tester.tap(find.widgetWithText(ZyButton, '? Belum dinilai'));
       await tester.pumpAndSettle();
       // Hanya feed yang diperiksa: panel sentimen memang menampilkan semua label.
       final feed = find.ancestor(
-        of: find.text('FEED BERITA'),
+        of: find.text('BERITA'),
         matching: find.byType(ZyPanel),
       );
       Finder dalamFeed(String t) =>
           find.descendant(of: feed, matching: find.text(t));
-      expect(dalamFeed('? BELUM DINILAI'), findsWidgets);
-      expect(dalamFeed('▲ POSITIF'), findsNothing);
-      expect(dalamFeed('▼ NEGATIF'), findsNothing);
-      expect(dalamFeed('◆ NETRAL'), findsNothing);
+      expect(dalamFeed('? belum dinilai'), findsWidgets);
+      expect(dalamFeed('▲ positif'), findsNothing);
+      expect(dalamFeed('▼ negatif'), findsNothing);
+      expect(dalamFeed('◆ netral'), findsNothing);
     });
 
     testWidgets('filter Sumber CNBC mengurangi baris', (tester) async {
@@ -192,6 +192,21 @@ void main() {
       expect(chip('Kode lain'), findsNothing);
     });
 
+    testWidgets('kolom "Cari kode lain": 4 huruf valid, selain itu galat',
+        (tester) async {
+      await _pasang(tester, isi: const LayarBerita());
+      await tester.enterText(find.byType(TextField), 'ab');
+      await tester.tap(find.widgetWithText(ZyButton, 'Pilih'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kode IDX harus 4 huruf.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'tlkm');
+      await tester.tap(find.widgetWithText(ZyButton, 'Pilih'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kode IDX harus 4 huruf.'), findsNothing);
+      final tombol = tester.widget<ZyButton>(find.widgetWithText(ZyButton, 'TLKM'));
+      expect(tombol.selected, isTrue);
+    });
+
     testWidgets('hari tanpa berita ditulis "-", bukan 0', (tester) async {
       await _pasang(tester, isi: const LayarBerita());
       expect(
@@ -212,18 +227,18 @@ void main() {
           TandaSentimen(SentimenLabel.belumDinilai),
         ]),
       );
-      expect(find.text('◆ NETRAL'), findsOneWidget);
-      expect(find.text('? BELUM DINILAI'), findsOneWidget);
+      expect(find.text('◆ netral'), findsOneWidget);
+      expect(find.text('? belum dinilai'), findsOneWidget);
       bool adaGarisPutus(Finder dalam) => find
           .descendant(of: dalam, matching: find.byType(CustomPaint))
           .evaluate()
           .any((e) => (e.widget as CustomPaint).foregroundPainter != null);
       final tagBelum = find.ancestor(
-        of: find.text('? BELUM DINILAI'),
+        of: find.text('? belum dinilai'),
         matching: find.byType(Semantics),
       ).first;
       final tagNetral = find.ancestor(
-        of: find.text('◆ NETRAL'),
+        of: find.text('◆ netral'),
         matching: find.byType(Semantics),
       ).first;
       expect(adaGarisPutus(tagBelum), isTrue);
@@ -300,9 +315,9 @@ void main() {
           child: IsiPratinjauBerita(berita: _berita('a')),
         ),
       );
-      expect(find.text('Saham -'), findsOneWidget);
+      expect(find.text('Saham'), findsOneWidget);
       expect(find.text(pesanTanpaHarga), findsOneWidget);
-      expect(find.text('? BELUM DINILAI'), findsOneWidget);
+      expect(find.text('? belum dinilai'), findsOneWidget);
       // Tanpa cuplikan dan ringkasan, kotaknya tidak muncul.
       expect(find.text('CUPLIKAN RSS'), findsNothing);
       expect(find.text('RINGKASAN AI'), findsNothing);
@@ -319,7 +334,7 @@ void main() {
         ),
       );
       expect(find.text(keteranganHargaBerita), findsOneWidget);
-      expect(find.text('Hari berita vs hari sebelumnya'), findsOneWidget);
+      expect(find.text('Tutup hari berita vs hari sebelumnya'), findsOneWidget);
       expect(find.textContaining('hari bursa sesudahnya vs hari berita'),
           findsOneWidget);
     });
@@ -468,7 +483,7 @@ void main() {
       );
       // Tanpa log pengambilan: hari kosong "-", bukan 0.
       expect(find.text('-'), findsWidgets);
-      expect(find.textContaining('dinilai'), findsOneWidget);
+      expect(find.textContaining('dari 14 dinilai'), findsOneWidget);
     });
 
     testWidgets('CUAN: peringatan salah cocok tampil', (tester) async {

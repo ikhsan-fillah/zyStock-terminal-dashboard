@@ -28,15 +28,10 @@ const int batasBeritaDimuat = 300;
 
 /// Semua berita (terbaru dulu). Kosong tanpa membaca database bila fitur
 /// dimatikan. Tanpa pengulangan otomatis: galat ditampilkan di panel.
-final beritaSemuaProvider = FutureProvider<List<NewsItem>>(
-  (ref) async {
-    if (!ref.watch(beritaAktifProvider)) return const [];
-    return ref
-        .watch(beritaRepositoryProvider)
-        .berita(batas: batasBeritaDimuat);
-  },
-  retry: (_, _) => null,
-);
+final beritaSemuaProvider = FutureProvider<List<NewsItem>>((ref) async {
+  if (!ref.watch(beritaAktifProvider)) return const [];
+  return ref.watch(beritaRepositoryProvider).berita(batas: batasBeritaDimuat);
+}, retry: (_, _) => null);
 
 /// Tanggal acuan hari bursa: tanggal bar IHSG terbaru bila ada; selain itu
 /// tanggal terbit berita terbaru (WIB); selain itu hari kerja terakhir sebelum
@@ -58,25 +53,27 @@ final tanggalAcuanBeritaProvider = Provider<DateTime>((ref) {
 final statusBeritaProvider = Provider<AsyncValue<FreshnessStatus>>((ref) {
   final dinyalakan = ref.watch(beritaAktifProvider);
   final acuan = ref.watch(tanggalAcuanBeritaProvider);
-  return ref.watch(beritaSemuaProvider).whenData(
-        (semua) => statusBerita(
-          dinyalakan: dinyalakan,
-          semua: semua,
-          acuan: acuan,
-        ),
+  return ref
+      .watch(beritaSemuaProvider)
+      .whenData(
+        (semua) =>
+            statusBerita(dinyalakan: dinyalakan, semua: semua, acuan: acuan),
       );
 });
 
 /// Pembuka tautan. Bawaannya membuka di browser sistem (mode eksternal,
 /// tanpa WebView). Uji menimpanya agar tidak membuka apa pun.
 final bukaTautanProvider = Provider<Future<bool> Function(Uri)>(
-  (ref) => (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+  (ref) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
 
 /// Tanggal yang tercatat diambil di log pengambilan berita untuk satu kode. Gagal baca atau
 /// berita dimatikan: himpunan kosong, jadi hari tanpa berita ditulis "-".
-final hariDiambilBeritaProvider =
-    FutureProvider.family<Set<DateTime>, String>((ref, kode) async {
+final hariDiambilBeritaProvider = FutureProvider.family<Set<DateTime>, String>((
+  ref,
+  kode,
+) async {
   if (!ref.watch(beritaAktifProvider)) return const {};
   try {
     return await ref.watch(logBeritaRepositoryProvider).hariDiambil(kode);

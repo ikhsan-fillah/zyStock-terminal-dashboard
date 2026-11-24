@@ -192,6 +192,27 @@ void main() {
           'Sel 17 Nov 2026 · 14:05 WIB');
     });
 
+    test('jam dan tanggal terbit WIB untuk kolom feed', () {
+      final t = DateTime.utc(2026, 11, 17, 11, 39);
+      expect(jamTerbit(t), '18:39');
+      expect(tanggalTerbitSingkat(t), '17 Nov');
+      expect(formatTerbitPratinjau(t), '17 Nov 2026 · 18:39 WIB');
+      expect(jamTerbit(null), '-');
+      expect(tanggalTerbitSingkat(null), '-');
+    });
+
+    test('bersihkanCuplikan: tag HTML dibuang, entitas diurai', () {
+      expect(
+        bersihkanCuplikan('<a href="https://x.id/a?b=1" target="_blank">IHSG '
+            'Rebound &amp; Naik</a>&nbsp;&nbsp;<font color="#6f6f6f">investor.id'
+            '</font>'),
+        'IHSG Rebound & Naik investor.id',
+      );
+      expect(bersihkanCuplikan('Harga &#39;naik&#39;'), "Harga 'naik'");
+      expect(bersihkanCuplikan('<br>  '), isNull);
+      expect(bersihkanCuplikan(null), isNull);
+    });
+
     test('filterDariParameter', () {
       expect(filterDariParameter(null), FilterSaham.semua);
       expect(filterDariParameter('  '), FilterSaham.semua);

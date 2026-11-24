@@ -24,6 +24,7 @@ class ZyButton extends StatelessWidget {
     this.varian = ZyButtonVarian.sekunder,
     this.kecil = false,
     this.besar = false,
+    this.penuh = false,
     this.selected,
     this.semanticLabel,
     super.key,
@@ -44,6 +45,9 @@ class ZyButton extends StatelessWidget {
   /// Ukuran besar (tinggi 30, setinggi judul kode saham 26 px), untuk tombol
   /// yang sebaris dengan judul besar. Menang atas [kecil].
   final bool besar;
+
+  /// Melebar mengisi lebar induknya (tombol satu baris penuh).
+  final bool penuh;
 
   /// Status terpilih bila ini tombol toggle; null bila bukan.
   final bool? selected;
@@ -94,7 +98,7 @@ class ZyButton extends StatelessWidget {
           ),
           // Row (bukan alignment) agar lebar mengikuti isi, tidak melebar.
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: penuh ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
