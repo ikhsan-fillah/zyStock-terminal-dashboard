@@ -354,6 +354,7 @@ void main() {
         config: _live,
         repo: const _RepoDilarang(),
         isi: const LayarBerita(),
+        tambahan: [beritaDinyalakanProvider.overrideWithValue(false)],
       );
       expect(find.textContaining('DIMATIKAN'), findsWidgets);
       expect(find.text('Pengambilan berita dimatikan'), findsWidgets);
@@ -369,6 +370,7 @@ void main() {
         config: _live,
         repo: const _RepoDilarang(),
         isi: const PanelBerita(),
+        tambahan: [beritaDinyalakanProvider.overrideWithValue(false)],
       );
       expect(find.text(pesanBeritaDimatikan), findsOneWidget);
       expect(find.text('Lihat semua →'), findsNothing);
