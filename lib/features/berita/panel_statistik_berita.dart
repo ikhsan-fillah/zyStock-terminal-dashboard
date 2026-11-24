@@ -38,35 +38,41 @@ class PenjagaStatusBerita extends ConsumerWidget {
     final status = ref.watch(statusBeritaProvider);
     final berita = ref.watch(beritaSemuaProvider);
     final acuan = ref.watch(tanggalAcuanBeritaProvider);
-    return switch ((status, berita)) {
-      (AsyncError(), _) || (_, AsyncError()) => const ZyEmptyState(
-        judul: 'Berita belum bisa dimuat',
-        penjelasan: 'Terjadi galat saat membaca berita.',
-        status: FreshnessStatus.kosong,
-      ),
-      (AsyncData(value: final s), AsyncData(value: final semua)) => switch (s) {
-        FreshnessStatus.dimatikan => const ZyEmptyState(
-          judul: 'Pengambilan berita dimatikan',
-          penjelasan: pesanBeritaDimatikan,
-          status: FreshnessStatus.dimatikan,
-        ),
-        FreshnessStatus.kosong => const ZyEmptyState(
-          judul: 'Belum ada berita',
-          penjelasan:
-              'Tabel berita kosong. Kosong berarti tidak ada yang '
-              'terambil, bukan berarti tidak ada kabar.',
+    // Nilai lama tetap tampil selama dibaca ulang (pembaruan otomatis), jadi
+    // panel tidak berkedip menjadi "Memuat".
+    final s = status.value;
+    final semua = berita.value;
+    if (s == null || semua == null) {
+      if (status.hasError || berita.hasError) {
+        return const ZyEmptyState(
+          judul: 'Berita belum bisa dimuat',
+          penjelasan: 'Terjadi galat saat membaca berita.',
           status: FreshnessStatus.kosong,
-        ),
-        FreshnessStatus.segar ||
-        FreshnessStatus.sebagian ||
-        FreshnessStatus.basi => Opacity(
-          opacity: s == FreshnessStatus.basi ? 0.6 : 1,
-          child: isi(context, semua, acuan),
-        ),
-      },
-      _ => const Padding(
+        );
+      }
+      return const Padding(
         padding: EdgeInsets.all(8),
         child: Text('Memuat berita…', style: ZyText.catatan),
+      );
+    }
+    return switch (s) {
+      FreshnessStatus.dimatikan => const ZyEmptyState(
+        judul: 'Pengambilan berita dimatikan',
+        penjelasan: pesanBeritaDimatikan,
+        status: FreshnessStatus.dimatikan,
+      ),
+      FreshnessStatus.kosong => const ZyEmptyState(
+        judul: 'Belum ada berita',
+        penjelasan:
+            'Tabel berita kosong. Kosong berarti tidak ada yang '
+            'terambil, bukan berarti tidak ada kabar.',
+        status: FreshnessStatus.kosong,
+      ),
+      FreshnessStatus.segar ||
+      FreshnessStatus.sebagian ||
+      FreshnessStatus.basi => Opacity(
+        opacity: s == FreshnessStatus.basi ? 0.6 : 1,
+        child: isi(context, semua, acuan),
       ),
     };
   }

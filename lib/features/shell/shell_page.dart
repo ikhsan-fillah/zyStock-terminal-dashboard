@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../ui/tema/zy_colors.dart';
 import 'bar_perintah.dart';
 import 'bar_status.dart';
+import 'pembaru_live.dart';
 import 'tab_halaman.dart';
 
 /// Lebar minimum tata letak (piksel logis). Di bawahnya area digulir
@@ -77,28 +78,28 @@ class _ShellPageState extends State<ShellPage> {
       ],
     );
 
-    return Shortcuts(
-      shortcuts: const {
-        SingleActivator(LogicalKeyboardKey.slash): _FokusPerintahIntent(),
-      },
-      child: Actions(
-        actions: {
-          _FokusPerintahIntent: _FokusPerintahAction(_fokusPerintah),
+    return PembaruData(
+      child: Shortcuts(
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.slash): _FokusPerintahIntent(),
         },
-        child: Scaffold(
-          backgroundColor: ZyColors.bg0,
-          body: LayoutBuilder(
-            builder: (context, batas) {
-              if (batas.maxWidth >= lebarMinimumShell) return isi;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: lebarMinimumShell,
-                  height: batas.maxHeight,
-                  child: isi,
-                ),
-              );
-            },
+        child: Actions(
+          actions: {_FokusPerintahIntent: _FokusPerintahAction(_fokusPerintah)},
+          child: Scaffold(
+            backgroundColor: ZyColors.bg0,
+            body: LayoutBuilder(
+              builder: (context, batas) {
+                if (batas.maxWidth >= lebarMinimumShell) return isi;
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: lebarMinimumShell,
+                    height: batas.maxHeight,
+                    child: isi,
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

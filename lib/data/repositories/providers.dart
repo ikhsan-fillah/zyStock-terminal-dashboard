@@ -11,6 +11,7 @@ import 'berita_repository.dart';
 import 'berita_repository_contoh.dart';
 import 'berita_repository_live.dart';
 import 'log_berita_repository.dart';
+import 'penanda_berita_repository.dart';
 import 'log_berita_repository_contoh.dart';
 import 'log_berita_repository_live.dart';
 import 'broker_lanjutan_repository.dart';
@@ -235,3 +236,9 @@ final orbitRepositoryProvider = Provider<OrbitRepository>((ref) {
     null => OrbitRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
+
+/// Penanda perubahan berita untuk pembaruan otomatis (hanya mode live; klien
+/// Supabase baru dibaca saat dipakai).
+final penandaBeritaRepositoryProvider = Provider<PenandaBeritaRepository>(
+  (ref) => PenandaBeritaRepository(ref.watch(supabaseClientProvider)),
+);
