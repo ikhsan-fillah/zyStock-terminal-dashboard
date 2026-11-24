@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/idx/kode_saham.dart';
+import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/permintaan.dart';
 import '../../core/swing/umur_analisa.dart';
 import '../../ui/komponen/zy_button.dart';
@@ -102,16 +103,6 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
     ];
     return ZyPanel(
       judul: 'Saham',
-      judulKustom: Row(
-        children: [
-          const Text('SAHAM', style: ZyText.panelJudul),
-          const Spacer(),
-          Text(
-            'umur analisa',
-            style: ZyText.catatan.copyWith(color: ZyColors.mute),
-          ),
-        ],
-      ),
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,6 +140,7 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
                     ),
             ),
           ),
+          const _JudulKolomDaftar(),
           if (tampil.isEmpty)
             const Padding(
               padding: EdgeInsets.all(12),
@@ -198,7 +190,19 @@ class _BarisSaham extends ConsumerWidget {
     final String ringkasUmur;
     if (analisa != null) {
       final tgl = tanggalPendek(analisa.tanggal);
-      if (umur == null) {
+      final hasil = analisa.hasil;
+      if (hasil != null && hasil.selesai) {
+        // Analisa selesai: tag memuat hasilnya (✓ TP1, ✓ TP2, ✗ CL, ◆
+        // SIDEWAYS). Tanggal yang tampil adalah tanggal analisa.
+        sub = '$tgl · ${namaHasilLegenda(hasil)}';
+        tag = switch (hasil) {
+          HasilSwing.tp1 => const ZyTag(ZyTagVarian.segar, label: '✓ TP1'),
+          HasilSwing.tp2 => const ZyTag(ZyTagVarian.segar, label: '✓ TP2'),
+          HasilSwing.cutLoss => const ZyTag(ZyTagVarian.basi, label: '✗ CL'),
+          _ => const ZyTag(ZyTagVarian.kosong, label: '◆ SIDEWAYS'),
+        };
+        ringkasUmur = 'selesai, ${namaHasilLegenda(hasil)}';
+      } else if (umur == null) {
         sub = tgl;
         tag = const ZyTag(ZyTagVarian.kosong, label: '-');
         ringkasUmur = 'umur tidak diketahui';
@@ -263,6 +267,32 @@ class _BarisSaham extends ConsumerWidget {
             tag,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Baris judul kolom daftar: KODE, ANALISA TERAKHIR, STATUS.
+class _JudulKolomDaftar extends StatelessWidget {
+  const _JudulKolomDaftar();
+
+  @override
+  Widget build(BuildContext context) {
+    final gaya = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    return Container(
+      height: 26,
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(width: 48, child: Text('KODE', style: gaya)),
+          const SizedBox(width: 8),
+          Expanded(child: Text('ANALISA TERAKHIR', style: gaya)),
+          Text('STATUS', style: gaya),
+        ],
       ),
     );
   }

@@ -22,6 +22,7 @@ class ZyTextField extends StatefulWidget {
     this.warnaTeks,
     this.labelTampak = true,
     this.hint,
+    this.tinggi = 30,
     super.key,
   });
 
@@ -61,6 +62,9 @@ class ZyTextField extends StatefulWidget {
 
   /// Teks petunjuk di dalam kolom saat kosong; null = tanpa petunjuk.
   final String? hint;
+
+  /// Tinggi kolom (bawaan 30).
+  final double tinggi;
 
   @override
   State<ZyTextField> createState() => _ZyTextFieldState();
@@ -109,7 +113,7 @@ class _ZyTextFieldState extends State<ZyTextField> {
           const SizedBox(height: 4),
         ],
         Container(
-          height: 30,
+          height: widget.tinggi,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: ZyColors.bg0,

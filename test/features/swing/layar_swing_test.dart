@@ -159,12 +159,16 @@ void main() {
     testWidgets('kalimat memakai tanggal penutupan data, bukan jam komputer',
         (tester) async {
       await _pasang(tester);
-      // Kalimat tidak ditampilkan; ia hanya disalin ke clipboard.
+      // Kalimat baru tampil (di kartu kecil) setelah tombol ditekan.
       expect(find.text(_kalimatBbca), findsNothing);
       final disalin = _clipboardTiruan(tester);
       await tester.tap(find.text('Minta analisa'));
       await tester.pumpAndSettle();
-      expect(find.text(_kalimatBbca), findsNothing);
+      expect(find.text(_kalimatBbca), findsOneWidget);
+      expect(
+        find.text('Tempel kalimat ini ke Claude Code di folder proyek zyStock:'),
+        findsOneWidget,
+      );
       expect(disalin(), _kalimatBbca);
       expect(_kalimatBbca, contains('per penutupan 17 Nov 2026'));
       expect(_kalimatBbca, contains('Simpan hasilnya ke $targetSimpanSwing.'));
@@ -173,14 +177,14 @@ void main() {
     testWidgets('hasil lengkap: keyakinan, level, R:R, chart, argumen, batal',
         (tester) async {
       await _pasang(tester);
-      expect(find.text('Keyakinan Claude'), findsOneWidget);
+      expect(find.text('Keputusan Claude'), findsOneWidget);
       expect(find.textContaining('/5'), findsOneWidget);
       for (final k in ['Zona entry bawah', 'Zona entry atas', 'Stop loss', 'TP 1', 'TP 2']) {
         expect(_kolom(k), findsOneWidget, reason: k);
       }
       expect(find.text('R : R (TP1 / TP2)'), findsOneWidget);
       expect(find.text('DASAR ARGUMEN'), findsOneWidget);
-      for (final t in ['TEKNIKAL', 'ML', 'BROKER', 'KONTEKS']) {
+      for (final t in ['TEKNIKAL', 'ML', 'BROKER · KONTEKS']) {
         expect(find.text(t), findsOneWidget, reason: t);
       }
       expect(find.text('BATAL BILA'), findsOneWidget);
@@ -233,11 +237,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('MENUNGGU · MANUAL'), findsOneWidget);
 
-      await tester.tap(find.text('Simulasikan hasil masuk (khusus mockup)'));
+      await tester.tap(find.text('Simulasikan hasil masuk (mockup)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('MENUNGGU · MANUAL'), findsNothing);
       expect(find.textContaining('Belum pernah ada analisa swing untuk BBRI'), findsNothing);
-      expect(find.text('Keyakinan Claude'), findsOneWidget);
+      expect(find.text('Keputusan Claude'), findsOneWidget);
     });
   });
 
@@ -255,7 +259,9 @@ void main() {
       expect(find.text('Setel ulang ke saran Claude'), findsOneWidget);
       final teksRrBaru = tester.widget<Text>(find.textContaining(RegExp(r'^1:')).first).data;
       expect(teksRrBaru, isNot(teksRrAsli), reason: 'R:R ikut berubah');
-      expect(teksRrBaru, '1:0,1 / 1:0,1');
+      expect(teksRrBaru, '1:0,1');
+      expect(find.textContaining(RegExp(r'^1:')), findsNWidgets(2),
+          reason: 'dua kotak R : R (TP1 dan TP2)');
 
       await tester.tap(find.text('Setel ulang ke saran Claude'));
       await tester.pumpAndSettle();
@@ -325,12 +331,10 @@ void main() {
           ),
         ),
       ));
-      expect(find.textContaining('n = 4.'), findsOneWidget);
-      expect(find.text('3 analisa masih berjalan dan belum dihitung'), findsOneWidget);
+      expect(find.text('4'), findsWidgets, reason: 'n di tengah donat');
       expect(find.text('selesai'), findsOneWidget);
       expect(find.textContaining('terlalu kecil'), findsNothing);
-      expect(find.textContaining('Di bawah 30 (ambang USULAN)'), findsOneWidget);
-      expect(find.textContaining('Definisi USULAN'), findsOneWidget);
+      expect(find.textContaining('di bawah 30 (ambang USULAN)'), findsOneWidget);
       // Legenda memuat simbol dan teks, bukan hanya warna.
       for (final k in ['TP1 tercapai', 'TP2 tercapai', 'Sideways', 'Cut loss']) {
         expect(find.text(k), findsOneWidget, reason: k);
@@ -345,29 +349,30 @@ void main() {
           body: SizedBox(width: 340, child: IsiDonat(ringkasan: RingkasanHasil())),
         ),
       ));
-      expect(find.text('n = -.'), findsOneWidget);
+      expect(find.text('-'), findsWidgets);
       expect(find.text('Belum ada analisa swing'), findsOneWidget);
       expect(find.text('0'), findsNothing);
       expect(find.textContaining('0%'), findsNothing);
       expect(find.textContaining('PERHATIAN'), findsNothing);
     });
 
-    testWidgets('hanya berjalan: n = - dan jumlah berjalan disebut', (tester) async {
+    testWidgets('hanya berjalan: donat "-", bukan angka 0', (tester) async {
       await tester.pumpWidget(const MaterialApp(
         home: Scaffold(
           body: SizedBox(width: 340, child: IsiDonat(ringkasan: RingkasanHasil(berjalan: 2))),
         ),
       ));
-      expect(find.text('n = -.'), findsOneWidget);
-      expect(find.text('2 analisa masih berjalan dan belum dihitung'), findsOneWidget);
+      expect(find.text('-'), findsWidgets);
+      expect(find.text('0'), findsNothing);
     });
 
     testWidgets('riwayat memuat Tanggal, Kode, Bias, Hasil dari data contoh',
         (tester) async {
       await _pasang(tester);
-      for (final h in ['TANGGAL', 'KODE', 'BIAS', 'HASIL']) {
+      for (final h in ['TANGGAL', 'BIAS', 'HASIL']) {
         expect(find.text(h), findsOneWidget, reason: h);
       }
+      expect(find.text('KODE'), findsNWidgets(2), reason: 'daftar saham dan riwayat');
       expect(find.textContaining(RegExp(r'analisa . gulir$')), findsOneWidget);
       expect(find.textContaining(RegExp(r'^(▲ naik|◆ menunggu)$')), findsWidgets);
       expect(find.textContaining(RegExp(r'^(berjalan|[✓✗◆] )')), findsWidgets);
@@ -451,10 +456,9 @@ void main() {
         find.textContaining('Belum pernah ada analisa swing untuk BBCA'),
         findsOneWidget,
       );
-      expect(find.text('n = -.'), findsOneWidget);
       expect(find.text('Belum ada riwayat'), findsOneWidget);
       expect(find.textContaining('Simulasikan hasil masuk'), findsNothing);
-      expect(find.text('Keyakinan Claude'), findsNothing);
+      expect(find.text('Keputusan Claude'), findsNothing);
       expect(find.text('BELUM'), findsWidgets);
       // Tombol salin tetap hidup: permintaan bisa dibawa ke Claude Code.
       final disalin = _clipboardTiruan(tester);

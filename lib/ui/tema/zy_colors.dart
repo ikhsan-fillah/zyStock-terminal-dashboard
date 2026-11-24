@@ -112,6 +112,16 @@ abstract final class ZyColors {
   /// Tag teknikal: teks.
   static const Color tagTeknikalFg = Color(0xFF5AAEFF);
 
+  // Kotak "Batal bila".
+  /// Latar kotak "Batal bila" (merah gelap).
+  static const Color batalBg = Color(0xFF160D0F);
+
+  /// Garis kotak "Batal bila".
+  static const Color batalGaris = Color(0xFF4A2024);
+
+  /// Teks isi kotak "Batal bila".
+  static const Color batalTeks = Color(0xFFE3C4C6);
+
   // Peringatan jujur.
   /// Kotak peringatan jujur: latar.
   static const Color warnBoxBg = Color(0xFF2A2410);

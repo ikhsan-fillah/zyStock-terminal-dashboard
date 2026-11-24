@@ -61,8 +61,10 @@ class PanelDonatHasil extends ConsumerWidget {
   }
 }
 
-/// Isi panel donat: ring, legenda, "n = N", peringatan, dan catatan. Tanpa
-/// analisa sama sekali ring menampilkan "-" dan ada status kosong.
+/// Isi panel donat gaya kanvas: donat besar di tengah, legenda (kotak warna,
+/// nama, cacah, persen) di bawahnya. Tanpa analisa selesai donat menampilkan
+/// "-" dan ada status kosong. Peringatan amber hanya muncul bila n kecil
+/// (ambang USULAN); angka n ada di tengah donat.
 class IsiDonat extends StatelessWidget {
   /// Membuat isi untuk [ringkasan].
   const IsiDonat({required this.ringkasan, super.key});
@@ -74,63 +76,14 @@ class IsiDonat extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = ringkasan;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          children: [
-            DonatHasil(ringkasan: r),
-            const SizedBox(width: 12),
-            Expanded(child: LegendaDonat(ringkasan: r)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // Kotak amber "n = N." seperti kanvas; bila n kecil, alasannya
-        // ditulis di kotak yang sama (ambang USULAN).
-        Semantics(
-          container: true,
-          label: r.selesai == 0
-              ? 'n tidak ada'
-              : 'n = ${formatInt(r.selesai)}'
-                    '${r.nKecil ? ', di bawah $ambangNKecilSwing' : ''}',
-          excludeSemantics: true,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-            decoration: BoxDecoration(
-              color: ZyColors.warnBoxBg,
-              border: Border.all(color: ZyColors.warnBoxLine),
-              borderRadius: BorderRadius.circular(3),
-            ),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: r.selesai == 0
-                        ? 'n = -.'
-                        : 'n = ${formatInt(r.selesai)}.',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  if (r.selesai > 0 && r.nKecil)
-                    const TextSpan(
-                      text:
-                          ' Di bawah $ambangNKecilSwing (ambang USULAN); '
-                          'persentase belum bisa dipercaya.',
-                    ),
-                ],
-              ),
-              style: ZyText.isiTabelRapat.copyWith(
-                color: ZyColors.warnBoxText,
-                fontSize: 11,
-                height: 1.5,
-              ),
-            ),
-          ),
-        ),
-        if (r.berjalan > 0) ...[
-          const SizedBox(height: 6),
-          Text(pesanMasihBerjalan(r.berjalan), style: ZyText.catatan),
-        ],
+        const SizedBox(height: 4),
+        DonatHasil(ringkasan: r, ukuran: 190),
+        const SizedBox(height: 14),
+        SizedBox(width: 165, child: LegendaDonat(ringkasan: r)),
         if (r.total == 0) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           const ZyEmptyState(
             judul: 'Belum ada analisa swing',
             penjelasan:
@@ -138,10 +91,44 @@ class IsiDonat extends StatelessWidget {
                 'setelah ada analisa yang selesai.',
             status: FreshnessStatus.kosong,
           ),
+        ] else if (r.selesai > 0 && r.nKecil) ...[
+          const SizedBox(height: 10),
+          _KotakNKecil(n: r.selesai),
         ],
-        const SizedBox(height: 6),
-        const Text(catatanDefinisiHasil, style: ZyText.catatan),
       ],
+    );
+  }
+}
+
+/// Kotak amber bila n analisa selesai di bawah ambang (USULAN).
+class _KotakNKecil extends StatelessWidget {
+  const _KotakNKecil({required this.n});
+
+  final int n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: pesanNKecil(n),
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        decoration: BoxDecoration(
+          color: ZyColors.warnBoxBg,
+          border: Border.all(color: ZyColors.warnBoxLine),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Text(
+          pesanNKecil(n),
+          style: ZyText.isiTabelRapat.copyWith(
+            color: ZyColors.warnBoxText,
+            fontSize: 11,
+            height: 1.5,
+          ),
+        ),
+      ),
     );
   }
 }

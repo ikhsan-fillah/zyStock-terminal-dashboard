@@ -119,12 +119,12 @@ class KartuMenunggu extends StatelessWidget {
   }
 }
 
-/// Chip pemeriksaan data sebelum jalan (gaya kanvas "ANALISA"): satu chip per
-/// sumber dengan ikon bentuk, nama, dan keterangan; di akhir baris, status
-/// permintaan setelah kalimat disalin dan (mode sample) tombol simulasi. Bila
-/// penyalinan gagal, kartu berisi kalimat ditampilkan supaya bisa diblok.
+/// Pemeriksaan data sebelum jalan (gaya kanvas "ANALISA"): satu chip per
+/// sumber dengan ikon bentuk, nama, dan keterangan. Setelah kalimat disalin,
+/// kartu kecil berisi petunjuk, kalimat yang bisa digulir dan diblok, status
+/// penyalinan, dan (mode sample) tombol simulasi.
 class PemeriksaanData extends ConsumerWidget {
-  /// Membuat chip untuk saham [kode] (bukan indeks).
+  /// Membuat bagian untuk saham [kode] (bukan indeks).
   const PemeriksaanData({required this.kode, super.key});
 
   /// Kode saham.
@@ -138,39 +138,22 @@ class PemeriksaanData extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(bottom: 6),
-          child: Text(
-            'PEMERIKSAAN DATA',
-            style: TextStyle(
-              fontFamily: ZyText.sans,
-              fontFamilyFallback: ZyText.cadangan,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.63,
-              color: ZyColors.dim,
-            ),
+        const Text(
+          'PEMERIKSAAN DATA',
+          style: TextStyle(
+            fontFamily: ZyText.sans,
+            fontFamilyFallback: ZyText.cadangan,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
+            color: ZyColors.mute,
           ),
         ),
+        const SizedBox(height: 6),
         Wrap(
-          spacing: 8,
+          spacing: 6,
           runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (final b in periksa.baris) _ChipPeriksa(baris: b),
-            if (menunggu != null && menunggu.tersalin)
-              _StatusMenunggu(permintaan: menunggu),
-            if (menunggu != null && sample)
-              ZyButton(
-                label: 'Simulasikan hasil masuk (khusus mockup)',
-                kecil: true,
-                onPressed: periksa.hargaAda
-                    ? () => ref
-                          .read(simulasiSwingProvider.notifier)
-                          .masukkan(kode)
-                    : null,
-              ),
-          ],
+          children: [for (final b in periksa.baris) _ChipPeriksa(baris: b)],
         ),
         if (!periksa.hargaAda) ...[
           const SizedBox(height: 6),
@@ -179,9 +162,15 @@ class PemeriksaanData extends ConsumerWidget {
             style: ZyText.catatan.copyWith(color: ZyColors.warn),
           ),
         ],
-        if (menunggu != null && !menunggu.tersalin) ...[
-          const SizedBox(height: 8),
-          KartuMenunggu(permintaan: menunggu),
+        if (menunggu != null) ...[
+          const SizedBox(height: 6),
+          _KartuTempel(
+            permintaan: menunggu,
+            onSimulasi: sample && periksa.hargaAda
+                ? () => ref.read(simulasiSwingProvider.notifier).masukkan(kode)
+                : null,
+            tampilSimulasi: sample,
+          ),
         ],
       ],
     );
@@ -211,23 +200,26 @@ class _ChipPeriksa extends StatelessWidget {
           '${baris.label}: ${status?.label ?? 'memuat'}, ${baris.keterangan}',
       excludeSemantics: true,
       child: Container(
-        height: 26,
+        height: 22,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: ZyColors.bg0,
-          border: Border.all(color: ZyColors.lineControl),
-          borderRadius: BorderRadius.circular(4),
+          color: ZyColors.bg1,
+          border: Border.all(color: ZyColors.line),
+          borderRadius: BorderRadius.circular(3),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(ikon, style: ZyText.isiTabelAngka.copyWith(color: warna)),
+            Text(
+              ikon,
+              style: ZyText.isiTabelAngka.copyWith(color: warna, fontSize: 11),
+            ),
             const SizedBox(width: 6),
             Text(
               baris.label,
               style: ZyText.isiTabel.copyWith(
                 color: ZyColors.textBright,
-                fontSize: 11.5,
+                fontSize: 11,
               ),
             ),
             const SizedBox(width: 6),
@@ -242,36 +234,75 @@ class _ChipPeriksa extends StatelessWidget {
   }
 }
 
-/// Chip status setelah kalimat berhasil disalin: tag MENUNGGU · MANUAL dan
-/// "Tersalin ke clipboard ✓", tanpa menampilkan kalimatnya.
-class _StatusMenunggu extends StatelessWidget {
-  const _StatusMenunggu({required this.permintaan});
+/// Kartu kecil setelah tombol "Minta analisa" ditekan: petunjuk, kalimat
+/// permintaan (maks. 2 baris, bisa digulir dan diblok), hasil penyalinan, dan
+/// tombol simulasi bergaris putus (hanya mode sample).
+class _KartuTempel extends StatelessWidget {
+  const _KartuTempel({
+    required this.permintaan,
+    required this.onSimulasi,
+    required this.tampilSimulasi,
+  });
 
   final PermintaanSwing permintaan;
+  final VoidCallback? onSimulasi;
+  final bool tampilSimulasi;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      label: 'Menunggu, manual. $pesanTersalin',
-      excludeSemantics: true,
+    final ok = permintaan.tersalin;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: ZyColors.bg1,
+        border: Border.all(color: ZyColors.lineControl),
+        borderRadius: BorderRadius.circular(3),
+      ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ZyTag(
-            ZyTagVarian.manual,
-            label: 'MENUNGGU · MANUAL',
-            ikon: '◐',
-          ),
-          const SizedBox(width: 6),
-          Text(
-            pesanTersalin,
-            style: ZyText.isiTabelRapat.copyWith(
-              color: ZyColors.tagSegarFg,
-              fontWeight: FontWeight.w600,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tempel kalimat ini ke Claude Code di folder proyek '
+                  'zyStock:',
+                  style: ZyText.catatan.copyWith(height: 1.5),
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 32),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      permintaan.kalimat,
+                      style: ZyText.isiTabelAngka.copyWith(
+                        fontSize: 10.5,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    ok ? pesanTersalin : pesanGagalSalin,
+                    style: ZyText.catatan.copyWith(
+                      color: ok ? ZyColors.up : ZyColors.tagNegFg,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          if (tampilSimulasi) ...[
+            const SizedBox(width: 10),
+            ZyButton(
+              label: 'Simulasikan hasil masuk (mockup)',
+              kecil: true,
+              onPressed: onSimulasi,
+            ),
+          ],
         ],
       ),
     );
