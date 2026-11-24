@@ -57,15 +57,31 @@ void main() {
   group('bangunKalimatPermintaan', () {
     final tanggal = DateTime.utc(2026, 11, 17);
 
-    test('sama dengan templat Lampiran C.7 dengan kode dan tanggal terisi', () {
+    test('templat Lampiran C.7 dengan kode dan tanggal terisi, lalu rincian '
+        'simpan ke swing_analisa', () {
       expect(
         bangunKalimatPermintaan('BBCA', tanggal),
         'Analisa swing saham BBCA (IDX) dari data zyStock per penutupan '
         '17 Nov 2026: harga Yahoo, skor ML model aktif, dan broker summary '
         'bila ada. Beri bias, zona entry, stop loss, TP1, TP2, tingkat '
         'keyakinan, dasar argumen per sumber, dan syarat batal. '
-        'Simpan hasilnya ke analysis_result.',
+        'Simpan hasilnya ke swing_analisa. $rincianSimpanSwing',
       );
+    });
+
+    test('rincian simpan menyebut semua kolom swing_analisa dan nilai sahnya',
+        () {
+      for (final kolom in [
+        'ticker', 'tanggal', 'rule_version', 'bias', 'zona_bawah',
+        'zona_atas', 'sl', 'tp1', 'tp2', 'keyakinan', 'argumen',
+        'syarat_batal', 'hasil', 'user_id', //
+      ]) {
+        expect(rincianSimpanSwing, contains(kolom));
+      }
+      expect(rincianSimpanSwing, contains('naik atau menunggu_konfirmasi'));
+      expect(rincianSimpanSwing, contains('1 sampai 5'));
+      expect(bangunKalimatPermintaan('BBCA', tanggal),
+          isNot(contains('analysis_result')));
     });
 
     test('kode dan tanggal masuk ke kalimat; kode dinormalkan', () {
@@ -81,10 +97,10 @@ void main() {
     });
 
     test('target simpan satu konstanta yang bisa diganti (Q7)', () {
-      expect(targetSimpanSwing, 'analysis_result');
+      expect(targetSimpanSwing, 'swing_analisa');
       expect(
         bangunKalimatPermintaan('BBCA', tanggal, targetSimpan: 'tabel_baru'),
-        endsWith('Simpan hasilnya ke tabel_baru.'),
+        contains('Simpan hasilnya ke tabel_baru.'),
       );
     });
   });

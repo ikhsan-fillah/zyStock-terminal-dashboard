@@ -150,7 +150,7 @@ void main() {
       await _pasang(tester);
       expect(find.text(_kalimatBbca), findsOneWidget);
       expect(_kalimatBbca, contains('per penutupan 17 Nov 2026'));
-      expect(_kalimatBbca, endsWith('Simpan hasilnya ke $targetSimpanSwing.'));
+      expect(_kalimatBbca, contains('Simpan hasilnya ke $targetSimpanSwing.'));
     });
 
     testWidgets('hasil lengkap: keyakinan, level, R:R, chart, argumen, batal',
