@@ -5,7 +5,6 @@ import '../shell/saham_terpilih.dart';
 import 'daftar_saham_swing.dart';
 import 'panel_donat_riwayat.dart';
 import 'panel_hasil_analisa.dart';
-import 'panel_minta_analisa.dart';
 
 /// Ukuran tata letak Analisa swing (Lampiran C.10), dalam piksel logis.
 abstract final class UkuranSwing {
@@ -49,11 +48,7 @@ class LayarSwing extends ConsumerWidget {
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PanelMintaAnalisa(kode: kode),
-                  const SizedBox(height: j),
-                  PanelHasilAnalisa(kode: kode),
-                ],
+                children: [PanelAnalisa(kode: kode)],
               ),
             ),
           ),

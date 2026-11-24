@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/broker/keadaan_broker.dart';
-import '../../core/format/format_tanggal.dart';
 import '../../core/ml/status_prediksi.dart';
 import '../../core/status/freshness_status.dart';
 import '../detail/broker/data_broker.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
+import '../../core/format/format_angka.dart';
+import 'format_swing.dart';
 
 /// Satu baris "Pemeriksaan data sebelum jalan".
 class BarisPeriksa {
@@ -93,12 +94,14 @@ final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
       keterangan: 'Belum ada data harga $kode. Permintaan tidak bisa disalin.',
     );
   } else {
+    final statusHarga = segar.value?.statusPanel ?? FreshnessStatus.sebagian;
     harga = BarisPeriksa(
       label: 'Harga harian (Yahoo)',
-      status: segar.value?.statusPanel ?? FreshnessStatus.sebagian,
-      keterangan:
-          'penutupan ${formatTanggal(tanggal)} · ${daftarBar.length} bar'
-          '${segar.value == null ? ' · kesegaran tidak diketahui' : ''}',
+      status: statusHarga,
+      keterangan: tanggal == null
+          ? teksKosong
+          : '${tanggalPendek(tanggal)} · '
+                '${segar.value == null ? 'kesegaran tidak diketahui' : statusHarga.label.toLowerCase()}',
     );
   }
 
@@ -130,7 +133,7 @@ final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
       status:
           statusPrediksi(tanggalPrediksi: terbaru, refDate: tanggal) ??
           FreshnessStatus.sebagian,
-      keterangan: 'tersedia · skor per ${formatTanggal(terbaru)}',
+      keterangan: '${tanggalPendek(terbaru)} · tersedia',
     );
   }
 
@@ -155,12 +158,12 @@ final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
       label: 'Broker summary (Stockbit)',
       status: info.keadaan.status,
       keterangan: switch (info.keadaan) {
-        KeadaanBroker.lengkap => 'lengkap; dipakai',
-        KeadaanBroker.sebagian => 'sebagian; diabaikan',
+        KeadaanBroker.lengkap => 'lengkap · dipakai',
+        KeadaanBroker.sebagian => 'sebagian · diabaikan',
         KeadaanBroker.basi =>
-          'tertinggal ${info.hariTertinggal} hari bursa; diabaikan',
-        KeadaanBroker.kosong => 'belum ada data; dilewati',
-        KeadaanBroker.bukanWatchlist => 'bukan watchlist broker; tak masalah',
+          'tertinggal ${info.hariTertinggal} hari bursa · diabaikan',
+        KeadaanBroker.kosong => 'belum ada data · dilewati',
+        KeadaanBroker.bukanWatchlist => 'bukan watchlist broker · tak masalah',
       },
     );
   }
@@ -173,13 +176,13 @@ final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
       const BarisPeriksa(
         label: 'Berita',
         status: FreshnessStatus.dimatikan,
-        keterangan: 'pengambilan berita dimatikan; dilewati',
+        keterangan: 'dimatikan · dilewati',
       ),
       const BarisPeriksa(
         label: 'Fundamental',
         status: FreshnessStatus.dimatikan,
         tagLabel: 'DITUNDA',
-        keterangan: 'ditunda; dilewati',
+        keterangan: 'ditunda · dilewati',
       ),
     ],
     tanggalPenutupan: tanggal,

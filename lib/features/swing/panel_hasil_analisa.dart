@@ -14,11 +14,13 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../../core/swing/permintaan.dart';
 import '../utama/data_utama.dart';
 import 'chart_swing.dart';
 import 'data_swing.dart';
 import 'format_swing.dart';
 import 'kartu_level.dart';
+import 'panel_minta_analisa.dart';
 
 /// Keterangan di bawah hasil. Dari panduan P12 tugas 6; kalimat pertamanya
 /// sama dengan kanvas ("Skenario, bukan saran investasi.").
@@ -28,13 +30,14 @@ const String keteranganHasil =
     'terkalibrasi; nilainya baru berarti setelah dicocokkan dengan hasil nyata '
     'di riwayat.';
 
-/// Panel "Hasil analisa" untuk saham [kode], gaya kanvas: header berisi kode,
-/// tag bias, dan tanggal analisa; isi berisi enam kotak level, peringatan umur,
-/// chart, dasar argumen, dan syarat batal. Bila belum ada analisa, keadaan
-/// kosong yang jujur.
-class PanelHasilAnalisa extends ConsumerWidget {
+/// Panel "Analisa" untuk saham [kode], gaya kanvas terbaru: satu panel.
+/// Header berisi kode, tag bias, tanggal analisa, dan tombol "Minta analisa";
+/// isi berisi chip pemeriksaan data, lalu (bila ada analisa) enam kotak level,
+/// peringatan umur, chart, dasar argumen, dan syarat batal. Bila belum ada
+/// analisa, keadaan kosong yang jujur.
+class PanelAnalisa extends ConsumerWidget {
   /// Membuat panel.
-  const PanelHasilAnalisa({required this.kode, super.key});
+  const PanelAnalisa({required this.kode, super.key});
 
   /// Kode saham terpilih.
   final String kode;
@@ -44,43 +47,65 @@ class PanelHasilAnalisa extends ConsumerWidget {
     final nama = labelKode(kode);
     if (isIndeks(kode)) {
       return ZyPanel(
-        judul: 'Hasil analisa · $nama',
+        judul: 'Analisa · $nama',
         child: const ZyEmptyState(
-          judul: 'Belum ada analisa swing',
-          penjelasan: 'IHSG adalah indeks; analisa swing hanya untuk saham.',
+          judul: 'Analisa swing hanya untuk saham',
+          penjelasan: pesanIndeksBukanSaham,
           status: FreshnessStatus.kosong,
         ),
       );
     }
     final terbaru = ref.watch(swingTerbaruProvider(kode));
-    final analisa = terbaru.value;
     return ZyPanel(
-      judul: 'Hasil analisa · $nama',
-      judulKustom: _JudulHasil(nama: nama, analisa: analisa),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: terbaru.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(8),
-          child: Text('Memuat analisa…', style: ZyText.catatan),
-        ),
-        error: (_, _) => const ZyEmptyState(
-          judul: 'Analisa gagal dibaca',
-          penjelasan: 'Riwayat analisa swing tidak bisa dibaca saat ini.',
-          status: FreshnessStatus.kosong,
-          tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
-        ),
-        data: (a) =>
-            a == null ? _BelumAda(nama: nama) : HasilAnalisa(analisa: a),
+      judul: 'Analisa · $nama',
+      judulKustom: _JudulAnalisa(
+        kode: kode,
+        nama: nama,
+        analisa: terbaru.value,
+      ),
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            child: PemeriksaanData(kode: kode),
+          ),
+          const Divider(height: 1, thickness: 1, color: ZyColors.line),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: terbaru.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(8),
+                child: Text('Memuat analisa…', style: ZyText.catatan),
+              ),
+              error: (_, _) => const ZyEmptyState(
+                judul: 'Analisa gagal dibaca',
+                penjelasan: 'Riwayat analisa swing tidak bisa dibaca saat ini.',
+                status: FreshnessStatus.kosong,
+                tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+              ),
+              data: (a) =>
+                  a == null ? _BelumAda(nama: nama) : HasilAnalisa(analisa: a),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Header panel hasil: "HASIL ANALISA", kode, tag bias, dan di kanan
-/// "Analisa 14 Nov 2026". Tag bias "BIAS: -" bila bias tidak ada.
-class _JudulHasil extends StatelessWidget {
-  const _JudulHasil({required this.nama, required this.analisa});
+/// Header panel: "ANALISA", kode, tag bias, lalu di kanan "Analisa 14 Nov
+/// 2026" dan tombol "Minta analisa" (menyalin kalimat permintaan). Tag bias
+/// "BIAS: -" bila bias tidak ada. Tanggal boleh terpotong di jendela sempit.
+class _JudulAnalisa extends StatelessWidget {
+  const _JudulAnalisa({
+    required this.kode,
+    required this.nama,
+    required this.analisa,
+  });
 
+  final String kode;
   final String nama;
   final SwingAnalisa? analisa;
 
@@ -90,7 +115,7 @@ class _JudulHasil extends StatelessWidget {
     final hasil = a?.hasil;
     return Row(
       children: [
-        const Text('HASIL ANALISA', style: ZyText.panelJudul),
+        const Text('ANALISA', style: ZyText.panelJudul),
         const SizedBox(width: 8),
         Text(
           nama,
@@ -109,12 +134,20 @@ class _JudulHasil extends StatelessWidget {
             const SizedBox(width: 6),
             TagHasilSwing(hasil),
           ],
-          const Spacer(),
-          Text(
-            'Analisa ${formatTanggal(a.tanggal)}',
-            style: ZyText.catatan.copyWith(color: ZyColors.mute),
-          ),
         ],
+        const Spacer(),
+        if (a != null)
+          Flexible(
+            child: Text(
+              'Analisa ${formatTanggal(a.tanggal)}',
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: ZyText.catatan.copyWith(color: ZyColors.mute),
+            ),
+          ),
+        const SizedBox(width: 10),
+        TombolSalinSwing(kode: kode, label: 'Minta analisa', kecil: true),
       ],
     );
   }
@@ -137,9 +170,9 @@ class _BelumAda extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             sample
-                ? 'Belum pernah ada analisa swing untuk $nama. Salin '
-                      'permintaan di atas, lalu pakai "Simulasikan hasil '
-                      'masuk" untuk melihat tampilan hasil (data contoh).'
+                ? 'Belum pernah ada analisa swing untuk $nama. Tekan "Minta '
+                      'analisa" di atas, lalu pakai "Simulasikan hasil masuk" '
+                      'untuk melihat tampilan hasil (data contoh).'
                 : 'Belum pernah ada analisa swing untuk $nama. Datanya sudah '
                       'ada di zyStock, jadi bisa diminta lewat tombol di atas; '
                       'analisa memakai teknikal dan ML, dan broker bila ada.',

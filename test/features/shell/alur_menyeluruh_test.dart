@@ -71,7 +71,7 @@ void main() {
     // 4. Swing, salin permintaan.
     await _ketik(tester, 'SWING BBCA');
     expect(find.byType(LayarSwing), findsOneWidget);
-    await tester.tap(find.text('Salin permintaan analisa'));
+    await tester.tap(find.text('Minta analisa'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'salin permintaan');
     expect(disalin, isNotNull);
