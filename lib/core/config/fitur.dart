@@ -15,3 +15,7 @@ const bool beritaDinyalakan = true;
 /// Apakah panel Broker flow menyala (USULAN, D3). Tidak ada kolom di database
 /// yang menandainya. Bila `false`, panel menampilkan status dimatikan.
 const bool brokerFlowDinyalakan = true;
+
+/// Apakah fitur Fundamental menyala (USULAN, D5). Bila `false`, panelnya
+/// menampilkan status dimatikan.
+const bool fundamentalDinyalakan = true;

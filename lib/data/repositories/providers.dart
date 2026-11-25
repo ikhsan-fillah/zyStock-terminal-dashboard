@@ -10,6 +10,9 @@ import '../supabase/supabase_client_provider.dart';
 import 'berita_repository.dart';
 import 'berita_repository_contoh.dart';
 import 'berita_repository_live.dart';
+import 'fundamental_repository.dart';
+import 'fundamental_repository_contoh.dart';
+import 'fundamental_repository_live.dart';
 import 'log_berita_repository.dart';
 import 'penanda_berita_repository.dart';
 import 'log_berita_repository_contoh.dart';
@@ -182,6 +185,17 @@ final brokerRepositoryProvider = Provider<BrokerRepository>((ref) {
     ),
     ModeData.live ||
     null => BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori fundamental sesuai mode. Live membaca empat tabel
+/// `fundamental_*` (masih kosong); sample memakai data karangan.
+final fundamentalRepositoryProvider = Provider<FundamentalRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const FundamentalRepositoryContoh(),
+    ModeData.live ||
+    null => FundamentalRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

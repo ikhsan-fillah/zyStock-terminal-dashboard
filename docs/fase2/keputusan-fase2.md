@@ -32,6 +32,10 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Status dimatikan memakai konstanta `brokerFlowDinyalakan`.
 - Teks bukan watchlist menunjuk "tombol B di watchlist" (layar yang disebut dokumen sudah dihapus).
 - Belum dibuat: tooltip hover, nama sekuritas di popup (`broker_master` belum dibaca).
+- Fundamental: batas umur segar Keystats 14 hari dan Profile 40 hari, satu konstanta `batasUmurFundamental`.
+- Fundamental: basi menang atas sebagian; baris tanpa `captured_at` tidak disebut segar; Profile sebagian hanya dari `kualitas`.
+- Fundamental: harga basi hanya bila `v_price_freshness.status = 'basi'` (panel Harga juga menganggap `terlambat` basi).
+- Kapitalisasi di bawah satu triliun ditulis "Rp 850,0 B" (B = miliar, sama dengan angka ringkas broker).
 
 ## Belum diputuskan (dibutuhkan sebelum D4 dan seterusnya)
 - Definisi broker "asing" untuk filter.
