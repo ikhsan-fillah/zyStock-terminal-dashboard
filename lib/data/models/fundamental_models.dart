@@ -114,6 +114,7 @@ class KuartalLaba {
     this.labaBersih,
     this.pendapatan,
     this.kualitas,
+    this.capturedAt,
   });
 
   /// Membaca baris database.
@@ -124,6 +125,7 @@ class KuartalLaba {
       labaBersih: p.desimalOpsional('laba_bersih'),
       pendapatan: p.desimalOpsional('pendapatan'),
       kualitas: p.teksOpsional('kualitas'),
+      capturedAt: p.waktuOpsional('captured_at'),
     );
   }
 
@@ -143,6 +145,9 @@ class KuartalLaba {
 
   /// Pendapatan (rupiah).
   final double? pendapatan;
+
+  /// Waktu pengambilan.
+  final DateTime? capturedAt;
 
   /// `lengkap` atau `sebagian`.
   final String? kualitas;

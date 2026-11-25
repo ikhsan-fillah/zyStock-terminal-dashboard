@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../berita/layar_berita.dart';
 import '../detail/layar_detail.dart';
+import '../fundamental/layar_fundamental.dart';
 import '../swing/layar_swing.dart';
 import '../orbit/layar_orbit.dart';
 import 'auth_provider.dart';
@@ -61,6 +62,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               sahamAwal: state.uri.queryParameters['saham'],
               idAwal: state.uri.queryParameters['id'],
             ),
+          ),
+          GoRoute(
+            path: rutFundamental,
+            builder: (context, state) => const LayarFundamental(),
           ),
         ],
       ),

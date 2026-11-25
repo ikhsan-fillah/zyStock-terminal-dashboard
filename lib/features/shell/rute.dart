@@ -17,5 +17,8 @@ const String rutSwing = '/swing';
 /// Rute Berita.
 const String rutBerita = '/berita';
 
+/// Rute Fundamental.
+const String rutFundamental = '/fundamental';
+
 /// Rute smoke test koneksi. Hanya terdaftar di mode debug.
 const String rutCek = '/cek';

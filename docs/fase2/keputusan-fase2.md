@@ -15,6 +15,11 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Bagian `fundamental_*` ditambahkan ke `docs/kontrak-data.md` tanpa kueri database, ditandai belum dicek (D4).
 - Kueri snapshot fundamental hanya mengambil baris yang `source`-nya terisi.
 - Yield dividen dua desimal; nol sungguhan "0,00%", tidak ada data "-".
+- Tab navigasi Fundamental diaktifkan (mencabut penundaan K13). Urutan item nav tidak diubah.
+- Halaman Fundamental disusun dari daftar panel di dokumen, tanpa artboard 6; dicocokkan sesudahnya.
+- Rentang tampilan skala: PER 0-40, PBV 0-8, ROE 0-30%, DER 0-3; di luar rentang ditaruh di ujung, angka tetap ditulis.
+- Donat: tiap pemegang di atas 1% ditambah satu "Publik lainnya" (sisa 100%); `persen_publik` ditulis terpisah.
+- Perubahan jumlah pemegang ditulis sebagai jumlah dan persen.
 
 ## USULAN yang dipakai di kode (belum diputuskan)
 - Mengganti saham mempertahankan tab. Tab tidak disimpan antar sesi aplikasi, tetapi diingat selama aplikasi terbuka.
@@ -35,14 +40,15 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Fundamental: batas umur segar Keystats 14 hari dan Profile 40 hari, satu konstanta `batasUmurFundamental`.
 - Fundamental: basi menang atas sebagian; baris tanpa `captured_at` tidak disebut segar; Profile sebagian hanya dari `kualitas`.
 - Fundamental: harga basi hanya bila `v_price_freshness.status = 'basi'` (panel Harga juga menganggap `terlambat` basi).
+- Chip Fundamental mengubah saham terpilih global; bila saham terpilih bukan ber-B, chip pertama yang ditampilkan.
+- Donat tidak digambar bila ada persen pemegang yang tidak diketahui.
+- Catatan terbuka 1-4 diringkas dari dokumen implementasi Detail bagian 8; berkas daftar field aslinya belum ada.
+- Halaman Fundamental belum ikut diperbarui otomatis lewat Realtime.
 - Kapitalisasi di bawah satu triliun ditulis "Rp 850,0 B" (B = miliar, sama dengan angka ringkas broker).
 
-## Belum diputuskan (dibutuhkan sebelum D4 dan seterusnya)
+## Belum diputuskan (dibutuhkan sebelum D7)
 - Definisi broker "asing" untuk filter.
 - Widget Fundamental ringkas: dua status atau lima.
-- Definisi irisan donat kepemilikan.
-- Perubahan jumlah pemegang ditampilkan sebagai jumlah atau persen.
 - "Lihat lengkap" untuk saham tanpa penanda B.
 - Izin baca-saja Supabase untuk mencocokkan kolom fundamental.
 - Lokasi dokumen `daftar-field-fundamental`, `permintaan-skema-fundamental`, `prosedur_fundamental`, dan draf SQL.
-- Apakah tab navigasi Fundamental diaktifkan (mencabut penundaan K13).

@@ -51,6 +51,7 @@ class FundamentalRepositoryContoh implements FundamentalRepository {
                   1e9)
               .roundToDouble(),
           kualitas: kualitas,
+          capturedAt: keystats,
         ),
     ];
 

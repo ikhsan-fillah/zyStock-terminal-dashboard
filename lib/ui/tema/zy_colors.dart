@@ -165,6 +165,22 @@ abstract final class ZyColors {
     Color(0xFFD946EF),
   ];
 
+  // Fundamental (kanvas Detail 25 Nov, USULAN).
+  /// Batang pendapatan.
+  static const Color fundPendapatan = beritaNetral;
+
+  /// Batang laba bersih.
+  static const Color fundLaba = accent;
+
+  /// Batang rugi (angkanya juga bertanda minus).
+  static const Color fundRugi = down;
+
+  /// Warna irisan pemegang saham, berputar.
+  static const List<Color> donatPemegang = [accent, supportSr, ml, warn];
+
+  /// Irisan "Publik lainnya".
+  static const Color donatSisa = beritaBatang;
+
   // Tab Orbit (kanvas 3D, 1c).
   /// Latar kanvas Orbit.
   static const Color orbitLatar = Color(0xFF05080C);
