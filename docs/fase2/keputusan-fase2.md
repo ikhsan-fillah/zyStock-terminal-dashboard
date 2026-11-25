@@ -8,17 +8,23 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Detail: baris 1 setinggi 830, bilah tab 30, area tab 420. Menggantikan susunan 900/340/380.
 - Net per hari tetap empat grafik dan digulir di dalam panel.
 - Pada lebar 1280, kolom tengah tab Broker sekitar 264 px diterima.
+- Broker flow: titik pertama garis kumulatif = net hari pertama (bukan 0).
+- Broker flow: broker yang tidak muncul pada hari tertangkap lengkap bernet 0. Bila hari itu tidak tertangkap atau `perlu_cek` karena barisnya kurang, garis diputus. Garis Big dan Ritel mengikuti aturan yang sama.
 
 ## USULAN yang dipakai di kode (belum diputuskan)
 - Mengganti saham mempertahankan tab. Tab tidak disimpan antar sesi aplikasi, tetapi diingat selama aplikasi terbuka.
 - Panah kiri/kanan berpindah tab dan berputar di ujung.
 - Tinggi area gambar chart Detail 670 (dulu 740), mengikuti turunnya baris 1.
+- Broker flow: batch `janggal` dianggap tidak tertangkap. `perlu_cek` dengan baris lengkap dianggap lengkap.
+- Broker flow: broker yang muncul pada hari tidak lengkap tetap dipakai angkanya; hanya garis kelompok yang putus.
+- Broker flow: bila klasifikasi kelompok tidak terbaca sama sekali, garis Big/Ritel ditulis "-", bukan 0.
+- Sumbu kiri diberi jarak 6% di kedua ujung (harfiah dari dokumen), jadi data yang semuanya positif mendapat satu tanda negatif di bawah nol.
+- Langkah sumbu tidak pernah di bawah 1; tanpa nilai selain nol sumbu -1 sampai 1.
+- Tanda sumbu harga belum dibulatkan ke tick IDX (Q11).
+- Label ujung yang melewati dasar plot didorong ke atas.
 
-## Belum diputuskan (dibutuhkan sebelum D2 dan seterusnya)
+## Belum diputuskan (dibutuhkan sebelum D3 dan seterusnya)
 - Sumber data Broker flow live: `broker_capture_batch` + `broker_summary_row`, atau menunggu B9.
-- Broker yang tidak muncul pada satu hari: net 0 atau "-"; perlakuan batch `perlu_cek`.
-- Garis Big/Ritel pada hari ketika sebagian anggotanya tidak ada datanya.
-- Titik pertama kumulatif: 0 atau net hari pertama.
 - `bandar` masuk Big atau tidak; definisi broker "asing" untuk filter.
 - Widget Fundamental ringkas: dua status atau lima.
 - Definisi irisan donat kepemilikan.

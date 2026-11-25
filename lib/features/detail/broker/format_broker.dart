@@ -5,6 +5,8 @@ import '../../../core/idx/kode_saham.dart';
 import '../../../data/models/broker_models.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 
+export '../../../core/format/format_ringkas.dart' show teksRingkas;
+
 /// Mode tabel broker: semua broker atau hanya broker asing.
 enum ModeBroker {
   /// Semua broker.
@@ -22,33 +24,6 @@ enum ModeBroker {
 /// Lot tanpa tanda ("1.234"); null menjadi "-" (bukan 0).
 String teksLot(double? lot) =>
     lot == null ? teksKosong : formatInt(lot.round());
-
-/// Angka ringkas ala tabel terminal Stockbit untuk nilai rupiah dan lot:
-/// "246,5M", "6,4B", "164,4K", "5K" (satu desimal, ",0" dibuang); di bawah
-/// seribu ditulis penuh ("360"). null menjadi "-" (bukan 0), 0 sungguhan "0".
-///
-/// Huruf satuan sama dengan terminal (K ribu, M juta, B miliar, T triliun),
-/// tetapi desimalnya memakai koma Indonesia (aturan g). Nilai yang membulat ke
-/// 1.000 satuan naik ke satuan berikutnya (999,96M menjadi "1B").
-String teksRingkas(double? nilai) {
-  if (!adaNilai(nilai)) return teksKosong;
-  final tanda = nilai! < 0 ? tandaMinus : '';
-  final mutlak = nilai.abs();
-  if (mutlak < 1000) return '$tanda${formatInt(mutlak)}';
-  const satuan = [(1e3, 'K'), (1e6, 'M'), (1e9, 'B'), (1e12, 'T')];
-  var i = 0;
-  while (i < satuan.length - 1 && mutlak >= satuan[i + 1].$1) {
-    i++;
-  }
-  // Pembulatan satu desimal yang mencapai 1.000 pindah ke satuan berikutnya.
-  if (i < satuan.length - 1 &&
-      double.parse((mutlak / satuan[i].$1).toStringAsFixed(1)) >= 1000) {
-    i++;
-  }
-  final angka = formatDesimal(mutlak / satuan[i].$1, 1);
-  final ringkas = angka.endsWith(',0') ? angka.substring(0, angka.length - 2) : angka;
-  return '$tanda$ringkas${satuan[i].$2}';
-}
 
 /// Net lot bertanda dengan ▲ ▼ ◆ (warna bukan satu-satunya penanda):
 /// "▲ +1.234", "▼ −1.234", "◆ 0", atau "-".
