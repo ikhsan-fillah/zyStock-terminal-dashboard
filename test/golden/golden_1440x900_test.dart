@@ -15,6 +15,7 @@ import 'package:zystock/data/models/freshness_row.dart';
 import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/repositories/harga_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/shell/data_status.dart';
 import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/shell/tab_halaman.dart';
 
@@ -80,6 +81,9 @@ Future<void> _buka(
           ),
         ),
         hargaRepositoryProvider.overrideWithValue(harga),
+        // Tanpa ini bar status bergantung jam komputer ("tertinggal N hari
+        // bursa" berubah lewat jam cron 20:00 WIB). 25 Nov 10:00 WIB.
+        waktuSekarangProvider.overrideWithValue(DateTime.utc(2026, 11, 25, 3)),
         sahamTerpilihProvider.overrideWith(
           () => _Terpilih(keadaan == _Keadaan.kosong ? 'ZZZZ' : kode),
         ),
