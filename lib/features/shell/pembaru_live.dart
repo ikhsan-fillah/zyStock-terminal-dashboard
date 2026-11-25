@@ -26,6 +26,7 @@ import '../../data/repositories/providers.dart';
 import '../../data/supabase/supabase_client_provider.dart';
 import '../berita/data_berita.dart';
 import '../detail/broker/data_broker.dart';
+import '../detail/broker_flow/data_broker_flow.dart';
 import '../ihsg/data_pasar.dart';
 import '../orbit/orbit_state.dart';
 import '../swing/data_swing.dart';
@@ -67,6 +68,9 @@ final List<SumberPembaruan> daftarSumberPembaruan = [
   SumberPembaruan('swing_analisa', [swingDasarProvider]),
   SumberPembaruan('broker_capture_batch', [
     brokerRingkasanProvider,
+    brokerRingkasanRentangProvider,
+    seriFlowProvider,
+    netHarianProvider,
     infoDataBrokerProvider,
     perluCekBrokerBProvider,
   ]),

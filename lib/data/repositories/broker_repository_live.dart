@@ -4,6 +4,7 @@ import '../../core/broker/flow/seri_flow.dart';
 import '../../core/broker/top5_kelompok.dart' show netSemuaLot;
 import '../models/broker_models.dart';
 import '../models/json_helper.dart';
+import '../supabase/ambil_berhalaman.dart';
 import 'broker_repository.dart';
 
 /// Implementasi live [BrokerRepository]. HANYA `select` pada `broker_daily`
@@ -70,7 +71,11 @@ class BrokerRepositoryLive implements BrokerRepository {
     final asing = investor == 'foreign';
     final semua = [
       for (final b in baris)
-        BrokerRow.fromSummaryRow(b, tanggal: tanggal, asing: asing ? true : null),
+        BrokerRow.fromSummaryRow(
+          b,
+          tanggal: tanggal,
+          asing: asing ? true : null,
+        ),
     ];
     int? angka(Object? v) => v is num && v.isFinite ? v.toInt() : null;
     final nBeli = angka(batch['n_buy']);
@@ -194,15 +199,119 @@ class BrokerRepositoryLive implements BrokerRepository {
     return susun(ticker, baris) ?? await _dariBatch(ticker, hari);
   }
 
-  /// PERLU DICEK: mode live belum membaca net per broker. Rencananya dari
-  /// `broker_capture_batch` dan `broker_summary_row` pada tahap terpisah,
-  /// setelah isi tabelnya dicek (PUTUSAN 25 Nov 2026; permintaan-skema B9).
-  /// Sampai itu null: panel menulis belum ada data, tidak menebak.
+  /// Satu batch per `range_end`, paling banyak [jumlahHari] hari terbaru.
+  /// [batch] harus sudah diurut terbaru dulu (`range_end`, lalu `captured_at`),
+  /// jadi tangkapan pertama untuk satu tanggal yang dipakai.
+  static List<Map<String, dynamic>> batchPerHari(
+    List<Map<String, dynamic>> batch,
+    int jumlahHari,
+  ) {
+    final dilihat = <DateTime>{};
+    final hasil = <Map<String, dynamic>>[];
+    for (final b in batch) {
+      final tgl = toDateOrNull(b['range_end']);
+      if (tgl == null || !dilihat.add(tgl)) continue;
+      hasil.add(b);
+      if (hasil.length >= jumlahHari) break;
+    }
+    return hasil;
+  }
+
+  /// Menyusun net harian per broker dari [batch] (satu per hari) dan [baris]
+  /// ringkasannya. Sisi `buy` menambah, sisi `sell` mengurangi (basis net).
+  /// Dipisah dari klien supaya bisa diuji.
+  ///
+  /// Aturan mutu (PUTUSAN 25 Nov 2026): batch `janggal` dianggap tidak
+  /// tertangkap; `perlu_cek` yang barisnya lengkap tetap lengkap; baris kurang
+  /// membuat harinya tidak lengkap (garis putus).
+  ///
+  /// USULAN: "lengkap" = jumlah baris beli dan jual tidak kurang dari
+  /// `summary.buyer` dan `summary.seller`. Bila ringkasan tidak memuat angka
+  /// itu, hanya mutu `ok` yang dianggap lengkap. Baris yang lot atau sisinya
+  /// tidak terbaca membuat harinya tidak lengkap.
+  static List<HariFlow> susunFlow(
+    List<Map<String, dynamic>> batch,
+    List<Map<String, dynamic>> baris,
+  ) {
+    final perBatch = <String, List<Map<String, dynamic>>>{};
+    for (final r in baris) {
+      final id = r['batch_id']?.toString();
+      if (id != null) perBatch.putIfAbsent(id, () => []).add(r);
+    }
+    final hasil = <HariFlow>[];
+    for (final b in batch) {
+      final tgl = toDateOrNull(b['range_end']);
+      if (tgl == null) continue;
+      if (b['quality'] == 'janggal') {
+        hasil.add(HariFlow(tanggal: tgl, lengkap: false));
+        continue;
+      }
+      final net = <String, double>{};
+      var beli = 0, jual = 0;
+      var cacat = false;
+      for (final r in perBatch[b['id']?.toString()] ?? const []) {
+        final sisi = r['side'];
+        if (sisi == 'buy') beli++;
+        if (sisi == 'sell') jual++;
+        final kode = r['broker_code'];
+        final lot = toDoubleOrNull(r['lot']);
+        if (kode is! String ||
+            lot == null ||
+            (sisi != 'buy' && sisi != 'sell')) {
+          cacat = true;
+          continue;
+        }
+        net[kode] = (net[kode] ?? 0) + (sisi == 'buy' ? lot : -lot);
+      }
+      final ringkas = b['summary'];
+      final pembeli = ringkas is Map ? toDoubleOrNull(ringkas['buyer']) : null;
+      final penjual = ringkas is Map ? toDoubleOrNull(ringkas['seller']) : null;
+      final cukup = pembeli != null && penjual != null
+          ? beli >= pembeli && jual >= penjual
+          : b['quality'] == 'ok';
+      hasil.add(HariFlow(tanggal: tgl, lengkap: cukup && !cacat, net: net));
+    }
+    return hasil..sort((a, b) => a.tanggal.compareTo(b.tanggal));
+  }
+
+  /// Net harian per broker dari batch Latest (investor semua, papan reguler,
+  /// basis net). Null bila saham itu belum punya batch sama sekali.
   @override
-  Future<List<HariFlow>?> seriFlow(
-    String ticker, {
-    int jumlahHari = 15,
-  }) async => null;
+  Future<List<HariFlow>?> seriFlow(String ticker, {int jumlahHari = 15}) async {
+    final semua = await _klien
+        .from(tabelBatch)
+        .select('id, range_end, quality, summary')
+        .eq('ticker', ticker)
+        .eq('investor', 'all')
+        .eq('board', 'regular')
+        .eq('basis', 'net')
+        .eq('range_label', 'Latest')
+        .order('range_end', ascending: false)
+        .order('captured_at', ascending: false)
+        // Satu hari bisa punya beberapa tangkapan.
+        .limit(jumlahHari * 3);
+    final batch = batchPerHari(semua, jumlahHari);
+    if (batch.isEmpty) return null;
+    final ids = [
+      for (final b in batch)
+        if (b['quality'] != 'janggal') b['id'] as Object,
+    ];
+    final baris = <Map<String, dynamic>>[];
+    for (var i = 0; i < ids.length; i += 10) {
+      final potong = ids.sublist(i, i + 10 > ids.length ? ids.length : i + 10);
+      baris.addAll(
+        await ambilBerhalaman(
+          (dari, sampai) => _klien
+              .from(BrokerRow.tabelSummaryRow)
+              .select('batch_id, broker_code, side, lot')
+              .inFilter('batch_id', potong)
+              .order('id', ascending: true)
+              .range(dari, sampai),
+        ),
+      );
+    }
+    return susunFlow(batch, baris);
+  }
 
   static String _iso(DateTime t) =>
       '${t.year.toString().padLeft(4, '0')}-${t.month.toString().padLeft(2, '0')}-'

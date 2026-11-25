@@ -8,11 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/broker/flow/pilihan_flow.dart';
 import '../../../core/broker/flow/seri_flow.dart';
 import '../../../core/broker/flow/status_flow.dart';
-import '../../../core/config/app_config.dart';
 import '../../../core/format/format_angka.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../data/models/price_bar.dart';
-import '../../../data/repositories/providers.dart';
 import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/komponen/zy_empty_state.dart';
@@ -130,14 +128,12 @@ class _PanelBrokerFlowState extends ConsumerState<PanelBrokerFlow> {
           );
     final status = seri == null ? FreshnessStatus.kosong : statusFlow(seri);
     if (seri == null || status == FreshnessStatus.kosong) {
-      final live = ref.watch(appConfigProvider).mode != ModeData.sample;
       return _tanpaData(
         kode,
         const ZyStatusTag(FreshnessStatus.kosong),
         'Belum ada data broker',
         'Belum ada data broker untuk $kode. Net kumulatif tidak digambar dan '
-            'tidak ada angka pengisi; ditulis -, bukan 0.'
-            '${live ? ' Mode live belum membaca data per broker.' : ''}',
+            'tidak ada angka pengisi; ditulis -, bukan 0.',
       );
     }
 

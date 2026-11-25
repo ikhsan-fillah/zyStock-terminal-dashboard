@@ -119,17 +119,12 @@ class _Isi extends ConsumerWidget {
             )),
           );
     final data = info.keadaan == KeadaanBroker.bukanWatchlist ? null : tabel.value;
-    final String? ket;
-    if (rentang == RentangBroker.latest) {
-      ket = null;
-    } else if (tabel.hasError) {
-      ket = '${rentang.label} · gagal dibaca';
-    } else if (data?.tanggalMulai != null) {
-      ket = '${rentang.label} · ${formatTanggal(data!.tanggalMulai)} – '
-          '${formatTanggal(data.tanggal)}';
-    } else {
-      ket = keteranganRentang(rentang);
-    }
+    final ket = teksKetRentang(
+      rentang,
+      mulai: data?.tanggalMulai,
+      akhir: data?.tanggal,
+      galat: tabel.hasError,
+    );
     final isi = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -14,6 +14,7 @@ import 'package:zystock/features/detail/broker/data_broker.dart';
 import 'package:zystock/features/detail/broker/info_data_hilang_widget.dart';
 import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/detail/broker/rentang_broker.dart';
+import 'package:zystock/features/detail/tab_detail.dart';
 import 'package:zystock/features/shell/saham_terpilih.dart';
 
 import '../shell/fake_harga.dart';
@@ -64,12 +65,69 @@ void main() {
       expect(find.textContaining('Beli:'), findsWidgets);
     });
 
-    testWidgets('rentang 7D: keadaan kosong, tidak ada bar', (t) async {
+    testWidgets('rentang tanpa batch: keadaan kosong, tidak ada bar', (
+      t,
+    ) async {
       await _buka(t, const PanelBigRitel());
       await t.tap(find.text('7D'));
       await t.pumpAndSettle();
-      expect(find.text('Menunggu data broker'), findsOneWidget);
+      expect(find.text('7D · -'), findsOneWidget);
+      expect(find.textContaining('Belum ada tangkapan 7D'), findsOneWidget);
       expect(find.byKey(const ValueKey('total-top5')), findsNothing);
+    });
+
+    testWidgets('7D, 1M, 3M membaca batch rentangnya', (t) async {
+      final diminta = <String>[];
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: [
+          brokerRingkasanRentangProvider.overrideWith((ref, k) {
+            diminta.add('${k.rentang}/${k.investor}');
+            return BrokerRingkasan(
+              ticker: k.kode,
+              tanggal: DateTime.utc(2026, 11, 20),
+              tanggalMulai: DateTime.utc(2026, 11, 14),
+              beli: [
+                BrokerRow(
+                  kodeBroker: 'AA',
+                  sisi: SisiBroker.beli,
+                  tanggal: DateTime.utc(2026, 11, 20),
+                  lot: 5,
+                ),
+              ],
+              jual: const [],
+            );
+          }),
+        ],
+      );
+      for (final r in ['7D', '1M', '3M']) {
+        await t.tap(find.text(r));
+        await t.pumpAndSettle();
+        expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
+        expect(find.textContaining('$r · 14'), findsOneWidget);
+      }
+      expect(diminta, ['7D/all', '1M/all', '3M/all']);
+    });
+
+    test('lebar bar harian mengikuti kolom, dibatasi', () {
+      expect(lebarBarNet(360, 15), 14);
+      expect(lebarBarNet(240, 15), closeTo(9.6, 1e-9));
+      expect(lebarBarNet(60, 30), 3);
+    });
+
+    test('lebar tab Broker: net dibatasi, sisanya ke flow dan big', () {
+      // Area pada jendela 1280, 1440, dan 1920.
+      for (final (total, big, net, flow) in [
+        (1268.0, 392.0, 264.0, 600.0),
+        (1428.0, 405.2, 380.0, 630.8),
+        (1908.0, 520.0, 380.0, 996.0),
+      ]) {
+        final l = lebarTabBroker(total);
+        expect(l.bigRitel, closeTo(big, 1e-6), reason: '$total big');
+        expect(l.net, closeTo(net, 1e-6), reason: '$total net');
+        expect(l.flow, closeTo(flow, 1e-6), reason: '$total flow');
+      }
     });
 
     test('teks net: simbol arah dan tanda, nol sungguhan "0"', () {

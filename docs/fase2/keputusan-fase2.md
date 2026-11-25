@@ -51,6 +51,17 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Profil ringkas: pudar dan "gulir daftar" muncul bila lebih dari 6 pemegang (dokumen menulis 5 untuk keterangan, padahal 6 baris muat). Δ MoM tidak ditulis "pp" karena satuannya belum dipastikan.
 - Kapitalisasi di bawah satu triliun ditulis "Rp 850,0 B" (B = miliar, sama dengan angka ringkas broker).
 
+## Revisi tab Broker, 26 Nov 2026
+Permintaan Ikhsan:
+- Big player vs ritel membaca batch 7D, 1M, 3M (mencabut batasan "hanya Latest").
+- Lebar tiga panel tab Broker disesuaikan supaya bar net per hari tidak berjauhan.
+- Broker flow mode live dibuat sekarang (mencabut "D3 hanya sample").
+
+USULAN yang dipakai di kode:
+- Net per hari paling lebar 380 px; kelebihannya 30% ke Big player vs ritel (sampai 520) dan sisanya ke Broker flow. Lebar bar harian 60% kolom, 3 sampai 14 px.
+- Broker flow live: batch Latest, investor semua, satu batch per tanggal (tangkapan terbaru). Hari lengkap bila jumlah baris beli dan jual tidak kurang dari `summary.buyer` dan `summary.seller`; tanpa angka itu hanya mutu `ok`. Lot tidak terbaca membuat hari tidak lengkap.
+- Kolom yang dipakai sama dengan yang sudah dibaca panel lain. Hasilnya belum dicocokkan dengan isi database.
+
 ## Belum diputuskan (masih terbuka sesudah D7)
 - Definisi broker "asing" untuk filter.
 - Izin baca-saja Supabase untuk mencocokkan kolom fundamental.

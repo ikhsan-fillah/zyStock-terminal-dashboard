@@ -148,14 +148,23 @@ void main() {
       expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
     });
 
-    testWidgets('lebar kolom tab Broker 392 / fleksibel / 600', (tester) async {
-      await _bukaDetail(tester, ukuran: const Size(1440, 2000));
-      expect(_ukuran(tester, _panel('BIG PLAYER VS RITEL')),
-          const Size(392, 420));
-      expect(_ukuran(tester, _panel('BROKER · NET PER HARI')),
-          const Size(424, 420));
-      expect(_ukuran(tester, _panel('BROKER FLOW · NET KUMULATIF')),
-          const Size(600, 420));
+    testWidgets('lebar tab Broker: net per hari dibatasi 380', (tester) async {
+      for (final (lebar, big, net, flow) in [
+        (1440.0, 405.2, 380.0, 630.8),
+        (1920.0, 520.0, 380.0, 996.0),
+      ]) {
+        await _bukaDetail(tester, ukuran: Size(lebar, 2000));
+        for (final (judul, harap) in [
+          ('BIG PLAYER VS RITEL', big),
+          ('BROKER · NET PER HARI', net),
+          ('BROKER FLOW · NET KUMULATIF', flow),
+        ]) {
+          final ukuran = _ukuran(tester, _panel(judul));
+          expect(ukuran.width, closeTo(harap, 0.01), reason: '$lebar $judul');
+          expect(ukuran.height, 420, reason: '$lebar $judul');
+        }
+        expect(tester.takeException(), isNull);
+      }
     });
 
     testWidgets('lebar kolom tab Analisa 480 / 420 / fleksibel',

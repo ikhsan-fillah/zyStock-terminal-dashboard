@@ -226,26 +226,36 @@ class _Grafik extends StatelessWidget {
         : nilaiAda.reduce((a, b) => a > b ? a : b);
     return SizedBox(
       height: 110,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < sel.length; i++)
-            Expanded(
-              child: _Kolom(
-                sel: sel[i],
-                nilai: nilai,
-                janggal: selJanggal(sel[i], janggal),
-                satuan: satuan,
-                digit: digit,
-                maks: maks,
-                labelTanggal: i % 3 == 0,
-              ),
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, batas) {
+          final lebar = lebarBarNet(batas.maxWidth, sel.length);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < sel.length; i++)
+                Expanded(
+                  child: _Kolom(
+                    sel: sel[i],
+                    nilai: nilai,
+                    janggal: selJanggal(sel[i], janggal),
+                    satuan: satuan,
+                    digit: digit,
+                    maks: maks,
+                    lebarBar: lebar,
+                    labelTanggal: i % 3 == 0,
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 }
+
+/// Lebar bar harian: 60% lebar kolom, antara 3 dan 14 px.
+double lebarBarNet(double lebarGrafik, int hari) =>
+    hari <= 0 ? 3 : (lebarGrafik / hari * 0.6).clamp(3.0, 14.0);
 
 class _Kolom extends StatelessWidget {
   const _Kolom({
@@ -256,6 +266,7 @@ class _Kolom extends StatelessWidget {
     required this.labelTanggal,
     required this.satuan,
     required this.digit,
+    required this.lebarBar,
   });
 
   final SelNet sel;
@@ -265,6 +276,7 @@ class _Kolom extends StatelessWidget {
   final int digit;
   final double maks;
   final bool labelTanggal;
+  final double lebarBar;
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +298,7 @@ class _Kolom extends StatelessWidget {
     final kotak = v == null || v == 0
         ? const SizedBox.shrink()
         : Container(
-            width: 8,
+            width: lebarBar,
             height: tinggi,
             decoration: BoxDecoration(
               color: d!.lengkap ? warna : null,
@@ -318,7 +330,8 @@ class _Kolom extends StatelessWidget {
                     '○',
                     style: TextStyle(fontSize: 9, color: ZyColors.mute),
                   )
-                : Container(height: 1, color: ZyColors.line),
+                // Center supaya garis nol benar-benar 1 px, bukan setinggi 10.
+                : Center(child: Container(height: 1, color: ZyColors.line)),
           ),
           Expanded(
             child: Align(

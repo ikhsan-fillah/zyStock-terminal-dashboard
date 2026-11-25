@@ -24,7 +24,10 @@ import 'panel_ml_riwayat.dart';
 /// Tab di bawah chart Detail, urut dari kiri.
 enum TabDetail {
   /// Broker (tab bawaan).
-  broker('Broker', 'Big player vs ritel, net per hari, dan broker flow net kumulatif'),
+  broker(
+    'Broker',
+    'Big player vs ritel, net per hari, dan broker flow net kumulatif',
+  ),
 
   /// Analisa swing, ML, berita.
   analisa('Analisa', 'Analisa swing Claude, riwayat ML, dan berita'),
@@ -67,12 +70,18 @@ abstract final class UkuranTabDetail {
   /// Jarak antarpanel dan antara bilah dengan isi.
   static const double jarak = 6;
 
-  /// Lebar panel Big player vs ritel (tab Broker).
+  /// Lebar terkecil panel Big player vs ritel (tab Broker).
   static const double lebarBigRitel = 392;
 
-  /// Lebar panel Broker flow (tab Broker). Panel di antaranya fleksibel:
-  /// sekitar 424 px pada lebar 1440 dan 264 px pada 1280 (diterima Ikhsan
-  /// 25 Nov 2026).
+  /// Lebar terbesar panel Big player vs ritel. USULAN (26 Nov 2026).
+  static const double lebarBigRitelMaks = 520;
+
+  /// Lebar terbesar panel Net per hari, supaya bar harian tidak berjauhan
+  /// (permintaan Ikhsan 26 Nov 2026; angkanya USULAN). Pada 1280 panel ini
+  /// tetap sekitar 264 px (diterima Ikhsan 25 Nov 2026).
+  static const double lebarNetMaks = 380;
+
+  /// Lebar terkecil panel Broker flow; sisa ruang layar lebar masuk ke sini.
   static const double lebarFlow = 600;
 
   /// Lebar panel Analisa swing (tab Analisa).
@@ -240,25 +249,46 @@ class AreaTabDetail extends ConsumerWidget {
   }
 }
 
+/// Lebar tiga panel tab Broker untuk area selebar [total]. Net per hari dibatasi
+/// [UkuranTabDetail.lebarNetMaks]; kelebihannya dibagi ke Big player vs ritel
+/// (30%, sampai batasnya) dan Broker flow (sisanya).
+({double bigRitel, double net, double flow}) lebarTabBroker(double total) {
+  const bigMin = UkuranTabDetail.lebarBigRitel;
+  const flowMin = UkuranTabDetail.lebarFlow;
+  const netMaks = UkuranTabDetail.lebarNetMaks;
+  final isi = total - 2 * UkuranTabDetail.jarak;
+  final sisaNet = isi - bigMin - flowMin;
+  if (sisaNet <= netMaks) {
+    return (bigRitel: bigMin, net: sisaNet < 0 ? 0 : sisaNet, flow: flowMin);
+  }
+  final big = (bigMin + (sisaNet - netMaks) * 0.3).clamp(
+    bigMin,
+    UkuranTabDetail.lebarBigRitelMaks,
+  );
+  return (bigRitel: big, net: netMaks, flow: isi - big - netMaks);
+}
+
 class _TabBroker extends StatelessWidget {
   const _TabBroker();
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(width: UkuranTabDetail.lebarBigRitel, child: PanelBigRitel()),
-        SizedBox(width: UkuranTabDetail.jarak),
-        // Empat grafik tidak muat di 420: digulir di dalam panel (Ikhsan
-        // 25 Nov 2026).
-        Expanded(child: PanelNetPerHari()),
-        SizedBox(width: UkuranTabDetail.jarak),
-        SizedBox(
-          width: UkuranTabDetail.lebarFlow,
-          child: PanelBrokerFlow(),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, batas) {
+        final lebar = lebarTabBroker(batas.maxWidth);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: lebar.bigRitel, child: const PanelBigRitel()),
+            const SizedBox(width: UkuranTabDetail.jarak),
+            // Empat grafik tidak muat di 420: digulir di dalam panel (Ikhsan
+            // 25 Nov 2026). Expanded supaya jendela sempit tidak overflow.
+            const Expanded(child: PanelNetPerHari()),
+            const SizedBox(width: UkuranTabDetail.jarak),
+            SizedBox(width: lebar.flow, child: const PanelBrokerFlow()),
+          ],
+        );
+      },
     );
   }
 }
@@ -271,10 +301,7 @@ class _TabAnalisa extends StatelessWidget {
     return const Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: UkuranTabDetail.lebarSwing,
-          child: PanelSwingRingkas(),
-        ),
+        SizedBox(width: UkuranTabDetail.lebarSwing, child: PanelSwingRingkas()),
         SizedBox(width: UkuranTabDetail.jarak),
         SizedBox(width: UkuranTabDetail.lebarMl, child: PanelMlRiwayat()),
         SizedBox(width: UkuranTabDetail.jarak),

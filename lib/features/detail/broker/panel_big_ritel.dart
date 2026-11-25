@@ -43,10 +43,9 @@ String keteranganKelompok(HasilTop5 h, KelompokBroker k) {
 }
 
 /// Panel "Big player vs ritel" (Detail). Pemilih rentang memakai state bersama
-/// dengan Broker summary. Hanya rentang Latest yang punya data (7D, 1M, 3M
-/// belum ada di database, K1), jadi rentang lain menampilkan keadaan kosong.
-/// Bar chart tiga batang memakai net top 5 (N6, K2: dijumlahkan app dari
-/// `broker_summary_row`).
+/// dengan Broker summary dan membaca batch yang sama (investor semua). Rentang
+/// tanpa batch menampilkan keadaan kosong. Bar chart tiga batang memakai net
+/// top 5 (N6, K2: dijumlahkan app dari `broker_summary_row`).
 class PanelBigRitel extends ConsumerWidget {
   /// Membuat panel.
   const PanelBigRitel({this.kategori, super.key});
@@ -65,13 +64,25 @@ class PanelBigRitel extends ConsumerWidget {
     final belumCukup = semuaK != null && !semuaK.cukup
         ? semuaK.ketersediaan?.teks
         : null;
-    final ket = keteranganRentang(rentang);
-    final ringkasan = rentang == RentangBroker.latest
+    final latest = rentang == RentangBroker.latest;
+    final ringkasan = latest
         ? ref.watch(brokerRingkasanProvider(kode))
-        : null;
+        : ref.watch(
+            brokerRingkasanRentangProvider((
+              kode: kode,
+              rentang: rentang.label,
+              investor: 'all',
+            )),
+          );
     final grup = ref.watch(kelompokBrokerProvider).value ?? const {};
-    final data = ringkasan?.value;
+    final data = ringkasan.value;
     final adaData = data != null && !(data.beli.isEmpty && data.jual.isEmpty);
+    final ket = teksKetRentang(
+      rentang,
+      mulai: data?.tanggalMulai,
+      akhir: data?.tanggal,
+      galat: ringkasan.hasError,
+    );
     return ZyPanel(
       judul: 'Big player vs ritel',
       aksi: adaData
@@ -112,15 +123,7 @@ class PanelBigRitel extends ConsumerWidget {
             teks: (k?.ritel ?? KategoriKelompok.kosong).teks,
           ),
           const SizedBox(height: 10),
-          if (rentang != RentangBroker.latest)
-            const ZyEmptyState(
-              judul: 'Menunggu data broker',
-              penjelasan:
-                  'Rentang 7D, 1M, dan 3M belum ada di database. Kategori dan '
-                  'bar top 5 diisi setelah datanya ada.',
-              status: FreshnessStatus.kosong,
-            )
-          else if (ringkasan!.hasError)
+          if (ringkasan.hasError)
             const ZyEmptyState(
               judul: 'Data broker gagal dibaca',
               penjelasan: 'Panel lain tidak terpengaruh.',
@@ -129,11 +132,13 @@ class PanelBigRitel extends ConsumerWidget {
           else if (ringkasan.isLoading)
             const Text('Memuat…', style: ZyText.catatan)
           else if (!adaData)
-            const ZyEmptyState(
+            ZyEmptyState(
               judul: 'Belum ada data broker',
-              penjelasan:
-                  'Saham ini tidak punya ringkasan broker (bukan saham ber-B '
-                  'atau belum ditangkap).',
+              penjelasan: latest
+                  ? 'Saham ini tidak punya ringkasan broker (bukan saham ber-B '
+                        'atau belum ditangkap).'
+                  : 'Belum ada tangkapan ${rentang.label} untuk $kode. Ditulis '
+                        '-, bukan 0.',
               status: FreshnessStatus.kosong,
             )
           else
