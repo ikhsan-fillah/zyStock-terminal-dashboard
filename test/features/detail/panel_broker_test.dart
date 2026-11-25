@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zystock/core/broker/flow/seri_flow.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/broker/keadaan_broker.dart';
@@ -27,6 +28,10 @@ class _Terpilih extends SahamTerpilihNotifier {
 /// buatan yang meniru batch tangkapan terminal.
 class _RepoRentang implements BrokerRepository {
   const _RepoRentang();
+
+  @override
+  Future<List<HariFlow>?> seriFlow(String ticker, {int jumlahHari = 15}) =>
+      const BrokerRepositoryContoh().seriFlow(ticker, jumlahHari: jumlahHari);
 
   @override
   Future<BrokerRingkasan?> ringkasan(
@@ -71,6 +76,10 @@ class _RepoRentang implements BrokerRepository {
 }
 
 class _RepoGalat implements BrokerRepository {
+  @override
+  Future<List<HariFlow>?> seriFlow(String ticker, {int jumlahHari = 15}) =>
+      Future.error(StateError('putus'));
+
   @override
   Future<BrokerRingkasan?> ringkasan(
     String ticker, {

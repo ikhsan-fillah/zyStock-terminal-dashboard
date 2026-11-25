@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/broker/flow/seri_flow.dart';
 import '../../core/broker/top5_kelompok.dart' show netSemuaLot;
 import '../models/broker_models.dart';
 import '../models/json_helper.dart';
@@ -192,6 +193,16 @@ class BrokerRepositoryLive implements BrokerRepository {
         .order('rank_in_side', ascending: true);
     return susun(ticker, baris) ?? await _dariBatch(ticker, hari);
   }
+
+  /// PERLU DICEK: mode live belum membaca net per broker. Rencananya dari
+  /// `broker_capture_batch` dan `broker_summary_row` pada tahap terpisah,
+  /// setelah isi tabelnya dicek (PUTUSAN 25 Nov 2026; permintaan-skema B9).
+  /// Sampai itu null: panel menulis belum ada data, tidak menebak.
+  @override
+  Future<List<HariFlow>?> seriFlow(
+    String ticker, {
+    int jumlahHari = 15,
+  }) async => null;
 
   static String _iso(DateTime t) =>
       '${t.year.toString().padLeft(4, '0')}-${t.month.toString().padLeft(2, '0')}-'

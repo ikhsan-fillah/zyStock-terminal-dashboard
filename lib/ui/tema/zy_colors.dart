@@ -146,6 +146,25 @@ abstract final class ZyColors {
   /// Batang berita per hari (selain hari terbaru).
   static const Color beritaBatang = Color(0xFF3B4B5E);
 
+  // Broker flow (USULAN, docs/fase2 implementasi-tab-broker 5.5).
+  /// Garis kelompok Big.
+  static const Color flowBig = accent;
+
+  /// Garis kelompok Ritel.
+  static const Color flowRitel = warn;
+
+  /// Palet garis broker, urut. Dipakai indeks bebas terkecil.
+  static const List<Color> flowPalet = [
+    Color(0xFF4FD1C5),
+    Color(0xFFB49CFF),
+    Color(0xFFFF7AB6),
+    Color(0xFFA3E635),
+    Color(0xFFE5E7EB),
+    Color(0xFFC08457),
+    Color(0xFF9CA3AF),
+    Color(0xFFD946EF),
+  ];
+
   // Tab Orbit (kanvas 3D, 1c).
   /// Latar kanvas Orbit.
   static const Color orbitLatar = Color(0xFF05080C);

@@ -1,3 +1,4 @@
+import '../../core/broker/flow/seri_flow.dart';
 import '../../core/broker/keadaan_broker.dart';
 import '../../core/data_contoh/bar_contoh.dart';
 import '../../core/idx/kode_saham.dart';
@@ -44,6 +45,46 @@ class BrokerRepositoryContoh implements BrokerRepository {
 
   static double _u(int seed, int i, int garam) =>
       ((seed + i * 7919 + garam * 104729) % 1000) / 1000;
+
+  /// Net harian per broker contoh, deterministik per kode. Keadaan sebagian:
+  /// satu hari tidak tertangkap dan satu hari barisnya kurang. Basi: tiga
+  /// hari terbaru tidak tertangkap.
+  @override
+  Future<List<HariFlow>?> seriFlow(
+    String ticker, {
+    int jumlahHari = 15,
+  }) async {
+    if (!_punyaData(ticker) ||
+        keadaan == KeadaanBroker.kosong ||
+        keadaan == KeadaanBroker.bukanWatchlist) {
+      return null;
+    }
+    final bar = buatBarContoh(ticker, jumlah: jumlahHari);
+    final seed = seedDariKode(ticker);
+    final n = bar.length;
+    final sebagian = keadaan == KeadaanBroker.sebagian;
+    final akhir = keadaan == KeadaanBroker.basi ? n - 3 : n;
+    final hasil = <HariFlow>[];
+    for (var i = 0; i < akhir; i++) {
+      if (sebagian && i == n - 6) continue;
+      final kurang = sebagian && i == n - 3;
+      hasil.add(
+        HariFlow(
+          tanggal: bar[i].tanggal,
+          lengkap: !kurang,
+          net: {
+            for (var b = 0; b < kodeBrokerContoh.length; b++)
+              if (!kurang || b < 7)
+                kodeBrokerContoh[b]:
+                    ((_u(seed, i, b + 11) - 0.5) * 3000 +
+                            (_u(seed, b, 31) - 0.5) * 2000)
+                        .roundToDouble(),
+          },
+        ),
+      );
+    }
+    return hasil;
+  }
 
   @override
   Future<BrokerRingkasan?> ringkasan(

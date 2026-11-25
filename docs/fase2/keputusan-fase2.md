@@ -10,6 +10,8 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Pada lebar 1280, kolom tengah tab Broker sekitar 264 px diterima.
 - Broker flow: titik pertama garis kumulatif = net hari pertama (bukan 0).
 - Broker flow: broker yang tidak muncul pada hari tertangkap lengkap bernet 0. Bila hari itu tidak tertangkap atau `perlu_cek` karena barisnya kurang, garis diputus. Garis Big dan Ritel mengikuti aturan yang sama.
+- Broker flow tahap D3 hanya mode sample; mode live menulis belum ada data. Membaca `broker_capture_batch` + `broker_summary_row` menjadi tahap terpisah sesudah isinya dicek.
+- `bandar` tidak masuk Big (bertanda BELUM). Filter Asing tampil nonaktif sampai definisi broker asing ada.
 
 ## USULAN yang dipakai di kode (belum diputuskan)
 - Mengganti saham mempertahankan tab. Tab tidak disimpan antar sesi aplikasi, tetapi diingat selama aplikasi terbuka.
@@ -22,10 +24,14 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Langkah sumbu tidak pernah di bawah 1; tanpa nilai selain nol sumbu -1 sampai 1.
 - Tanda sumbu harga belum dibulatkan ke tick IDX (Q11).
 - Label ujung yang melewati dasar plot didorong ke atas.
+- Rentang bawaan Broker flow 15H. Pilihan garis kembali ke bawaan saat saham diganti, dan seluruh pengaturan panel kembali ke awal saat berpindah tab bawah.
+- Popup pilih broker setinggi area chart (292), bukan 346: di bawah baris chip tidak ada ruang 346.
+- Status dimatikan memakai konstanta `brokerFlowDinyalakan`.
+- Teks bukan watchlist menunjuk "tombol B di watchlist" (layar yang disebut dokumen sudah dihapus).
+- Belum dibuat: tooltip hover, nama sekuritas di popup (`broker_master` belum dibaca).
 
-## Belum diputuskan (dibutuhkan sebelum D3 dan seterusnya)
-- Sumber data Broker flow live: `broker_capture_batch` + `broker_summary_row`, atau menunggu B9.
-- `bandar` masuk Big atau tidak; definisi broker "asing" untuk filter.
+## Belum diputuskan (dibutuhkan sebelum D4 dan seterusnya)
+- Definisi broker "asing" untuk filter.
 - Widget Fundamental ringkas: dua status atau lima.
 - Definisi irisan donat kepemilikan.
 - Tampilan dividen nol, dan perubahan jumlah pemegang (jumlah atau persen).

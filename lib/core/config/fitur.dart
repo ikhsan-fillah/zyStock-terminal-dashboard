@@ -11,3 +11,7 @@ library;
 /// membaca tabel berita. Mode sample selalu memakai data contoh dan tidak
 /// terpengaruh.
 const bool beritaDinyalakan = true;
+
+/// Apakah panel Broker flow menyala (USULAN, D3). Tidak ada kolom di database
+/// yang menandainya. Bila `false`, panel menampilkan status dimatikan.
+const bool brokerFlowDinyalakan = true;

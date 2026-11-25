@@ -19,6 +19,7 @@ import '../berita/panel_berita.dart';
 import '../swing/panel_swing_ringkas.dart';
 import 'broker/panel_big_ritel.dart';
 import 'broker/panel_net_per_hari.dart';
+import 'broker_flow/panel_broker_flow.dart';
 import 'panel_ml_riwayat.dart';
 
 /// Tab di bawah chart Detail, urut dari kiri.
@@ -253,16 +254,7 @@ class _TabBroker extends StatelessWidget {
         SizedBox(width: UkuranTabDetail.jarak),
         SizedBox(
           width: UkuranTabDetail.lebarFlow,
-          child: ZyPanel(
-            judul: 'Broker flow · net kumulatif',
-            child: ZyEmptyState(
-              judul: 'Belum dibuat',
-              penjelasan:
-                  'Grafik net kumulatif per broker dikerjakan di tahap '
-                  'berikutnya.',
-              status: FreshnessStatus.kosong,
-            ),
-          ),
+          child: PanelBrokerFlow(),
         ),
       ],
     );

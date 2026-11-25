@@ -35,6 +35,27 @@ class HariFlow {
   final Map<String, double> net;
 }
 
+/// Menyusun seri [jumlah] hari bursa terakhir. Hari bursa = gabungan tanggal bar
+/// harga ([tanggalHarga]) dan tanggal data broker ([data]). Tanggal tanpa data
+/// broker menjadi hari tidak lengkap (garis putus), bukan hari bernet 0.
+SeriBrokerFlow susunSeriFlow({
+  required Iterable<DateTime> tanggalHarga,
+  required List<HariFlow> data,
+  required Map<String, KelompokBroker> grup,
+  required int jumlah,
+}) {
+  DateTime hari(DateTime t) => DateTime.utc(t.year, t.month, t.day);
+  final peta = {for (final d in data) hari(d.tanggal): d};
+  final semua = <DateTime>{...tanggalHarga.map(hari), ...peta.keys}.toList()
+    ..sort();
+  return SeriBrokerFlow(
+    grup: grup,
+    hari: [
+      for (final t in semua) peta[t] ?? HariFlow(tanggal: t, lengkap: false),
+    ],
+  ).terakhir(jumlah);
+}
+
 /// Seri harian satu saham, urut tanggal naik.
 class SeriBrokerFlow {
   /// Membuat seri. [grup] memetakan kode broker ke kelompoknya.
