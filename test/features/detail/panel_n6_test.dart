@@ -106,13 +106,17 @@ void main() {
         await t.pumpAndSettle();
         expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
         expect(find.textContaining('$r · 14'), findsOneWidget);
+        expect(
+          find.text('Kesimpulan dari net top 5 broker · $r'),
+          findsOneWidget,
+        );
       }
       expect(diminta, ['7D/all', '1M/all', '3M/all']);
     });
 
     test('lebar bar harian mengikuti kolom, dibatasi', () {
-      expect(lebarBarNet(360, 15), 14);
-      expect(lebarBarNet(240, 15), closeTo(9.6, 1e-9));
+      expect(lebarBarNet(600, 15), 22);
+      expect(lebarBarNet(240, 15), closeTo(11.2, 1e-9));
       expect(lebarBarNet(60, 30), 3);
     });
 
@@ -120,8 +124,8 @@ void main() {
       // Area pada jendela 1280, 1440, dan 1920.
       for (final (total, big, net, flow) in [
         (1268.0, 392.0, 264.0, 600.0),
-        (1428.0, 405.2, 380.0, 630.8),
-        (1908.0, 520.0, 380.0, 996.0),
+        (1428.0, 392.0, 424.0, 600.0),
+        (1908.0, 614.0, 460.0, 822.0),
       ]) {
         final l = lebarTabBroker(total);
         expect(l.bigRitel, closeTo(big, 1e-6), reason: '$total big');
@@ -150,6 +154,24 @@ void main() {
         keteranganKelompok(h, KelompokBroker.big),
         contains('Beli: AA | Jual: -'),
       );
+    });
+
+    test('kesimpulan dari net top 5: AKUM, DIST, nol, tidak ada', () {
+      final h = hitungTop5(
+        beli: [(kode: 'AA', lot: 9), (kode: 'RR', lot: 4)],
+        jual: [(kode: 'RR', lot: 10)],
+        grup: {'AA': KelompokBroker.big, 'RR': KelompokBroker.ritel},
+      );
+      expect(kesimpulanKelompok(h, KelompokBroker.big), '▲ AKUM · +9 lot');
+      expect(kesimpulanKelompok(h, KelompokBroker.ritel), '▼ DIST · −6 lot');
+      expect(kesimpulanKelompok(null, KelompokBroker.big), '-');
+      final nol = hitungTop5(
+        beli: [(kode: 'AA', lot: 5)],
+        jual: [(kode: 'AA', lot: 5)],
+        grup: {'AA': KelompokBroker.big},
+      );
+      expect(kesimpulanKelompok(nol, KelompokBroker.big), '◆ 0 lot');
+      expect(kesimpulanKelompok(nol, KelompokBroker.ritel), '-');
     });
 
     test('rentang bersama tetap Latest sebagai awal', () {

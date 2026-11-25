@@ -42,28 +42,34 @@ String keteranganKelompok(HasilTop5 h, KelompokBroker k) {
   return '${teksNetLot(h.netPerKelompok[k]!)} · Beli: $b | Jual: $j';
 }
 
+/// Kesimpulan satu kelompok dari net top 5 rentang terpilih (PUTUSAN Ikhsan
+/// 26 Nov 2026): ▲ AKUM bila net beli, ▼ DIST bila net jual, "◆ 0 lot" bila
+/// tepat nol, "-" bila belum ada data atau kelompoknya tidak ada di top 5.
+String kesimpulanKelompok(HasilTop5? h, KelompokBroker k) {
+  if (h == null ||
+      (h.beliPerKelompok[k]!.isEmpty && h.jualPerKelompok[k]!.isEmpty)) {
+    return teksKosong;
+  }
+  final net = h.netPerKelompok[k]!.roundToDouble();
+  final arah = ArahKategori.dariNet(net);
+  if (arah == ArahKategori.kosong) return teksNetLot(0);
+  return '${arah.panah} ${arah.singkatan} · ${formatTanda(net, 0)} lot';
+}
+
 /// Panel "Big player vs ritel" (Detail). Pemilih rentang memakai state bersama
 /// dengan Broker summary dan membaca batch yang sama (investor semua). Rentang
 /// tanpa batch menampilkan keadaan kosong. Bar chart tiga batang memakai net
 /// top 5 (N6, K2: dijumlahkan app dari `broker_summary_row`).
+/// Baris kesimpulan BIG dan RITEL memakai angka yang sama
+/// ([kesimpulanKelompok]).
 class PanelBigRitel extends ConsumerWidget {
   /// Membuat panel.
-  const PanelBigRitel({this.kategori, super.key});
-
-  /// Kategori hasil server; null = belum ada (keadaan sekarang).
-  final KategoriBroker? kategori;
+  const PanelBigRitel({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rentang = ref.watch(rentangBrokerProvider);
     final kode = ref.watch(sahamTerpilihProvider);
-    final dariServer = ref.watch(kategoriBrokerProvider).value?[kode];
-    final semuaK = kategori ?? dariServer;
-    // Huruf hanya bila hari terisinya cukup; satu hari bukan tren.
-    final k = (semuaK?.cukup ?? false) ? semuaK : null;
-    final belumCukup = semuaK != null && !semuaK.cukup
-        ? semuaK.ketersediaan?.teks
-        : null;
     final latest = rentang == RentangBroker.latest;
     final ringkasan = latest
         ? ref.watch(brokerRingkasanProvider(kode))
@@ -77,6 +83,13 @@ class PanelBigRitel extends ConsumerWidget {
     final grup = ref.watch(kelompokBrokerProvider).value ?? const {};
     final data = ringkasan.value;
     final adaData = data != null && !(data.beli.isEmpty && data.jual.isEmpty);
+    final hasil = adaData
+        ? hitungTop5(
+            beli: _baris(data.beli),
+            jual: _baris(data.jual),
+            grup: grup,
+          )
+        : null;
     final ket = teksKetRentang(
       rentang,
       mulai: data?.tanggalMulai,
@@ -105,23 +118,16 @@ class PanelBigRitel extends ConsumerWidget {
               child: Text(ket, style: ZyText.catatan),
             ),
           const SizedBox(height: 10),
-          if (belumCukup != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(
-                'Kategori belum bisa dibaca sebagai tren: $belumCukup.',
-                key: const ValueKey('kategori-belum-cukup'),
-                style: ZyText.catatan,
-              ),
+          Text(
+            'Kesimpulan dari net top 5 broker · ${rentang.label}',
+            style: ZyText.catatan,
+          ),
+          for (final g in const [KelompokBroker.big, KelompokBroker.ritel])
+            _BarisKelompok(
+              nama: g.label,
+              teks: kesimpulanKelompok(hasil, g),
+              warna: _warnaKesimpulan(hasil, g),
             ),
-          _BarisKelompok(
-            nama: 'BIG',
-            teks: (k?.big ?? KategoriKelompok.kosong).teks,
-          ),
-          _BarisKelompok(
-            nama: 'RITEL',
-            teks: (k?.ritel ?? KategoriKelompok.kosong).teks,
-          ),
           const SizedBox(height: 10),
           if (ringkasan.hasError)
             const ZyEmptyState(
@@ -131,7 +137,7 @@ class PanelBigRitel extends ConsumerWidget {
             )
           else if (ringkasan.isLoading)
             const Text('Memuat…', style: ZyText.catatan)
-          else if (!adaData)
+          else if (hasil == null)
             ZyEmptyState(
               judul: 'Belum ada data broker',
               penjelasan: latest
@@ -142,17 +148,16 @@ class PanelBigRitel extends ConsumerWidget {
               status: FreshnessStatus.kosong,
             )
           else
-            _IsiTop5(
-              hasil: hitungTop5(
-                beli: _baris(data.beli),
-                jual: _baris(data.jual),
-                grup: grup,
-              ),
-              sebagian: _sebagian(data.kualitas),
-            ),
+            _IsiTop5(hasil: hasil, sebagian: _sebagian(data!.kualitas)),
         ],
       ),
     );
+  }
+
+  static Color? _warnaKesimpulan(HasilTop5? h, KelompokBroker k) {
+    if (kesimpulanKelompok(h, k) == teksKosong) return null;
+    final net = h!.netPerKelompok[k]!.roundToDouble();
+    return net == 0 ? null : (net > 0 ? ZyColors.up : ZyColors.down);
   }
 
   static List<BarisNet> _baris(List<BrokerRow> r) => [
@@ -195,19 +200,25 @@ class _IsiTop5 extends StatelessWidget {
           style: ZyText.catatan,
         ),
         const SizedBox(height: 6),
-        SizedBox(
-          height: 96,
-          child: Row(
-            children: [
-              for (final k in KelompokBroker.values)
-                Expanded(
-                  child: _Batang(
-                    kelompok: k,
-                    nilai: nilai[k]!,
-                    skala: maks == 0 ? 0 : nilai[k]!.abs() / maks,
-                  ),
-                ),
-            ],
+        // Dibatasi supaya tiga batang tidak berjauhan di panel lebar.
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: SizedBox(
+              height: 96,
+              child: Row(
+                children: [
+                  for (final k in KelompokBroker.values)
+                    Expanded(
+                      child: _Batang(
+                        kelompok: k,
+                        nilai: nilai[k]!,
+                        skala: maks == 0 ? 0 : nilai[k]!.abs() / maks,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -345,10 +356,11 @@ class _GarisPutus extends CustomPainter {
 }
 
 class _BarisKelompok extends StatelessWidget {
-  const _BarisKelompok({required this.nama, required this.teks});
+  const _BarisKelompok({required this.nama, required this.teks, this.warna});
 
   final String nama;
   final String teks;
+  final Color? warna;
 
   @override
   Widget build(BuildContext context) {
@@ -370,7 +382,12 @@ class _BarisKelompok extends StatelessWidget {
                 style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
               ),
             ),
-            Expanded(child: Text(teks, style: ZyText.isiTabelAngka)),
+            Expanded(
+              child: Text(
+                teks,
+                style: ZyText.isiTabelAngka.copyWith(color: warna),
+              ),
+            ),
           ],
         ),
       ),

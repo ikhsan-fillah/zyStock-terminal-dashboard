@@ -253,9 +253,9 @@ class _Grafik extends StatelessWidget {
   }
 }
 
-/// Lebar bar harian: 60% lebar kolom, antara 3 dan 14 px.
+/// Lebar bar harian: 70% lebar kolom, antara 3 dan 22 px.
 double lebarBarNet(double lebarGrafik, int hari) =>
-    hari <= 0 ? 3 : (lebarGrafik / hari * 0.6).clamp(3.0, 14.0);
+    hari <= 0 ? 3 : (lebarGrafik / hari * 0.7).clamp(3.0, 22.0);
 
 class _Kolom extends StatelessWidget {
   const _Kolom({

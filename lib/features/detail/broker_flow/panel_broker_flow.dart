@@ -37,6 +37,9 @@ const String catatanKelompokFlow =
     'Big dan Ritel hanya dari broker terklasifikasi, jadi bukan net seluruh '
     'pasar.';
 
+/// Keterangan bila ada hari yang barisnya kurang.
+const String catatanBarisTertangkap = 'Hari tak penuh: baris tertangkap saja';
+
 /// Panel Broker flow untuk saham terpilih. Pilihan garis kembali ke bawaan
 /// saat rentang atau saham diganti.
 class PanelBrokerFlow extends ConsumerStatefulWidget {
@@ -87,10 +90,7 @@ class _PanelBrokerFlowState extends ConsumerState<PanelBrokerFlow> {
     if (ref.watch(brokerCollectProvider(kode)) == false) {
       return _tanpaData(
         kode,
-        const ZyStatusTag(
-          FreshnessStatus.dimatikan,
-          label: 'BUKAN WATCHLIST',
-        ),
+        const ZyStatusTag(FreshnessStatus.dimatikan, label: 'BUKAN WATCHLIST'),
         'Bukan watchlist broker',
         'Saham ini bukan watchlist broker, jadi tidak ada net kumulatif per '
             'broker. Ikutkan lewat tombol B di watchlist.',
@@ -149,16 +149,16 @@ class _PanelBrokerFlowState extends ConsumerState<PanelBrokerFlow> {
       padding: const EdgeInsets.fromLTRB(11, 4, 11, 8),
       child: SizedBox(
         height:
-            _tinggiKontrol +
-            _tinggiChip +
-            _jarakChart +
-            ChartBrokerFlow.tinggi,
+            _tinggiKontrol + _tinggiChip + _jarakChart + ChartBrokerFlow.tinggi,
         child: Stack(
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: _tinggiKontrol, child: _kontrol()),
+                SizedBox(
+                  height: _tinggiKontrol,
+                  child: _kontrol(seri.hariTidakPenuh > 0),
+                ),
                 SizedBox(height: _tinggiChip, child: _barisChip(pilihan)),
                 const SizedBox(height: _jarakChart),
                 SizedBox(
@@ -210,7 +210,7 @@ class _PanelBrokerFlowState extends ConsumerState<PanelBrokerFlow> {
     );
   }
 
-  Widget _kontrol() {
+  Widget _kontrol(bool adaTidakPenuh) {
     return Row(
       children: [
         const Text('Rentang', style: ZyText.catatan),
@@ -227,7 +227,20 @@ class _PanelBrokerFlowState extends ConsumerState<PanelBrokerFlow> {
         const Text('Satuan', style: ZyText.catatan),
         const SizedBox(width: 6),
         const Text('Lot', style: ZyText.isiTabelAngka),
-        const Spacer(),
+        const SizedBox(width: 8),
+        Expanded(
+          child: adaTidakPenuh
+              ? const Text(
+                  catatanBarisTertangkap,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.clip,
+                  style: ZyText.catatan,
+                )
+              : const SizedBox.shrink(),
+        ),
+        const SizedBox(width: 8),
         ZyButton(label: 'Atur ulang', onPressed: () => setState(_keBawaan)),
         const SizedBox(width: 6),
         ZyButton(

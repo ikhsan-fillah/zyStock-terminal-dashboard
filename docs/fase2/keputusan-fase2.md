@@ -62,6 +62,18 @@ USULAN yang dipakai di kode:
 - Broker flow live: batch Latest, investor semua, satu batch per tanggal (tangkapan terbaru). Hari lengkap bila jumlah baris beli dan jual tidak kurang dari `summary.buyer` dan `summary.seller`; tanpa angka itu hanya mutu `ok`. Lot tidak terbaca membuat hari tidak lengkap.
 - Kolom yang dipakai sama dengan yang sudah dibaca panel lain. Hasilnya belum dicocokkan dengan isi database.
 
+## Revisi kedua tab Broker, 26 Nov 2026
+PUTUSAN Ikhsan:
+- Baris kesimpulan BIG/RITEL di panel Big player vs ritel diambil dari net top 5 rentang terpilih (Latest, 7D, 1M, 3M). Menggantikan huruf server di panel ini; Orbit dan Pemindai tetap memakai huruf server.
+- Garis Big dan Ritel tetap digambar pada hari yang barisnya kurang, dari anggota yang tertangkap. Mencabut bagian aturan 25 Nov yang memutus garis kelompok.
+- Net per hari sedikit lebih lebar, Broker flow dipersempit, jarak antarbar dirapatkan.
+
+USULAN: net per hari paling lebar 460, Big player vs ritel sampai 620 (tiga batangnya tetap dibatasi 360), sisanya Broker flow. Bar net per hari 70% kolom (3-22 px), badan candle 65% (5-28 px).
+
+Hasil kueri baca-saja 26 Nov (izin Ikhsan: `broker_capture_batch`, `broker_summary_row`, `broker_group`):
+- Batch Latest tersedia untuk 20, 23, 24, 25 Nov (lima saham).
+- Tangkapan paling banyak 25 baris per sisi. Hari yang kedua sisinya lengkap: BBCA 0 dari 4, CUAN 0, DOOH 1, CBRE 4, MMIX 4.
+
 ## Belum diputuskan (masih terbuka sesudah D7)
 - Definisi broker "asing" untuk filter.
 - Izin baca-saja Supabase untuk mencocokkan kolom fundamental.

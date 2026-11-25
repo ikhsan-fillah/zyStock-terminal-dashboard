@@ -148,10 +148,10 @@ void main() {
       expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
     });
 
-    testWidgets('lebar tab Broker: net per hari dibatasi 380', (tester) async {
+    testWidgets('lebar tab Broker: net per hari dibatasi 460', (tester) async {
       for (final (lebar, big, net, flow) in [
-        (1440.0, 405.2, 380.0, 630.8),
-        (1920.0, 520.0, 380.0, 996.0),
+        (1440.0, 392.0, 424.0, 600.0),
+        (1920.0, 614.0, 460.0, 822.0),
       ]) {
         await _bukaDetail(tester, ukuran: Size(lebar, 2000));
         for (final (judul, harap) in [
@@ -550,14 +550,18 @@ void _n5() {
       expect(find.text('7D · -'), findsNothing);
     });
 
-    testWidgets('kategori BIG dan RITEL tanpa data ditulis "-"; N6 ada', (tester) async {
+    testWidgets('kesimpulan BIG dan RITEL terisi; rentang tanpa data "-"; N6', (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
-      expect(_semantik('BIG: -'), findsOneWidget);
-      expect(_semantik('RITEL: -'), findsOneWidget);
+      expect(_semantik('BIG: -'), findsNothing);
+      expect(_semantik('RITEL: -'), findsNothing);
       // N6: panel net per hari dan bar top 5 sudah ada (mode contoh).
       expect(find.text('Menunggu definisi net (Q5)'), findsNothing);
       expect(find.text('NET SEMUA BROKER (LOT)'), findsOneWidget);
       expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
+      await tester.tap(find.text('7D').first);
+      await tester.pumpAndSettle();
+      expect(_semantik('BIG: -'), findsOneWidget);
+      expect(_semantik('RITEL: -'), findsOneWidget);
     });
 
     test('keteranganRentang', () {

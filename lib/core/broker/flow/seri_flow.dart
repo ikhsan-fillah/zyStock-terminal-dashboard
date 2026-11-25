@@ -4,12 +4,14 @@
 /// - Titik pertama garis kumulatif = net hari pertama.
 /// - Broker yang tidak muncul pada hari yang tertangkap LENGKAP bernet 0.
 /// - Broker yang tidak muncul pada hari yang tidak lengkap (tidak tertangkap,
-///   atau barisnya kurang) tidak diketahui: garisnya putus. Garis kelompok
-///   (Big, Ritel) mengikuti aturan yang sama.
+///   atau barisnya kurang) tidak diketahui: garisnya putus.
+/// - Garis kelompok (Big, Ritel) pada hari yang barisnya kurang = jumlah
+///   anggota yang tertangkap (PUTUSAN Ikhsan 26 Nov 2026; tangkapan terminal
+///   hanya 25 baris per sisi, jadi tanpa ini garisnya tidak pernah muncul).
+///   Putus bila hari itu tidak tertangkap atau tidak ada anggotanya.
 ///
 /// USULAN: broker yang MUNCUL pada hari tidak lengkap tetap dipakai angkanya,
-/// karena barisnya memang terbaca. Garis kelompok tetap putus pada hari itu,
-/// sebab anggota lain bisa tertinggal.
+/// karena barisnya memang terbaca.
 library;
 
 import '../cakupan_hari.dart';
@@ -33,6 +35,9 @@ class HariFlow {
 
   /// Net lot per kode broker yang barisnya terbaca (positif = net beli).
   final Map<String, double> net;
+
+  /// Apakah hari ini punya data broker sama sekali.
+  bool get adaData => lengkap || net.isNotEmpty;
 }
 
 /// Menyusun seri [jumlah] hari bursa terakhir. Hari bursa = gabungan tanggal bar
@@ -75,7 +80,8 @@ class SeriBrokerFlow {
     for (final h in hari) h.net[kode] ?? (h.lengkap ? 0.0 : null),
   ];
 
-  /// Net harian kelompok [kelompok]; null pada hari tidak lengkap.
+  /// Net harian kelompok [kelompok]. Pada hari tidak lengkap hanya anggota
+  /// yang tertangkap yang dijumlahkan; null bila tidak ada satu pun.
   ///
   /// Bila tidak ada satu pun broker berkelompok itu di [grup] (klasifikasi
   /// tidak terbaca), semua hari null: tidak diketahui, bukan 0.
@@ -83,29 +89,28 @@ class SeriBrokerFlow {
     if (!grup.containsValue(kelompok)) {
       return List<double?>.filled(hari.length, null);
     }
-    return [
-      for (final h in hari)
-        h.lengkap
-            ? h.net.entries
-                  .where((e) => grup[e.key] == kelompok)
-                  .fold<double>(0, (a, e) => a + e.value)
-            : null,
-    ];
+    return [for (final h in hari) _netHari(h, kelompok)];
+  }
+
+  double? _netHari(HariFlow h, KelompokBroker kelompok) {
+    final anggota = h.net.entries.where((e) => grup[e.key] == kelompok);
+    if (!h.lengkap && anggota.isEmpty) return null;
+    return anggota.fold<double>(0, (a, e) => a + e.value);
   }
 
   /// Seri yang hanya memuat [jumlah] hari bursa terakhir.
   SeriBrokerFlow terakhir(int jumlah) => hari.length <= jumlah
       ? this
-      : SeriBrokerFlow(
-          hari: hari.sublist(hari.length - jumlah),
-          grup: grup,
-        );
+      : SeriBrokerFlow(hari: hari.sublist(hari.length - jumlah), grup: grup);
 
-  /// Hari lengkap dari seluruh hari seri ("N dari M hari terambil").
+  /// Hari yang punya data dari seluruh hari seri ("N dari M hari terambil").
   CakupanHari get cakupan => CakupanHari(
-    terisi: hari.where((h) => h.lengkap).length,
+    terisi: hari.where((h) => h.adaData).length,
     total: hari.length,
   );
+
+  /// Hari berdata yang barisnya tidak penuh.
+  int get hariTidakPenuh => hari.where((h) => h.adaData && !h.lengkap).length;
 }
 
 /// Net kumulatif dari [net] harian. Hari null memutus garis (hasilnya null) dan

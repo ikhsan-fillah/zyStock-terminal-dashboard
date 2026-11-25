@@ -47,8 +47,9 @@ void main() {
       expect(seri.netBroker('XL'), [-10, 5, null, null]);
     });
 
-    test('kelompok putus pada setiap hari tidak lengkap', () {
-      expect(seri.netKelompok(KelompokBroker.big), [10, 0, null, null]);
+    test('kelompok pada hari tidak lengkap: anggota yang tertangkap saja', () {
+      // Hari 4: AK (big) tertangkap, XL (ritel) tidak. Hari 5: tanpa data.
+      expect(seri.netKelompok(KelompokBroker.big), [10, 0, 7, null]);
       expect(seri.netKelompok(KelompokBroker.ritel), [-10, 5, null, null]);
     });
 
@@ -58,7 +59,8 @@ void main() {
     });
 
     test('cakupan dan potong rentang', () {
-      expect(seri.cakupan.terisi, 2);
+      expect(seri.cakupan.terisi, 3);
+      expect(seri.hariTidakPenuh, 1);
       expect(seri.cakupan.total, 4);
       expect(seri.terakhir(2).hari.map((h) => h.tanggal.day), [4, 5]);
       expect(seri.terakhir(15).hari, hasLength(4));
@@ -242,7 +244,11 @@ void main() {
           final s = sumbuHarga(hMin: lo, hMax: hi, selang: k);
           expect(s.selang, k);
           expect(s.terendah, lessThanOrEqualTo(lo), reason: '$lo $hi $k $s');
-          expect(s.tertinggi, greaterThanOrEqualTo(hi), reason: '$lo $hi $k $s');
+          expect(
+            s.tertinggi,
+            greaterThanOrEqualTo(hi),
+            reason: '$lo $hi $k $s',
+          );
           expect(s.terendah % s.langkah, 0, reason: 'angka bulat $s');
         }
       }

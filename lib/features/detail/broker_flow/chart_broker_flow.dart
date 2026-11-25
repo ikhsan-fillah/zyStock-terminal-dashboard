@@ -254,9 +254,7 @@ class PainterBrokerFlow extends CustomPainter {
         plot.bottom + 11,
         s.adaData[i]
             ? _gayaSumbu
-            : _gayaSumbu.copyWith(
-                color: ZyColors.mute.withValues(alpha: 0.5),
-              ),
+            : _gayaSumbu.copyWith(color: ZyColors.mute.withValues(alpha: 0.5)),
         rata: 0,
       );
     }
@@ -282,7 +280,11 @@ class PainterBrokerFlow extends CustomPainter {
           );
         }
       } else {
-        canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), garisBantu);
+        canvas.drawLine(
+          Offset(plot.left, y),
+          Offset(plot.right, y),
+          garisBantu,
+        );
       }
       gambarTeks(
         canvas,
@@ -313,7 +315,8 @@ class PainterBrokerFlow extends CustomPainter {
     final kanan = scene.kanan;
     if (kanan == null) return;
     final y = kanan.peta(atas: plot.top, tinggi: plot.height);
-    final badan = (x.slot * 0.42).clamp(5.0, 16.0);
+    // Badan lebar supaya antarhari tidak renggang (26 Nov 2026).
+    final badan = (x.slot * 0.65).clamp(5.0, 28.0);
     for (var i = 0; i < scene.candle.length; i++) {
       final c = scene.candle[i];
       if (c == null) continue;
@@ -340,11 +343,7 @@ class PainterBrokerFlow extends CustomPainter {
     }
   }
 
-  void _gambarGaris(
-    Canvas canvas,
-    PetaHarga y,
-    double Function(int) xHari,
-  ) {
+  void _gambarGaris(Canvas canvas, PetaHarga y, double Function(int) xHari) {
     for (final g in scene.garis) {
       final cat = Paint()
         ..color = g.warna

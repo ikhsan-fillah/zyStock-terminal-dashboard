@@ -74,14 +74,14 @@ abstract final class UkuranTabDetail {
   static const double lebarBigRitel = 392;
 
   /// Lebar terbesar panel Big player vs ritel. USULAN (26 Nov 2026).
-  static const double lebarBigRitelMaks = 520;
+  static const double lebarBigRitelMaks = 620;
 
   /// Lebar terbesar panel Net per hari, supaya bar harian tidak berjauhan
   /// (permintaan Ikhsan 26 Nov 2026; angkanya USULAN). Pada 1280 panel ini
   /// tetap sekitar 264 px (diterima Ikhsan 25 Nov 2026).
-  static const double lebarNetMaks = 380;
+  static const double lebarNetMaks = 460;
 
-  /// Lebar terkecil panel Broker flow; sisa ruang layar lebar masuk ke sini.
+  /// Lebar terkecil panel Broker flow.
   static const double lebarFlow = 600;
 
   /// Lebar panel Analisa swing (tab Analisa).
@@ -251,7 +251,7 @@ class AreaTabDetail extends ConsumerWidget {
 
 /// Lebar tiga panel tab Broker untuk area selebar [total]. Net per hari dibatasi
 /// [UkuranTabDetail.lebarNetMaks]; kelebihannya dibagi ke Big player vs ritel
-/// (30%, sampai batasnya) dan Broker flow (sisanya).
+/// (separuh, sampai batasnya) dan Broker flow (sisanya).
 ({double bigRitel, double net, double flow}) lebarTabBroker(double total) {
   const bigMin = UkuranTabDetail.lebarBigRitel;
   const flowMin = UkuranTabDetail.lebarFlow;
@@ -261,7 +261,7 @@ class AreaTabDetail extends ConsumerWidget {
   if (sisaNet <= netMaks) {
     return (bigRitel: bigMin, net: sisaNet < 0 ? 0 : sisaNet, flow: flowMin);
   }
-  final big = (bigMin + (sisaNet - netMaks) * 0.3).clamp(
+  final big = (bigMin + (sisaNet - netMaks) * 0.5).clamp(
     bigMin,
     UkuranTabDetail.lebarBigRitelMaks,
   );

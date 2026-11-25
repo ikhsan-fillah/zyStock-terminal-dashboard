@@ -285,10 +285,11 @@ void main() {
     testWidgets('sebagian: garis putus pada hari yang hilang', (tester) async {
       await paksa(tester, KeadaanBroker.sebagian);
       expect(find.textContaining('SEBAGIAN'), findsWidgets);
-      expect(find.text('13 dari 15 hari terambil'), findsOneWidget);
+      expect(find.text('14 dari 15 hari · 1 tak penuh'), findsOneWidget);
+      expect(find.text(catatanBarisTertangkap), findsOneWidget);
       final big = _scene(tester).garis.first;
       expect(big.kumulatif[9], isNull);
-      expect(big.kumulatif[12], isNull);
+      expect(big.kumulatif[12], isNotNull);
       expect(big.kumulatif[13], isNotNull);
       expect(_scene(tester).adaData.where((a) => !a), hasLength(2));
     });
