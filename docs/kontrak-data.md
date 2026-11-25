@@ -122,6 +122,36 @@ Sebelum 24 Nov 2026 kolom `source` berisi 100+ nama media dari Google News; selu
 (prakiraan volatilitas: `ticker, as_of, model_version, forecast_move`; belum diaudit). Kosong sekarang: `broker_daily`, `broker_range_snapshot`,
 `foreign_panel_daily`, `broker_flow_check`, `market_news` (cadangan di schema `backup_20261118`).
 
+## 10. `fundamental_*` (empat tabel, tab Fundamental)
+
+**USULAN. Sumber: migrasi 24-25 Nov 2026 sebagaimana dicatat di Lampiran A `docs/fase2/prompt-claude-cli-detail-saham-2026-11-25-v2.md`. Belum dicek ke database dari sisi app.**
+Berkas migrasinya tidak ditemukan di salinan lokal repo `zyStock-machine-learning` (25 Nov 2026).
+
+RLS: satu policy `select` untuk role `authenticated`; tanpa hak tulis untuk `authenticated` dan `anon`. Penulisan oleh Edge Function
+`fundamental-ingest` (service role). **Tabel masih kosong** sampai prosedur Stockbit berjalan. Cakupan: saham `watchlist` aktif dengan
+`broker_collect = true`; saham lain tidak punya baris.
+
+Makna nilai: `null` = tidak ada data (ditulis "-"), bukan 0. Persentase berupa pecahan 0-1. Rupiah penuh. `numeric` dan `bigint`
+bisa datang dari API sebagai angka atau teks.
+
+`fundamental_snapshot`, kunci `(ticker, periode_kode)`: `ticker` (text, wajib), `periode_kode` (text, wajib, mis. `2026-Q3`), `periode_label` (text),
+`eps_ttm` (numeric), `nilai_buku_per_saham` (numeric), `dividen_ttm` (numeric), `saham_beredar` (numeric, lembar), `roe_ttm` (numeric),
+`free_float` (numeric), `der` (numeric), `dividen_ex_date` (date), `kualitas` (text: `lengkap` atau `sebagian`), `source` (text: `stockbit-keystats`),
+`captured_at` (timestamptz). Baris dengan `source` null bukan baris Stockbit: app menyaringnya di kueri (PUTUSAN 25 Nov 2026).
+**Tidak dibaca app** (disediakan untuk lapisan Yahoo tahap 2): `per_ttm`, `pbv`, `market_cap`, `dividen_yield`, `harga_source`, `harga_captured_at`.
+
+`fundamental_kuartal`, kunci `(ticker, periode_kode)`: `ticker`, `periode_kode` (text, wajib), `laba_bersih` (numeric), `pendapatan` (numeric),
+`kualitas` (text, wajib), `source` (text, wajib), `captured_at` (timestamptz, wajib). Angka dari terminal sudah dibulatkan.
+
+`fundamental_kepemilikan`, kunci `(ticker, periode_bulan)`: `ticker` (wajib), `periode_bulan` (date, wajib, tanggal 1 bulan data), `persen_publik` (numeric),
+`jumlah_pemegang` (bigint), `jumlah_pemegang_perubahan` (bigint, jumlah orang), `tanggal_update` (date), `kualitas` (wajib),
+`source` (wajib: `stockbit-profile`), `captured_at` (wajib).
+
+`fundamental_pemegang`, kunci `(ticker, periode_bulan, nama_pemegang)`: `ticker`, `periode_bulan`, `nama_pemegang` (text, wajib), `persen` (numeric),
+`jumlah_saham` (bigint, lembar), `perubahan_mom` (numeric; **satuan belum dipastikan**), `kualitas` (wajib), `source` (wajib), `captured_at` (wajib).
+
+PER, PBV, yield dividen, dan kapitalisasi dihitung app dari `price_history.close_price` terbaru dan empat angka per saham di snapshot.
+
 ## Hal yang belum diputuskan
 
 - Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.

@@ -12,6 +12,9 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Broker flow: broker yang tidak muncul pada hari tertangkap lengkap bernet 0. Bila hari itu tidak tertangkap atau `perlu_cek` karena barisnya kurang, garis diputus. Garis Big dan Ritel mengikuti aturan yang sama.
 - Broker flow tahap D3 hanya mode sample; mode live menulis belum ada data. Membaca `broker_capture_batch` + `broker_summary_row` menjadi tahap terpisah sesudah isinya dicek.
 - `bandar` tidak masuk Big (bertanda BELUM). Filter Asing tampil nonaktif sampai definisi broker asing ada.
+- Bagian `fundamental_*` ditambahkan ke `docs/kontrak-data.md` tanpa kueri database, ditandai belum dicek (D4).
+- Kueri snapshot fundamental hanya mengambil baris yang `source`-nya terisi.
+- Yield dividen dua desimal; nol sungguhan "0,00%", tidak ada data "-".
 
 ## USULAN yang dipakai di kode (belum diputuskan)
 - Mengganti saham mempertahankan tab. Tab tidak disimpan antar sesi aplikasi, tetapi diingat selama aplikasi terbuka.
@@ -34,8 +37,8 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Definisi broker "asing" untuk filter.
 - Widget Fundamental ringkas: dua status atau lima.
 - Definisi irisan donat kepemilikan.
-- Tampilan dividen nol, dan perubahan jumlah pemegang (jumlah atau persen).
+- Perubahan jumlah pemegang ditampilkan sebagai jumlah atau persen.
 - "Lihat lengkap" untuk saham tanpa penanda B.
-- Penambahan bagian fundamental ke `docs/kontrak-data.md` dan izin baca-saja Supabase.
+- Izin baca-saja Supabase untuk mencocokkan kolom fundamental.
 - Lokasi dokumen `daftar-field-fundamental`, `permintaan-skema-fundamental`, `prosedur_fundamental`, dan draf SQL.
 - Apakah tab navigasi Fundamental diaktifkan (mencabut penundaan K13).
