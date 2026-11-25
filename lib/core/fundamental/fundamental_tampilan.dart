@@ -91,6 +91,29 @@ String teksPerubahanPemegang(int? jumlah, int? perubahan) {
   return persen == null ? dasar : '$dasar (${formatPersen(persen * 100, 2)})';
 }
 
+/// Perubahan laba kuartal terbaru terhadap kuartal yang sama tahun lalu.
+/// [laba] memetakan `periodeKode` (`YYYY-Qn`) ke laba bersih. Pembagi memakai
+/// nilai mutlak pembanding, jadi rugi yang mengecil terbaca naik (USULAN).
+/// [perubahan] null bila salah satunya tidak ada atau pembandingnya nol.
+/// Null bila tidak ada kuartal sama sekali.
+({String terbaru, String banding, double? perubahan, bool bandingRugi})?
+yoyLaba(Map<String, double?> laba) {
+  if (laba.isEmpty) return null;
+  final terbaru = laba.keys.reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
+  final m = RegExp(r'^(\d{4})(-Q\d)$').firstMatch(terbaru);
+  if (m == null) return null;
+  final banding = '${int.parse(m.group(1)!) - 1}${m.group(2)}';
+  final kini = laba[terbaru];
+  final lalu = laba[banding];
+  final bisa = adaNilai(kini) && adaNilai(lalu) && lalu != 0;
+  return (
+    terbaru: terbaru,
+    banding: banding,
+    perubahan: bisa ? (kini! - lalu!) / lalu.abs() : null,
+    bandingRugi: bisa && lalu! < 0,
+  );
+}
+
 /// Perubahan bulanan kepemilikan apa adanya (satuan BELUM DIPASTIKAN, P3):
 /// angka dari sumber dengan paling banyak enam desimal, nol di belakang
 /// dibuang.

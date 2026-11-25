@@ -111,8 +111,11 @@ class _Legenda extends StatelessWidget {
 
 /// Penggambar grafik kuartal: pita margin di atas, batang di bawahnya.
 class PainterKuartal extends CustomPainter {
-  /// Membuat painter.
-  const PainterKuartal(this.kuartal);
+  /// Membuat painter. [denganMargin] false (widget ringkas) hanya batang.
+  const PainterKuartal(this.kuartal, {this.denganMargin = true});
+
+  /// Apakah pita garis margin digambar.
+  final bool denganMargin;
 
   /// Kuartal urut naik.
   final List<KuartalLaba> kuartal;
@@ -133,7 +136,7 @@ class PainterKuartal extends CustomPainter {
     final slot = size.width / kuartal.length;
     double tengah(int i) => (i + 0.5) * slot;
 
-    _gambarMargin(canvas, tengah);
+    if (denganMargin) _gambarMargin(canvas, tengah);
 
     var maksPositif = 0.0, maksNegatif = 0.0;
     for (final q in kuartal) {
@@ -143,7 +146,7 @@ class PainterKuartal extends CustomPainter {
         maksNegatif = math.max(maksNegatif, -v);
       }
     }
-    final atas = _tinggiMargin + _ruangLabel;
+    final atas = (denganMargin ? _tinggiMargin : 0) + _ruangLabel;
     final bawah =
         size.height -
         _tinggiPeriode -
@@ -181,6 +184,7 @@ class PainterKuartal extends CustomPainter {
         laba,
         (laba ?? 0) < 0 ? ZyColors.fundRugi : ZyColors.fundLaba,
         1,
+        batasKanan: size.width,
       );
       gambarTeks(
         canvas,
@@ -203,9 +207,19 @@ class PainterKuartal extends CustomPainter {
     double skala,
     double? nilai,
     Color warna,
-    int sisi,
-  ) {
-    final xLabel = sisi < 0 ? x + lebar : x;
+    int sisi, {
+    double? batasKanan,
+  }) {
+    var xLabel = sisi < 0 ? x + lebar : x;
+    if (batasKanan != null) {
+      // Label rata kiri digeser bila akan melewati tepi kanan.
+      final ukur = TextPainter(
+        text: TextSpan(text: teksRingkas(nilai), style: _gaya),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      xLabel = math.min(xLabel, batasKanan - ukur.width);
+      ukur.dispose();
+    }
     final rata = sisi < 0 ? 1 : -1;
     if (nilai == null) {
       gambarTeks(canvas, '-', xLabel, nol - 8, _gaya, rata: rata);
@@ -267,5 +281,5 @@ class PainterKuartal extends CustomPainter {
 
   @override
   bool shouldRepaint(PainterKuartal old) =>
-      !listEquals(old.kuartal, kuartal);
+      old.denganMargin != denganMargin || !listEquals(old.kuartal, kuartal);
 }

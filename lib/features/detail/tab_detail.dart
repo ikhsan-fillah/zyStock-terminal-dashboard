@@ -9,13 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/status/freshness_status.dart';
-import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_focusable.dart';
-import '../../ui/komponen/zy_panel.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../berita/panel_berita.dart';
+import '../fundamental/ringkas_fundamental.dart';
+import '../fundamental/ringkas_profil.dart';
 import '../swing/panel_swing_ringkas.dart';
 import 'broker/panel_big_ritel.dart';
 import 'broker/panel_net_per_hari.dart';
@@ -81,6 +80,9 @@ abstract final class UkuranTabDetail {
 
   /// Lebar panel ML riwayat (tab Analisa).
   static const double lebarMl = 420;
+
+  /// Lebar panel Profil ringkas (tab Fundamental).
+  static const double lebarProfil = 560;
 }
 
 /// Bilah tiga tab dengan petunjuk di kanan. Panah kiri/kanan berpindah tab bila
@@ -287,15 +289,13 @@ class _TabFundamental extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ZyPanel(
-      judul: 'Fundamental · ringkas',
-      child: ZyEmptyState(
-        judul: 'Belum dibuat',
-        penjelasan:
-            'Ringkasan fundamental dan profil pemegang saham dikerjakan di '
-            'tahap berikutnya.',
-        status: FreshnessStatus.kosong,
-      ),
+    return const Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: RingkasFundamental()),
+        SizedBox(width: UkuranTabDetail.jarak),
+        SizedBox(width: UkuranTabDetail.lebarProfil, child: RingkasProfil()),
+      ],
     );
   }
 }

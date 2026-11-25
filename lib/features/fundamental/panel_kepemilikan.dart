@@ -105,13 +105,28 @@ class PanelKepemilikan extends StatelessWidget {
   }
 }
 
-/// Donat 150 px dengan jumlah pemegang di tengah.
+/// Donat dengan jumlah pemegang di atas 1% di tengah.
 class Donat extends StatelessWidget {
   /// Membuat donat. [irisan] null menggambar cincin kosong dengan "-".
-  const Donat({required this.irisan, super.key});
+  const Donat({
+    required this.irisan,
+    this.ukuran = 150,
+    this.tebal = 24,
+    this.jariJari,
+    super.key,
+  });
 
   /// Irisan.
   final IrisanKepemilikan? irisan;
+
+  /// Sisi kotak donat.
+  final double ukuran;
+
+  /// Tebal cincin.
+  final double tebal;
+
+  /// Jari-jari tengah cincin; null = mengisi kotak.
+  final double? jariJari;
 
   @override
   Widget build(BuildContext context) {
@@ -125,10 +140,10 @@ class Donat extends StatelessWidget {
                 '${teksPersenPecahan(irisan!.sisa)}',
       excludeSemantics: true,
       child: SizedBox(
-        width: 150,
-        height: 150,
+        width: ukuran,
+        height: ukuran,
         child: CustomPaint(
-          painter: _PainterDonat(irisan),
+          painter: _PainterDonat(irisan, tebal, jariJari),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -137,7 +152,18 @@ class Donat extends StatelessWidget {
                   n == null ? teksKosong : '$n',
                   style: ZyText.hargaBesar.copyWith(fontSize: 22),
                 ),
-                const Text('pemegang >1%', style: ZyText.catatan),
+                // Selebar lubang cincin, supaya donat kecil membungkus teksnya.
+                SizedBox(
+                  width: ukuran * 0.5,
+                  child: Text(
+                    n == null ? 'tidak ada data' : 'pemegang >1%',
+                    textAlign: TextAlign.center,
+                    style: ZyText.catatan.copyWith(
+                      fontSize: ukuran < 140 ? 9 : 10.5,
+                      height: 1.1,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -148,16 +174,17 @@ class Donat extends StatelessWidget {
 }
 
 class _PainterDonat extends CustomPainter {
-  const _PainterDonat(this.irisan);
+  const _PainterDonat(this.irisan, this.tebal, this.jariJari);
 
   final IrisanKepemilikan? irisan;
+  final double tebal;
+  final double? jariJari;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const tebal = 24.0;
     final kotak = Rect.fromCircle(
       center: size.center(Offset.zero),
-      radius: size.shortestSide / 2 - tebal / 2,
+      radius: jariJari ?? size.shortestSide / 2 - tebal / 2,
     );
     Paint cat(Color w) => Paint()
       ..color = w
@@ -192,6 +219,8 @@ class _PainterDonat extends CustomPainter {
 
   @override
   bool shouldRepaint(_PainterDonat old) =>
+      old.tebal != tebal ||
+      old.jariJari != jariJari ||
       old.irisan?.sisa != irisan?.sisa ||
       !listEquals(old.irisan?.pemegang, irisan?.pemegang);
 }

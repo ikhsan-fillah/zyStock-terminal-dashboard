@@ -20,6 +20,8 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Rentang tampilan skala: PER 0-40, PBV 0-8, ROE 0-30%, DER 0-3; di luar rentang ditaruh di ujung, angka tetap ditulis.
 - Donat: tiap pemegang di atas 1% ditambah satu "Publik lainnya" (sisa 100%); `persen_publik` ditulis terpisah.
 - Perubahan jumlah pemegang ditulis sebagai jumlah dan persen.
+- Widget ringkas di tab Fundamental Detail punya lima status, dengan logika yang sama dengan halaman penuh.
+- "Lihat lengkap" nonaktif untuk saham tanpa penanda B, dengan keterangan "hanya saham ber-B".
 
 ## USULAN yang dipakai di kode (belum diputuskan)
 - Mengganti saham mempertahankan tab. Tab tidak disimpan antar sesi aplikasi, tetapi diingat selama aplikasi terbuka.
@@ -44,11 +46,12 @@ Dokumen spesifikasi di folder ini tidak diedit. Bila berbeda dengan berkas ini, 
 - Donat tidak digambar bila ada persen pemegang yang tidak diketahui.
 - Catatan terbuka 1-4 diringkas dari dokumen implementasi Detail bagian 8; berkas daftar field aslinya belum ada.
 - Halaman Fundamental belum ikut diperbarui otomatis lewat Realtime.
+- Fundamental ringkas: KPI 2 x 3 di kiri, batang 6 kuartal di kanan.
+- Perubahan laba setahun = (kini - lalu) / |lalu|; pembanding rugi diberi keterangan.
+- Profil ringkas: pudar dan "gulir daftar" muncul bila lebih dari 6 pemegang (dokumen menulis 5 untuk keterangan, padahal 6 baris muat). Δ MoM tidak ditulis "pp" karena satuannya belum dipastikan.
 - Kapitalisasi di bawah satu triliun ditulis "Rp 850,0 B" (B = miliar, sama dengan angka ringkas broker).
 
-## Belum diputuskan (dibutuhkan sebelum D7)
+## Belum diputuskan (masih terbuka sesudah D7)
 - Definisi broker "asing" untuk filter.
-- Widget Fundamental ringkas: dua status atau lima.
-- "Lihat lengkap" untuk saham tanpa penanda B.
 - Izin baca-saja Supabase untuk mencocokkan kolom fundamental.
 - Lokasi dokumen `daftar-field-fundamental`, `permintaan-skema-fundamental`, `prosedur_fundamental`, dan draf SQL.
