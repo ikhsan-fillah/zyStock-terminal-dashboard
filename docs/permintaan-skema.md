@@ -35,3 +35,63 @@ menyebut apa yang tidak ada di kontrak data v0.1 dan efeknya di aplikasi.
 - Batas baris per permintaan API (`max_rows`) di setelan project: PERLU DICEK. Aplikasi memakai `ambilBerhalaman` yang tidak bergantung pada angkanya.
 - Q12: apakah harga Yahoo di `price_history` sudah disesuaikan untuk split dan dividen.
 - Q2 (Lampiran D, RLS baca-saja) adalah keputusan Ikhsan dan dijalankan manual di SQL Editor, bukan dari repo ini.
+
+## D. Keputusan dan keadaan fitur tambahan (22 Nov 2026)
+- K3 (OK Ikhsan): angka harian dan sinyal dihitung di server, satu sumber untuk Pemindai, Peta panas, Orbit, dan Sinyal. App hanya membaca. Belum dibuat: fungsi hitung (edge function baru di `zyStock-machine-learning`) dan tabel `sinyal_harian`.
+- K5 (OK Ikhsan): universe = saham dengan riwayat 5 tahun. Batas B tetap 7. Daftar kode: 44 saham universe ML, 59 saham lama yang basi (2 Okt atau 30 Okt 2026), dan watchlist aktif. `hapus-harga-saham-lama-2026-11-21.sql` tidak dijalankan.
+- Sektor (T0): `sektor_master` dan `emiten_sektor` dibuat kosong (`sql/003_sektor_fitur_tambahan.sql`). Isi menunggu sumber klasifikasi yang diverifikasi (K4 masih MENYUSUL).
+- Ingest: 59 saham basi dan 4 simbol makro baru (`^IXIC`, `^N225`, `^STI`, `CL=F`) dikirim lewat `scripts/ingest-fitur-tambahan.ps1`. Rahasia `x-cron-secret` diisi lewat variabel lingkungan, tidak disimpan di repo.
+- Broker (K1): `broker_capture_batch` (5 batch) dan `broker_summary_row` (193 baris) terisi, rentang Latest 20 Nov saja, basis net. Tabel ini tidak sama dengan `broker_summary_daily` dalam rencana Fase 2. `broker_daily` masih kosong. Perlu pemetaan nama dan keputusan rentang 7D, 1M, 3M (blok kategori big player dan ritel).
+- Watchlist: `CBRE` aktif lagi sejak 20 Nov (`created_at` 2026-11-20). Perlu konfirmasi Ikhsan apakah dikeluarkan.
+- Berita: `news_item` 184, `news_ticker` 194, `news_fetch_log` 28 (terakhir 21 Nov). `market_news` masih kosong.
+
+## E. Permintaan angka harian dan sinyal (S5, K3), 22 Nov 2026
+Dicek 22 Nov 2026 lewat SELECT baca-saja: `v_orbit_harian` dan `sinyal_harian` BELUM ADA di Supabase. Akibatnya Pemindai, Peta panas, Kondisi pasar, dan strip "Hari ini" tab IHSG tampil kosong di mode live (hanya mode sample yang berisi).
+- Draf SQL aditif: `zyStock-machine-learning/sql/004_angka_harian_fitur_tambahan.sql` (tabel `sinyal_harian`, view `v_orbit_harian`, RLS baca-saja). **Belum diterapkan.** Menunggu persetujuan Ikhsan.
+- Yang diminta dari thread ML: fungsi harian (service_role) yang mengisi `sinyal_harian` untuk universe 5 tahun, dengan MA20, MA50, Stoch RSI 14.14.3.3, MACD 12.26.9, rasio volume 20 hari, dan komponen sinyal. Nilai tak terhitung = NULL.
+- Terima bila: nilai satu saham dan tanggal cocok dengan hitungan app (Stoch RSI cocok TradingView, MACD cocok Stockbit untuk BBCA) dalam toleransi pembulatan.
+- Pertanyaan terbuka: apakah `perhatian_alasan` ikut dihitung di server. Saat ini app menghitungnya (`lib/core/broker/perhatian.dart`, ambang USULAN K11) karena bergantung pada kategori broker yang belum ada (rentang 7D, 1M, 3M kosong). Draf SQL sengaja tidak memuat kolom itu supaya tidak ada dua sumber.
+- Simbol makro baru `^IXIC`, `^N225`, `^STI`, `CL=F` belum ada di `v_price_freshness` (dicek 22 Nov), jadi belum dipakai di Pasar global.
+- Pemetaan app (sudah dikerjakan, 22 Nov): `news_item`, `news_ticker`, `news_fetch_log`, `broker_capture_batch`, `broker_summary_row`. Kosakata `news_item.sentiment_label` belum diketahui (semua null); app membiarkannya "belum dinilai". Rentang broker 7D, 1M, 3M belum ada.
+- Keputusan Ikhsan 22 Nov 2026: Q5 net asing = net batch filter Foreign (`broker_capture_batch.investor = 'foreign'`); K9 lebar minimum jendela 1280; K12 kalender libur BEI dari halaman IDX (2026 sudah dicatat di `lib/core/berita/libur_bursa.dart`, tahun lain belum). Batch Foreign belum ada isinya, jadi net asing masih "-" di live.
+
+## F. Serah-terima ke thread ML (23 Nov 2026)
+Keputusan Ikhsan 23 Nov 2026: K10 dan K11 disetujui (S/R, Fibo, ambang Perhatian jadi PUTUSAN); K13 ditunda dulu (Fundamental tetap tersembunyi). App tidak menulis ke database, jadi butir di bawah dikerjakan thread ML.
+
+**F1. `sinyal_harian` dan `v_orbit_harian` (S5, K3): DISETUJUI Ikhsan.**
+- Berkas: `zyStock-machine-learning/sql/004_angka_harian_fitur_tambahan.sql` (header sudah diberi status disetujui). Belum diterapkan.
+- Diminta: terapkan migrasi, lalu buat fungsi harian (service_role) yang mengisi `sinyal_harian` untuk universe 5 tahun. Isi kolom: MA20, MA50, Stoch RSI 14.14.3.3, MACD 12.26.9, rasio volume 20 hari, komponen sinyal. Nilai tak terhitung = NULL, bukan 0.
+- Terima bila: BBCA pada beberapa tanggal cocok dengan hitungan app (Stoch RSI cocok TradingView, MACD cocok Stockbit) dalam toleransi pembulatan, dan view `v_orbit_harian` memuat 11 tanggal bursa terakhir per kode.
+- Setelah terisi, app live langsung mengisi Pemindai, Peta panas, Kondisi pasar, dan strip Hari ini tanpa perubahan kode (nama tabel dan kolom harus tetap seperti draf; kabari app bila berubah).
+
+**F2. Broker: rentang 7D, 1M, 3M dan batch Foreign.**
+- Diminta: `broker_capture_batch` untuk saham watchlist broker (`broker_collect`) dengan `range_label` 7D, 1M, 3M, investor `all`; plus batch investor `foreign` (rentang Latest dan harian) untuk saham yang sama.
+- Efek di app: kategori BIG/RITEL per rentang dan baris Perhatian dari broker (saat ini hanya Latest), top 5 per kelompok selain Latest, dan net asing harian (sekarang "-", definisi net asing = net batch Foreign, putusan Ikhsan 22 Nov).
+- Terima bila: tiap batch punya `quality` ok atau `perlu_cek` seperti sekarang, dan `v_broker_coverage` memuat investor `foreign`.
+
+**F3. Simbol makro `^IXIC`, `^N225`, `^STI`, `CL=F`.**
+- Belum ada di `v_price_freshness`, jadi belum dipakai di panel Pasar global.
+- Cara ingest (dijalankan Ikhsan atau thread ML, karena butuh `x-cron-secret` yang tidak ada di repo): `scripts/ingest-fitur-tambahan.ps1` di repo ML sudah memuat keempat simbol ini (range 10y). Isi `$env:ZYSTOCK_CRON_SECRET` di sesi PowerShell yang sama, jalankan skrip, lalu hapus variabelnya. Cek baris "Makro: ok=... gagal=..." di keluaran; simbol di bagian gagal berarti nama Yahoo-nya perlu dikoreksi.
+- Setelah masuk: SELECT `v_price_freshness` untuk keempat simbol, lalu kabari app supaya ditambahkan ke `daftarPasarGlobal`.
+
+**F4. Kosakata `news_item.sentiment_label`: SELESAI (23 Nov 2026).** Dari rencana Fase 2 (disampaikan Ikhsan): `positif`, `negatif`, `netral`; null = belum dinilai (garis putus, bukan netral). App sudah memetakannya (`NewsItem.labelDariTeks`); nilai di luar daftar tampil "belum dinilai".
+
+## G. Sektor IDX-IC (K4), 23 Nov 2026
+Keputusan Ikhsan: sektor memakai IDX-IC tanpa subsektor. Berkas sumber: `docs/sektor/emiten_sektor_idx_ic_2026-11-22.csv` (cabang `docs/sektor-idx-ic-2026-11-22`, PR draft #4), 102 emiten.
+- **Sudah terisi di Supabase** (dicek app 23 Nov lewat SELECT baca-saja): `sektor_master` 11 baris (A Energi sampai K Transportasi & Logistik) dan `emiten_sektor` 102 baris, sama dengan 102 baris `watchlist` aktif; tidak ada baris sektor di luar watchlist. Draf `005_isi_sektor_fitur_tambahan.sql` buatan app jadi usang dan DIHAPUS (tidak pernah diterapkan). Catatan sebelumnya bahwa berkas hanya punya 10 sektor benar untuk berkas, tetapi tabel `sektor_master` punya 11.
+- **Asal angka 51:** kode di `v_price_freshness` selain simbol berawalan ^ atau berisi = (156 baris; 3 di antaranya bukan saham: `DX-Y.NYB`, `EEM`, `EIDO`, jadi 153 saham) yang TIDAK ada di `emiten_sektor` (153 - 102 = 51). Itu bukan kekurangan watchlist: 51 kode ini ada di `price_history` (riwayat 5 tahun, universe ML dan saham lama K5) tetapi bukan watchlist aktif. Daftar: AALI, ADMR, ASSA, AUTO, AVIA, BBTN, BJBR, BJTM, BNGA, BSSR, BTPS, BUKA, CMRY, DMAS, DSNG, DSSA, ELSA, ESSA, GGRM, GIAA, HEAL, HMSP, HRUM, INDY, LPKR, LPPF, LSIP, MAIN, MAPA, MARK, MBMA, MIKA, MNCN, MPMX, MTEL, NISP, PGEO, PSAB, PTPP, ROTI, SCMA, SILO, SMDR, SMRA, SRTG, TAPG, TBIG, TINS, TKIM, ULTJ, WIIM.
+- **Keputusan app (diserahkan Ikhsan ke Claude, 23 Nov):** kode yang belum punya baris sektor diisi dari berkas IDX-IC yang sama (11 berkas sektor); gugus "Lainnya" hanya untuk kode yang tidak muncul di berkas mana pun. Pengisian itu menambah baris `emiten_sektor` lewat SQL aditif di thread ML dan butuh daftar IDX-IC untuk 51 kode tadi, yang belum ada di repo; app tidak mengarang sektornya. Sampai terisi, Orbit menaruh kode tanpa sektor di "Lainnya".
+- Berkas ini juga memuat nama perusahaan CUAN ("Petrindo Jaya Kreasi Tbk.") untuk pencocokan berita. Kolom `nama_perusahaan` terpotong 30 karakter di beberapa baris, jadi jangan dipakai sebagai nama lengkap.
+- **SELESAI (23 Nov 2026, dicek ulang lewat SELECT baca-saja):** `emiten_sektor` 153 baris, 153 kode unik, semuanya saham di `v_price_freshness`; `sektor_master` 11 baris; tidak ada `sektor_id` yatim. Per sektor: A=25 B=23 C=7 D=19 E=20 F=6 G=16 H=11 I=5 J=18 K=3. Butir 51 kode di atas sudah tertutup; Orbit tidak perlu gugus "Lainnya" untuk saham di universe ini.
+
+## H. Berita live: kebutuhan tampilan tab Berita (24 Nov 2026)
+Berita dinyalakan di app (`beritaDinyalakan = true`), membaca `news_item` dan `news_ticker`. Dua hal di kanvas Berita belum bisa diisi dari data yang ada:
+- **H1. Pembeda umpan (Google News RSS vs CNBC RSS).** `news_item.source` berisi nama media asal (Tribunnews.com, ANTARA News, dan seterusnya), bukan umpan yang mengambilnya. Filter "Sumber" (Google News, CNBC) dan dua baris di panel Kualitas memerlukan kolom umpan, mis. `feed` dengan nilai `google_news` atau `cnbc`. Sementara filter Sumber hanya mencocokkan teks `source`, jadi "Google News" hampir selalu kosong.
+- **H2. Jumlah duplikat yang dibuang per pengambilan.** Baris "Duplikat dibuang" di panel Kualitas ditulis "-" karena tidak ada kolomnya (mungkin cukup di `news_fetch_log`).
+Aditif saja, tanpa mengubah tabel lama. Belum ada berkas SQL; menunggu persetujuan Ikhsan.
+
+## I. Realtime: pembaruan otomatis panel (24 Nov 2026)
+Permintaan Ikhsan: panel diperbarui sendiri saat isi database berubah, tanpa tombol segarkan.
+- App sudah berlangganan lewat Supabase Realtime (`lib/features/shell/pembaru_live.dart`, hanya membaca). Berita juga diperiksa tiap 60 detik sebagai cadangan.
+- Syarat di database: publikasi `supabase_realtime` saat ini KOSONG (dicek lewat SELECT baca-saja pada `pg_publication_tables`). Tabel harus didaftarkan.
+- Berkas: `zyStock-machine-learning/sql/011_realtime_publikasi.sql` (aditif, USULAN, menunggu persetujuan Ikhsan, belum diterapkan). Memuat 8 tabel: `news_item`, `news_ticker`, `news_fetch_log`, `price_history`, `ml_prediction`, `ml_model`, `swing_analisa`, `broker_capture_batch`.

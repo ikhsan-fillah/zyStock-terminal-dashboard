@@ -1,14 +1,20 @@
 # zyStock Terminal Dashboard — aturan tetap proyek
 
-Dibaca otomatis di setiap sesi. Urutan kerja ada di `docs/fase1/prompt-fase1-build.md` (P0 sampai P16).
+Dibaca otomatis di setiap sesi. Urutan kerja Fase 1 ada di `docs/fase1/prompt-fase1-build.md` (P0 sampai P17).
 Keputusan dan statusnya (PUTUSAN / USULAN / TERBUKA) ada di `docs/fase1/keputusan-implementasi.md`.
 Kontrak data dari sisi ML ada di `docs/kontrak-data.md`.
+
+Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi/`, BUKAN dari tahapan Fase 1.
+- `docs/revisi/tahapan-fitur-tambahan.md`: tahapan N1 sampai N12, prasyarat, dan keputusan.
+- `docs/revisi/implementasi-tab-orbit.md`: tahapan tab Orbit T0 sampai T12 (jalur terpisah).
+- `docs/revisi/revisi-app-detail-saham-2026-11-22.md`: rangkuman keputusan desain (bagian 4n dan 4o paling baru).
+- `docs/revisi/prompt-claude-code-fitur-tambahan.md`: prompt awal.
 
 ## Aturan
 
 **a. Tujuan.** Terminal dashboard saham IDX. Flutter desktop, Windows dulu. Data akhir hari (bukan intraday). Untuk riset pribadi non-komersial.
 
-**b. Hanya membaca.** Aplikasi hanya membaca Supabase memakai kunci publishable dan sesi login pengguna. Satu-satunya penulisan yang diizinkan: tabel `watchlist` (tambah dan nonaktifkan baris milik sendiri). Selain itu dilarang: insert, update, delete, upsert, dan rpc yang menulis.
+**b. Hanya membaca.** Aplikasi hanya membaca Supabase memakai kunci publishable dan sesi login pengguna. Satu-satunya penulisan yang diizinkan: tabel `watchlist` (tambah dan nonaktifkan baris milik sendiri, dan ubah kolom `broker_collect` milik sendiri; izin Ikhsan 22 Nov 2026). Selain itu dilarang: insert, update, delete, upsert, dan rpc yang menulis.
 
 **c. Rahasia dan panggilan luar.**
 - Dilarang ada di repo atau kode: `service_role`, kunci Gemini, kunci Claude atau Anthropic, kata sandi, token.
@@ -33,9 +39,9 @@ Kontrak data dari sisi ML ada di `docs/kontrak-data.md`.
 
 **j. Dokumen vs kenyataan.** Kalau dokumen berbeda dari kenyataan (nama kolom, perilaku paket, versi), berhenti dan laporkan. Jangan menebak.
 
-**k. Skema database.** Perubahan skema tidak dikerjakan di repo ini. Tulis kebutuhannya ke `docs/permintaan-skema.md` untuk dibawa ke thread ML.
+**k. Skema database.** Perubahan skema tidak ditulis dari kode app ini. Skema ditulis sebagai berkas SQL aditif (tabel atau view baru, tanpa mengubah atau menghapus tabel lama) di repo `zyStock-machine-learning/sql/`, bernomor berurutan. Diterapkan ke Supabase hanya setelah Ikhsan setuju. Kebutuhan skema dicatat di `docs/permintaan-skema.md`.
 
-**l. Akhir tiap tahap.** `flutter analyze` bersih, `flutter test` hijau, commit kecil berpesan "pNN: ringkasan". Tidak ada push kecuali diminta (P16 membuka PR draft).
+**l. Akhir tiap tahap.** `flutter analyze` bersih, `flutter test` hijau, commit kecil. Pesan commit: "pNN: ringkasan" untuk Fase 1, "N1: ringkasan" (dst.) untuk fitur tambahan. Tidak ada push kecuali diminta.
 
 **m. PUTUSAN vs USULAN.** USULAN yang belum disetujui Ikhsan jangan dianggap final. Kalau dipakai di kode, tulis catatan "USULAN" di komentar.
 
@@ -52,7 +58,15 @@ Pengecualian SEMPIT atas aturan b dan k, hanya untuk RLS baca-saja (Q2):
 - Tetap dilarang: mengubah tabel, kolom, atau data; menyentuh `service_role` atau kunci; apa pun di luar RLS. Pekerjaan skema lain (Q3 sampai Q9) tetap lewat `docs/permintaan-skema.md` ke thread ML.
 - Sebelum menerapkan, periksa dulu apakah pipeline ML memakai `service_role` (melewati RLS); bila ada yang tergantung pada role `authenticated` untuk menulis, berhenti dan laporkan.
 
+## Status fitur tambahan (diperbarui 22 Nov 2026)
+- Keputusan Ikhsan 22 Nov: K3 angka harian dan sinyal dihitung di server (satu sumber); app hanya membaca. K5: universe = saham dengan riwayat 5 tahun, batas B tetap 7.
+- Tabel sektor `sektor_master` dan `emiten_sektor` sudah dibuat (kosong, `zyStock-machine-learning/sql/003_sektor_fitur_tambahan.sql`). Isinya menunggu sumber klasifikasi yang diverifikasi.
+- Kolom `watchlist.broker_collect` sudah ada (Q3 selesai di database; checklist Fase 1 belum diperbarui).
+- Data broker 22 Nov: tabel baru `broker_capture_batch` dan `broker_summary_row` terisi (5 saham, rentang Latest 20 Nov saja, kualitas sebagian `perlu_cek`). `broker_daily` masih kosong. Rentang 7D, 1M, 3M belum ada, jadi kategori big player dan ritel belum bisa diisi. Nama tabel yang dibaca app harus dipetakan dulu.
+- Tabel berita baru `news_item`, `news_ticker`, `news_fetch_log` terisi sebagian. `market_news` lama masih kosong.
+
 ## Hal yang sering terlewat
+- `docs/fase1/` dan `docs/kontrak-data.md` lama tidak menyebut tabel broker dan berita baru. Jangan pakai `hapus-harga-saham-lama-2026-11-21.sql` (di project files): bertentangan dengan K5, karena 59 saham lama itu termasuk universe 5 tahun.
 - `prob_up` bukan peluang naik. Itu peluang menyentuh batas atas lebih dulu. Bandingkan dengan `base_rate` (sekitar 0,27), bukan 0,5.
 - `price_history.volume` dalam LEMBAR. 1 lot = 100 lembar.
 - Semua tabel butuh login (role `authenticated`). Kunci publishable saja tidak cukup.
