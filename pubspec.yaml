@@ -30,6 +30,10 @@ flutter:
 
   assets:
     - assets/fonts/LICENSE # SIL OFL 1.1, wajib ikut terkemas bersama fonta
+    # DATA CONTOH tab Teknikal (bukan harga pasar), lihat assets/teknikal/README.md.
+    - assets/teknikal/contoh_chart.json
+    - assets/teknikal/contoh_stoch_rsi.json
+    - assets/teknikal/contoh_macd.json
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).
   fonts:
