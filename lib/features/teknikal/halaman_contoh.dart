@@ -102,7 +102,7 @@ class _Isi extends StatelessWidget {
     final kaki = h.catatanKaki;
     return SingleChildScrollView(
       key: ValueKey('gulir-teknikal-${sub.kode}'),
-      padding: const EdgeInsets.all(UkuranHalamanTeknikal.padding),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 22),
       child: Align(
         alignment: Alignment.topLeft,
         child: ConstrainedBox(
@@ -117,7 +117,7 @@ class _Isi extends StatelessWidget {
                 children: [
                   _Kepala(h),
                   for (final (nama, kartu) in h.seksi) ...[
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     _JudulSeksi('${nama.toUpperCase()} · ${kartu.length}'),
                     const SizedBox(height: 8),
                     _Grid(
@@ -126,7 +126,7 @@ class _Isi extends StatelessWidget {
                       jarak: UkuranHalamanTeknikal.jarakKartu(sub),
                     ),
                   ],
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   _PanelSumber(h),
                   if (kaki != null) ...[
                     const SizedBox(height: 10),
@@ -152,41 +152,40 @@ class _Kepala extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // USULAN: teks label kecil di atas judul.
-        Text(
-          'TEKNIKAL · ${h.subTab.label.toUpperCase()}',
-          style: ZyText.panelJudul.copyWith(color: ZyColors.mute),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          h.judul,
-          style: ZyText.judulIsi.copyWith(fontSize: 20, height: 1.25),
-        ),
-        const SizedBox(height: 8),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 980),
-          child: Text(
-            h.pengantar,
-            style: ZyText.isiTabel.copyWith(
-              color: ZyColors.textBright,
-              height: 1.5,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
+        // Label, judul, dan pengantar mengikuti artboard 7e; tag DATA CONTOH
+        // wajib (dokumen bagian 2) dan diletakkan di samping label (USULAN).
+        // Field `catatan` di JSON adalah catatan untuk pengembang, jadi tidak
+        // ditampilkan.
         Wrap(
           spacing: 8,
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            Text(
+              h.subTab == SubTabTeknikal.chart
+                  ? 'TAB TEKNIKAL · BENTUK CHART'
+                  : 'TAB TEKNIKAL · BENTUK INDIKATOR',
+              style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.8),
+            ),
             const ZyTag(
               ZyTagVarian.sebagian,
               key: ValueKey('tag-data-contoh'),
               label: 'DATA CONTOH',
             ),
-            // USULAN: catatan asal data dari file aset ditampilkan di sini.
-            Text(h.catatan, style: ZyText.catatan),
           ],
+        ),
+        const SizedBox(height: 3),
+        Text(
+          h.judul,
+          style: ZyText.judulIsi.copyWith(fontSize: 20, height: 1.25),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          h.pengantar,
+          style: ZyText.isiTabelRapat.copyWith(
+            color: ZyColors.textBright,
+            height: 1.45,
+          ),
         ),
       ],
     );
@@ -200,7 +199,13 @@ class _JudulSeksi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(header: true, child: Text(teks, style: ZyText.panelJudul));
+    return Semantics(
+      header: true,
+      child: Text(
+        teks,
+        style: ZyText.panelJudul.copyWith(fontSize: 12, letterSpacing: 0.7),
+      ),
+    );
   }
 }
 
@@ -250,12 +255,13 @@ class _PanelSumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gaya = ZyText.isiTabelRapat.copyWith(
+      fontSize: 11,
       color: ZyColors.textBright,
-      height: 1.45,
+      height: 1.5,
     );
     return Container(
       key: const ValueKey('panel-sumber-teknikal'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: ZyColors.panel,
         border: Border.all(color: ZyColors.line),
@@ -264,9 +270,13 @@ class _PanelSumber extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(h.judulPanelSumber.toUpperCase(), style: ZyText.panelJudul),
+          Text(
+            h.judulPanelSumber.toUpperCase(),
+            style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.8),
+          ),
+          const SizedBox(height: 2),
           for (final s in h.sumber) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text.rich(
               TextSpan(
                 children: [

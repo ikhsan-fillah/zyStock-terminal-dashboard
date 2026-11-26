@@ -37,7 +37,7 @@ Repositori (lib/data/repositories)
 | `lib/data/supabase` | Inisialisasi klien (P4) |
 | `lib/data/models` | Model bertipe dari kontrak data |
 | `lib/data/repositories` | Antarmuka, implementasi live, implementasi contoh, provider |
-| `lib/features/{shell,utama,watchlist,detail,swing,berita}` | Layar dan provider per fitur |
+| `lib/features/{shell,utama,watchlist,detail,swing,berita,teknikal}` | Layar dan provider per fitur |
 | `lib/ui/tema`, `lib/ui/komponen` | Token (`ZyColors`, `ZyText`), `buatTemaZy()`, `ZyScrollBehavior`; komponen bersama `Zy*` (lihat bagian Design system) |
 | `test/` | Cermin `lib/`, plus `test/kebijakan/` untuk pemindai kode |
 | `tool/`, `scripts/` | Skrip pendukung |
@@ -224,3 +224,11 @@ Langkah ukur untuk Ikhsan:
 - **Bar status**: tiap sumber menampilkan nama, `ZyStatusTag` (ikon ● ◐ ○ dan kata) dan keterangan; memuat dan galat terlihat, tidak dianggap segar. Keterangan yang hanya mengulang kata status dilewati. Ujung kanan terpotong (tanpa gulir) pada lebar sangat sempit.
 - **Tag basi menyebut hari bursa**: "HARGA BASI · N HARI BURSA" di chart, teknikal Utama, dan teknikal Detail (`FreshnessRow.hariBursaTertinggal`). Tabel basi diredupkan (teknikal, broker), tidak disembunyikan.
 - **Uji**: `test/core/status/sumber_status_test.dart` (pemetaan, akhir pekan bukan basi, format tanggal) dan `test/features/shell/panel_status_test.dart` (lima status pada lima sumber di bar; panel Harga, ML, Broker, Berita untuk status yang bisa dicapai sumbernya). Status yang tidak dihasilkan sumbernya (mis. sebagian untuk Harga) dicatat di `_tidakTercapai` dan diuji di tingkat komponen.
+
+
+## Tab Teknikal (edukasi, 27 Nov 2026, tk01 sampai tk08)
+- **Isi**: tab atas Teknikal (`/teknikal`, paling kanan; PUTUSAN K3) dengan sub tab Chart (21 kartu), Stoch RSI (14), dan MACD (11). Kartu contoh untuk belajar membaca bentuk, bukan chart saham terpilih dan bukan sinyal (PUTUSAN K1). Acuan: `docs/teknikal-edukasi/` dan artboard 7e.
+- **Data**: tiga JSON DATA CONTOH di `assets/teknikal/` (salinan persis `docs/teknikal-edukasi/aset-contoh/`, diuji sama). Dibuat oleh generator Python dengan seed tetap; jangan disunting tangan. Tidak ada akses Supabase atau layanan luar, jadi enum status tidak berlaku; tag DATA CONTOH wajib.
+- **Indikator** dihitung saat runtime dengan `stochRsi` dan `macd` dari `lib/core/indikator/indikator.dart` atas `tutupPemanasan` ditambah penutupan bar, lalu bagian pemanasan dipotong (PUTUSAN K2). Tes paritas membandingkan hasilnya dengan `acuan` Python di JSON (selisih <= 0,001), dan persilangan yang dilingkari dihitung ulang lalu dibandingkan dengan `lingkaran`.
+- **Lapis**: `model_contoh.dart` dan `logika_teknikal.dart` Dart murni; `data_teknikal.dart` provider (pembaca aset bisa ditimpa di tes karena `rootBundle` memakai isolate untuk teks besar); `painter_kartu.dart` CustomPainter; widget kartu, halaman, bilah sub tab, layar. Galat aset ditampilkan sebagai `ZyEmptyState` "GAGAL DIMUAT" tanpa grafik.
+- **Perbedaan dari desain dan dokumen** dicatat di `lib/features/teknikal/README.md`.
