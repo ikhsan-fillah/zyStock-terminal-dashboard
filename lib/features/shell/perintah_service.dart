@@ -50,6 +50,9 @@ class PerintahService {
         return const PerintahBerhasil(null);
       case PerintahSalah(:final pesan):
         return PerintahGagal(pesan);
+      case BukaTeknikal():
+        // Teknikal berisi DATA CONTOH: saham terpilih tidak diubah.
+        return const PerintahBerhasil(rutTeknikal);
       case PilihSaham(:final kode):
         // Utama tidak lagi tujuan perintah (N11): saham ke Detail, IHSG ke
         // tab IHSG.

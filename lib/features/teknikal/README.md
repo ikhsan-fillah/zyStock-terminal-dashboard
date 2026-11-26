@@ -30,7 +30,7 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 4. **Field `catatan`** di JSON tidak ditampilkan karena isinya catatan untuk pengembang ("jangan diberi label sumbu ...").
 5. **Warna** memakai `ZyColors` (kebijakan tes), jadi sedikit berbeda dari hex artboard (mis. kartu `panel` vs `#111a26`, naik `up` vs `#3DDC97`).
 6. **Warna %K** biru (`accent`) mengikuti desain. Panel Stoch RSI di chart Utama memakai ungu (`ml`). Perbedaan ini disengaja.
-7. **Bar perintah** belum punya perintah `TEKNIKAL`: tata bahasa perintah (`lib/core/perintah/perintah.dart`) selalu membutuhkan kode saham, jadi perintah tanpa kode butuh perubahan parser. Dilewati sesuai T6.4.
+7. **Bar perintah**: `TEKNIKAL` (tanpa kode, USULAN) membuka tab ini tanpa mengubah saham terpilih. `TEKNIKAL KODE` ditolak dengan pesan. Ditambahkan sebagai varian `BukaTeknikal` di `lib/core/perintah/perintah.dart`; kata 8 huruf ini tidak mungkin bentrok dengan kode saham 4 huruf.
 8. **Golden**: tidak ada golden baru per sub tab. Sembilan golden tab atas (IHSG, Detail, Orbit) diperbarui hanya karena label Teknikal.
 9. **Kolom di jendela sempit** (USULAN): lebar isi < 1100 menjadi paling banyak 2 kolom, < 640 menjadi 1 kolom.
 10. **Nama widget** `TampilanKartuContoh` dan `TampilanHalamanContoh`, supaya tidak bentrok dengan model `KartuContoh` dan `HalamanContoh` (dokumen menyebut nama model untuk keduanya).

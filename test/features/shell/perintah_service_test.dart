@@ -29,6 +29,17 @@ void main() {
     expect(w.read(sahamTerpilihProvider), 'BBCA');
   });
 
+  test('TEKNIKAL membuka tab Teknikal tanpa mengubah saham terpilih', () async {
+    final w = _wadah();
+    final layanan = w.read(perintahServiceProvider);
+    await layanan.jalankan('BBCA');
+    final hasil = await layanan.jalankan('teknikal');
+    expect((hasil as PerintahBerhasil).rute, rutTeknikal);
+    expect(w.read(sahamTerpilihProvider), 'BBCA');
+    final salah = await layanan.jalankan('TEKNIKAL BBCA');
+    expect(salah, isA<PerintahGagal>());
+  });
+
   test('DETAIL, SWING, NEWS membuka halaman terkait dengan saham itu', () async {
     final w = _wadah();
     final layanan = w.read(perintahServiceProvider);

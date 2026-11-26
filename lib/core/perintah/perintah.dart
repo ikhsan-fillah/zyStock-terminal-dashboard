@@ -7,7 +7,9 @@
 /// - `IHSG`            memilih IHSG (`^JKSE`) dan membuka tab IHSG;
 /// - `DETAIL KODE`     membuka Detail saham untuk KODE;
 /// - `SWING KODE`      membuka Analisa swing untuk KODE;
-/// - `NEWS KODE`       membuka Berita untuk KODE.
+/// - `NEWS KODE`       membuka Berita untuk KODE;
+/// - `TEKNIKAL`        membuka tab Teknikal (edukasi, tanpa kode; USULAN
+///                     27 Nov 2026).
 ///
 /// Besar kecil huruf tidak berpengaruh. Satu kata `NEWS` dibaca sebagai KODE
 /// saham "NEWS" (4 huruf), bukan perintah tanpa kode.
@@ -59,6 +61,12 @@ final class BukaHalaman extends Perintah {
   final String kode;
 }
 
+/// Membuka tab Teknikal. Tidak memilih saham karena isinya DATA CONTOH.
+final class BukaTeknikal extends Perintah {
+  /// Membuat perintah buka Teknikal.
+  const BukaTeknikal();
+}
+
 /// Masukan tidak bisa dijalankan; [pesan] siap ditampilkan.
 final class PerintahSalah extends Perintah {
   /// Membuat perintah salah.
@@ -71,6 +79,10 @@ final class PerintahSalah extends Perintah {
 /// Pesan bila kata kerja dipakai tanpa kode.
 const String pesanButuhKode = 'Perintah ini butuh kode. Contoh: DETAIL BBCA';
 
+/// Pesan bila TEKNIKAL diberi kode.
+const String pesanTeknikalTanpaKode =
+    'TEKNIKAL tidak memakai kode saham. Ketik TEKNIKAL saja.';
+
 /// Pesan bila perintah tidak dikenal.
 const String pesanPerintahTidakDikenal =
     'Perintah tidak dikenal. Contoh: BBCA, DETAIL BBCA, SWING BBCA, NEWS BBCA';
@@ -80,6 +92,9 @@ const Map<String, HalamanPerintah> _kataKerja = {
   'SWING': HalamanPerintah.swing,
   'NEWS': HalamanPerintah.berita,
 };
+
+/// Kata perintah tab Teknikal.
+const String _kataTeknikal = 'TEKNIKAL';
 
 /// Mengubah satu kata menjadi kode: "IHSG" atau "^JKSE" menjadi
 /// [kodeIhsgYahoo]; selain itu harus 4 huruf. Mengembalikan null bila tidak
@@ -98,6 +113,8 @@ Perintah uraiPerintah(String masukan) {
 
   if (kata.length == 1) {
     final satu = kata.first.toUpperCase();
+    // TEKNIKAL 8 huruf, jadi tidak mungkin kode saham.
+    if (satu == _kataTeknikal) return const BukaTeknikal();
     // DETAIL dan SWING tidak mungkin kode 4 huruf; NEWS bisa, jadi dibaca kode.
     if (satu == 'DETAIL' || satu == 'SWING') {
       return const PerintahSalah(pesanButuhKode);
@@ -107,6 +124,9 @@ Perintah uraiPerintah(String masukan) {
   }
 
   if (kata.length == 2) {
+    if (kata.first.toUpperCase() == _kataTeknikal) {
+      return const PerintahSalah(pesanTeknikalTanpaKode);
+    }
     final halaman = _kataKerja[kata.first.toUpperCase()];
     if (halaman == null) return const PerintahSalah(pesanPerintahTidakDikenal);
     final kode = _kode(kata[1]);
