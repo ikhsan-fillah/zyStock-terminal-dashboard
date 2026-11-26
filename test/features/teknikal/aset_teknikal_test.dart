@@ -25,8 +25,8 @@ void main() {
 
     test('$nama sama dengan docs/teknikal-edukasi/aset-contoh', () {
       final aset = File('assets/teknikal/$nama').readAsStringSync();
-      final sumber =
-          File('docs/teknikal-edukasi/aset-contoh/$nama').readAsStringSync();
+      final sumber = File('docs/teknikal-edukasi/aset-contoh/$nama')
+          .readAsStringSync();
       expect(aset, sumber);
     });
   }
