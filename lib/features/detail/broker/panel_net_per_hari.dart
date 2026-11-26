@@ -32,6 +32,15 @@ List<SelNet> susunSelNet(List<NetHarianBroker> data, DateTime acuan, int hari) {
   ];
 }
 
+/// Sel yang digambar: mulai dari hari berdata pertama, supaya hari sebelum
+/// pengambilan data dimulai tidak menjadi deretan kolom kosong. Hari bolong
+/// sesudahnya tetap ada (○). Tanpa satu pun data, semua sel dikembalikan.
+/// USULAN (26 Nov 2026).
+List<SelNet> selTampil(List<SelNet> sel) {
+  final i = sel.indexWhere((s) => s.data != null);
+  return i <= 0 ? sel : sel.sublist(i);
+}
+
 /// Apakah [s] hari janggal pada grafik yang membaca [janggal] (✕, tidak
 /// dihitung). Hari janggal tidak dianggap terisi.
 bool selJanggal(SelNet s, bool Function(NetHarianBroker) janggal) =>
@@ -44,8 +53,10 @@ FreshnessStatus statusNetPerHari(CakupanHari c) => c.kosong
 
 /// Panel "Broker · net per hari" (Detail, N6). Rentang 15H atau 30H hari
 /// bursa. Net semua dijumlahkan app dari ringkasan broker (K2). Net asing butuh
-/// batch filter Foreign yang belum ada, jadi ditulis "-". ○ hari bolong, bar
-/// kosong bergaris untuk "perlu cek".
+/// batch filter Foreign yang belum ada, jadi ditulis "-". ○ hari bolong. Hari
+/// "perlu cek" tetap dihitung: batangnya terisi dan diberi tanda "!" di garis
+/// nol (USULAN 26 Nov 2026, pengganti batang kosong bergaris yang terbaca
+/// seperti belum dihitung).
 class PanelNetPerHari extends ConsumerStatefulWidget {
   /// Membuat panel.
   const PanelNetPerHari({super.key});
@@ -75,6 +86,11 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
       ].length,
       total: sel.length,
     );
+    final tampil = selTampil(sel);
+    final mulai = tampil.length < sel.length
+        ? ' · tampil mulai ${tampil.first.tanggal.day}/'
+              '${tampil.first.tanggal.month}'
+        : '';
     return ZyPanel(
       judul: 'Broker · net per hari',
       aksi: isi == null ? null : ZyStatusTag(statusNetPerHari(cakupan)),
@@ -106,11 +122,20 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                     ],
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 6, bottom: 6),
+                    padding: const EdgeInsets.only(top: 6, bottom: 2),
                     child: Text(
-                      cakupan.keterangan('${_hari}H') ??
-                          '${_hari}H · semua hari bursa terisi',
+                      '${cakupan.keterangan('${_hari}H') ?? '${_hari}H · semua hari bursa terisi'}'
+                      '$mulai',
                       key: const ValueKey('cakupan-net'),
+                      style: ZyText.catatan,
+                    ),
+                  ),
+                  // Di atas grafik supaya terbaca tanpa menggulir.
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      '! perlu cek, tetap dihitung · ○ hari bolong · '
+                      '✕ janggal, tidak dihitung',
                       style: ZyText.catatan,
                     ),
                   ),
@@ -119,7 +144,7 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                     style: ZyText.panelJudul,
                   ),
                   _Grafik(
-                    sel: sel,
+                    sel: tampil,
                     nilai: (d) => d.netSemuaLot,
                     janggal: (d) => d.janggal,
                   ),
@@ -131,7 +156,7 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                         (s.data?.asingJanggal ?? false),
                   ))
                     _Grafik(
-                      sel: sel,
+                      sel: tampil,
                       nilai: (d) => d.netAsingLot,
                       janggal: (d) => d.asingJanggal,
                     )
@@ -152,7 +177,7 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                   if (sel.any((s) => s.data?.netBigPct != null))
                     _Grafik(
                       key: const ValueKey('net-big-pct'),
-                      sel: sel,
+                      sel: tampil,
                       nilai: (d) => d.netBigPct,
                       janggal: (d) => false,
                       satuan: '%',
@@ -171,7 +196,7 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                   if (sel.any((s) => s.data?.netRitelPct != null))
                     _Grafik(
                       key: const ValueKey('net-ritel-pct'),
-                      sel: sel,
+                      sel: tampil,
                       nilai: (d) => d.netRitelPct,
                       janggal: (d) => false,
                       satuan: '%',
@@ -182,12 +207,6 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Text('-', style: ZyText.catatan),
                     ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    '○ hari bolong · ✕ janggal, tidak dihitung · '
-                    'bar kosong bergaris = perlu cek',
-                    style: ZyText.catatan,
-                  ),
                 ],
               ),
       ),
@@ -242,7 +261,8 @@ class _Grafik extends StatelessWidget {
                     digit: digit,
                     maks: maks,
                     lebarBar: lebar,
-                    labelTanggal: i % 3 == 0,
+                    // Hari sedikit: semua berlabel; selain itu tiap tiga.
+                    labelTanggal: sel.length <= 8 || i % 3 == 0,
                   ),
                 ),
             ],
@@ -253,9 +273,10 @@ class _Grafik extends StatelessWidget {
   }
 }
 
-/// Lebar bar harian: 70% lebar kolom, antara 3 dan 22 px.
+/// Lebar bar harian: 70% lebar kolom, antara 3 dan 72 px. Batas atas besar
+/// supaya data yang baru beberapa hari tidak tampil renggang.
 double lebarBarNet(double lebarGrafik, int hari) =>
-    hari <= 0 ? 3 : (lebarGrafik / hari * 0.7).clamp(3.0, 22.0);
+    hari <= 0 ? 3 : (lebarGrafik / hari * 0.7).clamp(3.0, 72.0);
 
 class _Kolom extends StatelessWidget {
   const _Kolom({
@@ -297,14 +318,9 @@ class _Kolom extends StatelessWidget {
         : (v.abs() / maks * 40).clamp(2.0, 40.0);
     final kotak = v == null || v == 0
         ? const SizedBox.shrink()
-        : Container(
-            width: lebarBar,
-            height: tinggi,
-            decoration: BoxDecoration(
-              color: d!.lengkap ? warna : null,
-              border: d.lengkap ? null : Border.all(color: warna),
-            ),
-          );
+        : Container(width: lebarBar, height: tinggi, color: warna);
+    // Center supaya garis nol benar-benar 1 px, bukan setinggi 10.
+    final garisNol = Center(child: Container(height: 1, color: ZyColors.line));
     return Semantics(
       container: true,
       label: '$tgl: $teks',
@@ -330,8 +346,24 @@ class _Kolom extends StatelessWidget {
                     '○',
                     style: TextStyle(fontSize: 9, color: ZyColors.mute),
                   )
-                // Center supaya garis nol benar-benar 1 px, bukan setinggi 10.
-                : Center(child: Container(height: 1, color: ZyColors.line)),
+                : d!.lengkap
+                ? garisNol
+                : Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      garisNol,
+                      const Text(
+                        '!',
+                        key: ValueKey('hari-perlu-cek'),
+                        style: TextStyle(
+                          fontSize: 9,
+                          height: 1,
+                          fontWeight: FontWeight.w700,
+                          color: ZyColors.warn,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
           Expanded(
             child: Align(

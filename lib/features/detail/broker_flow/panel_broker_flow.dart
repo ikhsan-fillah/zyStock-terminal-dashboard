@@ -172,7 +172,9 @@ class _PanelBrokerFlowState extends ConsumerState<PanelBrokerFlow> {
                         )
                       : ChartBrokerFlow(
                           scene: SceneFlow.susun(
-                            seri: seri,
+                            // Garis memenuhi lebar chart: mulai dari hari
+                            // pertama yang ada datanya.
+                            seri: seri.mulaiBerdata(),
                             pilihan: pilihan,
                             bar: bar,
                             tampilHarga: _harga,

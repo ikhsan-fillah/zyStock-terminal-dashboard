@@ -16,6 +16,7 @@ import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/detail/broker/rentang_broker.dart';
 import 'package:zystock/features/detail/tab_detail.dart';
 import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/ui/tema/zy_colors.dart';
 
 import '../shell/fake_harga.dart';
 
@@ -115,7 +116,8 @@ void main() {
     });
 
     test('lebar bar harian mengikuti kolom, dibatasi', () {
-      expect(lebarBarNet(600, 15), 22);
+      expect(lebarBarNet(600, 15), 28);
+      expect(lebarBarNet(438, 4), 72);
       expect(lebarBarNet(240, 15), closeTo(11.2, 1e-9));
       expect(lebarBarNet(60, 30), 3);
     });
@@ -234,8 +236,40 @@ void main() {
       expect(find.text('NET ASING (LOT)'), findsOneWidget);
       expect(find.byKey(const ValueKey('net-asing-kosong')), findsNothing);
       expect(find.byKey(const ValueKey('cakupan-net')), findsOneWidget);
-      // 15H dengan 10 hari contoh: 15 sel, sebagian bolong ditulis ○.
-      expect(find.text('○'), findsWidgets);
+      // 10 hari contoh dari 15: hari sebelum data dimulai tidak digambar.
+      expect(find.text('○'), findsNothing);
+      expect(
+        t.widget<Text>(find.byKey(const ValueKey('cakupan-net'))).data,
+        contains('10 dari 15 hari bursa terisi · tampil mulai '),
+      );
+    });
+
+    testWidgets('perlu cek: batang terisi bertanda "!"; bolong tetap ○', (
+      t,
+    ) async {
+      NetHarianBroker hari(int tgl, double net) => NetHarianBroker(
+        tanggal: DateTime.utc(2026, 11, tgl),
+        netSemuaLot: net,
+        lengkap: false,
+      );
+      await _buka(
+        t,
+        const PanelNetPerHari(),
+        tambahan: [
+          netHarianProvider('BBCA')
+              .overrideWith((ref) async => [hari(13, 40), hari(17, -20)]),
+        ],
+      );
+      expect(find.byKey(const ValueKey('hari-perlu-cek')), findsNWidgets(2));
+      // 16 Nov bolong di antara dua hari berdata.
+      expect(find.text('○'), findsOneWidget);
+      final isi = t.widgetList<Container>(
+        find.descendant(
+          of: find.bySemanticsLabel(RegExp(r'^13/11: naik .*perlu cek')),
+          matching: find.byType(Container),
+        ),
+      );
+      expect(isi.where((c) => c.color == ZyColors.up), hasLength(1));
     });
 
     testWidgets('net BIG dan RITEL per hari (usulan) tampil dengan catatan', (
@@ -263,6 +297,17 @@ void main() {
         (t.widget<Text>(find.byKey(const ValueKey('cakupan-net')))).data,
         startsWith('30H · '),
       );
+    });
+
+    test('selTampil: membuang kolom sebelum data dimulai', () {
+      final sel = susunSelNet(
+        [NetHarianBroker(tanggal: DateTime.utc(2026, 11, 19), netSemuaLot: 1)],
+        DateTime.utc(2026, 11, 20),
+        4,
+      );
+      expect(selTampil(sel).map((s) => s.tanggal.day), [19, 20]);
+      final kosong = susunSelNet(const [], DateTime.utc(2026, 11, 20), 4);
+      expect(selTampil(kosong), hasLength(4));
     });
 
     test('susunSelNet: hari tanpa data tetap ada sebagai sel kosong', () {

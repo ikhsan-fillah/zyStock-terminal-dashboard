@@ -121,7 +121,7 @@ class SceneFlow {
           );
     return SceneFlow._(
       tanggal: [for (final h in seri.hari) h.tanggal],
-      adaData: [for (final h in seri.hari) h.lengkap],
+      adaData: [for (final h in seri.hari) h.adaData],
       garis: garis,
       candle: candle,
       kiri: kiri,
@@ -132,7 +132,7 @@ class SceneFlow {
   /// Hari bursa.
   final List<DateTime> tanggal;
 
-  /// Apakah hari itu tertangkap lengkap (label tanggal diredupkan bila tidak).
+  /// Apakah hari itu punya data broker (label tanggal diredupkan bila tidak).
   final List<bool> adaData;
 
   /// Garis terpilih.
@@ -316,7 +316,7 @@ class PainterBrokerFlow extends CustomPainter {
     if (kanan == null) return;
     final y = kanan.peta(atas: plot.top, tinggi: plot.height);
     // Badan lebar supaya antarhari tidak renggang (26 Nov 2026).
-    final badan = (x.slot * 0.65).clamp(5.0, 28.0);
+    final badan = (x.slot * 0.65).clamp(5.0, 56.0);
     for (var i = 0; i < scene.candle.length; i++) {
       final c = scene.candle[i];
       if (c == null) continue;

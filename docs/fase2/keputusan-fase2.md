@@ -74,6 +74,18 @@ Hasil kueri baca-saja 26 Nov (izin Ikhsan: `broker_capture_batch`, `broker_summa
 - Batch Latest tersedia untuk 20, 23, 24, 25 Nov (lima saham).
 - Tangkapan paling banyak 25 baris per sisi. Hari yang kedua sisinya lengkap: BBCA 0 dari 4, CUAN 0, DOOH 1, CBRE 4, MMIX 4.
 
+## Revisi ketiga tab Broker, 26 Nov 2026
+Keluhan Ikhsan: data harian memang baru 4 hari, tetapi net per hari dan Broker flow terlihat belum dihitung (batang kosong bergaris, garis tidak utuh).
+
+USULAN yang dipakai di kode (menunggu penilaian Ikhsan):
+- Net per hari: hari "perlu cek" digambar sebagai batang terisi dengan tanda "!" di garis nol. Menggantikan "batang kosong bergaris" (revisi 22 Nov).
+- Net per hari dan Broker flow: hari sebelum data dimulai tidak digambar. Hari bolong sesudahnya tetap ditandai. Keterangan cakupan tetap menghitung seluruh rentang.
+- Batang net per hari sampai 72 px, badan candle sampai 56 px.
+
+Hasil kueri baca-saja 26 Nov (izin Ikhsan: tabel broker):
+- `broker_daily` kosong. Data harian hanya dari batch Latest.
+- BBCA: baris yang tersimpan mencakup minimal 98,5% lot tiap sisi pada 20, 23, 24, 25 Nov (dibanding `summary.net_volume`).
+
 ## Belum diputuskan (masih terbuka sesudah D7)
 - Definisi broker "asing" untuk filter.
 - Izin baca-saja Supabase untuk mencocokkan kolom fundamental.

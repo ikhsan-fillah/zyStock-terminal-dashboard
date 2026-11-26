@@ -275,6 +275,21 @@ void main() {
     });
   });
 
+  group('data baru beberapa hari', () {
+    testWidgets('chart mulai dari hari berdata pertama', (tester) async {
+      final contoh = (await const BrokerRepositoryContoh().seriFlow(
+        'BBCA',
+        jumlahHari: 15,
+      ))!;
+      final empat = contoh.sublist(contoh.length - 4);
+      await _pasang(tester, repo: _Repo(() async => empat));
+      expect(_scene(tester).tanggal, [for (final h in empat) h.tanggal]);
+      expect(_scene(tester).garis.first.kumulatif, everyElement(isNotNull));
+      // Keterangan tetap menghitung seluruh rentang.
+      expect(find.text('4 dari 15 hari terambil'), findsOneWidget);
+    });
+  });
+
   group('keadaan panel Broker flow', () {
     Future<void> paksa(WidgetTester tester, KeadaanBroker k) async {
       final wadah = await _pasang(tester);
@@ -291,7 +306,8 @@ void main() {
       expect(big.kumulatif[9], isNull);
       expect(big.kumulatif[12], isNotNull);
       expect(big.kumulatif[13], isNotNull);
-      expect(_scene(tester).adaData.where((a) => !a), hasLength(2));
+      // Hanya hari tanpa data yang diredupkan, bukan hari tak penuh.
+      expect(_scene(tester).adaData.where((a) => !a), hasLength(1));
     });
 
     testWidgets('basi: garis berhenti, candle berlanjut', (tester) async {

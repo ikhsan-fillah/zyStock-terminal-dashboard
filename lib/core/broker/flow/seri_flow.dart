@@ -103,6 +103,14 @@ class SeriBrokerFlow {
       ? this
       : SeriBrokerFlow(hari: hari.sublist(hari.length - jumlah), grup: grup);
 
+  /// Seri yang dimulai dari hari berdata pertama: hari sebelum pengambilan
+  /// data dimulai tidak digambar. Angka kumulatif tidak berubah karena hari itu
+  /// memang tidak menambah apa-apa. USULAN (26 Nov 2026).
+  SeriBrokerFlow mulaiBerdata() {
+    final i = hari.indexWhere((h) => h.adaData);
+    return i <= 0 ? this : SeriBrokerFlow(hari: hari.sublist(i), grup: grup);
+  }
+
   /// Hari yang punya data dari seluruh hari seri ("N dari M hari terambil").
   CakupanHari get cakupan => CakupanHari(
     terisi: hari.where((h) => h.adaData).length,

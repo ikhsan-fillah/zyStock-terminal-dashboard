@@ -58,6 +58,20 @@ void main() {
       expect(tanpa.netKelompok(KelompokBroker.big), everyElement(isNull));
     });
 
+    test('mulai dari hari berdata pertama; bolong sesudahnya tetap', () {
+      final s = _seri([
+        _hari(2, const {}, lengkap: false),
+        _hari(3, const {}, lengkap: false),
+        _hari(4, {'AK': 7}, lengkap: false),
+        _hari(5, const {}, lengkap: false),
+        _hari(6, {'AK': 1}),
+      ]).mulaiBerdata();
+      expect(s.hari.map((h) => h.tanggal.day), [4, 5, 6]);
+      expect(kumulatif(s.netBroker('AK')), [7, null, 8]);
+      final kosong = _seri([_hari(2, const {}, lengkap: false)]);
+      expect(kosong.mulaiBerdata().hari, hasLength(1));
+    });
+
     test('cakupan dan potong rentang', () {
       expect(seri.cakupan.terisi, 3);
       expect(seri.hariTidakPenuh, 1);
@@ -286,6 +300,7 @@ void main() {
       expect(indeksTanggalFlow(15), [0, 2, 4, 6, 8, 10, 12, 14]);
       expect(indeksTanggalFlow(7), [0, 2, 4, 6]);
       expect(indeksTanggalFlow(6), [1, 3, 5]);
+      expect(indeksTanggalFlow(4), [0, 1, 2, 3]);
       expect(indeksTanggalFlow(1), [0]);
       expect(indeksTanggalFlow(0), isEmpty);
     });

@@ -9,10 +9,11 @@ const double jarakLabelUjung = 13;
 
 /// Indeks hari yang diberi label tanggal: tiap 2 hari bursa, dihitung mundur
 /// dari hari terakhir sehingga hari terakhir selalu berlabel. Untuk 7 dan 15
-/// hari sama dengan mulai dari hari pertama. USULAN untuk jumlah genap.
+/// hari sama dengan mulai dari hari pertama. Sampai 5 hari semua diberi label.
+/// USULAN untuk jumlah genap dan hari sedikit.
 List<int> indeksTanggalFlow(int jumlah) => [
   for (var i = 0; i < jumlah; i++)
-    if ((jumlah - 1 - i).isEven) i,
+    if (jumlah <= 5 || (jumlah - 1 - i).isEven) i,
 ];
 
 /// Nilai terakhir yang ada pada garis kumulatif, beserta indeksnya.
