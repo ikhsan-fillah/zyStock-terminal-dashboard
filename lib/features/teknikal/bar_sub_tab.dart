@@ -1,7 +1,10 @@
 /// Bilah sub tab Teknikal (Chart | Stoch RSI | MACD). Meniru gaya dan
 /// perilaku `BilahTabDetail` di `lib/features/detail/tab_detail.dart` tanpa
 /// mengubah file Detail: tinggi 30, latar bg1, garis bawah 2 px accent untuk
-/// tab aktif, petunjuk di kanan, panah kiri/kanan berpindah tab. USULAN:
+/// tab aktif, petunjuk di kanan, panah kiri/kanan berpindah tab. Bentuknya
+/// berbingkai seperti artboard 7e (permintaan Ikhsan 27 Nov 2026): jarak
+/// 8 di atas dan 6 di kiri-kanan, garis 1 px, radius 4, padding tombol 16.
+/// USULAN:
 /// pola yang sama baru diangkat ke `lib/ui/komponen` bila dipakai di tiga
 /// tempat (tanya Ikhsan dulu).
 library;
@@ -59,56 +62,60 @@ class _BarSubTabState extends ConsumerState<BarSubTab> {
   @override
   Widget build(BuildContext context) {
     final aktif = ref.watch(subTabTeknikalProvider);
-    return Container(
-      height: tinggiBarSubTab,
-      decoration: const BoxDecoration(
-        color: ZyColors.bg1,
-        border: Border(bottom: BorderSide(color: ZyColors.line)),
-      ),
-      child: Row(
-        children: [
-          CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-                  _geser(-1),
-              const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-                  _geser(1),
-            },
-            child: Semantics(
-              container: true,
-              explicitChildNodes: true,
-              role: SemanticsRole.tabBar,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final s in SubTabTeknikal.values)
-                    _TombolSubTab(
-                      sub: s,
-                      aktif: s == aktif,
-                      fokus: _fokus[s.index],
-                      onTap: () {
-                        // Klik juga memberi fokus supaya panah langsung jalan.
-                        _fokus[s.index].requestFocus();
-                        ref.read(subTabTeknikalProvider.notifier).pilih(s);
-                      },
-                    ),
-                ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 0),
+      child: Container(
+        height: tinggiBarSubTab,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: ZyColors.bg1,
+          border: Border.all(color: ZyColors.line),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Row(
+          children: [
+            CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                    _geser(-1),
+                const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                    _geser(1),
+              },
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                role: SemanticsRole.tabBar,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final s in SubTabTeknikal.values)
+                      _TombolSubTab(
+                        sub: s,
+                        aktif: s == aktif,
+                        fokus: _fokus[s.index],
+                        onTap: () {
+                          // Klik juga memberi fokus supaya panah langsung jalan.
+                          _fokus[s.index].requestFocus();
+                          ref.read(subTabTeknikalProvider.notifier).pilih(s);
+                        },
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              aktif.petunjuk,
-              key: const ValueKey('petunjuk-sub-tab-teknikal'),
-              textAlign: TextAlign.right,
-              softWrap: false,
-              overflow: TextOverflow.clip,
-              style: ZyText.catatan,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                aktif.petunjuk,
+                key: const ValueKey('petunjuk-sub-tab-teknikal'),
+                textAlign: TextAlign.right,
+                softWrap: false,
+                overflow: TextOverflow.clip,
+                style: ZyText.catatan.copyWith(fontSize: 11),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -137,8 +144,9 @@ class _TombolSubTab extends StatelessWidget {
       radius: 0,
       onTap: onTap,
       builder: (context, hover, _) => Container(
-        height: tinggiBarSubTab - 1,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        // Tinggi isi bingkai (30 dikurangi garis atas dan bawah).
+        height: tinggiBarSubTab - 2,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: hover && !aktif ? ZyColors.rowSel : null,
