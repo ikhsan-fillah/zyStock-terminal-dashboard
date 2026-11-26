@@ -20,5 +20,8 @@ const String rutBerita = '/berita';
 /// Rute Fundamental.
 const String rutFundamental = '/fundamental';
 
+/// Rute Teknikal (edukasi, DATA CONTOH). Nama rute USULAN.
+const String rutTeknikal = '/teknikal';
+
 /// Rute smoke test koneksi. Hanya terdaftar di mode debug.
 const String rutCek = '/cek';

@@ -7,7 +7,8 @@ import '../../ui/tema/zy_text.dart';
 import 'rute.dart';
 
 /// Tab halaman 30 px: Orbit, IHSG, Detail saham, Analisa swing, Berita,
-/// Fundamental (diaktifkan 25 Nov 2026).
+/// Fundamental (diaktifkan 25 Nov 2026), Teknikal (edukasi, PUTUSAN K3
+/// 27 Nov 2026).
 class TabHalaman extends StatelessWidget {
   /// Membuat tab halaman. [lokasi] adalah rute yang sedang aktif.
   const TabHalaman({required this.lokasi, super.key});
@@ -38,6 +39,11 @@ class TabHalaman extends StatelessWidget {
             label: 'Fundamental',
             rute: rutFundamental,
             aktif: lokasi == rutFundamental,
+          ),
+          _Tab(
+            label: 'Teknikal',
+            rute: rutTeknikal,
+            aktif: lokasi == rutTeknikal,
           ),
           const Spacer(),
         ],
