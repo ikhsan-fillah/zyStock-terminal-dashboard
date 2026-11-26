@@ -1,0 +1,83 @@
+"""Gabungkan Pola, Stoch RSI, MACD jadi satu tab Teknikal dengan sub tab (seperti tab bar Detail saham)."""
+import re
+def parts(f):
+    s=open(f,encoding='utf-8').read()
+    st=re.search(r'<style>(.*?)</style>',s,re.S).group(1)
+    body=s.split('</helmet>')[1].split('</x-dc>')[0].strip()
+    return st,body
+pst,pb=parts('Pola.dc.html'); _,rb=parts('Rsi.dc.html'); _,mb=parts('Macd.dc.html')
+base=pst.replace('body{margin:0}','')
+extra="""
+.tr .grid{grid-template-columns:repeat(2,1fr)!important;gap:12px!important}
+.tr .teks{min-height:0!important}
+.tm .grid{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+.lb{paint-order:stroke;stroke:#111a26;stroke-width:4px;stroke-linejoin:round}
+.root{padding-top:12px!important}
+"""
+NAV=[("MainOrbit.dc.html","Orbit"),("MainRevisi.dc.html","IHSG"),("Detail.dc.html","Detail saham"),("Swing.dc.html","Analisa swing"),("Berita.dc.html","Berita"),("Fundamental.dc.html","Fundamental")]
+nav="".join(f'<a href="{h}" style="display:flex;align-items:center;padding:0 14px;font-size:12px">{t}</a>' for h,t in NAV)
+html=f"""<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>zyStock — Teknikal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{{margin:0;background:#0A0E13}}
+*{{scrollbar-width:none;-ms-overflow-style:none}}
+*::-webkit-scrollbar{{display:none}}
+a{{color:#93A1B3;text-decoration:none}}
+a:hover{{color:#DCE4EE}}
+button{{font-family:'IBM Plex Sans',sans-serif;cursor:pointer}}
+button:focus-visible,a:focus-visible{{outline:2px solid #5AAEFF;outline-offset:1px}}
+.mono{{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}}
+.tagx{{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:2px;font-size:10px;font-weight:600;letter-spacing:.04em;white-space:nowrap}}
+{base}
+{extra}
+</style>
+</helmet>
+<div style="width:1440px;box-sizing:border-box;display:flex;flex-direction:column;background:#0A0E13;color:#DCE4EE;font-family:'IBM Plex Sans',sans-serif;font-size:12px">
+<div style="height:40px;flex:none;display:flex;align-items:center;gap:14px;padding:0 10px;background:#0D1319;border-bottom:1px solid #222C38">
+<div style="display:flex;align-items:baseline;gap:6px;width:150px"><span class="mono" style="font-size:15px;font-weight:600;color:#5AAEFF">zyStock</span><span style="font-size:10px;color:#7D8B9E">IDX</span></div>
+<div style="flex:1"></div>
+<span class="tagx" style="background:#3A2B0E;color:#F2B544">DATA CONTOH · MOCKUP</span>
+</div>
+<div style="height:30px;flex:none;display:flex;align-items:stretch;gap:2px;padding:0 10px;background:#0D1319;border-bottom:1px solid #222C38">
+{nav}
+<span style="display:flex;align-items:center;padding:0 14px;font-size:12px;font-weight:600;color:#DCE4EE;border-bottom:2px solid #5AAEFF">Teknikal</span>
+<a href="Sistem.dc.html" style="display:flex;align-items:center;padding:0 14px;font-size:12px;margin-left:auto">Sistem desain</a>
+</div>
+<div style="padding:8px 6px 0 6px">
+<div role="tablist" aria-label="Pilih materi teknikal" style="height:30px;flex:none;display:flex;align-items:stretch;gap:2px;padding:0 10px;background:#0D1319;border:1px solid #222C38;border-radius:4px">
+<sc-for list="{{{{tabs}}}}" as="t" hint-placeholder-count="3"><button role="tab" onClick="{{{{t.pick}}}}" aria-selected="{{{{t.on}}}}" style="display:flex;align-items:center;gap:8px;padding:0 16px;background:transparent;border:0;border-bottom:2px solid {{{{t.bc}}}};font-size:12px;font-weight:{{{{t.fw}}}};color:{{{{t.fc}}}}">{{{{t.label}}}}</button></sc-for>
+<span style="flex:1"></span>
+<span style="display:flex;align-items:center;font-size:11px;color:#7D8B9E">{{{{hint}}}}</span>
+</div>
+</div>
+<sc-if value="{{{{tChart}}}}" hint-placeholder-val="{{{{ true }}}}"><div class="tp">{pb}</div></sc-if>
+<sc-if value="{{{{tRsi}}}}" hint-placeholder-val="{{{{ false }}}}"><div class="tr">{rb}</div></sc-if>
+<sc-if value="{{{{tMacd}}}}" hint-placeholder-val="{{{{ false }}}}"><div class="tm">{mb}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":2970}}}}'>
+class Component extends DCLogic {{
+renderVals() {{
+const s=this.state||{{}}; const cur=(s.tab==='rsi'||s.tab==='macd')?s.tab:'chart';
+const def=[['chart','Chart'],['rsi','Stoch RSI'],['macd','MACD']];
+const tabs=def.map(t=>{{const on=cur===t[0];return {{label:t[1],on:on,pick:()=>this.setState({{tab:t[0]}}),bc:on?'#5AAEFF':'transparent',fw:on?600:500,fc:on?'#DCE4EE':'#93A1B3'}};}});
+const hint=cur==='chart'?'21 bentuk chart dan volume':(cur==='rsi'?'Zona, persilangan, dan 8 jenis divergensi':'Posisi nol, persilangan, histogram, divergensi, lag');
+return {{tabs:tabs,hint:hint,tChart:cur==='chart',tRsi:cur==='rsi',tMacd:cur==='macd'}};
+}}
+}}
+</script>
+</body>
+</html>
+"""
+open('TabTeknikal.dc.html','w',encoding='utf-8').write(html)
+print(len(html))
