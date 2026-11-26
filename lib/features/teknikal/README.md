@@ -25,7 +25,7 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 
 ## Berbeda dari desain atau dokumen
 1. **Bilah sub tab** selebar halaman, sama dengan bilah tab Detail (perintah dokumen 4.1). Di artboard bilahnya berbingkai (margin 8/6, radius 4, padding tombol 16).
-2. **Judul halaman** diambil dari field `judul` di JSON ("Bentuk chart", "Bentuk Stoch RSI 14·14·3·3", "Bentuk MACD 12·26·9"). Di artboard judulnya "21 bentuk chart untuk dipelajari" dan "... untuk dipelajari". Mengubahnya berarti mengubah generator, jadi belum dilakukan.
+2. **Judul halaman** sudah sama dengan artboard ("21 bentuk chart untuk dipelajari", dan "... untuk dipelajari" untuk Stoch RSI dan MACD, 27 Nov 2026). Diubah di generator (`gen7.py`, `gen_st2.py`, `gen_macd.py`), lalu JSON dibuat ulang; selain `judul`, isi file sama persis byte demi byte dengan versi sebelumnya.
 3. **Tag DATA CONTOH** diletakkan di samping label kecil (dokumen mewajibkannya; posisinya USULAN). Di artboard kata "DATA CONTOH" ditebalkan di dalam pengantar; di app pengantar tampil sebagai teks biasa.
 4. **Field `catatan`** di JSON tidak ditampilkan karena isinya catatan untuk pengembang ("jangan diberi label sumbu ...").
 5. **Warna** memakai `ZyColors` (kebijakan tes), jadi sedikit berbeda dari hex artboard (mis. kartu `panel` vs `#111a26`, naik `up` vs `#3DDC97`).

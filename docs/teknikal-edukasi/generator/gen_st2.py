@@ -203,4 +203,4 @@ return {{}};
 </html>
 """
 open("Rsi.dc.html","w",encoding="utf-8").write(html)
-print("json",E.tulis("contoh_stoch_rsi.json","stochRsi","Bentuk Stoch RSI 14·14·3·3",EXP))
+print("json",E.tulis("contoh_stoch_rsi.json","stochRsi","Bentuk Stoch RSI 14·14·3·3 untuk dipelajari",EXP))

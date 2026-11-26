@@ -179,4 +179,4 @@ return {{}};
 </html>
 """
 open("Pola.dc.html","w",encoding="utf-8").write(html)
-print("ok",len(html)); print("json",E.tulis("contoh_chart.json","chart","Bentuk chart",EXP))
+print("ok",len(html)); print("json",E.tulis("contoh_chart.json","chart","21 bentuk chart untuk dipelajari",EXP))

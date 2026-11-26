@@ -181,4 +181,4 @@ return {{}};
 </html>
 """
 open("Macd.dc.html","w",encoding="utf-8").write(html)
-print("json",E.tulis("contoh_macd.json","macd","Bentuk MACD 12·26·9",EXP))
+print("json",E.tulis("contoh_macd.json","macd","Bentuk MACD 12·26·9 untuk dipelajari",EXP))

@@ -42,7 +42,7 @@ void main() {
       _bungkus(const TampilanHalamanContoh(SubTabTeknikal.chart), _dariDisk),
     );
     await tester.pump();
-    expect(find.text('Bentuk chart'), findsOneWidget);
+    expect(find.text('21 bentuk chart untuk dipelajari'), findsOneWidget);
     expect(find.text('DATA CONTOH'), findsOneWidget);
     expect(find.text('TREN DAN KEJADIAN · 5'), findsOneWidget);
     expect(
