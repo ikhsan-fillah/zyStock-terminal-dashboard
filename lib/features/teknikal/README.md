@@ -67,6 +67,6 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 - Diperiksa dengan menghitung kotak tiap teks pada lebar grafik 664 dan 584: tidak ada teks yang saling menimpa. Teks masih bisa melintasi garis level atau candle (diberi halo).
 - Kanvas desain belum diperbarui, jadi artboard 7f, 7g, dan 7j di sana masih versi lama.
 
-**Candlestick dengan bar sesudah pola** (tk21, keputusan Ikhsan 27 Nov 2026). Tiap kartu 21 bar (dikurangi dari 30 supaya tidak rapat): 18 bar konteks dan pola, lalu 3 bar sesudahnya di kotak kedua berlabel "konfirmasi", "gagal", atau "datar". Tiga bar itu rekaan generator; 5 searah, 5 berlawanan, 4 datar adalah pilihan contoh, **bukan peluang**. Dokumen sub tab baru masih menyebut 30 bar.
+**Candlestick: pola di tengah, 10 bar sesudah** (tk21 lalu tk22, keputusan Ikhsan 27 Nov 2026). Tiap kartu 21 bar: 11 bar konteks dan pola (pola berakhir di bar ke-11), lalu 10 bar sesudahnya di kotak kedua berlabel "konfirmasi", "gagal", atau "datar". Sepuluh bar itu rekaan generator; 5 searah, 5 berlawanan, 4 datar adalah pilihan contoh, **bukan peluang**. Dokumen sub tab baru masih menyebut 30 bar.
 
 **Belum diverifikasi** (bagian 5 dokumen sub tab baru): label 0% dan 100% Fibonacci terhadap TradingView, istilah persilangan MA dan squeeze, definisi pola candlestick, cara gabung mingguan (terutama minggu berlibur), dan ambang rasio volume 2,0.

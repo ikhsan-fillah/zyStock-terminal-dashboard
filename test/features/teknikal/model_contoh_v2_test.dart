@@ -87,13 +87,13 @@ void main() {
       }
     });
 
-    test('candlestick: kotak pola lalu kotak 3 bar sesudahnya', () {
+    test('candlestick: kotak pola lalu kotak 10 bar sesudahnya', () {
       final hasil = <String, int>{};
       for (final k in _urai(SubTabV2.candlestick).kartu) {
         final g = k.grafik.single;
         final [pola, sesudah] = g.kotak;
-        expect(pola.i1, 17, reason: k.id);
-        expect((sesudah.i0, sesudah.i1), (18, g.bar.length - 1), reason: k.id);
+        expect(pola.i1, 10, reason: k.id);
+        expect((sesudah.i0, sesudah.i1), (11, g.bar.length - 1), reason: k.id);
         expect(sesudah.teks, startsWith('sesudah: '), reason: k.id);
         final akhir = sesudah.teks.split(' ').last;
         hasil[akhir] = (hasil[akhir] ?? 0) + 1;
