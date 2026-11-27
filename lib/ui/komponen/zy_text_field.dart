@@ -23,6 +23,7 @@ class ZyTextField extends StatefulWidget {
     this.labelTampak = true,
     this.hint,
     this.tinggi = 30,
+    this.jarakSamping = 8,
     super.key,
   });
 
@@ -65,6 +66,9 @@ class ZyTextField extends StatefulWidget {
 
   /// Tinggi kolom (bawaan 30).
   final double tinggi;
+
+  /// Jarak isi dari tepi kiri dan kanan (bawaan 8).
+  final double jarakSamping;
 
   @override
   State<ZyTextField> createState() => _ZyTextFieldState();
@@ -114,7 +118,7 @@ class _ZyTextFieldState extends State<ZyTextField> {
         ],
         Container(
           height: widget.tinggi,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: EdgeInsets.symmetric(horizontal: widget.jarakSamping),
           decoration: BoxDecoration(
             color: ZyColors.bg0,
             borderRadius: BorderRadius.circular(4),

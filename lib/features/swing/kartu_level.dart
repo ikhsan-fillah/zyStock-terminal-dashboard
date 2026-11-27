@@ -24,17 +24,17 @@ String teksRR(HasilRR rr) => switch (rr) {
   RRGalat(:final pesan) => pesan,
 };
 
-/// Lebar minimum agar kartu keputusan memakai tata letak lebar (kolom kiri
-/// "Keputusan Claude" di samping lima kotak level).
-///
-/// Di bawah ini lima kotak terlalu sempit: pada 640 angka seperti "5.475" dan
-/// "1:1,6" terpotong di kotak Zona entry dan R : R (lihat tangkapan layar
-/// Ikhsan 24 Nov 2026). Perkiraan kebutuhan: kolom kiri 160 + dua celah 24 +
-/// padding kartu 20 + lima kotak sekitar 625 + celah 24 = sekitar 855.
-const double _lebarLebar = 880;
+/// Lebar minimum tata letak desain: kolom "Keputusan Claude" di samping lima
+/// kotak level, semuanya satu baris. Di bawah ini angka seperti "12.500" mulai
+/// terpotong (lihat tangkapan layar Ikhsan 24 Nov 2026).
+const double _lebarLebar = 760;
+
+/// Lebar minimum lima kotak level tetap satu baris, dengan "Keputusan Claude"
+/// di atasnya (zoom besar, 27 Nov 2026). Lebih sempit lagi: kotak dibungkus.
+const double _lebarSatuBaris = 540;
 
 /// Lebar kolom kiri kartu keputusan.
-const double _lebarKiri = 160;
+const double _lebarKiri = 150;
 
 BoxDecoration _kotakKartu() => BoxDecoration(
   color: ZyColors.bg0,
@@ -135,7 +135,7 @@ class _SelLevel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       decoration: _kotakSel(),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -162,7 +162,7 @@ class _KotakNilai extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         color: ZyColors.bg0,
@@ -185,9 +185,8 @@ class _KotakNilai extends StatelessWidget {
 }
 
 /// Menyusun kartu keputusan gaya kanvas: kolom kiri "Keputusan Claude" dan di
-/// kanannya lima sel (zona entry, stop loss, TP 1, TP 2, R : R). Lebar cukup:
-/// satu baris, kolom kiri dipisah garis. Sempit: kolom kiri di atas, sel
-/// dibungkus.
+/// kanannya lima sel (zona entry, stop loss, TP 1, TP 2, R : R) satu baris.
+/// Lebih sempit: kolom kiri pindah ke atas. Sangat sempit: sel dibungkus.
 Widget _susunKartu({
   required Widget kiri,
   required Widget zona,
@@ -196,6 +195,22 @@ Widget _susunKartu({
   required Widget tp2,
   required Widget rr,
 }) {
+  final sel = IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(flex: 20, child: zona),
+        const SizedBox(width: 6),
+        Expanded(flex: 10, child: stop),
+        const SizedBox(width: 6),
+        Expanded(flex: 10, child: tp1),
+        const SizedBox(width: 6),
+        Expanded(flex: 10, child: tp2),
+        const SizedBox(width: 6),
+        Expanded(flex: 18, child: rr),
+      ],
+    ),
+  );
   return Container(
     padding: const EdgeInsets.all(10),
     decoration: _kotakKartu(),
@@ -215,43 +230,35 @@ Widget _susunKartu({
                   child: kiri,
                 ),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(flex: 18, child: zona),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 10, child: stop),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 10, child: tp1),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 10, child: tp2),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 17, child: rr),
-                    ],
-                  ),
-                ),
+                Expanded(child: sel),
               ],
             ),
           );
         }
+        final satuBaris = c.maxWidth >= _lebarSatuBaris;
         final lebar = (c.maxWidth - 12) / 3;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            kiri,
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                SizedBox(width: lebar * 2 + 6, child: zona),
-                SizedBox(width: lebar, child: stop),
-                SizedBox(width: lebar, child: tp1),
-                SizedBox(width: lebar, child: tp2),
-                SizedBox(width: lebar * 2 + 6, child: rr),
-              ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(width: 220, child: kiri),
             ),
+            const SizedBox(height: 8),
+            if (satuBaris)
+              sel
+            else
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  SizedBox(width: lebar * 2 + 6, child: zona),
+                  SizedBox(width: lebar, child: stop),
+                  SizedBox(width: lebar, child: tp1),
+                  SizedBox(width: lebar, child: tp2),
+                  SizedBox(width: lebar * 2 + 6, child: rr),
+                ],
+              ),
           ],
         );
       },
@@ -362,6 +369,7 @@ class _KartuLevelState extends ConsumerState<KartuLevel> {
         label: _nama[i],
         labelTampak: false,
         tinggi: 34,
+        jarakSamping: 5,
         warnaTeks: warna,
         controller: _kontrol[i],
         onChanged: (_) => _berubah(),

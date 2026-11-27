@@ -515,6 +515,63 @@ void main() {
     });
   });
 
+  group('kartu keputusan satu baris seperti desain', () {
+    // Lebar x tinggi logis layar penuh 1920 pada zoom 100 sampai 150%.
+    for (final ukuran in const [
+      Size(1920, 1009),
+      Size(1536, 807),
+      Size(1422, 747),
+      Size(1280, 672),
+    ]) {
+      testWidgets('${ukuran.width.toInt()}: sebaris, angka utuh', (
+        tester,
+      ) async {
+        await _pasang(tester, ukuran: ukuran);
+        for (final label in [
+          'Zona entry bawah',
+          'Zona entry atas',
+          'Stop loss',
+          'TP 1',
+          'TP 2',
+        ]) {
+          await tester.enterText(_kolom(label), '12.500');
+        }
+        await tester.pumpAndSettle();
+        final atas = [
+          for (final k in ['Zona entry', 'Stop loss', 'TP 1', 'TP 2'])
+            tester.getTopLeft(find.text(k)).dy,
+        ];
+        expect(atas.toSet(), hasLength(1), reason: '$atas');
+        for (final e in find.byType(EditableText).evaluate()) {
+          final isi = (e.widget as EditableText).controller.text;
+          if (isi != '12.500') continue;
+          final lukis = TextPainter(
+            text: TextSpan(text: isi, style: (e.widget as EditableText).style),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          expect(lukis.width, lessThanOrEqualTo(e.size!.width));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('R : R di kotak tidak terpotong pada zoom 150%', (
+      tester,
+    ) async {
+      await _pasang(tester, ukuran: const Size(1280, 672));
+      final kotak = find.textContaining(RegExp(r'^1:\d+,\d$'));
+      expect(kotak, findsNWidgets(2));
+      for (final e in kotak.evaluate()) {
+        final teks = e.widget as Text;
+        final lukis = TextPainter(
+          text: TextSpan(text: teks.data, style: teks.style),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        expect(lukis.width, lessThanOrEqualTo(e.size!.width));
+      }
+    });
+  });
+
   group('tanpa overflow', () {
     for (final ukuran in [const Size(1440, 900), const Size(1280, 720), const Size(1100, 700)]) {
       testWidgets('Analisa swing ${ukuran.width.toInt()}x${ukuran.height.toInt()}',
