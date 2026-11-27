@@ -287,6 +287,8 @@ class KartuContoh {
     required this.panel,
     required this.tutupPemanasan,
     required this.bar,
+    required this.skalaLog,
+    required this.tengahLog,
     this.teksVolume,
     this.garisLevel = const [],
     this.garisMiring = const [],
@@ -324,6 +326,14 @@ class KartuContoh {
 
   /// Bar yang tampil.
   final List<BarContoh> bar;
+
+  /// Lebar rentang log harga yang mengisi tinggi area candle (dari
+  /// generator, > 0). Sama untuk hampir semua kartu satu sub tab, jadi
+  /// ukuran candle sama.
+  final double skalaLog;
+
+  /// Log harga di tengah area candle (dari generator).
+  final double tengahLog;
 
   /// Garis datar.
   final List<GarisLevel> garisLevel;
@@ -646,6 +656,11 @@ KartuContoh _uraiKartu(_Pembaca pk, SubTabTeknikal subTab) {
     });
   }
 
+  final pSkala = p.anak('skalaLog', m['skalaLog']);
+  final skalaLog = pSkala.desimal();
+  if (skalaLog <= 0) pSkala.galat('harus lebih besar dari 0');
+  final tengahLog = p.anak('tengahLog', m['tengahLog']).desimal();
+
   return KartuContoh(
     id: id,
     kelompok: p.anak('kelompok', m['kelompok']).teks(),
@@ -656,6 +671,8 @@ KartuContoh _uraiKartu(_Pembaca pk, SubTabTeknikal subTab) {
     panel: panel,
     tutupPemanasan: pemanasan,
     bar: bar,
+    skalaLog: skalaLog,
+    tengahLog: tengahLog,
     garisLevel: garisLevel,
     garisMiring: garisMiring,
     label: label,

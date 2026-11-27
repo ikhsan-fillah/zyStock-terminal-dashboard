@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +54,52 @@ void main() {
       }
     });
   }
+
+  group('skala harga log tetap', () {
+    for (final s in SubTabTeknikal.values) {
+      final h = uraiHalamanContoh(
+        File(s.jalurAset).readAsStringSync(),
+        berkas: s.berkas,
+      );
+
+      test('${s.kode}: high dan low semua bar di dalam area candle', () {
+        for (final k in h.kartu) {
+          final sk = SkalaKartu.untuk(k, hitungDeret(k), 428);
+          final t = sk.ukuran.tinggiCandle;
+          for (final (i, b) in k.bar.indexed) {
+            expect(
+              sk.harga.y(b.h),
+              inInclusiveRange(0, t),
+              reason: '${k.id} bar $i high',
+            );
+            expect(
+              sk.harga.y(b.l),
+              inInclusiveRange(0, t),
+              reason: '${k.id} bar $i low',
+            );
+          }
+        }
+      });
+
+      test('${s.kode}: y(close) bar pertama sama dengan rumus dokumen', () {
+        // Angka dari JSON mentah, bukan dari model app.
+        final m =
+            ((jsonDecode(File(s.jalurAset).readAsStringSync())
+                            as Map<String, dynamic>)['kartu']
+                        as List)
+                    .first
+                as Map<String, dynamic>;
+        final skala = (m['skalaLog'] as num).toDouble();
+        final tengah = (m['tengahLog'] as num).toDouble();
+        final tutup = (((m['bar'] as List).first as List)[3] as num).toDouble();
+        final k = h.kartu.first;
+        final t = UkuranGrafik.untuk(k.panel).tinggiCandle;
+        final harapan = t / 2 - (math.log(tutup) - tengah) / skala * t;
+        final sk = SkalaKartu.untuk(k, hitungDeret(k), 428);
+        expect((sk.harga.y(k.bar.first.c) - harapan).abs(), lessThan(0.01));
+      });
+    }
+  });
 
   test('shouldRepaint hanya bila kartu atau deret berganti', () {
     final h = uraiHalamanContoh(

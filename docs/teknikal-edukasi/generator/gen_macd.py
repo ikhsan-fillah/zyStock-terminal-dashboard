@@ -1,3 +1,5 @@
+import skala
+SPAN_KARTU=[None]   # diisi per kartu sebelum digambar
 exec(open('gen_st.py',encoding='utf-8').read().split('G,R,B,Y')[0])
 _b2=open('gen_st2.py',encoding='utf-8').read().split('\ndef build')[1].split('\ndef card')[0]
 exec('def build'+_b2)
@@ -17,9 +19,8 @@ def macd(c):
     s=ema(m,9); h=[None if (p is None or q is None) else p-q for p,q in zip(m,s)]
     return m,s,h
 def cardm(d,M,S,H,w,hp,hm,dv,marks,zero_marks,honly=False):
-    lo=min(d["l"]); hi=max(d["h"]); pad=(hi-lo)*0.03; lo-=pad; hi+=pad  # 27 Nov: padding 3% (sebelumnya -1/+3 harga, hampir nol)
     slot=(w-8)/N; bw=max(1.2,slot*.6); xs=[4+(i+.5)*slot for i in range(N)]
-    y=lambda p:(hi-p)/(hi-lo)*hp
+    y=skala.peta(d["h"]+d["l"],hp,SPAN_KARTU[0])   # 27 Nov: skala log tetap, sama untuk semua kartu (bukan min-max per kartu)
     P=[]
     for i in range(N):
         col="#3DDC97" if d["c"][i]>=d["o"][i] else "#FF6B6B"; x=xs[i]
@@ -73,6 +74,9 @@ CARDS=[
  ]),
 ]
 W,HP,HM=428,160,100
+# PENGECUALIAN (dilaporkan ke Ikhsan 27 Nov): tidak ketemu contoh yang lulus syarat dan muat di skala tetap
+# (2,4 juta seed dicoba dengan jalur dipersempit ke 100-112-118). Memakai skala sendiri yang lebih lebar; candle lebih kecil.
+PENGECUALIAN={"HISTOGRAM MENGECIL"}
 import ekspor as E
 EXP=[]
 secs=[]; seed=301; log=[]
@@ -82,6 +86,7 @@ for nama,items in CARDS:
         dv=opt.get("dv")
         for tries in range(80000):
             d,full=build(pts,seed); seed+=1
+            if j not in PENGECUALIAN and not skala.muat(d["h"]+d["l"],HP): continue   # 27 Nov: tolak contoh yang tidak muat di skala tetap
             M,S,H=[x[WARM:] for x in macd(full)]
             okf=opt.get("ok")
             if okf:
@@ -125,7 +130,9 @@ for nama,items in CARDS:
             pk=max(range(_i(40),_i(80)),key=lambda t:d["h"][t]); cr=[i for i in range(pk+1,N) if M[i-1]>=0>M[i]]
             zm=[(pk,"puncak harga")]+([(cr[0],"MACD < 0")] if cr else []); log.append((j,pk,cr[:1]))
         log.append((j,tries,len(marks)))
+        print(j,tries,flush=True)
         if tries>=79999: raise SystemExit("gagal "+j)
+        SPAN_KARTU[0]=skala.span_kartu(d["h"]+d["l"],HP,j in PENGECUALIAN)
         cs.append(f'<div class="card"><div class="top"><span class="bar" style="background:{col}"></span><span class="jd" style="color:{col}">{j}</span></div><svg width="{W}" height="{HP+10+HM}" viewBox="0 0 {W} {HP+10+HM}" style="display:block;margin-top:5px" aria-hidden="true">{cardm(d,M,S,H,W,HP,HM,dv2,marks,zm,opt.get("honly",False))}</svg><div class="teks">{teks}</div></div>')
         fr=[E.r4(x) for x in full]; Mr,Sr,Hr=[x[WARM:] for x in macd(fr)]
         dvj=None
@@ -136,7 +143,7 @@ for nama,items in CARDS:
             up=opt["up"]; mk=crossings(Mr,Sr,True,_i(10),_i(105))+crossings(Mr,Sr,False,_i(10),_i(105)) if up is None else crossings(Mr,Sr,up,1,N)
         EXP.append(dict(id=E.slug(j),kelompok=nama,judul=j,peran=E.PERAN[col],teks=teks,panel="histogram" if opt.get("honly") else "macd",
             arahLingkaran=(("semua" if opt["up"] is None else ("atas" if opt["up"] else "bawah")) if opt.get("cross") else None),
-            tutupPemanasan=fr[:WARM],bar=E.bar(d),lingkaran=sorted(mk),garisVertikal=[{"i":i,"label":t} for i,t in zm],divergensi=dvj,
+            tutupPemanasan=fr[:WARM],bar=E.bar(d),skalaLog=round(SPAN_KARTU[0],6),tengahLog=round(skala.tengah(d["h"]+d["l"]),6),lingkaran=sorted(mk),garisVertikal=[{"i":i,"label":t} for i,t in zm],divergensi=dvj,
             acuan=dict(garis=[E.r4(x) for x in Mr],sinyal=[E.r4(x) for x in Sr],histogram=[E.r4(x) for x in Hr])))
     secs.append(f'<div class="sec">{nama} · {len(items)}</div><div class="grid">{"".join(cs)}</div>')
 print(log)

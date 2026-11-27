@@ -65,6 +65,8 @@ teksVolume       (Chart) kalimat setelah label tebal "Volume."
 panel            "volume" (Chart) | "stochRsi" | "macd" | "histogram" (MACD tanpa garis)
 tutupPemanasan   [double] harga penutupan SEBELUM bar pertama yang tampil (70 untuk Stoch RSI, 60 untuk MACD, kosong untuk Chart)
 bar              [[open, high, low, close, volume]] bar yang TAMPIL (Chart 60, Stoch RSI 80, MACD 60; dikurangi 27 Nov supaya candle lebih besar)
+skalaLog         double, lebar rentang log harga yang mengisi tinggi area candle (ditambah 27 Nov). Chart dan Stoch RSI 0,1972, MACD 0,1856; lebih besar hanya di kartu pengecualian
+tengahLog        double, log harga di tengah area candle (ditambah 27 Nov)
 
 -- anotasi Chart (indeks relatif ke `bar`) --
 garisLevel       [{harga, label, sisiLabel}] garis datar putus-putus selebar kartu; sisiLabel "kiri" atau "kanan" (ditambah 27 Nov)
@@ -168,10 +170,13 @@ Ukuran di bawah diambil dari artboard (lebar acuan 1440 px). Di app, lebar kolom
 - Lebar acuan grafik di artboard (jendela 1440 px): Chart dan MACD 428 px, Stoch RSI 664 px. Tinggi grafik tetap seperti tabel; lebar mengikuti kolom, jadi di jendela lebih sempit candle lebih ramping tetapi tidak lebih pendek.
 
 ### 4.3 Painter: harga dan volume
-- Rentang harga: min(low) sampai max(high).
-  - Chart: padding 10% di bawah dan 14% di atas, supaya label muat.
-  - Stoch RSI: padding 6%.
-  - MACD: padding 3% di bawah dan di atas (27 Nov). Artboard sebelumnya memakai −1/+3 satuan harga (hampir nol) sedangkan dokumen dan app 6%, jadi candle MACD di app sekitar 11% lebih pendek dari desain. Sekarang artboard dan dokumen sama-sama 3%.
+- Skala harga: log TETAP, bukan min-max per kartu (27 Nov, sama dengan artboard 7b sampai 7g). Dengan begitu satu persen gerak harga sama tingginya di semua kartu, jadi ukuran candle sama.
+  - `y(p) = tinggiCandle / 2 − (ln p − tengahLog) / skalaLog × tinggiCandle`, dengan `skalaLog` dan `tengahLog` dari JSON kartu. App tidak menghitung sendiri nilainya.
+  - Cara generator menghitung (untuk dokumentasi): `skalaLog = 0,29 × tinggiCandle / 250` (Chart dan Stoch RSI 170 px → 0,1972; MACD 160 px → 0,1856). `tengahLog = (ln min + ln max) / 2 + 0,012` atas semua harga yang digambar di panel harga: high, low, garis level, dan ujung garis miring.
+  - Generator menolak contoh yang rentang isinya lebih dari 0,86 × skalaLog, jadi tidak ada candle yang keluar panel.
+  - Pengecualian (27 Nov): Pennant (gerak harian lebih tenang), Stoch RSI "Bertahan di atas 80", dan MACD "Histogram mengecil" (skalaLog lebih besar). Candle tiga kartu ini lebih kecil; app tetap cukup mengikuti JSON.
+  - Padding persen lama (Chart 10%/14%, Stoch RSI 6%, MACD 3%) tidak dipakai lagi.
+- Ukuran candle hasilnya (median high ke low per kartu): Chart 18,6 sampai 24,1 px, Stoch RSI 18,1 sampai 22,9 px, MACD 17,7 sampai 23,5 px, kecuali tiga pengecualian di atas.
 - Candle: sumbu 1 px dan badan lebar `max(1.6, slot*0.62)`, `slot = (lebar - 8) / jumlahBar`. Warna `up` bila close ≥ open, selain itu `down`.
   - Catatan: painter chart Utama memakai abu bila close = open. Di data contoh hampir tidak ada bar seperti itu, jadi boleh mengikuti aturan Utama.
 - Volume: batang setinggi relatif terhadap volume maksimum kartu, warna `volUp`/`volDown`. Tanpa label sumbu.

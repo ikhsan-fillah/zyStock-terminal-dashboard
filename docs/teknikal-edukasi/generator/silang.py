@@ -1,25 +1,28 @@
 """Crosshair (garis silang) untuk artboard 7e: garis vertikal di bar yang ditunjuk kursor,
 menembus panel harga, volume, dan indikator, plus titik di harga tutup dan di garis indikator,
 dan satu baris angka di kepala kartu. DATA CONTOH dari contoh_*.json (sama dengan yang dipakai app)."""
-import json, re
+import json, re, math
 
 def _f(v, d=2):
     if v is None: return "-"
     s = f"{abs(v):,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return ("−" if v < 0 else "") + s
 
+def _y(k, HP):
+    """Skala log tetap dari JSON (skalaLog, tengahLog), sama dengan painter generator dan app."""
+    S, M = k["skalaLog"], k["tengahLog"]
+    return lambda p: HP / 2 - (math.log(p) - M) / S * HP
+
 def _geom_chart(k, W=428, HP=170):
     b = k["bar"]; n = len(b)
-    lo = min(x[2] for x in b); hi = max(x[1] for x in b); pad = (hi - lo) * 0.10; lo -= pad; hi += pad * 1.4
-    y = lambda p: (hi - p) / (hi - lo) * HP
+    y = _y(k, HP)
     yc = [round(y(x[3]), 1) for x in b]
     info = [f"Hari {i+1}  B {_f(x[0])}  T {_f(x[1])}  R {_f(x[2])}  P {_f(x[3])}" for i, x in enumerate(b)]
     return dict(w=W, n=n, h=HP + 36, yc=yc, yi=[None] * n, info=info)
 
 def _geom_stoch(k, W=664, HP=170, HV=30, HS=78):
     b = k["bar"]; n = len(b)
-    lo = min(x[2] for x in b); hi = max(x[1] for x in b); pad = (hi - lo) * 0.06; lo -= pad; hi += pad
-    y = lambda p: (hi - p) / (hi - lo) * HP
+    y = _y(k, HP)
     st = HP + 4 + HV + 10; ys = lambda v: st + (100 - v) / 100 * HS
     K, D = k["acuan"]["k"], k["acuan"]["d"]
     info = [f"Hari {i+1}  P {_f(x[3])}  %K {_f(K[i],1)}  %D {_f(D[i],1)}" for i, x in enumerate(b)]
@@ -28,8 +31,7 @@ def _geom_stoch(k, W=664, HP=170, HV=30, HS=78):
 
 def _geom_macd(k, W=428, HP=160, HM=100):
     b = k["bar"]; n = len(b)
-    lo = min(x[2] for x in b); hi = max(x[1] for x in b); pad = (hi - lo) * 0.03; lo -= pad; hi += pad
-    y = lambda p: (hi - p) / (hi - lo) * HP
+    y = _y(k, HP)
     M, S, H = k["acuan"]["garis"], k["acuan"]["sinyal"], k["acuan"]["histogram"]
     hanya = k["panel"] == "histogram"
     vals = [v for v in (H if hanya else M + S + H) if v is not None]

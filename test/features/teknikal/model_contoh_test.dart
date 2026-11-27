@@ -223,6 +223,39 @@ void main() {
       );
     });
 
+    test('skalaLog dan tengahLog wajib, skalaLog > 0', () {
+      expect(
+        () => uraiHalamanContoh(
+          _rusak((j) => _kartu0(j).remove('skalaLog')),
+          berkas: 'x.json',
+        ),
+        _galat('skalaLog: wajib ada'),
+      );
+      expect(
+        () => uraiHalamanContoh(
+          _rusak((j) => _kartu0(j).remove('tengahLog')),
+          berkas: 'x.json',
+        ),
+        _galat('tengahLog: wajib ada'),
+      );
+      expect(
+        () => uraiHalamanContoh(
+          _rusak((j) => _kartu0(j)['tengahLog'] = 'x'),
+          berkas: 'x.json',
+        ),
+        _galat('tengahLog: bukan angka'),
+      );
+      for (final v in [0, -0.2]) {
+        expect(
+          () => uraiHalamanContoh(
+            _rusak((j) => _kartu0(j)['skalaLog'] = v),
+            berkas: 'x.json',
+          ),
+          _galat('skalaLog: harus lebih besar dari 0'),
+        );
+      }
+    });
+
     test('acuan tidak sepanjang bar', () {
       final teks = _rusak(
         (j) => ((_kartu0(j)['acuan'] as Map)['k'] as List).removeLast(),

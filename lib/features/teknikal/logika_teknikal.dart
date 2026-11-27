@@ -119,9 +119,48 @@ List<int> persilanganKartu(KartuContoh kartu, DeretKartu? deret) {
   };
 }
 
+/// Pemetaan nilai ke piksel y. Dipakai bersama oleh skala linear
+/// ([SkalaY]) dan skala harga log ([SkalaHargaLog]) supaya painter dan
+/// crosshair tidak perlu tahu jenisnya.
+abstract interface class SkalaNilai {
+  /// y piksel untuk [nilai].
+  double y(double nilai);
+}
+
+/// Skala harga log TETAP untuk area candle (bagian 4.3 dokumen
+/// implementasi, revisi 27 Nov): `y(p) = atas + tinggi / 2 − (ln p −
+/// tengahLog) / skalaLog × tinggi`. [skalaLog] dan [tengahLog] diambil dari
+/// JSON kartu, tidak dihitung app, jadi satu persen gerak harga sama tingginya
+/// di semua kartu.
+class SkalaHargaLog implements SkalaNilai {
+  /// Membuat skala. [skalaLog] harus > 0 (dijaga parser).
+  const SkalaHargaLog({
+    required this.skalaLog,
+    required this.tengahLog,
+    required this.atas,
+    required this.tinggi,
+  });
+
+  /// Lebar rentang log harga yang mengisi [tinggi].
+  final double skalaLog;
+
+  /// Log harga di tengah area.
+  final double tengahLog;
+
+  /// y piksel atas area.
+  final double atas;
+
+  /// Tinggi area piksel.
+  final double tinggi;
+
+  @override
+  double y(double nilai) =>
+      atas + tinggi / 2 - (math.log(nilai) - tengahLog) / skalaLog * tinggi;
+}
+
 /// Pemetaan nilai ke sumbu y untuk area setinggi [tinggi] mulai [atas].
 /// Nilai [maks] di [atas], [min] di `atas + tinggi`.
-class SkalaY {
+class SkalaY implements SkalaNilai {
   /// Membuat skala. Bila [min] = [maks] rentang dilebarkan 1 supaya tidak
   /// membagi nol.
   SkalaY({
@@ -144,7 +183,7 @@ class SkalaY {
   /// Tinggi area piksel.
   final double tinggi;
 
-  /// y piksel untuk [nilai].
+  @override
   double y(double nilai) => atas + (maks - nilai) / (maks - min) * tinggi;
 }
 
@@ -176,24 +215,6 @@ class SkalaX {
     final i = ((dx - 4) / slot).floor();
     return i.clamp(0, jumlahBar - 1);
   }
-}
-
-/// Rentang harga min(low) sampai max(high) dengan padding: [padBawah] dan
-/// [padAtas] adalah pecahan rentang (Chart 0,10 dan 0,14; indikator 0,06).
-({double min, double maks}) rentangHarga(
-  List<BarContoh> bar, {
-  required double padBawah,
-  required double padAtas,
-}) {
-  var lo = double.infinity;
-  var hi = double.negativeInfinity;
-  for (final b in bar) {
-    lo = math.min(lo, b.l);
-    hi = math.max(hi, b.h);
-  }
-  if (bar.isEmpty) return (min: 0, maks: 1);
-  final r = hi - lo;
-  return (min: lo - r * padBawah, maks: hi + r * padAtas);
 }
 
 /// High tertinggi bar `i - radius` sampai `i + radius` (dijepit ke rentang).

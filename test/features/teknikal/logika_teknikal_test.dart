@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/features/teknikal/logika_teknikal.dart';
 import 'package:zystock/features/teknikal/model_contoh.dart';
@@ -59,11 +61,18 @@ void main() {
       expect(lebar.lebarBadan, closeTo(2.48, 1e-9));
     });
 
-    test('rentangHarga memberi padding pecahan rentang', () {
-      const bar = [BarContoh(10, 12, 9, 11, 1), BarContoh(11, 19, 10, 18, 1)];
-      final r = rentangHarga(bar, padBawah: 0.1, padAtas: 0.2);
-      expect(r.min, closeTo(8, 1e-9));
-      expect(r.maks, closeTo(21, 1e-9));
+    test('SkalaHargaLog: tengahLog di tengah, satu skalaLog = tinggi', () {
+      const s = SkalaHargaLog(
+        skalaLog: 0.2,
+        tengahLog: 4.6,
+        atas: 10,
+        tinggi: 170,
+      );
+      expect(s.y(math.exp(4.6)), closeTo(10 + 85, 1e-9));
+      expect(s.y(math.exp(4.7)), closeTo(10, 1e-9));
+      expect(s.y(math.exp(4.5)), closeTo(180, 1e-9));
+      // Persen gerak sama = jarak piksel sama, di harga berapa pun.
+      expect(s.y(100) - s.y(110), closeTo(s.y(1000) - s.y(1100), 1e-9));
     });
 
     test('tertinggi dan terendah sekitar bar i±4, dijepit di tepi', () {

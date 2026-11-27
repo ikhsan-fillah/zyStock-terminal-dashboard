@@ -88,13 +88,9 @@ class SkalaKartu {
   /// Menghitung skala [kartu] dengan [deret] hasil `hitungDeret`.
   factory SkalaKartu.untuk(KartuContoh kartu, DeretKartu? deret, double lebar) {
     final u = UkuranGrafik.untuk(kartu.panel);
-    final pad = kartu.panel == JenisPanel.volume
-        ? (bawah: 0.10, atas: 0.14)
-        : (bawah: 0.06, atas: 0.06);
-    final r = rentangHarga(kartu.bar, padBawah: pad.bawah, padAtas: pad.atas);
-    final sy = SkalaY(
-      min: r.min,
-      maks: r.maks,
+    final sy = SkalaHargaLog(
+      skalaLog: kartu.skalaLog,
+      tengahLog: kartu.tengahLog,
       atas: 0,
       tinggi: u.tinggiCandle,
     );
@@ -136,10 +132,11 @@ class SkalaKartu {
   /// Sumbu x bar.
   final SkalaX x;
 
-  /// Sumbu y area candle.
-  final SkalaY harga;
+  /// Sumbu y area candle: skala log tetap dari JSON kartu.
+  final SkalaNilai harga;
 
-  /// Sumbu y panel indikator (null untuk Chart).
+  /// Sumbu y panel indikator (null untuk Chart): linear 0 sampai 100
+  /// (Stoch RSI) atau simetris di sekitar nol (MACD).
   final SkalaY? indikator;
 }
 
@@ -295,7 +292,7 @@ class PainterKartu extends CustomPainter {
     canvas.restore();
   }
 
-  void _candle(Canvas c, SkalaX sx, SkalaY sy) {
+  void _candle(Canvas c, SkalaX sx, SkalaNilai sy) {
     final badan = sx.lebarBadan;
     for (var i = 0; i < kartu.bar.length; i++) {
       final b = kartu.bar[i];
@@ -332,7 +329,7 @@ class PainterKartu extends CustomPainter {
     }
   }
 
-  void _anotasiChart(Canvas c, Size size, SkalaX sx, SkalaY sy) {
+  void _anotasiChart(Canvas c, Size size, SkalaX sx, SkalaNilai sy) {
     final cat = _garis(ZyColors.warn, 1);
     for (final g in kartu.garisLevel) {
       final y = sy.y(g.harga);
@@ -401,7 +398,7 @@ class PainterKartu extends CustomPainter {
     Canvas c,
     Size size,
     SkalaX sx,
-    SkalaY sy,
+    SkalaNilai sy,
     SkalaY si,
     UkuranGrafik u,
     List<double?> k,
@@ -441,7 +438,7 @@ class PainterKartu extends CustomPainter {
     Canvas c,
     Size size,
     SkalaX sx,
-    SkalaY sy,
+    SkalaNilai sy,
     SkalaY si,
     UkuranGrafik u,
     List<double?> garis,
@@ -517,7 +514,7 @@ class PainterKartu extends CustomPainter {
   void _divergensi(
     Canvas c,
     SkalaX sx,
-    SkalaY sy,
+    SkalaNilai sy,
     SkalaY si,
     UkuranGrafik u,
     List<double?> ind,

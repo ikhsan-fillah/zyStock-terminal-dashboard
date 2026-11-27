@@ -35,6 +35,8 @@ find("ROUNDING BOTTOM")["marks"]=[(50,"dasar","b")]
 rw=find("RISING WEDGE"); rw["pts"]=[(0,100),(12,110),(22,106),(34,113.8),(44,112),(56,117.9),(64,117),(72,121),(80,115),(99,105)]
 fw=find("FALLING WEDGE"); fw["pts"]=[(0,122),(12,112),(22,116),(34,108.3),(44,110),(56,104.3),(64,105.6),(72,101),(80,108),(99,118)]
 fw["sl"]=[(22,116,64,105.6),(12,112,72,101)]
+# 27 Nov (skala tetap): tiang Flag dipendekkan supaya ayunan bendera tidak tenggelam di gerak harian yang sama
+fl=find("FLAG"); fl["pts"]=[(0,112),(20,125),(28,121),(34,124),(42,119),(48,122),(56,117),(62,120),(75,128),(99,131)]
 # ---- skala ulang: indeks 0..99 -> 0..N-1, harga ditarik ke tengah pola (AMP) ----
 def _i(i): return round(i*(N-1)/(N_LAMA-1))
 for _,it in GRUP:
@@ -123,11 +125,9 @@ def kotak_ok(dd,pts):
     a,b=min(atas+bawah),max(atas+bawah)
     return all(dd["h"][t]<=r*1.004 and dd["l"][t]>=su*0.996 for t in range(a,b+1))
 ANN={}
-def svg(dd,w,hp,hv,marks,hlines,slines,pts):
-    lo=min(dd["l"]); hi=max(dd["h"]); pad=(hi-lo)*0.10; lo-=pad; hi+=pad*1.4
-    slot=(w-8)/N; bw=max(1.6,slot*.62); xs=[4+(i+.5)*slot for i in range(N)]
-    y=lambda p:(hi-p)/(hi-lo)*hp
-    base=interp(pts,N); P=[]
+def anotasi(dd,hlines,slines,pts):
+    """Level horizontal dan garis miring yang ditempel ke data (dipakai svg dan cek muat)."""
+    base=interp(pts,N)
     # level horizontal disesuaikan ke data: rata-rata puncak/lembah kunci yang dekat dengan level itu
     hl2=[]
     for pv,t in hlines:
@@ -139,13 +139,24 @@ def svg(dd,w,hp,hv,marks,hlines,slines,pts):
             elif q<pa and q<pb: vals.append(dd["l"][ext(dd["l"],i,min)])
         if t=="resistance" and LVL.get("br"): vals=[max(dd["h"][:LVL["br"]])]
         hl2.append((sum(vals)/len(vals) if vals else pv,t))
+    sl2=[garis(dd,base,i0,p0,i1,p1) for i0,p0,i1,p1 in slines]
+    return hl2,sl2
+def isi_harga(dd,hl2,sl2):
+    """Semua harga yang digambar di panel harga: high, low, level, ujung garis miring."""
+    return dd["h"]+dd["l"]+[pv for pv,_ in hl2]+[v for _,va,_,vb in sl2 for v in (va,vb)]
+def svg(dd,w,hp,hv,marks,hlines,slines,pts):
+    hl2,sl2=anotasi(dd,hlines,slines,pts)
+    harga=isi_harga(dd,hl2,sl2)
+    y=skala.peta(harga,hp)   # 27 Nov: skala log tetap, sama untuk semua kartu (bukan min-max per kartu)
+    slot=(w-8)/N; bw=max(1.6,slot*.62); xs=[4+(i+.5)*slot for i in range(N)]
+    P=[]
     hlines=hl2
+    ANN["skalaLog"]=round(skala.span(hp),6); ANN["tengahLog"]=round(skala.tengah(harga),6)
     ANN["garisLevel"]=[{"harga":round(pv,4),"label":t} for pv,t in hl2]; ANN["garisMiring"]=[]
     ANN["label"]=[{"i":i,"teks":t,"posisi":"atas" if pos=="a" else "bawah"} for i,t,pos in marks]
     for pv,t in hlines:
         P.append(f'<line x1="0" x2="{w}" y1="{y(pv):.1f}" y2="{y(pv):.1f}" stroke="#E8B04B" stroke-dasharray="4 3"/>')
-    for i0,p0,i1,p1 in slines:
-        a,va,b,vb=garis(dd,base,i0,p0,i1,p1)
+    for a,va,b,vb in sl2:
         ANN["garisMiring"].append({"i0":a,"h0":round(va,4),"i1":b,"h1":round(vb,4)})
         P.append(f'<line x1="{xs[a]:.1f}" x2="{xs[b]:.1f}" y1="{y(va):.1f}" y2="{y(vb):.1f}" stroke="#E8B04B" stroke-dasharray="4 3"/>')
     for i in range(N):
@@ -176,20 +187,30 @@ def svg(dd,w,hp,hv,marks,hlines,slines,pts):
 W,HP,HV=428,170,36
 LVL={}
 SKALA_SIG=1.4   # 27 Nov: gerak harian diperbesar supaya badan candle lebih tinggi (permintaan Ikhsan)
+SIG_SAMA=0.009*SKALA_SIG   # 0,0126, sama dengan 7f dan 7g
+KAP={"FLAG":1.0}   # tarikan ke jalur per bentuk (bawaan 0,3)
+# PENGECUALIAN (dilaporkan ke Ikhsan 27 Nov): Pennant tidak pernah lulus cek titik kunci dengan sig 0,0126 dan
+# toleransi lamanya (1,4%), juga setelah panji dilebarkan. Sementara memakai sig lamanya; candle-nya lebih kecil.
+SIG_KHUSUS={"PENNANT":0.005*1.4}
+MAKS_COBA=250000
 SIG={"FLAG":0.006,"PENNANT":0.005,"RECTANGLE":0.006,"RISING WEDGE":0.007,"FALLING WEDGE":0.007,"SYMMETRICAL TRIANGLE":0.007,"ASCENDING TRIANGLE":0.007,"DESCENDING TRIANGLE":0.007}
-import ekspor as E
+import ekspor as E, skala
 EXP=[]
 seed=1000; sec_html=[]; rep=[]; total=0
 for nama,items in GRUP:
     cards=[]
     for s in items:
-        ex=EXTRA[s["j"]]; sg=SIG.get(s["j"],0.009)*SKALA_SIG; LVL.clear(); AMP=s["amp"]
+        ex=EXTRA[s["j"]]; LVL.clear(); AMP=s["amp"]
+        # 27 Nov: gerak harian SAMA untuk semua kartu (SIG_SAMA). Toleransi cek bentuk tetap memakai sig lama
+        # per bentuk (tidak dilonggarkan); bentuk yang perlu tenang ditarik lebih kuat ke jalur (KAP lebih besar).
+        sg=SIG_KHUSUS.get(s["j"],SIG_SAMA); tl=SIG.get(s["j"],0.009)*SKALA_SIG; kp=KAP.get(s["j"],0.3)
         if s["j"]=="BREAKOUT": LVL["br"]=_i(73)
-        for tries in range(250000):
-            dd=build(s["pts"],seed,tuple(s["spikes"])+tuple(ex.get("spikes",())),s["gaps"],ex.get("vp"),ex.get("vup",1.0),sig=sg); seed+=1
-            if keyok(s["pts"],dd,max(0.012,2.0*sg)) and garis_ok(dd,s["pts"],s["sl"],sg) and (s["j"]!="RECTANGLE" or kotak_ok(dd,s["pts"])): break
+        for tries in range(MAKS_COBA):
+            dd=build(s["pts"],seed,tuple(s["spikes"])+tuple(ex.get("spikes",())),s["gaps"],ex.get("vp"),ex.get("vup",1.0),sig=sg,kap=kp); seed+=1
+            if keyok(s["pts"],dd,max(0.012,2.0*tl)) and garis_ok(dd,s["pts"],s["sl"],tl) and (s["j"]!="RECTANGLE" or kotak_ok(dd,s["pts"])) \
+               and skala.muat(isi_harga(dd,*anotasi(dd,s["hl"],s["sl"],s["pts"])),HP): break
         else: raise SystemExit("gagal "+s["j"])
-        rep.append((s["j"],tries)); total+=1
+        rep.append((s["j"],tries)); total+=1; print(s["j"],tries,flush=True)
         cards.append(f'''<div class="card"><div class="top"><span class="bar" style="background:{s["w"]}"></span><span class="jd" style="color:{s["w"]}">{s["j"]}</span></div>
 <svg width="{W}" height="{HP+HV}" viewBox="0 0 {W} {HP+HV}" style="display:block;margin-top:6px" aria-hidden="true">{svg(dd,W,HP,HV,s["marks"],s["hl"],s["sl"],s["pts"])}</svg>
 <div class="teks">{s["teks"]}</div><div class="vol"><b>Volume.</b> {ex["vol"]}</div></div>''')

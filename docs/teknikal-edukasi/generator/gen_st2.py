@@ -1,3 +1,5 @@
+import skala
+SPAN_KARTU=[None]   # diisi per kartu sebelum digambar
 """Stoch RSI v3: harga random walk (bukan garis + noise) supaya bentuknya mirip chart asli. DATA CONTOH."""
 import random, math
 N=80; WARM=70; T=N+WARM   # 27 Nov: 120 ke 80 bar supaya candle lebih besar (permintaan Ikhsan)
@@ -28,9 +30,8 @@ def build(pts,seed,sig=0.016,kap=0.07):
     return dict(o=o[s],h=h[s],l=l[s],c=c[s],v=v[s]),c
 
 def card(d,K,D,w,hp,hv,hs,dv,cross):
-    lo=min(d["l"]); hi=max(d["h"]); pad=(hi-lo)*0.06; lo-=pad; hi+=pad
     slot=(w-8)/N; bw=max(1.4,slot*.62); xs=[4+(i+.5)*slot for i in range(N)]
-    y=lambda p:(hi-p)/(hi-lo)*hp
+    y=skala.peta(d["h"]+d["l"],hp,SPAN_KARTU[0])   # 27 Nov: skala log tetap, sama untuk semua kartu (bukan min-max per kartu)
     P=[]
     for i in range(N):
         col="#3DDC97" if d["c"][i]>=d["o"][i] else "#FF6B6B"; x=xs[i]
@@ -99,6 +100,9 @@ CARDS=[
  ]),
 ]
 W,HP,HV,HS=664,170,30,78
+# PENGECUALIAN (dilaporkan ke Ikhsan 27 Nov): syarat kartu ini (tutup akhir > 1,25 x awal) tidak bisa muat di skala
+# tetap (rentang log 0,17). Kartu ini memakai skala sendiri yang lebih lebar, jadi candle-nya lebih kecil.
+PENGECUALIAN={"BERTAHAN DI ATAS 80"}
 import ekspor as E
 EXP=[]
 secs=[]; seed=500; rep=[]
@@ -109,6 +113,7 @@ for nama,items in CARDS:
         dv=opt.get("dv",[]); okf=opt.get("ok")
         for tries in range(60000):
             d,full=build(pts,seed); seed+=1
+            if j not in PENGECUALIAN and not skala.muat(d["h"]+d["l"],HP): continue   # 27 Nov: tolak contoh yang tidak muat di skala tetap
             K,D=stoch(rsi(full)); K=K[WARM:]; D=D[WARM:]
             if okf: 
                 if okf(d,K,D): break
@@ -141,6 +146,7 @@ for nama,items in CARDS:
             if okp and okk and tang(a,a0,a1,k=="h",a[a0]*0.004) and tang(K,j0,j1,k=="h",6): break
         else: raise SystemExit("gagal "+j)
         rep.append((j,tries))
+        print(j,tries,flush=True)
         dv2=[]
         if dv:
             k=dv[0]; a=d["h"] if k=="h" else d["l"]
@@ -150,6 +156,7 @@ for nama,items in CARDS:
             dv2=[(a0,a1,k,kx(a0),kx(a1),dv[3],dv[4])]; rep.append((j,round(a[a1]/a[a0]*100-100,1),round(K[kx(a0)]),round(K[kx(a1)])))
         cr=crossings(K,D,opt.get("up",True),1,N) if opt.get("cross") else []
         H=HP+4+HV+10+HS
+        SPAN_KARTU[0]=skala.span_kartu(d["h"]+d["l"],HP,j in PENGECUALIAN)
         cs.append(f'<div class="card"><div class="top"><span class="bar" style="background:{col}"></span><span class="jd" style="color:{col}">{j}</span></div><svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" style="display:block;margin-top:5px" aria-hidden="true">{card(d,K,D,W,HP,HV,HS,dv2,cr)}</svg><div class="teks">{teks}</div></div>')
         fr=[E.r4(x) for x in full]; Kr,Dr=stoch(rsi(fr)); Kr=Kr[WARM:]; Dr=Dr[WARM:]
         dvj=None
@@ -157,7 +164,7 @@ for nama,items in CARDS:
             a0,a1,kk,j0,j1,lp,lk=dv2[0]; dvj=dict(jenis="puncak" if kk=="h" else "lembah",hargaI0=a0,hargaI1=a1,indI0=j0,indI1=j1,labelHarga=lp,labelIndikator=lk)
         crr=crossings(Kr,Dr,opt.get("up",True),1,N) if opt.get("cross") else []
         EXP.append(dict(id=E.slug(j),kelompok=nama,judul=j,peran=E.PERAN[col],teks=teks,panel="stochRsi",arahLingkaran=("atas" if opt.get("up",True) else "bawah") if opt.get("cross") else None,
-            tutupPemanasan=fr[:WARM],bar=E.bar(d),lingkaran=crr,divergensi=dvj,acuan=dict(k=[E.r4(x) for x in Kr],d=[E.r4(x) for x in Dr])))
+            tutupPemanasan=fr[:WARM],bar=E.bar(d),skalaLog=round(SPAN_KARTU[0],6),tengahLog=round(skala.tengah(d["h"]+d["l"]),6),lingkaran=crr,divergensi=dvj,acuan=dict(k=[E.r4(x) for x in Kr],d=[E.r4(x) for x in Dr])))
     secs.append(f'<div class="sec">{nama} · {len(items)}</div><div class="grid">{"".join(cs)}</div>')
 print(rep)
 CSS=open('gen6.py',encoding='utf-8').read().split('CSS = """')[1].split('"""')[0]
