@@ -353,3 +353,133 @@ List<BarContoh> gabungMingguan(List<BarContoh> bar, List<int> hariPerMinggu) {
   }
   return hasil;
 }
+
+/// Jarak antara blok volume dan panel bawah grafik v2.
+const double jarakPanelBawahV2 = 8;
+
+/// Tinggi kanvas satu grafik v2: candle + volume + (panel bawah bila ada).
+double tinggiGrafikV2(GrafikContoh g) {
+  final panel = g.panelBawah;
+  return g.tinggiHarga +
+      g.tinggiVolume +
+      (panel == null ? 0 : jarakPanelBawahV2 + panel.tinggi);
+}
+
+/// Deret yang digambar satu grafik v2, sejajar dengan bar yang tampil.
+/// Nilainya hasil hitung app; `acuan` JSON hanya dipakai bila deret tidak
+/// punya nama indikator (tidak ada rumus untuk menghitungnya).
+class DeretGrafik {
+  /// Membuat kumpulan deret.
+  const DeretGrafik({
+    required this.garis,
+    required this.pitaAtas,
+    required this.pitaBawah,
+    required this.garisVolume,
+    required this.panel,
+    required this.batang,
+  });
+
+  /// Sejajar `GrafikContoh.garis`.
+  final List<List<double?>> garis;
+
+  /// Pita atas; null bila grafik tanpa pita.
+  final List<double?>? pitaAtas;
+
+  /// Pita bawah; null bila grafik tanpa pita.
+  final List<double?>? pitaBawah;
+
+  /// Garis di blok volume; null bila tidak ada.
+  final List<double?>? garisVolume;
+
+  /// Sejajar `PanelBawah.deret`.
+  final List<List<double?>> panel;
+
+  /// Batang panel bawah; null bila tidak ada.
+  final List<double?>? batang;
+}
+
+/// Menghitung semua deret [g] lewat [hitungIndikatorV2] dan [hitungPitaV2].
+DeretGrafik hitungDeretGrafik(GrafikContoh g) {
+  List<double?> deret(NamaIndikator? nama, List<double?> acuan) =>
+      nama == null ? acuan : hitungIndikatorV2(nama, g);
+
+  final pita = g.pita;
+  final hasilPita = pita?.indikator == null ? null : hitungPitaV2(g);
+  final garisVolume = g.garisVolume;
+  final batang = g.panelBawah?.batang;
+  return DeretGrafik(
+    garis: [for (final x in g.garis) deret(x.indikator, x.acuan)],
+    pitaAtas: hasilPita?.atas ?? pita?.atas,
+    pitaBawah: hasilPita?.bawah ?? pita?.bawah,
+    garisVolume: garisVolume == null
+        ? null
+        : deret(garisVolume.indikator, garisVolume.acuan),
+    panel: [
+      for (final x in g.panelBawah?.deret ?? const <DeretPanel>[])
+        deret(x.indikator, x.acuan),
+    ],
+    batang: batang == null ? null : deret(batang.indikator, batang.acuan),
+  );
+}
+
+/// Perataan teks terhadap titik x-nya.
+enum RataLabel {
+  /// Teks mulai di x.
+  kiri,
+
+  /// Teks berpusat di x.
+  tengah,
+
+  /// Teks berakhir di x.
+  kanan,
+}
+
+/// Letak mendatar label bar: titik x, perataan, dan bar yang tertutup teks.
+typedef LetakLabel = ({double x, RataLabel rata, List<int> bar});
+
+/// Letak label di bar [i] untuk teks selebar [lebarTeks] pada kanvas selebar
+/// [sx]. Label yang mentok tepi dirapatkan ke tepi itu. `bar` = semua bar yang
+/// pusatnya di dalam rentang teks ± satu slot (paling sedikit bar [i]), supaya
+/// tinggi label tidak menimpa candle mana pun di bawah atau di atasnya.
+LetakLabel letakLabelBar(SkalaX sx, int i, double lebarTeks) {
+  final xi = sx.x(i);
+  final setengah = lebarTeks / 2 + 4;
+  final double x, awal, akhir;
+  final RataLabel rata;
+  if (xi > sx.lebar - setengah) {
+    x = sx.lebar - 2;
+    rata = RataLabel.kanan;
+    awal = x - lebarTeks;
+    akhir = sx.lebar;
+  } else if (xi < setengah) {
+    x = 2;
+    rata = RataLabel.kiri;
+    awal = 0;
+    akhir = x + lebarTeks;
+  } else {
+    x = xi;
+    rata = RataLabel.tengah;
+    awal = xi - lebarTeks / 2;
+    akhir = xi + lebarTeks / 2;
+  }
+  final bar = [
+    for (var q = 0; q < sx.jumlahBar; q++)
+      if (sx.x(q) >= awal - sx.slot && sx.x(q) <= akhir + sx.slot) q,
+  ];
+  return (x: x, rata: rata, bar: bar.isEmpty ? [i] : bar);
+}
+
+/// Letak label garis vertikal ke-[urutan] dari [jumlah] garis di [xGaris]:
+/// bila lebih dari satu, label pertama di kiri garisnya; garis dekat tepi
+/// kanan juga memakai sisi kiri.
+({double x, RataLabel rata}) letakLabelVertikal({
+  required int urutan,
+  required int jumlah,
+  required double xGaris,
+  required double lebar,
+}) {
+  final diKiri = (urutan == 0 && jumlah > 1) || xGaris > lebar - 90;
+  return diKiri
+      ? (x: xGaris - 4, rata: RataLabel.kanan)
+      : (x: xGaris + 4, rata: RataLabel.kiri);
+}
