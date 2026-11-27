@@ -9,6 +9,7 @@ import 'package:zystock/data/repositories/harian_saham_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/ihsg/layar_ihsg.dart';
 import 'package:zystock/features/ihsg/panel_pemindai.dart';
+import 'package:zystock/ui/tema/zy_scroll_behavior.dart';
 
 import '../shell/fake_harga.dart';
 
@@ -119,6 +120,55 @@ void main() {
   });
 
   group('N9: Pemindai dan Peta panas', () {
+    testWidgets('154 ubin: mengisi penuh sampai ruang scrollbar', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1440, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appConfigProvider.overrideWithValue(
+              const AppConfig(
+                supabaseUrl: '',
+                supabasePublishableKey: '',
+                modeMentah: 'sample',
+              ),
+            ),
+            hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+            harianSahamRepositoryProvider.overrideWithValue(
+              _HarianTetap([
+                for (var i = 0; i < 154; i++)
+                  BarisPemindai(kode: 'S$i', ubahPct: 1),
+              ]),
+            ),
+          ],
+          child: const MaterialApp(
+            scrollBehavior: ZyScrollBehavior(),
+            home: Scaffold(body: LayarIhsg()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final ubin = find.byType(Wrap).evaluate().map((e) => e.widget as Wrap);
+      final peta = ubin.singleWhere((w) => w.children.length == 154);
+      final wadah = tester.getRect(find.byWidget(peta));
+      final kanan = peta.children
+          .map((c) => tester.getRect(find.byWidget(c)).right)
+          .reduce((a, b) => a > b ? a : b);
+      expect(wadah.right - kanan, lessThan(1));
+      final gulir = tester.getRect(
+        find
+            .ancestor(
+              of: find.byWidget(peta),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+      );
+      expect(gulir.right - wadah.right, ZyScrollBehavior.ruang);
+    });
+
     testWidgets('n dari N di kedua panel; cari dibagi bersama', (tester) async {
       await _buka(tester);
       expect(find.text('13 dari 13'), findsNWidgets(2));

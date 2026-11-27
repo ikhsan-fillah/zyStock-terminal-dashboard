@@ -106,16 +106,22 @@ class PanelPetaPanas extends ConsumerWidget {
                         'Tidak ada saham yang cocok.',
                         style: ZyText.catatan,
                       )
-                    : LayoutBuilder(
-                        builder: (context, batas) {
-                          // Ubin mengisi lebar penuh: jumlah kolom dari lebar
-                          // dasar, lalu lebar ubin dibagi rata.
-                          final kolom = jumlahKolomUbin(batas.maxWidth);
-                          final lebar =
-                              (batas.maxWidth - jarakUbin * (kolom - 1)) /
-                              kolom;
-                          return SingleChildScrollView(
-                            child: Wrap(
+                    // LayoutBuilder di DALAM area gulir: lebarnya sudah
+                    // dikurangi ruang scrollbar, jadi ubin tetap mengisi penuh.
+                    : SingleChildScrollView(
+                        child: LayoutBuilder(
+                          builder: (context, batas) {
+                            // Ubin mengisi lebar penuh: jumlah kolom dari
+                            // lebar dasar, lalu lebar ubin dibagi rata.
+                            final kolom = jumlahKolomUbin(batas.maxWidth);
+                            // Sisakan 0,01 supaya pembulatan tidak membuat ubin
+                            // terakhir turun baris.
+                            final lebar =
+                                (batas.maxWidth -
+                                    jarakUbin * (kolom - 1) -
+                                    0.01) /
+                                kolom;
+                            return Wrap(
                               spacing: jarakUbin,
                               runSpacing: jarakUbin,
                               children: [
@@ -129,9 +135,9 @@ class PanelPetaPanas extends ConsumerWidget {
                                         .pilih(b.kode),
                                   ),
                               ],
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
               ),
               if (pilih != null) _Ringkasan(baris: pilih),
