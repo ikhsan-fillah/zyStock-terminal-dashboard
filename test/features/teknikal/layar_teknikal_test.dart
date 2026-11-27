@@ -121,6 +121,7 @@ void main() {
   }
 
   for (final ukuran in const [
+    Size(1920, 1000),
     Size(1440, 900),
     Size(1280, 700),
     Size(1100, 800),
@@ -140,6 +141,27 @@ void main() {
       }
     });
   }
+
+  testWidgets('layar lebar: grid kartu mengisi sampai tepi kanan', (
+    tester,
+  ) async {
+    await _buka(tester, const Size(1920, 1000));
+    for (final s in SubTabTeknikal.values) {
+      await _pilihSub(tester, s.kode);
+      final kanan = tester
+          .elementList(_kartu)
+          .map((e) {
+            final kotak = e.renderObject! as RenderBox;
+            return kotak.localToGlobal(Offset(kotak.size.width, 0)).dx;
+          })
+          .reduce((a, b) => a > b ? a : b);
+      final tepi = tester
+          .getRect(find.byKey(ValueKey('gulir-teknikal-${s.kode}')))
+          .right;
+      expect(tepi - kanan, closeTo(24, 1), reason: s.label);
+    }
+    expect(tester.takeException(), isNull);
+  });
 
   test('sub tab versi 2 sejalan dengan SubTabV2', () {
     expect(

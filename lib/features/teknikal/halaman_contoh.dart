@@ -20,10 +20,6 @@ abstract final class UkuranHalamanTeknikal {
   /// Padding halaman.
   static const double padding = 16;
 
-  /// Lebar isi terbesar. USULAN: supaya kartu tidak terlalu lebar di layar
-  /// sangat lebar.
-  static const double lebarMaks = 1440;
-
   /// Di bawah lebar isi ini kolom turun menjadi paling banyak 2. USULAN.
   static const double batasDuaKolom = 1100;
 
@@ -196,40 +192,32 @@ class KerangkaHalamanTeknikal extends StatelessWidget {
     return SingleChildScrollView(
       key: ValueKey('gulir-teknikal-${sub.kode}'),
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: UkuranHalamanTeknikal.lebarMaks,
-          ),
-          child: LayoutBuilder(
-            builder: (context, batas) {
-              final kolom = UkuranHalamanTeknikal.kolom(sub, batas.maxWidth);
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Kepala(label: label, judul: judul, pengantar: pengantar),
-                  for (final (nama, kartu) in seksi) ...[
-                    const SizedBox(height: UkuranHalamanTeknikal.jarakSeksi),
-                    _JudulSeksi('${nama.toUpperCase()} · ${kartu.length}'),
-                    const SizedBox(height: 12),
-                    _Grid(
-                      kartu: kartu,
-                      kolom: kolom,
-                      jarak: UkuranHalamanTeknikal.jarakKartu,
-                    ),
-                  ],
-                  const SizedBox(height: UkuranHalamanTeknikal.jarakSeksi),
-                  _PanelSumber(judul: judulPanelSumber, sumber: sumber),
-                  if (kaki != null) ...[
-                    const SizedBox(height: 10),
-                    Text(kaki, style: ZyText.catatan),
-                  ],
-                ],
-              );
-            },
-          ),
-        ),
+      child: LayoutBuilder(
+        builder: (context, batas) {
+          final kolom = UkuranHalamanTeknikal.kolom(sub, batas.maxWidth);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Kepala(label: label, judul: judul, pengantar: pengantar),
+              for (final (nama, kartu) in seksi) ...[
+                const SizedBox(height: UkuranHalamanTeknikal.jarakSeksi),
+                _JudulSeksi('${nama.toUpperCase()} · ${kartu.length}'),
+                const SizedBox(height: 12),
+                _Grid(
+                  kartu: kartu,
+                  kolom: kolom,
+                  jarak: UkuranHalamanTeknikal.jarakKartu,
+                ),
+              ],
+              const SizedBox(height: UkuranHalamanTeknikal.jarakSeksi),
+              _PanelSumber(judul: judulPanelSumber, sumber: sumber),
+              if (kaki != null) ...[
+                const SizedBox(height: 10),
+                Text(kaki, style: ZyText.catatan),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
