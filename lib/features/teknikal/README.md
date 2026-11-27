@@ -1,20 +1,24 @@
 # Fitur Teknikal (edukasi)
 
-Tab atas **Teknikal** (`/teknikal`, paling kanan) dengan sub tab **Chart · Stoch RSI · MACD**: kartu contoh untuk belajar membaca bentuk. Semua grafik adalah **DATA CONTOH** dari `assets/teknikal/` dan bukan harga pasar. Tab ini tidak membaca Supabase dan tidak memanggil layanan luar.
+Tab atas **Teknikal** (`/teknikal`, paling kanan) dengan sembilan sub tab: **Chart · Stoch RSI · MACD** (JSON versi 1) dan **Candlestick · MA20 · MA50 · Bollinger · ATR · Volume · S/R pivot · Fibonacci · Harian · Mingguan** (JSON versi 2, nama dan urutan USULAN). Isinya kartu contoh untuk belajar membaca bentuk. Semua grafik adalah **DATA CONTOH** dari `assets/teknikal/` dan bukan harga pasar. Tab ini tidak membaca Supabase dan tidak memanggil layanan luar.
 
-Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sampai T8) dan artboard 7e di kanvas desain.
+Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sampai T8, artboard 7b sampai 7e) dan `docs/teknikal-edukasi/implementasi-sub-tab-baru-2026-11-27.md` (tk15 sampai tk19, artboard 7f sampai 7k).
 
 ## Berkas
 
 | Berkas | Isi |
 |---|---|
-| `model_contoh.dart` | Model immutable, `SubTabTeknikal`, dan parser ketat `uraiHalamanContoh` yang melempar `GalatAsetContoh` (Dart murni) |
-| `logika_teknikal.dart` | `hitungStoch`, `hitungMacd` (memanggil `stochRsi`, `macd` di `lib/core/indikator`), `persilangan`, skala, dan rentang (Dart murni) |
+| `model_contoh.dart` | Model versi 1, `SubTabTeknikal`, pembaca `PembacaJson`, dan parser ketat `uraiHalamanContoh` yang melempar `GalatAsetContoh` (Dart murni) |
+| `model_contoh_v2.dart` | Model versi 2 (grafik generik), `SubTabV2`, parser `uraiHalamanContohV2` (Dart murni) |
+| `logika_teknikal.dart` | `hitungStoch`, `hitungMacd` (memanggil `stochRsi`, `macd` di `lib/core/indikator`), `persilangan`, skala, dan rentang; untuk versi 2 `hitungIndikatorV2`, `hitungPitaV2`, `bandWidth`, `persenB`, `gabungMingguan`, dan letak label (Dart murni) |
 | `data_teknikal.dart` | Provider: memuat aset (`rootBundle`, bisa ditimpa di tes), mem-parse, dan menghitung deret sekali; sub tab terpilih |
 | `painter_kartu.dart` | `PainterKartu` (CustomPainter): candle, volume, Stoch RSI, MACD/histogram, dan anotasi |
+| `painter_grafik_v2.dart` | `PainterGrafikV2`: satu painter generik untuk semua grafik versi 2 |
+| `layer_crosshair_kartu.dart`, `layer_crosshair_v2.dart` | Crosshair dan teks baris info, versi 1 dan versi 2 |
+| `kartu_v2.dart`, `halaman_v2.dart` | Kartu (satu atau dua grafik, legenda) dan halaman versi 2 |
 | `kartu_contoh.dart` | Widget kartu `TampilanKartuContoh` |
 | `halaman_contoh.dart` | Isi sub tab `TampilanHalamanContoh`: kepala, seksi, grid, panel Sumber/Bukti, memuat, galat |
-| `bar_sub_tab.dart` | Bilah sub tab (meniru `BilahTabDetail`) |
+| `bar_sub_tab.dart` | Bilah sub tab (meniru `BilahTabDetail`); petunjuk kanan disembunyikan bila tidak muat |
 | `layar_teknikal.dart` | Layar rute `/teknikal` |
 
 ## Aturan yang dijaga tes
@@ -35,3 +39,21 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 9. **Kolom di jendela sempit** (USULAN): lebar isi < 1100 menjadi paling banyak 2 kolom, < 640 menjadi 1 kolom.
 10. **Nama widget** `TampilanKartuContoh` dan `TampilanHalamanContoh`, supaya tidak bentrok dengan model `KartuContoh` dan `HalamanContoh` (dokumen menyebut nama model untuk keduanya).
 11. **Galat** memakai kelas sendiri `GalatAsetContoh` (USULAN), bukan `ParsingGalat` yang ditujukan untuk tabel Supabase.
+
+## Sub tab versi 2 (tk15 sampai tk19)
+
+**Format.** Satu halaman berisi kartu; tiap kartu satu grafik, kecuali Harian · Mingguan dua grafik (harian lalu mingguan). Grafik menyimpan bar, pemanasan, skala log, deret indikator bernama beserta `acuan`, dan anotasi (garis level, garis miring, label, kotak, lingkaran, garis vertikal, panel bawah). Indikator dihitung app lewat `lib/core/indikator`; yang digambar hasil hitung app, bukan `acuan`.
+
+**Dijaga tes.** 44 deret sama dengan acuan (selisih <= 0,001 x max(1, |acuan|)); level S/R dan Fibonacci sama dengan `sr_fibo.dart`; bar mingguan sama dengan gabungan bar harian; semua candle di dalam area candle; tanpa kata anjuran transaksi di teks kartu.
+
+**Berbeda dari desain atau dokumen.**
+1. **Latar panel bawah** memakai `ZyColors.bg1` (USULAN); warna artboard tidak ada di `ZyColors`.
+2. **Batang volume** memakai `volUp`/`volDown` tanpa opasitas tambahan: kedua token itu sendiri hampir sama dengan naik/turun beropasitas 0,45.
+3. **Tepi pita Bollinger** digambar bersama garis indikator (di atas candle), seperti artboard; isinya di bawah candle.
+4. **Crosshair** (bagian 3.5, USULAN) dikerjakan di tk18: garis vertikal, lingkaran di tutup, baris info per grafik. Grafik mingguan menulis "Minggu i" (USULAN). Tidak ada lingkaran di nilai indikator.
+5. **Bilah sub tab**: sembilan tab selebar 892 px. Petunjuk kanan tampil di semua sub tab pada 1440 dan 1280 (lebar minimum app), dan di 5 dari 9 pada 1100. Bila bilah lebih sempit daripada deret tab, deretnya bisa digulir.
+6. **Kolom**: 2 kolom, 1 kolom bila lebar isi < 640 (USULAN).
+7. **Label kecil halaman** diambil dari JSON dan ditulis huruf besar.
+8. **`SubTabV2`** terpisah dari `SubTabTeknikal`; `SubTabTeknikal.v2` menghubungkannya (USULAN).
+
+**Belum diverifikasi** (bagian 5 dokumen sub tab baru): label 0% dan 100% Fibonacci terhadap TradingView, istilah persilangan MA dan squeeze, definisi pola candlestick, cara gabung mingguan (terutama minggu berlibur), dan ambang rasio volume 2,0.

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/features/teknikal/logika_teknikal.dart';
 import 'package:zystock/features/teknikal/model_contoh.dart';
+import 'package:zystock/features/teknikal/model_contoh_v2.dart';
 
 /// Isi edukasi tab Teknikal: tanpa kata anjuran transaksi, label DATA
 /// CONTOH, teks kartu terisi, dan bentuk divergensi sesuai judul kartu.
@@ -18,6 +19,25 @@ final RegExp _kataTerlarang = RegExp(
   r'\b(beli|jual|target|stop\s*loss|entry|take\s*profit)\b',
   caseSensitive: false,
 );
+
+/// Semua teks yang tampil di satu kartu versi 2, termasuk yang digambar di
+/// grafik.
+Iterable<String> _teksKartu(KartuContohV2 k) => [
+  k.kelompok,
+  k.judul,
+  k.teks,
+  ?k.teksVolume,
+  for (final l in k.legenda) l.teks,
+  for (final g in k.grafik) ...[
+    ?g.judul,
+    ?g.panelBawah?.judul,
+    for (final a in g.panelBawah?.acuanGaris ?? const <AcuanGaris>[]) a.teks,
+    for (final x in g.garisLevel) x.label,
+    for (final x in g.garisVertikal) x.label,
+    for (final x in g.label) x.teks,
+    for (final x in g.kotak) x.teks,
+  ],
+];
 
 enum _Relasi { lebihTinggi, lebihRendah, setara }
 
@@ -85,6 +105,40 @@ void main() {
         expect(k.teksVolume, isNotNull, reason: k.id);
       }
     });
+  });
+
+  group('isi edukasi enam sub tab versi 2', () {
+    for (final s in SubTabV2.values) {
+      final h = uraiHalamanContohV2(
+        File(s.jalurAset).readAsStringSync(),
+        berkas: s.berkas,
+        harapan: s,
+      );
+
+      test('${s.kode}: teks kartu tanpa kata anjuran transaksi', () {
+        for (final k in h.kartu) {
+          for (final teks in _teksKartu(k)) {
+            expect(
+              _kataTerlarang.hasMatch(teks),
+              isFalse,
+              reason: '${k.id}: "$teks"',
+            );
+          }
+        }
+      });
+
+      test('${s.kode}: pengantar memuat "DATA CONTOH"', () {
+        expect(h.pengantar, contains('DATA CONTOH'));
+      });
+
+      test('${s.kode}: semua teks kartu terisi', () {
+        for (final k in h.kartu) {
+          for (final teks in _teksKartu(k)) {
+            expect(teks.trim(), isNotEmpty, reason: k.id);
+          }
+        }
+      });
+    }
   });
 
   group('bentuk divergensi sesuai judul', () {

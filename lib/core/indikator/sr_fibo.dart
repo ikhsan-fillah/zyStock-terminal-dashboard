@@ -1,8 +1,11 @@
 /// Support/Resist pivot dan Fibonacci retracement otomatis (N2). Murni Dart.
 ///
-/// Semua masukan berurutan dengan indeks 0 = bar TERLAMA. Hitung dari
-/// RIWAYAT PENUH, bukan dari jendela tampilan: memotong tampilan chart tidak
-/// boleh mengubah level (mencegah bug zoom).
+/// Semua masukan berurutan dengan indeks 0 = bar TERLAMA. Fungsi menghitung
+/// dari deret yang DIBERIKAN; rentangnya keputusan pemanggil. Chart Utama
+/// memberi jendela yang terlihat, jadi S/R dan Fibo mengikuti zoom (USULAN,
+/// 23 Nov 2026); panel Detail memberi semua bar yang dimuat; Orbit memberi bar
+/// sampai tanggal terpilih. `riwayat` membatasi berapa bar terakhir yang
+/// dicari pivotnya.
 ///
 /// PUTUSAN (K10, disetujui Ikhsan 23 Nov 2026): jendela pivot ±3 bar, pivot 150 bar terakhir,
 /// gabung dalam 1%, gerakan Fibo minimal 4% dengan konvensi 0% di ujung
