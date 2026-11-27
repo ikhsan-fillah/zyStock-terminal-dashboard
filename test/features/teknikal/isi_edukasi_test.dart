@@ -52,7 +52,7 @@ const Map<String, (_Relasi, _Relasi)> _harapanDivergensi = {
 };
 
 void main() {
-  final semua = {for (final s in SubTabTeknikal.values) s: _urai(s)};
+  final semua = {for (final s in SubTabTeknikal.versiSatu) s: _urai(s)};
 
   group('isi edukasi', () {
     for (final MapEntry(key: s, value: h) in semua.entries) {

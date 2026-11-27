@@ -10,6 +10,8 @@ library;
 
 import 'dart:convert';
 
+import 'model_contoh_v2.dart';
+
 /// Versi format JSON yang dikenal app.
 const int versiFormatContoh = 1;
 
@@ -32,9 +34,79 @@ enum SubTabTeknikal {
     'MACD',
     'Posisi nol, persilangan, histogram, divergensi, lag',
     'contoh_macd.json',
+  ),
+
+  // Enam sub tab berformat JSON versi 2. USULAN: nama, urutan, petunjuk, dan
+  // S/R serta Fibonacci sebagai sub tab terpisah (bagian 3.3 dokumen sub tab
+  // baru).
+
+  /// Pola candlestick.
+  candlestick(
+    'candlestick',
+    'Candlestick',
+    '14 pola satu, dua, dan tiga candle',
+    'contoh_candlestick.json',
+    v2: SubTabV2.candlestick,
+  ),
+
+  /// MA20 dan MA50.
+  ma(
+    'ma',
+    'MA20 · MA50',
+    'Moving average dan tag tren',
+    'contoh_ma.json',
+    v2: SubTabV2.ma,
+  ),
+
+  /// Bollinger, ATR, dan volume.
+  bollingerAtrVolume(
+    'bollingerAtrVolume',
+    'Bollinger · ATR · Volume',
+    'Lebar gerak dan aktivitas',
+    'contoh_bav.json',
+    v2: SubTabV2.bollingerAtrVolume,
+  ),
+
+  /// Support dan resist pivot.
+  srPivot(
+    'srPivot',
+    'S/R pivot',
+    'Pivot, penggabungan, sentuhan',
+    'contoh_sr_pivot.json',
+    v2: SubTabV2.srPivot,
+  ),
+
+  /// Fibonacci retracement.
+  fibo(
+    'fibo',
+    'Fibonacci',
+    'Retracement dari gerakan pivot',
+    'contoh_fibo.json',
+    v2: SubTabV2.fibo,
+  ),
+
+  /// Harian dan mingguan.
+  multiTimeframe(
+    'multiTimeframe',
+    'Harian · Mingguan',
+    'Dua rentang waktu dari harga yang sama',
+    'contoh_mtf.json',
+    v2: SubTabV2.multiTimeframe,
   );
 
-  const SubTabTeknikal(this.kode, this.label, this.petunjuk, this.berkas);
+  const SubTabTeknikal(
+    this.kode,
+    this.label,
+    this.petunjuk,
+    this.berkas, {
+    this.v2,
+  });
+
+  /// Halaman versi 2 yang dipakai; null untuk tiga sub tab versi 1.
+  final SubTabV2? v2;
+
+  /// Sub tab yang asetnya berformat versi 1 (dibaca [uraiHalamanContoh]).
+  static const List<SubTabTeknikal> versiSatu = [chart, stochRsi, macd];
 
   /// Nilai field `subTab` di JSON.
   final String kode;
@@ -457,7 +529,7 @@ HalamanContoh uraiHalamanContoh(
   }
 
   final kodeSub = p.anak('subTab', m['subTab']).teks();
-  final subTab = SubTabTeknikal.values.where((s) => s.kode == kodeSub);
+  final subTab = SubTabTeknikal.versiSatu.where((s) => s.kode == kodeSub);
   if (subTab.isEmpty) {
     p.anak('subTab', kodeSub).galat('"$kodeSub" tidak dikenal');
   }

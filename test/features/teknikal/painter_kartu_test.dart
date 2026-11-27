@@ -29,7 +29,7 @@ void main() {
     expect(UkuranGrafik.untuk(JenisPanel.histogram).total, mc.total);
   });
 
-  for (final s in SubTabTeknikal.values) {
+  for (final s in SubTabTeknikal.versiSatu) {
     test('semua kartu ${s.kode} tergambar tanpa galat di beberapa lebar', () {
       final h = uraiHalamanContoh(
         File(s.jalurAset).readAsStringSync(),
@@ -56,7 +56,7 @@ void main() {
   }
 
   group('skala harga log tetap', () {
-    for (final s in SubTabTeknikal.values) {
+    for (final s in SubTabTeknikal.versiSatu) {
       final h = uraiHalamanContoh(
         File(s.jalurAset).readAsStringSync(),
         berkas: s.berkas,

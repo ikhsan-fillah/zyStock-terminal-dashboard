@@ -1,4 +1,4 @@
-/// Bilah sub tab Teknikal (Chart | Stoch RSI | MACD). Meniru gaya dan
+/// Bilah sub tab Teknikal (sembilan sub tab). Meniru gaya dan
 /// perilaku `BilahTabDetail` di `lib/features/detail/tab_detail.dart` tanpa
 /// mengubah file Detail: tinggi 30, latar bg1, garis bawah 2 px accent untuk
 /// tab aktif, petunjuk di kanan, panah kiri/kanan berpindah tab. Bentuknya
@@ -7,6 +7,10 @@
 /// USULAN:
 /// pola yang sama baru diangkat ke `lib/ui/komponen` bila dipakai di tiga
 /// tempat (tanya Ikhsan dulu).
+///
+/// Petunjuk kanan hanya tampil bila muat utuh (USULAN, bagian 3.3 dokumen sub
+/// tab baru). Bila jendela lebih sempit daripada deret tab, deretnya bisa
+/// digulir mendatar, jadi tidak ada label yang terpotong.
 library;
 
 import 'dart:ui' show SemanticsRole;
@@ -57,6 +61,8 @@ class _BarSubTabState extends ConsumerState<BarSubTab> {
     final ke = (dari + arah + n) % n;
     ref.read(subTabTeknikalProvider.notifier).pilih(SubTabTeknikal.values[ke]);
     _fokus[ke].requestFocus();
+    final tombol = _fokus[ke].context;
+    if (tombol != null) Scrollable.ensureVisible(tombol, alignment: 0.5);
   }
 
   @override
@@ -72,51 +78,88 @@ class _BarSubTabState extends ConsumerState<BarSubTab> {
           border: Border.all(color: ZyColors.line),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Row(
-          children: [
-            CallbackShortcuts(
-              bindings: {
-                const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-                    _geser(-1),
-                const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-                    _geser(1),
-              },
-              child: Semantics(
-                container: true,
-                explicitChildNodes: true,
-                role: SemanticsRole.tabBar,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final s in SubTabTeknikal.values)
-                      _TombolSubTab(
-                        sub: s,
-                        aktif: s == aktif,
-                        fokus: _fokus[s.index],
-                        onTap: () {
-                          // Klik juga memberi fokus supaya panah langsung jalan.
-                          _fokus[s.index].requestFocus();
-                          ref.read(subTabTeknikalProvider.notifier).pilih(s);
-                        },
+        child: LayoutBuilder(
+          builder: (context, batas) => Row(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: batas.maxWidth),
+                child: SingleChildScrollView(
+                  key: const ValueKey('gulir-bar-sub-tab-teknikal'),
+                  scrollDirection: Axis.horizontal,
+                  child: CallbackShortcuts(
+                    bindings: {
+                      const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                          _geser(-1),
+                      const SingleActivator(
+                        LogicalKeyboardKey.arrowRight,
+                      ): () =>
+                          _geser(1),
+                    },
+                    child: Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      role: SemanticsRole.tabBar,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final s in SubTabTeknikal.values)
+                            _TombolSubTab(
+                              sub: s,
+                              aktif: s == aktif,
+                              fokus: _fokus[s.index],
+                              onTap: () {
+                                // Klik juga memberi fokus supaya panah
+                                // langsung jalan.
+                                _fokus[s.index].requestFocus();
+                                ref
+                                    .read(subTabTeknikalProvider.notifier)
+                                    .pilih(s);
+                              },
+                            ),
+                        ],
                       ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                aktif.petunjuk,
-                key: const ValueKey('petunjuk-sub-tab-teknikal'),
-                textAlign: TextAlign.right,
-                softWrap: false,
-                overflow: TextOverflow.clip,
-                style: ZyText.catatan.copyWith(fontSize: 11),
-              ),
-            ),
-          ],
+              Expanded(child: _Petunjuk(aktif.petunjuk)),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Petunjuk satu baris rata kanan; disembunyikan bila tidak muat utuh.
+class _Petunjuk extends StatelessWidget {
+  const _Petunjuk(this.teks);
+
+  static const double _jarak = 12;
+
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) {
+    final gaya = ZyText.catatan.copyWith(fontSize: 11);
+    return LayoutBuilder(
+      builder: (context, batas) {
+        final ukur = TextPainter(
+          text: TextSpan(text: teks, style: gaya),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final muat = ukur.width + _jarak <= batas.maxWidth;
+        ukur.dispose();
+        if (!muat) return const SizedBox.shrink();
+        return Text(
+          teks,
+          key: const ValueKey('petunjuk-sub-tab-teknikal'),
+          textAlign: TextAlign.right,
+          softWrap: false,
+          style: gaya,
+        );
+      },
     );
   }
 }

@@ -44,6 +44,7 @@ String _harapan(SubTabTeknikal s, int i) {
     SubTabTeknikal.macd =>
       '$hari  P ${f(b[3], 2)}  MACD ${f(a('garis'), 2)}  '
           'Sinyal ${f(a('sinyal'), 2)}  Hist ${f(a('histogram'), 2)}',
+    _ => throw ArgumentError('bukan sub tab versi 1: ${s.kode}'),
   };
 }
 
@@ -101,7 +102,7 @@ void main() {
   });
 
   group('painter crosshair', () {
-    for (final s in SubTabTeknikal.values) {
+    for (final s in SubTabTeknikal.versiSatu) {
       test('${s.kode}: x garis = pusat bar SkalaX, lingkaran di tutup', () {
         for (final k in _urai(s).kartu) {
           final deret = hitungDeret(k);
@@ -193,7 +194,7 @@ void main() {
   });
 
   group('hover kartu', () {
-    for (final s in SubTabTeknikal.values) {
+    for (final s in SubTabTeknikal.versiSatu) {
       testWidgets('${s.kode}: baris info sesuai JSON, keluar mengosongkan', (
         tester,
       ) async {

@@ -1,6 +1,7 @@
 /// Isi satu sub tab Teknikal: label, judul, pengantar, tag DATA CONTOH,
 /// seksi per kelompok berisi grid kartu, panel Sumber/Bukti, dan catatan
-/// kaki. Termasuk keadaan memuat dan galat.
+/// kaki. Termasuk keadaan memuat dan galat. Bagian-bagiannya dipakai juga
+/// oleh `halaman_v2.dart`.
 library;
 
 import 'package:flutter/material.dart';
@@ -29,15 +30,15 @@ abstract final class UkuranHalamanTeknikal {
   /// Di bawah lebar isi ini kolom turun menjadi 1. USULAN.
   static const double batasSatuKolom = 640;
 
-  /// Jumlah kolom bawaan per sub tab (tabel 4.2).
+  /// Jumlah kolom bawaan per sub tab: Chart dan MACD 3, lainnya 2.
   static int kolomBawaan(SubTabTeknikal sub) => switch (sub) {
     SubTabTeknikal.chart || SubTabTeknikal.macd => 3,
-    SubTabTeknikal.stochRsi => 2,
+    _ => 2,
   };
 
-  /// Jarak antarkartu (Stoch RSI 12, lainnya 10).
+  /// Jarak antarkartu (Chart dan MACD 10, lainnya 12).
   static double jarakKartu(SubTabTeknikal sub) =>
-      sub == SubTabTeknikal.stochRsi ? 12 : 10;
+      kolomBawaan(sub) == 3 ? 10 : 12;
 
   /// Jumlah kolom untuk [sub] pada lebar isi [lebar].
   static int kolom(SubTabTeknikal sub, double lebar) {
@@ -62,31 +63,55 @@ class TampilanHalamanContoh extends ConsumerWidget {
         .watch(halamanTeknikalProvider(sub))
         .when(
           data: (h) => _Isi(h),
-          loading: () => const Center(
-            child: SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: ZyColors.mute,
-              ),
-            ),
-          ),
-          error: (e, _) => Padding(
-            padding: const EdgeInsets.all(UkuranHalamanTeknikal.padding),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ZyEmptyState(
-                key: const ValueKey('galat-teknikal'),
-                judul: 'Data contoh ${sub.label} gagal dimuat',
-                penjelasan: e is GalatAsetContoh
-                    ? '${e.pesan}. Grafik tidak ditampilkan.'
-                    : 'File aset tidak bisa dibaca. Grafik tidak ditampilkan.',
-                tag: const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIMUAT'),
-              ),
-            ),
-          ),
+          loading: () => const MemuatHalamanTeknikal(),
+          error: (e, _) => GalatHalamanTeknikal(sub, e),
         );
+  }
+}
+
+/// Keadaan memuat satu sub tab.
+class MemuatHalamanTeknikal extends StatelessWidget {
+  /// Membuat indikator memuat.
+  const MemuatHalamanTeknikal({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Center(
+    child: SizedBox(
+      width: 16,
+      height: 16,
+      child: CircularProgressIndicator(strokeWidth: 2, color: ZyColors.mute),
+    ),
+  );
+}
+
+/// Keadaan galat satu sub tab.
+class GalatHalamanTeknikal extends StatelessWidget {
+  /// Membuat keadaan galat untuk [sub].
+  const GalatHalamanTeknikal(this.sub, this.galat, {super.key});
+
+  /// Sub tab yang gagal.
+  final SubTabTeknikal sub;
+
+  /// Galatnya.
+  final Object galat;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = galat;
+    return Padding(
+      padding: const EdgeInsets.all(UkuranHalamanTeknikal.padding),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ZyEmptyState(
+          key: const ValueKey('galat-teknikal'),
+          judul: 'Data contoh ${sub.label} gagal dimuat',
+          penjelasan: e is GalatAsetContoh
+              ? '${e.pesan}. Grafik tidak ditampilkan.'
+              : 'File aset tidak bisa dibaca. Grafik tidak ditampilkan.',
+          tag: const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIMUAT'),
+        ),
+      ),
+    );
   }
 }
 
@@ -98,8 +123,70 @@ class _Isi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = siap.halaman;
-    final sub = h.subTab;
-    final kaki = h.catatanKaki;
+    return KerangkaHalamanTeknikal(
+      sub: h.subTab,
+      label: h.subTab == SubTabTeknikal.chart
+          ? 'TAB TEKNIKAL · BENTUK CHART'
+          : 'TAB TEKNIKAL · BENTUK INDIKATOR',
+      judul: h.judul,
+      pengantar: h.pengantar,
+      seksi: [
+        for (final (nama, kartu) in h.seksi)
+          (
+            nama,
+            [for (final k in kartu) TampilanKartuContoh(siap.kartu[k.id]!)],
+          ),
+      ],
+      judulPanelSumber: h.judulPanelSumber,
+      sumber: h.sumber,
+      catatanKaki: h.catatanKaki,
+    );
+  }
+}
+
+/// Susunan halaman satu sub tab: kepala, seksi berisi grid kartu, panel
+/// Sumber/Bukti, dan catatan kaki, dalam satu area gulir.
+class KerangkaHalamanTeknikal extends StatelessWidget {
+  /// Membuat halaman.
+  const KerangkaHalamanTeknikal({
+    required this.sub,
+    required this.label,
+    required this.judul,
+    required this.pengantar,
+    required this.seksi,
+    required this.judulPanelSumber,
+    required this.sumber,
+    required this.catatanKaki,
+    super.key,
+  });
+
+  /// Sub tab halaman.
+  final SubTabTeknikal sub;
+
+  /// Label kecil di atas judul.
+  final String label;
+
+  /// Judul halaman.
+  final String judul;
+
+  /// Paragraf pengantar.
+  final String pengantar;
+
+  /// (nama seksi, kartu).
+  final List<(String, List<Widget>)> seksi;
+
+  /// Judul panel sumber.
+  final String judulPanelSumber;
+
+  /// Baris panel sumber.
+  final List<SumberContoh> sumber;
+
+  /// Catatan kaki; null bila tidak ada.
+  final String? catatanKaki;
+
+  @override
+  Widget build(BuildContext context) {
+    final kaki = catatanKaki;
     return SingleChildScrollView(
       key: ValueKey('gulir-teknikal-${sub.kode}'),
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 22),
@@ -115,19 +202,19 @@ class _Isi extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Kepala(h),
-                  for (final (nama, kartu) in h.seksi) ...[
+                  _Kepala(label: label, judul: judul, pengantar: pengantar),
+                  for (final (nama, kartu) in seksi) ...[
                     const SizedBox(height: 16),
                     _JudulSeksi('${nama.toUpperCase()} · ${kartu.length}'),
                     const SizedBox(height: 8),
                     _Grid(
-                      kartu: [for (final k in kartu) siap.kartu[k.id]!],
+                      kartu: kartu,
                       kolom: kolom,
                       jarak: UkuranHalamanTeknikal.jarakKartu(sub),
                     ),
                   ],
                   const SizedBox(height: 16),
-                  _PanelSumber(h),
+                  _PanelSumber(judul: judulPanelSumber, sumber: sumber),
                   if (kaki != null) ...[
                     const SizedBox(height: 10),
                     Text(kaki, style: ZyText.catatan),
@@ -143,9 +230,15 @@ class _Isi extends StatelessWidget {
 }
 
 class _Kepala extends StatelessWidget {
-  const _Kepala(this.h);
+  const _Kepala({
+    required this.label,
+    required this.judul,
+    required this.pengantar,
+  });
 
-  final HalamanContoh h;
+  final String label;
+  final String judul;
+  final String pengantar;
 
   @override
   Widget build(BuildContext context) {
@@ -162,9 +255,7 @@ class _Kepala extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              h.subTab == SubTabTeknikal.chart
-                  ? 'TAB TEKNIKAL · BENTUK CHART'
-                  : 'TAB TEKNIKAL · BENTUK INDIKATOR',
+              label,
               style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.8),
             ),
             const ZyTag(
@@ -176,12 +267,12 @@ class _Kepala extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          h.judul,
+          judul,
           style: ZyText.judulIsi.copyWith(fontSize: 20, height: 1.25),
         ),
         const SizedBox(height: 4),
         Text(
-          h.pengantar,
+          pengantar,
           style: ZyText.isiTabelRapat.copyWith(
             color: ZyColors.textBright,
             height: 1.45,
@@ -213,7 +304,7 @@ class _JudulSeksi extends StatelessWidget {
 class _Grid extends StatelessWidget {
   const _Grid({required this.kartu, required this.kolom, required this.jarak});
 
-  final List<KartuSiap> kartu;
+  final List<Widget> kartu;
   final int kolom;
   final double jarak;
 
@@ -231,7 +322,7 @@ class _Grid extends StatelessWidget {
                 if (j > 0) SizedBox(width: jarak),
                 Expanded(
                   child: i + j < kartu.length
-                      ? TampilanKartuContoh(kartu[i + j])
+                      ? kartu[i + j]
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -248,9 +339,10 @@ class _Grid extends StatelessWidget {
 }
 
 class _PanelSumber extends StatelessWidget {
-  const _PanelSumber(this.h);
+  const _PanelSumber({required this.judul, required this.sumber});
 
-  final HalamanContoh h;
+  final String judul;
+  final List<SumberContoh> sumber;
 
   @override
   Widget build(BuildContext context) {
@@ -271,11 +363,11 @@ class _PanelSumber extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            h.judulPanelSumber.toUpperCase(),
+            judul.toUpperCase(),
             style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.8),
           ),
           const SizedBox(height: 2),
-          for (final s in h.sumber) ...[
+          for (final s in sumber) ...[
             const SizedBox(height: 4),
             Text.rich(
               TextSpan(

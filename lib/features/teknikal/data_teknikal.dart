@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'logika_teknikal.dart';
 import 'model_contoh.dart';
+import 'model_contoh_v2.dart';
 
 /// Kartu beserta deret indikator dan persilangan yang sudah dihitung.
 class KartuSiap {
@@ -43,24 +44,64 @@ class HalamanSiap {
   final Map<String, KartuSiap> kartu;
 }
 
+/// Satu grafik versi 2 beserta deret yang sudah dihitung.
+class GrafikSiap {
+  /// Menghitung deret untuk [grafik].
+  GrafikSiap(this.grafik) : deret = hitungDeretGrafik(grafik);
+
+  /// Data grafik.
+  final GrafikContoh grafik;
+
+  /// Deret indikator hasil hitung app.
+  final DeretGrafik deret;
+}
+
+/// Halaman versi 2 yang siap tampil.
+class HalamanSiapV2 {
+  /// Membuat halaman siap tampil.
+  HalamanSiapV2(this.halaman)
+    : grafik = {
+        for (final k in halaman.kartu)
+          k.id: [for (final g in k.grafik) GrafikSiap(g)],
+      };
+
+  /// Data halaman.
+  final HalamanContohV2 halaman;
+
+  /// Grafik siap gambar per id kartu.
+  final Map<String, List<GrafikSiap>> grafik;
+}
+
 /// Pembaca teks aset. Diganti di tes.
 final pemuatAsetTeknikalProvider = Provider<Future<String> Function(String)>(
   (ref) => rootBundle.loadString,
 );
 
-/// Halaman DATA CONTOH untuk satu sub tab. Galat dilempar sebagai
+Future<String> _bacaAset(Ref ref, String jalur, String berkas) async {
+  final muat = ref.watch(pemuatAsetTeknikalProvider);
+  try {
+    return await muat(jalur);
+  } catch (_) {
+    throw GalatAsetContoh(berkas, '', 'file aset tidak bisa dibaca');
+  }
+}
+
+/// Halaman DATA CONTOH untuk satu sub tab versi 1. Galat dilempar sebagai
 /// [GalatAsetContoh] dan tidak dicoba ulang (file aset tidak berubah).
 final halamanTeknikalProvider =
     FutureProvider.family<HalamanSiap, SubTabTeknikal>((ref, sub) async {
-      final muat = ref.watch(pemuatAsetTeknikalProvider);
-      final String teks;
-      try {
-        teks = await muat(sub.jalurAset);
-      } catch (_) {
-        throw GalatAsetContoh(sub.berkas, '', 'file aset tidak bisa dibaca');
-      }
+      final teks = await _bacaAset(ref, sub.jalurAset, sub.berkas);
       return HalamanSiap(
         uraiHalamanContoh(teks, berkas: sub.berkas, harapan: sub),
+      );
+    }, retry: (_, _) => null);
+
+/// Halaman DATA CONTOH untuk satu sub tab versi 2.
+final halamanTeknikalV2Provider =
+    FutureProvider.family<HalamanSiapV2, SubTabV2>((ref, sub) async {
+      final teks = await _bacaAset(ref, sub.jalurAset, sub.berkas);
+      return HalamanSiapV2(
+        uraiHalamanContohV2(teks, berkas: sub.berkas, harapan: sub),
       );
     }, retry: (_, _) => null);
 

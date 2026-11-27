@@ -72,39 +72,15 @@ class _TampilanKartuContohState extends State<TampilanKartuContoh> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Baris info ditumpuk di atas kanan judul, jadi tinggi kepala
-            // kartu ditentukan judul saja dan tidak bergeser saat hover.
-            Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                Row(
-                  children: [
-                    Container(width: 3, height: 14, color: warna),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: Text(
-                        k.judul,
-                        style: ZyText.isiTabel.copyWith(
-                          color: warna,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: ValueListenableBuilder<int?>(
-                    valueListenable: _indeks,
-                    builder: (context, i, _) => i == null
-                        ? const SizedBox.shrink()
-                        : _BarisInfo(teksInfoCrosshair(k, siap.deret, i)),
-                  ),
-                ),
-              ],
+            KepalaKartuTeknikal(
+              judul: k.judul,
+              warna: warna,
+              info: ValueListenableBuilder<int?>(
+                valueListenable: _indeks,
+                builder: (context, i, _) => i == null
+                    ? const SizedBox.shrink()
+                    : BarisInfoCrosshair(teksInfoCrosshair(k, siap.deret, i)),
+              ),
             ),
             const SizedBox(height: 8),
             _GrafikKartu(siap: siap, indeks: _indeks),
@@ -116,30 +92,7 @@ class _TampilanKartuContohState extends State<TampilanKartuContoh> {
                 height: 1.45,
               ),
             ),
-            if (volume != null) ...[
-              const SizedBox(height: 7),
-              const SizedBox(
-                height: 1,
-                child: CustomPaint(painter: _PemisahPutus()),
-              ),
-              const SizedBox(height: 7),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    const TextSpan(
-                      text: 'Volume. ',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    TextSpan(text: volume),
-                  ],
-                ),
-                style: ZyText.isiTabelRapat.copyWith(
-                  fontSize: 11,
-                  color: ZyColors.dim,
-                  height: 1.4,
-                ),
-              ),
-            ],
+            if (volume != null) TeksVolumeKartu(volume),
           ],
         ),
       ),
@@ -147,11 +100,94 @@ class _TampilanKartuContohState extends State<TampilanKartuContoh> {
   }
 }
 
+/// Kepala kartu: strip dan judul berwarna peran. [info] ditumpuk di atas
+/// kanan judul, jadi tinggi kepala ditentukan judul saja dan tidak bergeser
+/// saat hover.
+class KepalaKartuTeknikal extends StatelessWidget {
+  /// Membuat kepala kartu.
+  const KepalaKartuTeknikal({
+    required this.judul,
+    required this.warna,
+    required this.info,
+    super.key,
+  });
+
+  /// Judul kartu.
+  final String judul;
+
+  /// Warna peran.
+  final Color warna;
+
+  /// Baris info crosshair (kosong saat tidak ada hover).
+  final Widget info;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.hardEdge,
+    children: [
+      Row(
+        children: [
+          Container(width: 3, height: 14, color: warna),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              judul,
+              style: ZyText.isiTabel.copyWith(
+                color: warna,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+        ],
+      ),
+      Positioned(top: 0, right: 0, bottom: 0, child: info),
+    ],
+  );
+}
+
+/// Garis pemisah putus-putus dan kalimat berawalan "Volume.".
+class TeksVolumeKartu extends StatelessWidget {
+  /// Membuat baris volume berisi [teks].
+  const TeksVolumeKartu(this.teks, {super.key});
+
+  /// Kalimat setelah label tebal.
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: 7),
+      const SizedBox(height: 1, child: CustomPaint(painter: _PemisahPutus())),
+      const SizedBox(height: 7),
+      Text.rich(
+        TextSpan(
+          children: [
+            const TextSpan(
+              text: 'Volume. ',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            TextSpan(text: teks),
+          ],
+        ),
+        style: ZyText.isiTabelRapat.copyWith(
+          fontSize: 11,
+          color: ZyColors.dim,
+          height: 1.4,
+        ),
+      ),
+    ],
+  );
+}
+
 /// Baris angka crosshair, rata kanan sejajar judul. Latar panel menutup
 /// ujung judul yang panjang supaya angka tetap terbaca.
-class _BarisInfo extends StatelessWidget {
-  const _BarisInfo(this.teks);
+class BarisInfoCrosshair extends StatelessWidget {
+  /// Membuat baris info berisi [teks].
+  const BarisInfoCrosshair(this.teks, {super.key});
 
+  /// Teks angka.
   final String teks;
 
   @override

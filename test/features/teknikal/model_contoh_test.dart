@@ -107,6 +107,16 @@ void main() {
       );
     });
 
+    test('subTab versi 2 di file versi 1 ditolak sebagai tidak dikenal', () {
+      expect(
+        () => uraiHalamanContoh(
+          _rusak((j) => j['subTab'] = 'ma'),
+          berkas: 'x.json',
+        ),
+        _galat('"ma" tidak dikenal'),
+      );
+    });
+
     test('subTab tidak sesuai harapan', () {
       expect(
         () => uraiHalamanContoh(
