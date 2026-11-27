@@ -60,7 +60,7 @@ void main() {
       const harapan = {
         SubTabV2.srPivot: (60, 0),
         SubTabV2.fibo: (60, 0),
-        SubTabV2.candlestick: (30, 0),
+        SubTabV2.candlestick: (21, 0),
         SubTabV2.ma: (60, 50),
         SubTabV2.bollingerAtrVolume: (60, 30),
       };
@@ -85,6 +85,21 @@ void main() {
           reason: k.id,
         );
       }
+    });
+
+    test('candlestick: kotak pola lalu kotak 3 bar sesudahnya', () {
+      final hasil = <String, int>{};
+      for (final k in _urai(SubTabV2.candlestick).kartu) {
+        final g = k.grafik.single;
+        final [pola, sesudah] = g.kotak;
+        expect(pola.i1, 17, reason: k.id);
+        expect((sesudah.i0, sesudah.i1), (18, g.bar.length - 1), reason: k.id);
+        expect(sesudah.teks, startsWith('sesudah: '), reason: k.id);
+        final akhir = sesudah.teks.split(' ').last;
+        hasil[akhir] = (hasil[akhir] ?? 0) + 1;
+      }
+      // Perbandingan ini pilihan contoh, bukan peluang (lihat panel Bukti).
+      expect(hasil, {'konfirmasi': 5, 'gagal': 5, 'datar': 4});
     });
 
     test('ukuran dan skala sesuai dokumen', () {
