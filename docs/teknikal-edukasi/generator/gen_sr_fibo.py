@@ -104,10 +104,13 @@ def svg(dd,lv,sl,marks):
         hh=dd["v"][i]/vm*(HV-6); col=G if dd["c"][i]>=dd["o"][i] else R
         P.append(f'<rect x="{xs[i]-bw/2:.1f}" y="{vt+HV-6-hh:.1f}" width="{bw:.1f}" height="{hh:.1f}" fill="{col}" opacity=".45"/>')
     k=max(8,N//5)
+    sudah=[]
     for pv,t,*paksa in lv:
         yl=y(pv)-3
         def ruang(rr): return min((0 if y(dd["h"][i])-8<=yl<=y(dd["l"][i])+2 else min(abs(y(dd["h"][i])-yl),abs(y(dd["l"][i])-yl))) for i in rr)
         kiri=ruang(range(0,k))-(20 if any(m[0]<k for m in marks) else 0); kanan=ruang(range(N-k,N)); sisi=paksa[0] if paksa else ("kanan" if kanan>kiri else "kiri")
+        if not paksa and any(s_==sisi and abs(y_-yl)<11 for s_,y_ in sudah): sisi="kiri" if sisi=="kanan" else "kanan"   # label level berdekatan (< tinggi teks 11 px): pindah sisi
+        sudah.append((sisi,yl))
         ann["garisLevel"].append({"harga":round(pv,4),"label":t,"sisiLabel":sisi})
         if sisi=="kanan": P.append(f'<text x="{W-3}" y="{yl:.1f}" text-anchor="end" class="ax lb">{t}</text>')
         else: P.append(f'<text x="3" y="{yl:.1f}" class="ax lb">{t}</text>')
@@ -213,7 +216,7 @@ def k_ditembus(dd):
     for lvl,n in s:
         isi=[p for p in lama if abs(p[1]/lvl-1)<=0.011]
         if n>=2 and len(isi)>=2 and c[-1]>lvl*1.03 and max(h[:34])<=lvl*1.012:
-            return [(lvl,f"dulu resist · {n} sentuhan, kini di bawah harga")],[],[(p[0],"PT","a") for p in isi]+[(N-1,"acuan","b")]
+            return [(lvl,f"dulu resist · {n} sentuhan, kini di bawah harga","kanan")],[],[(p[0],"PT","a") for p in isi]+[(N-1,"acuan","b")]
     return None
 def k_area(dd):
     pv=cari_pivot(dd["h"],dd["l"]); pt=[p for p in pv if p[2] and p[0]>4]
@@ -254,7 +257,7 @@ def k_fjendela(dd):
     if not f60 or not f30 or not f60["dariPivot"] or not f30["dariPivot"]: return None
     if f60["ib"]>=30 or abs(f30["akhir"]-f30["awal"])>0.6*abs(f60["akhir"]-f60["awal"]): return None
     f=dict(f30); f["ia"]+=30; f["ib"]+=30
-    return lv_fibo(f),[(f["ia"],f["awal"],f["ib"],f["akhir"])],[(30,"jendela 30 bar →","b"),(f60["ib"],"gerakan besar (di luar jendela)","a" if f60["akhir"]>f60["awal"] else "b")]
+    return lv_fibo(f),[(f["ia"],f["awal"],f["ib"],f["akhir"])],[(30,"jendela 30 bar →","a"),(f60["ib"],"gerakan besar (di luar jendela)","a" if f60["akhir"]>f60["awal"] else "b")]
 SR=("Support dan resist dari pivot",[
  dict(j="PIVOT: SWING HIGH DAN LOW",w=B,f=k_pivot,pts=[(0,100),(8,108),(16,102),(25,111),(33,104),(42,113),(50,106),(56,110),(59,108)],
   teks="PT = pivot tinggi: high bar itu lebih tinggi dari 3 bar di kiri dan 3 bar di kanannya. PR = pivot rendah, kebalikannya. Angka 3 adalah pilihan app, bukan aturan baku.",

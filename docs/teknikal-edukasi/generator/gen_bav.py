@@ -36,7 +36,8 @@ tambah("%B DI ATAS 1",B,[(0,100),(55,103),(N-1+WU,108)],c_pb1,"%B = (close − p
 def c_jalan(dd,X):
     p=pb(dd,X); k=sum(1 for v in p[-35:] if v>=0.8)
     if not muat(dd,X) or k<22: return None
-    return {"pita":1,"panel":dict(tinggi=80,min=-0.3,max=1.4,judul="%B",acuan=[(1,"1"),(0.8,"0,8"),(0,"0")],deret=[(p,B,"")])}
+    # Panel 100 px (bukan 80) supaya angka 1 dan 0,8 tidak berdempetan.
+    return {"pita":1,"panel":dict(tinggi=100,min=-0.3,max=1.4,judul="%B",acuan=[(1,"1"),(0.8,"0,8"),(0,"0")],deret=[(p,B,"")])}
 tambah("BERJALAN DI PITA ATAS",G,[(0,98),(30,99),(N-1+WU,114)],c_jalan,"Dalam kenaikan yang kuat, close bisa berkali-kali berada dekat atau di luar pita atas. Sumber menyebut keadaan ini walking the bands: menyentuh pita atas tidak otomatis berarti harga berbalik.",legenda=LGB)
 def c_atrnaik(dd,X):
     a=X["atr"]

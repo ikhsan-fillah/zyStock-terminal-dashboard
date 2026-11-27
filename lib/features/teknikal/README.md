@@ -61,9 +61,10 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 - Latar halaman dan kartu serta naik/turun memakai `ZyColors`; teks kartu sedikit lebih besar, jadi kartu sedikit lebih tinggi.
 - Tinggi candle sama dengan sub tab Chart (median per kartu sekitar 18 sampai 25 px), tetapi badannya lebih lebar (6,8 px dibanding 4,3 px di Chart) karena dua kolom. Candlestick sengaja lebih besar (badan 13,6 px); mingguan 16,9 px.
 
-**Teks bertumpuk yang berasal dari data** (sama di artboard; perbaikannya di generator, bukan di app, dan belum dikerjakan):
-- Fibonacci "Level ikut jendela": label "gerakan besar (di luar jendela)" dan "jendela 30 bar →" saling menimpa.
-- S/R "Level ditembus": label level "dulu resist · ..." tertimpa huruf "PT".
-- Bollinger "Berjalan di pita atas": angka acuan 1 dan 0,8 di panel %B berdempetan.
+**Teks bertumpuk (diperbaiki 27 Nov 2026 di generator, JSON dibuat ulang).** Yang berubah hanya penempatan; bar dan deret sama persis.
+- `gen_sr_fibo.py`: label level yang jaraknya < 11 px dari label di sisi yang sama pindah ke sisi seberang (Fibonacci "Level ikut jendela", "Tanpa gerakan 4%", "Pasar datar"); label level S/R "Level ditembus" di kanan; "jendela 30 bar →" di atas.
+- `gen_bav.py`: panel %B "Berjalan di pita atas" 100 px (sebelumnya 80).
+- Diperiksa dengan menghitung kotak tiap teks pada lebar grafik 664 dan 584: tidak ada teks yang saling menimpa. Teks masih bisa melintasi garis level atau candle (diberi halo).
+- Kanvas desain belum diperbarui, jadi artboard 7f, 7g, dan 7j di sana masih versi lama.
 
 **Belum diverifikasi** (bagian 5 dokumen sub tab baru): label 0% dan 100% Fibonacci terhadap TradingView, istilah persilangan MA dan squeeze, definisi pola candlestick, cara gabung mingguan (terutama minggu berlibur), dan ambang rasio volume 2,0.
