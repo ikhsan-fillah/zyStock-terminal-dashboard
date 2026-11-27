@@ -59,10 +59,13 @@ List<int> persilangan(
   return hasil;
 }
 
-/// Rentang indeks kartu MACD "semua" (pasar datar), sama dengan generator.
+/// Rentang indeks kartu MACD "semua" (pasar datar), sama dengan generator:
+/// `crossings(M, S, _, _i(10), _i(105))` di `gen_macd.py` dengan
+/// `_i(i) = round(i × 59 / 109)` (60 bar, revisi 27 Nov), batas akhir
+/// eksklusif, jadi 5 sampai 56 inklusif.
 const ({int dari, int sampai}) rentangPersilanganSemuaMacd = (
-  dari: 10,
-  sampai: 104,
+  dari: 5,
+  sampai: 56,
 );
 
 /// Deret indikator satu kartu yang siap digambar. Null untuk Chart.

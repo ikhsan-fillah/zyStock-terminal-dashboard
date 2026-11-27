@@ -9,18 +9,21 @@ import 'package:zystock/features/teknikal/painter_kartu.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('ukuran grafik per panel sesuai tabel 4.2', () {
+  test('ukuran grafik per panel sesuai tabel 4.2 (revisi 27 Nov)', () {
     final chart = UkuranGrafik.untuk(JenisPanel.volume);
     expect(
-      (chart.tinggiHarga, chart.tinggiVolume, chart.total),
-      (150, 36, 150),
+      (chart.tinggiCandle, chart.jarakVolume, chart.tinggiVolume, chart.total),
+      (170, 6, 30, 206),
     );
+    expect(chart.tinggiBawah, 0);
     final st = UkuranGrafik.untuk(JenisPanel.stochRsi);
-    expect((st.tinggiHarga, st.tinggiVolume, st.tinggiBawah), (150, 30, 78));
-    expect(st.total, 150 + UkuranGrafik.jarak + 78);
+    expect((st.tinggiCandle, st.jarakVolume, st.tinggiVolume), (170, 4, 30));
+    expect((st.jarakBawah, st.tinggiBawah), (10, 78));
+    expect(st.atasBawah, 170 + 4 + 30 + 10);
+    expect(st.total, 170 + 4 + 30 + 10 + 78);
     final mc = UkuranGrafik.untuk(JenisPanel.macd);
-    expect((mc.tinggiHarga, mc.tinggiVolume, mc.tinggiBawah), (120, 0, 100));
-    expect(mc.tinggiCandle, 120);
+    expect((mc.tinggiCandle, mc.tinggiVolume, mc.jarakBawah), (160, 0, 10));
+    expect((mc.atasBawah, mc.total), (170, 270));
     expect(UkuranGrafik.untuk(JenisPanel.histogram).total, mc.total);
   });
 

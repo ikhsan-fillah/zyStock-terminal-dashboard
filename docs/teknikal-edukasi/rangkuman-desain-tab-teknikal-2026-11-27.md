@@ -27,7 +27,7 @@ Kesimpulan (27 Nov, 00.40 WIB): **siap diimplementasikan.** K1 sampai K3 sudah d
 ## 3. Isi tiap sub tab
 
 ### Chart, 21 bentuk, 3 kartu per baris
-Tiap kartu: candle 100 bar, volume, penjelasan, dan satu baris "Volume." (apa yang biasa diamati dari volume).
+Tiap kartu: candle 60 bar, volume, penjelasan, dan satu baris "Volume." (apa yang biasa diamati dari volume).
 
 - **Tren dan kejadian (5):** Uptrend (label HH/HL), Downtrend (LH/LL), Breakout, Pullback, Gap.
 - **Pola pembalikan (9):** Head & Shoulders, Inverted H&S, Triple Top, Triple Bottom, Double Top, Double Bottom, Rising Wedge, Falling Wedge, Rounding Bottom.
@@ -36,7 +36,7 @@ Tiap kartu: candle 100 bar, volume, penjelasan, dan satu baris "Volume." (apa ya
 - Base/Konsolidasi dihapus 27 Nov karena sama dengan Rectangle.
 
 ### Stoch RSI 14·14·3·3, 2 kartu per baris
-Panel: harga 120 bar, volume, lalu %K (biru penuh) dan %D (kuning putus-putus) dengan garis 80 dan 20.
+Panel: harga 80 bar, volume, lalu %K (biru penuh) dan %D (kuning putus-putus) dengan garis 80 dan 20.
 
 - **Zona (4):** bolak-balik penuh, masuk di atas 80, masuk di bawah 20, bertahan di atas 80.
 - **Persilangan (2):** %K memotong %D ke atas atau ke bawah. Semua persilangan searah dilingkari.
@@ -44,7 +44,7 @@ Panel: harga 120 bar, volume, lalu %K (biru penuh) dan %D (kuning putus-putus) d
 - RSI 14 dihapus dari desain atas permintaan Ikhsan; yang tersisa hanya Stoch RSI.
 
 ### MACD 12·26·9, 3 kartu per baris
-Panel: harga, lalu garis MACD (biru), sinyal (kuning putus-putus), dan histogram.
+Panel: harga 60 bar, lalu garis MACD (biru), sinyal (kuning putus-putus), dan histogram.
 
 - **Posisi terhadap nol (3):** di atas nol, di bawah nol, melintasi nol.
 - **Persilangan (3):** ke atas, ke bawah, pasar datar (banyak persilangan palsu).
@@ -108,6 +108,10 @@ Tab ini tidak membaca Supabase, jadi status data (segar, sebagian, basi, kosong,
   - K1 sampai K3 diputuskan.
   - Harga contoh MACD dibuat realistis.
   - Link Teknikal ditambahkan di nav semua artboard.
+- **27 Nov 09.40 (revisi Ikhsan):** candle diperbesar di ketiga sub tab dengan mengurangi jumlah bar: Chart 100 ke 60 (panel harga 150 ke 170 px, rentang harga pola dirapatkan 20%), Stoch RSI 120 ke 80, MACD 110 ke 66 (panel harga 120 ke 140 px).
+- **27 Nov 10.05 (revisi Ikhsan, "semua harus di-improve"):** candle Chart diperbesar lagi: rentang harga tiap pola disamakan sekitar 15% (sebelumnya 13% sampai 46%, jadi Uptrend, Downtrend, Flag, dan Rectangle tampak kecil) dan gerak harian dinaikkan 1,4 kali. Garis pola: badan candle tidak boleh menembus garis, sumbu boleh lewat sedikit. Stoch RSI panel harga 150 ke 170 px. MACD 66 ke 60 bar, panel harga 140 ke 160 px. Semua contoh dicari ulang dan dicek: garis pola tidak menembus candle, divergensi tetap sesuai judul. Model harga Chart diperbaiki: harga tidak lagi mendahului jalur pola satu hari.
+- **27 Nov 10.30 (revisi Ikhsan, crosshair):** tiap kartu di ketiga sub tab diberi crosshair: garis vertikal putus-putus di bar yang ditunjuk mouse, menembus panel harga, volume, dan indikator, dengan lingkaran di harga tutup dan di garis indikator, plus baris angka di kepala kartu. Sudah hidup di artboard 7e. Spesifikasi app di bagian 4.8 dokumen implementasi; prompt CLI `prompt-crosshair.md` (commit tk13).
+- **27 Nov 10.45 (revisi Ikhsan):** artboard 7b, 7c, 7d disamakan dengan 7e: bar atas, nav dengan Teknikal aktif, bilah sub tab (sub tab lain berupa link ke artboard masing-masing), dan crosshair di tiap kartu. Padding harga MACD dibuat 3% di artboard dan dokumen (sebelumnya artboard hampir 0%, dokumen dan app 6%). Data JSON tidak berubah.
 
 ## Rujukan
 - Riset indikator bersumber: `riset-indikator-2026-11-26.md` (folder yang sama)

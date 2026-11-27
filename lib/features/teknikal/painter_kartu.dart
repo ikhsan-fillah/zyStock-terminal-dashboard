@@ -19,43 +19,128 @@ import '../../ui/tema/zy_text.dart';
 import 'logika_teknikal.dart';
 import 'model_contoh.dart';
 
-/// Ukuran grafik satu kartu (piksel logis, dari artboard lebar 1440).
+/// Ukuran grafik satu kartu (piksel logis, dari artboard lebar 1440; tabel
+/// 4.2 dokumen implementasi, revisi 27 Nov). Dari atas ke bawah: area candle,
+/// jarak, pita volume, jarak, panel indikator. Volume digambar DI BAWAH
+/// candle, bukan di dalam area candle.
 class UkuranGrafik {
-  const UkuranGrafik._(this.tinggiHarga, this.tinggiVolume, this.tinggiBawah);
+  const UkuranGrafik._({
+    required this.tinggiCandle,
+    this.jarakVolume = 0,
+    this.tinggiVolume = 0,
+    this.jarakBawah = 0,
+    this.tinggiBawah = 0,
+  });
 
-  /// Ukuran untuk [panel]: Chart 150 (volume 36 di dalamnya), Stoch RSI 150
-  /// (volume 30) + 78, MACD 120 + 100.
+  /// Ukuran untuk [panel]: Chart candle 170 + jarak 6 + volume 30 (206);
+  /// Stoch RSI candle 170 + 4 + volume 30 + 10 + Stoch RSI 78; MACD dan
+  /// histogram candle 160 + 10 + panel 100.
   factory UkuranGrafik.untuk(JenisPanel panel) => switch (panel) {
-    JenisPanel.volume => const UkuranGrafik._(150, 36, 0),
-    JenisPanel.stochRsi => const UkuranGrafik._(150, 30, 78),
-    JenisPanel.macd ||
-    JenisPanel.histogram => const UkuranGrafik._(120, 0, 100),
+    JenisPanel.volume => const UkuranGrafik._(
+      tinggiCandle: 170,
+      jarakVolume: 6,
+      tinggiVolume: 30,
+    ),
+    JenisPanel.stochRsi => const UkuranGrafik._(
+      tinggiCandle: 170,
+      jarakVolume: 4,
+      tinggiVolume: 30,
+      jarakBawah: 10,
+      tinggiBawah: 78,
+    ),
+    JenisPanel.macd || JenisPanel.histogram => const UkuranGrafik._(
+      tinggiCandle: 160,
+      jarakBawah: 10,
+      tinggiBawah: 100,
+    ),
   };
 
-  /// Tinggi panel harga, termasuk pita volume di bawah candle.
-  final double tinggiHarga;
+  /// Tinggi area candle saja.
+  final double tinggiCandle;
+
+  /// Jarak candle ke pita volume (0 bila tanpa volume).
+  final double jarakVolume;
 
   /// Tinggi pita volume (0 bila tidak ada).
   final double tinggiVolume;
 
+  /// Jarak volume (atau candle bila tanpa volume) ke panel indikator.
+  final double jarakBawah;
+
   /// Tinggi panel indikator di bawah (0 bila tidak ada).
   final double tinggiBawah;
 
-  /// Jarak antara panel harga dan panel indikator.
-  static const double jarak = 6;
-
-  /// Jarak candle ke pita volume.
-  static const double jarakVolume = 4;
-
-  /// Tinggi seluruh grafik.
-  double get total => tinggiHarga + (tinggiBawah > 0 ? jarak + tinggiBawah : 0);
-
-  /// Tinggi area candle.
-  double get tinggiCandle =>
-      tinggiHarga - (tinggiVolume > 0 ? tinggiVolume + jarakVolume : 0);
+  /// y dasar pita volume: candle + jarak + volume (sama dengan
+  /// [tinggiCandle] bila tanpa volume).
+  double get tinggiHarga =>
+      tinggiCandle + (tinggiVolume > 0 ? jarakVolume + tinggiVolume : 0);
 
   /// y atas panel indikator.
-  double get atasBawah => tinggiHarga + jarak;
+  double get atasBawah => tinggiHarga + jarakBawah;
+
+  /// Tinggi seluruh grafik.
+  double get total => tinggiBawah > 0 ? atasBawah + tinggiBawah : tinggiHarga;
+}
+
+/// Peta koordinat satu kartu untuk grafik selebar [lebar]: dipakai
+/// [PainterKartu] dan lapisan crosshair supaya rumusnya satu sumber.
+class SkalaKartu {
+  /// Menghitung skala [kartu] dengan [deret] hasil `hitungDeret`.
+  factory SkalaKartu.untuk(KartuContoh kartu, DeretKartu? deret, double lebar) {
+    final u = UkuranGrafik.untuk(kartu.panel);
+    final pad = kartu.panel == JenisPanel.volume
+        ? (bawah: 0.10, atas: 0.14)
+        : (bawah: 0.06, atas: 0.06);
+    final r = rentangHarga(kartu.bar, padBawah: pad.bawah, padAtas: pad.atas);
+    final sy = SkalaY(
+      min: r.min,
+      maks: r.maks,
+      atas: 0,
+      tinggi: u.tinggiCandle,
+    );
+    final SkalaY? si = switch (deret) {
+      DeretStoch() => SkalaY(
+        min: 0,
+        maks: 100,
+        atas: u.atasBawah,
+        tinggi: u.tinggiBawah,
+      ),
+      DeretMacd(:final hasil) => () {
+        final m = maksSimetris(
+          kartu.panel == JenisPanel.histogram
+              ? [hasil.histogram]
+              : [hasil.garis, hasil.sinyal, hasil.histogram],
+        );
+        return SkalaY(
+          min: -m,
+          maks: m,
+          atas: u.atasBawah,
+          tinggi: u.tinggiBawah,
+        );
+      }(),
+      null => null,
+    };
+    return SkalaKartu._(
+      u,
+      SkalaX(lebar: lebar, jumlahBar: kartu.bar.length),
+      sy,
+      si,
+    );
+  }
+
+  const SkalaKartu._(this.ukuran, this.x, this.harga, this.indikator);
+
+  /// Ukuran grafik.
+  final UkuranGrafik ukuran;
+
+  /// Sumbu x bar.
+  final SkalaX x;
+
+  /// Sumbu y area candle.
+  final SkalaY harga;
+
+  /// Sumbu y panel indikator (null untuk Chart).
+  final SkalaY? indikator;
 }
 
 /// Gaya teks anotasi (mono, tanpa warna; warna diberi saat menggambar).
@@ -177,18 +262,11 @@ class PainterKartu extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final u = UkuranGrafik.untuk(kartu.panel);
-    final sx = SkalaX(lebar: size.width, jumlahBar: kartu.bar.length);
-    final pad = kartu.panel == JenisPanel.volume
-        ? (bawah: 0.10, atas: 0.14)
-        : (bawah: 0.06, atas: 0.06);
-    final r = rentangHarga(kartu.bar, padBawah: pad.bawah, padAtas: pad.atas);
-    final sy = SkalaY(
-      min: r.min,
-      maks: r.maks,
-      atas: 0,
-      tinggi: u.tinggiCandle,
-    );
+    final sk = SkalaKartu.untuk(kartu, deret, size.width);
+    final u = sk.ukuran;
+    final sx = sk.x;
+    final sy = sk.harga;
+    final si = sk.indikator;
 
     canvas.save();
     canvas.clipRect(Offset.zero & size);
@@ -198,13 +276,14 @@ class PainterKartu extends CustomPainter {
 
     switch (deret) {
       case DeretStoch(:final hasil):
-        _stoch(canvas, size, sx, sy, u, hasil.k, hasil.d);
+        _stoch(canvas, size, sx, sy, si!, u, hasil.k, hasil.d);
       case DeretMacd(:final hasil):
         _macd(
           canvas,
           size,
           sx,
           sy,
+          si!,
           u,
           hasil.garis,
           hasil.sinyal,
@@ -258,7 +337,16 @@ class PainterKartu extends CustomPainter {
     for (final g in kartu.garisLevel) {
       final y = sy.y(g.harga);
       _putus(c, Offset(0, y), Offset(size.width, y), cat);
-      _teks(c, g.label, 3, y - 3, ZyColors.warn, ukuran: 9.5);
+      final kanan = g.sisiLabel == SisiLabel.kanan;
+      _teks(
+        c,
+        g.label,
+        kanan ? size.width - 3 : 3,
+        y - 3,
+        ZyColors.warn,
+        ukuran: 9.5,
+        rata: kanan ? _Rata.kanan : _Rata.kiri,
+      );
     }
     for (final g in kartu.garisMiring) {
       _putus(
@@ -314,16 +402,11 @@ class PainterKartu extends CustomPainter {
     Size size,
     SkalaX sx,
     SkalaY sy,
+    SkalaY si,
     UkuranGrafik u,
     List<double?> k,
     List<double?> d,
   ) {
-    final si = SkalaY(
-      min: 0,
-      maks: 100,
-      atas: u.atasBawah,
-      tinggi: u.tinggiBawah,
-    );
     final batas = _garis(ZyColors.mute, 1);
     for (final v in const [80.0, 20.0]) {
       final y = si.y(v);
@@ -359,21 +442,13 @@ class PainterKartu extends CustomPainter {
     Size size,
     SkalaX sx,
     SkalaY sy,
+    SkalaY si,
     UkuranGrafik u,
     List<double?> garis,
     List<double?> sinyal,
     List<double?> histogram,
   ) {
     final hanyaHistogram = kartu.panel == JenisPanel.histogram;
-    final maks = maksSimetris(
-      hanyaHistogram ? [histogram] : [garis, sinyal, histogram],
-    );
-    final si = SkalaY(
-      min: -maks,
-      maks: maks,
-      atas: u.atasBawah,
-      tinggi: u.tinggiBawah,
-    );
     final y0 = si.y(0);
     _putus(
       c,

@@ -34,9 +34,9 @@ void main() {
 
     test('jumlah bar tampil dan pemanasan sesuai dokumen', () {
       const harapan = {
-        SubTabTeknikal.chart: (100, 0),
-        SubTabTeknikal.stochRsi: (120, 70),
-        SubTabTeknikal.macd: (110, 60),
+        SubTabTeknikal.chart: (60, 0),
+        SubTabTeknikal.stochRsi: (80, 70),
+        SubTabTeknikal.macd: (60, 60),
       };
       for (final MapEntry(key: s, value: (nBar, nPem)) in harapan.entries) {
         for (final k in _urai(s).kartu) {
@@ -70,6 +70,13 @@ void main() {
       final hs = _urai(SubTabTeknikal.chart).kartu
           .firstWhere((k) => k.id == 'cup-and-handle');
       expect(hs.garisLevel.single.label, 'bibir');
+      expect(hs.garisLevel.single.sisiLabel, SisiLabel.kanan);
+      final rect = _urai(SubTabTeknikal.chart).kartu
+          .firstWhere((k) => k.id == 'rectangle');
+      expect(rect.garisLevel.map((g) => g.sisiLabel), [
+        SisiLabel.kiri,
+        SisiLabel.kanan,
+      ]);
       expect(hs.label.map((l) => l.teks), contains('pegangan'));
       final lag = _urai(SubTabTeknikal.macd).kartu
           .firstWhere((k) => k.id == 'tertinggal-lag');
@@ -140,10 +147,10 @@ void main() {
     });
 
     test('indeks anotasi di luar rentang bar', () {
-      final teks = _rusak((j) => _kartu0(j)['lingkaran'] = [120]);
+      final teks = _rusak((j) => _kartu0(j)['lingkaran'] = [80]);
       expect(
         () => uraiHalamanContoh(teks, berkas: 'x.json'),
-        _galat('lingkaran[0]: indeks 120 di luar rentang bar 0 sampai 119'),
+        _galat('lingkaran[0]: indeks 80 di luar rentang bar 0 sampai 79'),
       );
       final teks2 = _rusak(
         (j) => _kartu0(j)['divergensi'] = {
@@ -188,13 +195,41 @@ void main() {
       );
     });
 
+    test('sisiLabel garis level tidak sah atau tidak ada', () {
+      String chartRusak(void Function(Map<String, dynamic> g) ubah) {
+        final json =
+            jsonDecode(_baca(SubTabTeknikal.chart)) as Map<String, dynamic>;
+        final kartu = (json['kartu'] as List).cast<Map<String, dynamic>>();
+        final bo = kartu.firstWhere((k) => k['id'] == 'breakout');
+        ubah((bo['garisLevel'] as List).first as Map<String, dynamic>);
+        return jsonEncode(json);
+      }
+
+      expect(
+        () => uraiHalamanContoh(
+          chartRusak((g) => g['sisiLabel'] = 'tengah'),
+          berkas: 'x.json',
+        ),
+        _galat(
+          'garisLevel[0].sisiLabel: "tengah" bukan salah satu dari kiri, kanan',
+        ),
+      );
+      expect(
+        () => uraiHalamanContoh(
+          chartRusak((g) => g.remove('sisiLabel')),
+          berkas: 'x.json',
+        ),
+        _galat('garisLevel[0].sisiLabel'),
+      );
+    });
+
     test('acuan tidak sepanjang bar', () {
       final teks = _rusak(
         (j) => ((_kartu0(j)['acuan'] as Map)['k'] as List).removeLast(),
       );
       expect(
         () => uraiHalamanContoh(teks, berkas: 'x.json'),
-        _galat('acuan.k: panjang 119, harus 120'),
+        _galat('acuan.k: panjang 79, harus 80'),
       );
     });
 

@@ -1,6 +1,8 @@
 exec(open('gen_st.py',encoding='utf-8').read().split('G,R,B,Y')[0])
 _b2=open('gen_st2.py',encoding='utf-8').read().split('\ndef build')[1].split('\ndef card')[0]
 exec('def build'+_b2)
+N=60; N_LAMA=110; T=N+WARM   # 27 Nov: 110 ke 60 bar supaya candle lebih besar (permintaan Ikhsan)
+def _i(i): return round(i*(N-1)/(N_LAMA-1))   # indeks ditulis pada skala 110 bar
 def ema(x,n):
     out=[None]*len(x); run=0; st=None
     for i,v in enumerate(x):
@@ -15,7 +17,7 @@ def macd(c):
     s=ema(m,9); h=[None if (p is None or q is None) else p-q for p,q in zip(m,s)]
     return m,s,h
 def cardm(d,M,S,H,w,hp,hm,dv,marks,zero_marks,honly=False):
-    lo=min(d["l"])-1; hi=max(d["h"])+3
+    lo=min(d["l"]); hi=max(d["h"]); pad=(hi-lo)*0.03; lo-=pad; hi+=pad  # 27 Nov: padding 3% (sebelumnya -1/+3 harga, hampir nol)
     slot=(w-8)/N; bw=max(1.2,slot*.6); xs=[4+(i+.5)*slot for i in range(N)]
     y=lambda p:(hi-p)/(hi-lo)*hp
     P=[]
@@ -53,7 +55,7 @@ CARDS=[
  ("Posisi terhadap nol",[
   ("GARIS DI ATAS NOL",G,[(0,100),(109,124)],{"ok":lambda d,M,S,H:frac(M,0,N,lambda v:v>0)>0.95},"EMA 12 di atas EMA 26, jadi garis MACD positif. Ini terjadi saat harga naik cukup lama."),
   ("GARIS DI BAWAH NOL",R,[(0,124),(109,100)],{"ok":lambda d,M,S,H:frac(M,0,N,lambda v:v<0)>0.95},"EMA 12 di bawah EMA 26, jadi garis MACD negatif. Ini terjadi saat harga turun cukup lama."),
-  ("MELINTASI NOL",B,[(0,112),(45,100),(109,116)],{"zero":True,"ok":lambda d,M,S,H:frac(M,0,40,lambda v:v<0)>0.9 and frac(M,65,N,lambda v:v>0)>0.95},"Garis MACD pindah dari negatif ke positif. Artinya EMA 12 baru saja melewati EMA 26."),
+  ("MELINTASI NOL",B,[(0,112),(45,100),(109,116)],{"zero":True,"ok":lambda d,M,S,H:frac(M,0,_i(40),lambda v:v<0)>0.9 and frac(M,_i(65),N,lambda v:v>0)>0.95},"Garis MACD pindah dari negatif ke positif. Artinya EMA 12 baru saja melewati EMA 26."),
  ]),
  ("Persilangan garis dan sinyal",[
   ("MACD MEMOTONG SINYAL KE ATAS",G,[(0,110),(50,100),(109,110)],{"cross":True,"up":True},"Lingkaran: SEMUA titik garis MACD (biru) melewati garis sinyal (kuning) dari bawah. Di tiap titik itu histogram berganti dari merah ke hijau."),
@@ -61,8 +63,8 @@ CARDS=[
   ("PASAR DATAR",Y,[(0,100),(109,101)],{"cross":True,"up":None},"Saat harga menyamping, garis sering saling memotong. Britannica menyebut MACD kurang baik saat pasar tidak trending dan bisa memberi sinyal palsu."),
  ]),
  ("Histogram",[
-  ("HISTOGRAM MEMBESAR",G,[(0,100),(60,103),(109,122)],{"honly":True,"ok":lambda d,M,S,H:min(H[96:])>0 and mean(H[100:])>1.3*max(abs(v) for v in H[15:85]) and all(H[i]>=H[i-1]*0.9 for i in range(98,N))},"Panel ini hanya batang histogram. Batang makin tinggi: jarak garis MACD dan sinyal makin lebar. Kenaikan harga makin cepat."),
-  ("HISTOGRAM MENGECIL",Y,[(0,100),(50,117),(109,125)],{"honly":True,"ok":lambda d,M,S,H:max(H[30:80])>=0.95*max(abs(v) for v in H[15:N]) and min(H[55:N])>-0.3*max(H[30:80]) and max(H[92:])<0.45*max(H[30:80]) and d["c"][-1]>d["c"][70] and d["c"][-1]>=0.97*max(d["c"][70:])},"Panel ini hanya batang histogram. Harga masih naik, tetapi batang makin pendek karena kenaikannya melambat. Ini menggambarkan momentum, bukan arah berikutnya."),
+  ("HISTOGRAM MEMBESAR",G,[(0,100),(60,103),(109,122)],{"honly":True,"ok":lambda d,M,S,H:min(H[_i(96):])>0 and mean(H[_i(100):])>1.3*max(abs(v) for v in H[_i(15):_i(85)]) and all(H[i]>=H[i-1]*0.9 for i in range(_i(98),N))},"Panel ini hanya batang histogram. Batang makin tinggi: jarak garis MACD dan sinyal makin lebar. Kenaikan harga makin cepat."),
+  ("HISTOGRAM MENGECIL",Y,[(0,100),(50,117),(109,125)],{"honly":True,"ok":lambda d,M,S,H:_i(40)<=max(range(_i(15),N),key=lambda t:H[t])<=_i(70) and min(H[_i(15):N])>-0.15*max(H[_i(15):N]) and max(H[_i(30):_i(80)])>=0.95*max(abs(v) for v in H[_i(15):N]) and min(H[_i(55):N])>-0.3*max(H[_i(30):_i(80)]) and max(H[_i(92):])<0.45*max(H[_i(30):_i(80)]) and d["c"][-1]>d["c"][_i(70)] and d["c"][-1]>=0.97*max(d["c"][_i(70):])},"Panel ini hanya batang histogram. Harga masih naik, tetapi batang makin pendek karena kenaikannya melambat. Ini menggambarkan momentum, bukan arah berikutnya."),
  ]),
  ("Divergensi dan keterbatasan",[
   ("BEARISH DIVERGENCE",R,[(0,100),(30,114),(48,107),(85,116),(109,109)],{"dv":(30,85,"h")},"Garis putih: harga membuat puncak lebih tinggi, garis MACD membuat puncak lebih rendah. Belum diverifikasi ke sumber."),
@@ -70,7 +72,7 @@ CARDS=[
   ("TERTINGGAL (LAG)",B,[(0,100),(60,118),(109,104)],{"lag":True},"Garis putus putih kiri: puncak harga. Kanan: garis MACD baru turun ke bawah nol, beberapa hari setelah puncak. Britannica menyebut MACD bisa tertinggal karena berbasis rata-rata data masa lalu."),
  ]),
 ]
-W,HP,HM=428,120,100
+W,HP,HM=428,160,100
 import ekspor as E
 EXP=[]
 secs=[]; seed=301; log=[]
@@ -78,7 +80,7 @@ for nama,items in CARDS:
     cs=[]
     for j,col,pts,opt,teks in items:
         dv=opt.get("dv")
-        for tries in range(30000):
+        for tries in range(80000):
             d,full=build(pts,seed); seed+=1
             M,S,H=[x[WARM:] for x in macd(full)]
             okf=opt.get("ok")
@@ -86,23 +88,23 @@ for nama,items in CARDS:
                 if okf(d,M,S,H): break
                 continue
             if opt.get("cross"):
-                up=opt["up"]; nc=len(crossings(M,S,True,10,105)+crossings(M,S,False,10,105)) if up is None else len(crossings(M,S,up,1,N))
-                if (up is None and nc>=8) or (up is not None and nc>=2): break
+                up=opt["up"]; nc=len(crossings(M,S,True,_i(10),_i(105))+crossings(M,S,False,_i(10),_i(105))) if up is None else len(crossings(M,S,up,1,N))
+                if (up is None and nc>=6 and max(d["h"])/min(d["l"])<1.12) or (up is not None and nc>=2): break
                 continue
             if opt.get("lag"):
-                pk=max(range(40,80),key=lambda t:d["h"][t]); cr=[i for i in range(pk+1,N) if M[i-1]>=0>M[i]]
-                if cr and all(d["h"][pk]>=d["h"][t] for t in range(pk-10,min(N,pk+11))): break
+                pk=max(range(_i(40),_i(80)),key=lambda t:d["h"][t]); cr=[i for i in range(pk+1,N) if M[i-1]>=0>M[i]]
+                if cr and all(d["h"][pk]>=d["h"][t] for t in range(pk-7,min(N,pk+8))): break
                 continue
             if not dv: break
-            i0,i1,k=dv; a=d["h"] if k=="h" else d["l"]
+            i0,i1,k=dv; i0,i1=_i(i0),_i(i1); a=d["h"] if k=="h" else d["l"]
             pick=(lambda r:max(r,key=lambda t:a[t])) if k=="h" else (lambda r:min(r,key=lambda t:a[t]))
-            a0=pick(range(i0-4,i0+5)); a1=pick(range(i1-4,i1+5))
+            a0=pick(range(i0-3,i0+4)); a1=pick(range(i1-3,i1+4))
             kx=lambda i:(max if k=="h" else min)(range(i-3,i+4),key=lambda t:M[t])
             m0,m1=M[kx(a0)],M[kx(a1)]
-            pok=(a[a1]>a[a0]) if k=="h" else (a[a1]<a[a0])
-            loc=lambda i:all((a[i]>=a[t]) if k=="h" else (a[i]<=a[t]) for t in range(max(0,i-8),min(N,i+9)))
+            pok=(a[a1]>a[a0]*1.015) if k=="h" else (a[a1]<a[a0]*0.985)   # beda puncak/lembah harga minimal 1,5%
+            loc=lambda i:all((a[i]>=a[t]) if k=="h" else (a[i]<=a[t]) for t in range(max(0,i-6),min(N,i+7)))
             j0,j1=kx(a0),kx(a1)
-            mloc=lambda j:all((M[j]>=M[t]) if k=="h" else (M[j]<=M[t]) for t in range(max(0,j-5),min(N,j+6)))
+            mloc=lambda j:all((M[j]>=M[t]) if k=="h" else (M[j]<=M[t]) for t in range(max(0,j-4),min(N,j+5)))
             def tang(arr,i0,i1,up,tol):
                 for t in range(i0+1,i1):
                     L=arr[i0]+(arr[i1]-arr[i0])*(t-i0)/(i1-i0)
@@ -114,16 +116,16 @@ for nama,items in CARDS:
         marks=[]; zm=[]
         if opt.get("cross"):
             up=opt["up"]
-            if up is None: marks=crossings(M,S,True,10,105)+crossings(M,S,False,10,105)
+            if up is None: marks=crossings(M,S,True,_i(10),_i(105))+crossings(M,S,False,_i(10),_i(105))
             else: marks=crossings(M,S,up,1,N)
         if opt.get("zero"):
             for i in range(1,N):
                 if M[i-1]<0<=M[i]: zm=[(i,"nol")]
         if opt.get("lag"):
-            pk=max(range(40,80),key=lambda t:d["h"][t]); cr=[i for i in range(pk+1,N) if M[i-1]>=0>M[i]]
+            pk=max(range(_i(40),_i(80)),key=lambda t:d["h"][t]); cr=[i for i in range(pk+1,N) if M[i-1]>=0>M[i]]
             zm=[(pk,"puncak harga")]+([(cr[0],"MACD < 0")] if cr else []); log.append((j,pk,cr[:1]))
         log.append((j,tries,len(marks)))
-        if tries>=29999: raise SystemExit("gagal "+j)
+        if tries>=79999: raise SystemExit("gagal "+j)
         cs.append(f'<div class="card"><div class="top"><span class="bar" style="background:{col}"></span><span class="jd" style="color:{col}">{j}</span></div><svg width="{W}" height="{HP+10+HM}" viewBox="0 0 {W} {HP+10+HM}" style="display:block;margin-top:5px" aria-hidden="true">{cardm(d,M,S,H,W,HP,HM,dv2,marks,zm,opt.get("honly",False))}</svg><div class="teks">{teks}</div></div>')
         fr=[E.r4(x) for x in full]; Mr,Sr,Hr=[x[WARM:] for x in macd(fr)]
         dvj=None
@@ -131,7 +133,7 @@ for nama,items in CARDS:
             a0,a1,kk,j0,j1=dv2[0]; dvj=dict(jenis="puncak" if kk=="h" else "lembah",hargaI0=a0,hargaI1=a1,indI0=j0,indI1=j1,labelHarga=None,labelIndikator=None)
         mk=[]
         if opt.get("cross"):
-            up=opt["up"]; mk=crossings(Mr,Sr,True,10,105)+crossings(Mr,Sr,False,10,105) if up is None else crossings(Mr,Sr,up,1,N)
+            up=opt["up"]; mk=crossings(Mr,Sr,True,_i(10),_i(105))+crossings(Mr,Sr,False,_i(10),_i(105)) if up is None else crossings(Mr,Sr,up,1,N)
         EXP.append(dict(id=E.slug(j),kelompok=nama,judul=j,peran=E.PERAN[col],teks=teks,panel="histogram" if opt.get("honly") else "macd",
             arahLingkaran=(("semua" if opt["up"] is None else ("atas" if opt["up"] else "bawah")) if opt.get("cross") else None),
             tutupPemanasan=fr[:WARM],bar=E.bar(d),lingkaran=sorted(mk),garisVertikal=[{"i":i,"label":t} for i,t in zm],divergensi=dvj,
@@ -170,7 +172,7 @@ body{{margin:0}}
 Belum diverifikasi ke sumber: divergensi MACD dan arti histogram membesar atau mengecil. Nilai awal EMA di sini memakai rata-rata sederhana seperti kode app.</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":1000}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":1830}}}}'>
 class Component extends DCLogic {{
 renderVals() {{
 return {{}};

@@ -6,6 +6,13 @@ def parts(f):
     body=s.split('</helmet>')[1].split('</x-dc>')[0].strip()
     return st,body
 pst,pb=parts('Pola.dc.html'); _,rb=parts('Rsi.dc.html'); _,mb=parts('Macd.dc.html')
+# 27 Nov: crosshair per kartu (permintaan Ikhsan), dari data JSON yang sama dengan app
+import json, silang
+_K=lambda f: json.load(open(f,encoding='utf-8'))['kartu']
+pb,_d1=silang.pasang(pb,_K('contoh_chart.json'),silang._geom_chart,0)
+rb,_d2=silang.pasang(rb,_K('contoh_stoch_rsi.json'),silang._geom_stoch,100)
+mb,_d3=silang.pasang(mb,_K('contoh_macd.json'),silang._geom_macd,200)
+DATA=silang.js({**_d1,**_d2,**_d3})
 base=pst.replace('body{margin:0}','')
 extra="""
 .tr .grid{grid-template-columns:repeat(2,1fr)!important;gap:12px!important}
@@ -65,19 +72,59 @@ button:focus-visible,a:focus-visible{{outline:2px solid #5AAEFF;outline-offset:1
 <sc-if value="{{{{tMacd}}}}" hint-placeholder-val="{{{{ false }}}}"><div class="tm">{mb}</div></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":2970}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":3130}}}}'>
 class Component extends DCLogic {{
+dataKartu() {{ if(!this._dk) this._dk=__DATA__; return this._dk; }}
 renderVals() {{
 const s=this.state||{{}}; const cur=(s.tab==='rsi'||s.tab==='macd')?s.tab:'chart';
 const def=[['chart','Chart'],['rsi','Stoch RSI'],['macd','MACD']];
 const tabs=def.map(t=>{{const on=cur===t[0];return {{label:t[1],on:on,pick:()=>this.setState({{tab:t[0]}}),bc:on?'#5AAEFF':'transparent',fw:on?600:500,fc:on?'#DCE4EE':'#93A1B3'}};}});
 const hint=cur==='chart'?'21 bentuk chart dan volume':(cur==='rsi'?'Zona, persilangan, dan 8 jenis divergensi':'Posisi nol, persilangan, histogram, divergensi, lag');
-return {{tabs:tabs,hint:hint,tChart:cur==='chart',tRsi:cur==='rsi',tMacd:cur==='macd'}};
+const D=this.dataKartu(); const ch={{}};
+for (const key in D) {{
+const g=D[key]; const slot=(g.w-8)/g.n; const on=(key===s.hc && s.hi!=null); const i=on?s.hi:0; const yi=g.yi[i];
+ch[key]={{x:4+(i+0.5)*slot, op:on?0.9:0, opi:(on&&yi!=null)?0.9:0, yc:g.yc[i], yi:yi==null?0:yi, info:on?g.info[i]:'',
+move:(e)=>{{const r=e.currentTarget.getBoundingClientRect(); if(!r.width) return; let k=Math.floor(((e.clientX-r.left)*g.w/r.width-4)/slot); if(k<0)k=0; if(k>g.n-1)k=g.n-1; const st=this.state||{{}}; if(st.hc!==key||st.hi!==k) this.setState({{hc:key,hi:k}});}},
+leave:()=>{{const st=this.state||{{}}; if(st.hc===key) this.setState({{hc:null,hi:null}});}}}};
+}}
+return {{tabs:tabs,hint:hint,tChart:cur==='chart',tRsi:cur==='rsi',tMacd:cur==='macd',ch:ch}};
 }}
 }}
 </script>
 </body>
 </html>
 """
+html=html.replace('__DATA__',DATA)
 open('TabTeknikal.dc.html','w',encoding='utf-8').write(html)
 print(len(html))
+
+# 27 Nov: artboard 7b, 7c, 7d disamakan dengan 7e (permintaan Ikhsan): kerangka app yang sama
+# (bar atas, nav dengan Teknikal aktif, bilah sub tab), crosshair yang sama, isi kartu yang sama.
+# Sub tab di artboard ini berupa link ke artboard sub tab lain. Hasil ditulis ke keluaran/,
+# supaya Pola/Rsi/Macd.dc.html mentah dari gen7/gen_st2/gen_macd tetap jadi masukan script ini.
+import os
+os.makedirs('keluaran', exist_ok=True)
+HAL=[('chart','Pola.dc.html','Chart',pb,'tp',_d1,'21 bentuk chart dan volume'),
+     ('rsi','Rsi.dc.html','Stoch RSI',rb,'tr',_d2,'Zona, persilangan, dan 8 jenis divergensi'),
+     ('macd','Macd.dc.html','MACD',mb,'tm',_d3,'Posisi nol, persilangan, histogram, divergensi, lag')]
+kepala=html.split('<div role="tablist"')[0]
+ekor_js=html.split('const D=this.dataKartu();')[1].split('return {tabs:')[0]
+for kode,f,label,body,kls,dd,hint in HAL:
+    tab=''.join(
+        (f'<span role="tab" aria-selected="true" style="display:flex;align-items:center;padding:0 16px;border-bottom:2px solid #5AAEFF;font-size:12px;font-weight:600;color:#DCE4EE">{l}</span>'
+         if k==kode else
+         f'<a role="tab" aria-selected="false" href="{ff}" style="display:flex;align-items:center;padding:0 16px;border-bottom:2px solid transparent;font-size:12px;font-weight:500;color:#93A1B3">{l}</a>')
+        for k,ff,l,*_ in HAL)
+    h=(kepala+'<div role="tablist" aria-label="Pilih materi teknikal" style="height:30px;flex:none;display:flex;align-items:stretch;gap:2px;padding:0 10px;background:#0D1319;border:1px solid #222C38;border-radius:4px">\n'
+       +tab+'\n<span style="flex:1"></span>\n'
+       +f'<span style="display:flex;align-items:center;font-size:11px;color:#7D8B9E">{hint}</span>\n</div>\n</div>\n'
+       +f'<div class="{kls}">{body}</div>\n</div>\n</x-dc>\n'
+       +'<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":1440,"height":__TINGGI__}}\'>\n'
+       +'class Component extends DCLogic {\n'
+       +'dataKartu() { if(!this._dk) this._dk='+silang.js(dd)+'; return this._dk; }\n'
+       +'renderVals() {\nconst s=this.state||{};\nconst D=this.dataKartu();'+ekor_js+'return {ch:ch};\n}\n}\n</script>\n</body>\n</html>\n')
+    h=h.replace('<title>zyStock — Teknikal</title>',f'<title>zyStock — Teknikal · {label}</title>')
+    TINGGI={'chart':3130,'rsi':3080,'macd':1940}[kode]
+    h=h.replace('__TINGGI__',str(TINGGI))
+    open(os.path.join('keluaran',f),'w',encoding='utf-8').write(h)
+    print(f,len(h),h.count('onMouseMove'))

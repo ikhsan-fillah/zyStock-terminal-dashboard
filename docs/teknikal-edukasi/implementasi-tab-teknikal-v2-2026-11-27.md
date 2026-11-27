@@ -64,10 +64,10 @@ teks             penjelasan
 teksVolume       (Chart) kalimat setelah label tebal "Volume."
 panel            "volume" (Chart) | "stochRsi" | "macd" | "histogram" (MACD tanpa garis)
 tutupPemanasan   [double] harga penutupan SEBELUM bar pertama yang tampil (70 untuk Stoch RSI, 60 untuk MACD, kosong untuk Chart)
-bar              [[open, high, low, close, volume]] bar yang TAMPIL (Chart 100, Stoch RSI 120, MACD 110)
+bar              [[open, high, low, close, volume]] bar yang TAMPIL (Chart 60, Stoch RSI 80, MACD 60; dikurangi 27 Nov supaya candle lebih besar)
 
 -- anotasi Chart (indeks relatif ke `bar`) --
-garisLevel       [{harga, label}]          garis datar putus-putus selebar kartu, label di kiri
+garisLevel       [{harga, label, sisiLabel}] garis datar putus-putus selebar kartu; sisiLabel "kiri" atau "kanan" (ditambah 27 Nov)
 garisMiring      [{i0, h0, i1, h1}]        garis tren putus-putus dari (i0,h0) ke (i1,h1)
 label            [{i, teks, posisi}]       posisi "atas": di atas high tertinggi bar i±4; "bawah": di bawah low terendah i±4
 
@@ -153,29 +153,32 @@ Ukuran di bawah diambil dari artboard (lebar acuan 1440 px). Di app, lebar kolom
 
 ### 4.2 Grid dan ukuran kartu
 
-| Sub tab | Kolom | Tinggi harga | Volume | Panel bawah | Bar tampil |
+| Sub tab | Kolom | Tinggi area candle (tanpa volume) | Volume (di bawah candle, bukan di dalamnya) | Panel bawah | Bar tampil |
 |---|---|---|---|---|---|
-| Chart | 3 | 150 | 36 (bagian dari panel harga, di bawah candle) | - | 100 |
-| Stoch RSI | 2 | 150 | 30 | Stoch RSI 78 | 120 |
-| MACD | 3 | 120 | - | MACD 100 | 110 |
+| Chart | 3 | 170 | 30, jarak 6 dari candle (total grafik 206) | - | 60 |
+| Stoch RSI | 2 | 170 | 30, jarak 4 dari candle | Stoch RSI 78, jarak 10 dari volume | 80 |
+| MACD | 3 | 160 | - | MACD 100, jarak 10 | 60 |
 
+- Catatan 27 Nov: angka tinggi di tabel adalah area candle saja. Implementasi tk01 sampai tk11 memasukkan volume ke dalam 150 px, sehingga candle di app lebih pendek dari desain (Chart sekitar 110 px, bukan 150). Ini ikut diperbaiki di revisi candle.
 - Jarak antar kartu 10 px (Stoch RSI 12 px). Kartu: latar `panel`, garis `line`, radius 4 sampai 6, padding 10×12.
 - Header kartu: strip 3×14 px dengan warna peran, judul 12 px semibold dengan warna yang sama.
   - Peran ke warna: naik → `up`, turun → `down`, netral → `accent`, perhatian → `warn`.
 - Teks kartu 11,5 px dengan `textBright`. Teks Volume 11 px `dim`, diawali "Volume." tebal, dan dipisah dari teks atas oleh garis putus-putus.
 - Di bawah lebar ±1100 px (jendela sempit), kolom turun menjadi 2, lalu 1 (USULAN).
+- Lebar acuan grafik di artboard (jendela 1440 px): Chart dan MACD 428 px, Stoch RSI 664 px. Tinggi grafik tetap seperti tabel; lebar mengikuti kolom, jadi di jendela lebih sempit candle lebih ramping tetapi tidak lebih pendek.
 
 ### 4.3 Painter: harga dan volume
 - Rentang harga: min(low) sampai max(high).
   - Chart: padding 10% di bawah dan 14% di atas, supaya label muat.
-  - Stoch RSI dan MACD: padding 6%.
+  - Stoch RSI: padding 6%.
+  - MACD: padding 3% di bawah dan di atas (27 Nov). Artboard sebelumnya memakai −1/+3 satuan harga (hampir nol) sedangkan dokumen dan app 6%, jadi candle MACD di app sekitar 11% lebih pendek dari desain. Sekarang artboard dan dokumen sama-sama 3%.
 - Candle: sumbu 1 px dan badan lebar `max(1.6, slot*0.62)`, `slot = (lebar - 8) / jumlahBar`. Warna `up` bila close ≥ open, selain itu `down`.
   - Catatan: painter chart Utama memakai abu bila close = open. Di data contoh hampir tidak ada bar seperti itu, jadi boleh mengikuti aturan Utama.
 - Volume: batang setinggi relatif terhadap volume maksimum kartu, warna `volUp`/`volDown`. Tanpa label sumbu.
 - Tidak ada grid, sumbu harga, atau tooltip (USULAN, sama dengan desain). Kartu bersifat ilustrasi.
 
 ### 4.4 Painter: anotasi Chart
-- `garisLevel`: garis putus 4-3 warna `warn` selebar kartu. Label `warn` 9,5 px mono di kiri (x = 3), sedikit di atas garis.
+- `garisLevel`: garis putus 4-3 warna `warn` selebar kartu. Label `warn` 9,5 px mono sedikit di atas garis, di sisi yang lebih lapang: kiri (x = 3) atau kanan (rata kanan, x = lebar − 3). Sisinya dihitung generator dan disimpan di `sisiLabel`, jadi app tinggal mengikuti field itu.
 - `garisMiring`: garis putus 4-3 `warn` dari (i0,h0) ke (i1,h1).
 - `label`: teks `text` 10 px mono, rata tengah di x bar i (dijepit 14 px dari tepi).
   - "atas": 5 px di atas high tertinggi bar i±4.
@@ -208,6 +211,21 @@ Ukuran di bawah diambil dari artboard (lebar acuan 1440 px). Di app, lebar kolom
 ### 4.7 Aksesibilitas
 - `ExcludeSemantics` pada CustomPaint. Kartu diberi `Semantics(label: "$judul. $teks")`.
 - Sub tab: `Semantics(selected: ...)`, bisa difokus dan dipilih dengan keyboard (pakai `ZyFocusable` seperti `TabHalaman`).
+
+### 4.8 Crosshair di tiap kartu (revisi Ikhsan 27 Nov 2026)
+Tujuan: Ikhsan bisa mengecek kesejajaran vertikal antara candle dan indikator. Contoh hidup ada di artboard 7e (arahkan mouse ke grafik saat Play).
+- Pemicu: mouse di atas area grafik kartu. Indeks bar `i = floor((dx − 4) / slot)`, dijepit ke 0 sampai n − 1, memakai `SkalaX` yang sama dengan painter.
+- Garis vertikal putus-putus (3 px garis, 2 px celah, tebal 1) di `x = 4 + slot·(i + 0,5)`, dari atas grafik sampai bawah `UkuranGrafik.total`, jadi menembus candle, volume, dan panel bawah. Warna: token ZyColors terdekat dengan #C5D3E3 di artboard; bila tidak ada, `ZyColors.dim` seperti crosshair Utama.
+- Lingkaran kosong (jari-jari 3,2, garis 1,3, warna teks paling terang di ZyColors) di harga tutup bar i, memakai `SkalaY` candle painter. Lingkaran kedua di nilai indikator bar i: Stoch RSI pada %K, MACD pada garis MACD, kartu histogram saja pada histogram. Chart tidak punya lingkaran kedua. Bila nilai indikator null (masa pemanasan), lingkaran kedua tidak digambar.
+- Baris info di kepala kartu, rata kanan sejajar judul, font angka (mono) 10,5:
+  - Chart: `Hari i  B …  T …  R …  P …` (buka, tertinggi, terendah, tutup)
+  - Stoch RSI: `Hari i  P …  %K …  %D …`
+  - MACD dan histogram: `Hari i  P …  MACD …  Sinyal …  Hist …`
+  Hari dihitung dari 1. Harga dan MACD 2 desimal, %K dan %D 1 desimal, format Indonesia (`formatDesimal`), minus "−", nilai null "-". Harga contoh bukan harga IDX, jadi tick tidak berlaku.
+- Saat mouse keluar: garis, lingkaran, dan baris info hilang. Tinggi kepala kartu tetap (baris info tidak menggeser tata letak).
+- Tanpa garis horizontal dan tanpa tooltip (berbeda dengan Utama), karena angkanya sudah di kepala kartu.
+- Cara gambar: lapisan terpisah seperti `lib/features/utama/chart/layer_crosshair.dart`. Satu `ValueNotifier<int?>` per kartu, `MouseRegion` (onHover, onExit) di atas grafik, painter crosshair dengan `repaint:` notifier itu di `RepaintBoundary` sendiri, baris info lewat `ValueListenableBuilder`. Gerak mouse tidak membangun ulang kartu dan tidak menggambar ulang candle.
+- Aksesibilitas: lapisan crosshair di dalam `ExcludeSemantics`; label Semantics kartu tidak berubah. Crosshair hanya untuk mouse.
 
 ## 5. Tahapan implementasi
 

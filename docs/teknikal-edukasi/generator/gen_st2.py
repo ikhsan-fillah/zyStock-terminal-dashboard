@@ -1,6 +1,8 @@
 """Stoch RSI v3: harga random walk (bukan garis + noise) supaya bentuknya mirip chart asli. DATA CONTOH."""
 import random, math
-N=120; WARM=70; T=N+WARM
+N=80; WARM=70; T=N+WARM   # 27 Nov: 120 ke 80 bar supaya candle lebih besar (permintaan Ikhsan)
+N_LAMA=120
+def _i(i): return round(i*(N-1)/(N_LAMA-1))   # indeks ditulis pada skala 120 bar
 src=open('gen_rsi.py',encoding='utf-8').read()
 exec('def interp'+src.split('def interp')[1].split('def build')[0])
 exec('def rsi'+src.split('def rsi')[1].split('def card')[0])
@@ -9,7 +11,7 @@ def build(pts,seed,sig=0.016,kap=0.07):
     """Log-harga mengikuti random walk yang ditarik pelan ke jalur kasar pts.
     kap kecil -> simpangan bertahan lama seperti saham sungguhan. Volatilitas berkelompok."""
     rnd=random.Random(seed)
-    pts=[(0,pts[0][1])]+[(i+WARM,p) for i,p in pts]
+    pts=[(0,pts[0][1])]+[(_i(i)+WARM,p) for i,p in pts]
     base=[math.log(v) for v in interp(pts,T)]
     lp=base[0]; c=[]; vol=1.0; rets=[]
     for i in range(T):
@@ -51,7 +53,7 @@ def card(d,K,D,w,hp,hv,hs,dv,cross):
     for i0,i1,kind,j0,j1,lp,lk in dv:
         a=d["h"] if kind=="h" else d["l"]; off=-7 if kind=="h" else 14
         P.append(f'<line x1="{xs[i0]:.1f}" x2="{xs[i1]:.1f}" y1="{y(a[i0]):.1f}" y2="{y(a[i1]):.1f}" stroke="#FFFFFF" stroke-width="1.5"/>')
-        P.append(f'<text x="{(xs[i0]+xs[i1])/2:.1f}" y="{(y(a[i0])+y(a[i1]))/2+off:.1f}" text-anchor="middle" class="mk lb">harga: {lp}</text>')
+        P.append(f'<text x="{(xs[i0]+xs[i1])/2:.1f}" y="{min(max((y(a[i0])+y(a[i1]))/2+off,10),hp-2):.1f}" text-anchor="middle" class="mk lb">harga: {lp}</text>')
         P.append(f'<line x1="{xs[j0]:.1f}" x2="{xs[j1]:.1f}" y1="{ys(K[j0]):.1f}" y2="{ys(K[j1]):.1f}" stroke="#FFFFFF" stroke-width="1.5"/>')
         ky=(ys(K[j0])+ys(K[j1]))/2; ky=ky-6 if ky>st+hs/2 else ky+13
         P.append(f'<text x="{(xs[j0]+xs[j1])/2:.1f}" y="{ky:.1f}" text-anchor="middle" class="mk lb">%K: {lk}</text>')
@@ -70,9 +72,9 @@ def frac(K,a,b,f): w=[v for v in K[a:b] if v is not None]; return sum(1 for v in
 
 # syarat tiap kartu, supaya gambar sesuai judul (dicek, bukan diasumsikan)
 def ok_side(d,K,D): return frac(K,0,N,lambda v:v>80)>0.12 and frac(K,0,N,lambda v:v<20)>0.12 and max(d["c"])/min(d["c"])<1.12
-def ok_up(d,K,D): return frac(K,0,70,lambda v:v>80)<0.2 and all(v>80 for v in K[110:120])
-def ok_dn(d,K,D): return frac(K,0,70,lambda v:v<20)<0.2 and all(v<20 for v in K[110:120])
-def ok_hold(d,K,D): return frac(K,20,N,lambda v:v>80)>0.5 and d["c"][-1]>d["c"][0]*1.25
+def ok_up(d,K,D): return frac(K,0,_i(70),lambda v:v>80)<0.2 and all(v>80 for v in K[_i(110):N])
+def ok_dn(d,K,D): return frac(K,0,_i(70),lambda v:v<20)<0.2 and all(v<20 for v in K[_i(110):N])
+def ok_hold(d,K,D): return frac(K,_i(20),N,lambda v:v>80)>0.5 and d["c"][-1]>d["c"][0]*1.25
 G,R,B,Y="#3DDC97","#FF6B6B","#5AAEFF","#E8B04B"
 CARDS=[
  ("Zona",[
@@ -96,7 +98,7 @@ CARDS=[
   ("BEARISH TERSEMBUNYI (HIDDEN)",R,[(0,110),(45,114),(65,105),(85,110),(119,102)],dict(dv=("h","lower","higher","puncak lebih rendah","puncak lebih tinggi")),"Harga: puncak lebih rendah (tren turun). %K: puncak lebih tinggi. Kebalikan dari divergensi biasa."),
  ]),
 ]
-W,HP,HV,HS=664,150,30,78
+W,HP,HV,HS=664,170,30,78
 import ekspor as E
 EXP=[]
 secs=[]; seed=500; rep=[]
@@ -112,19 +114,19 @@ for nama,items in CARDS:
                 if okf(d,K,D): break
                 continue
             if opt.get("cross"):
-                cr=crossings(K,D,opt["up"],45,110)
+                cr=crossings(K,D,opt["up"],_i(45),_i(110))
                 if 2<=len(cr): break
                 continue
             if not dv: break
             k,pr,kr,_,_=dv; a=d["h"] if k=="h" else d["l"]
-            ext=lambda i:(max if k=="h" else min)(range(i-6,i+7),key=lambda t:a[t])
-            a0,a1=ext(45),ext(85)
-            loc=lambda i:all((a[i]>=a[t]) if k=="h" else (a[i]<=a[t]) for t in range(i-8,min(N,i+9)))
+            ext=lambda i:(max if k=="h" else min)(range(i-4,i+5),key=lambda t:a[t])
+            a0,a1=ext(_i(45)),ext(_i(85))
+            loc=lambda i:all((a[i]>=a[t]) if k=="h" else (a[i]<=a[t]) for t in range(i-6,min(N,i+7)))
             if not(loc(a0) and loc(a1)): continue
             kx=lambda i:(max if k=="h" else min)(range(i-3,i+4),key=lambda t:K[t])
             j0,j1=kx(a0),kx(a1)
             # titik %K juga harus ekstrem lokal
-            kloc=lambda j:all((K[j]>=K[t]) if k=="h" else (K[j]<=K[t]) for t in range(j-5,min(N,j+6)))
+            kloc=lambda j:all((K[j]>=K[t]) if k=="h" else (K[j]<=K[t]) for t in range(j-4,min(N,j+5)))
             if not(kloc(j0) and kloc(j1)): continue
             rp=a[a1]/a[a0]-1; rk=K[j1]-K[j0]
             okp={"higher":rp>0.015,"lower":rp<-0.015,"equal":abs(rp)<0.008}[pr]
@@ -142,8 +144,8 @@ for nama,items in CARDS:
         dv2=[]
         if dv:
             k=dv[0]; a=d["h"] if k=="h" else d["l"]
-            ext=lambda i:(max if k=="h" else min)(range(i-6,i+7),key=lambda t:a[t])
-            a0,a1=ext(45),ext(85)
+            ext=lambda i:(max if k=="h" else min)(range(i-4,i+5),key=lambda t:a[t])
+            a0,a1=ext(_i(45)),ext(_i(85))
             kx=lambda i:(max if k=="h" else min)(range(i-3,i+4),key=lambda t:K[t])
             dv2=[(a0,a1,k,kx(a0),kx(a1),dv[3],dv[4])]; rep.append((j,round(a[a1]/a[a0]*100-100,1),round(K[kx(a0)]),round(K[kx(a1)])))
         cr=crossings(K,D,opt.get("up",True),1,N) if opt.get("cross") else []
@@ -184,7 +186,7 @@ body{{margin:0}}
 <div class="root">
 <div class="lbl">Tab Teknikal · bentuk indikator</div>
 <div style="font-size:20px;font-weight:600;margin-top:3px">Bentuk Stoch RSI 14·14·3·3 untuk dipelajari</div>
-<div style="font-size:11.5px;color:#c5d3e3;margin-top:4px">Atas: harga harian 120 bar. Tengah: volume. Bawah: Stoch RSI, %K garis biru penuh dan %D garis kuning putus-putus, garis 80 dan 20. Semua grafik <b>DATA CONTOH</b>: harga dibuat sebagai gerak acak harian (seperti saham sungguhan, tiap hari melanjutkan hari sebelumnya), lalu Stoch RSI dihitung dengan rumus yang sama seperti app. Bentuk ini deskripsi, bukan sinyal beli atau jual.</div>
+<div style="font-size:11.5px;color:#c5d3e3;margin-top:4px">Atas: harga harian 80 bar. Tengah: volume. Bawah: Stoch RSI, %K garis biru penuh dan %D garis kuning putus-putus, garis 80 dan 20. Semua grafik <b>DATA CONTOH</b>: harga dibuat sebagai gerak acak harian (seperti saham sungguhan, tiap hari melanjutkan hari sebelumnya), lalu Stoch RSI dihitung dengan rumus yang sama seperti app. Bentuk ini deskripsi, bukan sinyal beli atau jual.</div>
 {''.join(secs)}
 <div class="bukti"><div class="lbl" style="margin-bottom:6px">Sumber</div>
 <b>TradingView, halaman Stochastic RSI</b> (dibaca 26 Nov 2026): Stoch RSI = (RSI − RSI terendah) / (RSI tertinggi − RSI terendah); default K dan D = 3. %K dan %D di sini rata-rata sederhana seperti kode app; jenis rata-rata di TradingView belum terverifikasi.<br>
@@ -192,7 +194,7 @@ body{{margin:0}}
 Belum diverifikasi ke sumber primer: arti persilangan %K dan %D, arti tiap jenis divergensi, dan apakah golongan "kuat" benar-benar lebih andal. Tidak ada angka keberhasilan di kartu.</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":1000}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":2970}}}}'>
 class Component extends DCLogic {{
 renderVals() {{
 return {{}};

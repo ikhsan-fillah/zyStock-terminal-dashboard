@@ -103,6 +103,15 @@ enum PosisiLabel {
   bawah,
 }
 
+/// Sisi label garis level (dihitung generator: sisi yang lebih lapang).
+enum SisiLabel {
+  /// Rata kiri di x = 3.
+  kiri,
+
+  /// Rata kanan di x = lebar − 3.
+  kanan,
+}
+
 /// Jenis titik divergensi.
 enum JenisDivergensi {
   /// Puncak: garis harga lewat high.
@@ -162,13 +171,16 @@ class BarContoh {
 /// Garis datar putus-putus selebar kartu.
 class GarisLevel {
   /// Membuat garis level.
-  const GarisLevel(this.harga, this.label);
+  const GarisLevel(this.harga, this.label, this.sisiLabel);
 
   /// Harga garis.
   final double harga;
 
-  /// Label di kiri garis.
+  /// Label garis.
   final String label;
+
+  /// Sisi tempat label digambar.
+  final SisiLabel sisiLabel;
 }
 
 /// Garis tren putus-putus dari (i0, h0) ke (i1, h1).
@@ -553,6 +565,9 @@ KartuContoh _uraiKartu(_Pembaca pk, SubTabTeknikal subTab) {
       GarisLevel(
         p.anak('garisLevel[$i].harga', g['harga']).desimal(),
         p.anak('garisLevel[$i].label', g['label']).teks(),
+        p
+            .anak('garisLevel[$i].sisiLabel', g['sisiLabel'])
+            .pilihan(SisiLabel.values),
       ),
   ];
   final garisMiring = [
