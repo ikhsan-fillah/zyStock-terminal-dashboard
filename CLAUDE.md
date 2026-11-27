@@ -33,7 +33,7 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 
 **g. Format angka Indonesia.** Titik untuk ribuan, koma untuk desimal, minus sebenarnya "−" (U+2212). Harga saham mengikuti tick IDX.
 
-**h. Scrollbar.** Disembunyikan di semua halaman, area tetap bisa digulir.
+**h. Scrollbar.** Tersembunyi saat diam, muncul tipis saat digulir lalu memudar (USULAN: percobaan di cabang `coba/zoom-tampilan`, permintaan Ikhsan 28 Nov 2026; sebelumnya disembunyikan di semua halaman). Area tetap bisa digulir.
 
 **i. Jangan mengarang nama tabel atau kolom.** Rujukan hanya `docs/kontrak-data.md` dan Lampiran B di `docs/fase1/prompt-fase1-build.md`. Kalau tidak ada di sana: tandai PERLU DICEK, berhenti, dan tanyakan.
 

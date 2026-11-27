@@ -27,6 +27,7 @@ Label tiap butir:
 - **[PUTUSAN]** Warna bukan satu-satunya penanda: naik/turun selalu disertai ▲▼ dan kata; status dengan tag teks.
 - **[PUTUSAN]** Format angka Indonesia: titik untuk ribuan, koma untuk desimal, minus sebenarnya "−". Satuan harga mengikuti tick size IDX (ada fungsi pembulatan).
 - **[PUTUSAN]** Scrollbar disembunyikan di semua halaman, tetapi area tetap bisa digulir.
+- **[USULAN]** (28 Nov 2026, percobaan di cabang `coba/zoom-tampilan`) Scrollbar tipis muncul saat digulir lalu memudar saat diam. Bila disetujui, menggantikan butir di atas.
 
 ## 4. Layar utama dan watchlist
 - **[PUTUSAN]** Aplikasi dibuka di **IHSG**. IHSG disematkan paling atas watchlist, **hanya di aplikasi**; tidak masuk tabel watchlist Supabase.

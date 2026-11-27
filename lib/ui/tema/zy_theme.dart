@@ -53,11 +53,6 @@ ThemeData buatTemaZy() {
       bodySmall: ZyText.catatan,
       labelSmall: ZyText.tag,
     ),
-    scrollbarTheme: const ScrollbarThemeData(
-      thumbVisibility: WidgetStatePropertyAll(false),
-      trackVisibility: WidgetStatePropertyAll(false),
-      thickness: WidgetStatePropertyAll(0),
-    ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: ZyColors.accent,
       selectionColor: ZyColors.accent.withValues(alpha: 0.3),
