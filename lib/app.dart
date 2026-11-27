@@ -6,6 +6,7 @@ import 'features/shell/layar_galat_env.dart';
 import 'features/shell/router.dart';
 import 'ui/tema/zy_scroll_behavior.dart';
 import 'ui/tema/zy_theme.dart';
+import 'ui/tema/zy_zoom.dart';
 
 /// Akar aplikasi. Bila konfigurasi env tidak siap atau koneksi gagal disiapkan,
 /// tampilkan layar galat yang jelas, bukan crash.
@@ -50,6 +51,7 @@ class ZyStockApp extends ConsumerWidget {
       theme: tema,
       scrollBehavior: const ZyScrollBehavior(),
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => ZyZoom(child: child!),
     );
   }
 }

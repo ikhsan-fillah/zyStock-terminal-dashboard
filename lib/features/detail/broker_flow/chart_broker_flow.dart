@@ -223,7 +223,7 @@ class PainterBrokerFlow extends CustomPainter {
   static const double _bawah = 20;
 
   static final TextStyle _gayaSumbu = ZyText.isiTabelAngka.copyWith(
-    fontSize: 9.5,
+    fontSize: 10,
     color: ZyColors.mute,
     height: 1,
   );
