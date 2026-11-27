@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import 'kontrol_zoom.dart';
 import 'rute.dart';
 
 /// Tab halaman 30 px: Orbit, IHSG, Detail saham, Analisa swing, Berita,
@@ -46,6 +47,7 @@ class TabHalaman extends StatelessWidget {
             aktif: lokasi == rutTeknikal,
           ),
           const Spacer(),
+          const KontrolZoom(),
         ],
       ),
     );

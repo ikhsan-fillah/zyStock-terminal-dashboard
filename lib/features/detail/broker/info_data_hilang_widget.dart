@@ -83,13 +83,13 @@ class _Sel extends StatelessWidget {
           KeadaanSel.janggal => const Center(
             child: Text(
               '✕',
-              style: TextStyle(fontSize: 9, color: ZyColors.down),
+              style: TextStyle(fontSize: 10, color: ZyColors.down),
             ),
           ),
           KeadaanSel.bolong => const Center(
             child: Text(
               '○',
-              style: TextStyle(fontSize: 9, color: ZyColors.mute),
+              style: TextStyle(fontSize: 10, color: ZyColors.mute),
             ),
           ),
         },

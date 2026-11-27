@@ -339,12 +339,12 @@ class _Kolom extends StatelessWidget {
                 ? const Text(
                     '✕',
                     key: ValueKey('hari-janggal'),
-                    style: TextStyle(fontSize: 9, color: ZyColors.warn),
+                    style: TextStyle(fontSize: 10, color: ZyColors.warn),
                   )
                 : v == null
                 ? const Text(
                     '○',
-                    style: TextStyle(fontSize: 9, color: ZyColors.mute),
+                    style: TextStyle(fontSize: 10, color: ZyColors.mute),
                   )
                 : d!.lengkap
                 ? garisNol
@@ -356,7 +356,7 @@ class _Kolom extends StatelessWidget {
                         '!',
                         key: ValueKey('hari-perlu-cek'),
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 10,
                           height: 1,
                           fontWeight: FontWeight.w700,
                           color: ZyColors.warn,
@@ -379,7 +379,7 @@ class _Kolom extends StatelessWidget {
                     child: Text(
                       tgl,
                       softWrap: false,
-                      style: ZyText.catatan.copyWith(fontSize: 9),
+                      style: ZyText.catatan.copyWith(fontSize: 10),
                     ),
                   )
                 : null,

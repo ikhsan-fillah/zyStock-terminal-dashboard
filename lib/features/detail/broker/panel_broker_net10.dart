@@ -254,7 +254,7 @@ class _SelBatang extends StatelessWidget {
             Text(
               _tanggalPendek(titik.tanggal),
               maxLines: 1,
-              style: ZyText.catatan.copyWith(fontSize: 9),
+              style: ZyText.catatan.copyWith(fontSize: 10),
             ),
           ],
         ),

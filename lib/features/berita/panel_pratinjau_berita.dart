@@ -347,7 +347,7 @@ class _PelukisSekitar extends CustomPainter {
         style: TextStyle(
           fontFamily: ZyText.sans,
           fontFamilyFallback: ZyText.cadangan,
-          fontSize: 9.5,
+          fontSize: 10,
           color: ZyColors.warn,
         ),
       ),

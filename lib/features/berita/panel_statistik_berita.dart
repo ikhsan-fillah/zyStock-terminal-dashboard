@@ -341,7 +341,7 @@ class _KolomHari extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = hari.jumlah;
     final kecil = ZyText.isiTabelAngka.copyWith(
-      fontSize: 9,
+      fontSize: 10,
       height: 1,
       color: ZyColors.mute,
     );
@@ -381,7 +381,7 @@ class _KolomHari extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             namaBulanSingkat(hari.tanggal.month),
-            style: kecil.copyWith(fontSize: 8.5),
+            style: kecil.copyWith(fontSize: 10),
           ),
         ],
       ),

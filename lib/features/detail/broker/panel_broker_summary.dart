@@ -407,7 +407,7 @@ class _BarisPeringkat extends StatelessWidget {
                   'A',
                   style: ZyText.catatan.copyWith(
                     color: ZyColors.ml,
-                    fontSize: 8,
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

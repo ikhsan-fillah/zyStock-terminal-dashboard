@@ -125,7 +125,7 @@ class PainterKuartal extends CustomPainter {
   static const double _tinggiPeriode = 16;
 
   static final TextStyle _gaya = ZyText.isiTabelAngka.copyWith(
-    fontSize: 9.5,
+    fontSize: 10,
     color: ZyColors.dim,
     height: 1,
   );
