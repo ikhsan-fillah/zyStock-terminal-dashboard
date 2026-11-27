@@ -1,5 +1,6 @@
-/// Satu kartu contoh tab Teknikal: strip dan judul berwarna peran, grafik
-/// (CustomPaint), penjelasan, dan (Chart) baris "Volume.".
+/// Satu kartu contoh tab Teknikal: strip dan judul berwarna peran, baris
+/// info crosshair, grafik (CustomPaint), penjelasan, dan (Chart) baris
+/// "Volume.".
 library;
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import 'package:flutter/material.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'data_teknikal.dart';
+import 'layer_crosshair_kartu.dart';
+import 'logika_teknikal.dart';
 import 'model_contoh.dart';
 import 'painter_kartu.dart';
 
@@ -20,7 +23,7 @@ Color warnaPeran(PeranKartu peran) => switch (peran) {
 
 /// Widget kartu contoh. Nama berbeda dari model `KartuContoh` supaya tidak
 /// bentrok.
-class TampilanKartuContoh extends StatelessWidget {
+class TampilanKartuContoh extends StatefulWidget {
   /// Membuat kartu untuk [siap].
   const TampilanKartuContoh(this.siap, {super.key});
 
@@ -28,7 +31,29 @@ class TampilanKartuContoh extends StatelessWidget {
   final KartuSiap siap;
 
   @override
+  State<TampilanKartuContoh> createState() => _TampilanKartuContohState();
+}
+
+class _TampilanKartuContohState extends State<TampilanKartuContoh> {
+  /// Bar yang ditunjuk mouse (null = tidak ada hover). Hanya lapisan
+  /// crosshair dan baris info yang mendengarkannya.
+  final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
+
+  @override
+  void didUpdateWidget(TampilanKartuContoh old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.siap.kartu, widget.siap.kartu)) _indeks.value = null;
+  }
+
+  @override
+  void dispose() {
+    _indeks.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final siap = widget.siap;
     final k = siap.kartu;
     final warna = warnaPeran(k.peran);
     final volume = k.teksVolume;
@@ -47,34 +72,42 @@ class TampilanKartuContoh extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            // Baris info ditumpuk di atas kanan judul, jadi tinggi kepala
+            // kartu ditentukan judul saja dan tidak bergeser saat hover.
+            Stack(
+              clipBehavior: Clip.hardEdge,
               children: [
-                Container(width: 3, height: 14, color: warna),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    k.judul,
-                    style: ZyText.isiTabel.copyWith(
-                      color: warna,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.3,
+                Row(
+                  children: [
+                    Container(width: 3, height: 14, color: warna),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        k.judul,
+                        style: ZyText.isiTabel.copyWith(
+                          color: warna,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: ValueListenableBuilder<int?>(
+                    valueListenable: _indeks,
+                    builder: (context, i, _) => i == null
+                        ? const SizedBox.shrink()
+                        : _BarisInfo(teksInfoCrosshair(k, siap.deret, i)),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            SizedBox(
-              height: UkuranGrafik.untuk(k.panel).total,
-              child: CustomPaint(
-                painter: PainterKartu(
-                  kartu: k,
-                  deret: siap.deret,
-                  lingkaran: siap.lingkaran,
-                ),
-                size: Size.infinite,
-              ),
-            ),
+            _GrafikKartu(siap: siap, indeks: _indeks),
             const SizedBox(height: 8),
             Text(
               k.teks,
@@ -109,6 +142,88 @@ class TampilanKartuContoh extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Baris angka crosshair, rata kanan sejajar judul. Latar panel menutup
+/// ujung judul yang panjang supaya angka tetap terbaca.
+class _BarisInfo extends StatelessWidget {
+  const _BarisInfo(this.teks);
+
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('info-crosshair-kartu'),
+    color: ZyColors.panel,
+    padding: const EdgeInsets.only(left: 8),
+    alignment: Alignment.centerRight,
+    child: Text(
+      teks,
+      maxLines: 1,
+      softWrap: false,
+      style: ZyText.isiTabelAngka.copyWith(
+        fontSize: 10.5,
+        color: warnaGarisCrosshair,
+      ),
+    ),
+  );
+}
+
+/// Grafik kartu: [PainterKartu] (statis) dan lapisan crosshair di
+/// RepaintBoundary masing-masing, di bawah MouseRegion. Gerak mouse hanya
+/// mengubah [indeks].
+class _GrafikKartu extends StatelessWidget {
+  const _GrafikKartu({required this.siap, required this.indeks});
+
+  final KartuSiap siap;
+  final ValueNotifier<int?> indeks;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = siap.kartu;
+    return SizedBox(
+      height: UkuranGrafik.untuk(k.panel).total,
+      child: LayoutBuilder(
+        builder: (context, batas) {
+          final sx = SkalaX(lebar: batas.maxWidth, jumlahBar: k.bar.length);
+          return MouseRegion(
+            key: ValueKey('grafik-teknikal-${k.id}'),
+            cursor: SystemMouseCursors.precise,
+            onHover: (e) => indeks.value = sx.indeksDari(e.localPosition.dx),
+            onExit: (_) => indeks.value = null,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: PainterKartu(
+                        kartu: k,
+                        deret: siap.deret,
+                        lingkaran: siap.lingkaran,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: PainterCrosshairKartu(
+                          kartu: k,
+                          deret: siap.deret,
+                          indeks: indeks,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

@@ -168,6 +168,14 @@ class SkalaX {
 
   /// x pusat bar [i].
   double x(int i) => 4 + slot * (i + 0.5);
+
+  /// Indeks bar di posisi [dx]: `floor((dx − 4) / slot)`, dijepit ke 0
+  /// sampai `jumlahBar − 1`. Null bila tidak ada bar.
+  int? indeksDari(double dx) {
+    if (jumlahBar == 0 || slot <= 0) return null;
+    final i = ((dx - 4) / slot).floor();
+    return i.clamp(0, jumlahBar - 1);
+  }
 }
 
 /// Rentang harga min(low) sampai max(high) dengan padding: [padBawah] dan
