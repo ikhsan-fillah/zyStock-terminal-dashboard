@@ -2,6 +2,8 @@
 
 Lanjutan dari `implementasi-tab-teknikal-v2-2026-11-27.md` (sub tab Chart, Stoch RSI, MACD, tahap tk01 sampai tk14). Dokumen ini menambah enam sub tab dari artboard kanvas 7f sampai 7k:
 
+**Diperbarui 27 Nov 2026 sesudah tk22** supaya sesuai dengan app: candlestick, tata letak, crosshair, dan hasil pengecekan. Bagian 4 tetap catatan tahapan awal; perubahan sesudahnya ada di bagian 4a.
+
 | Artboard | Sub tab (USULAN nama) | `subTab` di JSON | File aset | Kartu |
 |---|---|---|---|---|
 | 7h | Candlestick | `candlestick` | `contoh_candlestick.json` | 14 |
@@ -26,7 +28,7 @@ Prasyarat: tk14 (skala log tetap) sudah dikomit, dan Ikhsan sudah menyetujui tam
 | Hal | Isi |
 |---|---|
 | Bentuk | Sama dengan sub tab yang ada: kartu contoh untuk belajar (PUTUSAN K1, D1). |
-| Ukuran candle | Skala harga log TETAP dari JSON (`skalaLog`, `tengahLog`), sama dengan tk14. Diukur 27 Nov dari SVG: median tinggi candle 18 sampai 25 px di 7f, 7g, 7i, 7k (harian dan mingguan), dan di bagian aktif kartu 7j. 7h sengaja lebih besar (30 bar, 26 sampai 37 px). |
+| Ukuran candle | Skala harga log TETAP dari JSON (`skalaLog`, `tengahLog`), sama dengan tk14. Median tinggi candle per kartu sekitar 18 sampai 25 px di 7f, 7g, 7i, 7k (harian dan mingguan) dan di bagian aktif kartu 7j; sama dengan sub tab Chart. 7h sengaja lebih besar (21 bar, `skalaLog` 0,20, 21 sampai 35 px). |
 | Pengecualian ukuran | 7j kartu "Pita menyempit", "Pita melebar", "ATR naik saat rentang melebar": sebagian candle sengaja kecil karena itu yang diajarkan (gerak tenang lalu bergejolak). Skalanya tetap sama dengan kartu lain. |
 | Format | JSON **versi 2** (bagian 2). Versi 1 untuk Chart, Stoch RSI, MACD tetap dipakai dan tidak diubah di tahap ini. |
 | Indikator | Dihitung di app dengan fungsi `lib/core/indikator` atas `barPemanasan + bar`, lalu dibandingkan dengan `acuan` di JSON (tes paritas). Rumus tidak ditulis ulang (PUTUSAN K2). |
@@ -86,7 +88,7 @@ tinggiVolume     px blok volume termasuk jarak 6 di atasnya (44; mingguan 36)
 skalaLog         double > 0  (0,29; candlestick 0,20; mingguan 0,42)
 tengahLog        double
 barPemanasan     [[o,h,l,c,v]]  bar SEBELUM bar pertama yang tampil (MA 50, Bollinger/ATR/volume 30, harian MTF 59 sampai 155; lainnya kosong)
-bar              [[o,h,l,c,v]]  bar yang tampil (60; candlestick 30; mingguan 24)
+bar              [[o,h,l,c,v]]  bar yang tampil (60; candlestick 21; mingguan 24)
 garis            [{indikator, warna, putus: string|null, tebal, acuan: [double|null]}]  garis di panel harga
 pita             {indikator: "bollinger", atas: [..], bawah: [..]} | tidak ada
 garisVolume      {indikator, warna, acuan: [..]} | tidak ada   (garis putus di blok volume)
@@ -107,7 +109,7 @@ sumberLevel              "grafikMingguan" | null  (grafik harian: garis level di
 ```
 
 - Indeks `i`, `i0`, `i1` relatif ke `bar` grafik itu. `acuan` sepanjang `bar`; null = belum ada nilai (tidak digambar, bukan 0).
-- `warna` adalah nama token: `accent`, `warn`, `up`, `down`, `text`, `mute`, `ml`. App memetakan ke `ZyColors` (PERLU DICEK nama tokennya di kode; bila tidak ada padanan, pakai token terdekat dan catat).
+- `warna` adalah nama token: `accent`, `warn`, `up`, `down`, `text`, `mute`, `ml`. Semuanya punya padanan bernama sama di `ZyColors` (dicek tk17).
 - `putus` berupa pola garis-celah dalam px, mis. `"5 3"`.
 - Harga dan volume tanpa satuan. Jangan diberi sumbu dan jangan dibulatkan ke tick IDX.
 
@@ -125,7 +127,7 @@ Semua dihitung atas gabungan `barPemanasan + bar`, lalu dipotong sepanjang `barP
 | `rasioVolume` | volume ÷ SMA 20 volume (termasuk bar itu); null bila rata-rata 0 | `volumeVsRataRata` |
 | `rataVolume20` | SMA 20 volume | `sma` atas volume |
 
-Tanda tangan fungsi app PERLU DICEK di kode (jenis masukan: list double atau list bar). Bila hasil app beda dengan `acuan`: berhenti dan laporkan. Jangan ubah rumus app dan jangan sunting JSON (aturan j).
+Tanda tangan sudah dicek (tk15): semua fungsi menerima `List<double>`, bukan list bar, dan mengembalikan `List<double?>` sejajar masukan (`bollinger` mengembalikan `BollingerHasil`). Hasil paritas: 44 deret sama dengan `acuan`. Bila kelak beda: berhenti dan laporkan. Jangan ubah rumus app dan jangan sunting JSON (aturan j).
 
 ### 2.2 Paritas S/R dan Fibonacci
 
@@ -145,13 +147,13 @@ Candle mingguan = open hari pertama, high tertinggi, low terendah, close hari te
 
 ## 3. Tampilan
 
-Lebar acuan artboard 1440 px. Semua sub tab baru: **2 kolom** (jarak 12), kartu `panel` + garis `line`, padding 10×12, lebar grafik 664 px di 1440. Di jendela sempit turun ke 1 kolom (USULAN). Tinggi grafik tetap; lebar mengikuti kolom.
+Lebar acuan artboard 1440 px; artboard memakai 2 kolom (grafik 664 px). **App memakai 3 kolom** seperti sub tab Chart (USULAN sejak tk20b, karena 2 kolom terasa terlalu besar untuk belajar): jarak antarkartu 16, antarseksi 28, kartu `panel` + garis `line`, padding 14 (bawah 16), lebar grafik sekitar 419 px di 1440 dan 366 px di 1280. 2 kolom bila lebar isi < 1100, 1 kolom bila < 640. Tinggi grafik tetap; lebar mengikuti kolom. Paragraf pengantar paling lebar 920. Jarak ini juga berlaku di Chart, Stoch RSI, dan MACD (Stoch RSI tetap 2 kolom).
 
 ### 3.1 Susunan kartu
-1. Header: strip 3×14 warna peran + judul 12 px semibold warna sama (seperti v1). Ruang baris info crosshair di kanan (bagian 3.5).
-2. Untuk tiap grafik: `judul` (bila ada) 10,5 px tebal `textBright`, jarak atas 6 (grafik kedua 8); lalu kanvas setinggi `tinggiHarga + tinggiVolume + (panelBawah ? panelBawah.tinggi + 8 : 0)`.
+1. Header: strip 3×14 warna peran + judul 12 px semibold warna sama (seperti v1). Di bawahnya baris info crosshair dengan tinggi tetap (bagian 3.5).
+2. Untuk tiap grafik: `judul` (bila ada) 10,5 px tebal `textBright`, jarak atas 6 (grafik kedua 18), jarak bawah 8; lalu kanvas setinggi `tinggiHarga + tinggiVolume + (panelBawah ? panelBawah.tinggi + 8 : 0)`.
 3. `legenda` (bila ada): baris 10,5 px `dim`, tiap item contoh garis 14 px (putus bila `putus`) + teks, jarak 12.
-4. `teks` 11,5 px `textBright`. `teksVolume` 11 px `dim` diawali "Volume." tebal (sama dengan v1).
+4. `teks` 11,5 px `textBright`, tinggi baris 1,65. `teksVolume` 11 px `dim` diawali "Volume." tebal (sama dengan v1).
 
 ### 3.2 Painter grafik v2 (koordinat dalam satu kanvas)
 - `slot = (lebar − 8) / n`, `x(i) = 4 + (i + 0,5) × slot`, badan `bw = max(1,6; slot × 0,62)` (sama dengan v1).
@@ -160,26 +162,26 @@ Lebar acuan artboard 1440 px. Semua sub tab baru: **2 kolom** (jarak 12), kartu 
 - Candle: sumbu 1 px dari y(high) ke y(low); badan dari y(max(o,c)) ke y(min(o,c)), tinggi minimal 1. `up` bila close ≥ open, selain itu `down`.
 - `garis`: polyline tebal `tebal`, putus `putus`, nilai null memutus garis.
 - `pita`: isi `accent` opasitas 0,08 di antara atas dan bawah; tepi atas dan bawah `accent` 1,2 penuh.
-- Volume: blok dari `tinggiHarga + 6` sampai `tinggiHarga + tinggiVolume`. `vm = max(volume bar, nilai garisVolume)`. Batang tinggi `v / vm × (tinggiVolume − 6)`, rata bawah, `volUp`/`volDown` (opasitas 0,45 seperti desain). `garisVolume` putus 3-2, tebal 1,3.
+- Volume: blok dari `tinggiHarga + 6` sampai `tinggiHarga + tinggiVolume`. `vm = max(volume bar, nilai garisVolume)`. Batang tinggi `v / vm × (tinggiVolume − 6)`, rata bawah, `volUp`/`volDown` tanpa opasitas tambahan (token itu sudah setara naik/turun beropasitas 0,45 di desain). `garisVolume` putus 3-2, tebal 1,3.
 - `garisLevel`: garis `warn` 1,3 putus 5-3 selebar kartu. Label 11 px mono `warn` di baseline y(harga) − 3, x = 3 (kiri) atau rata kanan di lebar − 3 (kanan) sesuai `sisiLabel`.
 - `garisMiring`: `warn` 1,5 putus 5-3.
 - `label` (mono 11 px `text`): ukur lebar teks w. Bila x(i) > lebar − w/2 − 4: rata kanan di lebar − 2; bila x(i) < w/2 + 4: rata kiri di 2; selain itu rata tengah di x(i). Bar yang dipakai = semua bar yang x-nya di dalam rentang teks ± slot. "atas": baseline = y(high tertinggi bar itu) − 6. "bawah": baseline = y(low terendah) + 14.
 - `kotak` ke-k: persegi dari x(i0) − 0,55·slot sampai x(i1) + 0,55·slot, dari y(high maks) − 6 sampai y(low min) + 6, radius 3, isi `accent` 0,10, garis `accent` 0,7 putus 3-2. Label rata kanan di x(i1) + 0,55·slot, baseline 13 + 12·k (baris paling atas, tidak menimpa candle).
 - `lingkaran`: radius 6, garis `text` 1,5, di (x(i), y(harga)).
 - `garisVertikal`: garis `text` opasitas 0,5 putus 2-3 dari y 14 sampai bawah kanvas. Label baseline 11: bila lebih dari satu garis, label pertama rata kanan di x − 4, lainnya rata kiri di x + 4; garis di dekat tepi kanan (x > lebar − 90) rata kanan.
-- `panelBawah`: atas = `tinggiHarga + tinggiVolume + 8`. Latar lebih gelap dari `panel` (artboard #0f1722; token PERLU DICEK). `yp(v) = atas + (maks − v) / (maks − min) × tinggi`. `acuanGaris` `mute` putus 3-3 + angka di kanan. `batang`: dari yp(0) ke yp(min(v, maks)), lebar bw, `warn` bila v ≥ ambang, selain itu `mute`, opasitas 0,85. `deret` tebal 1,5. `lingkaran` radius 5, garis `text` 1,4. `judul` 11 px `mute` di (4, atas + 12).
+- `panelBawah`: atas = `tinggiHarga + tinggiVolume + 8`. Latar `ZyColors.bg1` (USULAN; warna artboard #0f1722 tidak ada di `ZyColors`). `yp(v) = atas + (maks − v) / (maks − min) × tinggi`. `acuanGaris` `mute` putus 3-3 + angka di kanan. `batang`: dari yp(0) ke yp(min(v, maks)), lebar bw, `warn` bila v ≥ ambang, selain itu `mute`, opasitas 0,85. `deret` tebal 1,5. `lingkaran` radius 5, garis `text` 1,4. `judul` 11 px `mute` di (4, atas + 12). Tinggi panel dari JSON (80; %B "Berjalan di pita atas" 100).
 - Tanpa grid, sumbu harga, atau tooltip.
 
 ### 3.3 Sub tab
 - `SubTabTeknikal` mendapat enam nilai baru setelah MACD (USULAN urutan: Candlestick, MA20 · MA50, Bollinger · ATR · Volume, S/R pivot, Fibonacci, Harian · Mingguan). Petunjuk kanan USULAN: "14 pola satu, dua, dan tiga candle", "Moving average dan tag tren", "Lebar gerak dan aktivitas", "Pivot, penggabungan, sentuhan", "Retracement dari gerakan pivot", "Dua rentang waktu dari harga yang sama".
-- Sembilan tab di bilah: lebar PERLU DICEK di 1440 dan 1100. Bila tidak muat, petunjuk kanan disembunyikan di lebar sempit (USULAN); jangan memotong label tab diam-diam. Laporkan hasilnya.
+- Sembilan tab di bilah selebar 892 px: muat di 1440, 1280 (minimum app), dan 1100. Petunjuk kanan tampil di semua sub tab pada 1440 dan 1280, dan 5 dari 9 pada 1100; disembunyikan bila tidak muat utuh (USULAN). Bila bilah lebih sempit daripada deret tab, deretnya bisa digulir.
 - Nama sub tab dan apakah S/R dan Fibonacci digabung satu sub tab (D3 di dokumen desain) masih USULAN. Ikuti tabel di atas sampai Ikhsan memutuskan lain.
 
 ### 3.4 Aksesibilitas
 Sama dengan v1: `ExcludeSemantics` pada kanvas, `Semantics(label: "$judul. $teks")` per kartu, sub tab bisa dipilih dengan keyboard.
 
 ### 3.5 Crosshair (USULAN, mengikuti bagian 4.8 dokumen v2)
-Per grafik: garis vertikal di bar yang ditunjuk, lingkaran di close. Baris info: `Hari i  B …  T …  R …  P …`, ditambah nilai deret `garis` dan `panelBawah` pada bar itu dengan nama pendek (MA20, MA50, %B, BandWidth, ATR, Rasio). Dua grafik MTF punya crosshair sendiri-sendiri. Bila menambah banyak kerja, kerjakan sesudah tk19 sebagai tahap terpisah dan catat.
+Dikerjakan di tk18. Per grafik: garis vertikal di bar yang ditunjuk, lingkaran di close. Baris info punya tempat sendiri di bawah judul (tk20b): baris pertama `Hari i  B …  T …  R …  P …` (grafik mingguan "Minggu i"), baris kedua nilai deret `garis` dan `panelBawah` pada bar itu dengan nama pendek (MA20, MA50, Tengah, %B, BandWidth, ATR, Rasio). Dua grafik MTF punya crosshair sendiri-sendiri.
 
 ## 4. Tahapan (cabang `fitur/tab-teknikal`, sesudah tk14)
 
@@ -212,7 +214,15 @@ Tiap tahap: `flutter analyze` bersih, `flutter test` hijau, satu commit kecil. T
 3. Perbarui `lib/features/teknikal/README.md` dan `docs/arsitektur.md` (format v2, painter v2, daftar sub tab).
 4. Jalankan app di Windows, bandingkan tiap sub tab baru dengan artboard 7f sampai 7k (tangkapan layar ke Ikhsan). Catat perbedaan, jangan disembunyikan.
 
-## 5. Hal terbuka (tidak menghalangi)
+## 4a. Sesudah tk19
+
+| Tahap | Isi |
+|---|---|
+| tk20 | Teks bertumpuk diperbaiki di generator (`gen_sr_fibo.py`: label level yang jaraknya < 11 px pindah sisi, label "Level ditembus" di kanan, "jendela 30 bar →" di atas; `gen_bav.py`: panel %B 100 px). |
+| tk20b | Tata letak lebih lapang dan 3 kolom (bagian 3). Label "Level ditembus" dipendekkan menjadi "dulu resist · 3 sentuhan". |
+| tk21, tk22 | Candlestick menampilkan bar sesudah pola (keputusan Ikhsan). Bentuk akhir: tiap kartu **21 bar**, pola di tengah (berakhir di indeks 10), lalu **10 bar sesudahnya** (indeks 11 sampai 20). Dua `kotak`: pola, lalu `sesudah: naik · konfirmasi`, `sesudah: turun · gagal`, atau `sesudah: datar`. 5 konfirmasi, 5 gagal, 4 datar adalah pilihan contoh, **bukan peluang**; bar sesudah pola rekaan generator. Prompt: `prompt-candlestick-sesudah-pola.md` (tk21) dan `prompt-candlestick-pola-tengah.md` (tk22). |
+
+## 5. Hal terbuka
 - Label 0% dan 100% Fibo mengikuti app (0% di ujung yang lebih baru), berbeda dengan Investing.com (D2, VERIFIKASI ke TradingView).
 - Arti persilangan MA, istilah golden cross dan death cross, arti squeeze, dan definisi pola candlestick sudah diberi tanda di teks kartu bila belum diverifikasi.
 - Cara gabung mingguan belum dicocokkan dengan Stockbit atau TradingView, terutama minggu berlibur. App belum punya chart mingguan untuk saham sungguhan.

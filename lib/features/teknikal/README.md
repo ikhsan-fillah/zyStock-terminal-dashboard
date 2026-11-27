@@ -65,8 +65,8 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 - `gen_sr_fibo.py`: label level yang jaraknya < 11 px dari label di sisi yang sama pindah ke sisi seberang (Fibonacci "Level ikut jendela", "Tanpa gerakan 4%", "Pasar datar"); label level S/R "Level ditembus" di kanan; "jendela 30 bar →" di atas.
 - `gen_bav.py`: panel %B "Berjalan di pita atas" 100 px (sebelumnya 80).
 - Diperiksa dengan menghitung kotak tiap teks pada lebar grafik 664 dan 584: tidak ada teks yang saling menimpa. Teks masih bisa melintasi garis level atau candle (diberi halo).
-- Kanvas desain belum diperbarui, jadi artboard 7f, 7g, dan 7j di sana masih versi lama.
+- Kanvas desain sudah memuat perbaikan ini (dicek 27 Nov: artboard S/R, Fibonacci, dan Bollinger sama dengan keluaran generator di repo).
 
-**Candlestick: pola di tengah, 10 bar sesudah** (tk21 lalu tk22, keputusan Ikhsan 27 Nov 2026). Tiap kartu 21 bar: 11 bar konteks dan pola (pola berakhir di bar ke-11), lalu 10 bar sesudahnya di kotak kedua berlabel "konfirmasi", "gagal", atau "datar". Sepuluh bar itu rekaan generator; 5 searah, 5 berlawanan, 4 datar adalah pilihan contoh, **bukan peluang**. Dokumen sub tab baru masih menyebut 30 bar.
+**Candlestick: pola di tengah, 10 bar sesudah** (tk21 lalu tk22, keputusan Ikhsan 27 Nov 2026). Tiap kartu 21 bar: 11 bar konteks dan pola (pola berakhir di bar ke-11), lalu 10 bar sesudahnya di kotak kedua berlabel "konfirmasi", "gagal", atau "datar". Sepuluh bar itu rekaan generator; 5 searah, 5 berlawanan, 4 datar adalah pilihan contoh, **bukan peluang**.
 
 **Belum diverifikasi** (bagian 5 dokumen sub tab baru): label 0% dan 100% Fibonacci terhadap TradingView, istilah persilangan MA dan squeeze, definisi pola candlestick, cara gabung mingguan (terutama minggu berlibur), dan ambang rasio volume 2,0.
