@@ -1,13 +1,14 @@
 /// Logika murni tab Teknikal: menghitung indikator kartu contoh dengan fungsi
-/// app (`stochRsi`, `macd` di `lib/core/indikator/indikator.dart`, rumus
-/// tidak ditulis ulang), mencari persilangan, dan memetakan nilai ke piksel.
-/// Dart murni, tanpa Flutter.
+/// app di `lib/core/indikator/indikator.dart` (rumus tidak ditulis ulang),
+/// mencari persilangan, dan memetakan nilai ke piksel. Dart murni, tanpa
+/// Flutter.
 library;
 
 import 'dart:math' as math;
 
 import '../../core/indikator/indikator.dart';
 import 'model_contoh.dart';
+import 'model_contoh_v2.dart';
 
 /// Stoch RSI 14·14·3·3 untuk bar yang tampil: dihitung atas pemanasan +
 /// penutupan bar, lalu bagian pemanasan dipotong.
@@ -253,4 +254,102 @@ double maksSimetris(Iterable<List<double?>> deret) {
     }
   }
   return math.max(m * 1.1, 1e-9);
+}
+
+/// BandWidth = (pita atas − pita bawah) ÷ tengah × 100 (StockCharts). Null
+/// bila pita belum ada atau tengah 0.
+List<double?> bandWidth(BollingerHasil pita) =>
+    List<double?>.generate(pita.tengah.length, (i) {
+      final t = pita.tengah[i], a = pita.atas[i], b = pita.bawah[i];
+      if (t == null || a == null || b == null || t == 0) return null;
+      return (a - b) / t * 100;
+    });
+
+/// %B = (close − pita bawah) ÷ (pita atas − pita bawah) (TradingView). Null
+/// bila pita belum ada atau lebarnya 0.
+List<double?> persenB(List<double> tutup, BollingerHasil pita) {
+  if (tutup.length != pita.tengah.length) {
+    throw ArgumentError('tutup dan pita harus sama panjang');
+  }
+  return List<double?>.generate(tutup.length, (i) {
+    final a = pita.atas[i], b = pita.bawah[i];
+    if (a == null || b == null || a == b) return null;
+    return (tutup[i] - b) / (a - b);
+  });
+}
+
+/// Bollinger 20·2 untuk bar yang tampil di [grafik]: dihitung atas pemanasan
+/// + bar, lalu pemanasan dipotong.
+BollingerHasil hitungPitaV2(GrafikContoh grafik) {
+  final n = grafik.barPemanasan.length;
+  final p = bollinger([for (final b in grafik.barLengkap) b.c]);
+  return BollingerHasil(
+    tengah: p.tengah.sublist(n),
+    atas: p.atas.sublist(n),
+    bawah: p.bawah.sublist(n),
+  );
+}
+
+/// Deret indikator [nama] (tabel 2.1) untuk bar yang tampil di [grafik]:
+/// dihitung atas pemanasan + bar, lalu pemanasan dipotong. Pita Bollinger
+/// punya dua deret, jadi memakai [hitungPitaV2].
+List<double?> hitungIndikatorV2(NamaIndikator nama, GrafikContoh grafik) {
+  final bar = grafik.barLengkap;
+  final tutup = [for (final b in bar) b.c];
+  List<double> volume() => [for (final b in bar) b.v];
+  final penuh = switch (nama) {
+    NamaIndikator.sma20 => sma(tutup, 20),
+    NamaIndikator.sma50 => sma(tutup, 50),
+    NamaIndikator.bollinger => throw ArgumentError.value(
+      nama,
+      'nama',
+      'pita punya dua deret, pakai hitungPitaV2',
+    ),
+    NamaIndikator.bollingerTengah => bollinger(tutup).tengah,
+    NamaIndikator.bandWidth => bandWidth(bollinger(tutup)),
+    NamaIndikator.persenB => persenB(tutup, bollinger(tutup)),
+    NamaIndikator.atr14 => atrWilder(
+      [for (final b in bar) b.h],
+      [for (final b in bar) b.l],
+      tutup,
+    ),
+    NamaIndikator.rasioVolume => volumeVsRataRata(volume()),
+    NamaIndikator.rataVolume20 => sma(volume(), 20),
+  };
+  return penuh.sublist(grafik.barPemanasan.length);
+}
+
+/// Menggabung bar harian menjadi bar mingguan: buka hari pertama, tertinggi,
+/// terendah, tutup hari terakhir, volume dijumlah. [hariPerMinggu] adalah
+/// banyak hari bursa tiap minggu, berurutan; jumlahnya harus sama dengan
+/// panjang [bar].
+///
+/// USULAN: cara gabung ini belum dicocokkan dengan Stockbit atau TradingView,
+/// terutama minggu berlibur.
+List<BarContoh> gabungMingguan(List<BarContoh> bar, List<int> hariPerMinggu) {
+  if (hariPerMinggu.any((h) => h <= 0)) {
+    throw ArgumentError('jumlah hari per minggu harus lebih besar dari 0');
+  }
+  final total = hariPerMinggu.fold(0, (a, b) => a + b);
+  if (total != bar.length) {
+    throw ArgumentError(
+      'jumlah hari per minggu $total tidak sama dengan ${bar.length} bar',
+    );
+  }
+  final hasil = <BarContoh>[];
+  var awal = 0;
+  for (final hari in hariPerMinggu) {
+    final minggu = bar.sublist(awal, awal + hari);
+    hasil.add(
+      BarContoh(
+        minggu.first.o,
+        minggu.map((b) => b.h).reduce(math.max),
+        minggu.map((b) => b.l).reduce(math.min),
+        minggu.last.c,
+        minggu.fold(0, (a, b) => a + b.v),
+      ),
+    );
+    awal += hari;
+  }
+  return hasil;
 }
