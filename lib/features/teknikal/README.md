@@ -56,4 +56,14 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 7. **Label kecil halaman** diambil dari JSON dan ditulis huruf besar.
 8. **`SubTabV2`** terpisah dari `SubTabTeknikal`; `SubTabTeknikal.v2` menghubungkannya (USULAN).
 
+**Perbandingan dengan artboard 7f sampai 7k (27 Nov 2026, app di Windows, lebar 1440).** Bentuk grafik, level, anotasi, dan panel bawah sama. Perbedaan yang tampak:
+- Batang panel bawah yang tidak disorot memakai `ZyColors.mute`, sedikit lebih terang dari artboard.
+- Latar halaman dan kartu serta naik/turun memakai `ZyColors`; teks kartu sedikit lebih besar, jadi kartu sedikit lebih tinggi.
+- Tinggi candle sama dengan sub tab Chart (median per kartu sekitar 18 sampai 25 px), tetapi badannya lebih lebar (6,8 px dibanding 4,3 px di Chart) karena dua kolom. Candlestick sengaja lebih besar (badan 13,6 px); mingguan 16,9 px.
+
+**Teks bertumpuk yang berasal dari data** (sama di artboard; perbaikannya di generator, bukan di app, dan belum dikerjakan):
+- Fibonacci "Level ikut jendela": label "gerakan besar (di luar jendela)" dan "jendela 30 bar →" saling menimpa.
+- S/R "Level ditembus": label level "dulu resist · ..." tertimpa huruf "PT".
+- Bollinger "Berjalan di pita atas": angka acuan 1 dan 0,8 di panel %B berdempetan.
+
 **Belum diverifikasi** (bagian 5 dokumen sub tab baru): label 0% dan 100% Fibonacci terhadap TradingView, istilah persilangan MA dan squeeze, definisi pola candlestick, cara gabung mingguan (terutama minggu berlibur), dan ambang rasio volume 2,0.
