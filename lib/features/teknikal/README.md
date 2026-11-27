@@ -52,14 +52,14 @@ Acuan: `docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md` (T0 sa
 3. **Tepi pita Bollinger** digambar bersama garis indikator (di atas candle), seperti artboard; isinya di bawah candle.
 4. **Crosshair** (bagian 3.5, USULAN) dikerjakan di tk18: garis vertikal, lingkaran di tutup, baris info per grafik. Grafik mingguan menulis "Minggu i" (USULAN). Tidak ada lingkaran di nilai indikator.
 5. **Bilah sub tab**: sembilan tab selebar 892 px. Petunjuk kanan tampil di semua sub tab pada 1440 dan 1280 (lebar minimum app), dan di 5 dari 9 pada 1100. Bila bilah lebih sempit daripada deret tab, deretnya bisa digulir.
-6. **Kolom**: 2 kolom, 1 kolom bila lebar isi < 640 (USULAN).
+6. **Kolom dan jarak** (USULAN, permintaan kenyamanan baca 27 Nov 2026): 3 kolom seperti Chart (artboard 2 kolom), 2 kolom bila lebar isi < 1100, 1 kolom bila < 640. Jarak antarkartu 16, antarseksi 28, padding kartu 14 sampai 16, tinggi baris teks 1,65; pengantar paling lebar 920. Jarak ini juga berlaku di Chart, Stoch RSI, dan MACD. Info crosshair versi 2 punya baris sendiri di bawah judul (dua baris bila ada indikator). Label S/R "Level ditembus" dipendekkan supaya muat.
 7. **Label kecil halaman** diambil dari JSON dan ditulis huruf besar.
 8. **`SubTabV2`** terpisah dari `SubTabTeknikal`; `SubTabTeknikal.v2` menghubungkannya (USULAN).
 
 **Perbandingan dengan artboard 7f sampai 7k (27 Nov 2026, app di Windows, lebar 1440).** Bentuk grafik, level, anotasi, dan panel bawah sama. Perbedaan yang tampak:
 - Batang panel bawah yang tidak disorot memakai `ZyColors.mute`, sedikit lebih terang dari artboard.
 - Latar halaman dan kartu serta naik/turun memakai `ZyColors`; teks kartu sedikit lebih besar, jadi kartu sedikit lebih tinggi.
-- Tinggi candle sama dengan sub tab Chart (median per kartu sekitar 18 sampai 25 px), tetapi badannya lebih lebar (6,8 px dibanding 4,3 px di Chart) karena dua kolom. Candlestick sengaja lebih besar (badan 13,6 px); mingguan 16,9 px.
+- Tinggi candle sama dengan sub tab Chart (median per kartu sekitar 18 sampai 25 px). Sejak 3 kolom, lebar badannya juga hampir sama dengan Chart. Candlestick sengaja lebih besar; mingguan juga lebih lebar.
 
 **Teks bertumpuk (diperbaiki 27 Nov 2026 di generator, JSON dibuat ulang).** Yang berubah hanya penempatan; bar dan deret sama persis.
 - `gen_sr_fibo.py`: label level yang jaraknya < 11 px dari label di sisi yang sama pindah ke sisi seberang (Fibonacci "Level ikut jendela", "Tanpa gerakan 4%", "Pasar datar"); label level S/R "Level ditembus" di kanan; "jendela 30 bar →" di atas.

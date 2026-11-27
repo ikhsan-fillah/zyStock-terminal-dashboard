@@ -30,15 +30,21 @@ abstract final class UkuranHalamanTeknikal {
   /// Di bawah lebar isi ini kolom turun menjadi 1. USULAN.
   static const double batasSatuKolom = 640;
 
-  /// Jumlah kolom bawaan per sub tab: Chart dan MACD 3, lainnya 2.
-  static int kolomBawaan(SubTabTeknikal sub) => switch (sub) {
-    SubTabTeknikal.chart || SubTabTeknikal.macd => 3,
-    _ => 2,
-  };
+  /// Jumlah kolom bawaan: 2 untuk Stoch RSI (80 bar), lainnya 3. USULAN:
+  /// enam sub tab versi 2 memakai 3 kolom seperti Chart (artboard 2 kolom)
+  /// karena 2 kolom terasa terlalu besar untuk dipakai belajar.
+  static int kolomBawaan(SubTabTeknikal sub) =>
+      sub == SubTabTeknikal.stochRsi ? 2 : 3;
 
-  /// Jarak antarkartu (Chart dan MACD 10, lainnya 12).
-  static double jarakKartu(SubTabTeknikal sub) =>
-      kolomBawaan(sub) == 3 ? 10 : 12;
+  /// Jarak antarkartu, mendatar dan tegak. USULAN.
+  static const double jarakKartu = 16;
+
+  /// Jarak di atas tiap seksi dan panel sumber. USULAN.
+  static const double jarakSeksi = 28;
+
+  /// Lebar terbesar paragraf pengantar supaya baris tidak terlalu panjang.
+  /// USULAN.
+  static const double lebarPengantar = 920;
 
   /// Jumlah kolom untuk [sub] pada lebar isi [lebar].
   static int kolom(SubTabTeknikal sub, double lebar) {
@@ -189,7 +195,7 @@ class KerangkaHalamanTeknikal extends StatelessWidget {
     final kaki = catatanKaki;
     return SingleChildScrollView(
       key: ValueKey('gulir-teknikal-${sub.kode}'),
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 22),
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
       child: Align(
         alignment: Alignment.topLeft,
         child: ConstrainedBox(
@@ -204,16 +210,16 @@ class KerangkaHalamanTeknikal extends StatelessWidget {
                 children: [
                   _Kepala(label: label, judul: judul, pengantar: pengantar),
                   for (final (nama, kartu) in seksi) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: UkuranHalamanTeknikal.jarakSeksi),
                     _JudulSeksi('${nama.toUpperCase()} · ${kartu.length}'),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     _Grid(
                       kartu: kartu,
                       kolom: kolom,
-                      jarak: UkuranHalamanTeknikal.jarakKartu(sub),
+                      jarak: UkuranHalamanTeknikal.jarakKartu,
                     ),
                   ],
-                  const SizedBox(height: 16),
+                  const SizedBox(height: UkuranHalamanTeknikal.jarakSeksi),
                   _PanelSumber(judul: judulPanelSumber, sumber: sumber),
                   if (kaki != null) ...[
                     const SizedBox(height: 10),
@@ -265,17 +271,22 @@ class _Kepala extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 6),
         Text(
           judul,
           style: ZyText.judulIsi.copyWith(fontSize: 20, height: 1.25),
         ),
-        const SizedBox(height: 4),
-        Text(
-          pengantar,
-          style: ZyText.isiTabelRapat.copyWith(
-            color: ZyColors.textBright,
-            height: 1.45,
+        const SizedBox(height: 8),
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: UkuranHalamanTeknikal.lebarPengantar,
+          ),
+          child: Text(
+            pengantar,
+            style: ZyText.isiTabelRapat.copyWith(
+              color: ZyColors.textBright,
+              height: 1.65,
+            ),
           ),
         ),
       ],
@@ -353,7 +364,7 @@ class _PanelSumber extends StatelessWidget {
     );
     return Container(
       key: const ValueKey('panel-sumber-teknikal'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         color: ZyColors.panel,
         border: Border.all(color: ZyColors.line),
@@ -368,7 +379,7 @@ class _PanelSumber extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           for (final s in sumber) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Text.rich(
               TextSpan(
                 children: [

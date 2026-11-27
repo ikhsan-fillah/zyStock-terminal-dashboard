@@ -233,7 +233,7 @@ void main() {
           (((kartu['grafik'] as List)[i] as Map)['bar'] as List).first as List;
       String f(int k) => formatDesimal((bar[k] as num).toDouble(), 2);
       final teks = tester.widget<Text>(
-        find.descendant(of: info, matching: find.byType(Text)),
+        find.descendant(of: info, matching: find.byType(Text), matchRoot: true),
       );
       expect(teks.data, '$kata 1  B ${f(0)}  T ${f(1)}  R ${f(2)}  P ${f(3)}');
     }

@@ -216,7 +216,7 @@ def k_ditembus(dd):
     for lvl,n in s:
         isi=[p for p in lama if abs(p[1]/lvl-1)<=0.011]
         if n>=2 and len(isi)>=2 and c[-1]>lvl*1.03 and max(h[:34])<=lvl*1.012:
-            return [(lvl,f"dulu resist · {n} sentuhan, kini di bawah harga","kanan")],[],[(p[0],"PT","a") for p in isi]+[(N-1,"acuan","b")]
+            return [(lvl,f"dulu resist · {n} sentuhan","kanan")],[],[(p[0],"PT","a") for p in isi]+[(N-1,"acuan","b")]
     return None
 def k_area(dd):
     pv=cari_pivot(dd["h"],dd["l"]); pt=[p for p in pv if p[2] and p[0]>4]

@@ -9,10 +9,14 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'data_teknikal.dart';
 import 'kartu_contoh.dart';
+import 'layer_crosshair_kartu.dart';
 import 'layer_crosshair_v2.dart';
 import 'logika_teknikal.dart';
 import 'model_contoh_v2.dart';
 import 'painter_grafik_v2.dart';
+
+/// Tinggi satu baris info crosshair.
+const double _tinggiBarisInfo = 15;
 
 /// Widget kartu versi 2.
 class TampilanKartuV2 extends StatefulWidget {
@@ -57,6 +61,14 @@ class _TampilanKartuV2State extends State<TampilanKartuV2> {
     super.dispose();
   }
 
+  /// Banyak baris info yang dipesan: 2 bila ada garis atau panel indikator.
+  int get _barisInfo =>
+      widget.grafik.any(
+        (g) => g.grafik.garis.isNotEmpty || g.grafik.panelBawah != null,
+      )
+      ? 2
+      : 1;
+
   /// Teks info grafik yang sedang ditunjuk; null bila tidak ada hover.
   String? _info() {
     for (final (k, n) in _indeks.indexed) {
@@ -79,7 +91,7 @@ class _TampilanKartuV2State extends State<TampilanKartuV2> {
       excludeSemantics: true,
       child: Container(
         key: ValueKey('kartu-teknikal-${k.id}'),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: UkuranKartuTeknikal.padding,
         decoration: BoxDecoration(
           color: ZyColors.panel,
           border: Border.all(color: ZyColors.line),
@@ -91,21 +103,39 @@ class _TampilanKartuV2State extends State<TampilanKartuV2> {
             KepalaKartuTeknikal(
               judul: k.judul,
               warna: warnaPeran(k.peran),
-              info: ListenableBuilder(
+              info: const SizedBox.shrink(),
+            ),
+            const SizedBox(height: 8),
+            // Baris info punya tempat sendiri di bawah judul (USULAN): di
+            // kartu tiga kolom angkanya tidak muat di samping judul. Tingginya
+            // tetap, jadi grafik tidak bergeser saat hover.
+            SizedBox(
+              height: _barisInfo * _tinggiBarisInfo,
+              child: ListenableBuilder(
                 listenable: Listenable.merge(_indeks),
                 builder: (context, _) {
                   final teks = _info();
                   return teks == null
                       ? const SizedBox.shrink()
-                      : BarisInfoCrosshair(teks);
+                      : Text(
+                          teks,
+                          key: const ValueKey('info-crosshair-kartu'),
+                          maxLines: _barisInfo,
+                          softWrap: false,
+                          style: ZyText.isiTabelAngka.copyWith(
+                            fontSize: 10.5,
+                            height: _tinggiBarisInfo / 10.5,
+                            color: warnaGarisCrosshair,
+                          ),
+                        );
                 },
               ),
             ),
             for (final (i, g) in widget.grafik.indexed) ...[
-              SizedBox(height: i == 0 ? 6 : 8),
+              SizedBox(height: i == 0 ? 6 : 18),
               if (g.grafik.judul case final judul?)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     judul,
                     style: ZyText.isiTabelRapat.copyWith(
@@ -122,15 +152,15 @@ class _TampilanKartuV2State extends State<TampilanKartuV2> {
               ),
             ],
             if (k.legenda.isNotEmpty) ...[
-              const SizedBox(height: 3),
+              const SizedBox(height: 10),
               _Legenda(k.legenda),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: UkuranKartuTeknikal.jarakTeks),
             Text(
               k.teks,
               style: ZyText.isiTabelRapat.copyWith(
                 color: ZyColors.textBright,
-                height: 1.45,
+                height: UkuranKartuTeknikal.tinggiBaris,
               ),
             ),
             if (volume != null) TeksVolumeKartu(volume),

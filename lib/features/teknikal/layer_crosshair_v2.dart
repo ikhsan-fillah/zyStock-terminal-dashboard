@@ -25,9 +25,10 @@ String namaPendekIndikator(NamaIndikator n) => switch (n) {
   NamaIndikator.rataVolume20 => 'Rata vol',
 };
 
-/// Baris info bar [i] (dihitung dari 1): buka, tertinggi, terendah, tutup,
-/// lalu nilai garis di panel harga dan deret panel bawah. Grafik mingguan
-/// memakai kata "Minggu" (USULAN). Semua 2 desimal; null "-".
+/// Info bar [i] (dihitung dari 1). Baris pertama: buka, tertinggi, terendah,
+/// tutup. Baris kedua (bila ada indikator): nilai garis di panel harga dan
+/// deret panel bawah. Grafik mingguan memakai kata "Minggu" (USULAN). Semua 2
+/// desimal; null "-".
 String teksInfoGrafikV2(GrafikContoh g, DeretGrafik d, int i) {
   final b = g.bar[i];
   final bagian = [
@@ -37,9 +38,10 @@ String teksInfoGrafikV2(GrafikContoh g, DeretGrafik d, int i) {
     'R ${formatDesimal(b.l, 2)}',
     'P ${formatDesimal(b.c, 2)}',
   ];
+  final indikator = <String>[];
   void tambah(NamaIndikator? nama, List<double?> nilai) {
     if (nama == null) return;
-    bagian.add('${namaPendekIndikator(nama)} ${formatDesimal(nilai[i], 2)}');
+    indikator.add('${namaPendekIndikator(nama)} ${formatDesimal(nilai[i], 2)}');
   }
 
   for (final (k, garis) in g.garis.indexed) {
@@ -53,7 +55,10 @@ String teksInfoGrafikV2(GrafikContoh g, DeretGrafik d, int i) {
     final batang = d.batang;
     if (batang != null) tambah(panel.batang?.indikator, batang);
   }
-  return bagian.join('  ');
+  return [
+    bagian.join('  '),
+    if (indikator.isNotEmpty) indikator.join('  '),
+  ].join('\n');
 }
 
 /// Painter lapisan crosshair satu grafik versi 2.

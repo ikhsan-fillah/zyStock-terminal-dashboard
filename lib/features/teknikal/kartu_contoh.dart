@@ -21,6 +21,22 @@ Color warnaPeran(PeranKartu peran) => switch (peran) {
   PeranKartu.perhatian => ZyColors.warn,
 };
 
+/// Jarak di dalam kartu versi 1 dan versi 2. USULAN: dilonggarkan dari
+/// artboard supaya nyaman dibaca.
+abstract final class UkuranKartuTeknikal {
+  /// Padding kartu.
+  static const EdgeInsets padding = EdgeInsets.fromLTRB(14, 14, 14, 16);
+
+  /// Jarak judul ke grafik.
+  static const double jarakGrafik = 12;
+
+  /// Jarak grafik (atau legenda) ke penjelasan.
+  static const double jarakTeks = 14;
+
+  /// Tinggi baris penjelasan.
+  static const double tinggiBaris = 1.65;
+}
+
 /// Widget kartu contoh. Nama berbeda dari model `KartuContoh` supaya tidak
 /// bentrok.
 class TampilanKartuContoh extends StatefulWidget {
@@ -63,7 +79,7 @@ class _TampilanKartuContohState extends State<TampilanKartuContoh> {
       excludeSemantics: true,
       child: Container(
         key: ValueKey('kartu-teknikal-${k.id}'),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: UkuranKartuTeknikal.padding,
         decoration: BoxDecoration(
           color: ZyColors.panel,
           border: Border.all(color: ZyColors.line),
@@ -82,14 +98,14 @@ class _TampilanKartuContohState extends State<TampilanKartuContoh> {
                     : BarisInfoCrosshair(teksInfoCrosshair(k, siap.deret, i)),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: UkuranKartuTeknikal.jarakGrafik),
             _GrafikKartu(siap: siap, indeks: _indeks),
-            const SizedBox(height: 8),
+            const SizedBox(height: UkuranKartuTeknikal.jarakTeks),
             Text(
               k.teks,
               style: ZyText.isiTabelRapat.copyWith(
                 color: ZyColors.textBright,
-                height: 1.45,
+                height: UkuranKartuTeknikal.tinggiBaris,
               ),
             ),
             if (volume != null) TeksVolumeKartu(volume),
@@ -158,9 +174,9 @@ class TeksVolumeKartu extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const SizedBox(height: 7),
+      const SizedBox(height: 12),
       const SizedBox(height: 1, child: CustomPaint(painter: _PemisahPutus())),
-      const SizedBox(height: 7),
+      const SizedBox(height: 12),
       Text.rich(
         TextSpan(
           children: [
@@ -174,7 +190,7 @@ class TeksVolumeKartu extends StatelessWidget {
         style: ZyText.isiTabelRapat.copyWith(
           fontSize: 11,
           color: ZyColors.dim,
-          height: 1.4,
+          height: 1.6,
         ),
       ),
     ],
