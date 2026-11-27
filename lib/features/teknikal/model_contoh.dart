@@ -444,7 +444,7 @@ HalamanContoh uraiHalamanContoh(
   } on FormatException catch (e) {
     throw GalatAsetContoh(berkas, '', 'bukan JSON yang valid (${e.message})');
   }
-  final p = _Pembaca(berkas, '', akar);
+  final p = PembacaJson(berkas, '', akar);
   final m = p.peta();
 
   final versi = p.anak('versi', m['versi']).bulat();
@@ -512,11 +512,11 @@ const Map<SubTabTeknikal, List<String>> _deretAcuan = {
   SubTabTeknikal.macd: ['garis', 'sinyal', 'histogram'],
 };
 
-KartuContoh _uraiKartu(_Pembaca pk, SubTabTeknikal subTab) {
+KartuContoh _uraiKartu(PembacaJson pk, SubTabTeknikal subTab) {
   final m = pk.peta();
   final id = pk.anak('id', m['id']).teks();
   // Lokasi galat berikutnya menyebut id supaya mudah dicari di JSON.
-  final p = _Pembaca(pk.berkas, '${pk.lokasi} ($id)', m);
+  final p = PembacaJson(pk.berkas, '${pk.lokasi} ($id)', m);
 
   final panel = p.anak('panel', m['panel']).pilihan(JenisPanel.values);
   if (!_panelSah[subTab]!.contains(panel)) {
@@ -524,28 +524,14 @@ KartuContoh _uraiKartu(_Pembaca pk, SubTabTeknikal subTab) {
   }
 
   final daftarBar = p.anak('bar', m['bar']).daftar();
-  final bar = <BarContoh>[];
-  for (var i = 0; i < daftarBar.length; i++) {
-    final pb = p.anak('bar[$i]', daftarBar[i]);
-    final angka = pb.daftar();
-    if (angka.length != 5) {
-      pb.galat('harus 5 angka [open, high, low, close, volume]');
-    }
-    final n = [for (var j = 0; j < 5; j++) pb.anak('[$j]', angka[j]).desimal()];
-    final b = BarContoh(n[0], n[1], n[2], n[3], n[4]);
-    if (b.h < (b.o > b.c ? b.o : b.c)) {
-      pb.galat('high lebih kecil dari open/close');
-    }
-    if (b.l > (b.o < b.c ? b.o : b.c)) {
-      pb.galat('low lebih besar dari open/close');
-    }
-    if (b.v < 0) pb.galat('volume negatif');
-    bar.add(b);
-  }
+  final bar = [
+    for (var i = 0; i < daftarBar.length; i++)
+      uraiBarContoh(p.anak('bar[$i]', daftarBar[i])),
+  ];
   if (bar.isEmpty) p.anak('bar', daftarBar).galat('tidak ada bar');
   final nBar = bar.length;
 
-  int indeks(_Pembaca pi) {
+  int indeks(PembacaJson pi) {
     final i = pi.bulat();
     if (i < 0 || i >= nBar) {
       pi.galat('indeks $i di luar rentang bar 0 sampai ${nBar - 1}');
@@ -684,15 +670,42 @@ KartuContoh _uraiKartu(_Pembaca pk, SubTabTeknikal subTab) {
   );
 }
 
-/// Pembaca satu nilai JSON beserta lokasinya, untuk pesan galat yang jelas.
-class _Pembaca {
-  const _Pembaca(this.berkas, this.lokasi, this.nilai);
+/// Membaca satu bar `[open, high, low, close, volume]` dan memeriksa urutan
+/// harganya. Dipakai parser versi 1 dan versi 2.
+BarContoh uraiBarContoh(PembacaJson pb) {
+  final angka = pb.daftar();
+  if (angka.length != 5) {
+    pb.galat('harus 5 angka [open, high, low, close, volume]');
+  }
+  final n = [for (var j = 0; j < 5; j++) pb.anak('[$j]', angka[j]).desimal()];
+  final b = BarContoh(n[0], n[1], n[2], n[3], n[4]);
+  if (b.h < (b.o > b.c ? b.o : b.c)) {
+    pb.galat('high lebih kecil dari open/close');
+  }
+  if (b.l > (b.o < b.c ? b.o : b.c)) {
+    pb.galat('low lebih besar dari open/close');
+  }
+  if (b.v < 0) pb.galat('volume negatif');
+  return b;
+}
 
+/// Pembaca satu nilai JSON beserta lokasinya, untuk pesan galat yang jelas.
+/// Dipakai parser versi 1 dan versi 2.
+class PembacaJson {
+  /// Membuat pembaca [nilai] di [lokasi] dalam file [berkas].
+  const PembacaJson(this.berkas, this.lokasi, this.nilai);
+
+  /// Nama file aset.
   final String berkas;
+
+  /// Lokasi di dalam JSON.
   final String lokasi;
+
+  /// Nilai mentah.
   final Object? nilai;
 
-  _Pembaca anak(String kunci, Object? v) => _Pembaca(
+  /// Pembaca untuk anak [kunci] bernilai [v].
+  PembacaJson anak(String kunci, Object? v) => PembacaJson(
     berkas,
     lokasi.isEmpty
         ? kunci

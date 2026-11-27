@@ -34,6 +34,12 @@ flutter:
     - assets/teknikal/contoh_chart.json
     - assets/teknikal/contoh_stoch_rsi.json
     - assets/teknikal/contoh_macd.json
+    - assets/teknikal/contoh_candlestick.json
+    - assets/teknikal/contoh_ma.json
+    - assets/teknikal/contoh_bav.json
+    - assets/teknikal/contoh_sr_pivot.json
+    - assets/teknikal/contoh_fibo.json
+    - assets/teknikal/contoh_mtf.json
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).
   fonts:
