@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import 'data_teknikal.dart';
 import 'kartu_contoh.dart';
@@ -191,7 +192,13 @@ class KerangkaHalamanTeknikal extends StatelessWidget {
     final kaki = catatanKaki;
     return SingleChildScrollView(
       key: ValueKey('gulir-teknikal-${sub.kode}'),
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      // Kanan dikurangi ruang scrollbar supaya jaraknya tetap 24.
+      padding: const EdgeInsets.fromLTRB(
+        24,
+        20,
+        24 - ZyScrollBehavior.ruang,
+        32,
+      ),
       child: LayoutBuilder(
         builder: (context, batas) {
           final kolom = UkuranHalamanTeknikal.kolom(sub, batas.maxWidth);

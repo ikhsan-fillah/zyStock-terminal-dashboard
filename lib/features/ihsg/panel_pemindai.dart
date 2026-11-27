@@ -17,6 +17,7 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
 import 'data_pemindai.dart';
@@ -104,7 +105,10 @@ class PanelPemindai extends ConsumerWidget {
             children: [
               const _BarFilter(),
               const SizedBox(height: 6),
-              _Header(urutan: urutan),
+              Padding(
+                padding: const EdgeInsets.only(right: ZyScrollBehavior.ruang),
+                child: _Header(urutan: urutan),
+              ),
               SizedBox(
                 height: barisTerlihat * tinggiBaris,
                 child: tampil.isEmpty
@@ -115,10 +119,12 @@ class PanelPemindai extends ConsumerWidget {
                           style: ZyText.catatan,
                         ),
                       )
-                    : ListView.builder(
-                        itemCount: tampil.length,
-                        itemExtent: tinggiBaris,
-                        itemBuilder: (_, i) => _Baris(baris: tampil[i]),
+                    : RuangGulirTetap(
+                        child: ListView.builder(
+                          itemCount: tampil.length,
+                          itemExtent: tinggiBaris,
+                          itemBuilder: (_, i) => _Baris(baris: tampil[i]),
+                        ),
                       ),
               ),
             ],

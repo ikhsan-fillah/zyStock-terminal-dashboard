@@ -190,8 +190,9 @@ void main() {
         await _bukaTab(tester, t);
         expect(tester.takeException(), isNull, reason: t);
       }
-      // Kolom tengah tab Broker pada lebar minimum (diterima Ikhsan).
-      expect(_ukuran(tester, _panel('BROKER · NET PER HARI')).width, 264);
+      // Kolom tengah tab Broker pada lebar minimum (diterima Ikhsan: 264;
+      // berkurang 8 oleh ruang scrollbar halaman, 28 Nov 2026).
+      expect(_ukuran(tester, _panel('BROKER · NET PER HARI')).width, 256);
     });
 
     testWidgets('Bollinger tersedia di Detail, tidak di Orbit (Utama sementara)', (tester) async {

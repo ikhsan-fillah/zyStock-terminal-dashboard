@@ -27,4 +27,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(bar, isNot(paints..rrect()));
   });
+
+  for (final (tinggi, lebar) in const [(4000.0, 792.0), (100.0, 800.0)]) {
+    testWidgets('isi setinggi $tinggi: lebar isi $lebar', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          scrollBehavior: const ZyScrollBehavior(),
+          home: SingleChildScrollView(
+            child: SizedBox(key: const ValueKey('isi'), height: tinggi),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byKey(const ValueKey('isi'))).width, lebar);
+    });
+  }
+
+  testWidgets('RuangGulirTetap menyisihkan ruang walau isi pendek', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        scrollBehavior: ZyScrollBehavior(),
+        home: RuangGulirTetap(
+          child: SingleChildScrollView(
+            child: SizedBox(key: ValueKey('isi'), height: 100),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byKey(const ValueKey('isi'))).width, 792);
+  });
 }
