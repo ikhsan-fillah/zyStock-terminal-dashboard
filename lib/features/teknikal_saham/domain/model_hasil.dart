@@ -31,13 +31,95 @@ enum KategoriTeknikal {
 }
 
 /// Kunci jenis kondisi yang terdeteksi.
-enum JenisKondisi { uptrend }
+enum JenisKondisi {
+  // Stoch RSI
+  stochKDiAtasD,
+  stochKDiBawahD,
+  stochKSamaD,
+  stochZonaAtas,
+  stochZonaTengah,
+  stochZonaBawah,
+  // MACD
+  macdDiAtasSinyal,
+  macdDiBawahSinyal,
+  macdSamaSinyal,
+  histogramMembesar,
+  histogramMengecil,
+  macdDiAtasNol,
+  macdDiBawahNol,
+  macdTepatNol,
+  // MA20 dan MA50
+  diAtasKeduaMa,
+  diBawahKeduaMa,
+  diAntaraMa,
+  ma20DiAtasMa50,
+  ma20DiBawahMa50,
+  ma20SamaMa50,
+  // Bollinger
+  bbDiAtasPitaAtas,
+  bbDekatPitaAtas,
+  bbDekatTengah,
+  bbDekatPitaBawah,
+  bbDiBawahPitaBawah,
+  // S/R
+  srDiAntara,
+  srDiAtasSemuaLevel,
+  srDiBawahSemuaLevel,
+  // Fibonacci
+  fiboAntaraLevel,
+  fiboLewatUjung,
+  fiboLewatAwal,
+  // Volume dan ATR
+  volumeTinggiCandleNaik,
+  volumeTinggiCandleTurun,
+  volumeTinggiTanpaArah,
+  volumeBiasa,
+  volumeTanpaRasio,
+  // Bentuk harga
+  uptrend,
+}
 
 /// Kunci syarat sebuah pola.
 enum KunciSyarat { puncakNaik, lembahNaik, diAtasMa50, ma20DiAtasMa50 }
 
 /// Kunci baris label-nilai di kartu.
-enum KunciUkuran { harga }
+enum KunciUkuran {
+  persenK,
+  persenD,
+  persilangan,
+  macd,
+  sinyal,
+  histogram,
+  close,
+  ma20,
+  ma50,
+  jarakMa20Persen,
+  persenB,
+  pitaAtas,
+  pitaTengah,
+  pitaBawah,
+  jarakTengahPersen,
+  lebarPitaPersen,
+  resist,
+  jarakResistPersen,
+  sentuhanResist,
+  support,
+  jarakSupportPersen,
+  sentuhanSupport,
+  ayunanAwal,
+  ayunanAkhir,
+  retracementPersen,
+  levelTerdekat,
+  levelTerdekatPersen,
+  jarakLevelPersen,
+  batasBawahPersen,
+  batasAtasPersen,
+  volumeLembar,
+  rataVolumeLembar,
+  rasioVolume,
+  atr14,
+  atrPersen,
+}
 
 /// Satu syarat pola. [inti] berarti wajib: pola tidak bermakna tanpanya.
 class Syarat {
