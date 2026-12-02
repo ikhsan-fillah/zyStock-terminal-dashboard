@@ -90,8 +90,16 @@ enum JenisKondisi {
   eveningStar,
   threeWhiteSoldiers,
   threeBlackCrows,
-  // Bentuk harga
+  // Bentuk harga (tahap 2)
   uptrend,
+  downtrend,
+  pullback,
+  breakout,
+  gap,
+  doubleTop,
+  doubleBottom,
+  tripleTop,
+  tripleBottom,
 }
 
 /// Kunci syarat sebuah pola.
@@ -101,6 +109,26 @@ enum KunciSyarat {
   lembahNaik,
   diAtasMa50,
   ma20DiAtasMa50,
+  puncakTurun,
+  lembahTurun,
+  diBawahMa50,
+  ma20DiBawahMa50,
+  strukturNaikSebelumnya,
+  turunDariPuncakAtr,
+  diAtasLembahTerakhir,
+  menembusLevel,
+  masihDiAtasLevel,
+  volumeTembusTinggi,
+  jarakDiAtasLevel,
+  celahAda,
+  celahBesar,
+  celahBelumTertutup,
+  titikSejajar,
+  lembahAntaraDalam,
+  puncakAntaraTinggi,
+  jarakTitikCukup,
+  tutupDiBawahPuncakTerendah,
+  tutupDiAtasDasarTertinggi,
   // Candlestick
   bodySangatKecil,
   bodyKecil,
@@ -175,6 +203,17 @@ enum KunciUkuran {
   rasioVolume,
   atr14,
   atrPersen,
+  // Bentuk harga
+  puncakTerakhir,
+  puncakSebelumnya,
+  lembahTerakhir,
+  lembahSebelumnya,
+  turunDariPuncakAtr,
+  levelTembus,
+  jarakDiAtasLevelPersen,
+  besarCelahPersen,
+  selisihTitikPersen,
+  kedalamanAntaraPersen,
 }
 
 /// Satu syarat pola. [inti] berarti wajib: pola tidak bermakna tanpanya.
