@@ -29,6 +29,7 @@ import 'package:zystock/features/detail/pemilih_keadaan_broker.dart';
 import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/utama/teknikal/panel_teknikal.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
+import 'package:zystock/features/teknikal_saham/tampilan/halaman_teknikal_saham.dart';
 
 import '../shell/fake_harga.dart';
 
@@ -124,6 +125,20 @@ void main() {
       await _bukaTab(tester, 'Fundamental');
       ada(['FUNDAMENTAL · RINGKAS']);
       expect(find.byType(PanelMlRiwayat), findsNothing);
+    });
+
+    testWidgets('tinggi area: tiga tab 420, Teknikal saham mengikuti isinya',
+        (tester) async {
+      await _bukaDetail(tester, ukuran: const Size(1440, 2000));
+      for (final t in ['Broker', 'Analisa', 'Fundamental']) {
+        await _bukaTab(tester, t);
+        expect(_ukuran(tester, find.byType(AreaTabDetail)).height, 420,
+            reason: t);
+      }
+      await _bukaTab(tester, 'Teknikal saham');
+      expect(find.byType(HalamanTeknikalSaham), findsOneWidget);
+      expect(
+          _ukuran(tester, find.byType(AreaTabDetail)).height, greaterThan(420));
     });
 
     testWidgets('tata letak kanvas 1440: baris 1 830, bilah tab 30, area 420',

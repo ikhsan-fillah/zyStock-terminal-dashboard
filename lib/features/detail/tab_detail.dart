@@ -237,23 +237,28 @@ class _TombolTab extends StatelessWidget {
   }
 }
 
-/// Isi tab terpilih, setinggi [UkuranTabDetail.tinggiArea]. Panel menggulir di
-/// dalam dirinya sendiri.
+/// Isi tab terpilih. Broker, Analisa, dan Fundamental setinggi
+/// [UkuranTabDetail.tinggiArea] dan panelnya menggulir di dalam dirinya
+/// sendiri. Teknikal saham mengikuti panjang isinya (permintaan Ikhsan
+/// 3 Des 2026: sembilan kartu sulit dianalisa bila dibatasi 420 px); halaman
+/// Detail yang menggulir.
 class AreaTabDetail extends ConsumerWidget {
   /// Membuat area tab.
   const AreaTabDetail({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SizedBox(
-      height: UkuranTabDetail.tinggiArea,
-      child: switch (ref.watch(tabDetailProvider)) {
-        TabDetail.broker => const _TabBroker(),
-        TabDetail.analisa => const _TabAnalisa(),
-        TabDetail.fundamental => const _TabFundamental(),
-        TabDetail.teknikalSaham => const HalamanTeknikalSaham(),
-      },
-    );
+    return switch (ref.watch(tabDetailProvider)) {
+      TabDetail.teknikalSaham => const HalamanTeknikalSaham(),
+      final tab => SizedBox(
+        height: UkuranTabDetail.tinggiArea,
+        child: switch (tab) {
+          TabDetail.broker => const _TabBroker(),
+          TabDetail.analisa => const _TabAnalisa(),
+          _ => const _TabFundamental(),
+        },
+      ),
+    };
   }
 }
 

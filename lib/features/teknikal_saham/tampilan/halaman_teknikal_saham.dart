@@ -35,8 +35,8 @@ int kolomUntuk(double lebar) => lebar >= lebarDuaKolom
 
 /// Isi sub tab "Teknikal saham" (7l dan 7m) untuk saham terpilih: tag status
 /// dan tanggal, panel Rangkuman, sembilan kartu, dan peringatan tetap di
-/// bawah. Isi menggulir di dalam area setinggi tab (USULAN: opsi A tata letak
-/// 420 px, belum diputuskan Ikhsan).
+/// bawah. Tinggi mengikuti isi (permintaan Ikhsan 3 Des 2026); halaman Detail
+/// yang menggulir, bukan panel ini.
 class HalamanTeknikalSaham extends ConsumerWidget {
   /// Membuat halaman.
   const HalamanTeknikalSaham({super.key});
@@ -145,7 +145,6 @@ class _IsiHalaman extends StatelessWidget {
     final basi = hasil.status == FreshnessStatus.basi;
     return LayoutBuilder(
       builder: (context, batas) {
-        // Tinggi yang tersedia di panel: isi menggulir, peringatan tetap.
         const jarak = 12.0;
         final lebar = batas.maxWidth - 2 * jarak;
         final kolom = kolomUntuk(lebar);

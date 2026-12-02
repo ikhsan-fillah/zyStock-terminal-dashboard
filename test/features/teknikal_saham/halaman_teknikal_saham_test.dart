@@ -71,10 +71,8 @@ Future<ProviderContainer> buka(
       container: container,
       child: MaterialApp(
         home: Scaffold(
-          body: SizedBox(
-            height: 420,
-            width: lebar,
-            child: const HalamanTeknikalSaham(),
+          body: SingleChildScrollView(
+            child: SizedBox(width: lebar, child: const HalamanTeknikalSaham()),
           ),
         ),
       ),
@@ -190,7 +188,7 @@ void main() {
           container: c,
           child: const MaterialApp(
             home: Scaffold(
-              body: SizedBox(height: 420, child: HalamanTeknikalSaham()),
+              body: SingleChildScrollView(child: HalamanTeknikalSaham()),
             ),
           ),
         ),
