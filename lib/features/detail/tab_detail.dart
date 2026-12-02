@@ -1,5 +1,5 @@
 /// Bilah tab dan isi tab di bawah chart Detail (revisi 25 Nov 2026, D1):
-/// Broker, Analisa, Fundamental. Hanya satu isi tab yang dibangun pada satu
+/// Broker, Analisa, Fundamental, dan Teknikal saham (1 Des 2026). Hanya satu isi tab yang dibangun pada satu
 /// waktu, dan pergantian tab tidak membangun ulang baris chart di atasnya.
 library;
 
@@ -16,6 +16,7 @@ import '../berita/panel_berita.dart';
 import '../fundamental/ringkas_fundamental.dart';
 import '../fundamental/ringkas_profil.dart';
 import '../swing/panel_swing_ringkas.dart';
+import '../teknikal_saham/tampilan/halaman_teknikal_saham.dart';
 import 'broker/panel_big_ritel.dart';
 import 'broker/panel_net_per_hari.dart';
 import 'broker_flow/panel_broker_flow.dart';
@@ -33,7 +34,13 @@ enum TabDetail {
   analisa('Analisa', 'Analisa swing Claude, riwayat ML, dan berita'),
 
   /// Ringkasan fundamental.
-  fundamental('Fundamental', 'Ringkasan fundamental dan profil pemegang saham');
+  fundamental('Fundamental', 'Ringkasan fundamental dan profil pemegang saham'),
+
+  /// Kondisi teknikal otomatis dari sembilan kategori (1 Des 2026).
+  teknikalSaham(
+    'Teknikal saham',
+    'Kondisi teknikal otomatis dari harga harian, edukatif',
+  );
 
   const TabDetail(this.label, this.petunjuk);
 
@@ -244,6 +251,7 @@ class AreaTabDetail extends ConsumerWidget {
         TabDetail.broker => const _TabBroker(),
         TabDetail.analisa => const _TabAnalisa(),
         TabDetail.fundamental => const _TabFundamental(),
+        TabDetail.teknikalSaham => const HalamanTeknikalSaham(),
       },
     );
   }

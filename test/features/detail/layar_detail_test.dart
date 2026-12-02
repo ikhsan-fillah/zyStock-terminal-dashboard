@@ -458,7 +458,7 @@ void main() {
 
 void _tabBawah() {
   group('bilah tab Detail (D1)', () {
-    testWidgets('tiga tab, bawaan Broker, petunjuk ikut berubah',
+    testWidgets('empat tab, bawaan Broker, petunjuk ikut berubah',
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       expect(_tabAktif(tester), TabDetail.broker);
@@ -506,9 +506,11 @@ void _tabBawah() {
       await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.fundamental);
       await tekan(LogicalKeyboardKey.arrowRight);
+      expect(_tabAktif(tester), TabDetail.teknikalSaham);
+      await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.broker);
       await tekan(LogicalKeyboardKey.arrowLeft);
-      expect(_tabAktif(tester), TabDetail.fundamental);
+      expect(_tabAktif(tester), TabDetail.teknikalSaham);
     });
 
     testWidgets('semantik: peran tab dan status terpilih', (tester) async {
