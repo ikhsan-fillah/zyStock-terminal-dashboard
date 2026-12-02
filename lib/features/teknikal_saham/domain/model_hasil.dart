@@ -75,15 +75,71 @@ enum JenisKondisi {
   volumeTinggiTanpaArah,
   volumeBiasa,
   volumeTanpaRasio,
+  // Candlestick
+  doji,
+  spinningTop,
+  marubozu,
+  hammer,
+  hangingMan,
+  invertedHammer,
+  shootingStar,
+  bullishEngulfing,
+  bearishEngulfing,
+  harami,
+  morningStar,
+  eveningStar,
+  threeWhiteSoldiers,
+  threeBlackCrows,
   // Bentuk harga
   uptrend,
 }
 
 /// Kunci syarat sebuah pola.
-enum KunciSyarat { puncakNaik, lembahNaik, diAtasMa50, ma20DiAtasMa50 }
+enum KunciSyarat {
+  // Bentuk harga
+  puncakNaik,
+  lembahNaik,
+  diAtasMa50,
+  ma20DiAtasMa50,
+  // Candlestick
+  bodySangatKecil,
+  bodyKecil,
+  bayanganAtasSepanjangBody,
+  bayanganBawahSepanjangBody,
+  bodyHampirPenuh,
+  turunSebelumPola,
+  naikSebelumPola,
+  bayanganBawahPanjang,
+  bayanganAtasPanjang,
+  bayanganAtasPendek,
+  bayanganBawahPendek,
+  bodyTidakTerlaluKecil,
+  warnaBerbalikNaik,
+  warnaBerbalikTurun,
+  bodyMenelan,
+  bodyLebihBesar,
+  bodyDiDalam,
+  bodyLebihKecil,
+  bodySebelumnyaBesar,
+  barPertamaTurunBesar,
+  barPertamaNaikBesar,
+  barTengahKecil,
+  barTengahDiBawah,
+  barTengahDiAtas,
+  barAkhirNaikMelewatiTengah,
+  barAkhirTurunMelewatiTengah,
+  tigaBarNaik,
+  tigaBarTurun,
+  tutupMakinTinggi,
+  tutupMakinRendah,
+  bukaDiDalamBodySebelumnya,
+  bodyBesar,
+  bayanganUjungPendek,
+}
 
 /// Kunci baris label-nilai di kartu.
 enum KunciUkuran {
+  akhirPola,
   persenK,
   persenD,
   persilangan,
