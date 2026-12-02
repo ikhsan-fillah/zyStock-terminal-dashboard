@@ -55,6 +55,8 @@ JenisKondisi zonaStoch(double k) => k > 80
         ? JenisKondisi.stochZonaBawah
         : JenisKondisi.stochZonaTengah;
 
+/// Arah kategori: %K di atas %D naik, di bawah turun, sama netral (USULAN,
+/// bagian 3.3; belum disetujui Ikhsan). Ambang zona 80 dan 20 juga USULAN.
 HasilKategori hitungKategoriStochRsi(List<PriceBar> bar) {
   const kategori = KategoriTeknikal.stochRsi;
   final kurang = cekKecukupan(kategori, bar.length);
@@ -94,6 +96,8 @@ HasilKategori hitungKategoriStochRsi(List<PriceBar> bar) {
 
 // ---- MACD ----
 
+/// Arah kategori: tanda histogram, di atas nol naik, di bawah nol turun, nol
+/// netral (USULAN, bagian 3.4; belum disetujui Ikhsan).
 HasilKategori hitungKategoriMacd(List<PriceBar> bar) {
   const kategori = KategoriTeknikal.macd;
   final kurang = cekKecukupan(kategori, bar.length);
@@ -163,6 +167,8 @@ JenisKondisi posisiMa(double close, double ma20, double ma50) {
   return JenisKondisi.diAntaraMa;
 }
 
+/// Arah kategori: di atas MA20 dan MA50 naik, di bawah keduanya turun, selain
+/// itu netral (USULAN, bagian 3.6; belum disetujui Ikhsan).
 HasilKategori hitungKategoriMa(List<PriceBar> bar) {
   const kategori = KategoriTeknikal.ma;
   final kurang = cekKecukupan(kategori, bar.length);
@@ -276,6 +282,8 @@ HasilSr srDari(List<PriceBar> bar) => hitungSupportResist(
 
 /// Level dari pivot swing app, BUKAN pivot klasik (berbeda dari artboard 7l).
 /// Jarak = (level - close) / close dalam persen.
+/// Arah kategori: ada support dan resist netral, di atas semua level naik, di
+/// bawah semua level turun (USULAN, bagian 3.8; belum disetujui Ikhsan).
 HasilKategori hitungKategoriSr(List<PriceBar> bar, HasilSr sr) {
   const kategori = KategoriTeknikal.srPivot;
   final kurang = cekKecukupan(kategori, bar.length);
@@ -433,6 +441,8 @@ JenisKondisi kondisiVolume(double? rasio, double open, double close) {
 /// Volume disimpan dalam LEMBAR; tampilan mengubahnya ke lot. Rata-rata 20
 /// termasuk bar terakhir; satu saja volume kosong di jendela itu membuat
 /// rata-rata dan rasio kosong, tidak ditambal.
+/// Arah kategori: rasio volume >= 1,5 dan candle naik naik, candle turun turun,
+/// selain itu netral (USULAN, bagian 3.10; belum disetujui Ikhsan).
 HasilKategori hitungKategoriVolumeAtr(List<PriceBar> bar) {
   const kategori = KategoriTeknikal.volumeAtr;
   final kurang = cekKecukupan(kategori, bar.length);

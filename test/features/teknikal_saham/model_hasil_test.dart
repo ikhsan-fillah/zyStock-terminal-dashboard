@@ -9,34 +9,35 @@ KondisiTerdeteksi kondisi({
   ArahKondisi arah = ArahKondisi.naik,
   KeyakinanPola? keyakinan,
   int? indeksAkhir,
-}) =>
-    KondisiTerdeteksi(
-      jenis: JenisKondisi.uptrend,
-      arah: arah,
-      keyakinan: keyakinan,
-      indeksAkhir: indeksAkhir,
-    );
+}) => KondisiTerdeteksi(
+  jenis: JenisKondisi.uptrend,
+  arah: arah,
+  keyakinan: keyakinan,
+  indeksAkhir: indeksAkhir,
+);
 
-Cocok cocok(KategoriTeknikal k, ArahKondisi arah) =>
-    Cocok(k, kondisi: [kondisi(arah: arah)], arahKategori: arah);
+Cocok cocok(KategoriTeknikal k, ArahKondisi arah) => Cocok(
+  k,
+  kondisi: [kondisi(arah: arah)],
+  arahKategori: arah,
+);
 
 /// Sembilan hasil [TidakAda], dengan sebagian diganti.
 Map<KategoriTeknikal, HasilKategori> sembilan([
   List<HasilKategori> ganti = const [],
-]) =>
-    {
-      for (final k in KategoriTeknikal.values) k: TidakAda(k),
-      for (final h in ganti) h.kategori: h,
-    };
+]) => {
+  for (final k in KategoriTeknikal.values) k: TidakAda(k),
+  for (final h in ganti) h.kategori: h,
+};
 
 List<Syarat> syarat(List<bool> terpenuhi, {Set<int> inti = const {}}) => [
-      for (var i = 0; i < terpenuhi.length; i++)
-        Syarat(
-          KunciSyarat.values[i],
-          terpenuhi: terpenuhi[i],
-          inti: inti.contains(i),
-        ),
-    ];
+  for (var i = 0; i < terpenuhi.length; i++)
+    Syarat(
+      KunciSyarat.values[i],
+      terpenuhi: terpenuhi[i],
+      inti: inti.contains(i),
+    ),
+];
 
 void main() {
   group('kecukupan data', () {
@@ -90,31 +91,37 @@ void main() {
 
   group('maksimal 3 kondisi', () {
     test('tinggi dulu, lalu yang paling baru', () {
-      final sedangBaru =
-          kondisi(keyakinan: KeyakinanPola.sedang, indeksAkhir: 9);
-      final tinggiLama =
-          kondisi(keyakinan: KeyakinanPola.tinggi, indeksAkhir: 2);
-      final tinggiBaru =
-          kondisi(keyakinan: KeyakinanPola.tinggi, indeksAkhir: 8);
-      final sedangLama =
-          kondisi(keyakinan: KeyakinanPola.sedang, indeksAkhir: 1);
-      expect(
-        pilihTigaPola([sedangBaru, tinggiLama, tinggiBaru, sedangLama]),
-        [tinggiBaru, tinggiLama, sedangBaru],
+      final sedangBaru = kondisi(
+        keyakinan: KeyakinanPola.sedang,
+        indeksAkhir: 9,
       );
+      final tinggiLama = kondisi(
+        keyakinan: KeyakinanPola.tinggi,
+        indeksAkhir: 2,
+      );
+      final tinggiBaru = kondisi(
+        keyakinan: KeyakinanPola.tinggi,
+        indeksAkhir: 8,
+      );
+      final sedangLama = kondisi(
+        keyakinan: KeyakinanPola.sedang,
+        indeksAkhir: 1,
+      );
+      expect(pilihTigaPola([sedangBaru, tinggiLama, tinggiBaru, sedangLama]), [
+        tinggiBaru,
+        tinggiLama,
+        sedangBaru,
+      ]);
     });
 
     test('Cocok menolak 0, 4, dan keyakinan rendah', () {
       Cocok buat(List<KondisiTerdeteksi> isi) => Cocok(
-            KategoriTeknikal.ma,
-            kondisi: isi,
-            arahKategori: ArahKondisi.netral,
-          );
-      expect(() => buat([]), throwsArgumentError);
-      expect(
-        () => buat(List.filled(4, kondisi())),
-        throwsArgumentError,
+        KategoriTeknikal.ma,
+        kondisi: isi,
+        arahKategori: ArahKondisi.netral,
       );
+      expect(() => buat([]), throwsArgumentError);
+      expect(() => buat(List.filled(4, kondisi())), throwsArgumentError);
       expect(
         () => buat([kondisi(keyakinan: KeyakinanPola.rendah)]),
         throwsArgumentError,
@@ -134,10 +141,7 @@ void main() {
           const Galat(KategoriTeknikal.fibo, pesan: 'x'),
         ]).values,
       );
-      expect(
-        r,
-        const Ringkasan(naik: 2, turun: 1, netral: 4, dataKurang: 2),
-      );
+      expect(r, const Ringkasan(naik: 2, turun: 1, netral: 4, dataKurang: 2));
       expect(r.total, 9);
     });
   });
@@ -153,13 +157,12 @@ void main() {
       DateTime? bar,
       DateTime? acuan,
       bool dimatikan = false,
-    }) =>
-        statusTeknikal(
-          hasil: hasil.values,
-          tanggalBarTerakhir: bar,
-          hariBursaTerakhir: acuan ?? senin,
-          dimatikan: dimatikan,
-        );
+    }) => statusTeknikal(
+      hasil: hasil.values,
+      tanggalBarTerakhir: bar,
+      hariBursaTerakhir: acuan ?? senin,
+      dimatikan: dimatikan,
+    );
 
     test('segar', () {
       expect(status(sembilan(), bar: senin), FreshnessStatus.segar);
@@ -171,10 +174,7 @@ void main() {
     });
 
     test('sebagian: ada data kurang atau galat, tidak semua', () {
-      expect(
-        status(sembilan([kurang]), bar: senin),
-        FreshnessStatus.sebagian,
-      );
+      expect(status(sembilan([kurang]), bar: senin), FreshnessStatus.sebagian);
       expect(
         status(
           sembilan([const Galat(KategoriTeknikal.fibo, pesan: 'x')]),
@@ -239,23 +239,29 @@ void main() {
     });
   });
 
-  test('logika domain tidak mengimpor Flutter atau klien Supabase', () {
-    final berkas = Directory('lib/features/teknikal_saham/domain')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'));
-    expect(berkas, isNotEmpty);
-    for (final f in berkas) {
-      final impor = f
-          .readAsLinesSync()
-          .where((b) => b.startsWith('import ') || b.startsWith('export '));
-      for (final b in impor) {
-        expect(
-          b,
-          isNot(anyOf(contains('package:flutter'), contains('supabase'))),
-          reason: f.path,
+  test(
+    'logika domain dan teks tidak mengimpor Flutter atau klien Supabase',
+    () {
+      final berkas = [
+        for (final d in ['domain', 'teks'])
+          ...Directory('lib/features/teknikal_saham/$d')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.dart')),
+      ];
+      expect(berkas, isNotEmpty);
+      for (final f in berkas) {
+        final impor = f.readAsLinesSync().where(
+          (b) => b.startsWith('import ') || b.startsWith('export '),
         );
+        for (final b in impor) {
+          expect(
+            b,
+            isNot(anyOf(contains('package:flutter'), contains('supabase'))),
+            reason: f.path,
+          );
+        }
       }
-    }
-  });
+    },
+  );
 }
