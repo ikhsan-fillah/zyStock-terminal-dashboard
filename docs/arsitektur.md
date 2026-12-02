@@ -37,7 +37,7 @@ Repositori (lib/data/repositories)
 | `lib/data/supabase` | Inisialisasi klien (P4) |
 | `lib/data/models` | Model bertipe dari kontrak data |
 | `lib/data/repositories` | Antarmuka, implementasi live, implementasi contoh, provider |
-| `lib/features/{shell,utama,watchlist,detail,swing,berita,teknikal}` | Layar dan provider per fitur |
+| `lib/features/{shell,utama,watchlist,detail,swing,berita,teknikal,teknikal_saham}` | Layar dan provider per fitur |
 | `lib/ui/tema`, `lib/ui/komponen` | Token (`ZyColors`, `ZyText`), `buatTemaZy()`, `ZyScrollBehavior`; komponen bersama `Zy*` (lihat bagian Design system) |
 | `test/` | Cermin `lib/`, plus `test/kebijakan/` untuk pemindai kode |
 | `tool/`, `scripts/` | Skrip pendukung |
@@ -235,3 +235,11 @@ Langkah ukur untuk Ikhsan:
 - **Painter v2** (`painter_grafik_v2.dart`): satu `CustomPainter` untuk candle, volume, garis, pita, level, anotasi, dan panel bawah dalam satu kanvas; tinggi dari `tinggiGrafikV2`. Painter v1 dan painter Utama tidak diubah. Crosshair di `layer_crosshair_v2.dart`, lapisan terpisah per grafik.
 - **Halaman v2** (`halaman_v2.dart`, `kartu_v2.dart`) memakai susunan yang sama dengan v1 (`KerangkaHalamanTeknikal`).
 - **Perbedaan dari desain dan dokumen** dicatat di `lib/features/teknikal/README.md`.
+
+## Teknikal saham (sub tab Detail, 1 sampai 2 Des 2026, ts01 sampai ts08)
+- **Lokasi:** `lib/features/teknikal_saham/` (README di folder itu memuat daftar berkas, aturan, dan keterbatasan). Tab keempat di `TabDetail` (satu entri enum dan satu cabang `switch` di `AreaTabDetail`); selain itu Detail tidak diubah.
+- **Lapisan:** `domain/` (logika murni, satu fungsi `hitungTeknikalSaham`), `teks/` (semua kalimat Bahasa Indonesia, terpisah dari logika), `adaptor/` (hasil ke `GrafikContoh` dan `DeretGrafik`, dipakai `PainterGrafikV2` yang sudah ada), `tampilan/` (kartu dan halaman). Tiga lapisan pertama tidak mengimpor Flutter atau Supabase (dijaga tes).
+- **Sumber:** `dataChartProvider` (bar Detail); tidak ada kueri atau tabel baru. `hasilTeknikalSahamProvider` memoisasi per (kode, tanggal bar terakhir, hari bursa terakhir, jumlah bar). Hari bursa terakhir dari `hariBursaSeharusnya(waktuSekarangProvider)`.
+- **Kecukupan data:** tiap kategori punya bar minimum (USULAN, `aturan_umum.dart`): Bentuk harga 60, Stoch RSI 34, MACD 35, Candlestick 10, MA 50, Bollinger 20, S/R 7, Fibonacci 60, Volume dan ATR 20; di bawahnya `DataKurang(butuh, punya)`, tidak pernah angka tebakan.
+- **Status:** satu enum proyek; `basi` menang atas `sebagian`; `dimatikan` hanya parameter (belum ada saklar pengaturan).
+- **Tata letak:** opsi A (gulir di 420 px, 3/2/1 kolom menurut lebar isi 1100 dan 800), USULAN.
