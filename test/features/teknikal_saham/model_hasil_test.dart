@@ -243,7 +243,7 @@ void main() {
     'logika domain dan teks tidak mengimpor Flutter atau klien Supabase',
     () {
       final berkas = [
-        for (final d in ['domain', 'teks'])
+        for (final d in ['domain', 'teks', 'adaptor'])
           ...Directory('lib/features/teknikal_saham/$d')
               .listSync(recursive: true)
               .whereType<File>()
