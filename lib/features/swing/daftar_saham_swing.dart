@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/permintaan.dart';
@@ -132,12 +133,17 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 30),
-              child: _galat == null
-                  ? const SizedBox.shrink()
-                  : Text(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_galat != null)
+                    Text(
                       _galat!,
                       style: ZyText.catatan.copyWith(color: ZyColors.tagNegFg),
                     ),
+                  const _BarisAntrean(),
+                ],
+              ),
             ),
           ),
           const _JudulKolomDaftar(),
@@ -158,6 +164,81 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
   }
 }
 
+/// Satu baris antrean "perlu keputusan" di bawah kotak cari: jumlah saham dan
+/// tombol "Salin permintaan" yang menyalin SATU kalimat berisi semua kodenya.
+/// Antrean kosong tertulis "Tidak ada" (USULAN; artboard 3b belum dicocokkan).
+/// Status yang belum terbaca atau gagal dibaca tidak ditulis "Tidak ada".
+class _BarisAntrean extends ConsumerStatefulWidget {
+  const _BarisAntrean();
+
+  @override
+  ConsumerState<_BarisAntrean> createState() => _BarisAntreanState();
+}
+
+class _BarisAntreanState extends ConsumerState<_BarisAntrean> {
+  /// Hasil penyalinan terakhir; null sebelum pernah menyalin.
+  bool? _tersalin;
+
+  Future<void> _salin(List<String> kode, DateTime tanggal) async {
+    final ok = await salinAntrean(kode, tanggal);
+    if (!mounted) return;
+    setState(() => _tersalin = ok);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dasar = ref.watch(swingStatusDasarProvider);
+    final antrean = ref.watch(antreanSwingProvider);
+    final tanggal = ref.watch(tanggalAcuanProvider);
+    final kode = {for (final a in antrean) a.ticker}.toList()..sort();
+
+    final String teks;
+    final Color warna;
+    if (dasar.hasError) {
+      teks = 'Status swing gagal dibaca';
+      warna = ZyColors.tagNegFg;
+    } else if (!dasar.hasValue) {
+      teks = 'Perlu keputusan: $teksKosong';
+      warna = ZyColors.dim;
+    } else if (kode.isEmpty) {
+      teks = 'Perlu keputusan: Tidak ada';
+      warna = ZyColors.dim;
+    } else {
+      teks = 'Perlu keputusan: ${formatInt(kode.length)} saham';
+      warna = ZyColors.warn;
+    }
+    final adaTombol = kode.isNotEmpty;
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              _tersalin == null || !adaTombol
+                  ? teks
+                  : (_tersalin! ? '$teks · tersalin ✓' : '$teks · gagal salin'),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: ZyText.isiTabelRapat.copyWith(color: warna),
+            ),
+          ),
+        ),
+        if (adaTombol) ...[
+          const SizedBox(width: 6),
+          ZyButton(
+            label: 'Salin permintaan',
+            kecil: true,
+            semanticLabel:
+                'Salin permintaan analisa baru untuk ${kode.join(', ')}',
+            onPressed: tanggal == null ? null : () => _salin(kode, tanggal),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _BarisSaham extends ConsumerWidget {
   const _BarisSaham({required this.kode});
 
@@ -167,6 +248,9 @@ class _BarisSaham extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider) == kode;
     final analisa = ref.watch(swingTerbaruProvider(kode)).value;
+    final lihatStatus = analisa == null
+        ? null
+        : ref.watch(statusAnalisaSwingProvider(analisa.id));
     final diminta = ref.watch(permintaanMenungguProvider(kode)) != null;
     UmurAnalisa? umur;
     if (analisa != null) {
@@ -182,11 +266,12 @@ class _BarisSaham extends ConsumerWidget {
       }
     }
 
-    // Sub teks dan tag, sama dengan kanvas: "14 Nov · 2 hari bursa lalu" dan
-    // "2 HARI" (hijau; amber bila 3 hari bursa atau lebih), "BARU" bila hari
-    // ini, "DIMINTA" bila permintaan sudah disalin, "BELUM" bila belum pernah.
+    // Sub teks dan tag: "14 Nov · 2 hari bursa lalu" dengan tag STATUS SENTUHAN
+    // (MENUNGGU, ENTRY, TP1, ...; "Belum dievaluasi" bila belum ada baris
+    // status), "BARU" bila hari ini, "DIMINTA" bila permintaan sudah disalin,
+    // "BELUM" bila belum pernah dianalisa.
     final String sub;
-    final ZyTag tag;
+    final Widget tag;
     final String ringkasUmur;
     if (analisa != null) {
       final tgl = tanggalPendek(analisa.tanggal);
@@ -213,11 +298,8 @@ class _BarisSaham extends ConsumerWidget {
       } else {
         final n = umur.hariBursa;
         sub = '$tgl · $n hari bursa lalu';
-        tag = ZyTag(
-          n >= 3 ? ZyTagVarian.sebagian : ZyTagVarian.segar,
-          label: '$n HARI',
-        );
-        ringkasUmur = '$n hari bursa';
+        tag = TagStatusSwing(lihatStatus!);
+        ringkasUmur = '$n hari bursa, ${TagStatusSwing.ringkas(lihatStatus)}';
       }
     } else if (diminta) {
       sub = 'menunggu dijalankan manual';

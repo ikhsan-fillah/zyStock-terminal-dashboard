@@ -44,3 +44,31 @@ String bangunKalimatPermintaan(
       'dasar argumen per sumber, dan syarat batal. '
       'Simpan hasilnya ke $targetSimpan. $rincianSimpanSwing';
 }
+
+/// Membangun SATU kalimat permintaan untuk antrean "perlu keputusan": analisa
+/// BARU (tanggal baru, tidak menimpa yang lama) untuk semua [kode] sekaligus.
+/// Kalimat inti adalah USULAN (3 Des 2026). Kode dinormalkan ke huruf besar,
+/// dibuang bila kembar, dan diurutkan. [kode] kosong menghasilkan teks kosong
+/// (tidak ada yang diminta).
+///
+/// Bagian simpan memakai [rincianSimpanSwing] apa adanya. USULAN: di Tahap B
+/// rincian itu diperbarui supaya `arah`, `level_batal`, dan `menggantikan_id`
+/// ikut diisi; sebelum kolomnya ada, penyimpanan hanya mengenal kolom lama.
+String bangunKalimatAntrean(
+  Iterable<String> kode,
+  DateTime tanggalPenutupan, {
+  String targetSimpan = targetSimpanSwing,
+}) {
+  final daftar = {for (final k in kode) k.trim().toUpperCase()}
+    ..remove('');
+  if (daftar.isEmpty) return '';
+  final urut = daftar.toList()..sort();
+  final tanggal = formatTanggal(tanggalPenutupan);
+  return 'Buat analisa swing baru (tanggal baru, jangan menimpa yang lama) '
+      'untuk ${urut.join(', ')} dari data zyStock per penutupan $tanggal: '
+      'harga Yahoo, skor ML model aktif, dan broker summary bila ada. Beri '
+      'arah (naik, sideways, atau turun), zona entry, stop loss, TP1, TP2, '
+      'tingkat keyakinan, dasar argumen per sumber, dan syarat batal. '
+      'Simpan hasilnya ke $targetSimpan. Untuk tiap kode: '
+      '$rincianSimpanSwing';
+}

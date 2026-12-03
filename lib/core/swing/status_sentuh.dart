@@ -13,45 +13,58 @@ import 'package:flutter/foundation.dart' show debugPrint;
 /// artinya status sentuhan, bukan status data.
 enum StatusSentuh {
   /// Harga belum masuk zona entry.
-  menungguEntry('menunggu_entry', 'MENUNGGU', false),
+  menungguEntry('menunggu_entry', 'MENUNGGU', 'Menunggu entry', false),
 
   /// Zona entry tersentuh.
-  entryTersentuh('entry_tersentuh', 'ENTRY', false),
+  entryTersentuh('entry_tersentuh', 'ENTRY', 'Entry tersentuh', false),
 
   /// TP1 tersentuh.
-  tp1Tersentuh('tp1_tersentuh', 'TP1', true),
+  tp1Tersentuh('tp1_tersentuh', 'TP1', 'TP1 tersentuh', true),
 
   /// TP2 tersentuh.
-  tp2Tersentuh('tp2_tersentuh', 'TP2', true),
+  tp2Tersentuh('tp2_tersentuh', 'TP2', 'TP2 tersentuh', true),
 
   /// SL tersentuh.
-  slTersentuh('sl_tersentuh', 'SL', true),
+  slTersentuh('sl_tersentuh', 'SL', 'SL tersentuh', true),
 
   /// TP tersentuh sebelum zona entry (keputusan Ikhsan 3 Des 2026: setup yang
   /// terlewat, bukan TP tercapai).
-  terlewat('terlewat', 'TERLEWAT', true),
+  terlewat('terlewat', 'TERLEWAT', 'Terlewat', true),
 
   /// SL tersentuh atau penutupan di bawah `level_batal` sebelum masuk zona
   /// entry.
-  batalSebelumEntry('batal_sebelum_entry', 'BATAL', true),
+  batalSebelumEntry(
+    'batal_sebelum_entry',
+    'BATAL',
+    'Batal sebelum entry',
+    true,
+  ),
 
   /// SL dan target tersentuh di hari yang sama; urutan tidak diketahui.
-  ambigu('ambigu', 'AMBIGU', true),
+  ambigu('ambigu', 'AMBIGU', 'Ambigu', true),
 
   /// Zona entry tidak tersentuh dalam 10 bar bursa.
-  kedaluwarsa('kedaluwarsa', 'KEDALUWARSA', true),
+  kedaluwarsa('kedaluwarsa', 'KEDALUWARSA', 'Kedaluwarsa', true),
 
   /// Teks database null atau tidak dikenal. Tampil "-", tidak pernah sebagai
   /// status lain.
-  tidakDikenal(null, '-', false);
+  tidakDikenal(null, '-', 'Status tidak dikenal', false);
 
-  const StatusSentuh(this.teksDb, this.tag, this.menuntutKeputusan);
+  const StatusSentuh(
+    this.teksDb,
+    this.tag,
+    this.nama,
+    this.menuntutKeputusan,
+  );
 
   /// Teks di database; null untuk [tidakDikenal].
   final String? teksDb;
 
   /// Teks tag yang terlihat (aturan f: bukan hanya warna).
   final String tag;
+
+  /// Nama lengkap untuk pembaca layar dan keterangan ("TP1 tersentuh").
+  final String nama;
 
   /// Apakah status ini menuntut keputusan Ikhsan (banner kuning dan masuk
   /// antrean). Benar untuk semua kecuali [menungguEntry] dan [entryTersentuh].

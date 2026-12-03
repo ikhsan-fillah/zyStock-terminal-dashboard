@@ -94,15 +94,16 @@ class StatusSwingBelum extends LihatStatusSwing {
   const StatusSwingBelum();
 }
 
-/// Status sentuhan untuk [analisa] (berdasarkan `id`). Nilai lama tetap
-/// dipakai selama pembacaan ulang berjalan.
+/// Status sentuhan untuk analisa ber-[id] (`SwingAnalisa.id`, boleh null).
+/// Nilai lama tetap dipakai selama pembacaan ulang berjalan. Kunci family
+/// adalah id (bukan objek analisa), supaya tidak membuat instance baru tiap
+/// pembacaan ulang.
 final statusAnalisaSwingProvider =
-    Provider.family<LihatStatusSwing, SwingAnalisa>((ref, analisa) {
+    Provider.family<LihatStatusSwing, String?>((ref, id) {
   final dasar = ref.watch(swingStatusDasarProvider);
   if (dasar.hasError) return const StatusSwingGalat();
   final daftar = dasar.value;
   if (daftar == null) return const StatusSwingMemuat();
-  final id = analisa.id;
   if (id == null) return const StatusSwingBelum();
   for (final s in daftar) {
     if (s.swingId == id) return StatusSwingAda(s);
