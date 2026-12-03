@@ -63,8 +63,9 @@ void main() {
         bangunKalimatPermintaan('BBCA', tanggal),
         'Analisa swing saham BBCA (IDX) dari data zyStock per penutupan '
         '17 Nov 2026: harga Yahoo, skor ML model aktif, dan broker summary '
-        'bila ada. Beri bias, zona entry, stop loss, TP1, TP2, tingkat '
-        'keyakinan, dasar argumen per sumber, dan syarat batal. '
+        'bila ada. Beri arah (naik, sideways, atau turun), zona entry, stop '
+        'loss, TP1, TP2, tingkat keyakinan, dasar argumen per sumber, dan '
+        'syarat batal. '
         'Simpan hasilnya ke swing_analisa. $rincianSimpanSwing',
       );
     });
@@ -74,11 +75,14 @@ void main() {
       for (final kolom in [
         'ticker', 'tanggal', 'rule_version', 'bias', 'zona_bawah',
         'zona_atas', 'sl', 'tp1', 'tp2', 'keyakinan', 'argumen',
-        'syarat_batal', 'hasil', 'user_id', //
+        'syarat_batal', 'hasil', 'user_id', 'arah', 'level_batal',
+        'menggantikan_id', //
       ]) {
         expect(rincianSimpanSwing, contains(kolom));
       }
       expect(rincianSimpanSwing, contains('naik atau menunggu_konfirmasi'));
+      expect(rincianSimpanSwing, contains('naik, sideways, atau turun'));
+      expect(rincianSimpanSwing, contains('jangan menimpa yang lama'));
       expect(rincianSimpanSwing, contains('1 sampai 5'));
       expect(bangunKalimatPermintaan('BBCA', tanggal),
           isNot(contains('analysis_result')));
