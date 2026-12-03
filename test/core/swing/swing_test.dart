@@ -82,6 +82,8 @@ void main() {
       }
       expect(rincianSimpanSwing, contains('naik atau menunggu_konfirmasi'));
       expect(rincianSimpanSwing, contains('naik, sideways, atau turun'));
+      expect(rincianSimpanSwing, contains('tanpa menunggu konfirmasi'));
+      expect(rincianSimpanSwing, contains('naik hanya bila arah naik'));
       expect(rincianSimpanSwing, contains('jangan menimpa yang lama'));
       expect(rincianSimpanSwing, contains('1 sampai 5'));
       expect(bangunKalimatPermintaan('BBCA', tanggal),

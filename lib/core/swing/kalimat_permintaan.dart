@@ -24,8 +24,10 @@ const String targetSimpanSwing = 'swing_analisa';
 const String rincianSimpanSwing =
     'Simpan SATU baris baru, jangan menimpa yang lama: ticker; tanggal = '
     'tanggal penutupan di atas; rule_version = swing-claude-v1; arah = naik, '
-    'sideways, atau turun; bias = naik atau menunggu_konfirmasi (hanya dua '
-    'nilai ini); zona_bawah, zona_atas, sl, tp1, tp2 = angka rupiah sesuai '
+    'sideways, atau turun dari chart dan teknikal, tanpa menunggu konfirmasi; '
+    'bias = naik atau menunggu_konfirmasi (hanya dua nilai ini; naik hanya '
+    'bila arah naik dan zona dekat harga acuan); '
+    'zona_bawah, zona_atas, sl, tp1, tp2 = angka rupiah sesuai '
     'tick IDX; keyakinan = bilangan bulat 1 sampai 5; argumen = daftar JSON '
     'berisi {"sumber": teknikal, ml, broker, atau konteks, "teks": "..."}; '
     'syarat_batal = teks; level_batal = X bila batal karena tutup di bawah X '
