@@ -3,8 +3,6 @@
 /// database; aplikasi hanya menampilkannya.
 library;
 
-import 'package:flutter/foundation.dart' show debugPrint;
-
 /// Status sentuhan.
 ///
 /// PERLU KEPUTUSAN (aturan e): ini enum KEDUA selain
@@ -72,16 +70,42 @@ enum StatusSentuh {
   final bool menuntutKeputusan;
 
   /// Memetakan teks database. Null atau teks tak dikenal menjadi
-  /// [tidakDikenal] dan dicatat di log; tidak melempar dan tidak menebak.
+  /// [tidakDikenal] dan dicatat di [CatatanStatusTakDikenal]; tidak melempar
+  /// dan tidak menebak.
   static StatusSentuh dariTeks(String? teks) {
     final bersih = teks?.trim();
     for (final s in StatusSentuh.values) {
       if (s.teksDb != null && s.teksDb == bersih) return s;
     }
-    debugPrint(
-      'swing_status: status ${teks == null ? 'null' : '"$teks"'} tidak '
-      'dikenal, ditampilkan sebagai "-"',
-    );
+    CatatanStatusTakDikenal.catat(teks);
     return StatusSentuh.tidakDikenal;
   }
+}
+
+/// Catatan teks `swing_status.status` yang tidak dikenal, di memori saja.
+///
+/// Kebijakan repo (P4, `test/kebijakan/tanpa_log_rahasia_test.dart`) melarang
+/// print, debugPrint, dan paket logging di `lib/`, dan `lib/core` murni Dart,
+/// jadi catatan ini tidak ditulis ke log mana pun. Isinya hanya bisa dibaca
+/// lewat [daftar] (mis. panel diagnostik nanti). Dibatasi [batas] entri; yang
+/// tertua dibuang.
+class CatatanStatusTakDikenal {
+  const CatatanStatusTakDikenal._();
+
+  /// Jumlah entri maksimum.
+  static const int batas = 50;
+
+  static final List<String> _isi = <String>[];
+
+  /// Teks tak dikenal yang pernah dibaca; null ditulis "(null)".
+  static List<String> get daftar => List.unmodifiable(_isi);
+
+  /// Mencatat [teks] (null berarti kolom `status` kosong).
+  static void catat(String? teks) {
+    _isi.add(teks == null ? '(null)' : '"$teks"');
+    if (_isi.length > batas) _isi.removeAt(0);
+  }
+
+  /// Mengosongkan catatan (untuk uji).
+  static void kosongkan() => _isi.clear();
 }
