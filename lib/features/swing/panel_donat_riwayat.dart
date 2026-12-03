@@ -133,8 +133,10 @@ class _KotakNKecil extends StatelessWidget {
   }
 }
 
-/// Panel "Riwayat" gaya kanvas: tabel Tanggal, Kode, Bias, Hasil yang bisa
-/// digulir; di kanan header jumlah analisa.
+/// Panel "Riwayat" gaya kanvas: tabel Tanggal, Kode, Arah, Status yang bisa
+/// digulir; di kanan header jumlah analisa. Kolom Status memakai tag yang sama
+/// dengan daftar saham; `swing_analisa.hasil` tidak ditampilkan di sini (donat
+/// tetap hanya menghitung hasil selesai).
 class PanelRiwayatSwing extends ConsumerWidget {
   /// Membuat panel.
   const PanelRiwayatSwing({super.key});
@@ -189,7 +191,7 @@ class PanelRiwayatSwing extends ConsumerWidget {
 
 const double _lebarTanggal = 46;
 const double _lebarKode = 44;
-const double _lebarHasil = 112;
+const double _lebarStatus = 112;
 
 class _HeaderRiwayat extends StatelessWidget {
   const _HeaderRiwayat();
@@ -211,11 +213,11 @@ class _HeaderRiwayat extends StatelessWidget {
             child: Text('KODE', style: gaya, maxLines: 1, softWrap: false),
           ),
           const SizedBox(width: 8),
-          Expanded(child: Text('BIAS', style: gaya)),
+          Expanded(child: Text('ARAH', style: gaya)),
           const SizedBox(width: 8),
           SizedBox(
-            width: _lebarHasil,
-            child: Text('HASIL', style: gaya, textAlign: TextAlign.right),
+            width: _lebarStatus,
+            child: Text('STATUS', style: gaya, textAlign: TextAlign.right),
           ),
         ],
       ),
@@ -231,13 +233,24 @@ class _BarisRiwayat extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider) == analisa.ticker;
-    final teksHasil = teksHasilRiwayat(analisa.hasil);
+    final lihat = ref.watch(statusAnalisaSwingProvider(analisa.id));
+    // USULAN: hapus fallback bias di Tahap B. Selama `arah` belum dibaca dari
+    // database (live Tahap A), kolom ARAH jatuh kembali ke tampilan bias
+    // yang lama supaya app live tidak mundur.
+    final arah = analisa.arah;
+    final teksArah = arah != null
+        ? arah.teksKecil
+        : teksBiasRiwayat(analisa.bias);
+    final warnaTeksArah = arah != null
+        ? warnaArah(arah)
+        : ZyColors.textBright;
     return ZyFocusable(
       selected: terpilih,
       radius: 3,
       semanticLabel:
           'Riwayat ${analisa.ticker} ${formatTanggal(analisa.tanggal)}, '
-          'bias ${analisa.bias?.label ?? 'tidak ada'}, hasil $teksHasil',
+          'arah ${arah?.label ?? analisa.bias?.label ?? 'tidak ada'}, '
+          '${TagStatusSwing.ringkas(lihat)}',
       onTap: () =>
           ref.read(sahamTerpilihProvider.notifier).pilih(analisa.ticker),
       builder: (context, hover, fokus) => Container(
@@ -277,29 +290,22 @@ class _BarisRiwayat extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                teksBiasRiwayat(analisa.bias),
+                teksArah,
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.clip,
                 style: ZyText.isiTabel.copyWith(
-                  color: ZyColors.textBright,
+                  color: warnaTeksArah,
                   fontSize: 11.5,
                 ),
               ),
             ),
             const SizedBox(width: 8),
             SizedBox(
-              width: _lebarHasil,
-              child: Text(
-                teksHasil,
-                textAlign: TextAlign.right,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.clip,
-                style: ZyText.isiTabel.copyWith(
-                  color: warnaHasil(analisa.hasil),
-                  fontSize: 11.5,
-                ),
+              width: _lebarStatus,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TagStatusSwing(lihat),
               ),
             ),
           ],

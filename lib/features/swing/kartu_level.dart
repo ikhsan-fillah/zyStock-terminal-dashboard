@@ -48,18 +48,26 @@ BoxDecoration _kotakSel() => BoxDecoration(
   borderRadius: BorderRadius.circular(3),
 );
 
-/// Kolom kiri kartu keputusan: "Keputusan Claude", bias, tingkat keyakinan
-/// ("Sedang–tinggi · 4/5"), dan 5 segmen. Nilai dilaporkan Claude sendiri dan
+/// Kolom kiri kartu keputusan: "Keputusan Claude", arah (▲ UP TREND, ◆
+/// SIDEWAYS, ▼ DOWN TREND), tingkat keyakinan ("Sedang–tinggi · 4/5"), dan 5
+/// segmen. Nilai dilaporkan Claude sendiri dan
 /// belum terkalibrasi; yang kosong ditulis "-".
 class KolomKeputusan extends StatelessWidget {
-  /// Membuat kolom untuk [bias] dan [keyakinan] (1 sampai 5, null = tidak ada).
+  /// Membuat kolom untuk [arah] dan [keyakinan] (1 sampai 5, null = tidak
+  /// ada). [bias] hanya fallback sementara selama [arah] null.
   const KolomKeputusan({
+    required this.arah,
     required this.bias,
     required this.keyakinan,
     super.key,
   });
 
-  /// Bias analisa, null bila tidak tercatat.
+  /// Arah tren analisa, null bila tidak tercatat.
+  final ArahSwing? arah;
+
+  /// Bias analisa. USULAN: hapus fallback bias di Tahap B. Dipakai hanya bila
+  /// [arah] null, supaya app live tidak mundur selama `arah` belum dibaca dari
+  /// database; setelah itu arah null ditulis "-" (aturan d).
   final BiasSwing? bias;
 
   /// Tingkat keyakinan.
@@ -72,16 +80,28 @@ class KolomKeputusan extends StatelessWidget {
     final teksKeyakinan = ada
         ? '${labelKeyakinan(k)} · $k/$jumlahTingkatKeyakinan'
         : teksKosong;
+    final a = arah;
     final b = bias;
-    final teksBias = b == null ? teksKosong : '${b.simbol} ${b.label}';
-    final warnaBias = switch (b) {
-      BiasSwing.naik => ZyColors.up,
-      BiasSwing.menungguKonfirmasi => ZyColors.textBright,
-      null => ZyColors.mute,
-    };
+    final String jenis;
+    final String teksBias;
+    final Color warnaBias;
+    if (a != null) {
+      jenis = 'arah';
+      teksBias = '${a.simbol} ${a.label}';
+      warnaBias = warnaArah(a);
+    } else {
+      // Fallback sementara ke bias (USULAN, lihat [bias]).
+      jenis = 'bias';
+      teksBias = b == null ? teksKosong : '${b.simbol} ${b.label}';
+      warnaBias = switch (b) {
+        BiasSwing.naik => ZyColors.up,
+        BiasSwing.menungguKonfirmasi => ZyColors.textBright,
+        null => ZyColors.mute,
+      };
+    }
     return Semantics(
       container: true,
-      label: 'Keputusan Claude: bias $teksBias, keyakinan $teksKeyakinan',
+      label: 'Keputusan Claude: $jenis $teksBias, keyakinan $teksKeyakinan',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -410,6 +430,7 @@ class _KartuLevelState extends ConsumerState<KartuLevel> {
 
     final kartu = _susunKartu(
       kiri: KolomKeputusan(
+        arah: widget.analisa.arah,
         bias: widget.analisa.bias,
         keyakinan: widget.analisa.keyakinan,
       ),
@@ -483,7 +504,11 @@ class BarisLevelKosong extends StatelessWidget {
       container: true,
       label: 'Level belum lengkap, R : R tidak dihitung',
       child: _susunKartu(
-        kiri: KolomKeputusan(bias: analisa.bias, keyakinan: analisa.keyakinan),
+        kiri: KolomKeputusan(
+          arah: analisa.arah,
+          bias: analisa.bias,
+          keyakinan: analisa.keyakinan,
+        ),
         zona: sel(
           'Zona entry',
           Row(

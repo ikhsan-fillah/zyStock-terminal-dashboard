@@ -197,9 +197,17 @@ void main() {
       expect(find.textContaining(RegExp(r'^Analisa \d')), findsOneWidget);
       expect(find.text('catatan'), findsNothing);
       expect(find.textContaining('CATATAN CLAUDE'), findsNothing);
-      expect(find.textContaining('BIAS'), findsWidgets);
-      // Analisa terbaru berumur 2 hari bursa: peringatan umur dengan angka nyata.
-      expect(find.textContaining('hari bursa). Cek ulang level'), findsOneWidget);
+      // Judul keputusan memakai arah (▲ UP TREND, ◆ SIDEWAYS, ▼ DOWN TREND).
+      expect(
+        find.textContaining(RegExp(r'^[▲◆▼] (UP TREND|SIDEWAYS|DOWN TREND)$')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('BIAS'), findsNothing);
+      // Analisa terbaru BBCA berstatus TERLEWAT di data contoh: satu baris
+      // status berisi rincian dan harga dengan angka nyata (2 hari bursa).
+      expect(find.textContaining('Zona entry tidak pernah tersentuh.'), findsOneWidget);
+      expect(find.textContaining('sejak analisa (2 hari bursa).'), findsOneWidget);
+      expect(find.textContaining('Cek ulang level'), findsNothing);
       expect(find.textContaining('DISESUAIKAN'), findsNothing);
     });
   });
@@ -370,16 +378,24 @@ void main() {
       expect(find.text('0'), findsNothing);
     });
 
-    testWidgets('riwayat memuat Tanggal, Kode, Bias, Hasil dari data contoh',
+    testWidgets('riwayat memuat Tanggal, Kode, Arah, Status dari data contoh',
         (tester) async {
       await _pasang(tester);
-      for (final h in ['TANGGAL', 'BIAS', 'HASIL']) {
+      for (final h in ['TANGGAL', 'ARAH']) {
         expect(find.text(h), findsOneWidget, reason: h);
       }
+      expect(find.text('STATUS'), findsNWidgets(2), reason: 'daftar dan riwayat');
+      expect(find.text('BIAS'), findsNothing);
+      expect(find.text('HASIL'), findsNothing);
       expect(find.text('KODE'), findsNWidgets(2), reason: 'daftar saham dan riwayat');
       expect(find.textContaining(RegExp(r'analisa . gulir$')), findsOneWidget);
-      expect(find.textContaining(RegExp(r'^(▲ naik|◆ menunggu)$')), findsWidgets);
-      expect(find.textContaining(RegExp(r'^(berjalan|[✓✗◆] )')), findsWidgets);
+      expect(
+        find.textContaining(RegExp(r'^(▲ up trend|◆ sideways|▼ down trend)$')),
+        findsWidgets,
+      );
+      // Kolom STATUS memuat tag status sentuhan, bukan hasil analisa.
+      expect(find.text('TERLEWAT'), findsWidgets);
+      expect(find.textContaining(RegExp(r'^(berjalan|[✓✗] )')), findsNothing);
     });
   });
 

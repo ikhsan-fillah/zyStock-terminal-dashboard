@@ -7,6 +7,7 @@ import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/swing/permintaan.dart';
+import '../../core/swing/status_sentuh.dart';
 import '../../core/swing/umur_analisa.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
@@ -18,6 +19,7 @@ import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
 import 'chart_swing.dart';
 import 'data_swing.dart';
+import 'format_swing.dart';
 import 'kartu_level.dart';
 import 'panel_minta_analisa.dart';
 import 'permintaan_swing.dart';
@@ -212,6 +214,7 @@ class HasilAnalisa extends ConsumerWidget {
             ],
           );
     final peringatan = pesanUmurAnalisa(umur);
+    final lihatStatus = ref.watch(statusAnalisaSwingProvider(analisa.id));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -225,10 +228,9 @@ class HasilAnalisa extends ConsumerWidget {
             teks: 'Level belum lengkap, R:R tidak dihitung.',
           ),
         ],
-        if (peringatan != null) ...[
-          const SizedBox(height: 10),
-          _KotakPeringatan(teks: peringatan),
-        ],
+        // Satu baris status sentuhan menggantikan banner umur bila ada baris
+        // status; tanpa baris status banner lama tidak berubah.
+        ..._banner(lihatStatus, analisa, umur, peringatan),
         const SizedBox(height: 10),
         ChartSwing(
           kode: analisa.ticker,
@@ -240,6 +242,111 @@ class HasilAnalisa extends ConsumerWidget {
         const SizedBox(height: 10),
         _KotakBatal(syarat: analisa.syaratBatal),
       ],
+    );
+  }
+}
+
+/// Banner di bawah kartu level (sebagai daftar, kosong bila tidak ada).
+/// - ada baris status: [_BarisStatus] (tag + rincian + kalimat harga);
+/// - status gagal dibaca: baris galat, lalu banner umur lama bila ada;
+/// - memuat atau belum dievaluasi: banner umur lama, tidak berubah.
+List<Widget> _banner(
+  LihatStatusSwing lihat,
+  SwingAnalisa analisa,
+  UmurAnalisa? umur,
+  String? peringatan,
+) {
+  const celah = SizedBox(height: 10);
+  final lama = peringatan == null
+      ? const <Widget>[]
+      : [celah, _KotakPeringatan(teks: peringatan)];
+  return switch (lihat) {
+    StatusSwingAda(:final status) => [
+      celah,
+      _BarisStatus(
+        tag: TagStatusSentuh(status.status),
+        status: status.status,
+        teks: [
+          kalimatRincianStatus(
+            status: status.status,
+            entryTanggal: status.entryTanggal,
+            tp1Tanggal: status.tp1Tanggal,
+            tp2Tanggal: status.tp2Tanggal,
+            slTanggal: status.slTanggal,
+            batalTanggal: status.batalTanggal,
+            gapTanggal: status.gapTanggal,
+            gapKeterangan: status.gapKeterangan,
+            levelBatal: analisa.levelBatal,
+            catatan: status.catatan,
+          ),
+          ?kalimatHargaSejakAnalisa(umur),
+        ].join(' '),
+      ),
+    ],
+    StatusSwingGalat() => [
+      celah,
+      const _BarisStatus(
+        tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+        status: null,
+        teks: 'Status sentuhan tidak bisa dibaca saat ini.',
+      ),
+      ...lama,
+    ],
+    StatusSwingMemuat() || StatusSwingBelum() => lama,
+  };
+}
+
+/// Satu baris status sentuhan: tag, satu kalimat rincian, dan kalimat harga.
+/// Status yang menuntut keputusan memakai kotak kuning seperti banner umur;
+/// ENTRY, MENUNGGU, dan galat memakai kotak netral. [status] null berarti
+/// galat membaca.
+class _BarisStatus extends StatelessWidget {
+  const _BarisStatus({
+    required this.tag,
+    required this.status,
+    required this.teks,
+  });
+
+  final Widget tag;
+  final StatusSentuh? status;
+  final String teks;
+
+  @override
+  Widget build(BuildContext context) {
+    final kuning = status?.menuntutKeputusan ?? false;
+    return Semantics(
+      container: true,
+      label: '${kuning ? 'Perlu keputusan. ' : ''}'
+          '${status == null ? 'Status gagal dibaca' : 'Status ${status!.nama}'}'
+          '. $teks',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: kuning ? ZyColors.warnBoxBg : ZyColors.bg1,
+          border: Border.all(
+            color: kuning ? ZyColors.warnBoxLine : ZyColors.line,
+          ),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(padding: const EdgeInsets.only(top: 1), child: tag),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                teks,
+                style: ZyText.isiTabelRapat.copyWith(
+                  color: kuning ? ZyColors.warnBoxText : ZyColors.text,
+                  fontSize: 11,
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
