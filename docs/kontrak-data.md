@@ -152,6 +152,26 @@ bisa datang dari API sebagai angka atau teks.
 
 PER, PBV, yield dividen, dan kapitalisasi dihitung app dari `price_history.close_price` terbaru dan empat angka per saham di snapshot.
 
+## 11. `swing_analisa` (analisa swing Claude)
+
+Sumber: skema hidup, dicek baca-saja 3 Des 2026 setelah migrasi `sql/012_swing_status_dan_arah.sql` (repo ML). Ditulis dari sisi Claude/ML (service role); app hanya `select`. Aturan penulisan: `format-baris-swing_analisa.md` di repo ML.
+
+Kolom: `id` (uuid, PK), `user_id` (uuid, wajib, default `auth.uid()`), `ticker` (text, wajib), `tanggal` (date, wajib, penutupan acuan), `rule_version` (text, wajib; analisa Claude diawali `swing-claude`), `bias` (text; `naik`, `menunggu_konfirmasi`), `zona_bawah`, `zona_atas`, `sl`, `tp1`, `tp2` (numeric), `keyakinan` (smallint 1 sampai 5), `argumen` (jsonb, wajib, default `[]`), `syarat_batal` (text), `hasil` (text; `berjalan`, `tp1`, `tp2`, `cut_loss`, `sideways`), `created_at` (timestamptz), `arah` (text; `naik`, `sideways`, `turun`), `level_batal` (numeric > 0), `menggantikan_id` (uuid, FK ke `swing_analisa.id`, `on delete set null`). Unik: `(user_id, ticker, tanggal, rule_version)`.
+
+App membaca: `id, ticker, tanggal, bias, arah, zona_bawah, zona_atas, sl, tp1, tp2, keyakinan, argumen, syarat_batal, level_batal, menggantikan_id, hasil`. `arah` null ditulis "-"; `bias` tidak dipakai untuk tampilan halaman Analisa swing dan panel ringkas swing.
+
+RLS: satu policy `select` baris milik sendiri. Temuan 3 Des 2026, belum diputuskan: `anon` dan `authenticated` masih punya hak tulis tingkat tabel (termasuk `TRUNCATE`, yang tidak tunduk RLS).
+
+## 12. `swing_status` (status sentuhan)
+
+Sumber: sama dengan bagian 11. Satu baris per analisa. Diisi fungsi `evaluasi_swing_status` yang dijadwalkan pg_cron `swing-status-harian` (14:30 UTC, Senin sampai Jumat); app tidak memanggilnya.
+
+Kolom: `swing_id` (uuid, PK, FK ke `swing_analisa.id`), `user_id` (uuid), `ticker` (text), `tanggal_acuan` (date), `status` (text, wajib; `menunggu_entry`, `entry_tersentuh`, `tp1_tersentuh`, `tp2_tersentuh`, `sl_tersentuh`, `terlewat`, `batal_sebelum_entry`, `ambigu`, `kedaluwarsa`), `entry_tanggal`, `tp1_tanggal`, `tp2_tanggal`, `sl_tanggal`, `batal_tanggal` (date), `mendekati_level` (boolean, wajib), `gap_tanggal` (date), `gap_keterangan` (text; `buka_di_bawah_sl`, `buka_di_atas_tp1`), `bar_terakhir` (date), `catatan` (text), `dievaluasi_pada` (timestamptz, wajib).
+
+App membaca semua kolom kecuali `user_id`. RLS: `authenticated` hanya `select` baris milik sendiri; `anon` tanpa akses.
+
+Batasan: dihitung dari bar harian, jadi urutan harga dalam satu hari tidak diketahui (`ambigu`). Status dihitung dari level tersimpan, bukan level yang disesuaikan di app. Analisa tanpa baris tampil "Belum dievaluasi".
+
 ## Hal yang belum diputuskan
 
 - Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.
