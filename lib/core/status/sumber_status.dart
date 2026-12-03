@@ -196,6 +196,61 @@ SumberStatus statusAnalisa({
   );
 }
 
+/// Status sumber "Status swing" (evaluasi sentuhan malam hari, USULAN 3 Des
+/// 2026). Memakai enum status data yang sudah ada (aturan e):
+/// - tabel terbaca tetapi tanpa baris ([adaBaris] false): kosong;
+/// - evaluasi terbaru ([dievaluasiTerakhir], instan) sudah mencakup hari bursa
+///   terakhir ([acuan]): segar;
+/// - tertinggal satu hari bursa: sebagian; lebih dari itu: basi.
+/// Hari bursa dihitung dengan kalender hari bursa yang sudah ada
+/// ([selisihHariBursa]). [acuan] belum diketahui atau tanggal evaluasi tidak
+/// ada: sebagian (ada data, kesegarannya belum bisa dinilai).
+SumberStatus statusSwing({
+  required bool adaBaris,
+  required DateTime? dievaluasiTerakhir,
+  required DateTime? acuan,
+}) {
+  if (!adaBaris) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'kosong',
+    );
+  }
+  if (dievaluasiTerakhir == null) {
+    return const SumberStatus(
+      status: FreshnessStatus.sebagian,
+      keterangan: 'tanggal evaluasi belum ada',
+    );
+  }
+  final tanggal = tanggalWib(dievaluasiTerakhir);
+  final tgl = tanggalSingkat(tanggal);
+  if (acuan == null) {
+    return SumberStatus(
+      status: FreshnessStatus.sebagian,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl · acuan belum ada',
+    );
+  }
+  final tertinggal = selisihHariBursa(tanggal, acuan);
+  return switch (tertinggal) {
+    0 => SumberStatus(
+      status: FreshnessStatus.segar,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl',
+    ),
+    1 => SumberStatus(
+      status: FreshnessStatus.sebagian,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl · ${teksTertinggal(1)}',
+    ),
+    _ => SumberStatus(
+      status: FreshnessStatus.basi,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl · ${teksTertinggal(tertinggal)}',
+    ),
+  };
+}
+
 /// Keterangan generik untuk sumber yang statusnya sudah ditentukan di tempat
 /// lain (mis. Broker dari `KeadaanBroker`). [tanggal] opsional.
 SumberStatus statusDenganKata({

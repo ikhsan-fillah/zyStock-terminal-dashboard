@@ -8,8 +8,8 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'data_status.dart';
 
-/// Bar status 26 px: "KESEGARAN DATA" dan lima sumber (Harga, ML, Broker,
-/// Berita, Analisa Claude), lalu versi di kanan.
+/// Bar status 26 px: "KESEGARAN DATA" dan enam sumber (Harga, ML, Broker,
+/// Berita, Analisa Claude, Status swing), lalu versi di kanan.
 ///
 /// Tiap sumber: nama, tag status (ikon bentuk ● ◐ ○ plus kata) dan keterangan
 /// ("Yahoo · 17 Nov"). Statusnya dari provider per sumber di `data_status.dart`
@@ -58,6 +58,10 @@ class BarStatus extends ConsumerWidget {
                   _Sumber(
                     nama: 'Analisa Claude',
                     status: ref.watch(statusAnalisaProvider),
+                  ),
+                  _Sumber(
+                    nama: 'Status swing',
+                    status: ref.watch(statusSwingProvider),
                   ),
                 ],
                 ),

@@ -112,3 +112,23 @@ final statusAnalisaProvider = Provider<StatusSumberAsync>((ref) {
         ),
       );
 });
+
+/// Status "Status swing": evaluasi sentuhan terbaru dari `swing_status`
+/// (USULAN). Di mode live masih kosong sampai Tahap B.
+final statusSwingProvider = Provider<StatusSumberAsync>((ref) {
+  final kode = ref.watch(sahamTerpilihProvider);
+  final acuan = ref.watch(tanggalAcuanProvider) ??
+      ref.watch(kesegaranProvider(kode)).value?.refDate;
+  return ref.watch(swingStatusDasarProvider).whenData((daftar) {
+    DateTime? terbaru;
+    for (final s in daftar) {
+      final d = s.dievaluasiPada;
+      if (d != null && (terbaru == null || d.isAfter(terbaru))) terbaru = d;
+    }
+    return statusSwing(
+      adaBaris: daftar.isNotEmpty,
+      dievaluasiTerakhir: terbaru,
+      acuan: acuan,
+    );
+  });
+});

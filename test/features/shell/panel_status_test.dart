@@ -41,7 +41,7 @@ import 'fake_harga.dart';
 /// Aturan dua arah (P14): setiap panel punya tampilan untuk status yang bisa
 /// dicapai sumbernya, tidak crash, dan tidak kosong tanpa penjelasan.
 ///
-/// Bar status diuji untuk SEMUA lima status pada SEMUA lima sumber. Panel
+/// Bar status diuji untuk SEMUA lima status pada SEMUA enam sumber. Panel
 /// diuji untuk setiap status yang bisa dicapai lewat datanya; status yang
 /// secara desain tidak dapat dihasilkan sumbernya dicatat di [_tidakTercapai]
 /// dan diuji di tingkat komponen (ZyStatusTag dan ZyEmptyState untuk lima
@@ -254,13 +254,14 @@ void main() {
     });
   });
 
-  group('bar status: lima status pada lima sumber', () {
+  group('bar status: lima status pada enam sumber', () {
     final sumber = <String, Provider<StatusSumberAsync>>{
       'Harga': statusHargaProvider,
       'ML': statusMlProvider,
       'Broker': statusBrokerProvider,
       'Berita': statusSumberBeritaProvider,
       'Analisa Claude': statusAnalisaProvider,
+      'Status swing': statusSwingProvider,
     };
 
     for (final st in FreshnessStatus.values) {
@@ -282,7 +283,7 @@ void main() {
               ),
           ],
         );
-        expect(find.text('${st.ikon} ${st.label}'), findsNWidgets(5));
+        expect(find.text('${st.ikon} ${st.label}'), findsNWidgets(6));
         for (final nama in sumber.keys) {
           expect(find.text(nama), findsOneWidget);
         }
