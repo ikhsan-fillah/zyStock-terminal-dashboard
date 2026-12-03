@@ -12,7 +12,6 @@ abstract interface class SwingRepository {
 
   /// Status sentuhan semua analisa (`swing_status`), satu baris per analisa.
   /// Kosong bila belum ada yang dievaluasi. Hanya membaca; aplikasi tidak
-  /// menghitung status dari harga (dihitung fungsi SQL di database, USULAN,
-  /// belum diterapkan).
+  /// menghitung status dari harga (dihitung fungsi SQL di database).
   Future<List<SwingStatus>> statusSemua();
 }

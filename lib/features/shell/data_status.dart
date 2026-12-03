@@ -114,7 +114,7 @@ final statusAnalisaProvider = Provider<StatusSumberAsync>((ref) {
 });
 
 /// Status "Status swing": evaluasi sentuhan terbaru dari `swing_status`
-/// (USULAN). Di mode live masih kosong sampai Tahap B.
+/// (diisi tiap hari bursa oleh fungsi di database).
 final statusSwingProvider = Provider<StatusSumberAsync>((ref) {
   final kode = ref.watch(sahamTerpilihProvider);
   final acuan = ref.watch(tanggalAcuanProvider) ??

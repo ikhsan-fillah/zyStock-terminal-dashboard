@@ -40,20 +40,18 @@ class SwingAnalisa {
   /// Tanggal penutupan acuan analisa.
   final DateTime tanggal;
 
-  /// Id baris `swing_analisa` (kunci `swing_status.swing_id`). Null selama
-  /// Tahap A di mode live (kolomnya belum dibaca) dan untuk analisa simulasi.
-  /// Bukan bagian dari [kunci].
+  /// Id baris `swing_analisa` (kunci `swing_status.swing_id`). Null untuk
+  /// analisa tanpa id (mis. simulasi). Bukan bagian dari [kunci].
   final String? id;
 
-  /// Arah tren (kolom `arah`, USULAN: belum ada di database sampai migrasi
-  /// diterapkan). Null bila tidak tercatat.
+  /// Arah tren (kolom `arah`). Null bila tidak tercatat.
   final ArahSwing? arah;
 
-  /// Level penutupan yang membatalkan analisa sebelum entry (`level_batal`,
-  /// USULAN). Null bila syarat batal tidak berbentuk angka.
+  /// Level penutupan yang membatalkan analisa sebelum entry (`level_batal`).
+  /// Null bila syarat batal tidak berbentuk angka.
   final double? levelBatal;
 
-  /// Id analisa lama yang digantikan baris ini (`menggantikan_id`, USULAN).
+  /// Id analisa lama yang digantikan baris ini (`menggantikan_id`).
   final String? menggantikanId;
 
   /// Bias.

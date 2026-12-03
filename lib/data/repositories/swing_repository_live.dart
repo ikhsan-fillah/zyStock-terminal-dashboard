@@ -18,8 +18,12 @@ class SwingRepositoryLive implements SwingRepository {
 
   /// Kolom untuk `select(...)` pada [tabelSwingAnalisa].
   static const String kolomSwingAnalisa =
-      'ticker, tanggal, bias, zona_bawah, zona_atas, sl, tp1, tp2, '
-      'keyakinan, argumen, syarat_batal, hasil';
+      'id, ticker, tanggal, bias, arah, zona_bawah, zona_atas, sl, tp1, tp2, '
+      'keyakinan, argumen, syarat_batal, level_batal, menggantikan_id, hasil';
+
+  /// Paling banyak baris `swing_status` yang dibaca; sama dengan batas bawaan
+  /// [semua], dan statusnya paling banyak satu per analisa.
+  static const int batasStatus = 200;
 
   /// Membuat repositori dari [_klien] yang sudah diinisialisasi.
   const SwingRepositoryLive(this._klien);
@@ -35,6 +39,10 @@ class SwingRepositoryLive implements SwingRepository {
     return SwingAnalisa(
       ticker: p.teks('ticker'),
       tanggal: p.tanggal('tanggal'),
+      id: p.teksOpsional('id'),
+      arah: ArahSwing.dariTeks(p.teksOpsional('arah')),
+      levelBatal: p.desimalOpsional('level_batal'),
+      menggantikanId: p.teksOpsional('menggantikan_id'),
       bias: _bias(p.teksOpsional('bias')),
       zonaBawah: p.desimalOpsional('zona_bawah'),
       zonaAtas: p.desimalOpsional('zona_atas'),
@@ -99,9 +107,18 @@ class SwingRepositoryLive implements SwingRepository {
     return per.values.toList();
   }
 
-  /// USULAN: baca `swing_status` di Tahap B, setelah migrasi diterapkan dan
-  /// skema hidup diverifikasi (kolom [SwingStatus.kolomSelect], hanya
-  /// `select`). Sampai itu kosong: tabelnya belum ada, jadi tidak dibaca.
+  /// Membaca `swing_status` (diterapkan 3 Des 2026, repo ML
+  /// `sql/012_swing_status_dan_arah.sql`) dengan kolom eksplisit
+  /// [SwingStatus.kolomSelect]. Hanya `select`; status dihitung fungsi SQL di
+  /// database, bukan di aplikasi.
   @override
-  Future<List<SwingStatus>> statusSemua() async => const [];
+  Future<List<SwingStatus>> statusSemua() async {
+    final baris = await _klien
+        .from(SwingStatus.tabel)
+        .select(SwingStatus.kolomSelect)
+        .order('tanggal_acuan', ascending: false)
+        .order('ticker', ascending: true)
+        .limit(batasStatus);
+    return [for (final b in baris) SwingStatus.dariJson(b)];
+  }
 }

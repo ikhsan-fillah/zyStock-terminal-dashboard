@@ -5,6 +5,7 @@ import 'package:zystock/data/models/json_helper.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/harga_repository_live.dart';
 import 'package:zystock/data/models/swing_analisa.dart';
+import 'package:zystock/data/models/swing_status.dart';
 import 'package:zystock/data/repositories/swing_repository_contoh.dart';
 import 'package:zystock/data/repositories/swing_repository_live.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
@@ -200,6 +201,41 @@ void main() {
         expect(a.hasil, HasilSwing.tp1);
       },
     );
+
+    test('swing_analisa: id, arah, level_batal, menggantikan_id dibaca', () {
+      final a = SwingRepositoryLive.dariSwingAnalisa({
+        'id': 'id-baru',
+        'ticker': 'CBRE',
+        'tanggal': '2026-11-26',
+        'arah': 'turun',
+        'level_batal': 350,
+        'menggantikan_id': 'id-lama',
+      });
+      expect(a.id, 'id-baru');
+      expect(a.arah, ArahSwing.turun);
+      expect(a.levelBatal, 350);
+      expect(a.menggantikanId, 'id-lama');
+
+      final kosong = SwingRepositoryLive.dariSwingAnalisa({
+        'ticker': 'BBCA',
+        'tanggal': '2026-11-23',
+        'arah': 'miring',
+        'level_batal': null,
+      });
+      expect(kosong.arah, isNull, reason: 'teks tak dikenal tidak ditebak');
+      expect(kosong.levelBatal, isNull);
+      expect(kosong.menggantikanId, isNull);
+    });
+
+    test('kolom live swing disebut satu per satu', () {
+      final analisa = SwingRepositoryLive.kolomSwingAnalisa.split(', ');
+      expect(
+        analisa,
+        containsAll(['id', 'arah', 'level_batal', 'menggantikan_id']),
+      );
+      expect(analisa, isNot(contains('*')));
+      expect(SwingStatus.kolomSelect, isNot(contains('*')));
+    });
 
     test(
       'contoh: hanya saham contoh, terbaru dulu, level kelipatan tick',

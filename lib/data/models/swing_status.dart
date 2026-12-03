@@ -1,8 +1,8 @@
 /// Status sentuhan satu analisa swing.
 ///
-/// Dibaca dari tabel `swing_status` (USULAN, `docs/swing/`; fungsi evaluasi di
-/// repo ML, BELUM diterapkan). Aplikasi hanya menampilkan; tidak ada
-/// perhitungan status dari harga di sini.
+/// Dibaca dari tabel `swing_status` (diisi fungsi evaluasi di repo ML,
+/// `sql/012_swing_status_dan_arah.sql`, diterapkan 3 Des 2026). Aplikasi hanya
+/// menampilkan; tidak ada perhitungan status dari harga di sini.
 library;
 
 import '../../core/swing/status_sentuh.dart';
@@ -53,7 +53,7 @@ class SwingStatus {
     );
   }
 
-  /// Nama tabel (USULAN, belum diverifikasi terhadap skema hidup; Tahap B).
+  /// Nama tabel (cocok dengan skema hidup, 3 Des 2026).
   static const String tabel = 'swing_status';
 
   /// Kolom untuk `select(...)`, satu per satu (tanpa `select *`).

@@ -37,8 +37,6 @@ final swingDasarProvider = FutureProvider<List<SwingAnalisa>>(
 /// berubah sekali sehari, jadi pembacaan berkala cukup; Realtime tidak dipakai
 /// karena tabelnya belum didaftarkan di publikasi). Galat tidak diulang
 /// otomatis dan tampil sebagai status galat, BUKAN sebagai "tidak ada status".
-///
-/// USULAN: di mode live masih kosong sampai Tahap B (migrasi diterapkan).
 final swingStatusDasarProvider = FutureProvider<List<SwingStatus>>(
   (ref) {
     if (ref.watch(appConfigProvider).mode != ModeData.sample) {
