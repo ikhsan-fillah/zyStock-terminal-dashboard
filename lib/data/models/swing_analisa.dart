@@ -7,7 +7,7 @@ import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/rencana_level.dart';
 
 export '../../core/swing/istilah_swing.dart'
-    show ArgumenSwing, BiasSwing, HasilSwing, SumberArgumen;
+    show ArahSwing, ArgumenSwing, BiasSwing, HasilSwing, SumberArgumen;
 
 /// Satu analisa swing.
 class SwingAnalisa {
@@ -15,6 +15,10 @@ class SwingAnalisa {
   const SwingAnalisa({
     required this.ticker,
     required this.tanggal,
+    this.id,
+    this.arah,
+    this.levelBatal,
+    this.menggantikanId,
     this.bias,
     this.zonaBawah,
     this.zonaAtas,
@@ -35,6 +39,22 @@ class SwingAnalisa {
 
   /// Tanggal penutupan acuan analisa.
   final DateTime tanggal;
+
+  /// Id baris `swing_analisa` (kunci `swing_status.swing_id`). Null selama
+  /// Tahap A di mode live (kolomnya belum dibaca) dan untuk analisa simulasi.
+  /// Bukan bagian dari [kunci].
+  final String? id;
+
+  /// Arah tren (kolom `arah`, USULAN: belum ada di database sampai migrasi
+  /// diterapkan). Null bila tidak tercatat.
+  final ArahSwing? arah;
+
+  /// Level penutupan yang membatalkan analisa sebelum entry (`level_batal`,
+  /// USULAN). Null bila syarat batal tidak berbentuk angka.
+  final double? levelBatal;
+
+  /// Id analisa lama yang digantikan baris ini (`menggantikan_id`, USULAN).
+  final String? menggantikanId;
 
   /// Bias.
   final BiasSwing? bias;

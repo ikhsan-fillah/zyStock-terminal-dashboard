@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/json_helper.dart';
 import '../models/swing_analisa.dart';
+import '../models/swing_status.dart';
 import 'swing_repository.dart';
 
 /// Implementasi live [SwingRepository]. Hanya membaca; RLS membatasi ke baris
@@ -97,4 +98,10 @@ class SwingRepositoryLive implements SwingRepository {
     }
     return per.values.toList();
   }
+
+  /// USULAN: baca `swing_status` di Tahap B, setelah migrasi diterapkan dan
+  /// skema hidup diverifikasi (kolom [SwingStatus.kolomSelect], hanya
+  /// `select`). Sampai itu kosong: tabelnya belum ada, jadi tidak dibaca.
+  @override
+  Future<List<SwingStatus>> statusSemua() async => const [];
 }

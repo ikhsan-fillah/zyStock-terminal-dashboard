@@ -6,7 +6,9 @@ import '../../core/config/app_config.dart';
 import '../../core/data_contoh/bar_contoh.dart';
 import '../../core/swing/ringkasan_hasil.dart';
 import '../../core/swing/rencana_level.dart';
+import '../../core/swing/status_sentuh.dart';
 import '../../data/models/swing_analisa.dart';
+import '../../data/models/swing_status.dart';
 import '../../data/repositories/providers.dart';
 import '../../data/repositories/swing_repository_contoh.dart';
 
@@ -29,6 +31,115 @@ final swingDasarProvider = FutureProvider<List<SwingAnalisa>>(
   },
   retry: (_, _) => null,
 );
+
+/// Semua baris `swing_status` dari repositori. Mode live dibaca ulang tiap
+/// [selangBacaUlangSwing], sama seperti [swingDasarProvider] (status hanya
+/// berubah sekali sehari, jadi pembacaan berkala cukup; Realtime tidak dipakai
+/// karena tabelnya belum didaftarkan di publikasi). Galat tidak diulang
+/// otomatis dan tampil sebagai status galat, BUKAN sebagai "tidak ada status".
+///
+/// USULAN: di mode live masih kosong sampai Tahap B (migrasi diterapkan).
+final swingStatusDasarProvider = FutureProvider<List<SwingStatus>>(
+  (ref) {
+    if (ref.watch(appConfigProvider).mode != ModeData.sample) {
+      final pewaktu = Timer(selangBacaUlangSwing, ref.invalidateSelf);
+      ref.onDispose(pewaktu.cancel);
+    }
+    return ref.watch(swingRepositoryProvider).statusSemua();
+  },
+  retry: (_, _) => null,
+);
+
+/// Peta status per `swing_id`. Bila satu id punya lebih dari satu baris, yang
+/// pertama menang (seharusnya tidak terjadi: satu baris per analisa).
+Map<String, SwingStatus> petaStatusPerId(Iterable<SwingStatus> daftar) {
+  final peta = <String, SwingStatus>{};
+  for (final s in daftar) {
+    peta.putIfAbsent(s.swingId, () => s);
+  }
+  return peta;
+}
+
+/// Status sentuhan yang terlihat untuk satu analisa. Empat keadaan yang
+/// berbeda, supaya galat tidak tampil sebagai "belum dievaluasi" (aturan d).
+sealed class LihatStatusSwing {
+  const LihatStatusSwing();
+}
+
+/// Status masih dimuat (pembacaan pertama).
+class StatusSwingMemuat extends LihatStatusSwing {
+  /// Membuat keadaan memuat.
+  const StatusSwingMemuat();
+}
+
+/// Status gagal dibaca.
+class StatusSwingGalat extends LihatStatusSwing {
+  /// Membuat keadaan galat.
+  const StatusSwingGalat();
+}
+
+/// Status terbaca dan analisa ini punya baris.
+class StatusSwingAda extends LihatStatusSwing {
+  /// Membuat keadaan ada.
+  const StatusSwingAda(this.status);
+
+  /// Baris status.
+  final SwingStatus status;
+}
+
+/// Status terbaca, tetapi analisa ini belum punya baris (id null atau tidak
+/// ada di tabel): "Belum dievaluasi".
+class StatusSwingBelum extends LihatStatusSwing {
+  /// Membuat keadaan belum dievaluasi.
+  const StatusSwingBelum();
+}
+
+/// Status sentuhan untuk [analisa] (berdasarkan `id`). Nilai lama tetap
+/// dipakai selama pembacaan ulang berjalan.
+final statusAnalisaSwingProvider =
+    Provider.family<LihatStatusSwing, SwingAnalisa>((ref, analisa) {
+  final dasar = ref.watch(swingStatusDasarProvider);
+  if (dasar.hasError) return const StatusSwingGalat();
+  final daftar = dasar.value;
+  if (daftar == null) return const StatusSwingMemuat();
+  final id = analisa.id;
+  if (id == null) return const StatusSwingBelum();
+  for (final s in daftar) {
+    if (s.swingId == id) return StatusSwingAda(s);
+  }
+  return const StatusSwingBelum();
+});
+
+/// Menyusun antrean "perlu keputusan": analisa yang statusnya
+/// [StatusSentuh.menuntutKeputusan] dan tidak ada analisa lain yang
+/// `menggantikanId`-nya menunjuk `id`-nya. Analisa tanpa `id` atau tanpa baris
+/// status tidak masuk (tidak diketahui, bukan keputusan). Urutan mengikuti
+/// [semua].
+List<SwingAnalisa> susunAntrean(
+  Iterable<SwingAnalisa> semua,
+  Map<String, SwingStatus> statusPerId,
+) {
+  final daftar = semua.toList();
+  final digantikan = <String>{
+    for (final a in daftar) ?a.menggantikanId,
+  };
+  return [
+    for (final a in daftar)
+      if (a.id != null &&
+          !digantikan.contains(a.id) &&
+          (statusPerId[a.id]?.status.menuntutKeputusan ?? false))
+        a,
+  ];
+}
+
+/// Antrean "perlu keputusan" (lihat [susunAntrean]). Selama status memuat atau
+/// galat antrean kosong; galatnya ditampilkan di tempat lain, bukan di sini.
+final antreanSwingProvider = Provider<List<SwingAnalisa>>((ref) {
+  final semua = ref.watch(swingSemuaProvider).value;
+  final status = ref.watch(swingStatusDasarProvider).value;
+  if (semua == null || status == null) return const [];
+  return susunAntrean(semua, petaStatusPerId(status));
+});
 
 /// Analisa yang "masuk" lewat tombol "Simulasikan hasil masuk". Hanya dipakai
 /// di mode sample; di live tidak pernah terisi.

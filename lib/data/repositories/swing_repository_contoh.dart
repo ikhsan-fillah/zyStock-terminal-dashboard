@@ -1,7 +1,9 @@
 import '../../core/data_contoh/bar_contoh.dart';
 import '../../core/idx/tick_size.dart';
 import '../../core/swing/evaluasi_hasil.dart';
+import '../../core/swing/status_sentuh.dart';
 import '../models/swing_analisa.dart';
+import '../models/swing_status.dart';
 import 'swing_repository.dart';
 
 /// Saham contoh yang sudah punya riwayat analisa swing. Selain ini (mis.
@@ -14,6 +16,24 @@ const List<String> sahamSwingContoh = ['BBCA', 'CUAN', 'DOOH', 'MMIX'];
 /// muncul di data contoh.
 const List<int> jarakAnalisaContoh = [2, 14, 22, 29, 37, 46, 55, 63, 72, 81];
 
+/// Urutan status yang diputar di data contoh (lihat
+/// [SwingRepositoryContoh.statusSemua]). Memuat kesembilan status.
+const List<StatusSentuh> urutanStatusContoh = [
+  StatusSentuh.terlewat,
+  StatusSentuh.batalSebelumEntry,
+  StatusSentuh.entryTersentuh,
+  StatusSentuh.tp1Tersentuh,
+  StatusSentuh.tp2Tersentuh,
+  StatusSentuh.slTersentuh,
+  StatusSentuh.ambigu,
+  StatusSentuh.kedaluwarsa,
+  StatusSentuh.menungguEntry,
+];
+
+/// Id sintetis analisa contoh (BUKAN id database).
+String idAnalisaContoh(String ticker, DateTime tanggal) =>
+    'contoh-$ticker-${tanggal.toIso8601String().substring(0, 10)}';
+
 /// Implementasi contoh [SwingRepository]: analisa deterministik dari bar
 /// contoh, tanpa jaringan. BUKAN keluaran Claude. Level diturunkan dari harga
 /// tutup pada tanggal analisa; hasilnya dinilai dari bar contoh sesudahnya
@@ -24,13 +44,97 @@ class SwingRepositoryContoh implements SwingRepository {
 
   @override
   Future<List<SwingAnalisa>> semua({int batas = 200}) async {
-    final hasil = <SwingAnalisa>[
-      for (final k in sahamSwingContoh) ...buat(k),
-    ]..sort((a, b) {
+    final hasil = <SwingAnalisa>[for (final k in sahamSwingContoh) ...buat(k)]
+      ..sort((a, b) {
         final t = b.tanggal.compareTo(a.tanggal);
         return t != 0 ? t : a.ticker.compareTo(b.ticker);
       });
     return hasil.length > batas ? hasil.sublist(0, batas) : hasil;
+  }
+
+  /// Baris status contoh (BUKAN keluaran fungsi evaluasi di database). Status
+  /// diputar melalui kesembilan nilai per saham, supaya semua tag terlihat di
+  /// data contoh. Dua kekecualian disengaja:
+  /// - analisa terbaru DOOH tidak punya baris status (tampil "Belum
+  ///   dievaluasi");
+  /// - analisa terbaru MMIX menggantikan analisa MMIX berikutnya (lihat
+  ///   [analisaContoh]), supaya antrean menyingkirkan yang digantikan.
+  @override
+  Future<List<SwingStatus>> statusSemua() async {
+    final hasil = <SwingStatus>[];
+    for (var t = 0; t < sahamSwingContoh.length; t++) {
+      final ticker = sahamSwingContoh[t];
+      final bar = buatBarContoh(ticker);
+      final daftar = buat(ticker);
+      for (var k = 0; k < daftar.length; k++) {
+        if (ticker == 'DOOH' && k == 0) continue;
+        final a = daftar[k];
+        final i = bar.indexWhere((b) => b.tanggal == a.tanggal);
+        if (i < 0) continue;
+        hasil.add(
+          statusContoh(
+            a,
+            urutanStatusContoh[(k + t) % urutanStatusContoh.length],
+            bar,
+            i,
+          ),
+        );
+      }
+    }
+    return hasil;
+  }
+
+  /// Satu baris status contoh untuk [a] (bar ke-[i] dari [bar]). Tanggal
+  /// sentuhan diambil dari bar sesudah tanggal analisa.
+  static SwingStatus statusContoh(
+    SwingAnalisa a,
+    StatusSentuh status,
+    List<BarContoh> bar,
+    int i,
+  ) {
+    DateTime hari(int n) => bar[(i + n).clamp(0, bar.length - 1)].tanggal;
+    final terakhir = bar.last.tanggal;
+    return SwingStatus(
+      swingId: a.id!,
+      ticker: a.ticker,
+      tanggalAcuan: a.tanggal,
+      status: status,
+      entryTanggal: switch (status) {
+        StatusSentuh.entryTersentuh ||
+        StatusSentuh.tp1Tersentuh ||
+        StatusSentuh.tp2Tersentuh ||
+        StatusSentuh.slTersentuh => hari(1),
+        _ => null,
+      },
+      tp1Tanggal: switch (status) {
+        StatusSentuh.tp1Tersentuh ||
+        StatusSentuh.tp2Tersentuh ||
+        StatusSentuh.terlewat => hari(3),
+        _ => null,
+      },
+      tp2Tanggal: status == StatusSentuh.tp2Tersentuh ? hari(4) : null,
+      slTanggal: switch (status) {
+        StatusSentuh.slTersentuh => hari(3),
+        StatusSentuh.batalSebelumEntry => hari(2),
+        _ => null,
+      },
+      gapTanggal: status == StatusSentuh.slTersentuh ? hari(3) : null,
+      gapKeterangan: status == StatusSentuh.slTersentuh
+          ? SwingStatus.gapBukaDiBawahSl
+          : null,
+      mendekatiLevel: status == StatusSentuh.menungguEntry,
+      barTerakhir: terakhir,
+      catatan: status == StatusSentuh.ambigu ? 'Data contoh.' : null,
+      // 20:30 WIB pada bar terakhir: evaluasi malam yang sudah mencakup
+      // hari bursa terakhir.
+      dievaluasiPada: DateTime.utc(
+        terakhir.year,
+        terakhir.month,
+        terakhir.day,
+        13,
+        30,
+      ),
+    );
   }
 
   /// Riwayat analisa contoh untuk [ticker], terbaru dulu. Kosong untuk kode
@@ -38,10 +142,22 @@ class SwingRepositoryContoh implements SwingRepository {
   static List<SwingAnalisa> buat(String ticker) {
     if (!sahamSwingContoh.contains(ticker)) return const [];
     final bar = buatBarContoh(ticker);
+    String? idBerikut(int k) => k + 1 < jarakAnalisaContoh.length
+        ? idAnalisaContoh(
+            ticker,
+            bar[bar.length - 1 - jarakAnalisaContoh[k + 1]].tanggal,
+          )
+        : null;
     return [
-      for (final jarak in jarakAnalisaContoh)
-        if (bar.length > jarak + 1)
-          analisaContoh(ticker, bar, bar.length - 1 - jarak),
+      for (var k = 0; k < jarakAnalisaContoh.length; k++)
+        if (bar.length > jarakAnalisaContoh[k] + 1)
+          analisaContoh(
+            ticker,
+            bar,
+            bar.length - 1 - jarakAnalisaContoh[k],
+            // Analisa terbaru MMIX menggantikan yang berikutnya.
+            menggantikanId: ticker == 'MMIX' && k == 0 ? idBerikut(k) : null,
+          ),
     ];
   }
 
@@ -50,8 +166,9 @@ class SwingRepositoryContoh implements SwingRepository {
   static SwingAnalisa analisaContoh(
     String ticker,
     List<BarContoh> bar,
-    int i,
-  ) {
+    int i, {
+    String? menggantikanId,
+  }) {
     final tutup = bar[i].close;
     int tick(double x) => bulatkanKeTick(x) ?? x.round();
     final zonaBawah = tick(tutup * 0.99).toDouble();
@@ -62,8 +179,11 @@ class SwingRepositoryContoh implements SwingRepository {
 
     final seed = seedDariKode(ticker) + i * 7;
     final keyakinan = 1 + seed % 5;
-    final bias =
-        seed % 3 == 0 ? BiasSwing.menungguKonfirmasi : BiasSwing.naik;
+    final bias = seed % 3 == 0 ? BiasSwing.menungguKonfirmasi : BiasSwing.naik;
+    // Arah contoh diputar antara tiga nilai; level batal hanya untuk separuh
+    // analisa, supaya kalimat "Syarat batal belum dicek otomatis" juga muncul.
+    final arah = ArahSwing.values[(seed ~/ 3) % ArahSwing.values.length];
+    final levelBatal = seed % 2 == 0 ? sl : null;
 
     final sesudah = [
       for (var j = i + 1; j < bar.length; j++)
@@ -72,6 +192,10 @@ class SwingRepositoryContoh implements SwingRepository {
     return SwingAnalisa(
       ticker: ticker,
       tanggal: bar[i].tanggal,
+      id: idAnalisaContoh(ticker, bar[i].tanggal),
+      arah: arah,
+      levelBatal: levelBatal,
+      menggantikanId: menggantikanId,
       bias: bias,
       zonaBawah: zonaBawah,
       zonaAtas: zonaAtas,
@@ -97,7 +221,8 @@ class SwingRepositoryContoh implements SwingRepository {
           'IHSG sideways di dekat rata-rata 20 hari (data contoh).',
         ),
       ],
-      syaratBatal: 'Batal bila harga menutup di bawah ${sl.round()} sebelum '
+      syaratBatal:
+          'Batal bila harga menutup di bawah ${sl.round()} sebelum '
           'masuk zona entry, atau IHSG turun tajam (data contoh).',
       hasil: evaluasiHasil(sl: sl, tp1: tp1, tp2: tp2, barSesudah: sesudah),
     );

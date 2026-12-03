@@ -8,6 +8,7 @@ import 'package:zystock/core/data_contoh/bar_contoh.dart';
 import 'package:zystock/core/swing/kalimat_permintaan.dart';
 import 'package:zystock/core/swing/ringkasan_hasil.dart';
 import 'package:zystock/data/models/swing_analisa.dart';
+import 'package:zystock/data/models/swing_status.dart';
 import 'package:zystock/data/repositories/broker_repository_contoh.dart';
 import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
@@ -29,6 +30,9 @@ class _SwingKosong implements SwingRepository {
 
   @override
   Future<List<SwingAnalisa>> semua({int batas = 200}) async => const [];
+
+  @override
+  Future<List<SwingStatus>> statusSemua() async => const [];
 }
 
 class _Terpilih extends SahamTerpilihNotifier {
