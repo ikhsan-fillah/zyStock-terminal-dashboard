@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'baris_sama_tinggi.dart';
 import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
@@ -71,7 +72,8 @@ abstract final class UkuranTabDetail {
   /// Tinggi bilah tab.
   static const double tinggiBilah = 30;
 
-  /// Tinggi isi tab.
+  /// Tinggi terkecil isi tab. Tab yang isinya lebih panjang tumbuh melewatinya
+  /// (3 Des 2026); panel yang dirancang mengisi tinggi memakai angka ini.
   static const double tinggiArea = 420;
 
   /// Jarak antarpanel dan antara bilah dengan isi.
@@ -237,11 +239,11 @@ class _TombolTab extends StatelessWidget {
   }
 }
 
-/// Isi tab terpilih. Broker, Analisa, dan Fundamental setinggi
-/// [UkuranTabDetail.tinggiArea] dan panelnya menggulir di dalam dirinya
-/// sendiri. Teknikal saham mengikuti panjang isinya (permintaan Ikhsan
-/// 3 Des 2026: sembilan kartu sulit dianalisa bila dibatasi 420 px); halaman
-/// Detail yang menggulir.
+/// Isi tab terpilih. Tinggi tiap tab mengikuti isinya sendiri (permintaan
+/// Ikhsan 3 Des 2026: panel yang isinya banyak tampil penuh, tidak dibatasi
+/// satu tinggi yang sama), tetapi tidak di bawah [UkuranTabDetail.tinggiArea];
+/// panel sebaris disamakan dengan yang tertinggi dan halaman Detail yang
+/// menggulir.
 class AreaTabDetail extends ConsumerWidget {
   /// Membuat area tab.
   const AreaTabDetail({super.key});
@@ -249,15 +251,10 @@ class AreaTabDetail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return switch (ref.watch(tabDetailProvider)) {
+      TabDetail.broker => const _TabBroker(),
+      TabDetail.analisa => const _TabAnalisa(),
+      TabDetail.fundamental => const _TabFundamental(),
       TabDetail.teknikalSaham => const HalamanTeknikalSaham(),
-      final tab => SizedBox(
-        height: UkuranTabDetail.tinggiArea,
-        child: switch (tab) {
-          TabDetail.broker => const _TabBroker(),
-          TabDetail.analisa => const _TabAnalisa(),
-          _ => const _TabFundamental(),
-        },
-      ),
     };
   }
 }
@@ -289,16 +286,16 @@ class _TabBroker extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, batas) {
         final lebar = lebarTabBroker(batas.maxWidth);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(width: lebar.bigRitel, child: const PanelBigRitel()),
-            const SizedBox(width: UkuranTabDetail.jarak),
-            // Empat grafik tidak muat di 420: digulir di dalam panel (Ikhsan
-            // 25 Nov 2026). Expanded supaya jendela sempit tidak overflow.
-            const Expanded(child: PanelNetPerHari()),
-            const SizedBox(width: UkuranTabDetail.jarak),
-            SizedBox(width: lebar.flow, child: const PanelBrokerFlow()),
+        // Net per hari mengisi sisa lebar supaya jendela sempit tidak overflow.
+        // Keempat grafiknya ditampilkan penuh (tinggi mengikuti isi).
+        return BarisSamaTinggi(
+          jarak: UkuranTabDetail.jarak,
+          tinggiMinimum: UkuranTabDetail.tinggiArea,
+          lebar: [lebar.bigRitel, null, lebar.flow],
+          children: const [
+            PanelBigRitel(),
+            PanelNetPerHari(),
+            PanelBrokerFlow(),
           ],
         );
       },
@@ -311,15 +308,11 @@ class _TabAnalisa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(width: UkuranTabDetail.lebarSwing, child: PanelSwingRingkas()),
-        SizedBox(width: UkuranTabDetail.jarak),
-        SizedBox(width: UkuranTabDetail.lebarMl, child: PanelMlRiwayat()),
-        SizedBox(width: UkuranTabDetail.jarak),
-        Expanded(child: PanelBerita()),
-      ],
+    return const BarisSamaTinggi(
+      jarak: UkuranTabDetail.jarak,
+      tinggiMinimum: UkuranTabDetail.tinggiArea,
+      lebar: [UkuranTabDetail.lebarSwing, UkuranTabDetail.lebarMl, null],
+      children: [PanelSwingRingkas(), PanelMlRiwayat(), PanelBerita()],
     );
   }
 }
@@ -329,13 +322,11 @@ class _TabFundamental extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: RingkasFundamental()),
-        SizedBox(width: UkuranTabDetail.jarak),
-        SizedBox(width: UkuranTabDetail.lebarProfil, child: RingkasProfil()),
-      ],
+    return const BarisSamaTinggi(
+      jarak: UkuranTabDetail.jarak,
+      tinggiMinimum: UkuranTabDetail.tinggiArea,
+      lebar: [null, UkuranTabDetail.lebarProfil],
+      children: [RingkasFundamental(), RingkasProfil()],
     );
   }
 }

@@ -36,7 +36,7 @@ Semua aturan arah, ambang, dan pembagian syarat berstatus **USULAN** (aturan m) 
 - **Candlestick:** 14 pola, hanya yang berakhir di 5 bar terakhir. Batas body sangat kecil 5% dari rentang (USULAN, disetujui Ikhsan sebagai pilihan A, 2 Des 2026; spesifikasi menulis 10%, tetapi empat kartu edukasi punya body 9,1% sampai 9,4%).
 - **Bentuk harga tahap 2:** uptrend, downtrend, pullback, breakout, gap, double dan triple top dan bottom. Breakout mencari level yang ditembus di daftar `support` dari satu hasil `hitungSupportResist` yang dibagi dengan kartu S/R; bila tidak ada di daftar, tidak terdeteksi. Puncak dan dasar memilih kombinasi pivot di dalam 60 bar (pilihan B1 Ikhsan, 2 Des 2026), bukan hanya pivot terakhir. Bentuk geometris (head and shoulders, wedge, triangle, flag, dan lain-lain) belum dikerjakan; kartu menulis catatan itu.
 - **Status data:** `dimatikan`, `kosong`, `basi`, `sebagian`, `segar` (basi menang atas sebagian). Saklar `dimatikan` belum punya antarmuka pengaturan (app belum punya mekanisme pengaturan lokal); hanya parameter `teknikalSahamDimatikanProvider`.
-- **Tata letak:** tinggi sub tab mengikuti isi (permintaan Ikhsan 3 Des 2026, menggantikan opsi A 420 px); halaman Detail yang menggulir. 3 kolom bila lebar isi >= 1100, 2 kolom >= 800, selain itu 1. Opsi B dan C belum diputuskan.
+- **Tata letak:** tinggi sub tab mengikuti isi (permintaan Ikhsan 3 Des 2026, menggantikan opsi A 420 px); halaman Detail yang menggulir. Tiga tab lain di Detail juga mengikuti isinya, tidak kurang dari 420 px. 3 kolom bila lebar isi >= 1100, 2 kolom >= 800, selain itu 1. Opsi B dan C belum diputuskan.
 
 ## Keterbatasan data
 
@@ -56,4 +56,4 @@ Semua aturan arah, ambang, dan pembagian syarat berstatus **USULAN** (aturan m) 
 3. Persilangan Stoch RSI, MACD, dan MA menjadi baris ukuran (bukan kondisi keempat), supaya maksimal tiga kondisi terjaga.
 4. Histogram MACD tidak digambar: `PainterGrafikV2` menggambar batang panel bawah dari nol ke atas saja, dan painter tidak boleh diubah. Nilai histogram ada di baris kartu.
 5. Kartu S/R memakai level swing app, bukan pivot klasik 7l; label tab "Teknikal saham" (D4), bukan "Teknikal" seperti di bilah 7l.
-6. Sub tab ini mengikuti panjang isinya di dalam halaman Detail yang menggulir; tab Broker, Analisa, dan Fundamental tetap 420 px.
+6. Sub tab ini mengikuti panjang isinya di dalam halaman Detail yang menggulir (tanpa batas bawah); tab Broker, Analisa, dan Fundamental mengikuti isinya, minimal 420 px.

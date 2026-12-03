@@ -29,7 +29,6 @@ import 'package:zystock/features/detail/pemilih_keadaan_broker.dart';
 import 'package:zystock/features/shell/saham_terpilih.dart';
 import 'package:zystock/features/utama/teknikal/panel_teknikal.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
-import 'package:zystock/features/teknikal_saham/tampilan/halaman_teknikal_saham.dart';
 
 import '../shell/fake_harga.dart';
 
@@ -127,21 +126,30 @@ void main() {
       expect(find.byType(PanelMlRiwayat), findsNothing);
     });
 
-    testWidgets('tinggi area: tiga tab 420, Teknikal saham mengikuti isinya',
+    testWidgets('tinggi area: tiap tab setinggi isinya sendiri, panel sebaris sama',
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
-      for (final t in ['Broker', 'Analisa', 'Fundamental']) {
+      final tinggi = <String, double>{};
+      for (final t in ['Broker', 'Analisa', 'Fundamental', 'Teknikal saham']) {
         await _bukaTab(tester, t);
-        expect(_ukuran(tester, find.byType(AreaTabDetail)).height, 420,
-            reason: t);
+        tinggi[t] = _ukuran(tester, find.byType(AreaTabDetail)).height;
+        expect(tinggi[t], greaterThan(0), reason: t);
       }
-      await _bukaTab(tester, 'Teknikal saham');
-      expect(find.byType(HalamanTeknikalSaham), findsOneWidget);
+      // Tidak ada satu tinggi untuk semua tab, dan Teknikal saham (sembilan
+      // kartu) yang tertinggi.
+      expect(tinggi.values.toSet().length, greaterThan(1));
       expect(
-          _ukuran(tester, find.byType(AreaTabDetail)).height, greaterThan(420));
+        tinggi['Teknikal saham'],
+        greaterThan(tinggi.values.where((h) => h != tinggi['Teknikal saham']).reduce((a, b) => a > b ? a : b)),
+      );
+      await _bukaTab(tester, 'Analisa');
+      final area = _ukuran(tester, find.byType(AreaTabDetail)).height;
+      for (final j in ['ML · RIWAYAT PREDIKSI · BBCA', 'BERITA · BBCA']) {
+        expect(_ukuran(tester, _panel(j)).height, area, reason: j);
+      }
     });
 
-    testWidgets('tata letak kanvas 1440: baris 1 830, bilah tab 30, area 420',
+    testWidgets('tata letak kanvas 1440: baris 1 830, bilah tab 30, area selebar isi',
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       expect(_ukuran(tester, _panel('CHART · BBCA')).height, 830);
@@ -152,7 +160,7 @@ void main() {
       expect(broker.width, 396);
       expect(broker.height, 830 - teknikal.height - 6);
       expect(_ukuran(tester, find.byType(BilahTabDetail)).height, 30);
-      expect(_ukuran(tester, find.byType(AreaTabDetail)), const Size(1428, 420));
+      expect(_ukuran(tester, find.byType(AreaTabDetail)).width, 1428);
       // Jarak 6: baris 1 ke bilah, bilah ke area.
       final bawahChart = tester.getRect(_panel('CHART · BBCA')).bottom;
       final bilah = tester.getRect(find.byType(BilahTabDetail));
@@ -176,7 +184,11 @@ void main() {
         ]) {
           final ukuran = _ukuran(tester, _panel(judul));
           expect(ukuran.width, closeTo(harap, 0.01), reason: '$lebar $judul');
-          expect(ukuran.height, 420, reason: '$lebar $judul');
+          expect(
+            ukuran.height,
+            _ukuran(tester, find.byType(AreaTabDetail)).height,
+            reason: '$lebar $judul',
+          );
         }
         expect(tester.takeException(), isNull);
       }
@@ -186,11 +198,11 @@ void main() {
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       await _bukaTab(tester, 'Analisa');
-      expect(_ukuran(tester, find.byType(PanelSwingRingkas)),
-          const Size(480, 420));
+      final t = _ukuran(tester, find.byType(AreaTabDetail)).height;
+      expect(_ukuran(tester, find.byType(PanelSwingRingkas)), Size(480, t));
       expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
-          const Size(420, 420));
-      expect(_ukuran(tester, _panel('BERITA · BBCA')), const Size(516, 420));
+          Size(420, t));
+      expect(_ukuran(tester, _panel('BERITA · BBCA')), Size(516, t));
     });
 
     testWidgets('tidak overflow pada ukuran minimum 1280x700 (K9)', (tester) async {

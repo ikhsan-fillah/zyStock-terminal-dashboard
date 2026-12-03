@@ -242,4 +242,4 @@ Langkah ukur untuk Ikhsan:
 - **Sumber:** `dataChartProvider` (bar Detail); tidak ada kueri atau tabel baru. `hasilTeknikalSahamProvider` memoisasi per (kode, tanggal bar terakhir, hari bursa terakhir, jumlah bar). Hari bursa terakhir dari `hariBursaSeharusnya(waktuSekarangProvider)`.
 - **Kecukupan data:** tiap kategori punya bar minimum (USULAN, `aturan_umum.dart`): Bentuk harga 60, Stoch RSI 34, MACD 35, Candlestick 10, MA 50, Bollinger 20, S/R 7, Fibonacci 60, Volume dan ATR 20; di bawahnya `DataKurang(butuh, punya)`, tidak pernah angka tebakan.
 - **Status:** satu enum proyek; `basi` menang atas `sebagian`; `dimatikan` hanya parameter (belum ada saklar pengaturan).
-- **Tata letak:** tinggi mengikuti isi (Ikhsan 3 Des 2026; tab Broker, Analisa, dan Fundamental tetap 420 px), 3/2/1 kolom menurut lebar isi 1100 dan 800 (USULAN).
+- **Tata letak:** tinggi mengikuti isi (Ikhsan 3 Des 2026; tab Broker, Analisa, dan Fundamental juga mengikuti isi lewat `BarisSamaTinggi`, minimal 420 px), 3/2/1 kolom menurut lebar isi 1100 dan 800 (USULAN).
