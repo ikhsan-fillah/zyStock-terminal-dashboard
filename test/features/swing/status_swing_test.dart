@@ -18,6 +18,7 @@ import 'package:zystock/features/swing/data_swing.dart';
 import 'package:zystock/features/swing/format_swing.dart';
 import 'package:zystock/features/swing/kartu_level.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
+import 'package:zystock/features/swing/panel_swing_ringkas.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
 
 import '../shell/fake_harga.dart';
@@ -400,6 +401,20 @@ void main() {
       ]);
       expect(semuaTerlewat, dasar);
       expect(dasar.$1 + dasar.$2, dasar.$3, reason: 'hanya hasil analisa');
+    });
+  });
+
+  group('panel ringkas swing di Detail memakai tag arah', () {
+    testWidgets('analisa ber-arah: tag arah, bukan tag bias', (tester) async {
+      final a = SwingRepositoryContoh.buat('BBCA').first;
+      expect(a.arah, isNotNull);
+      await _pasang(
+        tester,
+        isi: const SingleChildScrollView(child: PanelSwingRingkas()),
+      );
+      expect(find.text('${a.arah!.simbol} ${a.arah!.label}'), findsOneWidget);
+      expect(find.textContaining('BIAS'), findsNothing);
+      expect(find.textContaining('MENUNGGU KONFIRMASI'), findsNothing);
     });
   });
 }
