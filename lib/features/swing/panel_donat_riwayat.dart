@@ -234,22 +234,15 @@ class _BarisRiwayat extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider) == analisa.ticker;
     final lihat = ref.watch(statusAnalisaSwingProvider(analisa.id));
-    // USULAN: hapus fallback bias di Tahap B. Selama `arah` belum dibaca dari
-    // database (live Tahap A), kolom ARAH jatuh kembali ke tampilan bias
-    // yang lama supaya app live tidak mundur.
     final arah = analisa.arah;
-    final teksArah = arah != null
-        ? arah.teksKecil
-        : teksBiasRiwayat(analisa.bias);
-    final warnaTeksArah = arah != null
-        ? warnaArah(arah)
-        : ZyColors.textBright;
+    final teksArah = arah?.teksKecil ?? teksKosong;
+    final warnaTeksArah = arah == null ? ZyColors.mute : warnaArah(arah);
     return ZyFocusable(
       selected: terpilih,
       radius: 3,
       semanticLabel:
           'Riwayat ${analisa.ticker} ${formatTanggal(analisa.tanggal)}, '
-          'arah ${arah?.label ?? analisa.bias?.label ?? 'tidak ada'}, '
+          'arah ${arah?.label ?? 'tidak ada'}, '
           '${TagStatusSwing.ringkas(lihat)}',
       onTap: () =>
           ref.read(sahamTerpilihProvider.notifier).pilih(analisa.ticker),

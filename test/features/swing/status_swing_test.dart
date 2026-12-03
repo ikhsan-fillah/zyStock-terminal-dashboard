@@ -172,29 +172,23 @@ void main() {
   });
 
   group('judul keputusan memakai arah', () {
-    testWidgets('tiga arah dengan teks dan tanda; fallback ke bias', (
+    testWidgets('tiga arah dengan teks dan tanda; null ditulis "-"', (
       tester,
     ) async {
-      Future<void> pasangKolom(ArahSwing? arah, BiasSwing? bias) =>
-          tester.pumpWidget(
-            MaterialApp(
-              home: Scaffold(
-                body: KolomKeputusan(arah: arah, bias: bias, keyakinan: 3),
-              ),
-            ),
-          );
-      await pasangKolom(ArahSwing.naik, BiasSwing.menungguKonfirmasi);
+      Future<void> pasangKolom(ArahSwing? arah) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: KolomKeputusan(arah: arah, keyakinan: 3)),
+        ),
+      );
+      await pasangKolom(ArahSwing.naik);
       expect(find.text('▲ UP TREND'), findsOneWidget);
-      expect(find.textContaining('MENUNGGU'), findsNothing);
-      await pasangKolom(ArahSwing.sideways, null);
+      await pasangKolom(ArahSwing.sideways);
       expect(find.text('◆ SIDEWAYS'), findsOneWidget);
-      await pasangKolom(ArahSwing.turun, null);
+      await pasangKolom(ArahSwing.turun);
       expect(find.text('▼ DOWN TREND'), findsOneWidget);
-      // USULAN: fallback bias selama arah null (Tahap A); dihapus di Tahap B.
-      await pasangKolom(null, BiasSwing.naik);
-      expect(find.text('▲ BIAS NAIK'), findsOneWidget);
-      await pasangKolom(null, null);
-      expect(find.text('-'), findsWidgets);
+      await pasangKolom(null);
+      expect(find.text('-'), findsOneWidget);
+      expect(find.textContaining('BIAS'), findsNothing);
     });
   });
 

@@ -165,14 +165,8 @@ class _Ringkas extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             // Tag arah, sama dengan judul di halaman Analisa swing (disetujui
-            // Ikhsan 3 Des 2026). USULAN: hapus fallback bias di Tahap B;
-            // sesudahnya arah null cukup `TagArahSwing(null)` ("ARAH: -").
-            if (analisa.arah != null)
-              TagArahSwing(analisa.arah)
-            else if (analisa.bias != null)
-              TagBiasSwing(analisa.bias!)
-            else
-              const ZyTag(ZyTagVarian.kosong, label: 'BIAS: -'),
+            // Ikhsan 3 Des 2026). Arah null tampil "ARAH: -".
+            TagArahSwing(analisa.arah),
             TagHasilSwing(analisa.hasil),
             if (berubah) const TagDisesuaikan(),
           ],

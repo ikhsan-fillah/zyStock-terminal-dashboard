@@ -28,13 +28,6 @@ String teksBiasPendek(BiasSwing? bias) => switch (bias) {
 String tanggalPendek(DateTime tanggal) =>
     '${tanggal.day} ${namaBulanSingkat(tanggal.month)}';
 
-/// Bias untuk tabel riwayat gaya kanvas: "▲ naik" atau "◆ menunggu".
-String teksBiasRiwayat(BiasSwing? bias) => switch (bias) {
-  BiasSwing.naik => '▲ naik',
-  BiasSwing.menungguKonfirmasi => '◆ menunggu',
-  null => teksKosong,
-};
-
 /// Hasil untuk tabel riwayat gaya kanvas: "berjalan", "✓ TP1 tercapai",
 /// "✓ TP2 tercapai", "✗ Cut loss", "◆ Sideways". Simbol bentuk menyertai
 /// warna.
@@ -102,22 +95,6 @@ class TagHasilSwing extends StatelessWidget {
     final h = hasil ?? HasilSwing.berjalan;
     return ZyTag(varianHasil(h), label: h.label, ikon: h.simbol);
   }
-}
-
-/// Tag bias analisa: simbol ▲ atau ◆ dan teks.
-class TagBiasSwing extends StatelessWidget {
-  /// Membuat tag untuk [bias].
-  const TagBiasSwing(this.bias, {super.key});
-
-  /// Bias analisa.
-  final BiasSwing bias;
-
-  @override
-  Widget build(BuildContext context) => ZyTag(
-    bias == BiasSwing.naik ? ZyTagVarian.segar : ZyTagVarian.sebagian,
-    label: bias.label,
-    ikon: bias.simbol,
-  );
 }
 
 /// Tag amber DISESUAIKAN: level berbeda dari saran Claude.
