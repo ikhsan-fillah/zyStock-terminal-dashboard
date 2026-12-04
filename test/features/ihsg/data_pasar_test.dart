@@ -75,5 +75,12 @@ void main() {
       expect(teksZona(a(acuan)), '-');
       expect(teksRr(a(acuan)), '-');
     });
+
+    test('kolom arah memakai arah; tanpa arah "-"', () {
+      expect(teksArahSingkat(ArahSwing.naik), '▲ Naik');
+      expect(teksArahSingkat(ArahSwing.sideways), '◆ Sideways');
+      expect(teksArahSingkat(ArahSwing.turun), '▼ Turun');
+      expect(teksArahSingkat(null), '-');
+    });
   });
 }

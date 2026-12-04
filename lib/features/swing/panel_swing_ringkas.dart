@@ -30,7 +30,7 @@ import 'pemeriksaan.dart';
 import 'permintaan_swing.dart';
 
 /// Panel ringkas "Analisa swing · Claude" di kolom kanan baris 1 Utama
-/// (lebar 370): kode, tag MANUAL, bias, tanggal, level dan R:R (atau "Belum
+/// (lebar 370): kode, tag MANUAL, arah, tanggal, level dan R:R (atau "Belum
 /// ada analisa"), donat ringkas, kalimat permintaan, tombol salin, dan tautan
 /// "Buka" ke halaman Analisa swing. Mengikuti saham terpilih.
 class PanelSwingRingkas extends ConsumerWidget {

@@ -232,6 +232,15 @@ String teksUmurAnalisa(DateTime tanggal, DateTime? acuan) {
   return n <= 0 ? 'hari ini' : '$n hari bursa';
 }
 
+/// Teks arah ringkas "▲ Naik", "◆ Sideways", atau "▼ Turun"; "-" bila arah
+/// tidak tercatat (tidak ditebak dari bias).
+String teksArahSingkat(ArahSwing? arah) => switch (arah) {
+  ArahSwing.naik => '${arah!.simbol} Naik',
+  ArahSwing.sideways => '${arah!.simbol} Sideways',
+  ArahSwing.turun => '${arah!.simbol} Turun',
+  null => teksKosong,
+};
+
 /// Teks zona entry "bawah–atas"; "-" bila salah satu tidak ada.
 String teksZona(SwingAnalisa a) => a.zonaBawah == null || a.zonaAtas == null
     ? teksKosong
@@ -325,10 +334,10 @@ class _Tabel extends StatelessWidget {
         Row(
           children: [
             sel('Kode', 10, gaya: ZyText.catatan),
-            sel('Bias', 13, gaya: ZyText.catatan),
+            sel('Arah', 16, gaya: ZyText.catatan),
             sel('Zona entry', 22, gaya: ZyText.catatan),
             sel('R:R', 10, gaya: ZyText.catatan, kanan: true),
-            sel('Yakin', 12, gaya: ZyText.catatan, kanan: true),
+            sel('Yakin', 9, gaya: ZyText.catatan, kanan: true),
             sel('Umur', 12, gaya: ZyText.catatan, kanan: true),
           ],
         ),
@@ -342,13 +351,7 @@ class _Tabel extends StatelessWidget {
               child: Row(
                 children: [
                   sel(b.kode, 10, gaya: ZyText.isiTabel),
-                  sel(
-                    b.analisa?.bias == null
-                        ? teksKosong
-                        : '${b.analisa!.bias!.simbol} '
-                              '${b.analisa!.bias == BiasSwing.naik ? 'Naik' : 'Tunggu'}',
-                    13,
-                  ),
+                  sel(teksArahSingkat(b.analisa?.arah), 16),
                   sel(
                     b.analisa == null ? teksKosong : teksZona(b.analisa!),
                     22,
@@ -362,7 +365,7 @@ class _Tabel extends StatelessWidget {
                     b.analisa?.keyakinan == null
                         ? teksKosong
                         : '${b.analisa!.keyakinan}/5',
-                    12,
+                    9,
                     kanan: true,
                   ),
                   sel(
@@ -382,6 +385,6 @@ class _Tabel extends StatelessWidget {
 
   String _ringkas(SwingAnalisa? a) => a == null
       ? 'belum ada analisa'
-      : '${teksZona(a)}, R:R ${teksRr(a)}, umur '
-            '${teksUmurAnalisa(a.tanggal, acuan)}';
+      : 'arah ${a.arah?.label ?? 'tidak ada'}, ${teksZona(a)}, '
+            'R:R ${teksRr(a)}, umur ${teksUmurAnalisa(a.tanggal, acuan)}';
 }
