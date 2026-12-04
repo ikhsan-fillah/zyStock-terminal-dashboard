@@ -4,8 +4,12 @@ import 'zy_button.dart';
 
 /// Satu pilihan di [ZyToggleGroup].
 class ZyToggleItem<T> {
-  /// Membuat pilihan dengan [nilai] dan [label] tampilan.
-  const ZyToggleItem(this.nilai, this.label);
+  /// Membuat pilihan dengan [nilai] dan [label] tampilan. [aktif] false
+  /// menonaktifkan pilihan ini saja.
+  const ZyToggleItem(this.nilai, this.label, {this.aktif = true});
+
+  /// Apakah pilihan ini bisa diklik.
+  final bool aktif;
 
   /// Nilai yang dilaporkan saat dipilih.
   final T nilai;
@@ -51,8 +55,9 @@ class ZyToggleGroup<T> extends StatelessWidget {
               label: item.label,
               kecil: kecil,
               selected: item.nilai == value,
-              onPressed:
-                  onChanged == null ? null : () => onChanged!(item.nilai),
+              onPressed: onChanged == null || !item.aktif
+                  ? null
+                  : () => onChanged!(item.nilai),
             ),
         ],
       ),

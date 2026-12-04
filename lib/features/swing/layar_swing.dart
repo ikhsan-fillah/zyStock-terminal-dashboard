@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../shell/saham_terpilih.dart';
 import 'daftar_saham_swing.dart';
+import 'jurnal/bar_sub_tab_swing.dart';
+import 'jurnal/layar_jurnal.dart';
 import 'panel_donat_riwayat.dart';
 import 'panel_hasil_analisa.dart';
 
@@ -26,9 +28,43 @@ abstract final class UkuranSwing {
 /// halaman tetap mengikuti satu saham terpilih (keputusan yang sama dengan
 /// P11). Aplikasi hanya MENYALIN kalimat permintaan; analisa dijalankan
 /// manual di Claude Code (PUTUSAN).
-class LayarSwing extends ConsumerWidget {
+///
+/// Dua sub tab (state lokal, bukan rute): "Analisa" (halaman di atas) dan
+/// "Jurnal dan evaluasi".
+class LayarSwing extends ConsumerStatefulWidget {
   /// Membuat layar.
   const LayarSwing({super.key});
+
+  @override
+  ConsumerState<LayarSwing> createState() => _LayarSwingState();
+}
+
+class _LayarSwingState extends ConsumerState<LayarSwing> {
+  SubTabSwing _tab = SubTabSwing.analisa;
+
+  void _pilihTab(SubTabSwing tab) => setState(() => _tab = tab);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BarSubTabSwing(tab: _tab, onPilih: _pilihTab),
+        Expanded(
+          child: switch (_tab) {
+            SubTabSwing.analisa => const _IsiAnalisa(),
+            SubTabSwing.jurnal => LayarJurnal(
+              onBukaAnalisa: () => _pilihTab(SubTabSwing.analisa),
+            ),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _IsiAnalisa extends ConsumerWidget {
+  const _IsiAnalisa();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

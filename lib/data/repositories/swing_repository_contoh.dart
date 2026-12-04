@@ -137,11 +137,88 @@ class SwingRepositoryContoh implements SwingRepository {
     );
   }
 
+  /// Data contoh untuk sub tab Jurnal ("Contoh ilustrasi"): analisa yang sama
+  /// dengan [semua], tetapi tanggalnya berjangkar di [akhir] (jam aplikasi,
+  /// bukan tanggal tetap) dan statusnya masuk akal terhadap umur:
+  /// `menunggu_entry` tidak lebih tua dari batas 10 hari bursa, dan
+  /// `bar_terakhir` status yang sudah selesai berhenti di hari selesainya
+  /// (sama dengan fungsi evaluasi). BUKAN data pasar.
+  static ({List<SwingAnalisa> analisa, List<SwingStatus> status}) jurnal(
+    DateTime akhir,
+  ) {
+    const terbaru = {
+      'BBCA': StatusSentuh.menungguEntry,
+      'CUAN': StatusSentuh.entryTersentuh,
+      'MMIX': StatusSentuh.tp1Tersentuh,
+    };
+    final analisa = <SwingAnalisa>[];
+    final status = <SwingStatus>[];
+    for (var t = 0; t < sahamSwingContoh.length; t++) {
+      final ticker = sahamSwingContoh[t];
+      final bar = buatBarContoh(ticker, akhir: akhir);
+      final daftar = buat(ticker, akhir: akhir);
+      analisa.addAll(daftar);
+      for (var k = 0; k < daftar.length; k++) {
+        if (ticker == 'DOOH' && k == 0) continue;
+        final a = daftar[k];
+        final i = bar.indexWhere((b) => b.tanggal == a.tanggal);
+        if (i < 0) continue;
+        var s = urutanStatusContoh[(k + t) % urutanStatusContoh.length];
+        if (s == StatusSentuh.menungguEntry && jarakAnalisaContoh[k] >= 10) {
+          s = StatusSentuh.kedaluwarsa;
+        }
+        if (k == 0) s = terbaru[ticker] ?? s;
+        status.add(_denganBarSelesai(statusContoh(a, s, bar, i), bar, i));
+      }
+    }
+    analisa.sort((a, b) {
+      final t = b.tanggal.compareTo(a.tanggal);
+      return t != 0 ? t : a.ticker.compareTo(b.ticker);
+    });
+    return (analisa: analisa, status: status);
+  }
+
+  /// [s] dengan `bar_terakhir` berhenti di bar yang membuatnya selesai.
+  static SwingStatus _denganBarSelesai(
+    SwingStatus s,
+    List<BarContoh> bar,
+    int i,
+  ) {
+    DateTime hari(int n) => bar[(i + n).clamp(0, bar.length - 1)].tanggal;
+    final selesai = switch (s.status) {
+      StatusSentuh.tp2Tersentuh => s.tp2Tanggal,
+      StatusSentuh.slTersentuh || StatusSentuh.batalSebelumEntry => s.slTanggal,
+      StatusSentuh.terlewat => s.tp1Tanggal,
+      StatusSentuh.ambigu => hari(3),
+      StatusSentuh.kedaluwarsa => hari(10),
+      _ => null,
+    };
+    if (selesai == null) return s;
+    return SwingStatus(
+      swingId: s.swingId,
+      ticker: s.ticker,
+      tanggalAcuan: s.tanggalAcuan,
+      status: s.status,
+      entryTanggal: s.entryTanggal,
+      tp1Tanggal: s.tp1Tanggal,
+      tp2Tanggal: s.tp2Tanggal,
+      slTanggal: s.slTanggal,
+      batalTanggal: s.batalTanggal,
+      gapTanggal: s.gapTanggal,
+      gapKeterangan: s.gapKeterangan,
+      mendekatiLevel: s.mendekatiLevel,
+      barTerakhir: selesai,
+      catatan: s.catatan,
+      dievaluasiPada: s.dievaluasiPada,
+    );
+  }
+
   /// Riwayat analisa contoh untuk [ticker], terbaru dulu. Kosong untuk kode
-  /// di luar [sahamSwingContoh].
-  static List<SwingAnalisa> buat(String ticker) {
+  /// di luar [sahamSwingContoh]. [akhir] menggeser tanggal bar terakhir
+  /// (bawaan: tanggal tetap data contoh).
+  static List<SwingAnalisa> buat(String ticker, {DateTime? akhir}) {
     if (!sahamSwingContoh.contains(ticker)) return const [];
-    final bar = buatBarContoh(ticker);
+    final bar = buatBarContoh(ticker, akhir: akhir);
     String? idBerikut(int k) => k + 1 < jarakAnalisaContoh.length
         ? idAnalisaContoh(
             ticker,
