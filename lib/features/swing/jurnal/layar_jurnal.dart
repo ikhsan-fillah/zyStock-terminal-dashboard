@@ -7,6 +7,7 @@ import '../../../ui/komponen/zy_empty_state.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_text.dart';
 import 'data_jurnal.dart';
+import 'panel_grafik_jurnal.dart';
 import 'panel_kelompok_jurnal.dart';
 import 'panel_ringkasan_jurnal.dart';
 
@@ -85,6 +86,18 @@ class _IsiJurnal extends StatelessWidget {
                 Expanded(child: PanelPerArah(data: data)),
                 const SizedBox(width: _jarak),
                 Expanded(child: PanelPerKeyakinan(data: data)),
+              ],
+            ),
+          ),
+          const SizedBox(height: _jarak),
+          SizedBox(
+            height: tinggiPanelGrafik,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: PanelKurvaEkuitas(data: data)),
+                const SizedBox(width: _jarak),
+                Expanded(child: PanelDistribusiR(data: data)),
               ],
             ),
           ),
