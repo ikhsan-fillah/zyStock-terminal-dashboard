@@ -10,6 +10,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../core/status/sumber_status.dart';
 import '../../../core/swing/jurnal/baris_jurnal.dart';
+import '../../../core/swing/jurnal/saring_jurnal.dart';
 import '../../../core/swing/jurnal/status_jurnal.dart';
 import '../../../data/models/swing_analisa.dart';
 import '../../../data/models/swing_status.dart';
@@ -61,6 +62,35 @@ final adaDataNyataProvider = Provider<bool>(
   (ref) => ref.watch(appConfigProvider).mode != ModeData.sample,
 );
 
+/// Saringan riwayat (bertahan saat pindah sub tab).
+class SaringJurnalNotifier extends Notifier<SaringJurnal> {
+  @override
+  SaringJurnal build() => const SaringJurnal();
+
+  /// Mengganti saringan.
+  void atur(SaringJurnal saring) => state = saring;
+}
+
+/// Saringan riwayat aktif.
+final saringJurnalProvider =
+    NotifierProvider<SaringJurnalNotifier, SaringJurnal>(
+      SaringJurnalNotifier.new,
+    );
+
+/// Urutan riwayat.
+class UrutJurnalNotifier extends Notifier<UrutJurnal> {
+  @override
+  UrutJurnal build() => const UrutJurnal();
+
+  /// Judul kolom [kolom] diklik.
+  void klik(KolomUrutJurnal kolom) => state = state.klik(kolom);
+}
+
+/// Urutan riwayat aktif.
+final urutJurnalProvider = NotifierProvider<UrutJurnalNotifier, UrutJurnal>(
+  UrutJurnalNotifier.new,
+);
+
 /// Panel Jurnal dimatikan. Saat ini tidak ada pemicu live (rangkuman); hanya
 /// uji yang menimpanya.
 final jurnalDimatikanProvider = Provider<bool>((ref) => false);
@@ -75,7 +105,11 @@ class DataJurnal {
     this.evaluasiTerakhir,
     this.evaluasiBasi = false,
     this.terpotong = false,
+    this.statusPerId = const {},
   });
+
+  /// Baris `swing_status` per `swing_id`, untuk tag status (sebab BATAL).
+  final Map<String, SwingStatus> statusPerId;
 
   /// Evaluasi terakhir tertinggal lebih dari satu hari bursa.
   final bool evaluasiBasi;
@@ -148,8 +182,10 @@ DateTime? _evaluasiTerbaru(Iterable<SwingStatus> daftar) {
 final _contohJurnalProvider = Provider<DataJurnal>((ref) {
   final hari = hariKerjaTerakhir(tanggalWib(ref.watch(waktuSekarangProvider)));
   final c = SwingRepositoryContoh.jurnal(hari);
+  final peta = petaStatusPerId(c.status);
   return DataJurnal(
-    baris: susunBarisJurnal(c.analisa, petaStatusPerId(c.status), hari),
+    baris: susunBarisJurnal(c.analisa, peta, hari),
+    statusPerId: peta,
     hariAcuan: hari,
     evaluasiTerakhir: _evaluasiTerbaru(c.status),
     contoh: true,
@@ -175,9 +211,11 @@ final _nyataJurnalProvider = Provider<AsyncValue<DataJurnal>>((ref) {
         tanggalWib(ref.watch(waktuSekarangProvider)),
   );
   final terbaru = _evaluasiTerbaru(s);
+  final peta = petaStatusPerId(s);
   return AsyncData(
     DataJurnal(
-      baris: susunBarisJurnal(a, petaStatusPerId(s), hari),
+      baris: susunBarisJurnal(a, peta, hari),
+      statusPerId: peta,
       hariAcuan: hari,
       evaluasiTerakhir: terbaru,
       // Aturan yang sama dengan baris "Status swing" di footer.
