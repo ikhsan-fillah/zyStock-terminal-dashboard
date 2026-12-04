@@ -7,7 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/berita/hari_bursa.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/status/freshness_status.dart';
+import '../../../core/status/sumber_status.dart';
 import '../../../core/swing/jurnal/baris_jurnal.dart';
+import '../../../core/swing/jurnal/status_jurnal.dart';
 import '../../../data/models/swing_analisa.dart';
 import '../../../data/models/swing_status.dart';
 import '../../../data/repositories/providers.dart';
@@ -70,8 +73,16 @@ class DataJurnal {
     required this.hariAcuan,
     required this.contoh,
     this.evaluasiTerakhir,
+    this.evaluasiBasi = false,
     this.terpotong = false,
   });
+
+  /// Evaluasi terakhir tertinggal lebih dari satu hari bursa.
+  final bool evaluasiBasi;
+
+  /// Status panel (aturan e); dimatikan ditangani layar.
+  FreshnessStatus get status =>
+      statusPanelJurnal(baris: baris, evaluasiBasi: evaluasiBasi);
 
   /// Satu baris per analisa, terbaru dulu.
   final List<BarisJurnal> baris;
@@ -163,11 +174,20 @@ final _nyataJurnalProvider = Provider<AsyncValue<DataJurnal>>((ref) {
     ref.watch(tanggalAcuanProvider) ??
         tanggalWib(ref.watch(waktuSekarangProvider)),
   );
+  final terbaru = _evaluasiTerbaru(s);
   return AsyncData(
     DataJurnal(
       baris: susunBarisJurnal(a, petaStatusPerId(s), hari),
       hariAcuan: hari,
-      evaluasiTerakhir: _evaluasiTerbaru(s),
+      evaluasiTerakhir: terbaru,
+      // Aturan yang sama dengan baris "Status swing" di footer.
+      evaluasiBasi:
+          statusSwing(
+            adaBaris: s.isNotEmpty,
+            dievaluasiTerakhir: terbaru,
+            acuan: hari,
+          ).status ==
+          FreshnessStatus.basi,
       contoh: false,
       terpotong: a.length >= batasBacaJurnal,
     ),
