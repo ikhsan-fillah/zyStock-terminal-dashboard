@@ -298,8 +298,10 @@ class _BarisSaham extends ConsumerWidget {
       } else {
         final n = umur.hariBursa;
         sub = '$tgl · $n hari bursa lalu';
-        tag = TagStatusSwing(lihatStatus!);
-        ringkasUmur = '$n hari bursa, ${TagStatusSwing.ringkas(lihatStatus)}';
+        tag = TagStatusSwing(lihatStatus!, levelBatal: analisa.levelBatal);
+        ringkasUmur =
+            '$n hari bursa, '
+            '${TagStatusSwing.ringkas(lihatStatus, levelBatal: analisa.levelBatal)}';
       }
     } else if (diminta) {
       sub = 'menunggu dijalankan manual';
@@ -337,10 +339,11 @@ class _BarisSaham extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
+              // Dua baris: tag panjang (mis. "BATAL · KENA SL") mempersempit
+              // kolom ini; teksnya turun baris, tidak terpotong.
               child: Text(
                 sub,
-                maxLines: 1,
-                softWrap: false,
+                maxLines: 2,
                 overflow: TextOverflow.clip,
                 style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim),
               ),

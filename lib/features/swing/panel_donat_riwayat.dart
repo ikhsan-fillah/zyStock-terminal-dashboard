@@ -191,7 +191,7 @@ class PanelRiwayatSwing extends ConsumerWidget {
 
 const double _lebarTanggal = 46;
 const double _lebarKode = 44;
-const double _lebarStatus = 112;
+const double _lebarStatus = 120;
 
 class _HeaderRiwayat extends StatelessWidget {
   const _HeaderRiwayat();
@@ -243,7 +243,7 @@ class _BarisRiwayat extends ConsumerWidget {
       semanticLabel:
           'Riwayat ${analisa.ticker} ${formatTanggal(analisa.tanggal)}, '
           'arah ${arah?.label ?? 'tidak ada'}, '
-          '${TagStatusSwing.ringkas(lihat)}',
+          '${TagStatusSwing.ringkas(lihat, levelBatal: analisa.levelBatal)}',
       onTap: () =>
           ref.read(sahamTerpilihProvider.notifier).pilih(analisa.ticker),
       builder: (context, hover, fokus) => Container(
@@ -298,7 +298,7 @@ class _BarisRiwayat extends ConsumerWidget {
               width: _lebarStatus,
               child: Align(
                 alignment: Alignment.centerRight,
-                child: TagStatusSwing(lihat),
+                child: TagStatusSwing(lihat, levelBatal: analisa.levelBatal),
               ),
             ),
           ],

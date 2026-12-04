@@ -171,6 +171,56 @@ void main() {
     });
   });
 
+  group('tag BATAL membedakan sebab', () {
+    final tanggal = DateTime.utc(2026, 11, 30);
+    SwingStatus batal({DateTime? sl, DateTime? tutup}) => SwingStatus(
+      swingId: 'a',
+      ticker: 'CBRE',
+      tanggalAcuan: DateTime.utc(2026, 11, 26),
+      status: StatusSentuh.batalSebelumEntry,
+      slTanggal: sl,
+      batalTanggal: tutup,
+    );
+
+    testWidgets('kena SL dan tutup di bawah level tampil berbeda', (
+      tester,
+    ) async {
+      Future<void> pasangTag(SwingStatus s, double? level) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TagStatusSwing(StatusSwingAda(s), levelBatal: level),
+          ),
+        ),
+      );
+      await pasangTag(batal(sl: tanggal), 350);
+      expect(find.text('BATAL · KENA SL'), findsOneWidget);
+      await pasangTag(batal(tutup: tanggal), 350);
+      expect(find.text('BATAL · < 350'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('tutup di bawah 350')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('level atau tanggal tidak tercatat: "BATAL" saja', (
+      tester,
+    ) async {
+      for (final (s, level) in [
+        (batal(tutup: tanggal), null),
+        (batal(), 350.0),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: TagStatusSwing(StatusSwingAda(s), levelBatal: level),
+            ),
+          ),
+        );
+        expect(find.text('BATAL'), findsOneWidget);
+      }
+    });
+  });
+
   group('judul keputusan memakai arah', () {
     testWidgets('tiga arah dengan teks dan tanda; null ditulis "-"', (
       tester,
@@ -199,7 +249,7 @@ void main() {
       await _pasang(tester);
       Finder tagDaftar(String t) => _dalamPanel('SAHAM', find.text(t));
       expect(tagDaftar('TERLEWAT'), findsOneWidget, reason: 'BBCA');
-      expect(tagDaftar('BATAL'), findsOneWidget, reason: 'CUAN');
+      expect(tagDaftar('BATAL · KENA SL'), findsOneWidget, reason: 'CUAN');
       expect(tagDaftar('TP1'), findsOneWidget, reason: 'MMIX');
       expect(tagDaftar('Belum dievaluasi'), findsOneWidget, reason: 'DOOH');
       // Tag "N HARI" digantikan; teks bawahnya tetap.
@@ -213,8 +263,12 @@ void main() {
     testWidgets('Riwayat memakai tag yang sama dengan daftar', (tester) async {
       await _pasang(tester);
       for (final s in _sembilan) {
+        // Data contoh: BATAL-nya karena SL tersentuh sebelum entry.
+        final teks = s == StatusSentuh.batalSebelumEntry
+            ? 'BATAL · KENA SL'
+            : s.tag;
         expect(
-          _dalamPanel('RIWAYAT', find.text(s.tag)),
+          _dalamPanel('RIWAYAT', find.text(teks)),
           findsWidgets,
           reason: 'Riwayat memuat ${s.tag}',
         );

@@ -4,6 +4,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/status_sentuh.dart';
+import '../../data/models/swing_status.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import 'data_swing.dart';
@@ -128,40 +129,78 @@ ZyTagVarian varianStatusSentuh(StatusSentuh status) => switch (status) {
   StatusSentuh.kedaluwarsa || StatusSentuh.tidakDikenal => ZyTagVarian.kosong,
 };
 
+/// Sebab BATAL untuk tag di daftar saham dan Riwayat (disetujui Ikhsan 4 Des
+/// 2026): dua sebab yang berbeda tidak boleh tampil sama. `tag` = teks tag,
+/// `ucapan` = teks untuk pembaca layar. Null bila status bukan BATAL, atau
+/// sebab atau level-nya tidak tercatat (tidak ditebak; tag tetap "BATAL").
+/// Urutan pemeriksaan sama dengan `kalimatRincianStatus`.
+({String tag, String ucapan})? sebabBatal(
+  SwingStatus status, {
+  double? levelBatal,
+}) {
+  if (status.status != StatusSentuh.batalSebelumEntry) return null;
+  final dasar = StatusSentuh.batalSebelumEntry.tag;
+  if (status.slTanggal != null) {
+    return (tag: '$dasar · KENA SL', ucapan: 'SL tersentuh sebelum entry');
+  }
+  if (status.batalTanggal == null || !adaNilai(levelBatal)) return null;
+  final level = teksLevel(levelBatal);
+  return (tag: '$dasar · < $level', ucapan: 'tutup di bawah $level');
+}
+
 /// Tag status sentuhan: teks [StatusSentuh.tag] (bukan hanya warna). Status
 /// tidak dikenal tampil "-".
 class TagStatusSentuh extends StatelessWidget {
-  /// Membuat tag untuk [status].
-  const TagStatusSentuh(this.status, {super.key});
+  /// Membuat tag untuk [status]. [sebab] mengganti teks tag BATAL.
+  const TagStatusSentuh(this.status, {this.sebab, super.key});
 
   /// Status sentuhan.
   final StatusSentuh status;
 
+  /// Sebab BATAL dari [sebabBatal]; null = teks bawaan status.
+  final ({String tag, String ucapan})? sebab;
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Status sentuhan: ${status.nama}',
-    excludeSemantics: true,
-    child: ZyTag(varianStatusSentuh(status), label: status.tag),
-  );
+  Widget build(BuildContext context) {
+    final s = sebab;
+    return Semantics(
+      label:
+          'Status sentuhan: ${status.nama}'
+          '${s == null ? '' : ', ${s.ucapan}'}',
+      excludeSemantics: true,
+      child: ZyTag(varianStatusSentuh(status), label: s?.tag ?? status.tag),
+    );
+  }
 }
 
 /// Tag status satu analisa untuk daftar saham dan Riwayat. Satu widget untuk
 /// keduanya supaya tampilannya sama: memuat, galat (BUKAN "belum dievaluasi"),
 /// belum dievaluasi, atau tag status.
 class TagStatusSwing extends StatelessWidget {
-  /// Membuat tag untuk [lihat].
-  const TagStatusSwing(this.lihat, {super.key});
+  /// Membuat tag untuk [lihat]. [levelBatal] = `level_batal` analisanya.
+  const TagStatusSwing(this.lihat, {this.levelBatal, super.key});
 
   /// Status yang terlihat.
   final LihatStatusSwing lihat;
 
+  /// Level batal analisa, untuk tag "BATAL · < level".
+  final double? levelBatal;
+
   /// Teks untuk pembaca layar dan ringkasan baris.
-  static String ringkas(LihatStatusSwing lihat) => switch (lihat) {
-    StatusSwingMemuat() => 'status memuat',
-    StatusSwingGalat() => 'status gagal dibaca',
-    StatusSwingBelum() => 'status $teksBelumDievaluasi'.toLowerCase(),
-    StatusSwingAda(:final status) => 'status ${status.status.nama}',
-  };
+  static String ringkas(LihatStatusSwing lihat, {double? levelBatal}) {
+    switch (lihat) {
+      case StatusSwingMemuat():
+        return 'status memuat';
+      case StatusSwingGalat():
+        return 'status gagal dibaca';
+      case StatusSwingBelum():
+        return 'status $teksBelumDievaluasi'.toLowerCase();
+      case StatusSwingAda(:final status):
+        final sebab = sebabBatal(status, levelBatal: levelBatal);
+        return 'status ${status.status.nama}'
+            '${sebab == null ? '' : ', ${sebab.ucapan}'}';
+    }
+  }
 
   @override
   Widget build(BuildContext context) => switch (lihat) {
@@ -174,7 +213,10 @@ class TagStatusSwing extends StatelessWidget {
       ZyTagVarian.kosong,
       label: teksBelumDievaluasi,
     ),
-    StatusSwingAda(:final status) => TagStatusSentuh(status.status),
+    StatusSwingAda(:final status) => TagStatusSentuh(
+      status.status,
+      sebab: sebabBatal(status, levelBatal: levelBatal),
+    ),
   };
 }
 
