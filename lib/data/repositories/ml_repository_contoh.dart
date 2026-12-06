@@ -126,6 +126,48 @@ class MlRepositoryContoh implements MlRepository {
     ];
   }
 
+  @override
+  Future<List<MlPrediction>> prediksiKalibrasi(
+    String modelVersion, {
+    int batas = 5000,
+  }) async {
+    if (modelVersion != versiProduksiContoh) return const [];
+    return [
+      for (final p in _kalibrasiContoh())
+        MlPrediction(
+          ticker: p.ticker,
+          tradeDate: p.tradeDate,
+          modelVersion: p.modelVersion,
+          probUp: p.probUp,
+          baseRate: p.baseRate,
+          outcomeDate: p.outcomeDate,
+          outcomeHitUpper: p.outcomeHitUpper,
+        ),
+    ];
+  }
+
+  /// Data contoh kalibrasi: cukup banyak untuk melihat bentuk panel (BUKAN
+  /// keluaran model nyata). Skor tersebar 0,05 sampai 0,60; hasil nyata
+  /// ditentukan deterministik dari skor dan urutan, bukan dari bar.
+  static List<MlPrediction> _kalibrasiContoh() => [
+        for (var i = 0; i < 120; i++)
+          () {
+            final skor = 0.05 + ((i * 37) % 56) / 100;
+            // Peluang sentuh contoh: naik pelan terhadap skor.
+            final peluang = 0.10 + skor * 0.55;
+            final sentuh = ((i * 53) % 100) / 100 < peluang;
+            return MlPrediction(
+              ticker: sahamPrediksiContoh[i % sahamPrediksiContoh.length],
+              tradeDate: DateTime.utc(2026, 9, 1).add(Duration(days: i)),
+              modelVersion: versiProduksiContoh,
+              probUp: skor,
+              baseRate: baseRateContoh,
+              outcomeDate: DateTime.utc(2026, 9, 15).add(Duration(days: i)),
+              outcomeHitUpper: sentuh,
+            );
+          }(),
+      ];
+
   static final List<MlModelInfo> _model = [
     MlModelInfo(
       version: versiProduksiContoh,

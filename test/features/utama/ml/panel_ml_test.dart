@@ -102,6 +102,11 @@ class _RepoMl implements MlRepository {
       (selesai_ ?? () async => _selesai(10, 9))();
 
   @override
+  Future<List<MlPrediction>> prediksiKalibrasi(String modelVersion,
+          {int batas = 5000}) async =>
+      const [];
+
+  @override
   Future<List<MlCycle>> siklus(String ticker) async => const [];
 
   @override

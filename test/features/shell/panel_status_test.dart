@@ -102,6 +102,11 @@ class _Ml implements MlRepository {
   Future<List<MlModelInfo>> modelAktif() => semuaModel();
 
   @override
+  Future<List<MlPrediction>> prediksiKalibrasi(String modelVersion,
+          {int batas = 5000}) async =>
+      const [];
+
+  @override
   Future<List<MlPrediction>> prediksi(
     String ticker, {
     int batas = 30,

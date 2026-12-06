@@ -63,6 +63,23 @@ class MlRepositoryLive implements MlRepository {
       );
 
   @override
+  Future<List<MlPrediction>> prediksiKalibrasi(
+    String modelVersion, {
+    int batas = 5000,
+  }) =>
+      muatPrediksiSelesai(
+        (dari, sampai) => _klien
+            .from(MlPrediction.tabel)
+            .select(MlPrediction.kolomKalibrasi)
+            .eq('model_version', modelVersion)
+            .not('outcome_date', 'is', null)
+            .order('trade_date', ascending: false)
+            .order('ticker', ascending: true)
+            .range(dari, sampai),
+        batas: batas,
+      );
+
+  @override
   Future<List<MlModelInfo>> modelAktif() async {
     final baris = await _klien
         .from(MlModelInfo.tabel)
