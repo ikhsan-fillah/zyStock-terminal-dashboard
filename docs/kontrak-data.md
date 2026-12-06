@@ -51,7 +51,7 @@ Policy: pemilik saja. Kunci unik: `(user_id, ticker, trade_date, model_version)`
 | `upper_pct`, `lower_pct` | Jarak batas atas/bawah dari `close_price` (pecahan). Lebar = 1 sigma harian 20 hari x akar(10). |
 | `horizon_days` | 10 |
 | `drivers` | JSON: 4 fitur dengan kontribusi terbesar `{feature, value, contribution}` (log-odds). |
-| `outcome_*` | Diisi setelah hari ke-10: `outcome_date`, `outcome_entry` (buka hari berikutnya), `outcome_exit` (penutupan hari ke-10), `outcome_ret_net` (sudah dikurangi biaya 0,4%), `outcome_win`, `outcome_hit_upper`. `NULL` selama belum selesai. |
+| `outcome_*` | Diisi setelah hari ke-10: `outcome_date`, `outcome_entry` (buka hari berikutnya), `outcome_exit` (penutupan hari ke-10), `outcome_ret_net` (sudah dikurangi biaya 0,4%), `outcome_win`, `outcome_hit_upper`. `NULL` selama belum selesai. `outcome_hit_upper` = batas atas tersentuh LEBIH DULU daripada batas bawah (sepadan dengan arti `prob_up`); `outcome_win` dihitung dari hasil bersih setelah biaya, jadi bukan padanannya. Definisi dari Ikhsan, 6 Des 2026 (lisan; panel Kalibrasi skor ML memakainya). |
 
 Kualitas model (jujur untuk ditampilkan): backtest AUC rata-rata 0,538; hasil bersih per transaksi di backtest negatif (-0,87% semua sinyal,
 -0,21% untuk 10% teratas). Hasil nyata: 15 prediksi selesai, menang 53,3%, rata-rata bersih -4,05% (terlalu sedikit untuk disimpulkan).
