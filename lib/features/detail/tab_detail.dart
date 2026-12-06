@@ -22,6 +22,7 @@ import 'broker/panel_big_ritel.dart';
 import 'broker/panel_net_per_hari.dart';
 import 'broker_flow/panel_broker_flow.dart';
 import 'panel_ml_riwayat.dart';
+import '../ml_kalibrasi/panel_kalibrasi.dart';
 
 /// Tab di bawah chart Detail, urut dari kiri.
 enum TabDetail {
@@ -308,11 +309,43 @@ class _TabAnalisa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const BarisSamaTinggi(
-      jarak: UkuranTabDetail.jarak,
-      tinggiMinimum: UkuranTabDetail.tinggiArea,
-      lebar: [UkuranTabDetail.lebarSwing, UkuranTabDetail.lebarMl, null],
-      children: [PanelSwingRingkas(), PanelMlRiwayat(), PanelBerita()],
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BarisSamaTinggi(
+          jarak: UkuranTabDetail.jarak,
+          tinggiMinimum: UkuranTabDetail.tinggiArea,
+          lebar: [UkuranTabDetail.lebarSwing, UkuranTabDetail.lebarMl, null],
+          children: [PanelSwingRingkas(), PanelMlRiwayat(), PanelBerita()],
+        ),
+        SizedBox(height: UkuranTabDetail.jarak),
+        _BarisKalibrasi(),
+      ],
+    );
+  }
+}
+
+/// Panel kalibrasi skor ML tepat di bawah kolom riwayat prediksi (permintaan
+/// Ikhsan 6 Des 2026: Detail saham, di bawah PanelMlRiwayat). Ukuran LINTAS
+/// SAHAM, tidak mengikuti saham terpilih. Sengaja di luar [BarisSamaTinggi]:
+/// isinya berubah tinggi saat data selesai dimuat, dan anak baris itu diberi
+/// tinggi tegas sehingga pertumbuhannya tidak dikabarkan ke induk.
+class _BarisKalibrasi extends StatelessWidget {
+  const _BarisKalibrasi();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(
+        left: UkuranTabDetail.lebarSwing + UkuranTabDetail.jarak,
+      ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: UkuranTabDetail.lebarMl,
+          child: PanelKalibrasiMl(),
+        ),
+      ),
     );
   }
 }

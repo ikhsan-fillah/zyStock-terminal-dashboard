@@ -19,6 +19,7 @@ import 'package:zystock/features/detail/broker/panel_big_ritel.dart';
 import 'package:zystock/features/utama/panel_chart.dart';
 import 'package:zystock/features/watchlist/data_universe.dart';
 import 'package:zystock/features/detail/panel_ml_riwayat.dart';
+import 'package:zystock/features/ml_kalibrasi/panel_kalibrasi.dart';
 import 'package:zystock/core/broker/cakupan_hari.dart';
 import 'package:zystock/core/indikator/sr_fibo.dart';
 import 'package:zystock/features/detail/broker/rentang_broker.dart';
@@ -143,7 +144,7 @@ void main() {
         greaterThan(tinggi.values.where((h) => h != tinggi['Teknikal saham']).reduce((a, b) => a > b ? a : b)),
       );
       await _bukaTab(tester, 'Analisa');
-      final area = _ukuran(tester, find.byType(AreaTabDetail)).height;
+      final area = _ukuran(tester, find.byType(PanelSwingRingkas)).height;
       for (final j in ['ML · RIWAYAT PREDIKSI · BBCA', 'BERITA · BBCA']) {
         expect(_ukuran(tester, _panel(j)).height, area, reason: j);
       }
@@ -198,11 +199,33 @@ void main() {
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       await _bukaTab(tester, 'Analisa');
-      final t = _ukuran(tester, find.byType(AreaTabDetail)).height;
+      // Tinggi baris tiga panel; panel kalibrasi ML ada di baris sendiri di
+      // bawahnya, jadi tinggi area tab tidak lagi sama dengan tinggi baris.
+      final t = _ukuran(tester, find.byType(PanelSwingRingkas)).height;
+      expect(_ukuran(tester, find.byType(AreaTabDetail)).height, greaterThan(t));
       expect(_ukuran(tester, find.byType(PanelSwingRingkas)), Size(480, t));
       expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
           Size(420, t));
       expect(_ukuran(tester, _panel('BERITA · BBCA')), Size(516, t));
+    });
+
+    testWidgets('panel kalibrasi ML: di bawah riwayat prediksi, selebar kolom ML',
+        (tester) async {
+      await _bukaDetail(tester, ukuran: const Size(1440, 2400));
+      await _bukaTab(tester, 'Analisa');
+      final riwayat = tester.getRect(find.byType(PanelMlRiwayat));
+      final kalibrasi = tester.getRect(find.byType(PanelKalibrasiMl));
+      expect(kalibrasi.left, riwayat.left);
+      expect(kalibrasi.width, riwayat.width);
+      expect(kalibrasi.top - riwayat.bottom, 6);
+      expect(find.textContaining('Semua saham · model'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PanelKalibrasiMl),
+          matching: find.textContaining('CONTOH'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tidak overflow pada ukuran minimum 1280x700 (K9)', (tester) async {
