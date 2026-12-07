@@ -1,0 +1,292 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthException, AuthRetryableFetchException, PostgrestException;
+import 'package:zystock/core/swing/status_sentuh.dart';
+import 'package:zystock/data/models/json_helper.dart';
+import 'package:zystock/data/models/swing_analisa.dart';
+import 'package:zystock/data/models/swing_status.dart';
+import 'package:zystock/data/models/watchlist_item.dart';
+import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
+import 'package:zystock/data/seluler/cache_json.dart';
+import 'package:zystock/data/seluler/codec_cache.dart';
+import 'package:zystock/data/seluler/lapisan_cache.dart';
+import 'package:zystock/data/seluler/repositori_cache.dart';
+
+import 'tiruan_seluler.dart';
+
+final DateTime _sore = DateTime.utc(2026, 12, 4, 13, 14);
+
+LapisanCache _lapisan(
+  CacheJson cache, {
+  String? Function()? pemilik,
+  DateTime Function()? sekarang,
+  Duration batas = const Duration(seconds: 20),
+}) {
+  final l = LapisanCache(
+    cache: cache,
+    pemilik: pemilik ?? () => 'pengguna-uji',
+    sekarang: sekarang ?? () => _sore,
+    batasWaktu: batas,
+  );
+  addTearDown(l.dispose);
+  return l;
+}
+
+Future<String> _baca(LapisanCache l, Future<String> Function() server) =>
+    l.baca<String>(
+      kunci: 'k',
+      dariServer: server,
+      keJson: (v) => v,
+      dariJson: (j) => j! as String,
+    );
+
+void main() {
+  test('tanpa cache: dari server, lalu disimpan', () async {
+    final cache = cacheSementara(addTearDown);
+    final l = _lapisan(cache);
+
+    expect(await _baca(l, () async => 'server'), 'server');
+    expect(cache.baca('pengguna-uji', 'k')!.data, 'server');
+    expect(l.sajian('k')!.diambilPada, _sore);
+    expect(l.offline, isFalse);
+  });
+
+  test('ada cache: cache dulu, server di belakang, lalu dipakai', () async {
+    final cache = cacheSementara(addTearDown);
+    await _baca(_lapisan(cache), () async => 'lama');
+
+    // Sesi app baru dengan cache yang sama.
+    final l = _lapisan(cache);
+    final datang = l.kunciBaru.first;
+    final tahan = Completer<String>();
+    var panggilan = 0;
+    Future<String> server() {
+      panggilan++;
+      return tahan.future;
+    }
+
+    expect(await _baca(l, server), 'lama');
+    tahan.complete('baru');
+    expect(await datang, 'k');
+    expect(await _baca(l, server), 'baru');
+    expect(
+      panggilan,
+      1,
+      reason: 'hasil belakang layar dipakai, bukan minta lagi',
+    );
+  });
+
+  test(
+    'offline dengan cache: data lama, ditandai offline dan waktunya',
+    () async {
+      final cache = cacheSementara(addTearDown);
+      await _baca(_lapisan(cache), () async => 'lama');
+
+      final l = _lapisan(cache, sekarang: () => DateTime.utc(2026, 12, 6));
+      Future<String> putus() async => throw const SocketException('putus');
+      expect(await _baca(l, putus), 'lama');
+      await pumpEventQueue();
+      expect(l.offline, isTrue);
+      expect(l.diambilTertinggal, _sore);
+      // Bacaan berikutnya (bukan pertama) tetap jatuh ke cache.
+      expect(await _baca(l, putus), 'lama');
+      expect(l.offline, isTrue);
+    },
+  );
+
+  test(
+    'offline tanpa cache: galat diteruskan, tidak ada angka pengisi',
+    () async {
+      final l = _lapisan(cacheSementara(addTearDown));
+
+      await expectLater(
+        _baca(l, () async => throw const SocketException('putus')),
+        throwsA(isA<SocketException>()),
+      );
+      expect(l.offline, isTrue);
+      expect(l.diambilTertinggal, isNull);
+    },
+  );
+
+  test('batas waktu dianggap offline', () async {
+    final l = _lapisan(
+      cacheSementara(addTearDown),
+      batas: const Duration(milliseconds: 20),
+    );
+
+    await expectLater(
+      _baca(l, () => Completer<String>().future),
+      throwsA(isA<TimeoutException>()),
+    );
+    expect(l.offline, isTrue);
+  });
+
+  test('galat server bukan offline', () async {
+    final l = _lapisan(cacheSementara(addTearDown));
+
+    await expectLater(
+      _baca(l, () async => throw const PostgrestException(message: 'tolak')),
+      throwsA(isA<PostgrestException>()),
+    );
+    expect(l.offline, isFalse);
+    expect(l.galatServer, isTrue);
+  });
+
+  test('pengelompokan galat', () {
+    expect(jenisGagal(AuthRetryableFetchException()), JenisGagal.offline);
+    expect(jenisGagal(const AuthException('sesi')), JenisGagal.server);
+    expect(jenisGagal(const ParsingGalat('t', 'k', 'a')), JenisGagal.server);
+    expect(jenisGagal(StateError('x')), JenisGagal.server);
+    expect(jenisGagal(const SocketException('x')), JenisGagal.offline);
+    expect(jenisGagal(const HttpException('x')), JenisGagal.offline);
+  });
+
+  test('server terjangkau lagi: tanda offline hilang', () async {
+    final l = _lapisan(cacheSementara(addTearDown));
+    await expectLater(
+      _baca(l, () async => throw const SocketException('x')),
+      throwsA(anything),
+    );
+    expect(l.offline, isTrue);
+
+    await l.baca<String>(
+      kunci: 'lain',
+      dariServer: () async => 'ok',
+      keJson: (v) => v,
+      dariJson: (j) => j! as String,
+    );
+    expect(l.offline, isFalse);
+  });
+
+  test(
+    'keluar akun saat permintaan berjalan: tidak ada yang tertulis',
+    () async {
+      final cache = cacheSementara(addTearDown);
+      final l = _lapisan(cache);
+      final tahan = Completer<String>();
+      final hasil = _baca(l, () => tahan.future);
+
+      l.hapus();
+      tahan.complete('rahasia akun lama');
+      await hasil;
+      expect(isiSemuaCache(cache), isEmpty);
+      expect(l.sajian('k'), isNull);
+    },
+  );
+
+  test('belum masuk: tidak membaca dan tidak menulis cache', () async {
+    final cache = cacheSementara(addTearDown);
+    final l = _lapisan(cache, pemilik: () => null);
+
+    expect(await _baca(l, () async => 'x'), 'x');
+    expect(isiSemuaCache(cache), isEmpty);
+  });
+
+  test('cache berbentuk salah dianggap tidak ada', () async {
+    final cache = cacheSementara(addTearDown);
+    cache.tulis(
+      'pengguna-uji',
+      'k',
+      {'bukan': 'teks'},
+      diambilPada: _sore,
+      generasi: cache.generasi,
+    );
+
+    expect(await _baca(_lapisan(cache), () async => 'server'), 'server');
+  });
+
+  group('bentuk di cache', () {
+    test('harga dan kesegaran bolak-balik utuh', () async {
+      final cache = cacheSementara(addTearDown);
+      final asal = HargaTiruan();
+      await HargaRepositoryCache(
+        asal,
+        _lapisan(cache),
+      ).bar('^JKSE', jumlah: 120);
+      await HargaRepositoryCache(asal, _lapisan(cache)).kesegaran('^JKSE');
+
+      asal.galat = const SocketException('putus');
+      final repo = HargaRepositoryCache(asal, _lapisan(cache));
+      final bar = await repo.bar('^JKSE', jumlah: 120);
+      final baris = (await repo.kesegaran('^JKSE'))!;
+
+      expect(bar.map(barKeJson).toList(), barIhsg().map(barKeJson).toList());
+      expect(bar.last.tradeDate, jumat);
+      expect(bar.last.volume, 0, reason: 'nol sungguhan tetap nol');
+      expect(bar.first.volume, isNull, reason: 'tidak ada tetap null');
+      expect(kesegaranKeJson(baris), kesegaranKeJson(segarIhsg()));
+    });
+
+    test('analisa swing bolak-balik utuh', () {
+      final asli = SwingAnalisa(
+        id: 's1',
+        ticker: 'BBCA',
+        tanggal: jumat,
+        bias: BiasSwing.menungguKonfirmasi,
+        arah: ArahSwing.turun,
+        zonaBawah: 9000,
+        zonaAtas: 9100,
+        sl: 8800,
+        tp1: 9400,
+        tp2: 9600,
+        keyakinan: 3,
+        argumen: const [ArgumenSwing(SumberArgumen.broker, 'akumulasi')],
+        syaratBatal: 'tutup di bawah 8.900',
+        levelBatal: 8900,
+        menggantikanId: 's0',
+        hasil: HasilSwing.cutLoss,
+      );
+
+      final balik = swingDariJson(swingKeJson(asli));
+      expect(swingKeJson(balik), swingKeJson(asli));
+      expect(balik.hasil, HasilSwing.cutLoss);
+      expect(balik.argumen.single.teks, 'akumulasi');
+      // Setiap nilai enum punya teks yang dikenali parser.
+      for (final h in HasilSwing.values) {
+        final a = SwingAnalisa(ticker: 'BBCA', tanggal: jumat, hasil: h);
+        expect(swingDariJson(swingKeJson(a)).hasil, h);
+      }
+      for (final r in ArahSwing.values) {
+        final a = SwingAnalisa(ticker: 'BBCA', tanggal: jumat, arah: r);
+        expect(swingDariJson(swingKeJson(a)).arah, r);
+      }
+    });
+
+    test('status swing dan watchlist bolak-balik utuh', () {
+      for (final s in StatusSentuh.values) {
+        final asli = SwingStatus(
+          swingId: 's1',
+          ticker: 'BBCA',
+          tanggalAcuan: jumat,
+          status: s,
+          mendekatiLevel: false,
+          dievaluasiPada: _sore,
+        );
+        final balik = SwingStatus.dariJson(statusSwingKeJson(asli));
+        expect(balik.status, s);
+        expect(statusSwingKeJson(balik), statusSwingKeJson(asli));
+      }
+      const w = WatchlistItem(id: '1', ticker: 'BBCA', isActive: true);
+      expect(
+        watchlistKeJson(WatchlistItem.fromJson(watchlistKeJson(w))),
+        watchlistKeJson(w),
+      );
+    });
+
+    test('watchlist di HP hanya dibaca (K3)', () async {
+      final repo = WatchlistRepositoryCache(
+        WatchlistRepositoryContoh(),
+        _lapisan(cacheSementara(addTearDown)),
+      );
+      await expectLater(repo.tambah('BBCA'), throwsUnsupportedError);
+      await expectLater(repo.nonaktifkan('BBCA'), throwsUnsupportedError);
+      await expectLater(
+        repo.ubahBroker('BBCA', nilai: true),
+        throwsUnsupportedError,
+      );
+    });
+  });
+}

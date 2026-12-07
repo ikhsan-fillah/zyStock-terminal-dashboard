@@ -114,6 +114,7 @@ class _Tombol extends StatelessWidget {
   Widget build(BuildContext context) {
     final warna = aktif ? WarnaSeluler.dasar : WarnaSeluler.teks2;
     return Semantics(
+      container: true,
       button: true,
       selected: aktif,
       label: nama,

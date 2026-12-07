@@ -1,0 +1,85 @@
+/// Keadaan cache untuk UI, dan pembacaan ulang data.
+library;
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../bersama/data_status.dart' show waktuSekarangProvider;
+import '../../core/idx/kode_saham.dart';
+import '../../data/seluler/lapisan_cache.dart';
+import '../../data/seluler/providers_seluler.dart';
+import '../swing/data_swing.dart';
+import '../utama/data_utama.dart';
+
+/// Yang perlu diketahui UI tentang cache.
+typedef KeadaanCache = ({
+  bool offline,
+  bool galatServer,
+  DateTime? diambilTertinggal,
+});
+
+/// Mengikuti [LapisanCache].
+class KeadaanCacheNotifier extends Notifier<KeadaanCache> {
+  @override
+  KeadaanCache build() {
+    final lapisan = ref.watch(lapisanCacheProvider);
+    if (lapisan == null) {
+      return (offline: false, galatServer: false, diambilTertinggal: null);
+    }
+    // Lapisan bisa berubah saat provider lain sedang membangun, jadi
+    // pembaruannya ditunda satu microtask.
+    void berubah() => scheduleMicrotask(() {
+      if (ref.mounted) state = _dari(lapisan);
+    });
+    lapisan.addListener(berubah);
+    ref.onDispose(() => lapisan.removeListener(berubah));
+    return _dari(lapisan);
+  }
+
+  static KeadaanCache _dari(LapisanCache l) => (
+    offline: l.offline,
+    galatServer: l.galatServer,
+    diambilTertinggal: l.diambilTertinggal,
+  );
+}
+
+/// Keadaan cache.
+final keadaanCacheProvider =
+    NotifierProvider<KeadaanCacheNotifier, KeadaanCache>(
+      KeadaanCacheNotifier.new,
+    );
+
+/// Membaca ulang provider yang datanya baru datang untuk [kunci] cache.
+void bacaUlangKunci(WidgetRef ref, String kunci) {
+  final bagian = kunci.split('|');
+  switch (bagian.first) {
+    case 'bar':
+      ref.invalidate(barUtamaProvider(bagian[1]));
+    case 'kesegaran':
+      ref.invalidate(kesegaranProvider(bagian[1]));
+    case 'watchlist':
+      ref.invalidate(watchlistProvider);
+    case 'swing':
+      ref.invalidate(swingDasarProvider);
+    case 'swing_status':
+      ref.invalidate(swingStatusDasarProvider);
+  }
+}
+
+/// Membaca ulang semua data (tarik ke bawah, "Coba lagi", app dibuka lagi).
+Future<void> segarkanSemua(ProviderContainer wadah) async {
+  wadah.read(lapisanCacheProvider)?.buangHasilTunggu();
+  wadah.invalidate(waktuSekarangProvider);
+  wadah.invalidate(barUtamaProvider);
+  wadah.invalidate(kesegaranProvider);
+  wadah.invalidate(watchlistProvider);
+  wadah.invalidate(swingDasarProvider);
+  wadah.invalidate(swingStatusDasarProvider);
+  // Tunggu data IHSG supaya indikator tarik tidak hilang terlalu cepat.
+  try {
+    await wadah.read(barUtamaProvider(kodeIhsgYahoo).future);
+  } on Object {
+    // Galatnya ditampilkan kartu dan spanduk.
+  }
+}

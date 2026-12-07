@@ -1,0 +1,138 @@
+/// Cache berkas JSON untuk data terakhir (PUTUSAN K5, tanpa Drift). Satu berkas
+/// per kunci kueri, dipisah per pemilik akun.
+///
+/// Akses berkas sengaja sinkron: berkasnya kecil, tidak ada operasi yang bisa
+/// saling menyela (penting saat keluar akun), dan mudah diuji tanpa plugin.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+/// Isi satu berkas cache.
+class EntriCache {
+  /// Membuat entri.
+  const EntriCache({required this.diambilPada, required this.data});
+
+  /// Waktu data diambil dari server (UTC).
+  final DateTime diambilPada;
+
+  /// Data JSON apa adanya.
+  final Object? data;
+}
+
+/// Cache di folder [akar]. [akar] harus folder khusus cache: [hapusSemua]
+/// menghapus seluruh isinya.
+class CacheJson {
+  /// Membuat cache.
+  CacheJson(this.akar);
+
+  /// Versi bentuk berkas. Berkas versi lain dianggap tidak ada.
+  static const int versi = 1;
+
+  /// Folder cache.
+  final Directory akar;
+
+  int _generasi = 0;
+
+  /// Penanda generasi. Ambil SEBELUM meminta data ke server, lalu berikan ke
+  /// [tulis]: bila di antaranya cache dihapus (keluar akun), tulisan dibatalkan.
+  int get generasi => _generasi;
+
+  /// Nama aman untuk berkas; karakter di luar daftar ditulis `~hh`.
+  static String namaAman(String teks) {
+    final hasil = StringBuffer();
+    for (final b in utf8.encode(teks)) {
+      final c = String.fromCharCode(b);
+      if (RegExp(r'[A-Za-z0-9._-]').hasMatch(c)) {
+        hasil.write(c);
+      } else {
+        hasil.write('~${b.toRadixString(16).padLeft(2, '0')}');
+      }
+    }
+    return hasil.toString();
+  }
+
+  Directory _folder(String pemilik) =>
+      Directory('${akar.path}/u_${namaAman(pemilik)}');
+
+  File _berkas(String pemilik, String kunci) =>
+      File('${_folder(pemilik).path}/${namaAman(kunci)}.json');
+
+  /// Membaca entri, atau null bila tidak ada, rusak, atau versinya lain.
+  EntriCache? baca(String pemilik, String kunci) {
+    try {
+      final berkas = _berkas(pemilik, kunci);
+      if (!berkas.existsSync()) return null;
+      final isi = jsonDecode(berkas.readAsStringSync());
+      if (isi is! Map || isi['versi'] != versi || isi['kunci'] != kunci) {
+        return null;
+      }
+      final waktu = isi['diambilPada'];
+      final diambil = waktu is String ? DateTime.tryParse(waktu) : null;
+      if (diambil == null || !isi.containsKey('data')) return null;
+      return EntriCache(diambilPada: diambil.toUtc(), data: isi['data']);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Menulis secara atomik: berkas sementara lalu ganti nama. Mengembalikan
+  /// false bila dibatalkan atau gagal (cache hanya pelengkap).
+  bool tulis(
+    String pemilik,
+    String kunci,
+    Object? data, {
+    required DateTime diambilPada,
+    required int generasi,
+  }) {
+    if (generasi != _generasi) return false;
+    try {
+      _folder(pemilik).createSync(recursive: true);
+      final tujuan = _berkas(pemilik, kunci);
+      final sementara = File('${tujuan.path}.tmp');
+      sementara.writeAsStringSync(
+        jsonEncode({
+          'versi': versi,
+          'kunci': kunci,
+          'diambilPada': diambilPada.toUtc().toIso8601String(),
+          'data': data,
+        }),
+        flush: true,
+      );
+      sementara.renameSync(tujuan.path);
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Menyisakan [maks] berkas terbaru di antara kunci berawalan [awalan].
+  void pangkas(String pemilik, {required String awalan, required int maks}) {
+    try {
+      final folder = _folder(pemilik);
+      if (!folder.existsSync()) return;
+      final depan = namaAman(awalan);
+      final berkas =
+          folder
+              .listSync()
+              .whereType<File>()
+              .where((f) => f.uri.pathSegments.last.startsWith(depan))
+              .toList()
+            ..sort(
+              (a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()),
+            );
+      for (final lama in berkas.skip(maks)) {
+        lama.deleteSync();
+      }
+    } on Object {
+      // Gagal memangkas tidak boleh mengganggu pembacaan data.
+    }
+  }
+
+  /// Menghapus seluruh cache (keluar akun). Melempar bila berkas tidak bisa
+  /// dihapus, supaya tidak dianggap sudah bersih.
+  void hapusSemua() {
+    _generasi++;
+    if (akar.existsSync()) akar.deleteSync(recursive: true);
+  }
+}

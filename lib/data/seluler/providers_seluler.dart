@@ -1,0 +1,111 @@
+/// Provider penyimpanan HP dan override yang dipasang `main_android.dart`.
+/// Provider desktop tidak diubah.
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+
+import '../../bersama/saham_terpilih.dart';
+import '../../core/config/app_config.dart';
+import '../repositories/harga_repository.dart';
+import '../repositories/harga_repository_contoh.dart';
+import '../repositories/harga_repository_live.dart';
+import '../repositories/providers.dart';
+import '../repositories/swing_repository.dart';
+import '../repositories/swing_repository_contoh.dart';
+import '../repositories/swing_repository_live.dart';
+import '../repositories/watchlist_repository.dart';
+import '../repositories/watchlist_repository_contoh.dart';
+import '../repositories/watchlist_repository_live.dart';
+import '../supabase/supabase_client_provider.dart';
+import 'cache_json.dart';
+import 'lapisan_cache.dart';
+import 'pengaturan_seluler.dart';
+import 'repositori_cache.dart';
+
+/// Cache berkas, null bila tidak tersedia (app tetap jalan tanpa cache).
+final cacheJsonProvider = Provider<CacheJson?>((ref) => null);
+
+/// Pengaturan, null bila tidak tersedia.
+final pengaturanSelulerProvider = Provider<PengaturanSeluler?>((ref) => null);
+
+/// Lapisan cache. Null tanpa cache atau di mode sample.
+final lapisanCacheProvider = Provider<LapisanCache?>((ref) {
+  final cache = ref.watch(cacheJsonProvider);
+  if (cache == null || ref.watch(appConfigProvider).mode != ModeData.live) {
+    return null;
+  }
+  final auth = ref.watch(authRepositoryProvider);
+  final lapisan = LapisanCache(
+    cache: cache,
+    pemilik: () => auth.sesiSaatIni?.userId,
+  );
+  ref.onDispose(lapisan.dispose);
+  return lapisan;
+});
+
+/// Repositori live di balik cache (diganti tiruan di tes).
+final hargaAsalProvider = Provider<HargaRepository>(
+  (ref) => HargaRepositoryLive(ref.watch(supabaseClientProvider)),
+);
+
+/// Watchlist live di balik cache.
+final watchlistAsalProvider = Provider<WatchlistRepository>(
+  (ref) => WatchlistRepositoryLive(ref.watch(supabaseClientProvider)),
+);
+
+/// Swing live di balik cache.
+final swingAsalProvider = Provider<SwingRepository>(
+  (ref) => SwingRepositoryLive(ref.watch(supabaseClientProvider)),
+);
+
+/// Saham terpilih yang diingat antar pembukaan app.
+class SahamTerpilihSeluler extends SahamTerpilihNotifier {
+  @override
+  String build() =>
+      ref.watch(pengaturanSelulerProvider)?.sahamTerakhir ?? super.build();
+
+  @override
+  void pilih(String kode) {
+    super.pilih(kode);
+    // Gagal menyimpan pengaturan tidak boleh mengganggu pemilihan.
+    ref
+        .read(pengaturanSelulerProvider)
+        ?.simpanSahamTerakhir(kode)
+        .catchError((Object _) {});
+  }
+}
+
+/// Override app HP: pengaturan, cache, dan repositori bercache.
+List<Override> overridePenyimpanan({
+  required CacheJson? cache,
+  required PengaturanSeluler? pengaturan,
+}) => [
+  cacheJsonProvider.overrideWithValue(cache),
+  pengaturanSelulerProvider.overrideWithValue(pengaturan),
+  sahamTerpilihProvider.overrideWith(SahamTerpilihSeluler.new),
+  hargaRepositoryProvider.overrideWith((ref) {
+    if (ref.watch(appConfigProvider).mode == ModeData.sample) {
+      return const HargaRepositoryContoh();
+    }
+    final asal = ref.watch(hargaAsalProvider);
+    final lapisan = ref.watch(lapisanCacheProvider);
+    return lapisan == null ? asal : HargaRepositoryCache(asal, lapisan);
+  }),
+  watchlistRepositoryProvider.overrideWith((ref) {
+    if (ref.watch(appConfigProvider).mode == ModeData.sample) {
+      return WatchlistRepositoryContoh();
+    }
+    final asal = ref.watch(watchlistAsalProvider);
+    final lapisan = ref.watch(lapisanCacheProvider);
+    return lapisan == null ? asal : WatchlistRepositoryCache(asal, lapisan);
+  }),
+  swingRepositoryProvider.overrideWith((ref) {
+    if (ref.watch(appConfigProvider).mode == ModeData.sample) {
+      return const SwingRepositoryContoh();
+    }
+    final asal = ref.watch(swingAsalProvider);
+    final lapisan = ref.watch(lapisanCacheProvider);
+    return lapisan == null ? asal : SwingRepositoryCache(asal, lapisan);
+  }),
+];

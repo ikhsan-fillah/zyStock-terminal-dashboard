@@ -1,5 +1,6 @@
 /// Susunan bersama tiap tab: kepala (dua baris dan aksi) lalu bagian-bagian
-/// yang bisa digulir, dengan tarik untuk menyegarkan.
+/// yang bisa digulir, dengan tarik untuk menyegarkan. Spanduk offline tampil di
+/// atas semua tab.
 library;
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'kontrol_cache.dart';
+import 'spanduk_offline.dart';
 
 /// Satu halaman tab.
 class HalamanTab extends ConsumerWidget {
@@ -20,8 +23,6 @@ class HalamanTab extends ConsumerWidget {
     required this.bagian,
     this.keterangan,
     this.aksi = const [],
-    this.spanduk,
-    this.onSegarkan,
     super.key,
   });
 
@@ -34,14 +35,8 @@ class HalamanTab extends ConsumerWidget {
   /// Tombol di kanan kepala. Tombol yang belum berfungsi tidak ditampilkan.
   final List<Widget> aksi;
 
-  /// Spanduk di atas kepala (mis. offline).
-  final Widget? spanduk;
-
   /// Bagian-bagian halaman, berjarak [BentukSeluler.antarBagian].
   final List<Widget> bagian;
-
-  /// Tarik ke bawah untuk menyegarkan. Null: tidak ada yang disegarkan.
-  final Future<void> Function()? onSegarkan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -96,6 +91,9 @@ class HalamanTab extends ConsumerWidget {
           );
 
     final media = MediaQuery.of(context);
+    final cache = ref.watch(keadaanCacheProvider);
+    Future<void> segarkan() =>
+        segarkanSemua(ProviderScope.containerOf(context, listen: false));
     final daftar = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -105,7 +103,14 @@ class HalamanTab extends ConsumerWidget {
         media.padding.bottom + BentukSeluler.tepi,
       ),
       children: [
-        if (spanduk != null) ...[spanduk!, const SizedBox(height: 16)],
+        if (cache.offline || cache.galatServer) ...[
+          SpandukOffline(
+            offline: cache.offline,
+            diambilPada: cache.diambilTertinggal,
+            onCoba: segarkan,
+          ),
+          const SizedBox(height: 16),
+        ],
         kepala,
         for (final b in bagian) ...[
           const SizedBox(height: BentukSeluler.antarBagian),
@@ -116,9 +121,7 @@ class HalamanTab extends ConsumerWidget {
 
     return SafeArea(
       bottom: false,
-      child: onSegarkan == null
-          ? daftar
-          : RefreshIndicator(onRefresh: onSegarkan!, child: daftar),
+      child: RefreshIndicator(onRefresh: segarkan, child: daftar),
     );
   }
 }

@@ -310,6 +310,7 @@ class _TombolMata extends StatelessWidget {
   Widget build(BuildContext context) {
     final nama = terlihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
     return Semantics(
+      container: true,
       button: true,
       label: nama,
       excludeSemantics: true,

@@ -17,6 +17,7 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.5.6
+  path_provider: ^2.1.6 # app HP: folder cache JSON
 
 dev_dependencies:
   flutter_test:
@@ -25,6 +26,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
   http: ^1.6.0 # klien tiruan (MockClient) untuk uji repositori live berita
+  shared_preferences_platform_interface: ^2.4.2 # penyimpanan memori di tes
 
 flutter:
   uses-material-design: true

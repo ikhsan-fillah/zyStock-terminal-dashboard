@@ -68,6 +68,7 @@ class TombolBulat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: label,
     excludeSemantics: true,
@@ -127,6 +128,7 @@ class TombolPil extends StatelessWidget {
   Widget build(BuildContext context) {
     final aktif = onTekan != null;
     return Semantics(
+      container: true,
       button: true,
       enabled: aktif,
       label: label,
