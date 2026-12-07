@@ -78,14 +78,6 @@ class KartuIhsg extends StatelessWidget {
             ukuran: 17,
             warna: tinta,
           ),
-        if (status == FreshnessStatus.basi) ...[
-          const SizedBox(height: 10),
-          Text(
-            'Angka lama diredupkan, tidak disembunyikan. Tidak ada angka '
-            'perkiraan.',
-            style: HurufSeluler.isi(15, warna: WarnaSeluler.teks3),
-          ),
-        ],
         if (status == FreshnessStatus.dimatikan) ...[
           const SizedBox(height: 10),
           Text(
