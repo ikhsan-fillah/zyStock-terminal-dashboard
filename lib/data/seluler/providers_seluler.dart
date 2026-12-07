@@ -21,13 +21,37 @@ import '../supabase/supabase_client_provider.dart';
 import 'cache_json.dart';
 import 'lapisan_cache.dart';
 import 'pengaturan_seluler.dart';
+import 'pengirim_notifikasi.dart';
 import 'repositori_cache.dart';
+import 'sistem_android.dart';
+import 'tugas_latar.dart';
 
 /// Cache berkas, null bila tidak tersedia (app tetap jalan tanpa cache).
 final cacheJsonProvider = Provider<CacheJson?>((ref) => null);
 
 /// Pengaturan, null bila tidak tersedia.
 final pengaturanSelulerProvider = Provider<PengaturanSeluler?>((ref) => null);
+
+/// Berkas bersama isolate latar (penanda keluar, log galat). Null di tes.
+final berkasSelulerProvider = Provider<BerkasSeluler?>((ref) => null);
+
+/// Notifikasi lokal. Null di tes dan bila plugin tidak tersedia.
+final pengirimNotifikasiProvider = Provider<PengirimNotifikasi?>((ref) => null);
+
+/// Pekerjaan berkala. Null di tes.
+final penjadwalLatarProvider = Provider<PenjadwalLatar?>((ref) => null);
+
+/// Status baterai dan versi. Null di tes.
+final sistemHpProvider = Provider<SistemHp?>((ref) => null);
+
+/// Memakai sesi yang disegarkan isolate latar. Bawaan: tidak ada apa-apa.
+final pakaiSesiLatarProvider = Provider<Future<void> Function()>(
+  (ref) => () async {},
+);
+
+/// Mendengarkan kabar isolate latar; hasilnya melepas pendengar.
+final dengarLatarProvider =
+    Provider<void Function() Function(void Function())?>((ref) => null);
 
 /// Lapisan cache. Null tanpa cache atau di mode sample.
 final lapisanCacheProvider = Provider<LapisanCache?>((ref) {

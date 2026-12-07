@@ -18,6 +18,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.5.6
   path_provider: ^2.1.6 # app HP: folder cache JSON
+  flutter_local_notifications: 23.0.4
+  workmanager: 0.10.10
 
 dev_dependencies:
   flutter_test:

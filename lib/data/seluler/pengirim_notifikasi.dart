@@ -1,0 +1,227 @@
+/// Notifikasi lokal (tanpa Firebase, K7). Satu kanal per jenis.
+library;
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+import '../../core/seluler/ringkasan_malam.dart';
+import '../../core/seluler/teks_ringkasan.dart';
+
+/// Yang diminta pengguna lewat notifikasi.
+sealed class TujuanNotifikasi {
+  const TujuanNotifikasi();
+}
+
+/// Buka Ringkasan malam.
+class BukaRingkasan extends TujuanNotifikasi {
+  /// Membuat tujuan.
+  const BukaRingkasan();
+}
+
+/// Bisukan [kode], lalu buka Ringkasan malam.
+class BisukanSaham extends TujuanNotifikasi {
+  /// Membuat tujuan.
+  const BisukanSaham(this.kode);
+
+  /// Kode saham.
+  final String kode;
+}
+
+/// Notifikasi sesi berakhir ditekan.
+class BukaMasuk extends TujuanNotifikasi {
+  /// Membuat tujuan.
+  const BukaMasuk();
+}
+
+const String _muatanRingkasan = 'ringkasan';
+const String _muatanMasuk = 'masuk';
+const String _aksiBuka = 'buka';
+const String _awalanBisu = 'bisu:';
+
+/// Menerjemahkan ketukan notifikasi; null bila muatannya tidak dikenal.
+TujuanNotifikasi? tujuanDari(String? muatan, String? aksi) {
+  if (muatan == _muatanMasuk) return const BukaMasuk();
+  if (muatan != _muatanRingkasan) return null;
+  if (aksi != null && aksi.startsWith(_awalanBisu)) {
+    final kode = aksi.substring(_awalanBisu.length);
+    if (RegExp(r'^[A-Z]{4}$').hasMatch(kode)) return BisukanSaham(kode);
+  }
+  return const BukaRingkasan();
+}
+
+/// Kirim dan atur notifikasi.
+abstract interface class PengirimNotifikasi {
+  /// Apakah notifikasi app diizinkan sistem.
+  Future<bool> diizinkan();
+
+  /// Meminta izin (Android 13 ke atas). True bila diizinkan.
+  Future<bool> mintaIzin();
+
+  /// Membuka pengaturan notifikasi app di Android.
+  Future<void> bukaPengaturan();
+
+  /// Notifikasi ringkasan malam. [uji] menandai judulnya sebagai uji.
+  Future<void> ringkasan(RingkasanMalam r, {bool uji = false});
+
+  /// Notifikasi sesi berakhir.
+  Future<void> masukUlang();
+
+  /// Menghapus notifikasi yang masih tampil (keluar akun).
+  Future<void> hapusSemua();
+
+  /// Mendengarkan ketukan, dan mengembalikan ketukan yang membuka app.
+  Future<TujuanNotifikasi?> dengarkan(
+    void Function(TujuanNotifikasi) saatDitekan,
+  );
+}
+
+/// Implementasi dengan `flutter_local_notifications`.
+class PengirimNotifikasiAndroid implements PengirimNotifikasi {
+  /// Membuat pengirim.
+  PengirimNotifikasiAndroid([FlutterLocalNotificationsPlugin? plugin])
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  bool _awalDipakai = false;
+
+  static const int _idRingkasan = 1;
+  static const int _idMasuk = 2;
+  static const String _ikon = 'ic_notifikasi';
+
+  static const AndroidNotificationChannel _kanalRingkasan =
+      AndroidNotificationChannel(
+        'ringkasan_malam',
+        'Ringkasan malam',
+        description: 'Satu notifikasi per hari bursa, sekitar 22.00 WIB.',
+        importance: Importance.defaultImportance,
+      );
+
+  static const AndroidNotificationChannel _kanalSesi =
+      AndroidNotificationChannel(
+        'sesi_login',
+        'Sesi login',
+        description: 'Pemberitahuan bila harus masuk ulang.',
+        importance: Importance.defaultImportance,
+      );
+
+  final FlutterLocalNotificationsPlugin _plugin;
+  void Function(TujuanNotifikasi)? _saatDitekan;
+  Future<void>? _siap;
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
+  Future<void> _siapkan() => _siap ??= () async {
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings(_ikon),
+      ),
+      onDidReceiveNotificationResponse: (r) {
+        final tujuan = tujuanDari(r.payload, r.actionId);
+        if (tujuan != null) _saatDitekan?.call(tujuan);
+      },
+    );
+    await _android?.createNotificationChannel(_kanalRingkasan);
+    await _android?.createNotificationChannel(_kanalSesi);
+  }();
+
+  @override
+  Future<bool> diizinkan() async {
+    await _siapkan();
+    return await _android?.areNotificationsEnabled() ?? false;
+  }
+
+  @override
+  Future<bool> mintaIzin() async {
+    await _siapkan();
+    await _android?.requestNotificationsPermission();
+    return diizinkan();
+  }
+
+  @override
+  Future<void> bukaPengaturan() async {
+    await _siapkan();
+    await _android?.openAppNotificationSettings();
+  }
+
+  @override
+  Future<void> ringkasan(RingkasanMalam r, {bool uji = false}) async {
+    await _siapkan();
+    final teks = teksNotifikasi(r);
+    final judul = uji ? 'Uji · ${teks.judul}' : teks.judul;
+    final bisu = [
+      ...?r.bagian[BagianRingkasan.status],
+      ...?r.bagian[BagianRingkasan.mendekati],
+    ].firstOrNull?.kode;
+    await _plugin.show(
+      id: _idRingkasan,
+      title: judul,
+      body: teks.singkat,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kanalRingkasan.id,
+          _kanalRingkasan.name,
+          channelDescription: _kanalRingkasan.description,
+          styleInformation: BigTextStyleInformation(
+            teks.panjang,
+            contentTitle: judul,
+          ),
+          actions: [
+            const AndroidNotificationAction(
+              _aksiBuka,
+              'Buka ringkasan',
+              showsUserInterface: true,
+            ),
+            if (bisu != null)
+              AndroidNotificationAction(
+                '$_awalanBisu$bisu',
+                'Bisukan $bisu',
+                showsUserInterface: true,
+              ),
+          ],
+        ),
+      ),
+      payload: _muatanRingkasan,
+    );
+  }
+
+  @override
+  Future<void> masukUlang() async {
+    await _siapkan();
+    await _plugin.show(
+      id: _idMasuk,
+      title: 'Masuk ulang untuk melanjutkan ringkasan',
+      body: 'Sesi login berakhir. Ringkasan berikutnya butuh login.',
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kanalSesi.id,
+          _kanalSesi.name,
+          channelDescription: _kanalSesi.description,
+        ),
+      ),
+      payload: _muatanMasuk,
+    );
+  }
+
+  @override
+  Future<void> hapusSemua() async {
+    await _siapkan();
+    await _plugin.cancelAll();
+  }
+
+  @override
+  Future<TujuanNotifikasi?> dengarkan(
+    void Function(TujuanNotifikasi) saatDitekan,
+  ) async {
+    _saatDitekan = saatDitekan;
+    await _siapkan();
+    // Android terus mengembalikan intent yang sama selama Activity hidup:
+    // pakai sekali saja, supaya "Bisukan" tidak terulang sesudah masuk lagi.
+    if (_awalDipakai) return null;
+    _awalDipakai = true;
+    final awal = await _plugin.getNotificationAppLaunchDetails();
+    if (awal == null || !awal.didNotificationLaunchApp) return null;
+    final r = awal.notificationResponse;
+    return tujuanDari(r?.payload, r?.actionId);
+  }
+}

@@ -1,0 +1,123 @@
+/// Pekerjaan berkala WorkManager (K7): tiap 1 jam, hanya saat ada jaringan.
+/// Tanpa alarm presisi; jam kirim bisa bergeser karena penghemat baterai.
+library;
+
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter/widgets.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:workmanager/workmanager.dart';
+
+import '../../core/config/app_config.dart';
+import 'cache_json.dart';
+import 'catatan_galat.dart';
+import 'penanda_keluar.dart';
+import 'pengaturan_seluler.dart';
+import 'pengirim_notifikasi.dart';
+import 'pemeriksa_malam.dart';
+import 'sesi_latar.dart';
+
+const String _tugasBerkala = 'zystock.ringkasan_malam';
+const String _tugasUji = 'zystock.uji_ringkasan';
+
+/// Berkas di folder dukungan app yang dipakai app dan isolate latar.
+class BerkasSeluler {
+  /// Membuat dari [folder] dukungan app.
+  BerkasSeluler(Directory folder)
+    : cache = CacheJson(Directory('${folder.path}/cache_data')),
+      penanda = PenandaKeluar(File('${folder.path}/penanda_keluar')),
+      catatan = CatatanGalat(File('${folder.path}/catatan_galat.txt'));
+
+  /// Cache data.
+  final CacheJson cache;
+
+  /// Penanda keluar akun.
+  final PenandaKeluar penanda;
+
+  /// Log galat.
+  final CatatanGalat catatan;
+}
+
+/// Titik masuk isolate latar.
+@pragma('vm:entry-point')
+void pengarahTugasLatar() {
+  Workmanager().executeTask((tugas, _) async {
+    CatatanGalat? catatan;
+    try {
+      WidgetsFlutterBinding.ensureInitialized();
+      DartPluginRegistrant.ensureInitialized();
+      final berkas = BerkasSeluler(await getApplicationSupportDirectory());
+      catatan = berkas.catatan;
+      final config = AppConfig.dariLingkungan();
+      final hasil = await PemeriksaMalam(
+        pengaturan: await PengaturanSeluler.buka(),
+        cache: berkas.cache,
+        penanda: berkas.penanda,
+        catatan: berkas.catatan,
+        notifikasi: PengirimNotifikasiAndroid(),
+        bukaSesi: () => bukaSesiLatar(config),
+      ).jalankan(uji: tugas == _tugasUji);
+      beriTahuIsolateUtama();
+      return tugas == _tugasUji || !hasil.perluDiulang;
+    } on Object catch (e) {
+      catatan?.catat('tugas latar', e, waktu: DateTime.now());
+      return false;
+    }
+  });
+}
+
+/// Mengatur pekerjaan berkala.
+abstract interface class PenjadwalLatar {
+  /// Mendaftarkan (atau memperbarui) pekerjaan tiap jam.
+  Future<void> jadwalkan();
+
+  /// Membatalkan pekerjaan.
+  Future<void> batalkan();
+
+  /// Menjalankan satu pemeriksaan uji di isolate latar (build debug).
+  Future<void> ujiSekarang();
+}
+
+/// Implementasi WorkManager.
+class PenjadwalWorkManager implements PenjadwalLatar {
+  /// Membuat penjadwal.
+  PenjadwalWorkManager();
+
+  static final Constraints _adaJaringan = Constraints(
+    networkType: NetworkType.connected,
+  );
+
+  Future<void>? _siap;
+
+  Future<void> _siapkan() =>
+      _siap ??= Workmanager().initialize(pengarahTugasLatar);
+
+  @override
+  Future<void> jadwalkan() async {
+    await _siapkan();
+    await Workmanager().registerPeriodicTask(
+      _tugasBerkala,
+      _tugasBerkala,
+      frequency: const Duration(hours: 1),
+      constraints: _adaJaringan,
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
+    );
+  }
+
+  @override
+  Future<void> batalkan() async {
+    await _siapkan();
+    await Workmanager().cancelByUniqueName(_tugasBerkala);
+  }
+
+  @override
+  Future<void> ujiSekarang() async {
+    await _siapkan();
+    await Workmanager().registerOneOffTask(
+      _tugasUji,
+      _tugasUji,
+      constraints: _adaJaringan,
+    );
+  }
+}

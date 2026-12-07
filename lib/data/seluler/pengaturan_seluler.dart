@@ -4,6 +4,9 @@ library;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/format/format_tanggal.dart';
+import '../../core/seluler/ringkasan_malam.dart';
+
 /// Daftar kunci yang diizinkan (PUTUSAN 7 Des 2026). Kunci lain ditolak paket dengan
 /// [ArgumentError].
 abstract final class KunciPengaturan {
@@ -53,6 +56,19 @@ abstract final class KunciPengaturan {
   /// Apakah izin notifikasi sudah pernah ditanyakan (A3).
   static const String izinNotifDitanya = 'seluler.izin_notif_ditanya';
 
+  /// Saklar analisa baru tersimpan, bawaan mati (A3).
+  static const String notifAnalisaBaru = 'seluler.notif.analisa_baru';
+
+  /// Notifikasi "Masuk ulang" sudah dikirim untuk sesi ini (A3, R14).
+  static const String notifSesiBerakhir = 'seluler.notif.sesi_berakhir';
+
+  /// Waktu pemeriksaan latar terakhir (A3, R15).
+  static const String notifPemeriksaanTerakhir =
+      'seluler.notif.pemeriksaan_terakhir';
+
+  /// Tanggal ringkasan yang terakhir dibuka (titik di ikon lonceng).
+  static const String ringkasanDibaca = 'seluler.notif.ringkasan_dibaca';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -70,6 +86,50 @@ abstract final class KunciPengaturan {
     notifJamRingkasan,
     notifTerakhirDiberitahu,
     izinNotifDitanya,
+    notifAnalisaBaru,
+    notifSesiBerakhir,
+    notifPemeriksaanTerakhir,
+    ringkasanDibaca,
+  };
+}
+
+/// Saklar isi ringkasan yang bisa diubah pengguna, dengan nilai bawaannya.
+/// "Akan kedaluwarsa" ikut saklar status level.
+enum SaklarRingkasan {
+  /// Status level swing.
+  statusLevel(KunciPengaturan.notifStatusSwing, true),
+
+  /// Mendekati level.
+  mendekati(KunciPengaturan.notifMendekatiLevel, true),
+
+  /// BIG dan RITEL berubah.
+  bigRitel(KunciPengaturan.notifBigRitel, true),
+
+  /// Perhatian baru.
+  perhatian(KunciPengaturan.notifPerhatian, true),
+
+  /// Kesegaran data.
+  kesegaran(KunciPengaturan.notifKesegaran, true),
+
+  /// Analisa baru tersimpan.
+  analisaBaru(KunciPengaturan.notifAnalisaBaru, false);
+
+  const SaklarRingkasan(this.kunci, this.bawaan);
+
+  /// Kunci preferences.
+  final String kunci;
+
+  /// Nilai sebelum diubah.
+  final bool bawaan;
+
+  /// Bagian ringkasan yang diatur saklar ini.
+  Set<BagianRingkasan> get bagian => switch (this) {
+    statusLevel => {BagianRingkasan.status, BagianRingkasan.kedaluwarsaBesok},
+    mendekati => {BagianRingkasan.mendekati},
+    bigRitel => {BagianRingkasan.bigRitel},
+    perhatian => {BagianRingkasan.perhatian},
+    kesegaran => {BagianRingkasan.kesegaran},
+    analisaBaru => {BagianRingkasan.analisaBaru},
   };
 }
 
@@ -104,4 +164,110 @@ class PengaturanSeluler {
     if (!_kodeSaham.hasMatch(kode)) return;
     await simpan.setString(KunciPengaturan.sahamTerakhir, kode);
   }
+
+  /// Membaca ulang dari penyimpanan: isolate latar menulis di belakang.
+  Future<void> muatUlang() => simpan.reloadCache();
+
+  bool _bool(String kunci, {bool bawaan = false}) {
+    final v = simpan.get(kunci);
+    return v is bool ? v : bawaan;
+  }
+
+  /// Saklar induk ringkasan malam (bawaan mati sampai izin ditanyakan).
+  bool get ringkasanMalam => _bool(KunciPengaturan.notifRingkasanMalam);
+
+  /// Menyimpan saklar induk.
+  Future<void> aturRingkasanMalam(bool nilai) =>
+      simpan.setBool(KunciPengaturan.notifRingkasanMalam, nilai);
+
+  /// Nilai saklar isi.
+  bool saklar(SaklarRingkasan s) => _bool(s.kunci, bawaan: s.bawaan);
+
+  /// Menyimpan saklar isi.
+  Future<void> aturSaklar(SaklarRingkasan s, bool nilai) =>
+      simpan.setBool(s.kunci, nilai);
+
+  /// Bagian ringkasan yang menyala.
+  Set<BagianRingkasan> get bagianAktif => {
+    for (final s in SaklarRingkasan.values)
+      if (saklar(s)) ...s.bagian,
+  };
+
+  /// Kode saham yang dibisukan, urut abjad.
+  List<String> get dibisukan {
+    final v = simpan.get(KunciPengaturan.notifDibisukan);
+    if (v is! List) return const [];
+    return [
+      for (final k in v)
+        if (k is String && _kodeSaham.hasMatch(k)) k,
+    ]..sort();
+  }
+
+  /// Membisukan atau membunyikan [kode].
+  Future<void> aturBisu(String kode, {required bool bisu}) async {
+    if (!_kodeSaham.hasMatch(kode)) return;
+    final baru = {...dibisukan};
+    bisu ? baru.add(kode) : baru.remove(kode);
+    await simpan.setStringList(
+      KunciPengaturan.notifDibisukan,
+      baru.toList()..sort(),
+    );
+  }
+
+  /// Tanggal bursa ringkasan terakhir (dedup).
+  DateTime? get ringkasanTerakhir {
+    final v = simpan.get(KunciPengaturan.notifTerakhirDiberitahu);
+    return v is String ? tanggalDariIso(v) : null;
+  }
+
+  /// Mencatat tanggal ringkasan terakhir.
+  Future<void> catatRingkasan(DateTime tanggal) => simpan.setString(
+    KunciPengaturan.notifTerakhirDiberitahu,
+    tanggal.toIso8601String().substring(0, 10),
+  );
+
+  /// Waktu pemeriksaan latar terakhir (UTC).
+  DateTime? get pemeriksaanTerakhir {
+    final v = simpan.get(KunciPengaturan.notifPemeriksaanTerakhir);
+    return v is String ? DateTime.tryParse(v)?.toUtc() : null;
+  }
+
+  /// Mencatat waktu pemeriksaan latar.
+  Future<void> catatPemeriksaan(DateTime waktu) => simpan.setString(
+    KunciPengaturan.notifPemeriksaanTerakhir,
+    waktu.toUtc().toIso8601String(),
+  );
+
+  /// Notifikasi "Masuk ulang" sudah dikirim.
+  bool get sesiBerakhirDiberitahu => _bool(KunciPengaturan.notifSesiBerakhir);
+
+  /// Menandai atau menghapus tanda sesi berakhir.
+  Future<void> aturSesiBerakhirDiberitahu(bool nilai) =>
+      simpan.setBool(KunciPengaturan.notifSesiBerakhir, nilai);
+
+  /// Tanggal ringkasan terakhir yang sudah dibuka.
+  DateTime? get ringkasanDibaca {
+    final v = simpan.get(KunciPengaturan.ringkasanDibaca);
+    return v is String ? tanggalDariIso(v) : null;
+  }
+
+  /// Menandai ringkasan [tanggal] sudah dibuka.
+  Future<void> catatDibaca(DateTime tanggal) => simpan.setString(
+    KunciPengaturan.ringkasanDibaca,
+    tanggal.toIso8601String().substring(0, 10),
+  );
+
+  /// Keluar akun: dedup, tanda baca, dan tanda sesi dilupakan. Saklar tetap.
+  Future<void> lupakanRingkasan() async {
+    await simpan.remove(KunciPengaturan.notifTerakhirDiberitahu);
+    await simpan.remove(KunciPengaturan.ringkasanDibaca);
+    await simpan.remove(KunciPengaturan.notifSesiBerakhir);
+  }
+
+  /// Izin notifikasi sudah pernah ditanyakan.
+  bool get izinDitanya => _bool(KunciPengaturan.izinNotifDitanya);
+
+  /// Menandai izin sudah ditanyakan.
+  Future<void> catatIzinDitanya() =>
+      simpan.setBool(KunciPengaturan.izinNotifDitanya, true);
 }

@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Satu-satunya izin di A1. POST_NOTIFICATIONS baru ditambah di A3. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- A3: ringkasan malam. Sengaja tanpa SCHEDULE_EXACT_ALARM. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- allowBackup="false": syarat flutter_secure_storage, dan supaya sesi
          serta cache tidak ikut cadangan perangkat. -->
     <application
