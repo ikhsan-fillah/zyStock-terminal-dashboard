@@ -12,8 +12,15 @@ const String rutIhsgSeluler = '/ihsg';
 /// Tab Detail saham terpilih.
 const String rutDetailSeluler = '/detail';
 
-/// Tab Analisa.
+/// Tab Analisa. `?kode=BBCA` memilih saham itu (R2).
 const String rutAnalisaSeluler = '/analisa';
+
+/// Ringkasan malam: anak tab IHSG supaya dock tetap ada dan tombol kembali
+/// menuju IHSG.
+const String rutRingkasanSeluler = '/ihsg/ringkasan';
+
+/// Pengaturan, tanpa dock.
+const String rutPengaturanSeluler = '/pengaturan';
 
 /// Menentukan pengalihan: belum masuk ke [rutMasukSeluler]; sudah masuk tetapi
 /// masih di layar masuk ke [rutIhsgSeluler]. Null bila tidak perlu dialihkan.

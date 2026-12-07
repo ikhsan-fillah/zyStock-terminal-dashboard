@@ -1,0 +1,209 @@
+/// Keadaan ringkasan malam dan pengaturan notifikasi untuk UI.
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/seluler/ringkasan_malam.dart';
+import '../../data/repositories/providers.dart';
+import '../../data/seluler/pengaturan_seluler.dart';
+import '../../data/seluler/providers_seluler.dart';
+import '../../data/seluler/ringkasan_contoh.dart';
+import '../../data/seluler/simpanan_ringkasan.dart';
+
+/// Yang ditampilkan Ringkasan malam dan Pengaturan.
+class KeadaanNotifikasi {
+  /// Membuat keadaan.
+  const KeadaanNotifikasi({
+    this.induk = false,
+    this.saklar = const {},
+    this.dibisukan = const [],
+    this.diizinkan,
+    this.izinDitanya = false,
+    this.riwayat = const [],
+    this.pemeriksaanTerakhir,
+    this.dibaca,
+  });
+
+  /// Saklar induk.
+  final bool induk;
+
+  /// Saklar isi.
+  final Map<SaklarRingkasan, bool> saklar;
+
+  /// Saham dibisukan.
+  final List<String> dibisukan;
+
+  /// Izin sistem; null bila belum diketahui.
+  final bool? diizinkan;
+
+  /// Izin sudah pernah ditanyakan.
+  final bool izinDitanya;
+
+  /// Ringkasan tersimpan, terbaru dulu.
+  final List<RingkasanMalam> riwayat;
+
+  /// Waktu pemeriksaan latar terakhir.
+  final DateTime? pemeriksaanTerakhir;
+
+  /// Tanggal ringkasan terakhir yang sudah dibuka.
+  final DateTime? dibaca;
+
+  /// Nilai satu saklar.
+  bool nyala(SaklarRingkasan s) => saklar[s] ?? s.bawaan;
+
+  /// Banner "Notifikasi mati" (artboard 15).
+  bool get izinDitolak => diizinkan == false && (induk || izinDitanya);
+
+  /// Ada ringkasan yang belum dibuka (titik di lonceng).
+  bool get belumDibaca =>
+      riwayat.isNotEmpty &&
+      (dibaca == null || riwayat.first.tanggal.isAfter(dibaca!));
+}
+
+/// Mengatur saklar, izin, jadwal, dan riwayat.
+class NotifikasiNotifier extends Notifier<KeadaanNotifikasi> {
+  @override
+  KeadaanNotifikasi build() {
+    ref.watch(pengaturanSelulerProvider);
+    ref.watch(cacheJsonProvider);
+    return _baca(null);
+  }
+
+  PengaturanSeluler? get _p => ref.read(pengaturanSelulerProvider);
+
+  KeadaanNotifikasi _baca(bool? diizinkan) {
+    final p = ref.read(pengaturanSelulerProvider);
+    return KeadaanNotifikasi(
+      induk: p?.ringkasanMalam ?? false,
+      saklar: {
+        if (p != null)
+          for (final s in SaklarRingkasan.values) s: p.saklar(s),
+      },
+      dibisukan: p?.dibisukan ?? const [],
+      diizinkan: diizinkan,
+      izinDitanya: p?.izinDitanya ?? false,
+      riwayat: _riwayat(),
+      pemeriksaanTerakhir: p?.pemeriksaanTerakhir,
+      dibaca: p?.ringkasanDibaca,
+    );
+  }
+
+  List<RingkasanMalam> _riwayat() {
+    if (ref.read(appConfigProvider).mode == ModeData.sample) {
+      return ringkasanContoh;
+    }
+    final cache = ref.read(cacheJsonProvider);
+    final akun = ref.read(authRepositoryProvider).sesiSaatIni?.userId;
+    if (cache == null || akun == null) return const [];
+    return SimpananRingkasan(cache).daftar(akun);
+  }
+
+  void _perbarui([bool? diizinkan]) {
+    if (ref.mounted) state = _baca(diizinkan ?? state.diizinkan);
+  }
+
+  /// Membaca ulang dari penyimpanan dan sistem (isolate latar menulis di
+  /// belakang, izin bisa diubah di pengaturan Android).
+  Future<void> muat() async {
+    await _p?.muatUlang();
+    final izin = await _aman(
+      'izin',
+      () async => ref.read(pengirimNotifikasiProvider)?.diizinkan(),
+    );
+    _perbarui(izin);
+  }
+
+  Future<T?> _aman<T>(String tahap, Future<T?> Function() kerja) async {
+    try {
+      return await kerja();
+    } on Object catch (e) {
+      if (ref.mounted) {
+        ref
+            .read(berkasSelulerProvider)
+            ?.catatan
+            .catat(tahap, e, waktu: DateTime.now());
+      }
+      return null;
+    }
+  }
+
+  Future<void> _jadwalkan() async {
+    final penjadwal = ref.read(penjadwalLatarProvider);
+    if (penjadwal == null) return;
+    await _aman<void>(
+      'jadwal',
+      () => _p?.ringkasanMalam == true
+          ? penjadwal.jadwalkan()
+          : penjadwal.batalkan(),
+    );
+  }
+
+  /// Saklar induk: menjadwalkan atau membatalkan pekerjaan.
+  Future<void> aturInduk(bool nilai) async {
+    await _p?.aturRingkasanMalam(nilai);
+    _perbarui();
+    await _jadwalkan();
+  }
+
+  /// Saklar isi.
+  Future<void> aturSaklar(SaklarRingkasan s, bool nilai) async {
+    await _p?.aturSaklar(s, nilai);
+    _perbarui();
+  }
+
+  /// Membisukan atau membunyikan saham.
+  Future<void> aturBisu(String kode, {required bool bisu}) async {
+    await _p?.aturBisu(kode, bisu: bisu);
+    _perbarui();
+  }
+
+  /// Apakah penjelasan izin perlu ditampilkan sebelum saklar dinyalakan.
+  bool get perluJelaskanIzin => !state.izinDitanya && state.diizinkan != true;
+
+  /// Penjelasan izin sudah dijawab "Nanti saja".
+  Future<void> tundaIzin() async {
+    await _p?.catatIzinDitanya();
+    _perbarui();
+  }
+
+  /// Meminta izin sistem.
+  Future<void> mintaIzin() async {
+    await _p?.catatIzinDitanya();
+    final izin = await _aman(
+      'minta izin',
+      () async => ref.read(pengirimNotifikasiProvider)?.mintaIzin(),
+    );
+    _perbarui(izin);
+  }
+
+  /// Membuka pengaturan notifikasi Android.
+  Future<void> bukaPengaturanIzin() => _aman<void>(
+    'pengaturan notifikasi',
+    () async => ref.read(pengirimNotifikasiProvider)?.bukaPengaturan(),
+  );
+
+  /// Dipanggil setelah masuk: lupakan tanda sesi berakhir dan jadwalkan lagi.
+  Future<void> masukSesi() async {
+    await _p?.aturSesiBerakhirDiberitahu(false);
+    await _jadwalkan();
+    await muat();
+  }
+
+  /// Menandai ringkasan [tanggal] sudah dibuka.
+  Future<void> tandaiDibaca(DateTime tanggal) async {
+    final p = _p;
+    // Tanpa penyimpanan tandanya tidak bisa berubah: mengganti keadaan di
+    // sini hanya membuat layar membangun ulang tanpa henti.
+    if (p == null) return;
+    if (state.dibaca != null && !tanggal.isAfter(state.dibaca!)) return;
+    await p.catatDibaca(tanggal);
+    _perbarui();
+  }
+}
+
+/// Keadaan notifikasi.
+final notifikasiProvider =
+    NotifierProvider<NotifikasiNotifier, KeadaanNotifikasi>(
+      NotifikasiNotifier.new,
+    );

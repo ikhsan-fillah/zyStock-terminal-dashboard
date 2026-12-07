@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/features/seluler/layar_pengaturan.dart';
+import 'package:zystock/features/seluler/layar_ringkasan.dart';
 import 'package:zystock/features/seluler/dock_seluler.dart';
 import 'package:zystock/features/seluler/layar_analisa_seluler.dart';
 import 'package:zystock/features/seluler/layar_detail_seluler.dart';
@@ -131,9 +133,21 @@ void main() {
   testWidgets('tanpa tombol yang belum berfungsi di bar atas', (tester) async {
     await pasangSeluler(tester);
 
-    for (final nama in ['Cari', 'Notifikasi', 'Pengaturan']) {
-      expect(find.bySemanticsLabel(RegExp(nama)), findsNothing, reason: nama);
-    }
+    // Cari baru dikerjakan di A6.
+    expect(find.bySemanticsLabel(RegExp('Cari')), findsNothing);
+
+    // Lonceng dan roda gigi ada sejak A3 dan harus membuka layarnya.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Ringkasan malam')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LayarRingkasan), findsOneWidget);
+    expect(find.byType(DockSeluler), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Kembali'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LayarPengaturan), findsOneWidget);
+    expect(find.byType(DockSeluler), findsNothing);
   });
 
   testWidgets('konfigurasi kosong: layar galat menyebut nama variabel', (

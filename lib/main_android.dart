@@ -4,35 +4,56 @@
 ///  --dart-define-from-file=env/app.json`
 library;
 
-import 'dart:io';
-
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:path_provider/path_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'bootstrap.dart';
-import 'data/seluler/cache_json.dart';
+import 'core/config/app_config.dart';
 import 'data/seluler/pengaturan_seluler.dart';
+import 'data/seluler/pengirim_notifikasi.dart';
 import 'data/seluler/providers_seluler.dart';
+import 'data/seluler/sesi_latar.dart';
+import 'data/seluler/sistem_android.dart';
+import 'data/seluler/tugas_latar.dart';
 import 'features/seluler/app_seluler.dart';
 
 /// Bagian yang sama dengan desktop ada di `bootstrap.dart`; HP menambah
-/// pengaturan dan cache.
+/// pengaturan, cache, notifikasi, dan pekerjaan latar.
 Future<void> main() => jalankanZyStock(
   app: const ZyStockSeluler(),
   overridePlatform: () async {
     // Gagal menyiapkan penyimpanan: app tetap jalan tanpa cache.
-    CacheJson? cache;
+    BerkasSeluler? berkas;
     PengaturanSeluler? pengaturan;
     try {
-      final folder = await getApplicationSupportDirectory();
-      cache = CacheJson(Directory('${folder.path}/cache_data'));
+      berkas = BerkasSeluler(await getApplicationSupportDirectory());
     } catch (_) {
-      cache = null;
+      berkas = null;
     }
     try {
       pengaturan = await PengaturanSeluler.buka();
     } catch (_) {
       pengaturan = null;
     }
-    return overridePenyimpanan(cache: cache, pengaturan: pengaturan);
+    return [
+      ...overridePenyimpanan(cache: berkas?.cache, pengaturan: pengaturan),
+      ..._overrideNotifikasi(berkas),
+    ];
   },
 );
+
+List<Override> _overrideNotifikasi(BerkasSeluler? berkas) {
+  final config = AppConfig.dariLingkungan();
+  return [
+    berkasSelulerProvider.overrideWithValue(berkas),
+    pengirimNotifikasiProvider.overrideWithValue(PengirimNotifikasiAndroid()),
+    penjadwalLatarProvider.overrideWithValue(PenjadwalWorkManager()),
+    sistemHpProvider.overrideWithValue(const SistemAndroid()),
+    dengarLatarProvider.overrideWithValue(dengarkanIsolateLatar),
+    if (config.siap && config.mode == ModeData.live)
+      pakaiSesiLatarProvider.overrideWithValue(
+        () => pakaiSesiTersimpan(Supabase.instance.client, config),
+      ),
+  ];
+}

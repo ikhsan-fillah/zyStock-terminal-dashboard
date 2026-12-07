@@ -3,22 +3,23 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/seluler/waktu_wib.dart';
-import '../../data/repositories/providers.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../data/seluler/repositori_cache.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
+import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/data_utama.dart';
 import 'data_ihsg_seluler.dart';
 import 'halaman_tab.dart';
-import 'keluar_akun.dart';
+import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
 import 'panel_ihsg.dart';
+import 'rute_seluler.dart';
 
 /// Tab IHSG.
 class LayarIhsgSeluler extends ConsumerWidget {
@@ -35,7 +36,9 @@ class LayarIhsgSeluler extends ConsumerWidget {
         ?.sajian(KunciCache.bar(kodeIhsgYahoo, jumlahBarUtama));
     final data = ringkasan.value;
     final tanggal = data?.tanggal;
-    final live = ref.watch(appConfigProvider).mode == ModeData.live;
+    final belumDibaca = ref.watch(
+      notifikasiProvider.select((k) => k.belumDibaca),
+    );
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
 
@@ -48,13 +51,28 @@ class LayarIhsgSeluler extends ConsumerWidget {
           ? 'Data tertinggal ${data.tertinggal} hari bursa'
           : 'Data hari bursa terakhir',
       aksi: [
-        // Sementara di sini; pindah ke Pengaturan di A3.
-        if (live)
-          TombolBulat(
-            ikon: JenisIkon.keluar,
-            label: 'Keluar',
-            onTekan: () => keluarAkun(context),
-          ),
+        Stack(
+          children: [
+            TombolBulat(
+              ikon: JenisIkon.lonceng,
+              label: belumDibaca
+                  ? 'Ringkasan malam, ada yang baru'
+                  : 'Ringkasan malam',
+              onTekan: () => context.go(rutRingkasanSeluler),
+            ),
+            if (belumDibaca)
+              const Positioned(
+                top: 10,
+                right: 10,
+                child: IgnorePointer(child: _Titik()),
+              ),
+          ],
+        ),
+        TombolBulat(
+          ikon: JenisIkon.gigi,
+          label: 'Pengaturan',
+          onTekan: () => context.push(rutPengaturanSeluler),
+        ),
       ],
       bagian: [
         switch (ringkasan) {
@@ -74,4 +92,19 @@ class LayarIhsgSeluler extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _Titik extends StatelessWidget {
+  const _Titik();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 9,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: WarnaSeluler.kunyit,
+        shape: BoxShape.circle,
+      ),
+    ),
+  );
 }

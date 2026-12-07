@@ -12,10 +12,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../bersama/pembaru_live.dart';
+import '../../data/seluler/pengirim_notifikasi.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import 'dock_seluler.dart';
+import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
+import 'rute_seluler.dart';
 
 /// Kerangka tiga tab.
 class KerangkaSeluler extends ConsumerStatefulWidget {
@@ -34,6 +37,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
   ProviderSubscription<void>? _pembaru;
   StreamSubscription<String>? _cacheBaru;
   late final ProviderContainer _wadah;
+  void Function()? _lepasLatar;
 
   @override
   void initState() {
@@ -46,6 +50,50 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
         ?.kunciBaru
         .listen((kunci) => bacaUlangKunci(ref, kunci));
     _sambung();
+    // Isolate latar menyegarkan sesi atau menulis ringkasan selagi app hidup.
+    _lepasLatar = ref.read(dengarLatarProvider)?.call(() {
+      if (mounted) unawaited(_serapLatar());
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _mulaiNotifikasi());
+  }
+
+  Future<void> _serapLatar() async {
+    await ref.read(pakaiSesiLatarProvider)();
+    if (mounted) await ref.read(notifikasiProvider.notifier).muat();
+  }
+
+  /// Dibuka lagi: selain menyerap hasil latar, lupakan tanda sesi berakhir
+  /// (pengguna masih masuk) dan jadwalkan lagi.
+  Future<void> _lanjutkan() async {
+    await ref.read(pakaiSesiLatarProvider)();
+    if (mounted) await ref.read(notifikasiProvider.notifier).masukSesi();
+  }
+
+  Future<void> _mulaiNotifikasi() async {
+    if (!mounted) return;
+    await ref.read(notifikasiProvider.notifier).masukSesi();
+    if (!mounted) return;
+    try {
+      final awal = await ref
+          .read(pengirimNotifikasiProvider)
+          ?.dengarkan(_ikuti);
+      if (awal != null) _ikuti(awal);
+    } on Object {
+      // Tanpa notifikasi app tetap jalan.
+    }
+  }
+
+  /// Ketukan notifikasi: buka Ringkasan, dan bisukan bila diminta.
+  void _ikuti(TujuanNotifikasi tujuan) {
+    if (!mounted || tujuan is BukaMasuk) return;
+    if (tujuan is BisukanSaham) {
+      unawaited(
+        ref.read(notifikasiProvider.notifier).aturBisu(tujuan.kode, bisu: true),
+      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${tujuan.kode} dibisukan.')));
+    }
+    GoRouter.of(context).go(rutRingkasanSeluler);
   }
 
   void _sambung() =>
@@ -68,6 +116,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
           AppLifecycleState.detached:
         _putus();
       case AppLifecycleState.resumed:
+        unawaited(_lanjutkan());
         if (_pembaru != null) return;
         _sambung();
         unawaited(
@@ -82,6 +131,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _lepasLatar?.call();
     _pembaru?.close();
     unawaited(_cacheBaru?.cancel());
     // Kerangka hilang = sesi berakhir (keluar atau kedaluwarsa). Ditunda

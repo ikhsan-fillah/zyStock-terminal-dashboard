@@ -1,5 +1,5 @@
-/// Router app HP: /login, /ihsg (awal), /detail, /analisa. Tanpa Orbit, bar
-/// perintah, dan zoom. Tidak memulihkan tab terakhir: app selalu dibuka di
+/// Router app HP: /login, /ihsg (awal) dengan /ihsg/ringkasan, /detail,
+/// /analisa, dan /pengaturan. Tanpa Orbit, bar perintah, dan zoom. Tidak memulihkan tab terakhir: app selalu dibuka di
 /// IHSG.
 library;
 
@@ -13,6 +13,8 @@ import 'layar_analisa_seluler.dart';
 import 'layar_detail_seluler.dart';
 import 'layar_ihsg_seluler.dart';
 import 'layar_masuk.dart';
+import 'layar_pengaturan.dart';
+import 'layar_ringkasan.dart';
 import 'rute_seluler.dart';
 
 /// Router app HP.
@@ -37,6 +39,12 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: rutIhsgSeluler,
                 builder: (_, _) => const LayarIhsgSeluler(),
+                routes: [
+                  GoRoute(
+                    path: 'ringkasan',
+                    builder: (_, _) => const LayarRingkasan(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -52,13 +60,19 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: rutAnalisaSeluler,
-                builder: (_, _) => const LayarAnalisaSeluler(),
+                builder: (_, state) => LayarAnalisaSeluler(
+                  kode: state.uri.queryParameters['kode'],
+                ),
               ),
             ],
           ),
         ],
       ),
       GoRoute(path: rutMasukSeluler, builder: (_, _) => const LayarMasuk()),
+      GoRoute(
+        path: rutPengaturanSeluler,
+        builder: (_, _) => const LayarPengaturan(),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

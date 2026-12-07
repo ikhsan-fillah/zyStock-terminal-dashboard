@@ -249,6 +249,17 @@ void main() {
     await _buka(tester, cache: cache, harga: HargaTiruan(), auth: auth);
     expect(isiSemuaCache(cache), isNotEmpty);
 
+    // Sejak A3 tombol Keluar ada di Pengaturan, bukan di bar atas.
+    expect(find.bySemanticsLabel('Keluar'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Pengaturan'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Keluar'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+
     await tester.tap(find.bySemanticsLabel('Keluar'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Batal'));

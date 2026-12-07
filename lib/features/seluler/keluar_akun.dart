@@ -25,6 +25,19 @@ Future<void> keluarAkun(BuildContext context) async {
   final wadah = ProviderScope.containerOf(context, listen: false);
   final pesan = ScaffoldMessenger.of(context);
   var cacheBersih = true;
+  // Penanda dinaikkan SEBELUM cache dihapus (lihat `PenandaKeluar`).
+  wadah.read(berkasSelulerProvider)?.penanda.naikkan();
+  for (final bereskan in [
+    () async => wadah.read(penjadwalLatarProvider)?.batalkan(),
+    () async => wadah.read(pengirimNotifikasiProvider)?.hapusSemua(),
+    () async => wadah.read(pengaturanSelulerProvider)?.lupakanRingkasan(),
+  ]) {
+    try {
+      await bereskan().timeout(const Duration(seconds: 3));
+    } on Object {
+      // Keluar akun tidak boleh tertahan oleh ini.
+    }
+  }
   try {
     final lapisan = wadah.read(lapisanCacheProvider);
     if (lapisan != null) {

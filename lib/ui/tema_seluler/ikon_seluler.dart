@@ -39,6 +39,33 @@ enum JenisIkon {
 
   /// Pintu keluar.
   keluar,
+
+  /// Lonceng: ringkasan malam dan notifikasi.
+  lonceng,
+
+  /// Roda gigi: pengaturan.
+  gigi,
+
+  /// Panah kembali.
+  kembali,
+
+  /// Silang: hapus.
+  silang,
+
+  /// Tambah.
+  tambah,
+
+  /// Dua lembar: salin.
+  salin,
+
+  /// Baterai.
+  baterai,
+
+  /// Bulan sabit: malam.
+  bulan,
+
+  /// Panah ke kanan: "menjadi".
+  menuju,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -226,6 +253,99 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(15, 16)
         ..moveTo(19, 12)
         ..lineTo(9, 12),
+    ],
+    JenisIkon.lonceng => [
+      Path()
+        ..moveTo(6, 16)
+        ..lineTo(6, 11)
+        ..arcToPoint(const Offset(18, 11), radius: const Radius.circular(6))
+        ..lineTo(18, 16)
+        ..lineTo(20, 18)
+        ..lineTo(4, 18)
+        ..close(),
+      Path()
+        ..moveTo(10, 21)
+        ..lineTo(14, 21),
+    ],
+    JenisIkon.gigi => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 3)),
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 7)),
+      Path()
+        ..moveTo(12, 2.5)
+        ..lineTo(12, 5)
+        ..moveTo(12, 19)
+        ..lineTo(12, 21.5)
+        ..moveTo(2.5, 12)
+        ..lineTo(5, 12)
+        ..moveTo(19, 12)
+        ..lineTo(21.5, 12)
+        ..moveTo(5.3, 5.3)
+        ..lineTo(7.1, 7.1)
+        ..moveTo(16.9, 16.9)
+        ..lineTo(18.7, 18.7)
+        ..moveTo(5.3, 18.7)
+        ..lineTo(7.1, 16.9)
+        ..moveTo(16.9, 7.1)
+        ..lineTo(18.7, 5.3),
+    ],
+    JenisIkon.kembali => [
+      Path()
+        ..moveTo(15, 5)
+        ..lineTo(8, 12)
+        ..lineTo(15, 19),
+    ],
+    JenisIkon.silang => [
+      Path()
+        ..moveTo(6, 6)
+        ..lineTo(18, 18)
+        ..moveTo(18, 6)
+        ..lineTo(6, 18),
+    ],
+    JenisIkon.tambah => [
+      Path()
+        ..moveTo(12, 5)
+        ..lineTo(12, 19)
+        ..moveTo(5, 12)
+        ..lineTo(19, 12),
+    ],
+    JenisIkon.salin => [
+      Path()..addRRect(RRect.fromLTRBR(9, 9, 20, 20, const Radius.circular(2))),
+      Path()
+        ..moveTo(5, 15)
+        ..lineTo(4, 15)
+        ..lineTo(4, 4)
+        ..lineTo(15, 4)
+        ..lineTo(15, 5),
+    ],
+    JenisIkon.baterai => [
+      Path()..addRRect(RRect.fromLTRBR(3, 8, 18, 16, const Radius.circular(2))),
+      Path()
+        ..moveTo(21, 11)
+        ..lineTo(21, 13)
+        ..moveTo(7, 11)
+        ..lineTo(7, 13),
+    ],
+    JenisIkon.bulan => [
+      Path()
+        ..moveTo(20, 14.5)
+        ..arcToPoint(
+          const Offset(9.5, 4),
+          radius: const Radius.circular(8),
+          largeArc: true,
+        )
+        ..arcToPoint(
+          const Offset(20, 14.5),
+          radius: const Radius.circular(7),
+          clockwise: false,
+        ),
+    ],
+    JenisIkon.menuju => [
+      Path()
+        ..moveTo(4, 12)
+        ..lineTo(19, 12)
+        ..moveTo(13, 6)
+        ..lineTo(19, 12)
+        ..lineTo(13, 18),
     ],
   };
 
