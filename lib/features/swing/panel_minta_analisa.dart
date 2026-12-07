@@ -189,7 +189,8 @@ class _ChipPeriksa extends StatelessWidget {
     final status = baris.status;
     final (ikon, warna) = switch (status) {
       FreshnessStatus.segar => ('✓', ZyColors.up),
-      FreshnessStatus.sebagian || FreshnessStatus.basi => ('◐', ZyColors.warn),
+      FreshnessStatus.sebagian => ('◐', ZyColors.warn),
+      FreshnessStatus.basi => ('◔', ZyColors.warn),
       FreshnessStatus.kosong ||
       FreshnessStatus.dimatikan => ('○', ZyColors.mute),
       null => ('…', ZyColors.mute),

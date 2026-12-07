@@ -55,7 +55,7 @@ class BannerJurnal extends StatelessWidget {
         ),
       if (data.status == FreshnessStatus.basi)
         _Banner(
-          tag: const ZyTag(ZyTagVarian.basi, label: 'BASI', ikon: '◐'),
+          tag: const ZyTag(ZyTagVarian.basi, label: 'BASI', ikon: '◔'),
           teks:
               'Evaluasi terakhir '
               '${formatTanggal(evaluasi == null ? null : tanggalWib(evaluasi))}, '
