@@ -1,0 +1,66 @@
+/// Router app HP: /login, /ihsg (awal), /detail, /analisa. Tanpa Orbit, bar
+/// perintah, dan zoom. Tidak memulihkan tab terakhir: app selalu dibuka di
+/// IHSG.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../bersama/auth_provider.dart';
+import 'kerangka_seluler.dart';
+import 'layar_analisa_seluler.dart';
+import 'layar_detail_seluler.dart';
+import 'layar_ihsg_seluler.dart';
+import 'layar_masuk.dart';
+import 'rute_seluler.dart';
+
+/// Router app HP.
+final routerSelulerProvider = Provider<GoRouter>((ref) {
+  final segarkan = ValueNotifier<int>(0);
+  ref.listen(authProvider, (_, _) => segarkan.value++);
+  ref.onDispose(segarkan.dispose);
+
+  final router = GoRouter(
+    initialLocation: rutIhsgSeluler,
+    refreshListenable: segarkan,
+    redirect: (context, state) =>
+        pengalihanSeluler(ref.read(authProvider), state.matchedLocation),
+    routes: [
+      GoRoute(path: '/', redirect: (_, _) => rutIhsgSeluler),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => KerangkaSeluler(shell: shell),
+        // Urutan cabang = urutan tombol di dock.
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: rutIhsgSeluler,
+                builder: (_, _) => const LayarIhsgSeluler(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: rutDetailSeluler,
+                builder: (_, _) => const LayarDetailSeluler(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: rutAnalisaSeluler,
+                builder: (_, _) => const LayarAnalisaSeluler(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(path: rutMasukSeluler, builder: (_, _) => const LayarMasuk()),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

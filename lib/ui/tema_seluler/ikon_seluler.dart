@@ -1,0 +1,246 @@
+/// Ikon garis app HP, digambar dari jalur SVG kanvas (bidang 24 x 24) tanpa
+/// paket tambahan. Ikon bersifat hiasan: makna selalu diberikan oleh teks atau
+/// label `Semantics` pemakainya.
+library;
+
+import 'package:flutter/widgets.dart';
+
+/// Jenis ikon.
+enum JenisIkon {
+  /// Garis tren naik (pengganti ▲).
+  trenNaik,
+
+  /// Garis tren turun (pengganti ▼).
+  trenTurun,
+
+  /// Netral ◆ (diisi penuh).
+  netral,
+
+  /// Tab IHSG.
+  tabIhsg,
+
+  /// Tab Detail (dua candle).
+  tabDetail,
+
+  /// Tab Analisa (sasaran).
+  tabAnalisa,
+
+  /// Mata terbuka: tampilkan kata sandi.
+  mata,
+
+  /// Mata dicoret: sembunyikan kata sandi.
+  mataTutup,
+
+  /// Sinyal dicoret: offline.
+  offline,
+
+  /// Panah memutar: coba lagi.
+  ulang,
+
+  /// Pintu keluar.
+  keluar,
+}
+
+/// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
+class IkonSeluler extends StatelessWidget {
+  /// Membuat ikon.
+  const IkonSeluler(
+    this.jenis, {
+    this.ukuran = 22,
+    this.tebal = 2,
+    this.warna,
+    super.key,
+  });
+
+  /// Jenis ikon.
+  final JenisIkon jenis;
+
+  /// Sisi bidang gambar.
+  final double ukuran;
+
+  /// Tebal garis pada bidang 24.
+  final double tebal;
+
+  /// Warna garis; null mengikuti `DefaultTextStyle`.
+  final Color? warna;
+
+  @override
+  Widget build(BuildContext context) {
+    final pakai =
+        warna ??
+        DefaultTextStyle.of(context).style.color ??
+        IconTheme.of(context).color!;
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: Size.square(ukuran),
+        painter: _PelukisIkon(jenis, pakai, tebal),
+      ),
+    );
+  }
+}
+
+class _PelukisIkon extends CustomPainter {
+  const _PelukisIkon(this.jenis, this.warna, this.tebal);
+
+  final JenisIkon jenis;
+  final Color warna;
+  final double tebal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final garis = Paint()
+      ..color = warna
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = tebal
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    if (jenis == JenisIkon.netral) {
+      final belah = Path()
+        ..moveTo(12, 6)
+        ..lineTo(19, 12)
+        ..lineTo(12, 18)
+        ..lineTo(5, 12)
+        ..close();
+      canvas.drawPath(belah, Paint()..color = warna);
+      return;
+    }
+    for (final jalur in _jalur(jenis)) {
+      canvas.drawPath(jalur, garis);
+    }
+  }
+
+  static List<Path> _jalur(JenisIkon jenis) => switch (jenis) {
+    // M2.5 17.5l6-6 4 4L21 7 | M14.5 7H21v6.5
+    JenisIkon.trenNaik => [
+      Path()
+        ..moveTo(2.5, 17.5)
+        ..lineTo(8.5, 11.5)
+        ..lineTo(12.5, 15.5)
+        ..lineTo(21, 7),
+      Path()
+        ..moveTo(14.5, 7)
+        ..lineTo(21, 7)
+        ..lineTo(21, 13.5),
+    ],
+    // M2.5 6.5l6 6 4-4L21 17 | M14.5 17H21v-6.5
+    JenisIkon.trenTurun => [
+      Path()
+        ..moveTo(2.5, 6.5)
+        ..lineTo(8.5, 12.5)
+        ..lineTo(12.5, 8.5)
+        ..lineTo(21, 17),
+      Path()
+        ..moveTo(14.5, 17)
+        ..lineTo(21, 17)
+        ..lineTo(21, 10.5),
+    ],
+    JenisIkon.netral => const [],
+    JenisIkon.tabIhsg => [
+      Path()
+        ..moveTo(3, 17)
+        ..lineTo(8, 12)
+        ..lineTo(12, 16)
+        ..lineTo(20, 7),
+      Path()
+        ..moveTo(15, 7)
+        ..lineTo(20, 7)
+        ..lineTo(20, 12),
+    ],
+    JenisIkon.tabDetail => [
+      Path()
+        ..moveTo(7, 4)
+        ..lineTo(7, 20)
+        ..moveTo(17, 4)
+        ..lineTo(17, 20),
+      Path()
+        ..addRRect(RRect.fromLTRBR(4.5, 8, 9.5, 15, const Radius.circular(1))),
+      Path()..addRRect(
+        RRect.fromLTRBR(14.5, 6, 19.5, 15, const Radius.circular(1)),
+      ),
+    ],
+    JenisIkon.tabAnalisa => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 8)),
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 3)),
+    ],
+    JenisIkon.mata => [_kelopak(), _pupil()],
+    JenisIkon.mataTutup => [
+      _kelopak(),
+      _pupil(),
+      Path()
+        ..moveTo(3, 3)
+        ..lineTo(21, 21),
+    ],
+    JenisIkon.offline => [
+      Path()
+        ..moveTo(2, 8.8)
+        ..arcToPoint(const Offset(6.2, 6.2), radius: const Radius.circular(15))
+        ..moveTo(22, 8.8)
+        ..arcToPoint(
+          const Offset(10.7, 5),
+          radius: const Radius.circular(15),
+          clockwise: false,
+        )
+        ..moveTo(5, 12.9)
+        ..arcToPoint(
+          const Offset(10.2, 10.2),
+          radius: const Radius.circular(10),
+        )
+        ..moveTo(19, 12.9)
+        ..arcToPoint(
+          const Offset(16.6, 11.3),
+          radius: const Radius.circular(10),
+          clockwise: false,
+        )
+        ..moveTo(8.5, 16.4)
+        ..arcToPoint(const Offset(15.5, 16.4), radius: const Radius.circular(5))
+        ..moveTo(12, 20)
+        ..lineTo(12.01, 20)
+        ..moveTo(3, 3)
+        ..lineTo(21, 21),
+    ],
+    JenisIkon.ulang => [
+      Path()
+        ..moveTo(20, 11)
+        ..arcToPoint(
+          const Offset(17.7, 16.7),
+          radius: const Radius.circular(8),
+          largeArc: true,
+          clockwise: false,
+        ),
+      Path()
+        ..moveTo(20, 4)
+        ..lineTo(20, 11)
+        ..lineTo(13, 11),
+    ],
+    JenisIkon.keluar => [
+      Path()
+        ..moveTo(10, 4)
+        ..lineTo(5, 4)
+        ..lineTo(5, 20)
+        ..lineTo(10, 20),
+      Path()
+        ..moveTo(15, 8)
+        ..lineTo(19, 12)
+        ..lineTo(15, 16)
+        ..moveTo(19, 12)
+        ..lineTo(9, 12),
+    ],
+  };
+
+  static Path _kelopak() => Path()
+    ..moveTo(2, 12)
+    ..cubicTo(2, 12, 5.5, 5, 12, 5)
+    ..cubicTo(18.5, 5, 22, 12, 22, 12)
+    ..cubicTo(22, 12, 18.5, 19, 12, 19)
+    ..cubicTo(5.5, 19, 2, 12, 2, 12)
+    ..close();
+
+  static Path _pupil() =>
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 3));
+
+  @override
+  bool shouldRepaint(_PelukisIkon lama) =>
+      lama.jenis != jenis || lama.warna != warna || lama.tebal != tebal;
+}

@@ -40,12 +40,14 @@ Future<void> jalankanZyStock({
 
   final tambahan = await overridePlatform?.call() ?? const <Override>[];
 
-  runApp(ProviderScope(
-    overrides: [
-      ...tambahan,
-      if (klien != null) supabaseClientProvider.overrideWithValue(klien),
-      if (galat != null) galatBootstrapProvider.overrideWithValue(galat),
-    ],
-    child: app,
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [
+        ...tambahan,
+        if (klien != null) supabaseClientProvider.overrideWithValue(klien),
+        if (galat != null) galatBootstrapProvider.overrideWithValue(galat),
+      ],
+      child: app,
+    ),
+  );
 }

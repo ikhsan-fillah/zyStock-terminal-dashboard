@@ -31,6 +31,8 @@ flutter:
 
   assets:
     - assets/fonts/LICENSE # SIL OFL 1.1, wajib ikut terkemas bersama fonta
+    - assets/fonts/seluler/OFL-BricolageGrotesque.txt # SIL OFL 1.1 (app HP)
+    - assets/fonts/seluler/OFL-PlusJakartaSans.txt # SIL OFL 1.1 (app HP)
     # DATA CONTOH tab Teknikal (bukan harga pasar), lihat assets/teknikal/README.md.
     - assets/teknikal/contoh_chart.json
     - assets/teknikal/contoh_stoch_rsi.json
@@ -58,3 +60,11 @@ flutter:
           weight: 500
         - asset: assets/fonts/IBMPlexMono-SemiBold.ttf
           weight: 600
+    # Fonta app HP (berkas variabel dari github.com/google/fonts). Flutter tidak
+    # punya aset per platform, jadi ikut terbundel di build desktop juga.
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/seluler/BricolageGrotesque-Variable.ttf
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/seluler/PlusJakartaSans-Variable.ttf
