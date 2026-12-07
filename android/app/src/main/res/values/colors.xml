@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warna dasar tema HP (sama dengan warna_seluler.dart). -->
+    <color name="zy_ink">#0E1220</color>
+</resources>
