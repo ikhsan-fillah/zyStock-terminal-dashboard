@@ -6,7 +6,7 @@ import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import 'tambah_watchlist.dart';
 

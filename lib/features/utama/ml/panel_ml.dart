@@ -19,7 +19,7 @@ import '../../../ui/komponen/zy_status_tag.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
-import '../../shell/saham_terpilih.dart';
+import '../../../bersama/saham_terpilih.dart';
 import '../../watchlist/belum_ada_riwayat.dart';
 import '../../watchlist/data_watchlist.dart';
 import '../data_utama.dart';

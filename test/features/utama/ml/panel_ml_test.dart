@@ -9,7 +9,7 @@ import 'package:zystock/data/models/ml_model_info.dart';
 import 'package:zystock/data/models/ml_prediction.dart';
 import 'package:zystock/data/repositories/ml_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/utama/ml/bar_pendorong.dart';
 import 'package:zystock/features/utama/ml/panel_ml.dart';
 import 'package:zystock/features/utama/ml/tabel_riwayat.dart';

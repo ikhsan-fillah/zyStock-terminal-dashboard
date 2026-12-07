@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import 'daftar_saham_swing.dart';
 import 'jurnal/bar_sub_tab_swing.dart';
 import 'jurnal/layar_jurnal.dart';

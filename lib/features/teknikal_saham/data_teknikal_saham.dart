@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/status/sumber_status.dart';
 import '../../data/models/price_bar.dart';
-import '../shell/data_status.dart';
+import '../../bersama/data_status.dart';
 import '../utama/chart/data_chart.dart';
 import 'domain/hitung_teknikal_saham.dart';
 import 'domain/model_hasil.dart';

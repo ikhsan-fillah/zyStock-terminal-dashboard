@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/providers.dart';
-import '../../data/repositories/auth_repository.dart';
+import '../data/repositories/providers.dart';
+import '../data/repositories/auth_repository.dart';
 
 /// Status autentikasi untuk UI dan router.
 sealed class StatusAuth {

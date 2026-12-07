@@ -15,7 +15,7 @@ import 'package:zystock/features/berita/data_berita.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
 import 'package:zystock/features/berita/logika_berita.dart'
     show beritaPanel, labelEfektif;
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/berita/panel_berita.dart';
 import 'package:zystock/features/berita/panel_pratinjau_berita.dart';
 import 'package:zystock/features/berita/tanda_sentimen.dart';

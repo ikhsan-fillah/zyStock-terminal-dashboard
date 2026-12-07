@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../ui/tema/zy_colors.dart';
 import 'bar_perintah.dart';
 import 'bar_status.dart';
-import 'pembaru_live.dart';
+import '../../bersama/pembaru_live.dart';
 import 'tab_halaman.dart';
 
 /// Lebar minimum tata letak (piksel logis). Di bawahnya area digulir

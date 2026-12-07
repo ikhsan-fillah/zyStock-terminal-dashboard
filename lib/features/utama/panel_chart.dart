@@ -16,7 +16,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../../core/watchlist/riwayat.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../watchlist/belum_ada_riwayat.dart';
 import '../watchlist/data_watchlist.dart';
 import '../../core/chart/zoom_chart.dart' show PengaturanZoom, zoomDetail;

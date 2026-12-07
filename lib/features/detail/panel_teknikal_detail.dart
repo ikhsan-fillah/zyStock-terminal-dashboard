@@ -13,7 +13,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_text.dart';
 import '../ihsg/data_pemindai.dart' show sinyalSahamProvider;
 import '../ihsg/panel_pemindai.dart' show warnaSinyal;
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
 import '../../core/indikator/sr_fibo.dart';
 import '../utama/chart/data_chart.dart';

@@ -1,4 +1,4 @@
-import 'auth_provider.dart';
+import '../../bersama/auth_provider.dart';
 import 'rute.dart';
 
 /// Menentukan pengalihan router dari status auth dan lokasi saat ini.

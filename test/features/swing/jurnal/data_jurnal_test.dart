@@ -6,7 +6,7 @@ import 'package:zystock/core/swing/jurnal/ringkasan_jurnal.dart';
 import 'package:zystock/core/swing/status_sentuh.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/swing_repository_contoh.dart';
-import 'package:zystock/features/shell/data_status.dart';
+import 'package:zystock/bersama/data_status.dart';
 import 'package:zystock/features/swing/data_swing.dart';
 import 'package:zystock/features/swing/jurnal/data_jurnal.dart';
 

@@ -11,7 +11,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
-import 'auth_provider.dart';
+import '../../bersama/auth_provider.dart';
 import 'perintah_service.dart';
 
 /// Bar perintah 40 px: nama, kolom perintah, tag data akhir hari, tanggal

@@ -4,7 +4,7 @@ import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/shell/perintah_service.dart';
 import 'package:zystock/features/shell/rute.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 
 import 'fake_harga.dart';
 

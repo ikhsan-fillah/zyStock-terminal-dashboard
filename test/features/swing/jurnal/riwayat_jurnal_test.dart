@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/swing/status_sentuh.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/swing/jurnal/data_jurnal.dart';
 import 'package:zystock/features/swing/jurnal/panel_berjalan_jurnal.dart';
 import 'package:zystock/features/swing/jurnal/panel_riwayat_jurnal.dart';

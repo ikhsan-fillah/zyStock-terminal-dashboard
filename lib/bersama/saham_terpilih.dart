@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/idx/kode_saham.dart';
+import '../core/idx/kode_saham.dart';
 
 /// Saham yang sedang dipilih. Awalnya IHSG ([kodeIhsgYahoo], tampil "IHSG").
 /// Semua panel di Utama mengikuti saham terpilih (PUTUSAN).

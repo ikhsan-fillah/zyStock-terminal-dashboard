@@ -13,7 +13,7 @@ import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/swing_repository_contoh.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/swing/data_swing.dart';
 import 'package:zystock/features/swing/format_swing.dart';
 import 'package:zystock/features/swing/kartu_level.dart';

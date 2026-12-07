@@ -27,7 +27,7 @@ import 'package:zystock/features/utama/teknikal/format_teknikal.dart';
 import 'package:zystock/features/detail/panel_watchlist_detail.dart';
 import 'package:zystock/features/detail/panel_teknikal_detail.dart';
 import 'package:zystock/features/detail/pemilih_keadaan_broker.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/utama/teknikal/panel_teknikal.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
 

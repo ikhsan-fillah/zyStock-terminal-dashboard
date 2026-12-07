@@ -6,7 +6,7 @@ import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import 'data_status.dart';
+import '../../bersama/data_status.dart';
 
 /// Bar status 26 px: "KESEGARAN DATA" dan enam sumber (Harga, ML, Broker,
 /// Berita, Analisa Claude, Status swing), lalu versi di kanan.

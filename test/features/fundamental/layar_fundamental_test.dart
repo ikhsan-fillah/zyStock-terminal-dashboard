@@ -12,7 +12,7 @@ import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/fundamental/data_fundamental.dart';
 import 'package:zystock/features/fundamental/layar_fundamental.dart';
 import 'package:zystock/features/fundamental/panel_status_fundamental.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/shell/tab_halaman.dart';
 
 import '../shell/fake_harga.dart';

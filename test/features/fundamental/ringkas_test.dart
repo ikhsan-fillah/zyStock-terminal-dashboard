@@ -14,7 +14,7 @@ import 'package:zystock/features/fundamental/layar_fundamental.dart';
 import 'package:zystock/features/fundamental/panel_kuartal.dart';
 import 'package:zystock/features/fundamental/ringkas_fundamental.dart';
 import 'package:zystock/features/fundamental/ringkas_profil.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/shell/tab_halaman.dart';
 
 import '../shell/fake_harga.dart';

@@ -14,7 +14,7 @@ import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/swing_repository.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/swing/panel_donat_riwayat.dart';
 import 'package:zystock/features/swing/panel_swing_ringkas.dart';

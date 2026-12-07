@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/broker/keadaan_broker.dart';
-import '../../core/idx/kode_saham.dart';
-import '../../core/status/freshness_status.dart';
-import '../../core/status/sumber_status.dart';
-import '../berita/data_berita.dart';
-import '../berita/logika_berita.dart';
-import '../detail/broker/data_broker.dart';
-import '../swing/data_swing.dart';
-import '../utama/data_utama.dart';
-import '../utama/ml/data_ml.dart';
+import '../core/broker/keadaan_broker.dart';
+import '../core/idx/kode_saham.dart';
+import '../core/status/freshness_status.dart';
+import '../core/status/sumber_status.dart';
+import '../features/berita/data_berita.dart';
+import '../features/berita/logika_berita.dart';
+import '../features/detail/broker/data_broker.dart';
+import '../features/swing/data_swing.dart';
+import '../features/utama/data_utama.dart';
+import '../features/utama/ml/data_ml.dart';
 import 'saham_terpilih.dart';
 
 /// Jam sekarang (instan). Uji menimpanya agar "hari bursa yang seharusnya"

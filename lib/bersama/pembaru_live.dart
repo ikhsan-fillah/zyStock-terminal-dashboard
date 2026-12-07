@@ -20,19 +20,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/config/app_config.dart';
-import '../../data/models/news_item.dart';
-import '../../data/repositories/providers.dart';
-import '../../data/supabase/supabase_client_provider.dart';
-import '../berita/data_berita.dart';
-import '../detail/broker/data_broker.dart';
-import '../detail/broker_flow/data_broker_flow.dart';
-import '../ihsg/data_pasar.dart';
-import '../orbit/orbit_state.dart';
-import '../swing/data_swing.dart';
-import '../utama/chart/data_chart.dart';
-import '../utama/data_utama.dart';
-import '../utama/ml/data_ml.dart';
+import '../core/config/app_config.dart';
+import '../data/models/news_item.dart';
+import '../data/repositories/providers.dart';
+import '../data/supabase/supabase_client_provider.dart';
+import '../features/berita/data_berita.dart';
+import '../features/detail/broker/data_broker.dart';
+import '../features/detail/broker_flow/data_broker_flow.dart';
+import '../features/ihsg/data_pasar.dart';
+import '../features/orbit/orbit_state.dart';
+import '../features/swing/data_swing.dart';
+import '../features/utama/chart/data_chart.dart';
+import '../features/utama/data_utama.dart';
+import '../features/utama/ml/data_ml.dart';
 
 /// Satu tabel yang diamati dan provider yang dibaca ulang bila isinya
 /// berubah.

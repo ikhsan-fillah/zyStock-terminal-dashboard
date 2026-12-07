@@ -15,8 +15,8 @@ import 'package:zystock/data/models/freshness_row.dart';
 import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/repositories/harga_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/shell/data_status.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/data_status.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/shell/tab_halaman.dart';
 
 import '../features/shell/fake_harga.dart';

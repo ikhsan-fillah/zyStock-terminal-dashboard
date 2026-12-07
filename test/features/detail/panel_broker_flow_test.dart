@@ -13,7 +13,7 @@ import 'package:zystock/features/detail/broker_flow/chart_broker_flow.dart';
 import 'package:zystock/features/detail/broker_flow/data_broker_flow.dart';
 import 'package:zystock/features/detail/broker_flow/panel_broker_flow.dart';
 import 'package:zystock/features/detail/broker_flow/popup_pilih_broker.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/ui/tema/zy_colors.dart';
 
 import '../shell/fake_harga.dart';

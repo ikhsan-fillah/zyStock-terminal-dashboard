@@ -16,7 +16,7 @@ import '../../../data/models/swing_analisa.dart';
 import '../../../data/models/swing_status.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../data/repositories/swing_repository_contoh.dart';
-import '../../shell/data_status.dart';
+import '../../../bersama/data_status.dart';
 import '../../utama/data_utama.dart';
 import '../data_swing.dart';
 

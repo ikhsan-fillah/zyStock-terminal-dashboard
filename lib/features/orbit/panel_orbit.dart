@@ -19,7 +19,7 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../ihsg/panel_pemindai.dart' show teksPersenArah, warnaArah;
 import '../shell/rute.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/chart/data_chart.dart';
 import '../../core/idx/kode_saham.dart';
 import 'orbit_painter.dart' show warnaSektor;

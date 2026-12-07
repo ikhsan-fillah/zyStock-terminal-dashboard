@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/shell/pembaru_live.dart';
+import 'package:zystock/bersama/pembaru_live.dart';
 
 void main() {
   test('daftar sumber: nama tabel unik dan tiap sumber punya provider', () {

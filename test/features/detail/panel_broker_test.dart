@@ -11,7 +11,7 @@ import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/detail/broker/format_broker.dart';
 import 'package:zystock/features/detail/broker/panel_broker_net10.dart';
 import 'package:zystock/features/detail/broker/panel_broker_summary.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/ui/komponen/zy_toggle_group.dart';
 import 'package:zystock/ui/tema/zy_colors.dart';
 

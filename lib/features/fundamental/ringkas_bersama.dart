@@ -12,7 +12,7 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_text.dart';
 import '../shell/rute.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import 'data_fundamental.dart';
 
 /// Tinggi isi panel ringkas: area tab 420 dikurangi header, garis, dan padding.

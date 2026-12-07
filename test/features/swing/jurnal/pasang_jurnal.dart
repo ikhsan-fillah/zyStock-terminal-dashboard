@@ -11,7 +11,7 @@ import 'package:zystock/data/repositories/broker_repository_contoh.dart';
 import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
-import 'package:zystock/features/shell/data_status.dart';
+import 'package:zystock/bersama/data_status.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 
 import '../../shell/fake_harga.dart';

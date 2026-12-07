@@ -8,7 +8,7 @@ import '../fundamental/layar_fundamental.dart';
 import '../swing/layar_swing.dart';
 import '../teknikal/layar_teknikal.dart';
 import '../orbit/layar_orbit.dart';
-import 'auth_provider.dart';
+import '../../bersama/auth_provider.dart';
 import 'layar_cek.dart';
 import 'login_page.dart';
 import 'pengalihan.dart';

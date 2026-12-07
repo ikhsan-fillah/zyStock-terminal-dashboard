@@ -15,7 +15,7 @@ import '../../ui/komponen/zy_sparkline.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import '../utama/ringkasan_harga.dart';
 import '../utama/teks_ubah.dart';

@@ -4,7 +4,7 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/perintah/perintah.dart';
 import '../../data/repositories/providers.dart';
 import 'rute.dart';
-import 'saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 
 /// Hasil menjalankan satu perintah dari bar perintah.
 sealed class HasilPerintah {

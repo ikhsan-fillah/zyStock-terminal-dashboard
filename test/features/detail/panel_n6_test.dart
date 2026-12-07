@@ -15,7 +15,7 @@ import 'package:zystock/features/detail/broker/info_data_hilang_widget.dart';
 import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/detail/broker/rentang_broker.dart';
 import 'package:zystock/features/detail/tab_detail.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/ui/tema/zy_colors.dart';
 
 import '../shell/fake_harga.dart';
