@@ -4,7 +4,7 @@ library;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Daftar kunci yang diizinkan (USULAN). Kunci lain ditolak paket dengan
+/// Daftar kunci yang diizinkan (PUTUSAN 7 Des 2026). Kunci lain ditolak paket dengan
 /// [ArgumentError].
 abstract final class KunciPengaturan {
   /// Kode saham terakhir di Detail.

@@ -69,7 +69,7 @@ class LapisanCache extends ChangeNotifier {
   /// Id akun saat ini, atau null bila belum masuk.
   final String? Function() pemilik;
 
-  /// Batas tunggu satu permintaan (USULAN).
+  /// Batas tunggu satu permintaan (PUTUSAN 7 Des 2026: 20 detik).
   final Duration batasWaktu;
 
   final DateTime Function() _sekarang;

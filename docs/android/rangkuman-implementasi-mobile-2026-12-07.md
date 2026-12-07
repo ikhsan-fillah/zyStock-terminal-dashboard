@@ -145,9 +145,9 @@ Nama tabel dan kolom hanya dari `docs/kontrak-data.md` dan repository yang ada. 
 | 10 ringkasan malam terakhir (R3) | berkas lokal |
 | Log galat (R16) | berkas lokal, tanpa token dan isi data |
 
-Kunci pengaturan (**USULAN**): `seluler.saham_terakhir`, `seluler.saringan_jurnal`, `seluler.notif.*`, `seluler.izin_notif_ditanya`, `seluler.notif.terakhir_diberitahu`. Tab terakhir tidak disimpan.
+Kunci pengaturan (**PUTUSAN** 7 Desember): `seluler.saham_terakhir`, `seluler.saringan_jurnal`, `seluler.notif.*`, `seluler.izin_notif_ditanya`, `seluler.notif.terakhir_diberitahu`. Tab terakhir tidak disimpan.
 
-Cache: satu berkas per kunci kueri, amplop `{versi, diambilPada, data}`, waktu disimpan UTC dan ditampilkan WIB, tulis atomik. Berkas rusak atau versi lama dianggap tidak ada. Yang disimpan: bar harga saham yang terakhir dilihat, ringkasan IHSG, `swing_analisa`, `swing_status`, salinan watchlist.
+Cache: satu berkas per kunci kueri, amplop `{versi, diambilPada, data}`, waktu disimpan UTC dan ditampilkan WIB, tulis atomik. Berkas rusak atau versi lama dianggap tidak ada. Yang disimpan: bar harga saham yang terakhir dilihat (paling banyak 30 saham), ringkasan IHSG, `swing_analisa`, `swing_status`, salinan watchlist.
 
 Perilaku:
 
@@ -254,7 +254,7 @@ Sudah ada: Riverpod, go_router, `supabase_flutter` 2.18.3, `flutter_secure_stora
 
 `flutter_local_notifications` 23 meminta compileSdk 37, AGP 9.1.1, `desugar_jdk_libs` 2.1.4, Java 17. SDK di laptop baru sampai platform 36; perintahnya ada di README bagian Persiapan.
 
-- `applicationId` `id.zystock.zystock` (**USULAN**). Tetapkan sebelum APK pertama; mengubahnya berarti app baru.
+- `applicationId` `id.zystock.zystock` (**PUTUSAN** 7 Desember). Tetapkan sebelum APK pertama; mengubahnya berarti app baru.
 - `android:allowBackup="false"`, izin INTERNET, lalu `POST_NOTIFICATIONS` di A3.
 - `--dart-define-from-file=env/app.json`; `env/app.json` tetap di luar git.
 - Rilis: keystore di luar repo, `--split-per-abi --obfuscate --split-debug-info`, `version` naik tiap rilis (R25).
@@ -309,6 +309,12 @@ Setiap tahap diakhiri `flutter analyze` bersih, `flutter test` hijau, dan commit
 - Ikon `basi` ◔.
 - Teknikal saham: "Tidak ada" tidak dihitung netral, berlaku di desktop dan Android.
 - Implementasi Android dikerjakan Ikhsan lewat Claude CLI.
+- `applicationId` `id.zystock.zystock`.
+- Cache bar harga disimpan paling banyak 30 saham.
+- Batas tunggu satu permintaan ke server 20 detik.
+- Nama kunci pengaturan seperti di bagian 4.
+- Teks "diperbarui" menyertakan tanggal.
+- Tombol keluar sementara hanya di tab IHSG.
 
 ### Belum diputuskan
 

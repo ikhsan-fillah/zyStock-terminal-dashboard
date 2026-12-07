@@ -31,7 +31,7 @@ abstract final class KunciCache {
   static const String statusSwing = 'swing_status';
 }
 
-/// Paling banyak berkas bar harga yang disimpan (USULAN).
+/// Paling banyak berkas bar harga yang disimpan (PUTUSAN 7 Des 2026).
 const int maksBerkasBar = 30;
 
 /// Harga dengan cache.
