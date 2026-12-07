@@ -86,7 +86,7 @@ class HasilTeknikalSaham {
   String kode; DateTime tanggalBarTerakhir;
   StatusData status;                  // enum lima proyek (bagian 5)
   Map<KategoriTeknikal, HasilKategori> hasil;
-  Ringkasan ringkasan;                // naik, turun, netral, dataKurang
+  Ringkasan ringkasan;                // naik, turun, netral, dataKurang, tidakAda (PUTUSAN 7 Des)
   List<Bar> bar;                      // bar yang dipakai (untuk chart)
 }
 ```
@@ -146,7 +146,7 @@ Semua ambang adalah USULAN kecuali tertulis lain. Semua perhitungan atas bar yan
 | `triple-top` | turun | 1* tiga pivot tinggi dalam 2% (sesuai catatan awal); 2* dua lembah di antaranya ≥ 3% di bawah rata-rata puncak; 3 jarak antar puncak ≥ 5 bar; 4 close terakhir di bawah puncak terendah |
 | `double-bottom`, `triple-bottom` | naik | cermin dari puncak (pivot rendah, lembah jadi puncak antara, close terakhir di atas dasar tertinggi) |
 
-Catatan: breakout memakai level yang sama dengan kartu S/R; pakai satu hasil `hitungSupportResist` yang dibagi, jangan hitung dua kali.
+Catatan: breakout memakai level yang sama dengan kartu S/R; pakai satu hasil `hitungSupportResist` (harga acuan = close terakhir) yang dibagi, jangan hitung dua kali (pilihan A, disarankan Claude dan CLI, menunggu konfirmasi Ikhsan). Level yang ditembus dicari di daftar `support` hasil itu: level L dengan close sebelum penembusan ≤ L dan close terakhir > L. Keterbatasan: daftar support hanya maksimal 3 level (`maksLevel`); bila level yang ditembus tidak ada di daftar, breakout tidak terdeteksi (dilaporkan, bukan ditambal).
 
 **Tahap 3 (BUKAN di prompt ini; TERBUKA):** `head-shoulders`, `inverted-head-shoulders`, `rising-wedge`, `falling-wedge`, `symmetrical-triangle`, `ascending-triangle`, `descending-triangle`, `rectangle`, `flag`, `pennant`, `rounding-bottom`, `cup-and-handle`. Bentuk geometris butuh pemasangan garis tren dan ambang kemiringan yang belum diputuskan. Saran urutan: Head & shoulders dan kebalikannya lebih dulu (contoh Ikhsan; kepala lebih tinggi dari dua bahu), lalu wedge dan triangle, terakhir flag, pennant, rounding bottom, dan cup and handle. Aturannya ditulis dan disetujui Ikhsan sebelum kode. Sampai itu, kartu Bentuk harga hanya menampilkan pola tahap 2; ini wajar karena "tidak ada yang cocok" adalah keadaan yang sah, tetapi catat di kartu bahwa daftar pola yang dideteksi belum lengkap (bagian 4.3).
 
@@ -230,7 +230,7 @@ Bila beberapa pola cocok pada bar akhir yang sama, tampilkan yang syarat intinya
 
 ### 4.1 Ringkasan (D1)
 - Hitung per kategori: arah kategori (3.2 sampai 3.10) lalu jumlahkan: naik, turun, netral, data kurang.
-- `TidakAda` dihitung **netral** (USULAN; membuat total 9). Alternatif: chip kelima "Tidak ada". Keputusan Ikhsan (bagian 9).
+- `TidakAda` diberi chip sendiri **"Tidak ada"**, tidak dihitung netral (PUTUSAN Ikhsan 7 Des 2026). Total naik + turun + netral + data kurang + tidak ada = 9. Prinsip: tanda teknikal hanya tampil bila memang ada; tidak ada yang dipaksakan. Tanpa label "bagus" atau "buruk"; pembeda tetap keyakinan dan arah (PUTUSAN 7 Des). Berlaku juga di Android.
 - Tidak ada bobot, tidak ada skor, tidak ada kata "bullish/bearish" pada ringkasan.
 - Kategori berstatus galat dihitung "data kurang".
 
@@ -312,7 +312,7 @@ Masing-masing butuh keputusan atau desain tambahan dari Ikhsan:
 ## 9. Hal terbuka untuk Ikhsan
 
 1. Perbaiki artboard 7l: kartu S/R (pakai level swing app, bukan pivot klasik), catatan kaki Fibonacci, daftar kondisi aktif yang belum memuat Candlestick dan Fibonacci, dan label tab "Teknikal saham". Claude bisa mengerjakannya di kanvas bila Ikhsan setuju.
-2. `TidakAda` dihitung netral atau diberi chip sendiri?
+2. ~~`TidakAda` dihitung netral atau diberi chip sendiri?~~ SELESAI 7 Des: chip sendiri "Tidak ada" (bagian 4.1).
 3. Arah Bollinger dan Fibonacci selalu netral, arah ringkasan Stoch RSI (posisi %K terhadap %D), MACD (tanda histogram), dan Volume (≥ 1,5× searah candle): semua USULAN, belum disetujui.
 4. Tahap geometris, divergensi, dan tautan edukasi: kapan dan dalam urutan apa.
 5. Jumlah bar `price_history` per saham baru dan isi `teknikal_terminal_daily`: belum diketahui; CLI melaporkan dari kode, tanpa kueri Supabase.

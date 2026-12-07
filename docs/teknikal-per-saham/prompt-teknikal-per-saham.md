@@ -16,9 +16,13 @@ Dokumen ini ditulis tanpa membaca kode di laptop. Semua nama fungsi dan file dit
 ```
 Sub tab baru "Teknikal saham" di Detail saham: tambah model, logika deteksi, dan tes untuk sembilan kategori teknikal otomatis per saham. Desainnya artboard 7l, 7m, 7n di kanvas; keputusan D1 sampai D4 sudah disetujui Ikhsan 1 Des 2026. Buat cabang baru fitur/teknikal-saham dari fitur/tab-teknikal.
 
+PATH FILE (dari akar repo, baca persis di path ini; bila tidak ada, berhenti dan tanyakan, jangan mencari atau menebak file lain):
+- docs/teknikal-per-saham/implementasi-teknikal-per-saham-2026-12-01.md  (spesifikasi utama)
+- docs/teknikal-per-saham/prompt-teknikal-per-saham.md  (prompt ini)
+
 BACA DULU:
 1. CLAUDE.md
-2. docs/teknikal-per-saham/implementasi-teknikal-per-saham-2026-12-01.md (seluruhnya; ini spesifikasi utama, termasuk penanda PUTUSAN, USULAN, PERLU DICEK)
+2. docs/teknikal-per-saham/implementasi-teknikal-per-saham-2026-12-01.md (baca SELURUHNYA dari path ini sebelum menulis kode; ini spesifikasi utama, termasuk penanda PUTUSAN, USULAN, PERLU DICEK)
 3. docs/teknikal-edukasi/implementasi-sub-tab-baru-2026-11-27.md bagian 2 dan 3 (format v2, rumus indikator)
 4. docs/teknikal-edukasi/desain-sr-pivot-fibo-2026-11-27.md bagian 2 (aturan S/R dan Fibo), bila ada di repo
 5. lib/core/indikator/indikator.dart dan sr_fibo.dart, lib/features/teknikal/ (model v2, painter v2), lib/features/detail/ (daftar sub tab dan sumber data harga), docs/kontrak-data.md
@@ -33,7 +37,7 @@ CEK SEBELUM KODE (berhenti dan laporkan bila beda, aturan i dan j; jangan meneba
 - git status: yang wajar hanya file baru di docs/teknikal-per-saham/. Selain itu berhenti dan tanya.
 
 TUGAS (satu commit kecil per tahap, pesan "tsNN: ringkasan"):
-ts01 "ts01: model hasil, kecukupan data, status, ringkasan": bagian 2 dan 4 dan 5 spesifikasi. Dart murni di lib/features/teknikal_saham/domain/. Model immutable (ArahKondisi, KeyakinanPola, Syarat, KondisiTerdeteksi, HasilKategori sealed: Cocok/TidakAda/DataKurang/Galat, HasilTeknikalSaham, Ringkasan). Tabel bar minimum bagian 2.3. Fungsi status (lima status, pakai enum proyek yang ada) dan ringkasan (TidakAda dihitung netral, galat dihitung data kurang, total selalu 9). Tes.
+ts01 "ts01: model hasil, kecukupan data, status, ringkasan": bagian 2 dan 4 dan 5 spesifikasi. Dart murni di lib/features/teknikal_saham/domain/. Model immutable (ArahKondisi, KeyakinanPola, Syarat, KondisiTerdeteksi, HasilKategori sealed: Cocok/TidakAda/DataKurang/Galat, HasilTeknikalSaham, Ringkasan). Tabel bar minimum bagian 2.3. Fungsi status (lima status, pakai enum proyek yang ada) dan ringkasan (TidakAda punya hitungan sendiri "Tidak ada", PUTUSAN 7 Des; galat dihitung data kurang; total selalu 9). Tes.
 ts02 "ts02: kategori indikator": bagian 3.3, 3.4, 3.6, 3.7, 3.8, 3.9, 3.10 (Stoch RSI, MACD, MA20 dan MA50, Bollinger, S/R, Fibonacci, Volume dan ATR). Panggil fungsi lib/core/indikator, jangan menulis ulang rumus. Hanya yang cocok, aturan arah per kategori, kecukupan data per kategori. Fibonacci: bila tidak ada gerakan 4%, hasilnya TidakAda (jangan memakai fallback rentang). S/R: ikut app (swing), BUKAN pivot klasik. Tes dengan deret buatan tangan: cocok, tidak cocok, tepat di ambang.
 ts03 "ts03: candlestick 14 pola": bagian 3.5. Detektor murni, tiap pola punya syarat berlabel dan syarat inti, keyakinan dari jumlah syarat, hanya pola yang berakhir di 5 bar terakhir, maksimal 3 kondisi. Tes: kasus buatan tangan untuk tiap pola, ditambah uji fixture edukasi (14 kartu, bar sampai akhir pola; PERLU DICEK cara mengambil batas pola dari kotak kartu). Bila ada kartu yang tidak terdeteksi, JANGAN mengubah ambang diam-diam: laporkan kartu, syarat yang gagal, dan nilainya.
 ts04 "ts04: bentuk harga tahap 2": bagian 3.2 (uptrend, downtrend, pullback, breakout, gap, double top, double bottom, triple top, triple bottom). Pakai satu hasil hitungSupportResist yang dibagi dengan kartu S/R untuk breakout. Tes buatan tangan dan fixture edukasi (aset contoh_chart.json). Laporkan matriks silang (detektor yang ikut terdeteksi di kartu lain) tanpa memaksa nol. Pola geometris (head and shoulders, wedge, triangle, flag, dan lain-lain) BELUM dikerjakan.
