@@ -17,6 +17,7 @@ import 'data/seluler/sesi_latar.dart';
 import 'data/seluler/sistem_android.dart';
 import 'data/seluler/tugas_latar.dart';
 import 'features/seluler/app_seluler.dart';
+import 'features/swing/data_swing.dart' show selangSwingProvider;
 
 /// Bagian yang sama dengan desktop ada di `bootstrap.dart`; HP menambah
 /// pengaturan, cache, notifikasi, dan pekerjaan latar.
@@ -39,6 +40,8 @@ Future<void> main() => jalankanZyStock(
     return [
       ...overridePenyimpanan(cache: berkas?.cache, pengaturan: pengaturan),
       ..._overrideNotifikasi(berkas),
+      // HP tidak membaca ulang swing tiap 30 detik (USULAN).
+      selangSwingProvider.overrideWithValue(null),
     ];
   },
 );

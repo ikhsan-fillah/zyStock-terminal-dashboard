@@ -17,16 +17,28 @@ import '../../data/repositories/swing_repository_contoh.dart';
 /// aplikasi dimulai ulang. Hanya membaca, jadi aman.
 const Duration selangBacaUlangSwing = Duration(seconds: 30);
 
+/// Selang yang dipakai pembaca swing; null berarti tidak dibaca ulang berkala.
+/// App HP menimpanya dengan null (USULAN): di sana data dibaca ulang saat
+/// ditarik atau dibuka lagi, supaya baterai dan kuota tidak terkuras.
+final selangSwingProvider = Provider<Duration?>(
+  (ref) => selangBacaUlangSwing,
+);
+
+void _jadwalkanBacaUlang(Ref ref) {
+  final selang = ref.watch(selangSwingProvider);
+  if (selang == null) return;
+  if (ref.watch(appConfigProvider).mode == ModeData.sample) return;
+  final pewaktu = Timer(selang, ref.invalidateSelf);
+  ref.onDispose(pewaktu.cancel);
+}
+
 /// Semua analisa swing dari repositori (live: kosong sampai skemanya ada, Q6).
 /// Di mode live dibaca ulang tiap [selangBacaUlangSwing]; data lama tetap
 /// tampil selama pembacaan ulang berjalan. Galat tidak diulang otomatis:
 /// ditampilkan di panel, dan pembacaan berikutnya mencoba lagi.
 final swingDasarProvider = FutureProvider<List<SwingAnalisa>>(
   (ref) {
-    if (ref.watch(appConfigProvider).mode != ModeData.sample) {
-      final pewaktu = Timer(selangBacaUlangSwing, ref.invalidateSelf);
-      ref.onDispose(pewaktu.cancel);
-    }
+    _jadwalkanBacaUlang(ref);
     return ref.watch(swingRepositoryProvider).semua();
   },
   retry: (_, _) => null,
@@ -39,10 +51,7 @@ final swingDasarProvider = FutureProvider<List<SwingAnalisa>>(
 /// otomatis dan tampil sebagai status galat, BUKAN sebagai "tidak ada status".
 final swingStatusDasarProvider = FutureProvider<List<SwingStatus>>(
   (ref) {
-    if (ref.watch(appConfigProvider).mode != ModeData.sample) {
-      final pewaktu = Timer(selangBacaUlangSwing, ref.invalidateSelf);
-      ref.onDispose(pewaktu.cancel);
-    }
+    _jadwalkanBacaUlang(ref);
     return ref.watch(swingRepositoryProvider).statusSemua();
   },
   retry: (_, _) => null,
