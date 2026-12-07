@@ -5,6 +5,7 @@ analyzer:
   exclude:
     - build/**
     - windows/**
+    - android/**
   errors:
     # "Peringatan keras": dinaikkan ke error supaya `flutter analyze` gagal.
     use_build_context_synchronously: error
