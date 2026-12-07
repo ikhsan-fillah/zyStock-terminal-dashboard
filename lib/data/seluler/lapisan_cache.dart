@@ -77,10 +77,13 @@ class LapisanCache extends ChangeNotifier {
   final Map<String, SajianCache> _sajian = {};
   final Map<String, Object?> _siap = {};
   final Set<String> _sudahDibaca = {};
+  // Nomor permintaan terbaru per kunci.
+  final Map<String, int> _urutan = {};
   final _kunciBaru = StreamController<String>.broadcast();
   bool _ditutup = false;
 
-  /// Kunci yang datanya baru saja datang dari server di belakang layar.
+  /// Kunci yang perlu dibaca ulang: datanya baru datang di belakang layar,
+  /// atau server terjangkau lagi padahal kunci itu masih memakai data lama.
   Stream<String> get kunciBaru => _kunciBaru.stream;
 
   /// Keadaan satu kunci, atau null bila belum pernah dibaca.
@@ -128,9 +131,16 @@ class LapisanCache extends ChangeNotifier {
       return tersimpan.$1;
     }
 
+    final nomor = _mulai(kunci);
     try {
-      return await _ambil(akun, kunci, dariServer, keJson);
+      return await _ambil(akun, kunci, nomor, dariServer, keJson);
     } on Object catch (galat) {
+      // Sudah ada permintaan lebih baru: kegagalan lama tidak dicatat.
+      if (_usang(kunci, nomor)) {
+        final terbaru = _urai(cache.baca(akun, kunci), dariJson) ?? tersimpan;
+        if (terbaru != null) return terbaru.$1;
+        rethrow;
+      }
       _catat(
         kunci,
         SajianCache(
@@ -153,22 +163,25 @@ class LapisanCache extends ChangeNotifier {
     }
   }
 
+  int _mulai(String kunci) => _urutan[kunci] = (_urutan[kunci] ?? 0) + 1;
+
+  bool _usang(String kunci, int nomor) => _urutan[kunci] != nomor;
+
   Future<T> _ambil<T>(
     String akun,
     String kunci,
+    int nomor,
     Future<T> Function() dariServer,
     Object? Function(T) keJson,
   ) async {
     final generasi = cache.generasi;
     final hasil = await dariServer().timeout(batasWaktu);
-    // Keluar akun di tengah jalan: hasilnya tidak disimpan.
-    if (generasi != cache.generasi) return hasil;
-    // Server terjangkau lagi: tanda offline yang lama tidak berlaku.
-    _sajian.updateAll(
-      (_, s) => s.gagal == JenisGagal.offline
-          ? SajianCache(diambilPada: s.diambilPada)
-          : s,
-    );
+    // Keluar akun di tengah jalan, atau sudah ada permintaan lebih baru.
+    if (generasi != cache.generasi || _usang(kunci, nomor)) return hasil;
+    // Sesi mati di tengah jalan: paket mengulang permintaan tanpa login dan
+    // server menjawab kosong. Jawaban itu tidak boleh menimpa data yang baik.
+    if (pemilik() != akun) throw const AuthException('Sesi berakhir');
+    _pulihkan(kunci);
     final waktu = _sekarang().toUtc();
     cache.tulis(
       akun,
@@ -189,17 +202,34 @@ class LapisanCache extends ChangeNotifier {
     Object? Function(T) keJson,
   ) async {
     final generasi = cache.generasi;
+    final nomor = _mulai(kunci);
     try {
-      final hasil = await _ambil(akun, kunci, dariServer, keJson);
-      if (generasi != cache.generasi || _ditutup) return;
+      final hasil = await _ambil(akun, kunci, nomor, dariServer, keJson);
+      if (generasi != cache.generasi || _usang(kunci, nomor) || _ditutup) {
+        return;
+      }
       _siap[kunci] = hasil;
       _kunciBaru.add(kunci);
     } on Object catch (galat) {
-      if (generasi != cache.generasi) return;
+      if (generasi != cache.generasi || _usang(kunci, nomor)) return;
       _catat(
         kunci,
         SajianCache(diambilPada: diambilLama, gagal: jenisGagal(galat)),
       );
+    }
+  }
+
+  /// Server terjangkau lagi. Tanda offline pada kunci tanpa data dihapus;
+  /// kunci yang masih memakai data lama diminta dibaca ulang, dan tandanya
+  /// baru hilang bila pembacaannya sendiri berhasil.
+  void _pulihkan(String berhasil) {
+    for (final MapEntry(:key, :value) in _sajian.entries.toList()) {
+      if (key == berhasil || value.gagal != JenisGagal.offline) continue;
+      if (value.diambilPada == null) {
+        _sajian[key] = const SajianCache();
+      } else if (!_ditutup) {
+        _kunciBaru.add(key);
+      }
     }
   }
 
@@ -213,13 +243,20 @@ class LapisanCache extends ChangeNotifier {
   /// semua supaya yang dibaca benar-benar dari server.
   void buangHasilTunggu() => _siap.clear();
 
-  /// Keluar akun: hapus berkas dan lupakan keadaan sesi.
-  void hapus() {
-    cache.hapusSemua();
+  /// Melupakan keadaan sesi (berkas tetap ada). Permintaan yang masih berjalan
+  /// dianggap usang.
+  void lupakanSesi() {
     _siap.clear();
     _sajian.clear();
     _sudahDibaca.clear();
+    _urutan.updateAll((_, nomor) => nomor + 1);
     if (!_ditutup) notifyListeners();
+  }
+
+  /// Keluar akun: hapus berkas dan lupakan keadaan sesi.
+  void hapus() {
+    cache.hapusSemua();
+    lupakanSesi();
   }
 
   @override

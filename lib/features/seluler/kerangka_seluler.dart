@@ -33,10 +33,12 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     with WidgetsBindingObserver {
   ProviderSubscription<void>? _pembaru;
   StreamSubscription<String>? _cacheBaru;
+  late final ProviderContainer _wadah;
 
   @override
   void initState() {
     super.initState();
+    _wadah = ProviderScope.containerOf(context, listen: false);
     WidgetsBinding.instance.addObserver(this);
     // Dipasang sebelum isi tab dibangun, supaya hasil pertama tidak terlewat.
     _cacheBaru = ref
@@ -82,6 +84,9 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     WidgetsBinding.instance.removeObserver(this);
     _pembaru?.close();
     unawaited(_cacheBaru?.cancel());
+    // Kerangka hilang = sesi berakhir (keluar atau kedaluwarsa). Ditunda
+    // karena provider tidak boleh diubah selagi pohon widget dibongkar.
+    scheduleMicrotask(() => akhiriSesiData(_wadah));
     super.dispose();
   }
 
@@ -111,8 +116,9 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
               ),
             ),
             Positioned(
-              left: BentukSeluler.tepi,
-              right: BentukSeluler.tepi,
+              // Bilah sistem atau poni di sisi (mis. mode lanskap).
+              left: BentukSeluler.tepi + media.viewPadding.left,
+              right: BentukSeluler.tepi + media.viewPadding.right,
               bottom: BentukSeluler.bawahDock + bawahAman,
               child: DockSeluler(
                 aktif: shell.currentIndex,

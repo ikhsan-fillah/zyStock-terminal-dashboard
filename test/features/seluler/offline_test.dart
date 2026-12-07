@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ import 'package:zystock/data/seluler/cache_json.dart';
 import 'package:zystock/data/seluler/pengaturan_seluler.dart';
 import 'package:zystock/data/seluler/providers_seluler.dart';
 import 'package:zystock/features/seluler/data_ihsg_seluler.dart';
+import 'package:zystock/features/seluler/dock_seluler.dart';
 import 'package:zystock/features/seluler/layar_masuk.dart';
 import 'package:zystock/features/seluler/panel_ihsg.dart';
 import 'package:zystock/features/seluler/spanduk_offline.dart';
@@ -48,6 +50,7 @@ Future<void> _buka(
   Size ukuran = const Size(360, 800),
   double skalaTeks = 1,
   List<Override> tambahan = const [],
+  List<String>? pembaru,
 }) async {
   await tester.pumpWidget(const SizedBox());
   await pasangSeluler(
@@ -60,7 +63,10 @@ Future<void> _buka(
       authRepositoryProvider.overrideWithValue(auth ?? _masuk()),
       hargaAsalProvider.overrideWithValue(harga),
       waktuSekarangProvider.overrideWith((ref) => sekarang ?? jumatMalam),
-      pembaruLiveProvider.overrideWithValue(null),
+      pembaruLiveProvider.overrideWith((ref) {
+        pembaru?.add('nyala');
+        ref.onDispose(() => pembaru?.add('mati'));
+      }),
       ...tambahan,
     ],
   );
@@ -306,6 +312,76 @@ void main() {
       expect(harga.panggilanBar, greaterThan(sebelum));
     },
   );
+
+  testWidgets('"Coba lagi" menampilkan memuat selagi mencoba', (tester) async {
+    final cache = cacheSementara(addTearDown);
+    final harga = HargaTiruan(galat: _putus);
+    await _buka(tester, cache: cache, harga: harga);
+    expect(find.byType(KartuGagalMuat), findsOneWidget);
+
+    final tahan = Completer<void>();
+    harga
+      ..galat = null
+      ..tahan = tahan;
+    final coba = find.descendant(
+      of: find.byType(KartuGagalMuat),
+      matching: find.bySemanticsLabel('Coba lagi'),
+    );
+    await tester.ensureVisible(coba);
+    await tester.pumpAndSettle();
+    await tester.tap(coba);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(KartuMemuat), findsOneWidget);
+    expect(find.byType(KartuGagalMuat), findsNothing);
+
+    tahan.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('7.412,35'), findsOneWidget);
+  });
+
+  testWidgets('sesi berakhir (keluar atau kedaluwarsa): pembaruan berhenti, '
+      'masuk lagi membaca ulang', (tester) async {
+    final catatan = <String>[];
+    final harga = HargaTiruan();
+    final auth = _masuk();
+    await _buka(
+      tester,
+      cache: cacheSementara(addTearDown),
+      harga: harga,
+      auth: auth,
+      pembaru: catatan,
+    );
+    expect(catatan, ['nyala']);
+
+    auth.pancarkan(null);
+    await tester.pumpAndSettle();
+    expect(find.byType(LayarMasuk), findsOneWidget);
+    expect(catatan, ['nyala', 'mati']);
+
+    harga.daftar = barIhsg(tutup: 7600);
+    final sebelum = harga.panggilanBar;
+    auth.pancarkan(const SesiPengguna(userId: 'pengguna-uji'));
+    await tester.pumpAndSettle();
+    expect(harga.panggilanBar, greaterThan(sebelum));
+    expect(find.text('7.600,00'), findsOneWidget);
+    expect(catatan, ['nyala', 'mati', 'nyala']);
+  });
+
+  testWidgets('dock mengikuti bilah sistem atau poni di sisi', (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 40, right: 24);
+    tester.view.viewPadding = const FakeViewPadding(left: 40, right: 24);
+    await _buka(
+      tester,
+      cache: cacheSementara(addTearDown),
+      harga: HargaTiruan(),
+      ukuran: const Size(800, 400),
+    );
+
+    final kotak = tester.getRect(find.byType(DockSeluler));
+    expect(kotak.left, 16 + 40);
+    expect(kotak.right, 800 - 16 - 24);
+  });
 
   group('kartu IHSG', () {
     for (final status in FreshnessStatus.values) {

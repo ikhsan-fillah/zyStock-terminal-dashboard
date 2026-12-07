@@ -99,7 +99,8 @@ final ringkasanIhsgProvider = Provider<AsyncValue<RingkasanIhsg>>((ref) {
   final sekarang = ref.watch(waktuSekarangProvider);
 
   if (!bar.hasValue) {
-    return bar.hasError
+    // Sedang mencoba lagi: tampilkan memuat, bukan galat lama.
+    return bar.hasError && !bar.isLoading
         ? AsyncValue.error(bar.error!, bar.stackTrace!)
         : const AsyncValue.loading();
   }

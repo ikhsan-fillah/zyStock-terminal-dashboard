@@ -13,8 +13,6 @@ import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
-import '../swing/data_swing.dart';
-import '../utama/data_utama.dart';
 
 /// Menanyakan konfirmasi lalu keluar.
 Future<void> keluarAkun(BuildContext context) async {
@@ -38,13 +36,8 @@ Future<void> keluarAkun(BuildContext context) async {
     // Sesi tetap diakhiri; pengguna diberi tahu cache belum bersih.
     cacheBersih = false;
   }
+  // Data di memori dibuang kerangka saat ia hilang (`akhiriSesiData`).
   await wadah.read(authProvider.notifier).keluar();
-  // Data akun lama tidak boleh tertinggal di memori.
-  wadah.invalidate(barUtamaProvider);
-  wadah.invalidate(kesegaranProvider);
-  wadah.invalidate(watchlistProvider);
-  wadah.invalidate(swingDasarProvider);
-  wadah.invalidate(swingStatusDasarProvider);
   if (!cacheBersih) {
     pesan.showSnackBar(
       const SnackBar(

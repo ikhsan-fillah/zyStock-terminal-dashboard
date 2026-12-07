@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
+import '../../bersama/pembaru_live.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart';
@@ -64,6 +65,22 @@ void bacaUlangKunci(WidgetRef ref, String kunci) {
       ref.invalidate(swingDasarProvider);
     case 'swing_status':
       ref.invalidate(swingStatusDasarProvider);
+  }
+}
+
+/// Setelah sesi berakhir: hentikan pembaruan otomatis, dan buang data akun itu
+/// dari memori supaya masuk lagi selalu membaca ulang.
+void akhiriSesiData(ProviderContainer wadah) {
+  try {
+    wadah.invalidate(pembaruLiveProvider);
+    wadah.read(lapisanCacheProvider)?.lupakanSesi();
+    wadah.invalidate(barUtamaProvider);
+    wadah.invalidate(kesegaranProvider);
+    wadah.invalidate(watchlistProvider);
+    wadah.invalidate(swingDasarProvider);
+    wadah.invalidate(swingStatusDasarProvider);
+  } on StateError {
+    // Seluruh app sedang dibongkar; tidak ada yang perlu dibersihkan.
   }
 }
 

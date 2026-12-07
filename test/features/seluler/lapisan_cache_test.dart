@@ -162,6 +162,86 @@ void main() {
   });
 
   test(
+    'sesi mati di tengah jalan: jawaban kosong tidak menimpa cache',
+    () async {
+      final cache = cacheSementara(addTearDown);
+      await _baca(_lapisan(cache), () async => 'baik');
+
+      String? akun = 'pengguna-uji';
+      final l = _lapisan(cache, pemilik: () => akun);
+      // Bacaan pertama dari cache; yang di belakang menemukan sesi sudah mati.
+      expect(
+        await _baca(l, () async {
+          akun = null;
+          return '';
+        }),
+        'baik',
+      );
+      await pumpEventQueue();
+      expect(cache.baca('pengguna-uji', 'k')!.data, 'baik');
+      expect(l.galatServer, isTrue);
+      expect(l.offline, isFalse);
+    },
+  );
+
+  test('kegagalan lama tidak menimpa keberhasilan yang lebih baru', () async {
+    final cache = cacheSementara(addTearDown);
+    await _baca(_lapisan(cache), () async => 'lama');
+
+    final l = _lapisan(cache);
+    final lambat = Completer<String>();
+    expect(await _baca(l, () => lambat.future), 'lama');
+    // Tarik untuk menyegarkan selagi permintaan pertama masih menggantung.
+    expect(await _baca(l, () async => 'baru'), 'baru');
+
+    lambat.completeError(const SocketException('batas waktu'));
+    await pumpEventQueue();
+    expect(l.offline, isFalse);
+    expect(cache.baca('pengguna-uji', 'k')!.data, 'baru');
+  });
+
+  test('keberhasilan kunci lain tidak menghapus tanda offline data lama; '
+      'kunci itu diminta dibaca ulang', () async {
+    final cache = cacheSementara(addTearDown);
+    await _baca(_lapisan(cache), () async => 'lama');
+    final l = _lapisan(cache);
+    await _baca(l, () async => throw const SocketException('x'));
+    await pumpEventQueue();
+    expect(l.offline, isTrue);
+
+    final diminta = <String>[];
+    final langganan = l.kunciBaru.listen(diminta.add);
+    addTearDown(langganan.cancel);
+    await l.baca<String>(
+      kunci: 'lain',
+      dariServer: () async => 'ok',
+      keJson: (v) => v,
+      dariJson: (j) => j! as String,
+    );
+    await pumpEventQueue();
+    expect(l.offline, isTrue, reason: 'layar masih menampilkan data lama');
+    expect(diminta, ['k']);
+
+    expect(await _baca(l, () async => 'baru'), 'baru');
+    expect(l.offline, isFalse);
+  });
+
+  test(
+    'lupakanSesi: permintaan yang masih berjalan tidak meninggalkan tanda',
+    () async {
+      final l = _lapisan(cacheSementara(addTearDown));
+      final lambat = Completer<String>();
+      final hasil = _baca(l, () => lambat.future);
+
+      l.lupakanSesi();
+      lambat.completeError(const SocketException('x'));
+      await expectLater(hasil, throwsA(isA<SocketException>()));
+      expect(l.offline, isFalse);
+      expect(l.sajian('k'), isNull);
+    },
+  );
+
+  test(
     'keluar akun saat permintaan berjalan: tidak ada yang tertulis',
     () async {
       final cache = cacheSementara(addTearDown);
