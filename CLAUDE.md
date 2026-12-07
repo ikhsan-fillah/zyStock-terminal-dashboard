@@ -13,6 +13,8 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 ## Aturan
 
 **a. Tujuan.** Terminal dashboard saham IDX. Flutter desktop, Windows dulu. Data akhir hari (bukan intraday). Untuk riset pribadi non-komersial.
+- Android juga target resmi (PUTUSAN K1, 6 Des 2026): app HP dengan tiga tab IHSG, Detail, Analisa, hanya membaca. Titik masuk `lib/main_android.dart`. Dokumen dan tahap A1 sampai A13 di `docs/android/`.
+- Kode HP ada di `lib/features/seluler/`, `lib/ui/tema_seluler/`, dan `lib/data/seluler/`; yang dipakai bersama di `lib/bersama/`. Kode HP tidak mengimpor `lib/features/shell/` atau tema desktop, dan tidak menyebar `Platform.isAndroid`.
 
 **b. Hanya membaca.** Aplikasi hanya membaca Supabase memakai kunci publishable dan sesi login pengguna. Satu-satunya penulisan yang diizinkan: tabel `watchlist` (tambah dan nonaktifkan baris milik sendiri, dan ubah kolom `broker_collect` milik sendiri; izin Ikhsan 22 Nov 2026). Selain itu dilarang: insert, update, delete, upsert, dan rpc yang menulis.
 
@@ -30,6 +32,8 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 **e. Satu enum status.** `segar`, `sebagian`, `basi`, `kosong`, `dimatikan`. Panel baru wajib punya tampilan untuk tiap status.
 
 **f. Warna bukan satu-satunya penanda.** Naik/turun selalu pakai ▲ ▼ dan tanda +/−. Status pakai tag teks.
+- Pengecualian Android (PUTUSAN 6 Des 2026): ▲ ▼ diganti ikon garis tren naik/turun berlabel pembaca layar "naik"/"turun"; tanda +/− tetap dan netral tetap ◆. Desktop tidak berubah.
+- Di HP warna lavender mirip warna ML desktop, jadi tanda ML wajib berteks atau berikon, tidak hanya warna.
 
 **g. Format angka Indonesia.** Titik untuk ribuan, koma untuk desimal, minus sebenarnya "−" (U+2212). Harga saham mengikuti tick IDX.
 
