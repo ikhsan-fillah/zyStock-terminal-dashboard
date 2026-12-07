@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/berita/hari_bursa.dart';
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/format_tanggal.dart';
 import '../../../core/idx/kode_saham.dart';
@@ -11,16 +12,20 @@ import '../../../core/swing/istilah_swing.dart';
 import '../../../core/swing/jurnal/baris_jurnal.dart';
 import '../../../core/swing/jurnal/saring_jurnal.dart';
 import '../../../core/swing/status_sentuh.dart';
+import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_focusable.dart';
 import '../../../ui/komponen/zy_panel.dart';
+import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/komponen/zy_text_field.dart';
 import '../../../ui/komponen/zy_toggle_group.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
+import '../../shell/data_status.dart';
 import '../../shell/saham_terpilih.dart';
 import '../data_swing.dart';
 import '../format_swing.dart';
 import 'data_jurnal.dart';
+import 'ekspor_jurnal.dart';
 import 'format_jurnal.dart';
 
 /// Tinggi isi panel riwayat (saringan, judul kolom, dan baris yang digulir).
@@ -75,6 +80,11 @@ class PanelRiwayatJurnal extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _Saringan(),
+            _BarisEkspor(
+              key: ValueKey('ekspor-${data.contoh}'),
+              baris: tampil,
+              contoh: data.contoh,
+            ),
             const _JudulKolom(),
             Expanded(
               child: tampil.isEmpty
@@ -219,6 +229,83 @@ class _SaringanState extends ConsumerState<_Saringan> {
               controller: _kode,
               onChanged: (k) => pengatur.atur(
                 ref.read(saringJurnalProvider).denganKode(k),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keterangan cakupan ekspor.
+const String catatanEkspor =
+    'Ekspor memuat baris yang tampil, sesuai saringan dan urutan.';
+
+/// Tombol "Ekspor CSV" dan hasilnya.
+class _BarisEkspor extends ConsumerStatefulWidget {
+  const _BarisEkspor({required this.baris, required this.contoh, super.key});
+
+  final List<BarisJurnal> baris;
+  final bool contoh;
+
+  @override
+  ConsumerState<_BarisEkspor> createState() => _BarisEksporState();
+}
+
+class _BarisEksporState extends ConsumerState<_BarisEkspor> {
+  HasilEkspor? _hasil;
+  bool _sibuk = false;
+
+  Future<void> _ekspor() async {
+    setState(() => _sibuk = true);
+    final hasil = await eksporJurnal(
+      baris: widget.baris,
+      hari: tanggalWib(ref.read(waktuSekarangProvider)),
+      contoh: widget.contoh,
+      tulis: ref.read(penulisCsvProvider),
+    );
+    if (!mounted) return;
+    setState(() {
+      _hasil = hasil;
+      _sibuk = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasil = _hasil;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      ),
+      child: Row(
+        children: [
+          ZyButton(
+            label: 'Ekspor CSV',
+            kecil: true,
+            onPressed: _sibuk || widget.baris.isEmpty ? null : _ekspor,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Semantics(
+              liveRegion: hasil != null,
+              child: Row(
+                children: [
+                  if (hasil != null && hasil.galat) ...[
+                    const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DITULIS'),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    child: Text(
+                      hasil?.pesan ?? catatanEkspor,
+                      style: ZyText.catatan.copyWith(
+                        color: hasil == null ? ZyColors.mute : ZyColors.text,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
