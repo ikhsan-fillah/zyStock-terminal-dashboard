@@ -49,6 +49,12 @@ abstract final class WarnaSeluler {
   /// Latar tag naik (14%).
   static const Color naikTipis = Color(0x244BE3A0);
 
+  /// Latar tag turun (14%).
+  static const Color turunTipis = Color(0x24FF7A8A);
+
+  /// Isian grafik hero dan latar pilihan rentang di atas lavender (10%).
+  static const Color isiGrafik = Color(0x1A0E1220);
+
   /// Latar tag "sebagian" (16%).
   static const Color kunyitTipis = Color(0x29F5C451);
 

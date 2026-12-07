@@ -8,10 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/pembaru_live.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/pemindai/pasar_global.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart';
+import '../berita/data_berita.dart';
+import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
+import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider;
 import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
+import '../utama/ml/data_ml.dart';
+import 'data_tab_ihsg.dart';
 
 /// Yang perlu diketahui UI tentang cache.
 typedef KeadaanCache = ({
@@ -55,8 +61,21 @@ final keadaanCacheProvider =
 void bacaUlangKunci(WidgetRef ref, String kunci) {
   final bagian = kunci.split('|');
   switch (bagian.first) {
-    case 'bar':
-      ref.invalidate(barUtamaProvider(bagian[1]));
+    case 'bar' || 'makro':
+      // Hanya pembaca dengan panjang yang sama, supaya satu data baru tidak
+      // memicu permintaan lain ke server.
+      final jumlah = int.parse(bagian[2]);
+      if (jumlah == jumlahBarUtama) {
+        ref.invalidate(barUtamaProvider(bagian[1]));
+      }
+      if (bagian[1] == kodeIhsgYahoo) {
+        ref.invalidate(barIhsgProvider(jumlah));
+      }
+      if (jumlah == jumlahBarSparkline) {
+        for (final s in daftarPasarGlobal) {
+          if (s.simbol == bagian[1]) ref.invalidate(barisGlobalProvider(s));
+        }
+      }
     case 'kesegaran':
       ref.invalidate(kesegaranProvider(bagian[1]));
     case 'watchlist':
@@ -79,9 +98,20 @@ void akhiriSesiData(ProviderContainer wadah) {
     wadah.invalidate(watchlistProvider);
     wadah.invalidate(swingDasarProvider);
     wadah.invalidate(swingStatusDasarProvider);
+    _buangDataTabIhsg(wadah);
   } on StateError {
     // Seluruh app sedang dibongkar; tidak ada yang perlu dibersihkan.
   }
+}
+
+/// Data tab IHSG yang tidak lewat cache berkas.
+void _buangDataTabIhsg(ProviderContainer wadah) {
+  wadah.invalidate(barIhsgProvider);
+  wadah.invalidate(barisGlobalProvider);
+  wadah.invalidate(kategoriBrokerProvider);
+  wadah.invalidate(ringkasanBrokerBProvider);
+  wadah.invalidate(sinyalPasarProvider);
+  wadah.invalidate(beritaSemuaProvider);
 }
 
 /// Membaca ulang semua data (tarik ke bawah, "Coba lagi", app dibuka lagi).
@@ -93,6 +123,7 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(watchlistProvider);
   wadah.invalidate(swingDasarProvider);
   wadah.invalidate(swingStatusDasarProvider);
+  _buangDataTabIhsg(wadah);
   // Tunggu data IHSG supaya indikator tarik tidak hilang terlalu cepat.
   try {
     await wadah.read(barUtamaProvider(kodeIhsgYahoo).future);

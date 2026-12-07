@@ -83,7 +83,7 @@ void main() {
     expect(find.text('+62,10 (+0,84%)'), findsOneWidget);
     expect(find.text('Segar'), findsOneWidget);
     expect(find.text('Jumat, 4 Des 2026'), findsOneWidget);
-    expect(find.text('Data hari bursa terakhir'), findsOneWidget);
+    expect(find.text('Pasar sudah tutup'), findsOneWidget);
     expect(find.textContaining('diperbarui '), findsOneWidget);
     expect(find.byType(SpandukOffline), findsNothing);
     expect(isiSemuaCache(cache), contains('7412.35'));
@@ -155,7 +155,8 @@ void main() {
       of: find.byType(KartuGagalMuat),
       matching: find.bySemanticsLabel('Coba lagi'),
     );
-    await tester.ensureVisible(coba);
+    // Ke tengah layar: di tepi atas, spanduk yang berubah bisa menggesernya.
+    await Scrollable.ensureVisible(tester.element(coba), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(coba);
     await tester.pumpAndSettle();

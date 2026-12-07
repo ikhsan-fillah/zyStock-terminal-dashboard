@@ -1,24 +1,32 @@
-/// Tab IHSG. A2 menampilkan ringkasan IHSG; isi lengkapnya dikerjakan di A4.
+/// Tab IHSG (artboard 2): satu kolom digulir. Peta panas dan Pemindai fase 2.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../core/idx/kode_saham.dart';
+import '../../core/seluler/tab_ihsg.dart';
 import '../../core/seluler/waktu_wib.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../data/seluler/repositori_cache.dart';
+import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/data_utama.dart';
 import 'data_ihsg_seluler.dart';
+import 'grafik_ihsg.dart';
 import 'halaman_tab.dart';
 import 'keadaan_notifikasi.dart';
+import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'panel_ihsg.dart';
+import 'panel_pasar_ihsg.dart';
+import 'panel_teknikal_ihsg.dart';
+import 'panel_watchlist_ihsg.dart';
 import 'rute_seluler.dart';
 
 /// Tab IHSG.
@@ -36,6 +44,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
         ?.sajian(KunciCache.bar(kodeIhsgYahoo, jumlahBarUtama));
     final data = ringkasan.value;
     final tanggal = data?.tanggal;
+    final sekarang = ref.watch(waktuSekarangProvider);
     final belumDibaca = ref.watch(
       notifikasiProvider.select((k) => k.belumDibaca),
     );
@@ -49,7 +58,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
           ? null
           : data!.tertinggal > 0
           ? 'Data tertinggal ${data.tertinggal} hari bursa'
-          : 'Data hari bursa terakhir',
+          : teksStatusBursa(sekarang),
       aksi: [
         Stack(
           children: [
@@ -79,6 +88,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
           AsyncValue(:final value?) => KartuIhsg(
             value,
             diperbarui: sajian?.diambilPada,
+            grafik: (lavender) => GrafikIhsg(diAtasLavender: lavender),
           ),
           AsyncValue(:final error?) => KartuGagalMuat(
             offline: jenisGagal(error) == JenisGagal.offline,
@@ -86,8 +96,21 @@ class LayarIhsgSeluler extends ConsumerWidget {
           ),
           _ => const KartuMemuat(),
         },
-        const KartuBelumDikerjakan(
-          'Bagian lain tab IHSG dikerjakan di tahap A4.',
+        const BagianWatchlist(),
+        // Isi saringan dikerjakan di A5.
+        const BagianIhsg(
+          judul: 'Saring saham',
+          child: KartuKeadaan('Saringan saham belum tersedia.'),
+        ),
+        const BagianTeknikalIhsg(),
+        const BagianStatusData(),
+        const BagianSwingMl(),
+        const BagianPasarGlobal(),
+        const BagianBeritaPasar(),
+        Text(
+          'Tarik ke bawah untuk menyegarkan.',
+          textAlign: TextAlign.center,
+          style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
         ),
       ],
     );

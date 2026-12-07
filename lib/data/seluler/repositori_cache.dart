@@ -1,6 +1,7 @@
 /// Pembungkus repositori live dengan cache. HP hanya membaca (K3).
 library;
 
+import '../../core/idx/kode_saham.dart';
 import '../models/freshness_row.dart';
 import '../models/price_bar.dart';
 import '../models/swing_analisa.dart';
@@ -14,8 +15,10 @@ import 'lapisan_cache.dart';
 
 /// Kunci cache per kueri.
 abstract final class KunciCache {
-  /// Bar harga satu kode.
-  static String bar(String ticker, int jumlah) => 'bar|$ticker|$jumlah';
+  /// Bar harga satu kode. Indeks dan simbol makro diberi awalan lain supaya
+  /// tidak ikut menghabiskan jatah [maksBerkasBar] saham.
+  static String bar(String ticker, int jumlah) =>
+      '${validasiKode(ticker) is KodeValid ? 'bar' : 'makro'}|$ticker|$jumlah';
 
   /// Baris kesegaran satu kode.
   static String kesegaran(String ticker) => 'kesegaran|$ticker';

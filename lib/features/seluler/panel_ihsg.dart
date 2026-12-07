@@ -1,7 +1,5 @@
-/// Kartu ringkasan IHSG. Punya tampilan untuk tiap status (aturan e), memuat
+/// Kartu hero IHSG. Punya tampilan untuk tiap status (aturan e), memuat
 /// pertama kali (artboard 16), dan gagal tanpa data (R12).
-///
-/// A2 hanya ringkasan; isi lengkap tab IHSG dikerjakan di A4.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -18,17 +16,22 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_ihsg_seluler.dart';
+import 'komponen_ihsg.dart';
 
 /// Kartu berisi data, untuk kelima status.
 class KartuIhsg extends StatelessWidget {
   /// Membuat kartu.
-  const KartuIhsg(this.data, {this.diperbarui, super.key});
+  const KartuIhsg(this.data, {this.diperbarui, this.grafik, super.key});
 
   /// Ringkasan.
   final RingkasanIhsg data;
 
   /// Waktu data diambil dari server (null bila tidak dilacak).
   final DateTime? diperbarui;
+
+  /// Grafik di dalam kartu; tidak dipasang bila angkanya tidak ditampilkan.
+  /// Argumennya true bila kartu berlatar lavender.
+  final Widget Function(bool diAtasLavender)? grafik;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +80,15 @@ class KartuIhsg extends StatelessWidget {
             selisih: data.selisih,
             ukuran: 17,
             warna: tinta,
+            // Tanggal data, bukan "hari ini" (R21).
+            akhiran: data.tanggal == null
+                ? null
+                : 'pada ${tanggalSingkat(data.tanggal!)}',
           ),
+        if (!tanpaAngka && grafik != null) ...[
+          const SizedBox(height: 14),
+          grafik!(hidup),
+        ],
         if (status == FreshnessStatus.dimatikan) ...[
           const SizedBox(height: 10),
           Text(
@@ -98,7 +109,7 @@ class KartuIhsg extends StatelessWidget {
     const radius = BorderRadius.all(Radius.circular(BentukSeluler.radiusHero));
     if (status == FreshnessStatus.kosong) {
       return CustomPaint(
-        painter: const _GarisPutus(),
+        painter: const GarisPutus(radius: BentukSeluler.radiusHero),
         child: Padding(padding: const EdgeInsets.all(22), child: kolom),
       );
     }
@@ -220,31 +231,4 @@ class _Arsir extends CustomPainter {
 
   @override
   bool shouldRepaint(_Arsir lama) => false;
-}
-
-class _GarisPutus extends CustomPainter {
-  const _GarisPutus();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cat = Paint()
-      ..color = WarnaSeluler.permukaan3
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    final tepi = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(1),
-          const Radius.circular(BentukSeluler.radiusHero),
-        ),
-      );
-    for (final m in tepi.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 14) {
-        canvas.drawPath(m.extractPath(d, d + 8), cat);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GarisPutus lama) => false;
 }
