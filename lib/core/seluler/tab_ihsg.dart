@@ -4,6 +4,7 @@ library;
 import '../broker/kategori_broker.dart';
 import '../format/format_angka.dart';
 import '../berita/hari_bursa.dart';
+import 'saring.dart';
 
 /// Rentang grafik IHSG. Jumlah bar USULAN (hari bursa).
 enum RentangIhsg {
@@ -71,15 +72,13 @@ String kataMacd(double? histogram, double? sebelumnya) {
 /// kosong atau harinya belum lengkap. Aturannya sama dengan Orbit desktop.
 /// Kata "campur" USULAN.
 String teksKategoriKartu(String kelompok, KategoriKelompok? k, bool cukup) {
-  if (k == null || !cukup) return '$kelompok $teksKosong';
-  return switch (k.konsisten) {
-    ArahKategori.akumulasi => '$kelompok akum',
-    ArahKategori.distribusi => '$kelompok dist',
-    // Hanya "campur" bila keduanya terisi; 3M saja tidak cukup.
-    _ when k.d7 != ArahKategori.kosong && k.m1 != ArahKategori.kosong =>
-      '$kelompok campur',
-    _ => '$kelompok $teksKosong',
+  final kata = switch (kelompokSaring(k, cukup: cukup)) {
+    KelompokSaring.akumulasi => 'akum',
+    KelompokSaring.distribusi => 'dist',
+    KelompokSaring.campur => 'campur',
+    KelompokSaring.belumAda => teksKosong,
   };
+  return '$kelompok $kata';
 }
 
 /// Angka ringkas untuk layar sempit: "1,2 rb", "3,4 jt", "5,6 M", "1,5 T"
