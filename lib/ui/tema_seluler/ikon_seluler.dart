@@ -66,6 +66,9 @@ enum JenisIkon {
 
   /// Panah ke kanan: "menjadi".
   menuju,
+
+  /// Bendera: Perhatian.
+  bendera,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -346,6 +349,15 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(13, 6)
         ..lineTo(19, 12)
         ..lineTo(13, 18),
+    ],
+    JenisIkon.bendera => [
+      Path()
+        ..moveTo(6, 21)
+        ..lineTo(6, 4)
+        ..lineTo(18, 4)
+        ..lineTo(15, 8.5)
+        ..lineTo(18, 13)
+        ..lineTo(6, 13),
     ],
   };
 

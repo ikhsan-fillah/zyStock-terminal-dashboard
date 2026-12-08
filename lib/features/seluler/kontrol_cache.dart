@@ -14,9 +14,11 @@ import '../../data/seluler/providers_seluler.dart';
 import '../berita/data_berita.dart';
 import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
 import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider;
+import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
+import '../watchlist/data_universe.dart' show universeMentahProvider;
 import 'data_tab_ihsg.dart';
 
 /// Yang perlu diketahui UI tentang cache.
@@ -112,6 +114,8 @@ void _buangDataTabIhsg(ProviderContainer wadah) {
   wadah.invalidate(ringkasanBrokerBProvider);
   wadah.invalidate(sinyalPasarProvider);
   wadah.invalidate(beritaSemuaProvider);
+  wadah.invalidate(universeMentahProvider);
+  wadah.invalidate(orbitSnapshotProvider);
 }
 
 /// Membaca ulang semua data (tarik ke bawah, "Coba lagi", app dibuka lagi).

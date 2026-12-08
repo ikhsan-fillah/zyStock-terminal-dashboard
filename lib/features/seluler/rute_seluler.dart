@@ -19,6 +19,9 @@ const String rutAnalisaSeluler = '/analisa';
 /// menuju IHSG.
 const String rutRingkasanSeluler = '/ihsg/ringkasan';
 
+/// Saring saham layar lengkap, anak tab IHSG seperti Ringkasan malam.
+const String rutSaringSeluler = '/ihsg/saring';
+
 /// Pengaturan, tanpa dock.
 const String rutPengaturanSeluler = '/pengaturan';
 

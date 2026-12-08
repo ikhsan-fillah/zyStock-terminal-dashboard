@@ -194,8 +194,12 @@ class TagSeluler extends StatelessWidget {
     this.warna = WarnaSeluler.teks2,
     this.garis,
     this.depan,
+    this.lebarPenuh = false,
     super.key,
   });
+
+  /// Apakah selebar induk dengan isi di tengah (sel tabel).
+  final bool lebarPenuh;
 
   /// Tulisan.
   final String teks;
@@ -225,7 +229,8 @@ class TagSeluler extends StatelessWidget {
       ),
     ),
     child: Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: lebarPenuh ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (depan != null) ...[depan!, const SizedBox(width: 5)],
         Flexible(

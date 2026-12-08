@@ -1,0 +1,183 @@
+/// Saring saham layar lengkap (artboard 18). Chip Akum dan Dist membuka
+/// kategori per saham B dengan kolom 7D, 1M, 3M; chip lain membuka daftar
+/// lengkapnya. Filter sektor disembunyikan sampai tabel sektor terisi (K19).
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/seluler/saring.dart';
+import '../../core/status/freshness_status.dart';
+import '../../core/status/sumber_status.dart' show tanggalSingkat;
+import '../../data/repositories/providers.dart';
+import '../../ui/tema_seluler/bentuk_seluler.dart';
+import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/ikon_seluler.dart';
+import '../../ui/tema_seluler/komponen_seluler.dart';
+import '../../ui/tema_seluler/warna_seluler.dart';
+import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider, statusBrokerB;
+import '../orbit/orbit_state.dart' show orbitSnapshotProvider, statusOrbit;
+import '../utama/data_utama.dart' show tanggalAcuanProvider;
+import '../watchlist/data_universe.dart' show universeMentahProvider;
+import 'data_saring.dart';
+import 'komponen_ihsg.dart';
+import 'kontrol_cache.dart';
+import 'panel_kategori_saring.dart';
+import 'panel_saring_ihsg.dart';
+import 'rute_seluler.dart';
+
+/// Layar lengkap.
+class LayarSaring extends ConsumerWidget {
+  /// Membuat layar.
+  const LayarSaring({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pilihan = ref.watch(pilihanSaringProvider);
+    final orbit = ref.watch(orbitSnapshotProvider);
+    final d = orbit.value;
+    final acuan = ref.watch(tanggalAcuanProvider);
+    final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
+    final media = MediaQuery.of(context);
+
+    final String keterangan;
+    final List<Widget> isi;
+    if (pilihan.broker) {
+      final saham = ref.watch(sahamBProvider);
+      final ringkasan = ref.watch(ringkasanBrokerBProvider).value;
+      final broker = ringkasan == null ? null : statusBrokerB(ringkasan, acuan);
+      final tanggal = broker?.tanggalData;
+      keterangan =
+          'Saham B, data broker '
+          '${tanggal == null ? '-' : tanggalSingkat(tanggal)}';
+      isi = [
+        switch (saham) {
+          AsyncValue(:final value?) => IsiKategori(
+            value,
+            sisi: ref.watch(sisiBrokerProvider),
+            utama: pilihan,
+            basi: broker?.status == FreshnessStatus.basi,
+            onSisi: ref.read(sisiBrokerProvider.notifier).pilih,
+            onBuka: (kode) => bukaDetail(context, ref, kode),
+          ),
+          AsyncValue(hasError: true, isLoading: false) => KartuKeadaan(
+            'Daftar saham B gagal dimuat.',
+            onCoba: () => ref.invalidate(universeMentahProvider),
+          ),
+          _ => const KartuTunggu(),
+        },
+      ];
+    } else if (d == null) {
+      keterangan = '-';
+      isi = [
+        orbit.hasError && !orbit.isLoading
+            ? KartuKeadaan(
+                'Saringan saham gagal dimuat.',
+                onCoba: () => ref.invalidate(orbitSnapshotProvider),
+              )
+            : const KartuTunggu(),
+      ];
+    } else {
+      final status = statusOrbit(d, acuan);
+      final tanggal = d.tanggalAcuan;
+      keterangan = tanggal == null
+          ? '-'
+          : '${d.terisiPada(0).length} saham, ${tanggalSingkat(tanggal)}'
+                '${status == FreshnessStatus.segar ? '' : ', '
+                          '${namaStatus(status)}'}';
+      isi = [
+        DaftarSaham(
+          daftarSaring(d, pilihan),
+          pilihan: pilihan,
+          redup: status == FreshnessStatus.basi,
+          onBuka: (kode) => bukaDetail(context, ref, kode),
+        ),
+        Text(
+          catatanSaring,
+          textAlign: TextAlign.center,
+          style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+        ),
+      ];
+    }
+
+    final bagian = <Widget>[
+      _Kepala(keterangan),
+      if (contoh)
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: TagSeluler('Data contoh'),
+        ),
+      BarisChipSaring(
+        jumlah: d == null || d.terisiPada(0).isEmpty ? null : hitungSaring(d),
+        pilihan: pilihan,
+        onPilih: ref.read(pilihanSaringProvider.notifier).pilih,
+      ),
+      ...isi,
+    ];
+
+    return SafeArea(
+      bottom: false,
+      child: RefreshIndicator(
+        color: WarnaSeluler.dasar,
+        backgroundColor: WarnaSeluler.lavender,
+        onRefresh: () =>
+            segarkanSemua(ProviderScope.containerOf(context, listen: false)),
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            BentukSeluler.tepi,
+            4,
+            BentukSeluler.tepi,
+            media.padding.bottom + BentukSeluler.tepi,
+          ),
+          itemCount: bagian.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 20),
+          itemBuilder: (_, i) => bagian[i],
+        ),
+      ),
+    );
+  }
+}
+
+class _Kepala extends StatelessWidget {
+  const _Kepala(this.keterangan);
+
+  final String keterangan;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      TombolBulat(
+        ikon: JenisIkon.kembali,
+        label: 'Kembali',
+        onTekan: () =>
+            context.canPop() ? context.pop() : context.go(rutIhsgSeluler),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'Saring saham',
+                style: HurufSeluler.isi(17, berat: FontWeight.w800),
+              ),
+            ),
+            Text(
+              keterangan,
+              style: HurufSeluler.isi(
+                13,
+                berat: FontWeight.w600,
+                warna: WarnaSeluler.teks3,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}

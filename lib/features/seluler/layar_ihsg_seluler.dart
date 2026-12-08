@@ -21,10 +21,10 @@ import 'data_ihsg_seluler.dart';
 import 'grafik_ihsg.dart';
 import 'halaman_tab.dart';
 import 'keadaan_notifikasi.dart';
-import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'panel_ihsg.dart';
 import 'panel_pasar_ihsg.dart';
+import 'panel_saring_ihsg.dart';
 import 'panel_teknikal_ihsg.dart';
 import 'panel_watchlist_ihsg.dart';
 import 'rute_seluler.dart';
@@ -97,11 +97,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
           _ => const KartuMemuat(),
         },
         const BagianWatchlist(),
-        // Isi saringan dikerjakan di A5.
-        const BagianIhsg(
-          judul: 'Saring saham',
-          child: KartuKeadaan('Saringan saham belum tersedia.'),
-        ),
+        const BagianSaring(),
         const BagianTeknikalIhsg(),
         const BagianStatusData(),
         const BagianSwingMl(),
