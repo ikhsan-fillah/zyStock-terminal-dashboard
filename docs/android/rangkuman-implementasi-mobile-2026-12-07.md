@@ -199,7 +199,7 @@ Satu halaman gulir:
 5. Pilih satu (**K11**): **Broker** atau **Teknikal saham**.
 6. Broker: broker summary Semua atau Asing, 5 beli dan 5 jual teratas dalam lot; BIG dan RITEL 7D, 1M, 3M; big player vs ritel (saham B); net broker per hari dengan penanda hari bolong; broker flow kumulatif (**K17**).
 7. Teknikal saham: 9 kategori mengikuti `docs/teknikal-per-saham/`. "Tidak ada" punya hitungan sendiri, bukan netral (**PUTUSAN 7 Desember**). Hanya kondisi yang cocok yang tampil.
-8. Berita saham: sentimen 7 hari dan 3 judul, lalu layar semua berita (**K16**).
+8. Berita saham: sentimen dan 3 judul, lalu layar semua berita (**K16**, PUTUSAN 8 Des 2026). Rentangnya 5 hari bursa, bukan 7 hari seperti di kanvas, karena server menghapus berita yang lebih lama (`sql/010_cron_berita.sql`). Judul yang belum dinilai tampil tanpa label.
 9. Sinyal ML: `prob_up` banding `base_rate` sekitar 0,27, ditulis sebagai peluang menyentuh batas atas lebih dulu, pendukung minor.
 
 Rentang Latest, 7D, 1M, 3M di broker summary ditampilkan (**K18**, PUTUSAN 8 Des 2026); rentang tanpa tangkapan ditulis "-".
@@ -342,7 +342,7 @@ Rekomendasi implementasi (khusus HP):
 
 | No | Pertanyaan | Saran dokumen kebutuhan |
 |---|---|---|
-| K16 | Berita per saham dengan sentimen masuk fase 1? | ya, bila data ticker dan sentimen ada; bila tidak, judul saja |
+| K16 | Berita per saham dengan sentimen masuk fase 1? | PUTUSAN 8 Des 2026: ya. Hari tanpa berita ditulis "0" bila log sumber (`news_fetch_log`, `ticker` null) mencatat pengambilan dalam 5 hari bursa, selain itu "-" |
 | K17 | Broker flow kumulatif, maksimal 8 garis? | ya, setelah broker summary jalan |
 | K18 | Rentang Latest, 7D, 1M, 3M di broker summary? | PUTUSAN 8 Des 2026: keempatnya tampil, rentang kosong "-" |
 | K19 | Filter sektor? | tunda sampai tabel sektor terisi |

@@ -33,6 +33,18 @@ final beritaSemuaProvider = FutureProvider<List<NewsItem>>((ref) async {
   return ref.watch(beritaRepositoryProvider).berita(batas: batasBeritaDimuat);
 }, retry: (_, _) => null);
 
+/// Berita bertag satu kode, terbaru dulu (dipakai HP): tidak ikut terpotong
+/// oleh batas [beritaSemuaProvider] yang dibagi semua saham.
+final beritaKodeProvider = FutureProvider.family<List<NewsItem>, String>((
+  ref,
+  kode,
+) async {
+  if (!ref.watch(beritaAktifProvider)) return const [];
+  return ref
+      .watch(beritaRepositoryProvider)
+      .berita(kodeSaham: kode, batas: batasBeritaDimuat);
+}, retry: (_, _) => null);
+
 /// Tanggal acuan hari bursa: tanggal bar IHSG terbaru bila ada; selain itu
 /// tanggal terbit berita terbaru (WIB); selain itu hari kerja terakhir sebelum
 /// hari ini (WIB). Libur bursa tidak diperhitungkan.

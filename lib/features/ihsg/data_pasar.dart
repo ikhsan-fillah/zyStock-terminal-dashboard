@@ -272,7 +272,9 @@ List<NewsItem> beritaPasar(List<NewsItem> semua, {required DateTime acuan}) {
   final awal = awalPeriode(acuan, hariBursaSimpanBerita);
   final hasil = [
     for (final b in semua)
-      if (b.kodeSaham == null ||
+      // Berita bertag saham sekaligus IHSG tetap berita pasar.
+      if (b.menyebut(kodeIhsgYahoo) ||
+          b.kodeSaham == null ||
           b.kodeSaham!.trim().isEmpty ||
           isIndeks(b.kodeSaham!))
         if (tanggalTerbit(b) case final t? when !t.isBefore(awal)) b,

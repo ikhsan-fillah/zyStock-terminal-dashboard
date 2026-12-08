@@ -492,26 +492,59 @@ HargaSekitarBerita? hargaSekitarBerita(
 /// - tidak ada berita dan hari itu tercatat DIAMBIL ([hariDiambil], dari log
 ///   pengambilan): 0, yaitu pengambilan berjalan tanpa hasil;
 /// - tidak ada berita dan [hariDiambil] null atau tidak memuat hari itu: null
-///   (ditulis "-"), karena tidak bisa dibedakan dari hari yang tidak diambil.
+///   (ditulis "-"), karena tidak bisa dibedakan dari hari yang tidak diambil;
+/// - hari di luar masa simpan ([hariBursaSimpanBerita] hari bursa): beritanya
+///   sudah dihapus server, jadi tidak pernah 0.
 ///
 /// Sumber log: `news_fetch_log` lewat `hariDiambilBeritaProvider` (satu
 /// kode per panggilan).
 List<HariBerita> beritaPerHariBedaNol(
   Iterable<NewsItem> berita,
   DateTime acuan, {
-  int hari = 7,
+  int hari = hariBursaSimpanBerita,
   Set<DateTime>? hariDiambil,
+  DateTime? mulaiNol,
 }) {
   final dasar = beritaPerHari(berita, acuan, hari: hari);
+  final awalSimpan = mulaiNol ?? awalPeriode(acuan, hariBursaSimpanBerita);
   return [
     for (final h in dasar)
       (
         tanggal: h.tanggal,
         jumlah:
             h.jumlah ??
-            ((hariDiambil?.contains(h.tanggal) ?? false) ? 0 : null),
+            (!h.tanggal.isBefore(awalSimpan) &&
+                    (hariDiambil?.contains(h.tanggal) ?? false)
+                ? 0
+                : null),
       ),
   ];
+}
+
+/// Tanggal paling awal yang boleh ditulis "0". Sebelum itu beritanya bisa sudah
+/// dihapus server atau tidak ikut dimuat, jadi ditulis "-".
+///
+/// - Masa simpan dihitung dari [acuan] atau dari berita terbaru di [semua] bila
+///   itu lebih baru (bar IHSG bisa tertinggal dari acuan server).
+/// - [dihitung] (bawaan [semua]) adalah daftar yang dihitung per hari; bila
+///   terpotong di [batas], hari tertuanya dan sebelumnya tidak lengkap.
+DateTime mulaiNolBerita(
+  List<NewsItem> semua,
+  DateTime acuan, {
+  required int batas,
+  List<NewsItem>? dihitung,
+}) {
+  final terbaru = semua.isEmpty ? null : tanggalTerbit(semua.first);
+  var mulai = awalPeriode(
+    terbaru != null && terbaru.isAfter(acuan) ? terbaru : acuan,
+    hariBursaSimpanBerita,
+  );
+  final daftar = dihitung ?? semua;
+  if (daftar.length >= batas) {
+    final sesudah = tanggalTerbit(daftar.last)?.add(const Duration(days: 1));
+    if (sesudah != null && sesudah.isAfter(mulai)) mulai = sesudah;
+  }
+  return mulai;
 }
 
 /// Berita yang dinilai: bukan "belum dinilai".

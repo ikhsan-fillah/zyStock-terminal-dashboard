@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/data/repositories/log_berita_repository.dart';
+import 'package:zystock/data/repositories/berita_repository.dart';
+import 'package:zystock/data/models/news_item.dart';
 import 'package:zystock/features/seluler/data_teknikal_hp.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/seluler/detail_saham.dart';
@@ -58,6 +61,68 @@ class _Broker1M extends BrokerRepositoryContoh {
     String rentang = 'Latest',
     String investor = 'all',
   }) => super.ringkasan(ticker, tanggal: tanggal, investor: investor);
+}
+
+/// Berita tiruan seperti artboard 19: empat hari berisi, satu hari 0, dan
+/// satu hari belum terambil.
+class _BeritaContoh implements BeritaRepository {
+  const _BeritaContoh();
+
+  @override
+  Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) async => [
+    for (final (i, (tgl, judul, sumber, label)) in const [
+      (
+        17,
+        'Kredit korporasi bank besar tumbuh, BBCA disebut paling stabil',
+        'Kontan',
+        SentimenLabel.positif,
+      ),
+      (
+        17,
+        'Asing kembali masuk ke saham perbankan jelang akhir tahun',
+        'CNBC Indonesia',
+        SentimenLabel.netral,
+      ),
+      (
+        16,
+        'BBCA siapkan pembagian dividen interim',
+        'Bisnis',
+        SentimenLabel.positif,
+      ),
+      (
+        16,
+        'Margin bunga bersih bank diperkirakan menyempit tahun depan',
+        'Kontan',
+        SentimenLabel.negatif,
+      ),
+      (
+        12,
+        'Dana pihak ketiga BBCA naik dua digit',
+        'Investor Daily',
+        SentimenLabel.positif,
+      ),
+      (12, 'Analis menaikkan target harga beberapa bank besar', 'Bisnis', null),
+    ].indexed)
+      NewsItem(
+        id: '$i',
+        url: 'https://contoh.invalid/$i',
+        title: judul,
+        source: sumber,
+        publishedAt: DateTime.utc(2026, 11, tgl, 3),
+        fetchedAt: DateTime.utc(2026, 11, 17, 3),
+        kodeSaham: 'BBCA',
+        label: label,
+      ),
+  ];
+}
+
+class _LogContoh implements LogBeritaRepository {
+  const _LogContoh();
+
+  @override
+  Future<Set<DateTime>> hariDiambil(String kode, {int hari = 21}) async => {
+    DateTime.utc(2026, 11, 13),
+  };
 }
 
 Future<void> _muatFontaHp(String keluarga, String berkas) async {
@@ -135,6 +200,8 @@ void main() {
         watchlistRepositoryProvider.overrideWithValue(_WatchlistB()),
         brokerRepositoryProvider.overrideWithValue(const _Broker1M()),
         kategoriBrokerRepositoryProvider.overrideWithValue(_KategoriContoh()),
+        beritaRepositoryProvider.overrideWithValue(const _BeritaContoh()),
+        logBeritaRepositoryProvider.overrideWithValue(const _LogContoh()),
       ],
     );
     await tester.tap(tombolTab('Detail'));
@@ -161,7 +228,7 @@ void main() {
   });
 
   testWidgets('golden tab Detail HP', (tester) async {
-    await bukaDetail(tester, const Size(390, 3400));
+    await bukaDetail(tester, const Size(390, 4400));
     await expectLater(
       find.byType(ZyStockSeluler),
       matchesGoldenFile('goldens/seluler_detail_390.png'),
@@ -202,6 +269,22 @@ void main() {
     await expectLater(
       find.byType(ZyStockSeluler),
       matchesGoldenFile('goldens/seluler_chart_844.png'),
+    );
+  });
+
+  testWidgets('golden Berita saham HP', (tester) async {
+    await bukaDetail(tester, const Size(390, 4400));
+    final tombol = find.textContaining(
+      RegExp('^Lihat (semua [0-9]+ berita|per tanggal)'),
+    );
+    await tester.ensureVisible(tombol);
+    await tester.pumpAndSettle();
+    await tester.tap(tombol);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(ZyStockSeluler),
+      matchesGoldenFile('goldens/seluler_berita_390.png'),
     );
   });
 

@@ -83,7 +83,7 @@ PUTUSAN 7 Des 2026:
 - Ikon `basi` ◔ (sudah di desktop). Ikon `sebagian` ◐, `kosong` ○.
 - Teknikal saham: "Tidak ada" punya chip sendiri, tidak dihitung netral, juga di Android.
 
-Masih TERBUKA, jangan dianggap final: K16 berita bersentimen, K17 broker flow kumulatif, K19 filter sektor, K20 ukuran sentuh, K21 chip Sinyal naik/turun, ikon `dimatikan` (kanvas ⊘, kode ○).
+Masih TERBUKA, jangan dianggap final: K17 broker flow kumulatif, K19 filter sektor, K20 ukuran sentuh, K21 chip Sinyal naik/turun, ikon `dimatikan` (kanvas ⊘, kode ○).
 
 USULAN yang dipakai prompt dan boleh Ikhsan ganti: pindah provider bersama ke `lib/bersama/`; `applicationId` `id.zystock.zystock`; kartu teknikal di Detail mengikuti kanvas (ringkasan 9 kategori), bukan "10 baris" di dokumen kebutuhan.
 

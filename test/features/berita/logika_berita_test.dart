@@ -187,19 +187,22 @@ void main() {
       ]);
     });
 
-    test('periode tidak melebihi masa simpan berita di database (5 hari bursa)', () {
-      expect(hariBursaSimpanBerita, 5);
-      expect(PeriodeBerita.values, [
-        PeriodeBerita.h1,
-        PeriodeBerita.h3,
-        PeriodeBerita.h5,
-      ]);
-      expect(
-        PeriodeBerita.values.every((p) => p.hari <= hariBursaSimpanBerita),
-        isTrue,
-      );
-      expect(const FilterBerita().periode, PeriodeBerita.h5);
-    });
+    test(
+      'periode tidak melebihi masa simpan berita di database (5 hari bursa)',
+      () {
+        expect(hariBursaSimpanBerita, 5);
+        expect(PeriodeBerita.values, [
+          PeriodeBerita.h1,
+          PeriodeBerita.h3,
+          PeriodeBerita.h5,
+        ]);
+        expect(
+          PeriodeBerita.values.every((p) => p.hari <= hariBursaSimpanBerita),
+          isTrue,
+        );
+        expect(const FilterBerita().periode, PeriodeBerita.h5);
+      },
+    );
 
     test('saham: IHSG, satu kode, kode lain', () {
       expect(ids(const FilterBerita(saham: FilterSaham.ihsg)), ['1']);
@@ -400,7 +403,9 @@ void main() {
       'hari tanpa berita: "-" bila tak diketahui, 0 bila tercatat diambil',
       () {
         final semua = [_b('a', terbit: _t(17), kode: 'BBCA')];
-        final tanpaLog = beritaPerHariBedaNol(semua, _acuan);
+        // Bawaan: 5 hari bursa, sama dengan masa simpan.
+        expect(beritaPerHariBedaNol(semua, _acuan), hasLength(5));
+        final tanpaLog = beritaPerHariBedaNol(semua, _acuan, hari: 7);
         expect(tanpaLog, hasLength(7));
         expect(tanpaLog.last.jumlah, 1);
         expect(tanpaLog.first.jumlah, isNull);
@@ -409,10 +414,16 @@ void main() {
         final denganLog = beritaPerHariBedaNol(
           semua,
           _acuan,
+          hari: 7,
           hariDiambil: hariAmbil,
         );
         expect(denganLog.last.jumlah, 1);
-        expect(denganLog.first.jumlah, 0);
+        // Masa simpan 5 hari bursa: dua hari tertua sudah dihapus server, jadi
+        // tetap "-" walau log mencatat pengambilan.
+        expect(
+          [for (final h in denganLog) h.jumlah],
+          [null, null, 0, 0, 0, 0, 1],
+        );
       },
     );
 

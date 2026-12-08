@@ -138,6 +138,8 @@ void _buangDataTabIhsg(ProviderContainer wadah) {
   wadah.invalidate(ringkasanBrokerBProvider);
   wadah.invalidate(sinyalPasarProvider);
   wadah.invalidate(beritaSemuaProvider);
+  wadah.invalidate(beritaKodeProvider);
+  wadah.invalidate(hariDiambilBeritaProvider);
   wadah.invalidate(universeMentahProvider);
   wadah.invalidate(orbitSnapshotProvider);
 }

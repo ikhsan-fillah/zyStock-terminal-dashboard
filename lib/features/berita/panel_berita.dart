@@ -194,7 +194,12 @@ class _Daftar extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 4),
             child: Text(pesanSalahCocokCuan, style: ZyText.catatan),
           ),
-        _CakupanBerita(berita: untukKode, acuan: acuan, kode: kode),
+        _CakupanBerita(
+          berita: untukKode,
+          semua: semua,
+          acuan: acuan,
+          kode: kode,
+        ),
       ],
     );
   }
@@ -211,6 +216,7 @@ const String pesanSalahCocokCuan =
 class _CakupanBerita extends ConsumerWidget {
   const _CakupanBerita({
     required this.berita,
+    required this.semua,
     required this.acuan,
     required this.kode,
   });
@@ -218,6 +224,7 @@ class _CakupanBerita extends ConsumerWidget {
   final String kode;
 
   final List<NewsItem> berita;
+  final List<NewsItem> semua;
   final DateTime acuan;
 
   @override
@@ -227,6 +234,7 @@ class _CakupanBerita extends ConsumerWidget {
       berita,
       acuan,
       hariDiambil: ref.watch(hariDiambilBeritaProvider(kode)).value,
+      mulaiNol: mulaiNolBerita(semua, acuan, batas: batasBeritaDimuat),
     );
     final dalam = [for (final h in hari) ?h.jumlah]
         .fold<int>(0, (a, b) => a + b);
@@ -265,7 +273,7 @@ class _CakupanBerita extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '5 hari bursa · ${dalam == 0 ? teksKosong : formatInt(dalam)} berita',
+          '5 hari bursa · ${hari.every((h) => h.jumlah == null) ? teksKosong : formatInt(dalam)} berita',
           style: ZyText.catatan,
         ),
         const SizedBox(height: 6),

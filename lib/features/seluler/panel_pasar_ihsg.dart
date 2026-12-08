@@ -2,6 +2,9 @@
 /// IHSG, pasar global, dan berita pasar.
 library;
 
+import '../berita/logika_berita.dart';
+import 'komponen_berita_hp.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -452,28 +455,32 @@ class BagianBeritaPasar extends ConsumerWidget {
         child: data.hasError
             ? KartuKeadaan(
                 'Berita gagal dimuat.',
-                onCoba: () => ref.invalidate(beritaSemuaProvider),
+                onCoba: () => ref
+                  ..invalidate(beritaSemuaProvider)
+                  ..invalidate(hariDiambilBeritaProvider(kodeIhsgYahoo)),
               )
             : const KartuTunggu(),
       );
     }
     final buka = ref.watch(bukaTautanProvider);
+    // "0 berita" hanya bila log mencatat pengambilan pada hari yang beritanya
+    // masih pasti ada.
+    final acuan = ref.watch(tanggalAcuanBeritaProvider);
+    final log = ref.watch(hariDiambilBeritaProvider(kodeIhsgYahoo)).value;
+    final mulaiNol = mulaiNolBerita(
+      ref.watch(beritaSemuaProvider).value ?? const [],
+      acuan,
+      batas: batasBeritaDimuat,
+    );
+    final hari = hariBursaTerakhir(acuan, hariBursaSimpanBerita);
+    final terambil = hari
+        .where((t) => !t.isBefore(mulaiNol) && (log?.contains(t) ?? false))
+        .length;
     return IsiBeritaPasar(
       b,
-      onBuka: (uri) async {
-        final pesan = ScaffoldMessenger.of(context);
-        var terbuka = false;
-        try {
-          terbuka = await buka(uri);
-        } on Object {
-          terbuka = false;
-        }
-        if (!terbuka && pesan.mounted) {
-          pesan.showSnackBar(
-            const SnackBar(content: Text('Tautan tidak bisa dibuka.')),
-          );
-        }
-      },
+      diambil: terambil > 0,
+      belumTerambil: hari.length - terambil,
+      onBuka: (uri) => bukaTautanHp(context, buka, uri),
     );
   }
 }
@@ -481,10 +488,22 @@ class BagianBeritaPasar extends ConsumerWidget {
 /// Isi bagian berita untuk satu status.
 class IsiBeritaPasar extends StatelessWidget {
   /// Membuat isi.
-  const IsiBeritaPasar(this.berita, {required this.onBuka, super.key});
+  const IsiBeritaPasar(
+    this.berita, {
+    required this.onBuka,
+    this.diambil = false,
+    this.belumTerambil = 0,
+    super.key,
+  });
 
   /// Status dan judul.
   final BeritaIhsg berita;
+
+  /// Apakah pengambilan tercatat berjalan dalam masa simpan.
+  final bool diambil;
+
+  /// Banyaknya hari dalam masa simpan yang belum terambil.
+  final int belumTerambil;
 
   /// Membuka tautan yang sudah diperiksa.
   final Future<void> Function(Uri) onBuka;
@@ -496,10 +515,16 @@ class IsiBeritaPasar extends StatelessWidget {
     if (status == FreshnessStatus.dimatikan) {
       isi = const KartuKeadaan('Pengambilan berita dimatikan.');
     } else if (berita.judul.isEmpty) {
-      isi = const KartuKeadaan(
-        'Belum ada judul. Bila ada, ketuk judul untuk membuka tautan di '
-        'peramban.',
-      );
+      isi = diambil
+          ? KartuKeadaan(
+              'Pengambilan berita berjalan, tidak ada judul pasar.'
+              '${belumTerambil > 0 ? ' $belumTerambil hari belum terambil.' : ''}',
+              judul: '0 berita',
+            )
+          : const KartuKeadaan(
+              'Belum ada judul. Bila ada, ketuk judul untuk membuka tautan di '
+              'peramban.',
+            );
     } else {
       isi = _Daftar([for (final n in berita.judul) _Judul(n, onBuka)]);
     }

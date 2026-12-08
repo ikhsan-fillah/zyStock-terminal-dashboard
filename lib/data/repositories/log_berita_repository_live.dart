@@ -16,6 +16,17 @@ class LogBeritaRepositoryLive implements LogBeritaRepository {
   /// Nama tabel.
   static const String tabel = 'news_fetch_log';
 
+  /// Saringan baris log untuk [kode]. Baris tanpa `ticker` (pengambilan RSS
+  /// per sumber) mencakup semua saham (putusan Ikhsan, 8 Des 2026). Kode yang
+  /// bukan 4 huruf tidak disisipkan ke saringan.
+  static String saringKode(String kode) {
+    if (kode == kodeIhsgYahoo) return 'ticker.is.null,ticker.eq.IHSG';
+    return switch (validasiKode(kode)) {
+      KodeValid(:final kode) => 'ticker.is.null,ticker.eq.$kode',
+      KodeTidakValid() => 'ticker.is.null',
+    };
+  }
+
   /// Mengubah baris log menjadi himpunan tanggal diambil. Dipisah dari klien
   /// supaya bisa diuji.
   static Set<DateTime> susun(List<Map<String, dynamic>> baris) {
@@ -37,9 +48,7 @@ class LogBeritaRepositoryLive implements LogBeritaRepository {
         '${awal.day.toString().padLeft(2, '0')}';
     final baris = await ambilBerhalaman((dari, sampai) {
       final q = _klien.from(tabel).select('run_date, ok').gte('run_date', iso);
-      final disaring = kode == kodeIhsgYahoo
-          ? q.or('ticker.is.null,ticker.eq.IHSG')
-          : q.eq('ticker', kode);
+      final disaring = q.or(saringKode(kode));
       return disaring
           .order('run_date', ascending: false)
           .order('id', ascending: false)

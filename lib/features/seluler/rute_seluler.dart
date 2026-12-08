@@ -25,6 +25,9 @@ const String rutSaringSeluler = '/ihsg/saring';
 /// Chart layar penuh (di luar kerangka tab, jadi tanpa dock).
 const String rutChartSeluler = '/chart';
 
+/// Semua berita saham terpilih (artboard 19), di dalam tab Detail.
+const String rutBeritaSeluler = '/detail/berita';
+
 /// Pengaturan, tanpa dock.
 const String rutPengaturanSeluler = '/pengaturan';
 

@@ -40,6 +40,7 @@ import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'layar_chart_penuh.dart';
 import 'lembar_cari.dart';
+import 'panel_berita_saham_hp.dart';
 import 'panel_big_ritel_hp.dart';
 import 'panel_broker_summary_hp.dart';
 import 'panel_ml_hp.dart';
@@ -178,6 +179,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
               NetHarianHp(key: ValueKey('net-$kode'), kode: kode),
             ],
           ],
+          BeritaSahamDetailHp(key: ValueKey('berita-$kode'), kode: kode),
           SinyalMlHp(key: ValueKey('ml-$kode'), kode: kode),
         ],
       ],
