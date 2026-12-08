@@ -179,6 +179,14 @@ class _Pelukis extends CustomPainter {
           : atasHarga + (hi - v) / (hi - lo) * tinggiHarga;
       _jalur(canvas, harga, x, y, WarnaSeluler.teks, 1.8, putus: false);
       _tulis(canvas, labelHarga, size.width - labelHarga.width, y(hargaAkhir!));
+    } else {
+      // Data harga tidak ada: ditulis "-", area tidak dibiarkan kosong.
+      _tulis(
+        canvas,
+        _teks('Harga -', WarnaSeluler.teks3),
+        0,
+        atasHarga + tinggiHarga / 2,
+      );
     }
 
     // Net kumulatif.
@@ -224,12 +232,8 @@ class _Pelukis extends CustomPainter {
 
     if (n == 0) return;
     final yTanggal = size.height - 9 * skala;
-    _tulis(
-      canvas,
-      _teks(labelTanggalSumbu(tanggal.first), WarnaSeluler.teks3),
-      0,
-      yTanggal,
-    );
+    final awal = _teks(labelTanggalSumbu(tanggal.first), WarnaSeluler.teks3);
+    _tulis(canvas, awal, n == 1 ? x(0) - awal.width / 2 : 0, yTanggal);
     if (n > 1) {
       final akhir = _teks(labelTanggalSumbu(tanggal.last), WarnaSeluler.teks3);
       _tulis(canvas, akhir, lebar - akhir.width, yTanggal);

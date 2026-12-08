@@ -86,6 +86,19 @@ class _LembarState extends ConsumerState<LembarBroker> {
     ];
     final broker = _pilihan.garis.where((g) => g.kode != null).length;
     final media = MediaQuery.of(context);
+    // Papan ketik terbuka: hanya kolom cari, filter, dan hasil yang tampil.
+    final mengetik = media.viewInsets.bottom > 0;
+    // Teks besar: empat filter tidak muat sebaris.
+    final besar = media.textScaler.scale(15) > 22;
+    Widget segmen(List<FilterFlow> pilihan) => SegmenSeluler<FilterFlow>(
+      pilihan: pilihan,
+      nilai: _filter,
+      latar: WarnaSeluler.permukaan2,
+      label: (f) => f.label,
+      semantik: (f) => 'Saring ${f.label}',
+      tersedia: (f) => f.tersedia,
+      onPilih: (f) => setState(() => _filter = f),
+    );
     final redup = HurufSeluler.isi(13, warna: WarnaSeluler.teks3);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -103,41 +116,44 @@ class _LembarState extends ConsumerState<LembarBroker> {
               slivers: [
                 SliverList.list(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  'Tambah broker',
-                                  style: HurufSeluler.judul(
-                                    24,
-                                    berat: FontWeight.w700,
+                    if (mengetik)
+                      const SizedBox.shrink()
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    'Tambah broker',
+                                    style: HurufSeluler.judul(
+                                      24,
+                                      berat: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                '${_pilihan.garis.length} dari $maksGaris '
-                                'garis terpakai',
-                                style: redup,
-                              ),
-                            ],
+                                Text(
+                                  '${_pilihan.garis.length} dari $maksGaris '
+                                  'garis terpakai',
+                                  style: redup,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: 'Tutup',
-                          onPressed: () => Navigator.of(context).pop(),
-                          style: IconButton.styleFrom(
-                            backgroundColor: WarnaSeluler.permukaan2,
-                            minimumSize: const Size.square(48),
+                          IconButton(
+                            tooltip: 'Tutup',
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: IconButton.styleFrom(
+                              backgroundColor: WarnaSeluler.permukaan2,
+                              minimumSize: const Size.square(48),
+                            ),
+                            icon: const IkonSeluler(JenisIkon.silang),
                           ),
-                          icon: const IkonSeluler(JenisIkon.silang),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     const SizedBox(height: 14),
                     TextField(
                       onChanged: (v) => setState(() => _cari = v),
@@ -166,17 +182,14 @@ class _LembarState extends ConsumerState<LembarBroker> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    SegmenSeluler<FilterFlow>(
-                      pilihan: FilterFlow.values,
-                      nilai: _filter,
-                      latar: WarnaSeluler.permukaan2,
-                      label: (f) => f.label,
-                      semantik: (f) => 'Saring ${f.label}',
-                      tersedia: (f) => f.tersedia,
-                      onPilih: (f) => setState(() => _filter = f),
-                    ),
+                    if (besar) ...[
+                      segmen(const [FilterFlow.semua, FilterFlow.big]),
+                      const SizedBox(height: 6),
+                      segmen(const [FilterFlow.ritel, FilterFlow.asing]),
+                    ] else
+                      segmen(FilterFlow.values),
                     const SizedBox(height: 6),
-                    Text(catatanAsingFlow, style: redup),
+                    if (!mengetik) Text(catatanAsingFlow, style: redup),
                     const SizedBox(height: 10),
                   ],
                 ),
@@ -213,24 +226,25 @@ class _LembarState extends ConsumerState<LembarBroker> {
                 ),
               ),
             ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(_pilihan),
-            style: FilledButton.styleFrom(
-              backgroundColor: WarnaSeluler.lavender,
-              foregroundColor: WarnaSeluler.dasar,
-              minimumSize: const Size.fromHeight(56),
-              shape: const StadiumBorder(),
-            ),
-            child: Text(
-              'Terapkan $broker broker',
-              style: HurufSeluler.isi(
-                16,
-                berat: FontWeight.w800,
-                warna: WarnaSeluler.dasar,
+          if (!mengetik) const SizedBox(height: 12),
+          if (!mengetik)
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(_pilihan),
+              style: FilledButton.styleFrom(
+                backgroundColor: WarnaSeluler.lavender,
+                foregroundColor: WarnaSeluler.dasar,
+                minimumSize: const Size.fromHeight(56),
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                'Terapkan $broker broker',
+                style: HurufSeluler.isi(
+                  16,
+                  berat: FontWeight.w800,
+                  warna: WarnaSeluler.dasar,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

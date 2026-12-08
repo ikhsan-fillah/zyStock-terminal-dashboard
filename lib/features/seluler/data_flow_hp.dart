@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/saham_terpilih.dart';
+import '../../core/broker/flow/pilihan_flow.dart';
 import '../../core/broker/flow/seri_flow.dart';
 import '../../core/broker/flow/status_flow.dart';
 import '../../core/status/freshness_status.dart';
@@ -12,6 +14,34 @@ import '../../data/repositories/providers.dart';
 import '../detail/broker/data_broker.dart';
 import '../detail/broker_flow/data_broker_flow.dart';
 import '../utama/data_utama.dart';
+
+/// Rentang dan garis pilihan pengguna. [pilihan] null berarti bawaan.
+typedef TampilanFlow = ({int hari, PilihanFlow? pilihan});
+
+/// Disimpan di luar widget karena kartu di daftar panjang dibuang saat keluar
+/// layar. Kembali ke bawaan saat saham diganti, sama dengan desktop.
+class TampilanFlowNotifier extends Notifier<TampilanFlow> {
+  @override
+  TampilanFlow build() {
+    ref.watch(sahamTerpilihProvider);
+    return (hari: hariFlowTermuat, pilihan: null);
+  }
+
+  /// Mengganti rentang; pilihan garis kembali ke bawaan.
+  void rentang(int hari) {
+    if (hari != state.hari) state = (hari: hari, pilihan: null);
+  }
+
+  /// Menyimpan garis pilihan.
+  void pilih(PilihanFlow pilihan) =>
+      state = (hari: state.hari, pilihan: pilihan);
+}
+
+/// Tampilan Broker flow saham terpilih.
+final tampilanFlowProvider =
+    NotifierProvider<TampilanFlowNotifier, TampilanFlow>(
+      TampilanFlowNotifier.new,
+    );
 
 /// Nama sekuritas per kode. Gagal dibaca: kosong, jadi hanya kode yang tampil.
 final namaBrokerProvider = FutureProvider<Map<String, String>>((ref) async {

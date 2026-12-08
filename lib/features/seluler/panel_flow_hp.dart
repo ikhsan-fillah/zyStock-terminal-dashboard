@@ -18,6 +18,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../detail/broker/data_broker.dart';
 import '../detail/broker_flow/data_broker_flow.dart';
+import '../utama/data_utama.dart';
 import 'data_flow_hp.dart';
 import 'grafik_flow_hp.dart';
 import 'komponen_ihsg.dart';
@@ -56,11 +57,6 @@ class BrokerFlowHp extends ConsumerStatefulWidget {
 }
 
 class _FlowState extends ConsumerState<BrokerFlowHp> {
-  int _hari = hariFlowTermuat;
-
-  /// Pilihan buatan pengguna; null berarti bawaan.
-  PilihanFlow? _pilihan;
-
   Widget _kartu(FreshnessStatus status, List<Widget> isi) => KartuSeluler(
     isi: const EdgeInsets.all(16),
     child: Column(
@@ -89,13 +85,19 @@ class _FlowState extends ConsumerState<BrokerFlowHp> {
         _pesan('$kode bukan watchlist broker.'),
       ]);
     }
-    final data = ref.watch(flowHpProvider((kode: kode, hari: _hari)));
+    final (:hari, pilihan: buatan) = ref.watch(tampilanFlowProvider);
+    final tampilan = ref.read(tampilanFlowProvider.notifier);
+    final data = ref.watch(flowHpProvider((kode: kode, hari: hari)));
     final isi = data.value;
     if (isi == null) {
       if (data.hasError) {
         return KartuKeadaan(
           pesanGagalBroker(data.error!),
-          onCoba: () => ref.invalidate(seriFlowProvider(kode)),
+          onCoba: () => ref
+            ..invalidate(seriFlowProvider(kode))
+            ..invalidate(kelompokBrokerProvider)
+            ..invalidate(namaBrokerProvider)
+            ..invalidate(barUtamaProvider(kode)),
         );
       }
       return const KartuTunggu(tinggi: 360);
@@ -103,15 +105,11 @@ class _FlowState extends ConsumerState<BrokerFlowHp> {
 
     final rentang = SegmenSeluler<int>(
       pilihan: const [7, hariFlowTermuat],
-      nilai: _hari,
+      nilai: hari,
       latar: WarnaSeluler.permukaan2,
       label: (h) => '$h hari',
       semantik: (h) => 'Broker flow $h hari',
-      onPilih: (h) => setState(() {
-        if (h == _hari) return;
-        _hari = h;
-        _pilihan = null;
-      }),
+      onPilih: tampilan.rentang,
     );
     final seri = isi.seri;
     if (seri == null || isi.status == FreshnessStatus.kosong) {
@@ -123,7 +121,7 @@ class _FlowState extends ConsumerState<BrokerFlowHp> {
       ]);
     }
 
-    final pilihan = _pilihan ?? PilihanFlow.bawaan(seri);
+    final pilihan = buatan ?? PilihanFlow.bawaan(seri);
     final nilai = nilaiAkhirFlow(seri, pilihan);
     // Garis memenuhi lebar: mulai dari hari pertama yang ada datanya.
     final tampil = seri.mulaiBerdata();
@@ -134,7 +132,9 @@ class _FlowState extends ConsumerState<BrokerFlowHp> {
         seri: seri,
         pilihan: pilihan,
       );
-      if (baru != null && mounted) setState(() => _pilihan = baru);
+      // Tanpa cek mounted: kartu bisa terbuang saat papan ketik terbuka, dan
+      // pilihan tetap harus tersimpan.
+      if (baru != null) tampilan.pilih(baru);
     }
 
     return _kartu(isi.status, [
@@ -147,11 +147,7 @@ class _FlowState extends ConsumerState<BrokerFlowHp> {
         child: Row(
           children: [
             for (final g in pilihan.garis) ...[
-              _Chip(
-                g,
-                onHapus: () =>
-                    setState(() => _pilihan = pilihan.hapus(g.kunci)),
-              ),
+              _Chip(g, onHapus: () => tampilan.pilih(pilihan.hapus(g.kunci))),
               const SizedBox(width: 8),
             ],
             IconButton(
@@ -178,7 +174,8 @@ class _FlowState extends ConsumerState<BrokerFlowHp> {
           pilihan: pilihan,
           bar: isi.bar,
           semantik:
-              'Grafik broker flow $_hari hari. '
+              'Grafik broker flow $hari hari. '
+              '${isi.bar.isEmpty ? 'Harga -. ' : ''}'
               '${nilai.map((v) => '${v.garis.nama} ${teksKumulatifHp(v.nilai)}').join(', ')}',
         ),
         const SizedBox(height: 10),

@@ -6,9 +6,9 @@ import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/broker/flow/daftar_popup.dart';
 import 'package:zystock/core/broker/flow/pilihan_flow.dart';
 import 'package:zystock/core/broker/flow/seri_flow.dart';
-import 'package:zystock/core/broker/flow/status_flow.dart';
 import 'package:zystock/core/broker/top5_kelompok.dart' show KelompokBroker;
 import 'package:zystock/core/status/freshness_status.dart';
+import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/repositories/broker_master_repository_live.dart';
 import 'package:zystock/features/detail/broker/data_broker.dart';
 import 'package:zystock/features/detail/broker_flow/chart_broker_flow.dart';
@@ -38,13 +38,13 @@ final _penuh = _seri([
   _h(17, {'AA': 50, 'RR': -50, 'CC': 0}),
 ]);
 
-Override _isi(SeriBrokerFlow? seri) => flowHpProvider.overrideWith(
-  (ref, k) => AsyncValue.data((
-    seri: seri,
-    bar: const [],
-    status: seri == null ? FreshnessStatus.kosong : statusFlow(seri),
-  )),
-);
+/// Mengganti sumber data panel: net broker, harga (tanpa tanggal tambahan), dan
+/// kelompok. Penyusunan seri dan statusnya tetap kode asli.
+List<Override> _isi(SeriBrokerFlow? seri) => [
+  seriFlowProvider.overrideWith((ref, kode) async => seri?.hari),
+  barUtamaProvider.overrideWith((ref, kode) async => const <PriceBar>[]),
+  kelompokBrokerProvider.overrideWith((ref) async => _grup),
+];
 
 ProviderContainer _wadah(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(LayarDetailSeluler)));
@@ -192,7 +192,7 @@ void main() {
   };
   for (final MapEntry(key: status, value: seri) in kasus.entries) {
     testWidgets('status ${status.name}', (tester) async {
-      await _detail(tester, overrides: [_isi(seri)]);
+      await _detail(tester, overrides: _isi(seri));
       expect(
         _diFlow(
           find.byWidgetPredicate((w) => w is TagStatus && w.status == status),
@@ -226,7 +226,7 @@ void main() {
   testWidgets('chip x menghapus garis; ganti rentang kembali ke bawaan', (
     tester,
   ) async {
-    await _detail(tester, overrides: [_isi(_penuh)]);
+    await _detail(tester, overrides: _isi(_penuh));
     expect(_chip('Big'), findsOneWidget);
     await tester.tap(_chip('Big'));
     await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
     final seri = _seri([
       _h(17, {for (var i = 0; i < 12; i++) 'B$i': (100 - i * 15).toDouble()}),
     ]);
-    await _detail(tester, overrides: [_isi(seri)]);
+    await _detail(tester, overrides: _isi(seri));
     await _bukaLembar(tester);
     final awal = PilihanFlow.bawaan(seri).garis.length;
     expect(find.text('$awal dari 8 garis terpakai'), findsOneWidget);
@@ -273,7 +273,7 @@ void main() {
   });
 
   testWidgets('lembar: tutup tanpa menerapkan, Asing nonaktif', (tester) async {
-    await _detail(tester, overrides: [_isi(_penuh)]);
+    await _detail(tester, overrides: _isi(_penuh));
     await _bukaLembar(tester);
     expect(find.text(catatanAsingFlow), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Saring Asing'));
@@ -287,6 +287,102 @@ void main() {
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();
     expect(_chip('Big'), findsOneWidget);
+  });
+
+  testWidgets('pilihan dan rentang bertahan setelah digulir keluar layar', (
+    tester,
+  ) async {
+    await pasangSeluler(
+      tester,
+      ukuran: const Size(412, 800),
+      overrides: _isi(_penuh),
+    );
+    await tester.tap(tombolTab('Detail'));
+    await tester.pumpAndSettle();
+    _wadah(tester).read(sahamTerpilihProvider.notifier).pilih('BBCA');
+    await tester.pumpAndSettle();
+    final gulir = find
+        .descendant(
+          of: find.byType(LayarDetailSeluler),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    Future<void> keFlow() =>
+        tester.scrollUntilVisible(_chip('Ritel'), 300, scrollable: gulir);
+    Future<void> ketuk(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    await keFlow();
+    await ketuk(find.bySemanticsLabel('Broker flow 7 hari'));
+    await ketuk(_chip('Big'));
+    expect(_chip('Big'), findsNothing);
+
+    tester.state<ScrollableState>(gulir).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.byType(BrokerFlowHp), findsNothing);
+
+    await keFlow();
+    expect(_chip('Big'), findsNothing);
+    expect(_wadah(tester).read(tampilanFlowProvider).hari, 7);
+
+    // Ganti saham: kembali ke bawaan.
+    _wadah(tester).read(sahamTerpilihProvider.notifier).pilih('TLKM');
+    await tester.pumpAndSettle();
+    expect(_wadah(tester).read(tampilanFlowProvider).pilihan, isNull);
+    expect(_wadah(tester).read(tampilanFlowProvider).hari, hariFlowTermuat);
+  });
+
+  testWidgets('gagal baca: "Coba lagi" juga membaca ulang kelompok', (
+    tester,
+  ) async {
+    var rusak = true;
+    await _detail(
+      tester,
+      overrides: [
+        seriFlowProvider.overrideWith((ref, kode) async {
+          if (rusak) throw StateError('putus');
+          return _penuh.hari;
+        }),
+        barUtamaProvider.overrideWith((ref, kode) async => const <PriceBar>[]),
+        kelompokBrokerProvider.overrideWith(
+          (ref) async => rusak ? const {} : _grup,
+        ),
+      ],
+    );
+    expect(find.byType(GrafikFlowHp), findsNothing);
+    rusak = false;
+    // Satu-satunya "Coba lagi" yang tersisa milik Broker flow.
+    final coba = find.text('Coba lagi');
+    expect(coba, findsOneWidget);
+    await tester.ensureVisible(coba);
+    await tester.tap(coba);
+    await tester.pumpAndSettle();
+    expect(_diFlow(find.bySemanticsLabel('Big naik +150 lot')), findsOneWidget);
+    // Harga kosong disebut, grafik broker tetap tampil.
+    expect(_diFlow(find.bySemanticsLabel(RegExp('Harga -'))), findsOneWidget);
+  });
+
+  testWidgets('papan ketik terbuka: hasil cari tetap terlihat', (tester) async {
+    await _detail(tester, overrides: _isi(_penuh));
+    await _bukaLembar(tester);
+    tester.view.physicalSize =
+        const Size(360, 640) * tester.view.devicePixelRatio;
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 300 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'CC');
+    await tester.pumpAndSettle();
+    final baris = find.bySemanticsLabel(RegExp('^CC, '));
+    expect(baris, findsOneWidget);
+    expect(tester.getTopLeft(baris).dy, lessThan(640 - 300 - 40));
+    expect(find.textContaining('Terapkan '), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   for (final skala in [1.0, 2.0]) {
