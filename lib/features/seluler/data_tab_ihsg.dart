@@ -79,17 +79,13 @@ class TeknikalIhsg {
   /// Histogram bar terakhir.
   double? get histogramAkhir => histogram.isEmpty ? null : histogram.last;
 
-  /// Histogram bar sebelumnya.
-  double? get histogramSebelum =>
-      histogram.length < 2 ? null : histogram[histogram.length - 2];
-
   /// Apakah tidak ada satu pun angka.
   bool get kosong =>
       ma20 == null && ma50 == null && stochK == null && histogram.isEmpty;
 
   /// Apakah semua angka ada.
   bool get lengkap =>
-      ma20 != null && ma50 != null && stochK != null && histogram.length > 1;
+      ma20 != null && ma50 != null && stochK != null && histogram.isNotEmpty;
 }
 
 /// Banyak batang pada grafik mini MACD.
@@ -313,9 +309,6 @@ final statusMalamProvider = Provider<List<ButirStatus>>((ref) {
 /// Keterangan harga tanpa tanggal.
 const String teksStatusKosong = 'belum terambil';
 
-/// Banyak judul berita pasar di tab IHSG (USULAN; daftar lengkap di A11).
-const int batasJudulBerita = 5;
-
 /// Status dan judul berita pasar.
 typedef BeritaIhsg = ({FreshnessStatus status, List<NewsItem> judul});
 
@@ -332,6 +325,6 @@ final beritaIhsgProvider = Provider<AsyncValue<BeritaIhsg>>((ref) {
   if (s == null || daftar == null) return const AsyncValue.loading();
   return AsyncValue.data((
     status: s,
-    judul: beritaPasar(daftar, acuan: acuan).take(batasJudulBerita).toList(),
+    judul: beritaPasar(daftar, acuan: acuan).take(batasBeritaPasar).toList(),
   ));
 });

@@ -54,7 +54,7 @@ void main() {
   testWidgets('golden tab IHSG HP halaman penuh', (tester) async {
     await pasangSeluler(
       tester,
-      ukuran: const Size(412, 3600),
+      ukuran: const Size(412, 4100),
       overrides: [
         waktuSekarangProvider.overrideWith(
           (ref) => DateTime.utc(2026, 11, 17, 13),

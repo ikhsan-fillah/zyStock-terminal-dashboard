@@ -6,7 +6,7 @@ import '../format/format_angka.dart';
 import '../berita/hari_bursa.dart';
 import 'saring.dart';
 
-/// Rentang grafik IHSG. Jumlah bar USULAN (hari bursa).
+/// Rentang grafik IHSG. Jumlah bar dalam hari bursa (PUTUSAN 8 Des 2026).
 enum RentangIhsg {
   /// 1 bulan.
   b1('1B', '1 bulan', 21),
@@ -46,7 +46,7 @@ const int jumlahBarIhsg = 260;
 /// Bar IHSG untuk rentang "Maks" (sama dengan chart desktop).
 const int jumlahBarIhsgMaks = 1300;
 
-/// Keadaan bursa menurut jam [sekarang] (instan), untuk kepala layar. USULAN:
+/// Keadaan bursa menurut jam [sekarang] (instan), untuk kepala layar. PUTUSAN 8 Des 2026:
 /// buka 09.00 sampai 16.00 WIB pada hari bursa, tanpa membedakan jeda siang.
 String teksStatusBursa(DateTime sekarang) {
   final wib = sekarang.toUtc().add(const Duration(hours: 7));
@@ -58,19 +58,19 @@ String teksStatusBursa(DateTime sekarang) {
   return 'Pasar sudah tutup';
 }
 
-/// Kata MACD: arah histogram dibanding bar sebelumnya. USULAN, belum
-/// diputuskan. "-" bila salah satu tidak ada.
-String kataMacd(double? histogram, double? sebelumnya) {
-  if (histogram == null || sebelumnya == null) return teksKosong;
-  if (histogram > sebelumnya) return 'Menguat';
-  if (histogram < sebelumnya) return 'Melemah';
+/// Kata MACD dari tanda histogram (MACD terhadap garis sinyal), aturan arah
+/// yang sama dengan desktop. "-" bila belum terhitung.
+String kataMacd(double? histogram) {
+  if (histogram == null) return teksKosong;
+  if (histogram > 0) return 'Menguat';
+  if (histogram < 0) return 'Melemah';
   return 'Tetap';
 }
 
 /// Teks tag kategori satu kelompok broker di kartu watchlist: "BIG akum",
 /// "BIG dist", "BIG campur" (7D dan 1M berbeda), atau "BIG -" bila 7D atau 1M
 /// kosong atau harinya belum lengkap. Aturannya sama dengan Orbit desktop.
-/// Kata "campur" USULAN.
+/// Kata "campur": PUTUSAN 8 Des 2026.
 String teksKategoriKartu(String kelompok, KategoriKelompok? k, bool cukup) {
   final kata = switch (kelompokSaring(k, cukup: cukup)) {
     KelompokSaring.akumulasi => 'akum',

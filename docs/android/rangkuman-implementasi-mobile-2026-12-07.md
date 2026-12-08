@@ -316,6 +316,28 @@ Setiap tahap diakhiri `flutter analyze` bersih, `flutter test` hijau, dan commit
 - Teks "diperbarui" menyertakan tanggal.
 - Tombol keluar sementara hanya di tab IHSG.
 
+### PUTUSAN 8 Desember (A4 dan A5)
+
+Ikhsan: ketentuan disamakan dengan desktop, selebihnya mengikuti rekomendasi implementasi.
+
+Disamakan dengan desktop:
+
+- Angka chip Saring saham, termasuk "0", sama dengan chip Orbit.
+- Urutan saham di Saring saham: perubahan terbesar dulu (menurut nilai mutlak), seperti daftar Orbit. Artboard 2 mengurutkan sinyal menurut skor; itu tidak dipakai.
+- Kata MACD mengikuti tanda histogram: Menguat di atas nol, Melemah di bawah nol, Tetap tepat nol.
+- Berita pasar paling banyak 12 judul.
+
+Rekomendasi implementasi (khusus HP):
+
+- Chip awal Saring saham "Akum"; urutan chip mengikuti artboard.
+- Chip "Dist" menaruh kelompok Distribusi paling atas di layar lengkap.
+- Ringkasan layar lengkap menulis "-" bila belum ada satu pun saham B yang terkelompok.
+- Catatan sinyal menyebut broker ikut dihitung bila datanya lengkap.
+- Kartu watchlist menulis "campur" bila 7D dan 1M berbeda.
+- Rentang grafik IHSG: 21, 63, 126, 250, dan 1.300 bar.
+- Status bursa di kepala layar: buka 09.00 sampai 16.00 WIB pada hari bursa.
+- HP tidak membaca ulang analisa swing tiap 30 detik (desktop tetap); data dibaca ulang saat ditarik atau app dibuka lagi.
+
 ### Belum diputuskan
 
 | No | Pertanyaan | Saran dokumen kebutuhan |

@@ -74,7 +74,7 @@ class IsiKategori extends StatelessWidget {
   /// Sisi aktif.
   final SisiBroker sisi;
 
-  /// Chip aktif; kelompok Distribusi didahulukan bila "Dist" (USULAN).
+  /// Chip aktif; kelompok Distribusi didahulukan bila "Dist" (PUTUSAN 8 Des 2026).
   final PilihanSaring utama;
 
   /// Data broker tertinggal.

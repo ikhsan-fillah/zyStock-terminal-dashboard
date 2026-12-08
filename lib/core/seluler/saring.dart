@@ -49,24 +49,10 @@ Map<PilihanSaring, int> hitungSaring(OrbitSnapshot d) {
   return {for (final p in PilihanSaring.values) p: orbit[p.filter]!};
 }
 
-/// Saham yang lolos [pilihan] pada hari terbaru. Panjangnya sama dengan
-/// [hitungSaring]. Urutan: untuk sinyal, skor terkuat dulu (USULAN); selain
-/// itu seperti daftar Orbit (|ubah| terbesar).
-List<OrbitSaham> daftarSaring(OrbitSnapshot d, PilihanSaring pilihan) {
-  final urut = urutUbah(sahamAktif(d, k: 0, filter: pilihan.filter), 0);
-  if (pilihan != PilihanSaring.sinyalNaik &&
-      pilihan != PilihanSaring.sinyalTurun) {
-    return urut;
-  }
-  double kuat(OrbitSaham s) => s.pada(0)?.sinyal?.rasio?.abs() ?? -1;
-  // Urutan |ubah| dipertahankan untuk skor yang sama (sort tidak stabil,
-  // jadi posisinya dipakai sebagai pemecah seri).
-  final posisi = {for (var i = 0; i < urut.length; i++) urut[i].kode: i};
-  return urut..sort((a, b) {
-    final c = kuat(b).compareTo(kuat(a));
-    return c != 0 ? c : posisi[a.kode]!.compareTo(posisi[b.kode]!);
-  });
-}
+/// Saham yang lolos [pilihan] pada hari terbaru, urut seperti daftar Orbit
+/// desktop (|ubah| terbesar). Panjangnya sama dengan [hitungSaring].
+List<OrbitSaham> daftarSaring(OrbitSnapshot d, PilihanSaring pilihan) =>
+    urutUbah(sahamAktif(d, k: 0, filter: pilihan.filter), 0);
 
 /// Alasan Perhatian dengan kata, tanpa ▲ ▼ (aturan f untuk Android).
 String teksAlasanHp(AlasanPerhatian a, double? ubahPct) {

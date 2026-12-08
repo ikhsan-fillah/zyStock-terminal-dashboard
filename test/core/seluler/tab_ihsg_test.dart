@@ -12,12 +12,11 @@ void main() {
     expect(teksStatusBursa(DateTime.utc(2026, 12, 5, 4)), 'Bursa libur');
   });
 
-  test('kata MACD mengikuti arah histogram', () {
-    expect(kataMacd(2, 1), 'Menguat');
-    expect(kataMacd(-2, -1), 'Melemah');
-    expect(kataMacd(0, 0), 'Tetap');
-    expect(kataMacd(null, 1), '-');
-    expect(kataMacd(1, null), '-');
+  test('kata MACD mengikuti tanda histogram', () {
+    expect(kataMacd(2), 'Menguat');
+    expect(kataMacd(-2), 'Melemah');
+    expect(kataMacd(0), 'Tetap');
+    expect(kataMacd(null), '-');
   });
 
   test('tag kategori: "-" bila tidak ada data atau hari belum cukup', () {

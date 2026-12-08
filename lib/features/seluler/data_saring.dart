@@ -10,7 +10,7 @@ import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
 import '../watchlist/data_universe.dart' show daftarUniverseProvider;
 
 /// Chip yang dipilih, dipakai bagian di tab IHSG dan layar lengkap. Awalnya
-/// "Akum" (USULAN).
+/// "Akum" (PUTUSAN 8 Des 2026).
 class PilihanSaringNotifier extends Notifier<PilihanSaring> {
   @override
   PilihanSaring build() => PilihanSaring.akum;

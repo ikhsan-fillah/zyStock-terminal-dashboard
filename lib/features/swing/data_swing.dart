@@ -18,7 +18,7 @@ import '../../data/repositories/swing_repository_contoh.dart';
 const Duration selangBacaUlangSwing = Duration(seconds: 30);
 
 /// Selang yang dipakai pembaca swing; null berarti tidak dibaca ulang berkala.
-/// App HP menimpanya dengan null (USULAN): di sana data dibaca ulang saat
+/// App HP menimpanya dengan null (PUTUSAN 8 Des 2026): di sana data dibaca ulang saat
 /// ditarik atau dibuka lagi, supaya baterai dan kuota tidak terkuras.
 final selangSwingProvider = Provider<Duration?>(
   (ref) => selangBacaUlangSwing,

@@ -40,7 +40,7 @@ Future<void> main() => jalankanZyStock(
     return [
       ...overridePenyimpanan(cache: berkas?.cache, pengaturan: pengaturan),
       ..._overrideNotifikasi(berkas),
-      // HP tidak membaca ulang swing tiap 30 detik (USULAN).
+      // HP tidak membaca ulang swing tiap 30 detik (PUTUSAN 8 Des 2026).
       selangSwingProvider.overrideWithValue(null),
     ];
   },

@@ -50,19 +50,19 @@ void main() {
     },
   );
 
-  test('sinyal: skor terkuat dulu, seri menurut besar perubahan', () {
+  test('urutan sama dengan daftar Orbit: |ubah| terbesar dulu', () {
     final d = OrbitSnapshot(
       matahari: null,
       sektor: const [],
       saham: [
         _saham('AAAA', _sinyal(skor: 4, ubah: 9)),
         _saham('BBBB', _sinyal(skor: 6, ubah: 1)),
-        _saham('CCCC', _sinyal(skor: 4, ubah: 10)),
+        _saham('CCCC', _sinyal(skor: 4, ubah: -10)),
       ],
     );
     expect(
       [for (final s in daftarSaring(d, PilihanSaring.sinyalNaik)) s.kode],
-      ['BBBB', 'CCCC', 'AAAA'],
+      ['CCCC', 'AAAA', 'BBBB'],
     );
   });
 

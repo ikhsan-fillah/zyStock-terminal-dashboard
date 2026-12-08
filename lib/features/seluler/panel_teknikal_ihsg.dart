@@ -302,7 +302,7 @@ class _KartuMacd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kata = kataMacd(data.histogramAkhir, data.histogramSebelum);
+    final kata = kataMacd(data.histogramAkhir);
     final arah = ArahHarga.dari(data.histogramAkhir);
     final posisi = switch (arah) {
       ArahHarga.naik => 'histogram di atas nol',
