@@ -145,6 +145,29 @@ void main() {
       expect(c.akar.parent.existsSync(), isTrue);
     });
 
+    test('pangkas menghitung saham, bukan berkas', () {
+      final c = cacheSementara(addTearDown);
+      for (final (i, kunci) in [
+        'bar|AAAA|120',
+        'bar|AAAA|250',
+        'bar|BBBB|120',
+        'bar|BBBB|500',
+      ].indexed) {
+        _tulis(c, i, kunci: kunci);
+        final berkas = c.akar
+            .listSync(recursive: true)
+            .whereType<File>()
+            .firstWhere((f) => f.path.contains(CacheJson.namaAman(kunci)));
+        berkas.setLastModifiedSync(DateTime(2026, 12, i + 1));
+      }
+
+      c.pangkas('a', awalan: 'bar|', maks: 1);
+      expect(c.baca('a', 'bar|AAAA|120'), isNull);
+      expect(c.baca('a', 'bar|AAAA|250'), isNull);
+      expect(c.baca('a', 'bar|BBBB|120'), isNotNull);
+      expect(c.baca('a', 'bar|BBBB|500'), isNotNull);
+    });
+
     test('pangkas menyisakan berkas terbaru dengan awalan yang sama', () {
       final c = cacheSementara(addTearDown);
       for (var i = 0; i < 4; i++) {

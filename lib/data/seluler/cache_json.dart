@@ -106,7 +106,9 @@ class CacheJson {
     }
   }
 
-  /// Menyisakan [maks] berkas terbaru di antara kunci berawalan [awalan].
+  /// Menyisakan berkas milik [maks] kelompok terbaru di antara kunci berawalan
+  /// [awalan]. Kelompok = kunci tanpa bagian terakhirnya, jadi satu saham dengan
+  /// beberapa panjang bar dihitung satu.
   void pangkas(String pemilik, {required String awalan, required int maks}) {
     try {
       final folder = _folder(pemilik);
@@ -121,8 +123,17 @@ class CacheJson {
             ..sort(
               (a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()),
             );
-      for (final lama in berkas.skip(maks)) {
-        lama.deleteSync();
+      final pemisah = namaAman('|');
+      final disimpan = <String>{};
+      for (final b in berkas) {
+        final nama = b.uri.pathSegments.last;
+        final akhir = nama.lastIndexOf(pemisah);
+        final kelompok = akhir < 0 ? nama : nama.substring(0, akhir);
+        if (disimpan.contains(kelompok) || disimpan.length < maks) {
+          disimpan.add(kelompok);
+        } else {
+          b.deleteSync();
+        }
       }
     } on Object {
       // Gagal memangkas tidak boleh mengganggu pembacaan data.

@@ -49,13 +49,21 @@ class SceneChart {
     required KonfigChart konfig,
     required Size ukuran,
     int? jumlahBar,
+    int geser = 0,
+    List<double> ikutRentang = const [],
   }) {
-    // [jumlahBar] (zoom Detail, N3) menggantikan [rentang] bila diisi.
+    // [jumlahBar] (zoom Detail, N3) menggantikan [rentang] bila diisi. [geser]
+    // (chart HP) = banyak bar terbaru yang disembunyikan di kanan, hanya
+    // berlaku bersama [jumlahBar].
+    final akhirJendela = math.max<int>(
+      0,
+      data.jumlah - math.max<int>(0, geser),
+    );
     final j = jumlahBar == null
         ? rentang.jendela(data.jumlah)
         : (
-            awal: math.max(0, data.jumlah - jumlahBar),
-            jumlah: math.min(jumlahBar, data.jumlah),
+            awal: math.max(0, akhirJendela - jumlahBar),
+            jumlah: math.min(jumlahBar, akhirJendela),
           );
     final lebarPlot = math.max(0.0, ukuran.width - lebarSumbuHarga);
     final tata = TataLetakChart.hitung(
@@ -103,6 +111,12 @@ class SceneChart {
     if (j.jumlah == 0) {
       tinggi = 1;
       rendah = 0;
+    } else {
+      // Garis tambahan (level swing di HP) yang harus ikut terlihat.
+      for (final v in ikutRentang) {
+        if (v > tinggi) tinggi = v;
+        if (v < rendah) rendah = v;
+      }
     }
 
     final petaHarga = PetaHarga.dengan(
@@ -131,8 +145,8 @@ class SceneChart {
       }
       if (konfig.fibo) {
         fibo = hitungFibo(
-          tinggiBar.sublist(j.awal),
-          rendahBar.sublist(j.awal),
+          tinggiBar.sublist(j.awal, j.awal + j.jumlah),
+          rendahBar.sublist(j.awal, j.awal + j.jumlah),
           riwayat: j.jumlah,
         );
       }
@@ -230,7 +244,9 @@ class SceneChart {
       other.awal == awal &&
       other.jumlah == jumlah &&
       other.konfig == konfig &&
-      other.ukuran == ukuran;
+      other.ukuran == ukuran &&
+      other.petaHarga.tertinggi == petaHarga.tertinggi &&
+      other.petaHarga.terendah == petaHarga.terendah;
 
   @override
   int get hashCode =>

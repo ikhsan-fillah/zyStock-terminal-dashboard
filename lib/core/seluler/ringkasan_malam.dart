@@ -481,7 +481,9 @@ class RingkasanMalam {
   };
 }
 
-({String nama, double nilai, double persen})? _levelTerdekat(AnalisaPantau a) {
+/// Level terdekat dari harga tutup [a], atau null bila statusnya tidak punya
+/// level yang diukur. Dipakai ringkasan malam dan strip swing di Detail.
+({String nama, double nilai, double persen})? levelTerdekat(AnalisaPantau a) {
   final tutup = a.tutup;
   if (tutup == null || tutup <= 0) return null;
   // Level yang sama dengan yang diukur server (sql/012); hanya untuk ditulis.
@@ -567,7 +569,7 @@ class RingkasanMalam {
       }
     }
     if (a.mendekati) {
-      final level = _levelTerdekat(a);
+      final level = levelTerdekat(a);
       dekat.add(
         ButirRingkasan(
           kode: a.kode,
