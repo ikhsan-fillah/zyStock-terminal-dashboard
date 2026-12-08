@@ -30,7 +30,7 @@ Spesifikasi: `docs/teknikal-per-saham/implementasi-teknikal-per-saham-2026-12-01
 
 Semua aturan arah, ambang, dan pembagian syarat berstatus **USULAN** (aturan m) dan bertanda USULAN di komentar kode dan catatan kaki kartu, kecuali yang tertulis PUTUSAN di spesifikasi (D1 sampai D4).
 
-- **Ringkasan (D1):** hitungan naik, turun, netral, data kurang, tanpa bobot dan skor. `TidakAda` dihitung netral dan `Galat` dihitung data kurang (USULAN); total selalu sembilan.
+- **Ringkasan (D1):** hitungan naik, turun, netral, data kurang, tidak ada, tanpa bobot dan skor. `TidakAda` punya hitungan sendiri "Tidak ada" (PUTUSAN 7 Des 2026, desktop dan Android) dan `Galat` dihitung data kurang (USULAN); total selalu sembilan.
 - **Keyakinan pola (D3):** tinggi bila semua syarat terpenuhi, sedang bila kurang satu, rendah bila di bawahnya (tidak ditampilkan). Syarat inti wajib. Maksimal tiga kondisi per kartu: keyakinan lebih tinggi lebih dulu, lalu yang paling baru.
 - **Arah kategori (USULAN):** Stoch RSI dari %K terhadap %D; MACD dari tanda histogram; MA dari posisi terhadap MA20 dan MA50; S/R dari posisi terhadap level (di antara netral, di atas semua naik, di bawah semua turun); Bollinger dan Fibonacci selalu netral; Volume dari rasio ke rata-rata 20 (>= 1,5 kali) dan warna candle; Candlestick dan Bentuk harga: searah itu, campuran netral.
 - **Candlestick:** 14 pola, hanya yang berakhir di 5 bar terakhir. Batas body sangat kecil 5% dari rentang (USULAN, disetujui Ikhsan sebagai pilihan A, 2 Des 2026; spesifikasi menulis 10%, tetapi empat kartu edukasi punya body 9,1% sampai 9,4%).

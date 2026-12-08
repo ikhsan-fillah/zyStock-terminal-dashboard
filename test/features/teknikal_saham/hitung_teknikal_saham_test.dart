@@ -73,7 +73,7 @@ void main() {
     expect(h.hasil.values.whereType<DataKurang>(), isEmpty);
     expect(h.hasil.values.whereType<Galat>(), isEmpty);
     final r = h.ringkasan;
-    expect(r.naik + r.turun + r.netral + r.dataKurang, 9);
+    expect(r.total, 9);
   });
 
   test('basi bila bar terakhir tertinggal dari hari bursa terakhir', () {

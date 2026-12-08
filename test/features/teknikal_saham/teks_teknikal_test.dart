@@ -219,9 +219,15 @@ void main() {
     test('chip ringkasan', () {
       expect(
         teksChipRingkasan(
-          const Ringkasan(naik: 5, turun: 1, netral: 3, dataKurang: 0),
+          const Ringkasan(
+            naik: 5,
+            turun: 1,
+            netral: 2,
+            dataKurang: 0,
+            tidakAda: 1,
+          ),
         ),
-        ['5 naik', '1 turun', '3 netral', '0 data kurang'],
+        ['5 naik', '1 turun', '2 netral', '0 data kurang', '1 tidak ada'],
       );
     });
     test('tanggal data', () {

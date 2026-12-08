@@ -193,7 +193,7 @@ class _IsiHalaman extends StatelessWidget {
   }
 }
 
-/// Panel Rangkuman: empat chip, kalimat tanpa bobot, dan kondisi aktif.
+/// Panel Rangkuman: lima chip, kalimat tanpa bobot, dan kondisi aktif.
 class _Rangkuman extends StatelessWidget {
   const _Rangkuman({required this.hasil});
 
@@ -223,6 +223,7 @@ class _Rangkuman extends StatelessWidget {
               _Chip(chip[1], ZyColors.down, '▼'),
               _Chip(chip[2], ZyColors.dim, '◆'),
               _Chip(chip[3], ZyColors.warn, '?'),
+              _Chip(chip[4], ZyColors.dim, '○'),
             ],
           ),
           const SizedBox(height: 6),

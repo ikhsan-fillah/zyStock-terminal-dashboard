@@ -130,7 +130,7 @@ void main() {
   });
 
   group('ringkasan', () {
-    test('TidakAda ikut netral, galat ikut data kurang, total 9', () {
+    test('TidakAda dihitung sendiri, galat ikut data kurang, total 9', () {
       final r = Ringkasan.dari(
         sembilan([
           cocok(KategoriTeknikal.bentukHarga, ArahKondisi.naik),
@@ -141,7 +141,50 @@ void main() {
           const Galat(KategoriTeknikal.fibo, pesan: 'x'),
         ]).values,
       );
-      expect(r, const Ringkasan(naik: 2, turun: 1, netral: 4, dataKurang: 2));
+      expect(
+        r,
+        const Ringkasan(
+          naik: 2,
+          turun: 1,
+          netral: 1,
+          dataKurang: 2,
+          tidakAda: 3,
+        ),
+      );
+      expect(r.total, 9);
+    });
+
+    test('semua TidakAda: sembilan tidak ada, netral nol', () {
+      final r = Ringkasan.dari([
+        for (final k in KategoriTeknikal.values) TidakAda(k),
+      ]);
+      expect(
+        r,
+        const Ringkasan(
+          naik: 0,
+          turun: 0,
+          netral: 0,
+          dataKurang: 0,
+          tidakAda: 9,
+        ),
+      );
+      expect(r.total, 9);
+    });
+
+    test('semua Galat: sembilan data kurang', () {
+      final r = Ringkasan.dari([
+        for (final k in KategoriTeknikal.values) Galat(k, pesan: 'x'),
+      ]);
+      expect(
+        r,
+        const Ringkasan(
+          naik: 0,
+          turun: 0,
+          netral: 0,
+          dataKurang: 9,
+          tidakAda: 0,
+        ),
+      );
       expect(r.total, 9);
     });
   });

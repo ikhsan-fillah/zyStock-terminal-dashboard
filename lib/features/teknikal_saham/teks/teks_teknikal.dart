@@ -54,12 +54,14 @@ String? teksKeyakinan(KeyakinanPola? k) => switch (k) {
   KeyakinanPola.rendah => 'Keyakinan rendah',
 };
 
-/// Chip ringkasan: "5 naik", "1 turun", "3 netral", "0 data kurang".
+/// Chip ringkasan: "5 naik", "1 turun", "2 netral", "0 data kurang",
+/// "1 tidak ada".
 List<String> teksChipRingkasan(Ringkasan r) => [
   '${formatInt(r.naik)} naik',
   '${formatInt(r.turun)} turun',
   '${formatInt(r.netral)} netral',
   '${formatInt(r.dataKurang)} data kurang',
+  '${formatInt(r.tidakAda)} tidak ada',
 ];
 
 /// Judul kartu.

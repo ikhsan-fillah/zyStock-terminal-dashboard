@@ -107,11 +107,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('empat chip berjumlah sembilan', (tester) async {
+    testWidgets('lima chip berjumlah sembilan', (tester) async {
       final c = await buka(tester, bar: jalan(205));
       final h = c.read(hasilTeknikalSahamProvider('BBCA')).requireValue;
       final r = h.ringkasan;
-      expect(r.naik + r.turun + r.netral + r.dataKurang, 9);
+      expect(r.total, 9);
       for (final t in teksChipRingkasan(r)) {
         expect(find.textContaining(t), findsOneWidget);
       }

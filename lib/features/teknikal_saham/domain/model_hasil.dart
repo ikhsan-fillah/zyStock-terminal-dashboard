@@ -505,12 +505,13 @@ class Ringkasan {
     required this.turun,
     required this.netral,
     required this.dataKurang,
+    required this.tidakAda,
   });
 
-  /// USULAN (bagian 4.1): [TidakAda] dihitung netral. [Galat] dihitung data
-  /// kurang.
+  /// [TidakAda] punya hitungan sendiri, bukan netral (PUTUSAN 7 Des 2026,
+  /// bagian 4.1). [Galat] dihitung data kurang.
   factory Ringkasan.dari(Iterable<HasilKategori> hasil) {
-    var naik = 0, turun = 0, netral = 0, kurang = 0;
+    var naik = 0, turun = 0, netral = 0, kurang = 0, tidakAda = 0;
     for (final h in hasil) {
       switch (h) {
         case Cocok(arahKategori: ArahKondisi.naik):
@@ -518,8 +519,9 @@ class Ringkasan {
         case Cocok(arahKategori: ArahKondisi.turun):
           turun++;
         case Cocok(arahKategori: ArahKondisi.netral):
-        case TidakAda():
           netral++;
+        case TidakAda():
+          tidakAda++;
         case DataKurang():
         case Galat():
           kurang++;
@@ -530,6 +532,7 @@ class Ringkasan {
       turun: turun,
       netral: netral,
       dataKurang: kurang,
+      tidakAda: tidakAda,
     );
   }
 
@@ -538,7 +541,10 @@ class Ringkasan {
   final int netral;
   final int dataKurang;
 
-  int get total => naik + turun + netral + dataKurang;
+  /// Kategori yang datanya cukup tetapi tidak ada tanda yang cocok.
+  final int tidakAda;
+
+  int get total => naik + turun + netral + dataKurang + tidakAda;
 
   @override
   bool operator ==(Object other) =>
@@ -546,14 +552,17 @@ class Ringkasan {
       other.naik == naik &&
       other.turun == turun &&
       other.netral == netral &&
-      other.dataKurang == dataKurang;
+      other.dataKurang == dataKurang &&
+      other.tidakAda == tidakAda;
 
   @override
-  int get hashCode => Object.hash(naik, turun, netral, dataKurang);
+  int get hashCode =>
+      Object.hash(naik, turun, netral, dataKurang, tidakAda);
 
   @override
   String toString() =>
-      'Ringkasan(naik $naik, turun $turun, netral $netral, kurang $dataKurang)';
+      'Ringkasan(naik $naik, turun $turun, netral $netral, '
+      'kurang $dataKurang, tidak ada $tidakAda)';
 }
 
 /// Hasil seluruh kategori satu saham.
