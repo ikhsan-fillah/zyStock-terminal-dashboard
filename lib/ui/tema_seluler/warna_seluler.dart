@@ -69,4 +69,17 @@ abstract final class WarnaSeluler {
 
   /// Arsir miring pada kartu basi (2,5%).
   static const Color arsirBasi = Color(0x06FFFFFF);
+
+  /// Garis broker di Broker flow (indeks palet 0 sampai 7). Tiga pertama dari
+  /// kanvas; sisanya tambahan. Big memakai [lavender], Ritel [kunyit].
+  static const List<Color> garisBroker = [
+    naik,
+    Color(0xFF7FD6FF),
+    turun,
+    Color(0xFFFFA45C),
+    Color(0xFFE88BF0),
+    Color(0xFFB7E36B),
+    Color(0xFF6F9CFF),
+    teks,
+  ];
 }

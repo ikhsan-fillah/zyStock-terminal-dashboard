@@ -13,6 +13,8 @@ import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../berita/data_berita.dart';
 import '../detail/broker/data_broker.dart';
+import '../detail/broker_flow/data_broker_flow.dart';
+import 'data_flow_hp.dart';
 import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider;
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import '../swing/data_swing.dart';
@@ -124,6 +126,8 @@ void _buangDataBrokerDanMl(ProviderContainer wadah) {
   wadah.invalidate(brokerRingkasanRentangProvider);
   wadah.invalidate(kelompokBrokerProvider);
   wadah.invalidate(netHarianProvider);
+  wadah.invalidate(seriFlowProvider);
+  wadah.invalidate(namaBrokerProvider);
   wadah.invalidate(infoDataBrokerProvider);
   wadah.invalidate(modelMlProvider);
   wadah.invalidate(prediksiMlProvider);

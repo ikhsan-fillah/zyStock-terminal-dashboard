@@ -86,7 +86,7 @@ List<Override> _data(List<NewsItem> berita, {Set<DateTime>? log}) => [
 Future<void> _detail(
   WidgetTester tester,
   List<Override> overrides, {
-  Size ukuran = const Size(412, 6000),
+  Size ukuran = const Size(412, 9000),
   double skala = 1,
 }) async {
   await pasangSeluler(
@@ -443,7 +443,7 @@ void main() {
       await _detail(
         tester,
         _data(_berlabel, log: {_hari(13)}),
-        ukuran: const Size(360, 12000),
+        ukuran: const Size(360, 16000),
         skala: skala,
       );
       expect(tester.takeException(), isNull);

@@ -1,6 +1,6 @@
 /// Tab Detail (artboard 3): kepala saham, chart candle, strip analisa swing,
 /// teknikal ringkas, "Lebih dalam" (Broker atau Teknikal saham, artboard 13),
-/// dan sinyal ML. Broker flow di A12 dan berita di A11. IHSG tidak punya
+/// dan sinyal ML. IHSG tidak punya
 /// teknikal per saham, broker, dan prediksi (sama dengan desktop).
 library;
 
@@ -43,6 +43,7 @@ import 'lembar_cari.dart';
 import 'panel_berita_saham_hp.dart';
 import 'panel_big_ritel_hp.dart';
 import 'panel_broker_summary_hp.dart';
+import 'panel_flow_hp.dart';
 import 'panel_ml_hp.dart';
 import 'panel_net_harian_hp.dart';
 import 'panel_teknikal_ringkas_hp.dart';
@@ -177,6 +178,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
               if (ref.watch(brokerCollectProvider(kode)) == true)
                 BigVsRitelHp(key: ValueKey('big-$kode'), kode: kode),
               NetHarianHp(key: ValueKey('net-$kode'), kode: kode),
+              BrokerFlowHp(key: ValueKey('flow-$kode'), kode: kode),
             ],
           ],
           BeritaSahamDetailHp(key: ValueKey('berita-$kode'), kode: kode),

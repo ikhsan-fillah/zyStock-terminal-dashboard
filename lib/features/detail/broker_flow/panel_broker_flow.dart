@@ -29,16 +29,11 @@ import 'chart_broker_flow.dart';
 import 'data_broker_flow.dart';
 import 'popup_pilih_broker.dart';
 
+export '../../../core/broker/flow/status_flow.dart'
+    show catatanBarisTertangkap, catatanKelompokFlow;
+
 /// Judul panel.
 const String judulBrokerFlow = 'Broker flow · net kumulatif';
-
-/// Peringatan keterbatasan klasifikasi (dokumen implementasi-tab-broker 4.3).
-const String catatanKelompokFlow =
-    'Big dan Ritel hanya dari broker terklasifikasi, jadi bukan net seluruh '
-    'pasar.';
-
-/// Keterangan bila ada hari yang barisnya kurang.
-const String catatanBarisTertangkap = 'Hari tak penuh: baris tertangkap saja';
 
 /// Panel Broker flow untuk saham terpilih. Pilihan garis kembali ke bawaan
 /// saat rentang atau saham diganti.

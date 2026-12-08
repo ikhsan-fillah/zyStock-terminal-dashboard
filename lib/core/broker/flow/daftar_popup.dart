@@ -87,12 +87,14 @@ class DaftarPopup {
 }
 
 /// Menyusun daftar popup dari [seri] dengan kata cari [cari] dan [filter].
-/// Kata cari mencocokkan kode broker (sebagian, tanpa peduli huruf besar) dan
-/// nama kelompok untuk baris kelompok.
+/// Kata cari mencocokkan kode broker (sebagian, tanpa peduli huruf besar), nama
+/// sekuritasnya bila ada di [nama] (USULAN), dan nama kelompok untuk baris
+/// kelompok.
 DaftarPopup daftarPopup(
   SeriBrokerFlow seri, {
   String cari = '',
   FilterFlow filter = FilterFlow.semua,
+  Map<String, String> nama = const {},
 }) {
   final q = cari.trim().toLowerCase();
   final p = peringkatFlow(seri);
@@ -103,7 +105,11 @@ DaftarPopup daftarPopup(
   }
 
   bool lolos(String kode) {
-    if (q.isNotEmpty && !kode.toLowerCase().contains(q)) return false;
+    if (q.isNotEmpty &&
+        !kode.toLowerCase().contains(q) &&
+        !(nama[kode]?.toLowerCase().contains(q) ?? false)) {
+      return false;
+    }
     return switch (filter) {
       FilterFlow.semua => true,
       FilterFlow.big => seri.grup[kode] == KelompokBroker.big,

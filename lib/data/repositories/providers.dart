@@ -20,6 +20,9 @@ import 'log_berita_repository_live.dart';
 import 'broker_lanjutan_repository.dart';
 import 'broker_lanjutan_repository_contoh.dart';
 import 'broker_lanjutan_repository_live.dart';
+import 'broker_master_repository.dart';
+import 'broker_master_repository_contoh.dart';
+import 'broker_master_repository_live.dart';
 import 'broker_repository.dart';
 import 'broker_repository_contoh.dart';
 import 'broker_repository_live.dart';
@@ -256,3 +259,12 @@ final orbitRepositoryProvider = Provider<OrbitRepository>((ref) {
 final penandaBeritaRepositoryProvider = Provider<PenandaBeritaRepository>(
   (ref) => PenandaBeritaRepository(ref.watch(supabaseClientProvider)),
 );
+
+/// Nama sekuritas per kode broker.
+final brokerMasterRepositoryProvider = Provider<BrokerMasterRepository>((ref) {
+  return switch (ref.watch(appConfigProvider).mode) {
+    ModeData.sample => const BrokerMasterRepositoryContoh(),
+    ModeData.live ||
+    null => BrokerMasterRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});

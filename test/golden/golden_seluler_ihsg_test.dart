@@ -228,7 +228,7 @@ void main() {
   });
 
   testWidgets('golden tab Detail HP', (tester) async {
-    await bukaDetail(tester, const Size(390, 4400));
+    await bukaDetail(tester, const Size(390, 5400));
     await expectLater(
       find.byType(ZyStockSeluler),
       matchesGoldenFile('goldens/seluler_detail_390.png'),
@@ -272,8 +272,26 @@ void main() {
     );
   });
 
+  testWidgets('golden Tambah broker HP', (tester) async {
+    await bukaDetail(tester, const Size(390, 5400));
+    final tombol = find.byTooltip('Tambah broker');
+    await tester.ensureVisible(tombol);
+    await tester.pumpAndSettle();
+    await tester.tap(tombol);
+    await tester.pumpAndSettle();
+    // Layar setinggi artboard supaya lembarnya sebanding.
+    tester.view.physicalSize =
+        const Size(390, 844) * tester.view.devicePixelRatio;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(ZyStockSeluler),
+      matchesGoldenFile('goldens/seluler_pilih_broker_390.png'),
+    );
+  });
+
   testWidgets('golden Berita saham HP', (tester) async {
-    await bukaDetail(tester, const Size(390, 4400));
+    await bukaDetail(tester, const Size(390, 5400));
     final tombol = find.textContaining(
       RegExp('^Lihat (semua [0-9]+ berita|per tanggal)'),
     );

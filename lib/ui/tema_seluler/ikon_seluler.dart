@@ -78,6 +78,9 @@ enum JenisIkon {
 
   /// Gembok: hanya baca.
   gembok,
+
+  /// Centang: baris terpilih.
+  centang,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -388,6 +391,12 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(9, 20)
         ..lineTo(4, 20)
         ..lineTo(4, 15),
+    ],
+    JenisIkon.centang => [
+      Path()
+        ..moveTo(5, 12.5)
+        ..lineTo(9.5, 17)
+        ..lineTo(19, 7.5),
     ],
     JenisIkon.gembok => [
       Path()..addRRect(

@@ -6,6 +6,14 @@ import '../../status/freshness_status.dart';
 import '../../chart/label_sumbu.dart';
 import 'seri_flow.dart';
 
+/// Peringatan keterbatasan klasifikasi (dokumen implementasi-tab-broker 4.3).
+const String catatanKelompokFlow =
+    'Big dan Ritel hanya dari broker terklasifikasi, jadi bukan net seluruh '
+    'pasar.';
+
+/// Keterangan bila ada hari yang barisnya kurang.
+const String catatanBarisTertangkap = 'Hari tak penuh: baris tertangkap saja';
+
 /// Status panel dari seri: `kosong` bila tidak ada satu hari pun berdata,
 /// `basi` bila hari terbaru tidak berdata, `sebagian` bila ada hari tidak
 /// lengkap, selain itu `segar`.

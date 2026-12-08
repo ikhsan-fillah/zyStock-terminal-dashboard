@@ -388,8 +388,12 @@ class SegmenSeluler<T> extends StatelessWidget {
     required this.onPilih,
     this.semantik,
     this.latar = WarnaSeluler.permukaan,
+    this.tersedia,
     super.key,
   });
+
+  /// Pilihan yang bisa ditekan; null berarti semua.
+  final bool Function(T)? tersedia;
 
   /// Isi segmen.
   final List<T> pilihan;
@@ -420,16 +424,17 @@ class SegmenSeluler<T> extends StatelessWidget {
             child: Semantics(
               container: true,
               button: true,
+              enabled: tersedia?.call(p) ?? true,
               selected: p == nilai,
               label: (semantik ?? label)(p),
               excludeSemantics: true,
-              onTap: () => onPilih(p),
+              onTap: (tersedia?.call(p) ?? true) ? () => onPilih(p) : null,
               child: Material(
                 color: p == nilai ? WarnaSeluler.teks : Colors.transparent,
                 shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: () => onPilih(p),
+                  onTap: (tersedia?.call(p) ?? true) ? () => onPilih(p) : null,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
                       minHeight: BentukSeluler.sentuhMinimum,
@@ -443,7 +448,9 @@ class SegmenSeluler<T> extends StatelessWidget {
                           berat: FontWeight.w700,
                           warna: p == nilai
                               ? WarnaSeluler.dasar
-                              : WarnaSeluler.teks2,
+                              : (tersedia?.call(p) ?? true)
+                              ? WarnaSeluler.teks2
+                              : WarnaSeluler.teks3.withValues(alpha: 0.5),
                         ),
                       ),
                     ),
