@@ -5,21 +5,8 @@ import '../../../core/idx/kode_saham.dart';
 import '../../../data/models/broker_models.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 
+export '../../../core/broker/mode_broker.dart';
 export '../../../core/format/format_ringkas.dart' show teksRingkas;
-
-/// Mode tabel broker: semua broker atau hanya broker asing.
-enum ModeBroker {
-  /// Semua broker.
-  semua('Semua broker'),
-
-  /// Hanya broker asing.
-  asing('Asing');
-
-  const ModeBroker(this.label);
-
-  /// Label tombol toggle.
-  final String label;
-}
 
 /// Lot tanpa tanda ("1.234"); null menjadi "-" (bukan 0).
 String teksLot(double? lot) =>
@@ -64,19 +51,6 @@ String tagRekonsiliasi(KualitasBroker k) {
 String tagAsing(KualitasBroker k) =>
     k.netAsingTerbaca == true ? 'Net asing terbaca' : 'Net asing belum ada';
 
-/// Baris tabel yang tampil untuk [mode]: semua baris, atau hanya yang
-/// `asing == true`. Penanda asing yang tidak diketahui (null) tidak dianggap
-/// asing, jadi tidak ikut mode Asing.
-List<BrokerRow> barisUntukMode(List<BrokerRow> baris, ModeBroker mode) =>
-    mode == ModeBroker.semua
-        ? baris
-        : [for (final b in baris) if (b.asing == true) b];
-
-/// Apakah [data] punya penanda asing sama sekali (minimal satu baris
-/// `asing != null`).
-bool punyaPenandaAsing(BrokerRingkasan data) =>
-    [...data.beli, ...data.jual].any((b) => b.asing != null);
-
 /// Keterangan di bawah panel menurut [keadaan].
 String keteranganBroker(
   KeadaanBroker keadaan, {
@@ -101,14 +75,14 @@ String keteranganBroker(
       return 'Koleksi dimulai ulang 18 Nov 2026. Data broker $nama belum '
           'masuk, jadi semua nilai ditulis "-".'
           '${brokerCollect == null ? ' Penanda watchlist broker (kolom '
-              'broker_collect) belum ada di database, jadi belum bisa '
-              'dibedakan dari saham yang memang tidak dikoleksi '
-              '(docs/permintaan-skema.md B5).' : ''}';
+                    'broker_collect) belum ada di database, jadi belum bisa '
+                    'dibedakan dari saham yang memang tidak dikoleksi '
+                    '(docs/permintaan-skema.md B5).' : ''}';
     case KeadaanBroker.bukanWatchlist:
       return isIndeks(kode)
           ? '$nama adalah indeks dan tidak punya data broker. Kolom ditulis "-".'
           : 'Saham ini tidak ada di watchlist broker, jadi tidak dikumpulkan '
-              'datanya. Kolom ditulis "-". Tampilan sengaja sama dengan '
-              'saham lain.';
+                'datanya. Kolom ditulis "-". Tampilan sengaja sama dengan '
+                'saham lain.';
   }
 }

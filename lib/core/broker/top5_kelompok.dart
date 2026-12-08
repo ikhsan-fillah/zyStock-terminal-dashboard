@@ -7,6 +7,10 @@
 /// broker net jual, sehingga lot satu baris adalah net broker itu.
 library;
 
+/// Peringatan bila ringkasan broker hanya sebagian terbaca.
+const String peringatanSebagian =
+    'Broker yang terbaca belum semua: urutan top 5 bisa berubah.';
+
 /// Kelompok broker pada bar chart.
 enum KelompokBroker {
   /// Broker berkelompok big player.
@@ -59,6 +63,14 @@ class HasilTop5 {
 
   /// Banyaknya broker yang masuk top 5 beli dan jual (paling banyak [n]).
   final int jumlahBeli, jumlahJual;
+
+  /// Net kelompok [k] dalam lot bulat, atau null bila tidak ada broker kelompok
+  /// itu di top 5 (ditulis "-", bukan 0). Aturan yang sama dengan kesimpulan di
+  /// Detail desktop.
+  double? netAda(KelompokBroker k) =>
+      beliPerKelompok[k]!.isEmpty && jualPerKelompok[k]!.isEmpty
+      ? null
+      : netPerKelompok[k]!.roundToDouble();
 
   /// Tidak ada baris yang bisa dihitung (tampilan kosong, bukan nol).
   bool get kosong => jumlahBeli == 0 && jumlahJual == 0;

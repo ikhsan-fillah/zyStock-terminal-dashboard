@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/berita/hari_bursa.dart';
 import '../../../core/broker/cakupan_hari.dart';
+import '../../../core/broker/sel_net.dart';
 import '../../../core/format/format_angka.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../data/models/broker_models.dart';
@@ -17,39 +17,7 @@ import '../../../bersama/saham_terpilih.dart';
 import '../../utama/data_utama.dart';
 import 'data_broker.dart';
 
-/// Satu sel hari pada grafik net per hari.
-typedef SelNet = ({DateTime tanggal, NetHarianBroker? data});
-
-/// Menyusun sel untuk [hari] hari bursa berakhir pada [acuan]. Hari tanpa
-/// data menjadi sel kosong (bolong), bukan net 0.
-List<SelNet> susunSelNet(List<NetHarianBroker> data, DateTime acuan, int hari) {
-  final peta = {
-    for (final d in data)
-      DateTime.utc(d.tanggal.year, d.tanggal.month, d.tanggal.day): d,
-  };
-  return [
-    for (final t in hariBursaTerakhir(acuan, hari)) (tanggal: t, data: peta[t]),
-  ];
-}
-
-/// Sel yang digambar: mulai dari hari berdata pertama, supaya hari sebelum
-/// pengambilan data dimulai tidak menjadi deretan kolom kosong. Hari bolong
-/// sesudahnya tetap ada (○). Tanpa satu pun data, semua sel dikembalikan.
-/// USULAN (26 Nov 2026).
-List<SelNet> selTampil(List<SelNet> sel) {
-  final i = sel.indexWhere((s) => s.data != null);
-  return i <= 0 ? sel : sel.sublist(i);
-}
-
-/// Apakah [s] hari janggal pada grafik yang membaca [janggal] (✕, tidak
-/// dihitung). Hari janggal tidak dianggap terisi.
-bool selJanggal(SelNet s, bool Function(NetHarianBroker) janggal) =>
-    s.data != null && janggal(s.data!);
-
-/// Status panel dari cakupan: kosong, sebagian, atau segar.
-FreshnessStatus statusNetPerHari(CakupanHari c) => c.kosong
-    ? FreshnessStatus.kosong
-    : (c.sebagian ? FreshnessStatus.sebagian : FreshnessStatus.segar);
+export '../../../core/broker/sel_net.dart';
 
 /// Panel "Broker · net per hari" (Detail, N6). Rentang 15H atau 30H hari
 /// bursa. Net semua dijumlahkan app dari ringkasan broker (K2). Net asing butuh

@@ -17,9 +17,7 @@ import '../../../bersama/saham_terpilih.dart';
 import 'data_broker.dart';
 import 'rentang_broker.dart';
 
-/// Peringatan bila ringkasan broker hanya sebagian terbaca.
-const String peringatanSebagian =
-    'Broker yang terbaca belum semua: urutan top 5 bisa berubah.';
+export '../../../core/broker/top5_kelompok.dart' show peringatanSebagian;
 
 /// Teks net lot bertanda dengan simbol arah, mis. "▲ +1.234 lot". Nol
 /// sungguhan ditulis "◆ 0 lot".
