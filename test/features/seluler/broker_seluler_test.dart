@@ -228,7 +228,8 @@ void main() {
   testWidgets('urutan panel dan isi untuk saham ber-B', (tester) async {
     await _buka(tester);
     await _tampilkan(tester, find.text('Lebih dalam'));
-    expect(find.text('Teknikal saham'), findsNothing);
+    // Segmen kedua ada, tetapi Broker yang terpilih.
+    expect(find.text('Teknikal saham'), findsOneWidget);
 
     await _tampilkan(tester, find.byType(BrokerSummaryHp));
     expect(find.textContaining('Latest, data '), findsOneWidget);

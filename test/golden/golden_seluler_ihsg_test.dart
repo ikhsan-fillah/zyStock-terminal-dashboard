@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/seluler/data_teknikal_hp.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/seluler/detail_saham.dart';
 import 'package:zystock/bersama/data_status.dart' show waktuSekarangProvider;
@@ -138,6 +139,19 @@ void main() {
     await tester.pumpAndSettle();
     return wadah;
   }
+
+  testWidgets('golden Teknikal saham HP', (tester) async {
+    await bukaDetail(tester, const Size(390, 7900));
+    ProviderScope.containerOf(tester.element(find.byType(LayarDetailSeluler)))
+        .read(bagianDetailProvider.notifier)
+        .pilih(BagianDetail.teknikal);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(LayarDetailSeluler),
+      matchesGoldenFile('goldens/seluler_teknikal_390.png'),
+    );
+  });
 
   testWidgets('golden tab Detail HP', (tester) async {
     await bukaDetail(tester, const Size(390, 3400));

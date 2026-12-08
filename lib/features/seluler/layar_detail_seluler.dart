@@ -1,7 +1,7 @@
 /// Tab Detail (artboard 3): kepala saham, chart candle, strip analisa swing,
-/// "Lebih dalam" (Broker), dan sinyal ML. Teknikal ringkas dan segmen Teknikal
-/// saham disembunyikan sampai A8; broker flow di A12 dan berita di A11. IHSG
-/// tidak punya broker dan prediksi.
+/// teknikal ringkas, "Lebih dalam" (Broker atau Teknikal saham, artboard 13),
+/// dan sinyal ML. Broker flow di A12 dan berita di A11. IHSG tidak punya
+/// teknikal per saham, broker, dan prediksi (sama dengan desktop).
 library;
 
 import 'package:flutter/material.dart';
@@ -33,6 +33,7 @@ import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import 'data_detail.dart';
 import 'data_ihsg_seluler.dart';
+import 'data_teknikal_hp.dart';
 import 'halaman_tab.dart';
 import 'kartu_chart.dart';
 import 'komponen_ihsg.dart';
@@ -43,15 +44,39 @@ import 'panel_big_ritel_hp.dart';
 import 'panel_broker_summary_hp.dart';
 import 'panel_ml_hp.dart';
 import 'panel_net_harian_hp.dart';
+import 'panel_teknikal_ringkas_hp.dart';
+import 'panel_teknikal_saham_hp.dart';
 import 'rute_seluler.dart';
 
 /// Tab Detail.
-class LayarDetailSeluler extends ConsumerWidget {
+class LayarDetailSeluler extends ConsumerStatefulWidget {
   /// Membuat tab.
   const LayarDetailSeluler({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LayarDetailSeluler> createState() => _LayarDetailState();
+}
+
+class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
+  final _kunciLebihDalam = GlobalKey();
+
+  /// Dari kartu ringkas: pilih Teknikal saham lalu gulir ke sana.
+  void _lihatTeknikal() {
+    ref.read(bagianDetailProvider.notifier).pilih(BagianDetail.teknikal);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final tujuan = _kunciLebihDalam.currentContext;
+      if (!mounted || tujuan == null) return;
+      Scrollable.ensureVisible(
+        tujuan,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 250),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final kode = ref.watch(sahamTerpilihProvider);
     final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
     final hasil = ref.watch(dataDetailProvider(kode));
@@ -59,6 +84,7 @@ class LayarDetailSeluler extends ConsumerWidget {
     final sekarang = ref.watch(waktuSekarangProvider);
     final swing = ref.watch(swingDetailProvider(kode));
     final swingGagal = ref.watch(swingTerbaruProvider(kode)).hasError;
+    final bagian = ref.watch(bagianDetailProvider);
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
     // Saham tidak ber-B: cukup satu kartu "dimatikan" di Broker summary.
@@ -134,14 +160,23 @@ class LayarDetailSeluler extends ConsumerWidget {
         else if (swingGagal)
           KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
         if (!isIndeks(kode)) ...[
-          const _LebihDalam(),
+          TeknikalRingkasHp(
+            key: ValueKey('ringkas-$kode'),
+            kode: kode,
+            onLihat: _lihatTeknikal,
+          ),
+          _LebihDalam(key: _kunciLebihDalam),
           // Kunci per saham: keadaan panel tidak terbawa ke saham lain.
-          BrokerSummaryHp(key: ValueKey('summary-$kode'), kode: kode),
-          if (!brokerMati) ...[
-            KategoriBigRitelHp(key: ValueKey('kategori-$kode'), kode: kode),
-            if (ref.watch(brokerCollectProvider(kode)) == true)
-              BigVsRitelHp(key: ValueKey('big-$kode'), kode: kode),
-            NetHarianHp(key: ValueKey('net-$kode'), kode: kode),
+          if (bagian == BagianDetail.teknikal)
+            TeknikalSahamHp(key: ValueKey('teknikal-$kode'), kode: kode)
+          else ...[
+            BrokerSummaryHp(key: ValueKey('summary-$kode'), kode: kode),
+            if (!brokerMati) ...[
+              KategoriBigRitelHp(key: ValueKey('kategori-$kode'), kode: kode),
+              if (ref.watch(brokerCollectProvider(kode)) == true)
+                BigVsRitelHp(key: ValueKey('big-$kode'), kode: kode),
+              NetHarianHp(key: ValueKey('net-$kode'), kode: kode),
+            ],
           ],
           SinyalMlHp(key: ValueKey('ml-$kode'), kode: kode),
         ],
@@ -150,21 +185,21 @@ class LayarDetailSeluler extends ConsumerWidget {
   }
 }
 
-/// "Lebih dalam". Teknikal saham menyusul di A8, jadi baru ada Broker.
-class _LebihDalam extends StatelessWidget {
-  const _LebihDalam();
+/// "Lebih dalam": pilih satu (K11).
+class _LebihDalam extends ConsumerWidget {
+  const _LebihDalam({super.key});
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const JudulBroker('Lebih dalam'),
+      const JudulBroker('Lebih dalam', kanan: TagSeluler('pilih satu')),
       const SizedBox(height: 12),
-      SegmenSeluler<String>(
-        pilihan: const ['Broker'],
-        nilai: 'Broker',
-        label: (s) => s,
-        onPilih: (_) {},
+      SegmenSeluler<BagianDetail>(
+        pilihan: BagianDetail.values,
+        nilai: ref.watch(bagianDetailProvider),
+        label: (b) => b.label,
+        onPilih: ref.read(bagianDetailProvider.notifier).pilih,
       ),
     ],
   );

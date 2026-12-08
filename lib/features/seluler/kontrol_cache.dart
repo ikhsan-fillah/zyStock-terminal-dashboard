@@ -19,7 +19,10 @@ import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import '../watchlist/data_universe.dart' show universeMentahProvider;
+import '../teknikal_saham/data_teknikal_saham.dart'
+    show memoTeknikalSahamProvider;
 import 'data_detail.dart';
+import 'data_teknikal_hp.dart';
 import 'data_tab_ihsg.dart';
 
 /// Yang perlu diketahui UI tentang cache.
@@ -106,6 +109,8 @@ void akhiriSesiData(ProviderContainer wadah) {
     wadah.invalidate(swingDasarProvider);
     wadah.invalidate(swingStatusDasarProvider);
     wadah.invalidate(dataDetailProvider);
+    wadah.invalidate(memoTeknikalSahamProvider);
+    wadah.invalidate(hasilTeknikalHpProvider);
     _buangDataBrokerDanMl(wadah);
     _buangDataTabIhsg(wadah);
   } on StateError {
