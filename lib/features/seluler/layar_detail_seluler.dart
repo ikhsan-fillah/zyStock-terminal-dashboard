@@ -1,11 +1,42 @@
-/// Tab Detail saham terpilih. Isinya dikerjakan di A6.
+/// Tab Detail (artboard 3): kepala saham, chart candle, dan strip analisa
+/// swing. Teknikal ringkas dan segmen "Lebih dalam" (Broker, Teknikal saham)
+/// disembunyikan sampai isinya ada (A7, A8).
 library;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../bersama/data_status.dart' show waktuSekarangProvider;
+import '../../bersama/saham_terpilih.dart';
+import '../../core/config/app_config.dart';
+import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
+import '../../core/idx/kode_saham.dart';
+import '../../core/seluler/detail_saham.dart';
+import '../../core/seluler/waktu_wib.dart';
+import '../../core/status/freshness_status.dart';
+import '../../data/models/swing_analisa.dart' show ArahSwing;
+import '../../data/repositories/providers.dart';
+import '../../data/seluler/lapisan_cache.dart';
+import '../../ui/tema_seluler/bentuk_seluler.dart';
+import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/ikon_seluler.dart';
+import '../../ui/tema_seluler/komponen_seluler.dart';
+import '../../ui/tema_seluler/penanda_arah.dart';
+import '../../ui/tema_seluler/warna_seluler.dart';
+import '../swing/data_swing.dart';
+import '../utama/data_utama.dart';
+import 'aksi_kepala.dart';
+import 'data_detail.dart';
+import 'data_ihsg_seluler.dart';
 import 'halaman_tab.dart';
-import 'teks_saham_terpilih.dart';
+import 'kartu_chart.dart';
+import 'komponen_ihsg.dart';
+import 'kontrol_cache.dart';
+import 'layar_chart_penuh.dart';
+import 'lembar_cari.dart';
+import 'rute_seluler.dart';
 
 /// Tab Detail.
 class LayarDetailSeluler extends ConsumerWidget {
@@ -13,11 +44,302 @@ class LayarDetailSeluler extends ConsumerWidget {
   const LayarDetailSeluler({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => HalamanTab(
-    judul: 'Detail',
-    keterangan: teksSahamTerpilih(ref),
-    bagian: const [
-      KartuBelumDikerjakan('Isi tab Detail dikerjakan di tahap A6.'),
-    ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kode = ref.watch(sahamTerpilihProvider);
+    final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
+    final hasil = ref.watch(dataDetailProvider(kode));
+    final segar = ref.watch(kesegaranProvider(kode));
+    final sekarang = ref.watch(waktuSekarangProvider);
+    final swing = ref.watch(swingDetailProvider(kode));
+    final swingGagal = ref.watch(swingTerbaruProvider(kode)).hasError;
+    void coba() =>
+        segarkanSemua(ProviderScope.containerOf(context, listen: false));
+
+    // Data saham lain tidak pernah ditampilkan di bawah kode yang baru.
+    final nilai = hasil.value?.data.kode == kode ? hasil.value : null;
+    final ringkasan = nilai == null
+        ? null
+        : ringkasIhsg(nilai.data.bar, segar.value, sekarang);
+
+    return HalamanTab(
+      judul: 'Detail',
+      kepalaKhusus: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _TombolGanti(onTekan: () => bukaLembarCari(context)),
+              ),
+              const SizedBox(width: 8),
+              const TombolRingkasan(),
+              const SizedBox(width: 8),
+              const TombolPengaturan(),
+            ],
+          ),
+          if (contoh)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: TagSeluler('Data contoh'),
+            ),
+        ],
+      ),
+      bagian: [
+        KepalaSaham(
+          kode: kode,
+          ringkasan: ringkasan,
+          memuat: nilai == null && hasil.isLoading,
+        ),
+        if (nilai == null && hasil.hasError && !hasil.isLoading)
+          KartuKeadaan(
+            jenisGagal(hasil.error!) == JenisGagal.offline
+                ? 'Tidak ada koneksi dan belum ada simpanan untuk saham ini.'
+                : 'Data harga belum bisa dimuat.',
+            onCoba: coba,
+          )
+        else if (nilai == null)
+          const KartuTunggu(tinggi: 320)
+        else if (nilai.data.kosong)
+          const KartuKeadaan(
+            'Belum ada data harga untuk saham ini.',
+            judul: 'Belum ada data',
+          )
+        else
+          KartuChart(
+            hasil: nilai,
+            label: labelChart(nilai.data),
+            swing: swing,
+            memuatLagi:
+                hasil.isLoading &&
+                jumlahBarDetail(ref.watch(jumlahBarDetailProvider), kode) !=
+                    nilai.diminta,
+            gagalMuatLagi: hasil.hasError && !hasil.isLoading,
+            onCoba: () => ref.invalidate(dataDetailProvider(kode)),
+            onPenuh: () => context.push(rutChartSeluler),
+          ),
+        if (swing != null)
+          StripSwing(swing: swing, tutup: ringkasan?.tutup)
+        else if (swingGagal)
+          KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
+      ],
+    );
+  }
+}
+
+/// Pil "Ganti saham".
+class _TombolGanti extends StatelessWidget {
+  const _TombolGanti({required this.onTekan});
+
+  final VoidCallback onTekan;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    label: 'Ganti saham',
+    excludeSemantics: true,
+    onTap: onTekan,
+    child: Material(
+      color: WarnaSeluler.permukaan,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTekan,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: BentukSeluler.sentuhMinimum,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const IkonSeluler(
+                  JenisIkon.cari,
+                  ukuran: 20,
+                  warna: WarnaSeluler.teks2,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Ganti saham',
+                    style: HurufSeluler.isi(
+                      15,
+                      berat: FontWeight.w700,
+                      warna: WarnaSeluler.teks2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
   );
+}
+
+/// Nama, kode, harga, perubahan, status, dan tanggal data.
+class KepalaSaham extends StatelessWidget {
+  /// Membuat kepala. [ringkasan] null = data belum ada.
+  const KepalaSaham({
+    required this.kode,
+    required this.ringkasan,
+    this.memuat = false,
+    super.key,
+  });
+
+  /// Kode saham atau IHSG.
+  final String kode;
+
+  /// Angka dan status.
+  final RingkasanIhsg? ringkasan;
+
+  /// Masih dimuat.
+  final bool memuat;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = ringkasan;
+    final indeks = isIndeks(kode);
+    final tanggal = r?.tanggal;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          // Nama emiten belum ada sumbernya di data (PERLU DICEK).
+          indeks ? 'Indeks Harga Saham Gabungan' : 'Nama emiten $teksKosong',
+          style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            header: true,
+            child: Text(labelKode(kode), style: HurufSeluler.judul(72)),
+          ),
+        ),
+        Wrap(
+          spacing: 14,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              formatHargaKode(kode, r?.tutup),
+              style: HurufSeluler.judul(40),
+            ),
+            if (r != null)
+              TeksPerubahan(
+                persen: r.persen,
+                selisih: r.selisih,
+                digitSelisih: indeks ? 2 : 0,
+                ukuran: 17,
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (memuat)
+          Text(
+            'Memuat…',
+            style: HurufSeluler.isi(13, warna: WarnaSeluler.teks2),
+          )
+        else
+          Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TagStatus(r?.status ?? FreshnessStatus.kosong),
+              Text(
+                tanggal == null
+                    ? 'Tanggal data $teksKosong'
+                    : 'Tutup ${tanggalBursaPanjang(tanggal)}',
+                style: HurufSeluler.isi(13, warna: WarnaSeluler.teks2),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// Strip analisa swing (kunyit). Tautan ke Rincian menyusul di A9.
+class StripSwing extends StatelessWidget {
+  /// Membuat strip.
+  const StripSwing({required this.swing, required this.tutup, super.key});
+
+  /// Analisa dan statusnya.
+  final SwingDetail swing;
+
+  /// Harga tutup untuk jarak ke level.
+  final double? tutup;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = swing.analisa;
+    final pantau = pantauDetail(swing, tutup);
+    final judul = switch (swing.status) {
+      StatusSwingMemuat() =>
+        '${judulStripSwing(a.arah, null).split(',').first}'
+            ', memuat status',
+      StatusSwingGalat() =>
+        '${judulStripSwing(a.arah, null).split(',').first}'
+            ', status gagal dibaca',
+      _ => judulStripSwing(a.arah, pantau.status),
+    };
+    final keterangan = switch (swing.status) {
+      StatusSwingAda() => keteranganStripSwing(pantau),
+      _ => teksKosong,
+    };
+    final ikon = switch (a.arah) {
+      ArahSwing.naik => JenisIkon.trenNaik,
+      ArahSwing.turun => JenisIkon.trenTurun,
+      ArahSwing.sideways => JenisIkon.netral,
+      null => null,
+    };
+    return MergeSemantics(
+      child: KartuSeluler(
+        warna: WarnaSeluler.kunyit,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Analisa swing, ${a.tanggal.day} '
+              '${namaBulanSingkat(a.tanggal.month)}',
+              style: HurufSeluler.isi(
+                15,
+                berat: FontWeight.w700,
+                warna: WarnaSeluler.dasar,
+              ),
+            ),
+            Row(
+              children: [
+                if (ikon != null) ...[
+                  IkonSeluler(
+                    ikon,
+                    ukuran: 24,
+                    tebal: 2.8,
+                    warna: WarnaSeluler.dasar,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    judul,
+                    style: HurufSeluler.judul(24, warna: WarnaSeluler.dasar),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              keterangan,
+              style: HurufSeluler.isi(
+                15,
+                berat: FontWeight.w600,
+                warna: WarnaSeluler.dasar,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

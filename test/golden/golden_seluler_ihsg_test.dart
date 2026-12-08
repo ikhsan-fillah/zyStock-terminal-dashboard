@@ -1,11 +1,13 @@
-// Golden app HP dengan data contoh: tab IHSG halaman penuh (artboard 2) dan
-// Saring saham (artboard 18). Tingginya dibuat panjang supaya seluruh daftar
-// tergambar.
+// Golden app HP dengan data contoh: tab IHSG (artboard 2), Saring saham (18),
+// tab Detail (3), lembar cari (7), dan chart layar penuh (8).
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/core/seluler/detail_saham.dart';
 import 'package:zystock/bersama/data_status.dart' show waktuSekarangProvider;
 import 'package:zystock/core/broker/kategori_broker.dart';
 import 'package:zystock/data/models/watchlist_item.dart';
@@ -14,6 +16,8 @@ import 'package:zystock/data/repositories/kategori_broker_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository.dart';
 import 'package:zystock/features/seluler/app_seluler.dart';
+import 'package:zystock/features/seluler/data_detail.dart';
+import 'package:zystock/features/seluler/layar_detail_seluler.dart';
 import 'package:zystock/features/seluler/panel_saring_ihsg.dart';
 
 import '../features/seluler/pasang_seluler.dart';
@@ -94,6 +98,71 @@ void main() {
     await expectLater(
       find.byType(ZyStockSeluler),
       matchesGoldenFile('goldens/seluler_saring_390.png'),
+    );
+  });
+
+  Future<ProviderContainer> bukaDetail(WidgetTester tester, Size ukuran) async {
+    await pasangSeluler(
+      tester,
+      ukuran: ukuran,
+      overrides: [
+        waktuSekarangProvider.overrideWith(
+          (ref) => DateTime.utc(2026, 11, 17, 13),
+        ),
+      ],
+    );
+    await tester.tap(tombolTab('Detail'));
+    await tester.pumpAndSettle();
+    final wadah = ProviderScope.containerOf(
+      tester.element(find.byType(LayarDetailSeluler)),
+    );
+    wadah.read(sahamTerpilihProvider.notifier).pilih('BBCA');
+    await tester.pumpAndSettle();
+    return wadah;
+  }
+
+  testWidgets('golden tab Detail HP', (tester) async {
+    await bukaDetail(tester, const Size(390, 1250));
+    await expectLater(
+      find.byType(ZyStockSeluler),
+      matchesGoldenFile('goldens/seluler_detail_390.png'),
+    );
+  });
+
+  testWidgets('golden lembar cari HP', (tester) async {
+    await bukaDetail(tester, const Size(390, 844));
+    await tester.tap(find.bySemanticsLabel('Ganti saham'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'B');
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ZyStockSeluler),
+      matchesGoldenFile('goldens/seluler_cari_390.png'),
+    );
+  });
+
+  testWidgets('golden chart layar penuh HP', (tester) async {
+    final wadah = await bukaDetail(tester, const Size(844, 390));
+    wadah
+        .read(konfigDetailProvider.notifier)
+        .atur(konfigAwalHp.salin(sr: true));
+    wadah
+        .read(jendelaDetailProvider.notifier)
+        .atur(const JendelaChart(lebar: 90));
+    await tester.pumpAndSettle();
+    final tombol = find.bySemanticsLabel('Chart layar penuh');
+    await tester.scrollUntilVisible(
+      tombol,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(tester.element(tombol), alignment: 0.3);
+    await tester.pumpAndSettle();
+    await tester.tap(tombol);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ZyStockSeluler),
+      matchesGoldenFile('goldens/seluler_chart_844.png'),
     );
   });
 }

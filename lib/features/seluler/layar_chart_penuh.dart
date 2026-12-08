@@ -1,0 +1,180 @@
+/// Chart layar penuh (artboard 8). Orientasi tidak dikunci: miring memakai
+/// kolom angka di kiri, tegak menaruhnya di atas.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../bersama/saham_terpilih.dart';
+import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
+import '../../core/idx/kode_saham.dart';
+import '../../core/seluler/detail_saham.dart';
+import '../../ui/tema_seluler/bentuk_seluler.dart';
+import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/ikon_seluler.dart';
+import '../../ui/tema_seluler/komponen_seluler.dart';
+import '../../ui/tema_seluler/warna_seluler.dart';
+import '../utama/chart/data_chart.dart';
+import 'data_detail.dart';
+import 'grafik_candle.dart';
+import 'kartu_chart.dart';
+import 'komponen_ihsg.dart';
+import 'rute_seluler.dart';
+
+/// Pilihan rentang layar penuh: label dan banyak candle.
+const List<(String, int)> rentangPenuhHp = [
+  ('60H', 60),
+  ('90H', 90),
+  ('1T', 250),
+];
+
+/// Ringkasan chart untuk pembaca layar.
+String labelChart(DataChart d) {
+  final i = d.jumlah - 1;
+  final t = d.kosong ? null : d.bar[i].tradeDate;
+  return ringkasanPembacaLayar(
+    label: labelKode(d.kode),
+    harga: formatHargaKode(d.kode, d.kosong ? null : d.bar[i].close),
+    persen: d.kosong ? null : d.perubahanPersen(i),
+    tanggal: t == null ? teksKosong : '${t.day} ${namaBulanSingkat(t.month)}',
+  );
+}
+
+/// Layar penuh chart saham terpilih.
+class LayarChartPenuh extends ConsumerWidget {
+  /// Membuat layar.
+  const LayarChartPenuh({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kode = ref.watch(sahamTerpilihProvider);
+    final hasil = ref.watch(dataDetailProvider(kode)).value;
+    final swing = ref.watch(swingDetailProvider(kode));
+    final konfig = ref.watch(konfigDetailProvider);
+    final jendela = ref.watch(jendelaDetailProvider);
+    final data = hasil?.data;
+    final zona = teksZonaEntry(swing);
+    final gayaZona = HurufSeluler.isi(13, berat: FontWeight.w700);
+
+    final tutup = TombolBulat(
+      ikon: JenisIkon.silang,
+      label: 'Tutup chart layar penuh',
+      onTekan: () =>
+          context.canPop() ? context.pop() : context.go(rutDetailSeluler),
+    );
+    final nama = Text(labelKode(kode), style: HurufSeluler.judul(28));
+    final kontrol = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final (label, lebar) in rentangPenuhHp)
+          TombolIndikator(
+            label: label,
+            nyala: jendela.lebar == lebar && jendela.geser == 0,
+            onTekan: () => ref
+                .read(jendelaDetailProvider.notifier)
+                .atur(JendelaChart(lebar: lebar)),
+          ),
+        TombolIndikator(
+          label: 'MA',
+          nyala: konfig.ma20 || konfig.ma50,
+          onTekan: () {
+            final nyala = !(konfig.ma20 || konfig.ma50);
+            ref
+                .read(konfigDetailProvider.notifier)
+                .atur(konfig.salin(ma20: nyala, ma50: nyala));
+          },
+        ),
+        TombolIndikator(
+          label: 'MACD',
+          nyala: konfig.macd,
+          onTekan: () => ref
+              .read(konfigDetailProvider.notifier)
+              .atur(konfig.salin(macd: !konfig.macd)),
+        ),
+        TombolIndikator(
+          label: 'Stoch',
+          nyala: konfig.rsi,
+          onTekan: () => ref
+              .read(konfigDetailProvider.notifier)
+              .atur(konfig.salin(rsi: !konfig.rsi)),
+        ),
+      ],
+    );
+    final chart = hasil == null || data!.kosong
+        ? const Center(child: KartuKeadaan('Belum ada data harga.'))
+        : GrafikCandle(hasil: hasil, label: labelChart(data), swing: swing);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(BentukSeluler.tepi),
+          child: LayoutBuilder(
+            builder: (context, batas) {
+              if (batas.maxWidth > batas.maxHeight) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: teksBesar(context) ? 150 : 112,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            tutup,
+                            const SizedBox(height: 10),
+                            FittedBox(child: nama),
+                            const SizedBox(height: 8),
+                            if (data != null) OhlcDetail(data, tegak: true),
+                            if (zona != null) ...[
+                              const SizedBox(height: 8),
+                              Text(zona, style: gayaZona),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          kontrol,
+                          const SizedBox(height: 8),
+                          Expanded(child: chart),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      tutup,
+                      const SizedBox(width: 12),
+                      Flexible(child: nama),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (data != null) OhlcDetail(data),
+                  if (zona != null) Text(zona, style: gayaZona),
+                  const SizedBox(height: 8),
+                  kontrol,
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ColoredBox(color: WarnaSeluler.dasar, child: chart),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

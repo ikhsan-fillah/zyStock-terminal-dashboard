@@ -1,0 +1,180 @@
+/// Chart candle dengan gerakan sentuh: geser menggulir waktu, cubit zoom, tekan
+/// lama lalu geser untuk garis silang, ketuk dua kali kembali ke awal. Kotak
+/// OHLC ada di luar chart (tidak tertutup jari).
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../bersama/saham_terpilih.dart';
+import '../../core/chart/rentang_chart.dart';
+import '../../core/seluler/detail_saham.dart';
+import '../utama/chart/scene_chart.dart';
+import 'data_detail.dart';
+import 'pelukis_candle.dart';
+
+/// Bar yang sedang ditunjuk garis silang (indeks di data), null bila tidak ada.
+class SilangDetailNotifier extends Notifier<int?> {
+  @override
+  int? build() {
+    ref.watch(sahamTerpilihProvider);
+    return null;
+  }
+
+  /// Memasang atau menghapus garis silang.
+  void atur(int? indeks) => state = indeks;
+}
+
+/// Bar di bawah garis silang.
+final silangDetailProvider = NotifierProvider<SilangDetailNotifier, int?>(
+  SilangDetailNotifier.new,
+);
+
+/// Chart candle satu saham, selebar dan setinggi induknya.
+class GrafikCandle extends ConsumerStatefulWidget {
+  /// Membuat chart.
+  const GrafikCandle({
+    required this.hasil,
+    required this.label,
+    this.swing,
+    super.key,
+  });
+
+  /// Bar dan indikator.
+  final DataDetail hasil;
+
+  /// Ringkasan untuk pembaca layar.
+  final String label;
+
+  /// Analisa swing untuk garis level.
+  final SwingDetail? swing;
+
+  @override
+  ConsumerState<GrafikCandle> createState() => _GrafikCandleState();
+}
+
+class _GrafikCandleState extends ConsumerState<GrafikCandle> {
+  JendelaChart _mulai = const JendelaChart();
+  double _fokus = 0;
+  SceneChart? _scene;
+
+  /// Meminta bar lama bila jendela sudah dekat ujung kiri.
+  void _muatLagi(JendelaChart jendela) {
+    final h = widget.hasil;
+    if (!perluBarLama(
+      jendela,
+      terisi: h.data.jumlah,
+      diterima: h.diterima,
+      diminta: h.diminta,
+    )) {
+      return;
+    }
+    // Hanya bila belum ada permintaan yang sedang berjalan.
+    final peta = ref.read(jumlahBarDetailProvider);
+    if (jumlahBarDetail(peta, h.data.kode) != h.diminta) return;
+    ref.read(jumlahBarDetailProvider.notifier).tambah(h.data.kode);
+  }
+
+  void _gerak(ScaleUpdateDetails d) {
+    final scene = _scene;
+    if (scene == null || scene.lebarPlot <= 0) return;
+    final total = widget.hasil.data.jumlah;
+    var jendela = _mulai;
+    if (d.pointerCount > 1) {
+      jendela = jendela.cubit(
+        d.scale,
+        posisi: _fokus / scene.lebarPlot,
+        total: total,
+      );
+    }
+    final slot = scene.lebarPlot / jendela.lebar;
+    // Geser ke kanan memperlihatkan bar yang lebih lama.
+    jendela = jendela.geserSebanyak(
+      ((d.localFocalPoint.dx - _fokus) / slot).round(),
+      total,
+    );
+    ref.read(jendelaDetailProvider.notifier).atur(jendela);
+    _muatLagi(jendela);
+  }
+
+  void _silang(Offset titik) {
+    final scene = _scene;
+    if (scene == null || scene.jumlah == 0) return;
+    final i = scene.petaX.indeksDariX(
+      titik.dx.clamp(0, scene.lebarPlot - 0.01),
+    );
+    if (i != null) {
+      ref.read(silangDetailProvider.notifier).atur(scene.global(i));
+    }
+  }
+
+  void _lepasSilang() => ref.read(silangDetailProvider.notifier).atur(null);
+
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.hasil.data;
+    final jendela = ref.watch(jendelaDetailProvider).jepit(data.jumlah);
+    final KonfigChart konfig = ref.watch(konfigDetailProvider);
+    final silang = ref.watch(silangDetailProvider);
+    // Mis. cubit sampai 1 tahun lalu data baru datang.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _muatLagi(jendela);
+    });
+    return Semantics(
+      container: true,
+      image: true,
+      label: widget.label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onScaleStart: (d) {
+          _mulai = ref.read(jendelaDetailProvider).jepit(data.jumlah);
+          _fokus = d.localFocalPoint.dx;
+        },
+        onScaleUpdate: _gerak,
+        onLongPressStart: (d) {
+          HapticFeedback.selectionClick();
+          _silang(d.localPosition);
+        },
+        onLongPressMoveUpdate: (d) => _silang(d.localPosition),
+        onLongPressEnd: (_) => _lepasSilang(),
+        onLongPressCancel: _lepasSilang,
+        onDoubleTap: () => ref.read(jendelaDetailProvider.notifier).awal(),
+        child: LayoutBuilder(
+          builder: (context, batas) {
+            final analisa = widget.swing?.analisa;
+            final scene = SceneChart.buat(
+              data: data,
+              rentang: RentangChart.h60,
+              konfig: konfig,
+              ukuran: batas.biggest,
+              jumlahBar: jendela.lebar,
+              geser: jendela.geser,
+              // Level swing ikut rentang hanya saat bar terbaru terlihat.
+              ikutRentang: jendela.geser == 0 ? levelSwing(analisa) : const [],
+            );
+            _scene = scene;
+            final i = silang == null ? null : silang - scene.awal;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: PelukisCandle(
+                      scene: scene,
+                      swing: analisa,
+                      skalaTeks: MediaQuery.textScalerOf(context),
+                    ),
+                  ),
+                ),
+                if (i != null && i >= 0 && i < scene.jumlah)
+                  CustomPaint(painter: PelukisSilang(scene, i)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

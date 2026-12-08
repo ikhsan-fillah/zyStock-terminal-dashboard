@@ -19,6 +19,7 @@ import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import '../watchlist/data_universe.dart' show universeMentahProvider;
+import 'data_detail.dart';
 import 'data_tab_ihsg.dart';
 
 /// Yang perlu diketahui UI tentang cache.
@@ -73,6 +74,10 @@ void bacaUlangKunci(WidgetRef ref, String kunci) {
       if (bagian[1] == kodeIhsgYahoo) {
         ref.invalidate(barIhsgProvider(jumlah));
       }
+      if (jumlah ==
+          jumlahBarDetail(ref.read(jumlahBarDetailProvider), bagian[1])) {
+        ref.invalidate(dataDetailProvider(bagian[1]));
+      }
       if (jumlah == jumlahBarSparkline) {
         for (final s in daftarPasarGlobal) {
           if (s.simbol == bagian[1]) ref.invalidate(barisGlobalProvider(s));
@@ -100,6 +105,7 @@ void akhiriSesiData(ProviderContainer wadah) {
     wadah.invalidate(watchlistProvider);
     wadah.invalidate(swingDasarProvider);
     wadah.invalidate(swingStatusDasarProvider);
+    wadah.invalidate(dataDetailProvider);
     _buangDataTabIhsg(wadah);
   } on StateError {
     // Seluruh app sedang dibongkar; tidak ada yang perlu dibersihkan.
@@ -127,6 +133,7 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(watchlistProvider);
   wadah.invalidate(swingDasarProvider);
   wadah.invalidate(swingStatusDasarProvider);
+  wadah.invalidate(dataDetailProvider);
   _buangDataTabIhsg(wadah);
   // Tunggu data IHSG supaya indikator tarik tidak hilang terlalu cepat.
   try {

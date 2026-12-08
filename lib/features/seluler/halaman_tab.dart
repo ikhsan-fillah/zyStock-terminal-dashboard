@@ -23,8 +23,12 @@ class HalamanTab extends ConsumerWidget {
     required this.bagian,
     this.keterangan,
     this.aksi = const [],
+    this.kepalaKhusus,
     super.key,
   });
+
+  /// Kepala pengganti judul dan aksi (tab Detail: tombol ganti saham).
+  final Widget? kepalaKhusus;
 
   /// Baris pertama kepala (judul tab atau tanggal data).
   final String judul;
@@ -111,7 +115,7 @@ class HalamanTab extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
         ],
-        kepala,
+        kepalaKhusus ?? kepala,
         for (final b in bagian) ...[
           const SizedBox(height: BentukSeluler.antarBagian),
           b,

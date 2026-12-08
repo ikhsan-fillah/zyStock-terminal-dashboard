@@ -22,6 +22,9 @@ const String rutRingkasanSeluler = '/ihsg/ringkasan';
 /// Saring saham layar lengkap, anak tab IHSG seperti Ringkasan malam.
 const String rutSaringSeluler = '/ihsg/saring';
 
+/// Chart layar penuh (di luar kerangka tab, jadi tanpa dock).
+const String rutChartSeluler = '/chart';
+
 /// Pengaturan, tanpa dock.
 const String rutPengaturanSeluler = '/pengaturan';
 

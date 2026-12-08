@@ -54,8 +54,12 @@ class TombolBulat extends StatelessWidget {
     required this.ikon,
     required this.label,
     required this.onTekan,
+    this.latar = WarnaSeluler.permukaan,
     super.key,
   });
+
+  /// Warna lingkaran (ganti bila induknya sewarna).
+  final Color latar;
 
   /// Ikon.
   final JenisIkon ikon;
@@ -74,7 +78,7 @@ class TombolBulat extends StatelessWidget {
     excludeSemantics: true,
     onTap: onTekan,
     child: Material(
-      color: WarnaSeluler.permukaan,
+      color: latar,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

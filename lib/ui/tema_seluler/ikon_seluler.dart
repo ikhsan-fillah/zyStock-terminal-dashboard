@@ -69,6 +69,12 @@ enum JenisIkon {
 
   /// Bendera: Perhatian.
   bendera,
+
+  /// Kaca pembesar: cari.
+  cari,
+
+  /// Empat sudut: layar penuh.
+  perbesar,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -358,6 +364,27 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(15, 8.5)
         ..lineTo(18, 13)
         ..lineTo(6, 13),
+    ],
+    JenisIkon.cari => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(11, 11), radius: 6)),
+      Path()
+        ..moveTo(15.5, 15.5)
+        ..lineTo(20, 20),
+    ],
+    JenisIkon.perbesar => [
+      Path()
+        ..moveTo(4, 9)
+        ..lineTo(4, 4)
+        ..lineTo(9, 4)
+        ..moveTo(15, 4)
+        ..lineTo(20, 4)
+        ..lineTo(20, 9)
+        ..moveTo(20, 15)
+        ..lineTo(20, 20)
+        ..lineTo(15, 20)
+        ..moveTo(9, 20)
+        ..lineTo(4, 20)
+        ..lineTo(4, 15),
     ],
   };
 
