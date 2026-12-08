@@ -107,8 +107,9 @@ Kebutuhan skema (aturan k). App hanya MENAMPILKAN hasilnya: tidak menghitung sta
 
 ## K. Broker di app HP (A7, 8 Des 2026)
 
-Belum ada SQL yang dibuat. Semua butir menunggu Ikhsan dan thread ML.
+Belum ada SQL yang dibuat. Keputusan Ikhsan 8 Des 2026: butir 2 ditutup, butir 3 diteruskan ke thread ML, dan chip 7D, 1M, 3M di HP dinyalakan (K18).
 
 1. **`v_broker_kategori_rentang` (PERLU DICEK).** Dokumen kebutuhan 6 Des menyebut view ini hanya membaca batch `Latest`. Kode app tidak merujuknya dan `docs/kontrak-data.md` tidak mencatatnya. Mohon konfirmasi apakah view itu ada dan dipakai siapa. Catatan: Detail desktop membaca ringkasan 7D, 1M, 3M langsung dari `broker_capture_batch` dan `broker_summary_row` menurut `range_label`, jadi chip rentang di HP (K18) tidak bergantung pada view itu.
-2. **Porsi transaksi big player (hanya bila diinginkan).** Artboard 3 menulis "62% transaksi oleh big player". Angka itu tidak ada di data mana pun, jadi HP menampilkan net 5 broker teratas seperti desktop. Bila porsi diinginkan, server perlu menyediakannya per saham dan rentang, dengan definisi yang jelas (lot atau nilai, sisi beli dan jual, broker belum diklasifikasi dihitung atau tidak) dan `rule_version`.
-3. **Nama emiten (dari A6).** Kepala tab Detail artboard 3 menampilkan nama perusahaan. Tidak ada kolom nama emiten di kontrak, jadi app menulis "-".
+2. **Porsi transaksi big player (DITUTUP 8 Des 2026: tidak diperlukan).** Artboard 3 menulis "62% transaksi oleh big player". Angka itu tidak ada di data mana pun, jadi HP menampilkan net 5 broker teratas seperti desktop. Bila porsi diinginkan, server perlu menyediakannya per saham dan rentang, dengan definisi yang jelas (lot atau nilai, sisi beli dan jual, broker belum diklasifikasi dihitung atau tidak) dan `rule_version`.
+3. **Nama emiten (dari A6; DIMINTA ke thread ML, disetujui Ikhsan 8 Des 2026).** Kepala tab Detail artboard 3 menampilkan nama perusahaan. Tidak ada kolom nama emiten di kontrak, jadi app menulis "-". Mohon sediakan nama lengkap per kode (SQL aditif) dan catat di kontrak. Kolom `nama_perusahaan` dari berkas IDX-IC terpotong 30 karakter di beberapa baris, jadi bukan sumber nama lengkap.
+4. **Definisi `v_broker_kategori` (PERLU DICEK).** App memakai view ini untuk huruf BIG dan RITEL, tetapi `docs/kontrak-data.md` tidak mencatat kolom maupun cara hitungnya. Mohon dicatat di kontrak.

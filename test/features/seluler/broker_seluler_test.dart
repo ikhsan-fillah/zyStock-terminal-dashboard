@@ -11,6 +11,7 @@ import 'package:zystock/core/seluler/broker_hp.dart';
 import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/data/models/broker_models.dart';
 import 'package:zystock/data/models/watchlist_item.dart';
+import 'package:zystock/data/repositories/broker_repository.dart';
 import 'package:zystock/data/repositories/broker_repository_contoh.dart';
 import 'package:zystock/data/repositories/kategori_broker_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
@@ -39,6 +40,32 @@ class _BrokerBerisi extends BrokerRepositoryContoh {
     String rentang = 'Latest',
     String investor = 'all',
   }) => super.ringkasan(ticker, tanggal: tanggal, investor: investor);
+}
+
+/// Rentang selain Latest diberi tanggal mulai dan akhir sendiri.
+class _BrokerRentang extends BrokerRepositoryContoh {
+  const _BrokerRentang();
+
+  @override
+  Future<BrokerRingkasan?> ringkasan(
+    String ticker, {
+    DateTime? tanggal,
+    String rentang = 'Latest',
+    String investor = 'all',
+  }) async {
+    final d = await super.ringkasan(ticker, investor: investor);
+    if (d == null || rentang == 'Latest') return d;
+    return BrokerRingkasan(
+      ticker: d.ticker,
+      tanggal: DateTime.utc(2026, 11, 13),
+      tanggalMulai: DateTime.utc(2026, 11, 9),
+      beli: d.beli,
+      jual: d.jual,
+      netAsingLot: d.netAsingLot,
+      netSemuaLot: d.netSemuaLot,
+      kualitas: d.kualitas,
+    );
+  }
 }
 
 /// Watchlist dengan BBCA ber-B (contoh asli tidak membawa penanda).
@@ -88,6 +115,7 @@ Future<ProviderContainer> _buka(
   double skala = 1,
   KeadaanBroker keadaan = KeadaanBroker.lengkap,
   bool kategoriLengkap = true,
+  BrokerRepository? broker,
 }) async {
   await pasangSeluler(
     tester,
@@ -96,7 +124,7 @@ Future<ProviderContainer> _buka(
     overrides: [
       watchlistRepositoryProvider.overrideWithValue(_WatchlistB()),
       brokerRepositoryProvider.overrideWithValue(
-        _BrokerBerisi(keadaan: keadaan),
+        broker ?? _BrokerBerisi(keadaan: keadaan),
       ),
       kategoriBrokerRepositoryProvider.overrideWithValue(
         _Kategori(lengkap: kategoriLengkap),
@@ -233,14 +261,14 @@ void main() {
 
     await _tampilkan(tester, find.byType(BrokerSummaryHp));
     expect(find.textContaining('Latest, data '), findsOneWidget);
-    // K18: hanya Latest.
-    for (final r in ['7D', '1M', '3M']) {
+    // K18: empat rentang.
+    for (final r in ['Latest', '7D', '1M', '3M']) {
       expect(
         find.descendant(
           of: find.byType(BrokerSummaryHp),
           matching: find.text(r),
         ),
-        findsNothing,
+        findsOneWidget,
       );
     }
     expect(find.text('Net semua (beli − jual)'), findsOneWidget);
@@ -248,8 +276,10 @@ void main() {
     await _tampilkan(tester, find.byType(KategoriBigRitelHp));
     expect(find.text('Akum'), findsNWidgets(2));
     expect(find.text('Dist'), findsNWidgets(2));
+    expect(find.textContaining(keteranganHurufServer), findsOneWidget);
 
     await _tampilkan(tester, find.byType(BigVsRitelHp));
+    expect(find.textContaining(keteranganTop5), findsOneWidget);
     expect(find.text('Big player'), findsOneWidget);
     expect(find.text('Belum diklasifikasi'), findsOneWidget);
 
@@ -278,6 +308,57 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Semua broker'));
     await tester.pumpAndSettle();
     expect(find.text('Net semua (beli − jual)'), findsOneWidget);
+  });
+
+  testWidgets('rentang tanpa tangkapan: kosong dan "-", bukan data Latest', (
+    tester,
+  ) async {
+    // Repositori contoh asli hanya punya batch Latest.
+    await _buka(tester, broker: const BrokerRepositoryContoh());
+    final panel = find.byType(BrokerSummaryHp);
+    Finder status(FreshnessStatus f) => find.descendant(
+      of: panel,
+      matching: find.byWidgetPredicate((w) => w is TagStatus && w.status == f),
+    );
+    await _tampilkan(tester, panel);
+    expect(status(FreshnessStatus.segar), findsOneWidget);
+
+    for (final r in ['7D', '1M', '3M']) {
+      await tester.tap(find.bySemanticsLabel('Rentang $r'));
+      await tester.pumpAndSettle();
+      expect(status(FreshnessStatus.kosong), findsOneWidget, reason: r);
+      expect(find.text('$r · -'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: panel,
+          matching: find.textContaining('Belum ada tangkapan $r untuk BBCA'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(DaftarTeratas), findsNothing);
+    }
+
+    await tester.tap(find.bySemanticsLabel('Rentang Latest'));
+    await tester.pumpAndSettle();
+    expect(status(FreshnessStatus.segar), findsOneWidget);
+    expect(find.byType(DaftarTeratas), findsOneWidget);
+  });
+
+  testWidgets('rentang berisi: tabel dan tanggal batch rentang itu', (
+    tester,
+  ) async {
+    await _buka(tester, broker: const _BrokerRentang());
+    await _tampilkan(tester, find.byType(BrokerSummaryHp));
+    await tester.tap(find.bySemanticsLabel('Rentang 7D'));
+    await tester.pumpAndSettle();
+    expect(find.text('7D · 9 Nov 2026 – 13 Nov 2026'), findsOneWidget);
+    expect(find.byType(DaftarTeratas), findsOneWidget);
+    expect(find.text('Net semua (beli − jual)'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Asing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Net asing'), findsOneWidget);
+    expect(find.textContaining('7D · 9 Nov 2026'), findsOneWidget);
   });
 
   testWidgets('kategori belum lengkap ditulis - dengan alasannya', (

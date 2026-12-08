@@ -2,8 +2,9 @@
 /// lima jual teratas dalam lot, lalu baris net.
 ///
 /// Data dan keadaan memakai provider yang sama dengan Detail desktop. Rentang
-/// hanya Latest (K18 belum diputuskan). Tidak ada bagikan atau ekspor: data
-/// Stockbit hanya untuk riset pribadi.
+/// Latest, 7D, 1M, 3M (K18, PUTUSAN 8 Des 2026); rentang tanpa tangkapan
+/// ditulis "-". Tidak ada bagikan atau ekspor: data Stockbit hanya untuk riset
+/// pribadi.
 library;
 
 import 'package:flutter/material.dart';
@@ -18,11 +19,13 @@ import '../../core/seluler/broker_hp.dart';
 import '../../core/seluler/tab_ihsg.dart' show teksRingkasHp;
 import '../../data/models/broker_models.dart';
 import '../../data/seluler/lapisan_cache.dart';
+import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../detail/broker/data_broker.dart';
+import '../detail/broker/rentang_broker.dart';
 import 'data_broker_hp.dart';
 import 'komponen_ihsg.dart';
 
@@ -71,82 +74,102 @@ class BrokerSummaryHp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final info = ref.watch(infoBrokerProvider(kode));
+    final rentang = ref.watch(rentangBrokerProvider);
+    final info = ref.watch(
+      infoBrokerRentangHpProvider((kode: kode, rentang: rentang)),
+    );
     final nilai = info.value;
-    if (nilai == null) {
-      if (info.hasError) {
-        return KartuKeadaan(
-          pesanGagalBroker(info.error!),
-          onCoba: () => ref.invalidate(brokerRingkasanProvider(kode)),
-        );
-      }
-      return const KartuTunggu(tinggi: 220);
-    }
-
-    final k = nilai.keadaan;
-    final q = nilai.data?.kualitas;
+    final k = nilai?.keadaan;
+    final q = nilai?.data?.kualitas;
     final keterangan = switch (k) {
       KeadaanBroker.sebagian
           when q?.brokerTerbaca != null && q?.brokerTotal != null =>
         '${formatInt(q!.brokerTerbaca)} dari ${formatInt(q.brokerTotal)} '
             'terbaca',
       KeadaanBroker.basi =>
-        'tertinggal ${formatInt(nilai.hariTertinggal)} hari bursa',
+        'tertinggal ${formatInt(nilai!.hariTertinggal)} hari bursa',
       _ => null,
     };
-
-    final Widget isi;
-    if (k == KeadaanBroker.bukanWatchlist) {
-      isi = KartuKeadaan(
-        '${labelKode(kode)} bukan saham ber-B, jadi data brokernya tidak '
-        'dikumpulkan. Watchlist broker diatur dari laptop.',
-        judul: 'Data broker dimatikan',
-      );
-    } else if (k == KeadaanBroker.kosong) {
-      isi = KartuKeadaan(
-        'Belum ada data broker untuk ${labelKode(kode)}. Ditulis -, bukan 0.',
-      );
-    } else {
-      isi = _Kartu(kode: kode, info: nilai);
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         JudulBroker(
           'Broker summary',
-          kanan: TagStatus(k.status, keterangan: keterangan),
+          kanan: k == null ? null : TagStatus(k.status, keterangan: keterangan),
         ),
         const SizedBox(height: 12),
-        isi,
+        if (k == KeadaanBroker.bukanWatchlist)
+          KartuKeadaan(
+            '${labelKode(kode)} bukan saham ber-B, jadi data brokernya tidak '
+            'dikumpulkan. Watchlist broker diatur dari laptop.',
+            judul: 'Data broker dimatikan',
+          )
+        else
+          _Kartu(kode: kode, rentang: rentang, info: info),
       ],
     );
   }
 }
 
 class _Kartu extends ConsumerWidget {
-  const _Kartu({required this.kode, required this.info});
+  const _Kartu({required this.kode, required this.rentang, required this.info});
 
   final String kode;
-  final InfoBroker info;
+  final RentangBroker rentang;
+  final AsyncValue<InfoBroker> info;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(modeBrokerHpProvider);
+    final latest = rentang == RentangBroker.latest;
+    final nilai = info.value;
     // Sama dengan desktop: Semua memakai data keadaan, Asing membaca batch
-    // Foreign.
-    final kunci = (kode: kode, rentang: 'Latest', investor: 'foreign');
+    // Foreign pada rentang yang sama.
+    final kunci = (kode: kode, rentang: rentang.label, investor: 'foreign');
     final tabel = mode == ModeBroker.semua
-        ? AsyncData<BrokerRingkasan?>(info.data)
+        ? info.whenData((i) => i.data)
         : ref.watch(brokerRingkasanRentangProvider(kunci));
     final data = tabel.value;
     final tanggal = data?.tanggal;
+    final galat = tabel.hasError && !tabel.isLoading;
+
+    final judulRentang = latest
+        ? 'Latest, data '
+              '${tanggal == null ? teksKosong : formatTanggal(tanggal)}'
+        : teksKetRentang(
+            rentang,
+            mulai: data?.tanggalMulai,
+            akhir: tanggal,
+            galat: galat,
+          )!;
+
+    void cobaLagi() {
+      if (mode == ModeBroker.asing) {
+        ref.invalidate(brokerRingkasanRentangProvider(kunci));
+      } else if (latest) {
+        ref.invalidate(brokerRingkasanProvider(kode));
+      } else {
+        ref.invalidate(
+          brokerRingkasanRentangProvider((
+            kode: kode,
+            rentang: rentang.label,
+            investor: 'all',
+          )),
+        );
+      }
+    }
 
     final isi = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _ChipRentang(
+          nilai: rentang,
+          onPilih: ref.read(rentangBrokerProvider.notifier).pilih,
+        ),
+        const SizedBox(height: 8),
         Text(
-          'Latest, data ${tanggal == null ? teksKosong : formatTanggal(tanggal)}',
+          judulRentang,
           style: HurufSeluler.isi(
             13,
             berat: FontWeight.w600,
@@ -154,26 +177,37 @@ class _Kartu extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 10),
-        SegmenSeluler<ModeBroker>(
-          pilihan: ModeBroker.values,
-          nilai: mode,
-          label: (m) => m == ModeBroker.semua ? 'Semua' : 'Asing',
-          semantik: (m) => m == ModeBroker.semua ? 'Semua broker' : 'Asing',
-          latar: WarnaSeluler.permukaan2,
-          onPilih: ref.read(modeBrokerHpProvider.notifier).pilih,
-        ),
-        const SizedBox(height: 12),
-        if (tabel.hasError && !tabel.isLoading)
-          KartuKeadaan(
-            pesanGagalBroker(tabel.error!),
-            onCoba: () => ref.invalidate(brokerRingkasanRentangProvider(kunci)),
-          )
-        else if (data == null && tabel.isLoading)
+        if (info.hasError && !info.isLoading)
+          KartuKeadaan(pesanGagalBroker(info.error!), onCoba: cobaLagi)
+        else if (nilai == null)
           const _Catatan('Memuat…')
+        else if (nilai.keadaan == KeadaanBroker.kosong)
+          _Catatan(
+            latest
+                ? 'Belum ada data broker untuk ${labelKode(kode)}. Ditulis '
+                      '$teksKosong, bukan 0.'
+                : 'Belum ada tangkapan ${rentang.label} untuk '
+                      '${labelKode(kode)}. Ditulis $teksKosong, bukan 0.',
+          )
         else ...[
-          DaftarTeratas(data: data, mode: mode),
+          SegmenSeluler<ModeBroker>(
+            pilihan: ModeBroker.values,
+            nilai: mode,
+            label: (m) => m == ModeBroker.semua ? 'Semua' : 'Asing',
+            semantik: (m) => m == ModeBroker.semua ? 'Semua broker' : 'Asing',
+            latar: WarnaSeluler.permukaan2,
+            onPilih: ref.read(modeBrokerHpProvider.notifier).pilih,
+          ),
           const SizedBox(height: 12),
-          BarisNetHp(data: data, mode: mode),
+          if (galat)
+            KartuKeadaan(pesanGagalBroker(tabel.error!), onCoba: cobaLagi)
+          else if (data == null && tabel.isLoading)
+            const _Catatan('Memuat…')
+          else ...[
+            DaftarTeratas(data: data, mode: mode),
+            const SizedBox(height: 12),
+            BarisNetHp(data: data, mode: mode),
+          ],
         ],
       ],
     );
@@ -181,9 +215,78 @@ class _Kartu extends ConsumerWidget {
     return KartuSeluler(
       isi: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       // Basi diredupkan, bukan disembunyikan (sama dengan desktop).
-      child: info.keadaan == KeadaanBroker.basi
+      child: nilai?.keadaan == KeadaanBroker.basi
           ? Opacity(opacity: 0.7, child: isi)
           : isi,
+    );
+  }
+}
+
+/// Chip rentang (artboard 3): terpilih berlatar lavender. Teks besar: chip
+/// turun baris, tidak dikecilkan.
+class _ChipRentang extends StatelessWidget {
+  const _ChipRentang({required this.nilai, required this.onPilih});
+
+  final RentangBroker nilai;
+  final ValueChanged<RentangBroker> onPilih;
+
+  Widget _chip(RentangBroker r) {
+    final pilih = r == nilai;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: pilih,
+      label: 'Rentang ${r.label}',
+      excludeSemantics: true,
+      onTap: () => onPilih(r),
+      child: Material(
+        color: pilih ? WarnaSeluler.lavender : WarnaSeluler.permukaan2,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onPilih(r),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: BentukSeluler.sentuhMinimum,
+              minWidth: BentukSeluler.sentuhMinimum,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  r.label,
+                  style: HurufSeluler.isi(
+                    15,
+                    berat: FontWeight.w700,
+                    warna: pilih ? WarnaSeluler.dasar : WarnaSeluler.teks2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (teksBesar(context)) {
+      return Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [for (final r in RentangBroker.values) _chip(r)],
+      );
+    }
+    return Row(
+      children: [
+        for (final (i, r) in RentangBroker.values.indexed) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(child: _chip(r)),
+        ],
+      ],
     );
   }
 }

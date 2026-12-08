@@ -202,7 +202,7 @@ Satu halaman gulir:
 8. Berita saham: sentimen 7 hari dan 3 judul, lalu layar semua berita (**K16**).
 9. Sinyal ML: `prob_up` banding `base_rate` sekitar 0,27, ditulis sebagai peluang menyentuh batas atas lebih dulu, pendukung minor.
 
-Rentang Latest, 7D, 1M, 3M di broker summary belum diputuskan (**K18**); sementara tampilkan Latest saja.
+Rentang Latest, 7D, 1M, 3M di broker summary ditampilkan (**K18**, PUTUSAN 8 Des 2026); rentang tanpa tangkapan ditulis "-".
 
 Chart: geser menggulir waktu, cubit zoom, tekan lama crosshair, ketuk dua kali kembali ke awal; kotak OHLC di atas chart. Muat 250 bar lalu tambah saat digulir (**USULAN**). Landscape layar penuh. Label pembaca layar berisi ringkasan harga.
 
@@ -344,7 +344,7 @@ Rekomendasi implementasi (khusus HP):
 |---|---|---|
 | K16 | Berita per saham dengan sentimen masuk fase 1? | ya, bila data ticker dan sentimen ada; bila tidak, judul saja |
 | K17 | Broker flow kumulatif, maksimal 8 garis? | ya, setelah broker summary jalan |
-| K18 | Rentang Latest, 7D, 1M, 3M di broker summary? | Latest dulu, chip lain disembunyikan |
+| K18 | Rentang Latest, 7D, 1M, 3M di broker summary? | PUTUSAN 8 Des 2026: keempatnya tampil, rentang kosong "-" |
 | K19 | Filter sektor? | tunda sampai tabel sektor terisi |
 | K20 | Area sentuh 44 px atau 48 dp? | 48 dp di kode |
 | K21 | Chip Sinyal naik dan turun yang belum di-backtest? | tampil dengan keterangan "belum diuji, bukan prediksi" |

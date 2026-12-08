@@ -30,6 +30,15 @@ import 'panel_broker_summary_hp.dart';
 TextStyle get _catatan =>
     HurufSeluler.isi(13, warna: WarnaSeluler.teks3, tinggi: 1.4);
 
+/// Cara hitung tabel BIG dan RITEL. Dua panel kelompok broker dihitung
+/// terpisah, jadi arahnya bisa tidak sama.
+const String keteranganHurufServer =
+    'Arah ini dihitung server, terpisah dari panel Big player vs ritel, jadi '
+    'keduanya bisa berbeda.';
+
+/// Pasangan [keteranganHurufServer] di panel Big player vs ritel.
+const String keteranganTop5 = 'Hitungan ini terpisah dari tabel BIG dan RITEL.';
+
 /// Tabel BIG dan RITEL per rentang.
 class KategoriBigRitelHp extends ConsumerWidget {
   /// Membuat panel.
@@ -72,7 +81,8 @@ class KategoriBigRitelHp extends ConsumerWidget {
         const SizedBox(height: 8),
         Text(
           '"$teksKosong" berarti periode itu belum dihitung.'
-          '${sebab == null ? '' : ' Belum bisa dibaca sebagai tren: $sebab.'}',
+          '${sebab == null ? '' : ' Belum bisa dibaca sebagai tren: $sebab.'}'
+          ' $keteranganHurufServer',
           style: _catatan,
         ),
       ],
@@ -308,7 +318,8 @@ class BigVsRitelHp extends ConsumerWidget {
           'Net dari 5 broker beli dan 5 jual teratas: beli '
           '${teksRingkasHp(hasil.totalBeli)} lot, jual '
           '${teksRingkasHp(hasil.totalJual)} lot.'
-          '${sebagian ? ' $peringatanSebagian' : ''}',
+          '${sebagian ? ' $peringatanSebagian' : ''}'
+          ' $keteranganTop5',
           style: _catatan,
         ),
       ]);
