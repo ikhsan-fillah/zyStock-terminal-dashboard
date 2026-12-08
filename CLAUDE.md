@@ -53,14 +53,14 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 - Fase 1 (P1 sampai P16) selesai, ditambah P17 (Stoch RSI mengganti RSI di chart Utama). PR #1 (`fase1/build` ke `main`) di-merge ke `main` atas izin Ikhsan 21 Nov 2026 supaya revisi bisa dikerjakan dari titik yang stabil. Revisi dari Ikhsan menyusul Minggu 22 Nov 2026 (ada yang di luar keputusan yang tercatat); kerjakan di cabang baru dari `main`. Checklist jujur: `docs/fase1/checklist-akhir.md`; hasil tes: `docs/hasil-tes-fase1.md`.
 - P15 tugas 3 selesai: MACD BBCA cocok dengan Stockbit pada 9 tanggal (selisih <= 0,005). Izin kueri baca-saja ke `price_history` sudah dipakai dan HABIS.
 - Sudah dicek Ikhsan (21 Nov 2026): `.exe` dan login aman, lancar di jendela sungguhan, `.exe` aman tanpa Visual C++ Redistributable (laporan, tanpa rincian), Stoch RSI cocok dengan TradingView, panel ML aman, kalimat "Salin permintaan" aman, tag basi saham lama (mis. AALI) benar.
-- Masih terbuka: RLS baca-saja (Q2) belum diterapkan (Ikhsan sudah menyetujui perubahannya; lihat izin Q2 di bawah); skema Q3 sampai Q9 menunggu thread ML; tabel tick IDX (Q11) dan split/dividen (Q12) belum diverifikasi; revisi Ikhsan Minggu 22 Nov 2026.
+- Q2 (RLS baca-saja) SELESAI: SQL dijalankan Ikhsan 21 Nov 2026, diperiksa ulang dengan kueri baca-saja 8 Des 2026.
+- Masih terbuka: skema Q3 sampai Q9 menunggu thread ML; tabel tick IDX (Q11) dan split/dividen (Q12) belum diverifikasi; revisi Ikhsan Minggu 22 Nov 2026.
 
-## Izin Supabase untuk Q2 (Ikhsan, 21 Nov 2026)
-Pengecualian SEMPIT atas aturan b dan k, hanya untuk RLS baca-saja (Q2):
-- Boleh lewat Supabase MCP: memeriksa kebijakan RLS yang ada (baca-saja) dan menerapkan migrasi yang membatasi role `authenticated` menjadi `select` saja, kecuali `watchlist` (insert dan nonaktifkan baris milik sendiri).
-- Wajib: tampilkan SQL lengkap dan keadaan kebijakan sekarang ke Ikhsan SEBELUM menerapkan; terapkan hanya setelah Ikhsan membalas setuju untuk SQL itu; verifikasi sesudahnya dengan kueri baca-saja.
-- Tetap dilarang: mengubah tabel, kolom, atau data; menyentuh `service_role` atau kunci; apa pun di luar RLS. Pekerjaan skema lain (Q3 sampai Q9) tetap lewat `docs/permintaan-skema.md` ke thread ML.
-- Sebelum menerapkan, periksa dulu apakah pipeline ML memakai `service_role` (melewati RLS); bila ada yang tergantung pada role `authenticated` untuk menulis, berhenti dan laporkan.
+## Hak akses Supabase (diperbarui 8 Des 2026)
+- Izin sempit untuk Q2 (21 Nov 2026) SUDAH DIPAKAI DAN HABIS. Perubahan Supabase apa pun tetap tunduk pada aturan b dan k: tampilkan SQL lengkap, terapkan hanya setelah Ikhsan setuju untuk SQL itu, lalu verifikasi baca-saja.
+- RLS aktif di semua tabel `public`. Pengguna login hanya membaca, kecuali menambah dan mengubah baris `watchlist` miliknya. Pendaftaran akun baru mati.
+- Hak tulis tingkat tabel (termasuk `TRUNCATE`) sudah dicabut dari `anon` dan `authenticated` (`zyStock-machine-learning/sql/014_cabut_hak_tulis_publik.sql`, 8 Des 2026); yang tersisa hanya `insert` dan `update` `watchlist`. Tabel baru buatan `postgres` tidak lagi mendapat hak tulis otomatis.
+- Pipeline menulis memakai `service_role` (Edge Function) dan `pg_cron` sebagai `postgres`. Penulis yang memakai sesi login akan ditolak dengan galat "permission denied".
 
 ## Status fitur tambahan (diperbarui 22 Nov 2026)
 - Keputusan Ikhsan 22 Nov: K3 angka harian dan sinyal dihitung di server (satu sumber); app hanya membaca. K5: universe = saham dengan riwayat 5 tahun, batas B tetap 7.

@@ -160,7 +160,7 @@ Kolom: `id` (uuid, PK), `user_id` (uuid, wajib, default `auth.uid()`), `ticker` 
 
 App membaca: `id, ticker, tanggal, bias, arah, zona_bawah, zona_atas, sl, tp1, tp2, keyakinan, argumen, syarat_batal, level_batal, menggantikan_id, hasil`. `arah` null ditulis "-"; `bias` tidak dipakai untuk tampilan halaman Analisa swing dan panel ringkas swing.
 
-RLS: satu policy `select` baris milik sendiri. Temuan 3 Des 2026, belum diputuskan: `anon` dan `authenticated` masih punya hak tulis tingkat tabel (termasuk `TRUNCATE`, yang tidak tunduk RLS).
+RLS: satu policy `select` baris milik sendiri. Hak tulis tingkat tabel `anon` dan `authenticated` (temuan 3 Des 2026) sudah dicabut: `TRUNCATE` 4 Des (sql/013), sisanya 8 Des 2026 (sql/014, berlaku untuk semua tabel `public` kecuali `insert` dan `update` `watchlist`).
 
 ## 12. `swing_status` (status sentuhan)
 

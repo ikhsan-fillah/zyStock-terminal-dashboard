@@ -383,8 +383,7 @@ Ditunda ke fase 2: R5 (widget layar utama), R11 (hemat data), R20 (getar). Dibua
 
 | Risiko | Akibat | Tindakan |
 |---|---|---|
-| `anon` dan `authenticated` masih punya hak tulis tingkat tabel di `swing_analisa`, termasuk `TRUNCATE` yang tidak dibatasi RLS (temuan 3 Desember, `docs/kontrak-data.md` bagian 11) | kunci publishable ikut di dalam APK | putuskan pencabutan hak lewat SQL di repo ML sebelum APK dipasang |
-| Status RLS Q2 tidak seragam di catatan (`CLAUDE.md` menulis belum diterapkan; cabang `origin/docs/q2-rls-terapan` menulis sudah) | data bisa ditulis dari luar bila belum | pastikan sebelum APK pertama |
+| Selesai 8 Des 2026: hak tulis tingkat tabel `anon` dan `authenticated` dicabut (`sql/014`), RLS Q2 terpasang | data tidak bisa ditulis dari luar selain `watchlist` milik sendiri | uji tambah dan nonaktifkan watchlist dari app |
 | Penghemat baterai menahan WorkManager | ringkasan terlambat atau hilang | waktu pemeriksaan terakhir, uji seminggu |
 | Secure storage di isolate latar belum diuji | notifikasi tidak jalan | uji di awal A3 |
 | Platform Android 37 belum terpasang | build gagal | jalankan Persiapan |

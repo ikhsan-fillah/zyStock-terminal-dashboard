@@ -53,8 +53,8 @@ Semua berkas prompt, kedua rangkuman, dan folder `logo/` (konsep A) sudah ada di
 
 ## Sebelum APK dipasang di HP (keputusan Ikhsan)
 
-1. `docs/kontrak-data.md` bagian 11 mencatat (3 Des, belum diputuskan) bahwa `anon` dan `authenticated` masih punya hak tulis tingkat tabel di `swing_analisa`, termasuk `TRUNCATE` yang tidak dibatasi RLS. Kunci publishable ikut di dalam APK. Putuskan pencabutan haknya lewat SQL di repo ML.
-2. Pastikan status RLS Q2: `CLAUDE.md` menulis belum diterapkan, cabang `origin/docs/q2-rls-terapan` menulis sudah.
+1. Selesai 8 Des 2026: hak tulis tingkat tabel (termasuk `TRUNCATE`) sudah dicabut dari `anon` dan `authenticated`, kecuali `insert` dan `update` `watchlist` (`sql/014` di repo ML).
+2. Selesai: RLS Q2 sudah diterapkan 21 Nov 2026 dan diperiksa ulang 8 Des 2026.
 
 ## Aturan umum (berlaku di semua berkas)
 

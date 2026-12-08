@@ -9,9 +9,9 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | Butir | Sumber | Status | Bukti | Catatan |
 |---|---|---|---|---|
 | Flutter desktop Windows | keputusan 1 | Sebagian | `dist/zyStock-2026-11-21/zystock.exe` | `.exe` dijalankan dari `dist`, tetap hidup dan responsif 8 detik, jendela berjudul "zyStock". Login dari `.exe` dan kelancaran di jendela sungguhan sudah diuji Ikhsan (21 Nov 2026): aman dan lancar. Ikhsan melaporkan hasilnya tanpa angka frame time. |
-| App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Klaim "baca-saja" di sisi server belum (lihat Q2 di bawah). |
+| App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Sisi server juga baca-saja kecuali `watchlist` (lihat Q2 di bawah). |
 | Hanya kunci publishable di app; tidak ada `service_role`, Gemini, Claude di repo | keputusan 2 | Terpenuhi | `tanpa_rahasia_test.dart`; pemindaian `dist` (di bawah) | `env/app.json` tidak dilacak git. |
-| RLS baca-saja di Supabase | keputusan 2 / Q2 | Belum | - | Perubahan manual oleh Ikhsan di Supabase; belum dikerjakan atau diverifikasi. |
+| RLS baca-saja di Supabase | keputusan 2 / Q2 | Terpenuhi | Kueri katalog 8 Des 2026 | RLS diterapkan Ikhsan 21 Nov 2026; hak tulis tingkat tabel dicabut 8 Des 2026. Tambah dan nonaktifkan watchlist sesudah pencabutan belum dilaporkan diuji dari app. |
 | Data kosong "-", 0 tetap 0, berita kosong bukan 0 | keputusan 3 | Sebagian | `core/format/aturan_strip_test.dart`, `perubahan_test.dart` | Aturan angka terpenuhi. Hari tanpa berita tetap "-" karena tabel berita belum punya penanda pengambilan (Q8). |
 | Warna bukan satu-satunya penanda (▲▼, tag teks) | keputusan 3 | Sebagian | `ui/komponen/zy_change_text_test.dart`, `zy_tag_test.dart`, `kebijakan/warna_hanya_di_tema_test.dart` | Tinjau visual di jendela sungguhan belum dilaporkan. Glyph ▲▼ tampil kotak di render uji (fonta uji). |
 | Angka Indonesia (titik, koma, "−"), tick IDX | keputusan 3 | Sebagian | `core/format/format_angka_test.dart`, `core/idx/tick_size_test.dart` | Tabel fraksi harga masih PERLU DICEK terhadap sumber resmi BEI (Q11). |
@@ -34,7 +34,7 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | # | Status |
 |---|---|
 | Q1 login | Terpenuhi: diuji Ikhsan dari `.exe` (21 Nov 2026), aman. |
-| Q2 RLS baca-saja | Belum. Manual oleh Ikhsan. |
+| Q2 RLS baca-saja | Selesai (21 Nov 2026), diperiksa ulang 8 Des 2026. |
 | Q3 tanda "B" | Belum: kolom `watchlist.broker_collect` belum dibuat di thread ML; tombol dinonaktifkan. |
 | Q4 backfill saham baru | Belum: kalimat permintaan, tanpa pemicu otomatis. |
 | Q5 sumber net semua/asing | Belum. |
