@@ -401,7 +401,7 @@ void main() {
         ),
       );
       expect(find.text('○'), findsOneWidget);
-      expect(find.text('✕'), findsOneWidget);
+      expect(find.text('×'), findsOneWidget);
       expect(find.textContaining('Kam 12 !'), findsOneWidget);
       expect(find.textContaining('+1,2 rb'), findsOneWidget);
       expect(find.textContaining('−300'), findsOneWidget);

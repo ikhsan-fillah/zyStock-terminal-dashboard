@@ -1,6 +1,7 @@
 /// Net broker per hari (artboard 3): lima hari bursa terakhir. Penanda hari
-/// sama dengan desktop: "!" perlu cek (tetap dihitung), ○ bolong, ✕ janggal
+/// sama dengan desktop: "!" perlu cek (tetap dihitung), ○ bolong, × janggal
 /// (tidak dihitung). Hari bolong tidak pernah digambar sebagai 0.
+/// Desktop memakai tanda silang U+2715; huruf HP tidak memuatnya, jadi U+00D7.
 library;
 
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ import 'panel_broker_summary_hp.dart';
 
 /// Arti penanda hari, sama dengan desktop.
 const String keteranganPenandaNet =
-    '! perlu cek, tetap dihitung. ○ hari bolong. ✕ janggal, tidak dihitung.';
+    '! perlu cek, tetap dihitung. ○ hari bolong. × janggal, tidak dihitung.';
 
 TextStyle get _catatan =>
     HurufSeluler.isi(13, warna: WarnaSeluler.teks3, tinggi: 1.4);
@@ -158,11 +159,11 @@ class GrafikNetHp extends StatelessWidget {
     return d == null || janggal(d) ? null : nilai(d);
   }
 
-  /// "○", "✕", atau "-" bila tidak ada angka; null bila angkanya ada.
+  /// "○", "×", atau "-" bila tidak ada angka; null bila angkanya ada.
   String? _tanda(SelNet s) {
     final d = s.data;
     if (d == null) return '○';
-    if (janggal(d)) return '✕';
+    if (janggal(d)) return '×';
     return nilai(d) == null ? teksKosong : null;
   }
 
