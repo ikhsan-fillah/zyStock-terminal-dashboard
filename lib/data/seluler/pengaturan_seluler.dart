@@ -2,10 +2,14 @@
 /// rahasia dan tidak ada data pasar. Tab terakhir sengaja tidak disimpan.
 library;
 
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/format/format_tanggal.dart';
 import '../../core/seluler/ringkasan_malam.dart';
+import '../../core/swing/istilah_swing.dart';
+import '../../core/swing/jurnal/saring_jurnal.dart';
 
 /// Daftar kunci yang diizinkan (PUTUSAN 7 Des 2026). Kunci lain ditolak paket dengan
 /// [ArgumentError].
@@ -135,6 +139,24 @@ enum SaklarRingkasan {
 
 final RegExp _kodeSaham = RegExp(r'^[A-Z]{4}$');
 
+/// Saringan dan urutan riwayat jurnal yang diingat. Kotak kode tidak ada di
+/// HP, jadi tidak disimpan.
+typedef SaringanJurnalSimpan = ({SaringJurnal saring, UrutJurnal urut});
+
+/// Saringan jurnal bawaan: semua, tanggal terbaru dulu.
+const SaringanJurnalSimpan saringanJurnalBawaan = (
+  saring: SaringJurnal(),
+  urut: UrutJurnal(),
+);
+
+/// Nilai enum bernama [nama], atau null bila tidak dikenal.
+T? _enumBernama<T extends Enum>(List<T> daftar, Object? nama) {
+  for (final e in daftar) {
+    if (e.name == nama) return e;
+  }
+  return null;
+}
+
 /// Akses bertipe ke pengaturan.
 class PengaturanSeluler {
   /// Membungkus [simpan] yang sudah dibatasi ke [KunciPengaturan.semua].
@@ -164,6 +186,49 @@ class PengaturanSeluler {
     if (!_kodeSaham.hasMatch(kode)) return;
     await simpan.setString(KunciPengaturan.sahamTerakhir, kode);
   }
+
+  /// Saringan riwayat jurnal. Isi rusak atau nilai yang tidak dikenal kembali
+  /// ke bawaan.
+  SaringanJurnalSimpan get saringanJurnal {
+    final teks = simpan.get(KunciPengaturan.saringanJurnal);
+    if (teks is! String) return saringanJurnalBawaan;
+    final Object? isi;
+    try {
+      isi = jsonDecode(teks);
+    } on FormatException {
+      return saringanJurnalBawaan;
+    }
+    if (isi is! Map) return saringanJurnalBawaan;
+    final umur = isi['umur'];
+    final naik = isi['naik'];
+    return (
+      saring: SaringJurnal(
+        arah: _enumBernama(ArahSwing.values, isi['arah']),
+        status:
+            _enumBernama(SaringStatus.values, isi['status']) ??
+            SaringStatus.semua,
+        umurMaks: umur is int && pilihanUmurJurnal.contains(umur) ? umur : null,
+      ),
+      urut: UrutJurnal(
+        kolom:
+            _enumBernama(KolomUrutJurnal.values, isi['kolom']) ??
+            KolomUrutJurnal.tanggal,
+        naik: naik is bool && naik,
+      ),
+    );
+  }
+
+  /// Mengingat saringan riwayat jurnal.
+  Future<void> simpanSaringanJurnal(SaringanJurnalSimpan s) => simpan.setString(
+    KunciPengaturan.saringanJurnal,
+    jsonEncode({
+      'arah': s.saring.arah?.name,
+      'status': s.saring.status.name,
+      'umur': s.saring.umurMaks,
+      'kolom': s.urut.kolom.name,
+      'naik': s.urut.naik,
+    }),
+  );
 
   /// Membaca ulang dari penyimpanan: isolate latar menulis di belakang.
   Future<void> muatUlang() => simpan.reloadCache();

@@ -456,3 +456,88 @@ class SegmenSeluler<T> extends StatelessWidget {
     ),
   );
 }
+
+/// Chip pil pilihan (artboard 3 dan 5): terpilih berlatar lavender.
+class ChipPil extends StatelessWidget {
+  /// Membuat chip.
+  const ChipPil({
+    required this.label,
+    required this.terpilih,
+    required this.onTekan,
+    this.ikon,
+    this.semantik,
+    this.latar = WarnaSeluler.permukaan,
+    super.key,
+  });
+
+  /// Tulisan chip.
+  final String label;
+
+  /// Apakah sedang dipilih.
+  final bool terpilih;
+
+  /// Aksi.
+  final VoidCallback onTekan;
+
+  /// Ikon di depan tulisan.
+  final JenisIkon? ikon;
+
+  /// Nama untuk pembaca layar; bawaan [label].
+  final String? semantik;
+
+  /// Warna saat tidak terpilih (ganti bila induknya sewarna).
+  final Color latar;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = terpilih ? WarnaSeluler.dasar : WarnaSeluler.teks2;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: terpilih,
+      label: semantik ?? label,
+      excludeSemantics: true,
+      onTap: onTekan,
+      child: Material(
+        color: terpilih ? WarnaSeluler.lavender : latar,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTekan,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: BentukSeluler.sentuhMinimum,
+              minWidth: BentukSeluler.sentuhMinimum,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (ikon != null) ...[
+                      IkonSeluler(ikon!, ukuran: 16, tebal: 2.6, warna: teks),
+                      const SizedBox(width: 5),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: HurufSeluler.isi(
+                          15,
+                          berat: FontWeight.w700,
+                          warna: teks,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

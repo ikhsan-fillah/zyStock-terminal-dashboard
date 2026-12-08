@@ -181,4 +181,14 @@ void main() {
       matchesGoldenFile('goldens/seluler_chart_swing_844.png'),
     );
   });
+
+  testWidgets('golden segmen Jurnal HP', (tester) async {
+    await _buka(tester, const Size(390, 5600), '/analisa');
+    await tester.tap(find.bySemanticsLabel('Segmen Jurnal'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ZyStockSeluler),
+      matchesGoldenFile('goldens/seluler_jurnal_390.png'),
+    );
+  });
 }

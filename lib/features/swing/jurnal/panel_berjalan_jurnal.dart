@@ -6,11 +6,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/format/format_angka.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../core/swing/jurnal/baris_jurnal.dart';
 import '../../../core/swing/jurnal/saring_jurnal.dart';
+import '../../../core/swing/jurnal/teks_jurnal.dart';
 import '../../../core/swing/status_sentuh.dart';
 import '../../../ui/komponen/zy_focusable.dart';
 import '../../../ui/komponen/zy_panel.dart';
@@ -22,29 +22,11 @@ import '../format_swing.dart';
 import 'data_jurnal.dart';
 import 'format_jurnal.dart';
 
-/// Catatan batas hari.
-const String catatanBatasHari =
-    'Batas $batasHariMenungguEntry hari bursa hanya untuk yang belum masuk '
-    'zona.';
+export '../../../core/swing/jurnal/teks_jurnal.dart' show catatanBatasHari;
 
-String _tanggal(DateTime? t) => t == null ? teksKosong : tanggalPendek(t);
-
-/// Keterangan satu baris berjalan. Hanya MENUNGGU yang punya batas hari.
-String teksBerjalan(BarisJurnal b) {
-  final arah = teksArahPendek(b.arah);
-  final rinci = switch (b.status) {
-    StatusSentuh.menungguEntry =>
-      'zona ${teksLevel(b.zonaBawah)}–${teksLevel(b.zonaAtas)} · hari ke '
-          '${b.umur} dari $batasHariMenungguEntry',
-    StatusSentuh.entryTersentuh =>
-      'masuk ${_tanggal(b.entryTanggal)} · SL ${teksLevel(b.sl)} · TP1 '
-          '${teksLevel(b.tp1)} · hari ke ${b.umur}',
-    _ =>
-      'TP1 ${_tanggal(b.tp1Tanggal)} · menuju TP2 ${teksLevel(b.tp2)} atau SL '
-          '${teksLevel(b.sl)} · hari ke ${b.umur}',
-  };
-  return '$arah · $rinci';
-}
+/// Keterangan satu baris berjalan: arah lalu rinciannya.
+String teksBerjalan(BarisJurnal b) =>
+    '${teksArahPendek(b.arah)} · ${rincianBerjalan(b, teksLevel)}';
 
 /// Panel daftar yang masih berjalan.
 class PanelBerjalanJurnal extends ConsumerWidget {

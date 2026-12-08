@@ -24,8 +24,13 @@ class HalamanTab extends ConsumerWidget {
     this.keterangan,
     this.aksi = const [],
     this.kepalaKhusus,
+    this.kunciGulir,
     super.key,
   });
+
+  /// Kunci posisi gulir, supaya tidak kembali ke atas saat halaman dibangun
+  /// ulang (mis. kembali dari Rincian).
+  final PageStorageKey<String>? kunciGulir;
 
   /// Kepala pengganti judul dan aksi (tab Detail: tombol ganti saham).
   final Widget? kepalaKhusus;
@@ -99,6 +104,7 @@ class HalamanTab extends ConsumerWidget {
     Future<void> segarkan() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
     final daftar = ListView(
+      key: kunciGulir,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         BentukSeluler.tepi,

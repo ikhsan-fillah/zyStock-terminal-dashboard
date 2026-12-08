@@ -240,7 +240,7 @@ void main() {
     expect(find.textContaining('bukan yang terbaru'), findsOneWidget);
     expect(find.textContaining('% lagi ke'), findsOneWidget);
     expect(find.textContaining('Dievaluasi'), findsOneWidget);
-    expect(find.text('Jurnal'), findsNothing);
+    expect(find.bySemanticsLabel('Segmen Jurnal'), findsOneWidget);
     _tanpaKontrolUbah();
   });
 

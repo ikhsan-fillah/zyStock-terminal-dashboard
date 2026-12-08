@@ -20,10 +20,28 @@ import '../../data/models/swing_analisa.dart';
 import '../../data/models/swing_status.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
+import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../swing/data_swing.dart';
 import 'data_detail.dart';
+import 'data_jurnal_hp.dart';
 import 'rute_seluler.dart';
+
+/// Pemilih segmen Analisa | Jurnal (artboard 4 dan 5).
+class SegmenAnalisaHp extends ConsumerWidget {
+  /// Membuat pemilih.
+  const SegmenAnalisaHp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      SegmenSeluler<SegmenAnalisa>(
+        pilihan: SegmenAnalisa.values,
+        nilai: ref.watch(segmenAnalisaProvider),
+        label: (s) => s.label,
+        semantik: (s) => 'Segmen ${s.label}',
+        onPilih: ref.read(segmenAnalisaProvider.notifier).pilih,
+      );
+}
 
 /// Membuka Rincian analisa [kode] (R2). Saham terpilih dipasang lebih dulu:
 /// dipakai bersama Detail, dan rute yang sama persis tidak memasangnya lagi.

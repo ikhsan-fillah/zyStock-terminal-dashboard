@@ -7,6 +7,7 @@ import '../../../core/format/format_angka.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../core/swing/istilah_swing.dart';
 import '../../../core/swing/jurnal/ringkasan_jurnal.dart';
+import '../../../core/swing/jurnal/teks_jurnal.dart';
 import '../../../ui/komponen/zy_status_tag.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
@@ -25,11 +26,9 @@ Color warnaR(double? r) => r == null
 
 /// Win rate "53,3%", diberi "*" bila penyebut di bawah ambang (USULAN D4).
 /// Penyebut nol: "-".
-String teksWinRate(RingkasanJurnal r) {
-  final w = r.winRate;
-  if (w == null) return teksKosong;
-  return '${formatDesimal(w * 100, 1)}%${r.nKecilWinRate ? '*' : ''}';
-}
+String teksWinRate(RingkasanJurnal r) => r.winRate == null
+    ? teksKosong
+    : '${persenWinRate(r)}${r.nKecilWinRate ? '*' : ''}';
 
 /// "▲ +0,73R", diberi "*" bila jumlahnya di bawah ambang. Tanpa R: "-".
 String teksRataR(RingkasanJurnal r) {

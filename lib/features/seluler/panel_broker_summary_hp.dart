@@ -19,7 +19,6 @@ import '../../core/seluler/broker_hp.dart';
 import '../../core/seluler/tab_ihsg.dart' show teksRingkasHp;
 import '../../data/models/broker_models.dart';
 import '../../data/seluler/lapisan_cache.dart';
-import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -230,46 +229,13 @@ class _ChipRentang extends StatelessWidget {
   final RentangBroker nilai;
   final ValueChanged<RentangBroker> onPilih;
 
-  Widget _chip(RentangBroker r) {
-    final pilih = r == nilai;
-    return Semantics(
-      container: true,
-      button: true,
-      selected: pilih,
-      label: 'Rentang ${r.label}',
-      excludeSemantics: true,
-      onTap: () => onPilih(r),
-      child: Material(
-        color: pilih ? WarnaSeluler.lavender : WarnaSeluler.permukaan2,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => onPilih(r),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: BentukSeluler.sentuhMinimum,
-              minWidth: BentukSeluler.sentuhMinimum,
-            ),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  r.label,
-                  style: HurufSeluler.isi(
-                    15,
-                    berat: FontWeight.w700,
-                    warna: pilih ? WarnaSeluler.dasar : WarnaSeluler.teks2,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _chip(RentangBroker r) => ChipPil(
+    label: r.label,
+    semantik: 'Rentang ${r.label}',
+    terpilih: r == nilai,
+    latar: WarnaSeluler.permukaan2,
+    onTekan: () => onPilih(r),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +250,8 @@ class _ChipRentang extends StatelessWidget {
       children: [
         for (final (i, r) in RentangBroker.values.indexed) ...[
           if (i > 0) const SizedBox(width: 6),
-          Expanded(child: _chip(r)),
+          // "Latest" paling panjang: diberi porsi lebih supaya tidak patah.
+          Expanded(flex: r == RentangBroker.latest ? 3 : 2, child: _chip(r)),
         ],
       ],
     );

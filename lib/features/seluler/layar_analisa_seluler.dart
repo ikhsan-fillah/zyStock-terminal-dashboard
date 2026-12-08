@@ -1,7 +1,7 @@
 /// Tab Analisa (artboard 4). `/analisa` menampilkan daftar: perlu keputusan di
 /// atas, lalu yang berjalan. `/analisa?kode=BBCA` membuka Rincian (R2), yang
-/// mengikuti saham terpilih bersama Detail. Segmen Jurnal menyusul di A10,
-/// jadi belum ada pemilih segmen.
+/// mengikuti saham terpilih bersama Detail. Segmen Jurnal (artboard 5) ada di
+/// `layar_jurnal_hp.dart`.
 library;
 
 import 'package:flutter/material.dart';
@@ -26,10 +26,12 @@ import '../swing/data_swing.dart';
 import 'aksi_kepala.dart';
 import 'data_analisa_hp.dart';
 import 'data_detail.dart';
+import 'data_jurnal_hp.dart';
 import 'halaman_tab.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
+import 'layar_jurnal_hp.dart';
 import 'layar_rincian_hp.dart';
 
 /// Tab Analisa.
@@ -79,7 +81,11 @@ class _LayarAnalisaSelulerState extends ConsumerState<LayarAnalisaSeluler> {
 
   @override
   Widget build(BuildContext context) {
-    if (_kodeRute == null) return const _DaftarAnalisa();
+    if (_kodeRute == null) {
+      return ref.watch(segmenAnalisaProvider) == SegmenAnalisa.jurnal
+          ? const LayarJurnalHp(key: ValueKey('jurnal'))
+          : const _DaftarAnalisa(key: ValueKey('daftar'));
+    }
     final terpilih = ref.watch(sahamTerpilihProvider);
     final kode = _menunggu ?? terpilih;
     return LayarRincianHp(kode, key: ValueKey('rincian-$kode'));
@@ -87,7 +93,7 @@ class _LayarAnalisaSelulerState extends ConsumerState<LayarAnalisaSeluler> {
 }
 
 class _DaftarAnalisa extends ConsumerWidget {
-  const _DaftarAnalisa();
+  const _DaftarAnalisa({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -98,6 +104,7 @@ class _DaftarAnalisa extends ConsumerWidget {
     final d = daftar.value;
 
     final bagian = <Widget>[
+      const SegmenAnalisaHp(),
       if (d == null && daftar.hasError)
         KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba)
       else if (d == null)

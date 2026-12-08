@@ -23,6 +23,8 @@ import 'package:zystock/features/seluler/data_detail.dart';
 import 'package:zystock/features/seluler/layar_detail_seluler.dart';
 import 'package:zystock/features/seluler/panel_saring_ihsg.dart';
 
+import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
+
 import '../features/seluler/pasang_seluler.dart';
 
 /// Mode contoh mengosongkan view kategori dan tidak menandai B, jadi golden
@@ -117,10 +119,15 @@ void main() {
     );
   });
 
-  Future<ProviderContainer> bukaDetail(WidgetTester tester, Size ukuran) async {
+  Future<ProviderContainer> bukaDetail(
+    WidgetTester tester,
+    Size ukuran, {
+    double skala = 1,
+  }) async {
     await pasangSeluler(
       tester,
       ukuran: ukuran,
+      skalaTeks: skala,
       overrides: [
         waktuSekarangProvider.overrideWith(
           (ref) => DateTime.utc(2026, 11, 17, 13),
@@ -197,4 +204,23 @@ void main() {
       matchesGoldenFile('goldens/seluler_chart_844.png'),
     );
   });
+
+  // Di sini karena hanya berkas ini yang memuat font HP asli: lebar teks
+  // font uji bawaan jauh berbeda.
+  for (final skala in [1.0, 1.3]) {
+    testWidgets('chip "Latest" tidak patah di 360 dp, teks ${skala}x', (
+      tester,
+    ) async {
+      await bukaDetail(tester, const Size(360, 4000), skala: skala);
+      double tinggi(String label) => tester
+          .getSize(
+            find.descendant(
+              of: find.byType(ChipPil),
+              matching: find.text(label),
+            ),
+          )
+          .height;
+      expect(tinggi('Latest'), tinggi('7D'));
+    });
+  }
 }

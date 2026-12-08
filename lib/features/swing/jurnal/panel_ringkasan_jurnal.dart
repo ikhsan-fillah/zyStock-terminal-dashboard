@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/format_tanggal.dart';
-import '../../../core/berita/hari_bursa.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../core/swing/jurnal/ringkasan_jurnal.dart';
 import '../../../core/swing/jurnal/status_jurnal.dart';
+import '../../../core/swing/jurnal/teks_jurnal.dart';
 import '../../../core/swing/ringkasan_hasil.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
@@ -16,9 +16,7 @@ import '../../../ui/tema/zy_text.dart';
 import 'data_jurnal.dart';
 import 'format_jurnal.dart';
 
-/// Teks banner data contoh.
-const String pesanContohJurnal =
-    'Data buatan, bukan hasil nyata dan bukan data pasar.';
+export '../../../core/swing/jurnal/teks_jurnal.dart' show pesanContohJurnal;
 
 /// Teks banner sampel kecil (ambang [ambangNKecilSwing], USULAN D4).
 String pesanSampelKecil(RingkasanJurnal r) =>
@@ -56,24 +54,17 @@ class BannerJurnal extends StatelessWidget {
       if (data.status == FreshnessStatus.basi)
         _Banner(
           tag: const ZyTag(ZyTagVarian.basi, label: 'BASI', ikon: '◔'),
-          teks:
-              'Evaluasi terakhir '
-              '${formatTanggal(evaluasi == null ? null : tanggalWib(evaluasi))}, '
-              'tertinggal lebih dari satu hari bursa.',
+          teks: kalimatEvaluasiBasi(evaluasi),
         ),
       if (belum > 0)
         _Banner(
           tag: const ZyTag(ZyTagVarian.sebagian, label: 'SEBAGIAN', ikon: '◐'),
-          teks:
-              '${formatInt(belum)} dari ${formatInt(r.total)} analisa belum '
-              'dievaluasi dan tidak masuk kelompok mana pun.',
+          teks: kalimatBelumDievaluasi(belum, r.total),
         ),
       if (data.terpotong)
-        const _Banner(
-          tag: ZyTag(ZyTagVarian.sebagian, label: 'TERPOTONG', ikon: '◐'),
-          teks:
-              'Hanya $batasBacaJurnal analisa terbaru yang dibaca; angka di '
-              'bawah tidak mencakup yang lebih lama.',
+        _Banner(
+          tag: const ZyTag(ZyTagVarian.sebagian, label: 'TERPOTONG', ikon: '◐'),
+          teks: kalimatTerpotong(batasBacaJurnal),
         ),
     ];
     return Column(

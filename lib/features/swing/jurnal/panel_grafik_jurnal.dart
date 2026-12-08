@@ -8,15 +8,18 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/format/format_angka.dart';
-import '../../../core/format/format_tanggal.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../core/swing/jurnal/grafik_jurnal.dart';
+import '../../../core/swing/jurnal/teks_jurnal.dart';
 import '../../../ui/komponen/zy_panel.dart';
 import '../../../ui/komponen/zy_status_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import 'data_jurnal.dart';
 import 'format_jurnal.dart';
+
+export '../../../core/swing/jurnal/teks_jurnal.dart'
+    show ucapanHistogram, ucapanKurva;
 
 /// Tinggi tiga panel baris grafik.
 const double tinggiPanelGrafik = 232;
@@ -47,23 +50,6 @@ class _Kosong extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Kalimat Semantics kurva ekuitas.
-String ucapanKurva(List<TitikEkuitas> titik) {
-  if (titik.isEmpty) return 'Kurva ekuitas: belum ada R.';
-  final akhir = titik.last.kumulatif;
-  var rendah = 0.0;
-  var tinggi = 0.0;
-  for (final t in titik) {
-    rendah = math.min(rendah, t.kumulatif);
-    tinggi = math.max(tinggi, t.kumulatif);
-  }
-  return 'Kurva R kumulatif menurut urutan tanggal status. Nilai akhir '
-      '${formatTanda(akhir, 2)}R dari ${titik.length} entry, '
-      '${formatTanggal(titik.first.tanggal)} sampai '
-      '${formatTanggal(titik.last.tanggal)}. Terendah '
-      '${formatTanda(rendah, 2)}R, tertinggi ${formatTanda(tinggi, 2)}R.';
 }
 
 /// Panel kurva ekuitas.
@@ -116,9 +102,7 @@ class PanelKurvaEkuitas extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Expanded(
-                      child: CustomPaint(painter: PelukisKurva(titik)),
-                    ),
+                    Expanded(child: CustomPaint(painter: PelukisKurva(titik))),
                   ],
                 ),
               ),
@@ -188,11 +172,6 @@ class PelukisKurva extends CustomPainter {
             lama.titik[i].kumulatif != titik[i].kumulatif,
       );
 }
-
-/// Kalimat Semantics distribusi R.
-String ucapanHistogram(Map<TabungR, int> cacah) =>
-    'Distribusi R, jumlah entry per rentang. '
-    '${[for (final e in cacah.entries) '${e.key.label}: ${e.value}'].join(', ')}.';
 
 Color _warnaTabung(TabungR t) => switch (t) {
   TabungR.sl => ZyColors.down,
