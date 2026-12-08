@@ -104,3 +104,11 @@ Kebutuhan skema (aturan k). App hanya MENAMPILKAN hasilnya: tidak menghitung sta
 - **J3. Fungsi evaluasi dan jadwal.** Fungsi SQL yang menghitung status tiap analisa dari harga akhir hari dan menulisnya ke `swing_status`, dijadwalkan lewat pg_cron tiap malam. BUKAN edge function. Aturan yang sudah final (Ikhsan 3 Des 2026): TP tersentuh sebelum zona entry = `terlewat`; kedaluwarsa setelah 10 bar bursa; analisa baru berupa baris baru.
 - **J4. Realtime.** `swing_status` TIDAK didaftarkan di publikasi Realtime: status berubah sekali sehari, jadi app membaca ulang tiap 30 detik di mode live (sama seperti `swing_analisa`).
 - **Status di app:** Tahap A dan Tahap B selesai (3 Des 2026): mode live membaca kolom baru dan `swing_status` dengan kolom eksplisit, fallback bias dihapus di halaman Analisa swing dan panel ringkas swing, dan kalimat permintaan meminta `arah`, `level_batal`, `menggantikan_id`. Panel "Analisa swing dan ML" di tab IHSG juga memakai `arah` (disetujui Ikhsan 4 Des 2026).
+
+## K. Broker di app HP (A7, 8 Des 2026)
+
+Belum ada SQL yang dibuat. Semua butir menunggu Ikhsan dan thread ML.
+
+1. **`v_broker_kategori_rentang` (PERLU DICEK).** Dokumen kebutuhan 6 Des menyebut view ini hanya membaca batch `Latest`. Kode app tidak merujuknya dan `docs/kontrak-data.md` tidak mencatatnya. Mohon konfirmasi apakah view itu ada dan dipakai siapa. Catatan: Detail desktop membaca ringkasan 7D, 1M, 3M langsung dari `broker_capture_batch` dan `broker_summary_row` menurut `range_label`, jadi chip rentang di HP (K18) tidak bergantung pada view itu.
+2. **Porsi transaksi big player (hanya bila diinginkan).** Artboard 3 menulis "62% transaksi oleh big player". Angka itu tidak ada di data mana pun, jadi HP menampilkan net 5 broker teratas seperti desktop. Bila porsi diinginkan, server perlu menyediakannya per saham dan rentang, dengan definisi yang jelas (lot atau nilai, sisi beli dan jual, broker belum diklasifikasi dihitung atau tidak) dan `rule_version`.
+3. **Nama emiten (dari A6).** Kepala tab Detail artboard 3 menampilkan nama perusahaan. Tidak ada kolom nama emiten di kontrak, jadi app menulis "-".

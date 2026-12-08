@@ -135,7 +135,13 @@ class IsiKategori extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Segmen(sisi, onSisi),
+        SegmenSeluler<SisiBroker>(
+          pilihan: SisiBroker.values,
+          nilai: sisi,
+          label: (s) => s.label,
+          semantik: (s) => 'Kelompok ${s.label}',
+          onPilih: onSisi,
+        ),
         const SizedBox(height: 20),
         if (status != FreshnessStatus.segar) ...[
           Align(alignment: Alignment.centerLeft, child: TagStatus(status)),
@@ -169,63 +175,6 @@ class IsiKategori extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Segmen extends StatelessWidget {
-  const _Segmen(this.sisi, this.onSisi);
-
-  final SisiBroker sisi;
-  final ValueChanged<SisiBroker> onSisi;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(5),
-    decoration: const ShapeDecoration(
-      color: WarnaSeluler.permukaan,
-      shape: StadiumBorder(),
-    ),
-    child: Row(
-      children: [
-        for (final s in SisiBroker.values)
-          Expanded(
-            child: Semantics(
-              container: true,
-              button: true,
-              selected: s == sisi,
-              label: 'Kelompok ${s.label}',
-              excludeSemantics: true,
-              onTap: () => onSisi(s),
-              child: Material(
-                color: s == sisi ? WarnaSeluler.teks : Colors.transparent,
-                shape: const StadiumBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => onSisi(s),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: BentukSeluler.sentuhMinimum,
-                    ),
-                    child: Center(
-                      heightFactor: 1,
-                      child: Text(
-                        s.label,
-                        style: HurufSeluler.isi(
-                          15,
-                          berat: FontWeight.w700,
-                          warna: s == sisi
-                              ? WarnaSeluler.dasar
-                              : WarnaSeluler.teks2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 }
 
 class _Ubin extends StatelessWidget {

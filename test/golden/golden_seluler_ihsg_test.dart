@@ -10,6 +10,8 @@ import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/seluler/detail_saham.dart';
 import 'package:zystock/bersama/data_status.dart' show waktuSekarangProvider;
 import 'package:zystock/core/broker/kategori_broker.dart';
+import 'package:zystock/data/models/broker_models.dart';
+import 'package:zystock/data/repositories/broker_repository_contoh.dart';
 import 'package:zystock/data/models/watchlist_item.dart';
 import 'package:zystock/data/repositories/harian_saham_repository_contoh.dart';
 import 'package:zystock/data/repositories/kategori_broker_repository.dart';
@@ -40,6 +42,19 @@ class _WatchlistB implements WatchlistRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('HP hanya membaca watchlist');
+}
+
+/// Broker contoh yang juga punya tangkapan 1M (contoh asli hanya Latest).
+class _Broker1M extends BrokerRepositoryContoh {
+  const _Broker1M();
+
+  @override
+  Future<BrokerRingkasan?> ringkasan(
+    String ticker, {
+    DateTime? tanggal,
+    String rentang = 'Latest',
+    String investor = 'all',
+  }) => super.ringkasan(ticker, tanggal: tanggal, investor: investor);
 }
 
 Future<void> _muatFontaHp(String keluarga, String berkas) async {
@@ -109,6 +124,9 @@ void main() {
         waktuSekarangProvider.overrideWith(
           (ref) => DateTime.utc(2026, 11, 17, 13),
         ),
+        watchlistRepositoryProvider.overrideWithValue(_WatchlistB()),
+        brokerRepositoryProvider.overrideWithValue(const _Broker1M()),
+        kategoriBrokerRepositoryProvider.overrideWithValue(_KategoriContoh()),
       ],
     );
     await tester.tap(tombolTab('Detail'));
@@ -122,7 +140,7 @@ void main() {
   }
 
   testWidgets('golden tab Detail HP', (tester) async {
-    await bukaDetail(tester, const Size(390, 1250));
+    await bukaDetail(tester, const Size(390, 3400));
     await expectLater(
       find.byType(ZyStockSeluler),
       matchesGoldenFile('goldens/seluler_detail_390.png'),

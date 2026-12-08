@@ -206,7 +206,13 @@ class DuaKolom extends StatelessWidget {
 /// Garis tepi putus-putus untuk kartu yang datanya kosong.
 class GarisPutus extends CustomPainter {
   /// Membuat pelukis.
-  const GarisPutus({this.radius = BentukSeluler.radiusKartu});
+  const GarisPutus({
+    this.radius = BentukSeluler.radiusKartu,
+    this.warna = WarnaSeluler.permukaan3,
+  });
+
+  /// Warna garis.
+  final Color warna;
 
   /// Radius sudut.
   final double radius;
@@ -214,7 +220,7 @@ class GarisPutus extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cat = Paint()
-      ..color = WarnaSeluler.permukaan3
+      ..color = warna
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     final tepi = Path()
@@ -232,5 +238,6 @@ class GarisPutus extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(GarisPutus lama) => lama.radius != radius;
+  bool shouldRepaint(GarisPutus lama) =>
+      lama.radius != radius || lama.warna != warna;
 }

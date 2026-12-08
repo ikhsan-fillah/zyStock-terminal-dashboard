@@ -377,3 +377,82 @@ class TagStatus extends StatelessWidget {
     );
   }
 }
+
+/// Pilihan segmen berbentuk pil: satu aktif, selebar induk.
+class SegmenSeluler<T> extends StatelessWidget {
+  /// Membuat segmen.
+  const SegmenSeluler({
+    required this.pilihan,
+    required this.nilai,
+    required this.label,
+    required this.onPilih,
+    this.semantik,
+    this.latar = WarnaSeluler.permukaan,
+    super.key,
+  });
+
+  /// Isi segmen.
+  final List<T> pilihan;
+
+  /// Yang aktif.
+  final T nilai;
+
+  /// Tulisan tiap pilihan.
+  final String Function(T) label;
+
+  /// Nama untuk pembaca layar; bawaan [label].
+  final String Function(T)? semantik;
+
+  /// Dipanggil saat dipilih.
+  final ValueChanged<T> onPilih;
+
+  /// Warna wadah (ganti bila induknya sewarna).
+  final Color latar;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(5),
+    decoration: ShapeDecoration(color: latar, shape: const StadiumBorder()),
+    child: Row(
+      children: [
+        for (final p in pilihan)
+          Expanded(
+            child: Semantics(
+              container: true,
+              button: true,
+              selected: p == nilai,
+              label: (semantik ?? label)(p),
+              excludeSemantics: true,
+              onTap: () => onPilih(p),
+              child: Material(
+                color: p == nilai ? WarnaSeluler.teks : Colors.transparent,
+                shape: const StadiumBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onPilih(p),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: BentukSeluler.sentuhMinimum,
+                    ),
+                    child: Center(
+                      heightFactor: 1,
+                      child: Text(
+                        label(p),
+                        style: HurufSeluler.isi(
+                          15,
+                          berat: FontWeight.w700,
+                          warna: p == nilai
+                              ? WarnaSeluler.dasar
+                              : WarnaSeluler.teks2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}

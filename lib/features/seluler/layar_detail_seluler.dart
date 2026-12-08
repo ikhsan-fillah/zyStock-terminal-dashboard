@@ -1,6 +1,7 @@
-/// Tab Detail (artboard 3): kepala saham, chart candle, dan strip analisa
-/// swing. Teknikal ringkas dan segmen "Lebih dalam" (Broker, Teknikal saham)
-/// disembunyikan sampai isinya ada (A7, A8).
+/// Tab Detail (artboard 3): kepala saham, chart candle, strip analisa swing,
+/// "Lebih dalam" (Broker), dan sinyal ML. Teknikal ringkas dan segmen Teknikal
+/// saham disembunyikan sampai A8; broker flow di A12 dan berita di A11. IHSG
+/// tidak punya broker dan prediksi.
 library;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/saham_terpilih.dart';
+import '../../core/broker/keadaan_broker.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
@@ -25,6 +27,7 @@ import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import '../detail/broker/data_broker.dart';
 import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
@@ -36,6 +39,10 @@ import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'layar_chart_penuh.dart';
 import 'lembar_cari.dart';
+import 'panel_big_ritel_hp.dart';
+import 'panel_broker_summary_hp.dart';
+import 'panel_ml_hp.dart';
+import 'panel_net_harian_hp.dart';
 import 'rute_seluler.dart';
 
 /// Tab Detail.
@@ -54,6 +61,11 @@ class LayarDetailSeluler extends ConsumerWidget {
     final swingGagal = ref.watch(swingTerbaruProvider(kode)).hasError;
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
+    // Saham tidak ber-B: cukup satu kartu "dimatikan" di Broker summary.
+    final brokerMati =
+        !isIndeks(kode) &&
+        ref.watch(infoBrokerProvider(kode)).value?.keadaan ==
+            KeadaanBroker.bukanWatchlist;
 
     // Data saham lain tidak pernah ditampilkan di bawah kode yang baru.
     final nilai = hasil.value?.data.kode == kode ? hasil.value : null;
@@ -121,9 +133,41 @@ class LayarDetailSeluler extends ConsumerWidget {
           StripSwing(swing: swing, tutup: ringkasan?.tutup)
         else if (swingGagal)
           KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
+        if (!isIndeks(kode)) ...[
+          const _LebihDalam(),
+          // Kunci per saham: keadaan panel tidak terbawa ke saham lain.
+          BrokerSummaryHp(key: ValueKey('summary-$kode'), kode: kode),
+          if (!brokerMati) ...[
+            KategoriBigRitelHp(key: ValueKey('kategori-$kode'), kode: kode),
+            if (ref.watch(brokerCollectProvider(kode)) == true)
+              BigVsRitelHp(key: ValueKey('big-$kode'), kode: kode),
+            NetHarianHp(key: ValueKey('net-$kode'), kode: kode),
+          ],
+          SinyalMlHp(key: ValueKey('ml-$kode'), kode: kode),
+        ],
       ],
     );
   }
+}
+
+/// "Lebih dalam". Teknikal saham menyusul di A8, jadi baru ada Broker.
+class _LebihDalam extends StatelessWidget {
+  const _LebihDalam();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const JudulBroker('Lebih dalam'),
+      const SizedBox(height: 12),
+      SegmenSeluler<String>(
+        pilihan: const ['Broker'],
+        nilai: 'Broker',
+        label: (s) => s,
+        onPilih: (_) {},
+      ),
+    ],
+  );
 }
 
 /// Pil "Ganti saham".

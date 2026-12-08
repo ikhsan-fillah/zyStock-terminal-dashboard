@@ -12,7 +12,7 @@ import '../../core/pemindai/pasar_global.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../berita/data_berita.dart';
-import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
+import '../detail/broker/data_broker.dart';
 import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider;
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import '../swing/data_swing.dart';
@@ -106,10 +106,23 @@ void akhiriSesiData(ProviderContainer wadah) {
     wadah.invalidate(swingDasarProvider);
     wadah.invalidate(swingStatusDasarProvider);
     wadah.invalidate(dataDetailProvider);
+    _buangDataBrokerDanMl(wadah);
     _buangDataTabIhsg(wadah);
   } on StateError {
     // Seluruh app sedang dibongkar; tidak ada yang perlu dibersihkan.
   }
+}
+
+/// Broker dan ML di tab Detail: tidak disimpan di HP, hanya di memori.
+void _buangDataBrokerDanMl(ProviderContainer wadah) {
+  wadah.invalidate(brokerRingkasanProvider);
+  wadah.invalidate(brokerRingkasanRentangProvider);
+  wadah.invalidate(kelompokBrokerProvider);
+  wadah.invalidate(netHarianProvider);
+  wadah.invalidate(infoDataBrokerProvider);
+  wadah.invalidate(modelMlProvider);
+  wadah.invalidate(prediksiMlProvider);
+  wadah.invalidate(rekamJejakProvider);
 }
 
 /// Data tab IHSG yang tidak lewat cache berkas.
@@ -134,6 +147,7 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(swingDasarProvider);
   wadah.invalidate(swingStatusDasarProvider);
   wadah.invalidate(dataDetailProvider);
+  _buangDataBrokerDanMl(wadah);
   _buangDataTabIhsg(wadah);
   // Tunggu data IHSG supaya indikator tarik tidak hilang terlalu cepat.
   try {
