@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/broker/keadaan_broker.dart';
 import '../../core/ml/status_prediksi.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/swing/teks_swing.dart';
 import '../detail/broker/data_broker.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import '../../core/format/format_angka.dart';
-import 'format_swing.dart';
+
+/// Akibat yang hanya berlaku di desktop; app HP (tanpa tombol salin)
+/// membuangnya dari keterangan.
+const String akibatTanpaHarga = ' Permintaan tidak bisa disalin.';
 
 /// Satu baris "Pemeriksaan data sebelum jalan".
 class BarisPeriksa {
@@ -79,7 +83,7 @@ final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
       label: 'Harga harian (Yahoo)',
       status: FreshnessStatus.kosong,
       tagLabel: 'GAGAL DIBACA',
-      keterangan: 'Harga gagal dibaca. Permintaan tidak bisa disalin.',
+      keterangan: 'Harga gagal dibaca.$akibatTanpaHarga',
     );
   } else if (daftarBar == null) {
     harga = const BarisPeriksa(
@@ -91,7 +95,7 @@ final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
     harga = BarisPeriksa(
       label: 'Harga harian (Yahoo)',
       status: FreshnessStatus.kosong,
-      keterangan: 'Belum ada data harga $kode. Permintaan tidak bisa disalin.',
+      keterangan: 'Belum ada data harga $kode.$akibatTanpaHarga',
     );
   } else {
     final statusHarga = segar.value?.statusPanel ?? FreshnessStatus.sebagian;

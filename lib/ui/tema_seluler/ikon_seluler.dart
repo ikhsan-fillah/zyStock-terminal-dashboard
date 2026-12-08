@@ -75,6 +75,9 @@ enum JenisIkon {
 
   /// Empat sudut: layar penuh.
   perbesar,
+
+  /// Gembok: hanya baca.
+  gembok,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -385,6 +388,19 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(9, 20)
         ..lineTo(4, 20)
         ..lineTo(4, 15),
+    ],
+    JenisIkon.gembok => [
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(5, 11, 14, 10),
+          const Radius.circular(2),
+        ),
+      ),
+      Path()
+        ..moveTo(8, 11)
+        ..lineTo(8, 8)
+        ..arcToPoint(const Offset(16, 8), radius: const Radius.circular(4))
+        ..lineTo(16, 11),
     ],
   };
 

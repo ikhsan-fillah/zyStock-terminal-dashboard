@@ -149,11 +149,14 @@ String ringkasanPembacaLayar({
       '${tanggal == teksKosong ? 'tanggal tidak ada data' : 'data $tanggal'}';
 }
 
+/// Nama arah untuk HP: "Up trend", "Sideways", "Down trend", atau "Arah -".
+String namaArahHp(ArahSwing? arah) => arah == null
+    ? 'Arah $teksKosong'
+    : '${arah.label[0]}${arah.label.substring(1).toLowerCase()}';
+
 /// Judul strip swing, mis. "Up trend, entry".
 String judulStripSwing(ArahSwing? arah, StatusSentuh? status) {
-  final a = arah == null
-      ? 'Arah $teksKosong'
-      : '${arah.label[0]}${arah.label.substring(1).toLowerCase()}';
+  final a = namaArahHp(arah);
   final s = switch (status) {
     null => 'belum dievaluasi',
     StatusSentuh.tp1Tersentuh ||

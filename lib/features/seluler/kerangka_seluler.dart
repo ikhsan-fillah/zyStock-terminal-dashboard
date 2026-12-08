@@ -152,7 +152,15 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     return PopScope(
       canPop: shell.currentIndex == 0,
       onPopInvokedWithResult: (sudah, _) {
-        if (!sudah) shell.goBranch(0);
+        if (sudah) return;
+        // Dari Rincian analisa kembali ke daftarnya, bukan ke IHSG.
+        final rincian = shell.shellRouteContext.routerState.uri;
+        if (rincian.path == rutAnalisaSeluler &&
+            rincian.queryParameters.containsKey('kode')) {
+          shell.goBranch(shell.currentIndex, initialLocation: true);
+        } else {
+          shell.goBranch(0);
+        }
       },
       child: Scaffold(
         body: Stack(

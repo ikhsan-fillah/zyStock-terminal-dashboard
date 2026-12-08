@@ -22,6 +22,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'keadaan_notifikasi.dart';
 import 'komponen_notifikasi.dart';
+import 'komponen_analisa_hp.dart';
 import 'rute_seluler.dart';
 
 /// Layar Ringkasan malam.
@@ -332,8 +333,7 @@ class _Bagian extends ConsumerWidget {
                 _KartuButir(
                   jenis: jenis,
                   butir: b,
-                  onTekan: () =>
-                      context.go('$rutAnalisaSeluler?kode=${b.kode}'),
+                  onTekan: () => bukaRincian(context, ref, b.kode),
                 ),
               ],
             ],

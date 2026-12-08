@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../core/format/format_angka.dart';
-import '../../core/format/format_tanggal.dart';
 import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/status_sentuh.dart';
+import '../../core/swing/teks_swing.dart';
 import '../../data/models/swing_status.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import 'data_swing.dart';
+
+export '../../core/swing/teks_swing.dart'
+    show tanggalPendek, teksBelumDievaluasi;
 
 /// Level harga untuk ditampilkan: bilangan bulat (tick IDX) tanpa desimal,
 /// selain itu 2 desimal. Null menjadi "-".
@@ -24,10 +27,6 @@ String teksBiasPendek(BiasSwing? bias) => switch (bias) {
   BiasSwing.menungguKonfirmasi => '◆ MENUNGGU',
   null => teksKosong,
 };
-
-/// Tanggal tanpa tahun, mis. "14 Nov" (daftar saham dan riwayat).
-String tanggalPendek(DateTime tanggal) =>
-    '${tanggal.day} ${namaBulanSingkat(tanggal.month)}';
 
 /// Hasil untuk tabel riwayat gaya kanvas: "berjalan", "✓ TP1 tercapai",
 /// "✓ TP2 tercapai", "✗ Cut loss", "◆ Sideways". Simbol bentuk menyertai
@@ -108,10 +107,6 @@ class TagDisesuaikan extends StatelessWidget {
       const ZyTag(ZyTagVarian.sebagian, label: 'DISESUAIKAN', ikon: '✎');
 }
 
-/// Teks "Belum dievaluasi" untuk analisa tanpa baris status (aturan d: bukan
-/// "0" dan bukan "kosong").
-const String teksBelumDievaluasi = 'Belum dievaluasi';
-
 /// Varian tag untuk [status]. Setiap status punya TEKS tag sendiri
 /// ([StatusSentuh.tag]); warna hanya penguat (aturan e dan f).
 ///
@@ -130,22 +125,20 @@ ZyTagVarian varianStatusSentuh(StatusSentuh status) => switch (status) {
 };
 
 /// Sebab BATAL untuk tag di daftar saham dan Riwayat (disetujui Ikhsan 4 Des
-/// 2026): dua sebab yang berbeda tidak boleh tampil sama. `tag` = teks tag,
-/// `ucapan` = teks untuk pembaca layar. Null bila status bukan BATAL, atau
-/// sebab atau level-nya tidak tercatat (tidak ditebak; tag tetap "BATAL").
-/// Urutan pemeriksaan sama dengan `kalimatRincianStatus`.
+/// 2026): `tag` = teks tag, `ucapan` = teks untuk pembaca layar. Aturannya di
+/// [sebabBatalDari]; null berarti tag tetap "BATAL".
 ({String tag, String ucapan})? sebabBatal(
   SwingStatus status, {
   double? levelBatal,
 }) {
-  if (status.status != StatusSentuh.batalSebelumEntry) return null;
-  final dasar = StatusSentuh.batalSebelumEntry.tag;
-  if (status.slTanggal != null) {
-    return (tag: '$dasar · KENA SL', ucapan: 'SL tersentuh sebelum entry');
-  }
-  if (status.batalTanggal == null || !adaNilai(levelBatal)) return null;
-  final level = teksLevel(levelBatal);
-  return (tag: '$dasar · < $level', ucapan: 'tutup di bawah $level');
+  final sebab = sebabBatalDari(
+    status: status.status,
+    slTanggal: status.slTanggal,
+    batalTanggal: status.batalTanggal,
+    level: adaNilai(levelBatal) ? teksLevel(levelBatal) : null,
+  );
+  if (sebab == null) return null;
+  return (tag: '${status.status.tag} · ${sebab.akhiran}', ucapan: sebab.ucapan);
 }
 
 /// Tag status sentuhan: teks [StatusSentuh.tag] (bukan hanya warna). Status
@@ -205,10 +198,7 @@ class TagStatusSwing extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (lihat) {
     StatusSwingMemuat() => const ZyTag(ZyTagVarian.info, label: '… MEMUAT'),
-    StatusSwingGalat() => const ZyTag(
-      ZyTagVarian.gagal,
-      label: 'GAGAL DIBACA',
-    ),
+    StatusSwingGalat() => const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
     StatusSwingBelum() => const ZyTag(
       ZyTagVarian.kosong,
       label: teksBelumDievaluasi,

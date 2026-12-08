@@ -18,7 +18,6 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../core/seluler/waktu_wib.dart';
 import '../../core/status/freshness_status.dart';
-import '../../data/models/swing_analisa.dart' show ArahSwing;
 import '../../data/repositories/providers.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
@@ -36,6 +35,7 @@ import 'data_ihsg_seluler.dart';
 import 'data_teknikal_hp.dart';
 import 'halaman_tab.dart';
 import 'kartu_chart.dart';
+import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'layar_chart_penuh.dart';
@@ -340,8 +340,8 @@ class KepalaSaham extends StatelessWidget {
   }
 }
 
-/// Strip analisa swing (kunyit). Tautan ke Rincian menyusul di A9.
-class StripSwing extends StatelessWidget {
+/// Strip analisa swing (kunyit); ketuk membuka Rincian.
+class StripSwing extends ConsumerWidget {
   /// Membuat strip.
   const StripSwing({required this.swing, required this.tutup, super.key});
 
@@ -352,7 +352,7 @@ class StripSwing extends StatelessWidget {
   final double? tutup;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final a = swing.analisa;
     final pantau = pantauDetail(swing, tutup);
     final judul = switch (swing.status) {
@@ -368,55 +368,67 @@ class StripSwing extends StatelessWidget {
       StatusSwingAda() => keteranganStripSwing(pantau),
       _ => teksKosong,
     };
-    final ikon = switch (a.arah) {
-      ArahSwing.naik => JenisIkon.trenNaik,
-      ArahSwing.turun => JenisIkon.trenTurun,
-      ArahSwing.sideways => JenisIkon.netral,
-      null => null,
-    };
+    final ikon = ikonArah(a.arah);
     return MergeSemantics(
-      child: KartuSeluler(
-        warna: WarnaSeluler.kunyit,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Analisa swing, ${a.tanggal.day} '
-              '${namaBulanSingkat(a.tanggal.month)}',
-              style: HurufSeluler.isi(
-                15,
-                berat: FontWeight.w700,
-                warna: WarnaSeluler.dasar,
-              ),
-            ),
-            Row(
-              children: [
-                if (ikon != null) ...[
-                  IkonSeluler(
-                    ikon,
-                    ukuran: 24,
-                    tebal: 2.8,
-                    warna: WarnaSeluler.dasar,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    judul,
-                    style: HurufSeluler.judul(24, warna: WarnaSeluler.dasar),
-                  ),
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: WarnaSeluler.kunyit,
+          borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => bukaRincian(context, ref, a.ticker),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Analisa swing, ${a.tanggal.day} '
+                      '${namaBulanSingkat(a.tanggal.month)}',
+                      style: HurufSeluler.isi(
+                        15,
+                        berat: FontWeight.w700,
+                        warna: WarnaSeluler.dasar,
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        if (ikon != null) ...[
+                          IkonSeluler(
+                            ikon,
+                            ukuran: 24,
+                            tebal: 2.8,
+                            warna: WarnaSeluler.dasar,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: Text(
+                            judul,
+                            style: HurufSeluler.judul(
+                              24,
+                              warna: WarnaSeluler.dasar,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      keterangan,
+                      style: HurufSeluler.isi(
+                        15,
+                        berat: FontWeight.w600,
+                        warna: WarnaSeluler.dasar,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            Text(
-              keterangan,
-              style: HurufSeluler.isi(
-                15,
-                berat: FontWeight.w600,
-                warna: WarnaSeluler.dasar,
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -8,6 +8,7 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/swing/permintaan.dart';
 import '../../core/swing/status_sentuh.dart';
+import '../../core/swing/teks_swing.dart';
 import '../../core/swing/umur_analisa.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
@@ -24,13 +25,7 @@ import 'kartu_level.dart';
 import 'panel_minta_analisa.dart';
 import 'permintaan_swing.dart';
 
-/// Keterangan di bawah hasil. Dari panduan P12 tugas 6; kalimat pertamanya
-/// sama dengan kanvas ("Skenario, bukan saran investasi.").
-const String keteranganHasil =
-    'Skenario, bukan saran investasi. Fundamental dan berita tidak dipakai; '
-    'keputusan tetap di kamu. Keyakinan dilaporkan Claude sendiri dan belum '
-    'terkalibrasi; nilainya baru berarti setelah dicocokkan dengan hasil nyata '
-    'di riwayat.';
+export '../../core/swing/teks_swing.dart' show keteranganHasil;
 
 /// Panel "Analisa" untuk saham [kode], gaya kanvas terakhir: satu panel.
 /// Header berisi kode, tag MENUNGGU · MANUAL (setelah diminta), tanggal
@@ -316,7 +311,8 @@ class _BarisStatus extends StatelessWidget {
     final kuning = status?.menuntutKeputusan ?? false;
     return Semantics(
       container: true,
-      label: '${kuning ? 'Perlu keputusan. ' : ''}'
+      label:
+          '${kuning ? 'Perlu keputusan. ' : ''}'
           '${status == null ? 'Status gagal dibaca' : 'Status ${status!.nama}'}'
           '. $teks',
       excludeSemantics: true,
@@ -523,20 +519,9 @@ class _KotakBatal extends StatelessWidget {
 
   final String? syarat;
 
-  /// Memecah syarat batal per baris dan membuang nomor di depan ("1. ").
-  static List<String> butir(String? teks) {
-    if (teks == null) return const [];
-    final nomor = RegExp(r'^\s*(\d+[.)]|[-•])\s*');
-    return [
-      for (final baris in teks.split('\n'))
-        if (baris.replaceFirst(nomor, '').trim().isNotEmpty)
-          baris.replaceFirst(nomor, '').trim(),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
-    final daftar = butir(syarat);
+    final daftar = butirSyaratBatal(syarat);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(

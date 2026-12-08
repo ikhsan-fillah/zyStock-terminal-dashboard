@@ -6,6 +6,7 @@ import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/swing/ringkasan_hasil.dart';
+import '../../core/swing/teks_swing.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_focusable.dart';
@@ -18,20 +19,13 @@ import 'data_swing.dart';
 import 'donat_hasil.dart';
 import 'format_swing.dart';
 
+export '../../core/swing/teks_swing.dart' show pesanMasihBerjalan, pesanNKecil;
+
 /// Catatan definisi hasil. USULAN: belum disetujui Ikhsan (Q6).
 const String catatanDefinisiHasil =
     'Definisi USULAN, belum disetujui (Q6): selesai = kena TP1 atau TP2, kena '
     'SL (cut loss), atau kedaluwarsa 10 hari bursa tanpa menyentuh level '
     '(sideways).';
-
-/// Peringatan n kecil. Ambang [ambangNKecilSwing] adalah USULAN.
-String pesanNKecil(int n) =>
-    'n = $n analisa selesai, di bawah $ambangNKecilSwing (ambang USULAN). '
-    'Persentase belum bisa dipercaya.';
-
-/// Teks jumlah analisa yang masih berjalan.
-String pesanMasihBerjalan(int n) =>
-    '${formatInt(n)} analisa masih berjalan dan belum dihitung';
 
 /// Panel "Hasil analisa selesai": donat, legenda, n, dan peringatan.
 class PanelDonatHasil extends ConsumerWidget {
