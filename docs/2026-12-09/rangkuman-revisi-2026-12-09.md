@@ -127,3 +127,38 @@ Catat angka apa adanya. Jangan dibulatkan ke angka yang lebih enak.
 
 - 9 Des 2026: rangkuman dan prompt dibuat dari pembahasan. Belum ada kode yang diubah.
 - 9 Des 2026 (sore): keputusan K-R1 sampai K-R5 dicatat. Default chart tetap 250 bar.
+
+## 10. Hasil pemeriksaan splash (T18, REV9)
+
+Dibaca dari kode pada cabang `fitur/android-revisi-20261209`, sebelum ada perubahan REV9. BELUM diukur di HP.
+
+Yang ditunggu SEBELUM frame pertama (`lib/bootstrap.dart`, `lib/main_android.dart`, layar pembuka bawaan sistem):
+- `Supabase.initialize` (`inisialisasiSupabase`): memulihkan sesi dari penyimpanan aman. Bila token sudah kedaluwarsa paket mencoba menyegarkannya lewat jaringan di tahap ini; berapa lama bila jaringan lambat BELUM diukur dan BELUM dibaca dari sumber paket.
+- `getApplicationSupportDirectory` dan `PengaturanSeluler.buka` (SharedPreferences): lokal dan kecil.
+- Tidak ada pembacaan data pasar sebelum `runApp`.
+
+Yang terjadi SESUDAH frame pertama:
+- `app_seluler.dart` dan `layar_masuk.dart` tidak menunggu data. `layar_masuk.dart` hanya menjalankan login saat tombol ditekan (tidak di-await). Router langsung ke `/ihsg` bila sesi ada (`AuthNotifier` tidak punya keadaan "memuat").
+- Tab IHSG (`LayarIhsgSeluler`) memuat sekaligus saat dibuka: bar IHSG, kesegaran IHSG, watchlist, bar dan kesegaran SETIAP saham watchlist (kartu), swing, kategori broker, teknikal IHSG, status data, pasar global, dan berita pasar. Bagian di bawah layar sebenarnya sudah ikut malas (`ListView(children)` hanya membangun yang dekat layar), tetapi seluruh kartu watchlist ada dalam satu `Column` di satu bagian, jadi semua kartunya (masing-masing membaca bar dan kesegaran) dibangun serentak begitu bagian itu mendekati layar (T16).
+- `kontrol_cache.dart` tidak ikut menunggu apa pun saat awal; `segarkanSemua` hanya menunggu bar IHSG.
+
+Kesimpulan: yang "ditunggu" saat awal sudah kecil, jadi bagian lambat bukan splash melainkan pemuatan serentak isi tab IHSG. REV8 (daftar lazy) yang mengurangi itu. Perubahan REV9 dibatasi pada hal yang terbukti; lihat catatan REV9 di bawah bila ada.
+
+### Catatan REV9
+Tidak ada perubahan kode di luar REV8. Bagian splash sudah kecil (lihat di atas) dan tidak ada pembacaan data pasar sebelum frame pertama, jadi tidak ada yang dipindahkan. Lama `Supabase.initialize` pada jaringan lambat belum terbukti dan belum diubah; itu perlu diukur di HP (REV11).
+
+## 11. Catatan REV7 dan REV8 (9 Des 2026)
+
+REV7 (cache bar):
+- Satu kunci per saham: `bar|T` atau `makro|T`, berisi jumlah bar terbesar yang pernah diambil. Pembaca kecil (sparkline 120) mengambil ekornya; berkas tidak menyusut.
+- Langkah "muat bar lebih lama" memakai antarmuka opsional `HargaBarLama.barSebelum` (dipasang di `HargaRepositoryLive`, `trade_date < tanggal terlama yang dimiliki`) dan hanya mengunduh selisihnya. Tanpa kemampuan itu, jatuh ke unduhan penuh. Interface `HargaRepository` tidak diubah.
+- Maks mengunduh selisih sampai 1.300 bar, lalu seterusnya dari cache. Riwayat yang sudah habis diingat dan tidak diminta lagi.
+- `pangkas` mengelompokkan per saham (dua segmen pertama nama berkas), kompatibel dengan berkas lama `bar|T|N`. Berkas lama tidak dihapus otomatis; terpangkas oleh batas 30 saham.
+- Penyegaran belakang layar yang tersusul pembaca lain pada kunci yang sama kini tetap memberi tahu UI (sebelumnya UI bisa tertinggal pada data lama).
+- Tes: `bar_per_saham_test.dart`.
+
+REV8 (daftar malas):
+- `HalamanTab` memakai `ListView.builder`. Bagian yang mengimplementasikan `BagianBerbutir` (kini hanya watchlist) dipecah per baris kartu, jadi kartu di luar layar tidak dibangun dan tidak membaca bar atau kesegarannya.
+- Daftar lain (Saring, Berita saham, Cari) sudah builder; Jurnal dibatasi `take(batas)`.
+- Skeleton: `KartuTunggu` yang sudah ada (kotak polos berteks "Memuat…", terbaca pembaca layar) dipertahankan; tidak ada animasi baru.
+- Tes: `halaman_malas_test.dart`. Dua tes lama disesuaikan (mencari watchlist lewat judulnya, dan tombol "Coba lagi" pada spanduk).
