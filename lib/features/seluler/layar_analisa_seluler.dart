@@ -283,6 +283,8 @@ class _Petak extends StatelessWidget {
       child: KartuSeluler(
         warna: WarnaSeluler.kunyit,
         radius: 32,
+        // Cukup lebar untuk "keputusanmu." di 360 dp dengan teks 1,3.
+        isi: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

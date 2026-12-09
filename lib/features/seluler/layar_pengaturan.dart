@@ -32,6 +32,9 @@ import 'komponen_notifikasi.dart';
 /// Commit yang dibangun: `--dart-define=GIT_COMMIT=...` (R25).
 const String _commit = String.fromEnvironment('GIT_COMMIT');
 
+/// Tanggal build: `--dart-define=TANGGAL_BUILD=2026-12-09` (R25).
+const String _tanggalBuild = String.fromEnvironment('TANGGAL_BUILD');
+
 /// "Jum 4 Des, 22.01" dalam WIB; "-" bila belum ada.
 String teksWaktuPengaturan(DateTime? waktu) {
   if (waktu == null) return '-';
@@ -356,6 +359,10 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
               _BarisNilai.teks(
                 'Versi',
                 '${_versi ?? '-'}, commit ${_commit.isEmpty ? '-' : _commit}',
+              ),
+              _BarisNilai.teks(
+                'Tanggal build',
+                formatTanggal(DateTime.tryParse(_tanggalBuild)),
               ),
             ]),
             if (kDebugMode) ...[

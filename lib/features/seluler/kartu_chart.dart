@@ -122,13 +122,16 @@ class TombolIndikator extends StatelessWidget {
             heightFactor: 1,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: HurufSeluler.isi(
-                  15,
-                  berat: FontWeight.w800,
-                  warna: nyala ? WarnaSeluler.dasar : WarnaSeluler.teks2,
+              // Dikecilkan seperlunya supaya "Bollinger" tidak patah.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: HurufSeluler.isi(
+                    15,
+                    berat: FontWeight.w800,
+                    warna: nyala ? WarnaSeluler.dasar : WarnaSeluler.teks2,
+                  ),
                 ),
               ),
             ),

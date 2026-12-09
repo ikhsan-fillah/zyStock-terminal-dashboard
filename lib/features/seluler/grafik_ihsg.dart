@@ -142,12 +142,16 @@ class PilihRentang extends StatelessWidget {
                 heightFactor: 1,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    r.label,
-                    style: HurufSeluler.isi(
-                      15,
-                      berat: aktif ? FontWeight.w800 : FontWeight.w700,
-                      warna: aktif ? teksAktif : teks,
+                  // Dikecilkan seperlunya supaya "Maks" tidak patah.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      r.label,
+                      style: HurufSeluler.isi(
+                        15,
+                        berat: aktif ? FontWeight.w800 : FontWeight.w700,
+                        warna: aktif ? teksAktif : teks,
+                      ),
                     ),
                   ),
                 ),

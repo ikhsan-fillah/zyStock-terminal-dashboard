@@ -279,16 +279,18 @@ class _BarisArah extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warna = arah?.warna ?? WarnaSeluler.teks2;
-    return Wrap(
-      spacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        if (arah case final a?) PenandaArah(a, ukuran: 16, warna: warna),
-        Text(
-          teks,
-          style: HurufSeluler.isi(13, berat: FontWeight.w700, warna: warna),
-        ),
-      ],
+    return MergeSemantics(
+      child: Wrap(
+        spacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (arah case final a?) PenandaArah(a, ukuran: 16, warna: warna),
+          Text(
+            teks,
+            style: HurufSeluler.isi(13, berat: FontWeight.w700, warna: warna),
+          ),
+        ],
+      ),
     );
   }
 }

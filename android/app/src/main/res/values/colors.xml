@@ -2,4 +2,6 @@
 <resources>
     <!-- Warna dasar tema HP (sama dengan warna_seluler.dart). -->
     <color name="zy_ink">#0E1220</color>
+    <!-- Latar ikon app (K13). -->
+    <color name="zy_lavender">#B8B2FF</color>
 </resources>

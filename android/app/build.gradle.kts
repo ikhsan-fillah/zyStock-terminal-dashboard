@@ -1,7 +1,18 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Keystore rilis dibuat dan disimpan Ikhsan di luar repo (aturan c). Jalur dan
+// kata sandinya dibaca dari android/key.properties yang tidak masuk git.
+val berkasKunci = rootProject.file("key.properties")
+val kunci = Properties()
+if (berkasKunci.exists()) {
+    FileInputStream(berkasKunci).use { kunci.load(it) }
 }
 
 android {
@@ -32,11 +43,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (berkasKunci.exists()) {
+            create("rilis") {
+                storeFile = file(kunci.getProperty("storeFile"))
+                storePassword = kunci.getProperty("storePassword")
+                keyAlias = kunci.getProperty("keyAlias")
+                keyPassword = kunci.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Sementara memakai kunci debug. Keystore rilis (di luar repo)
-            // dipasang di A13.
-            signingConfig = signingConfigs.getByName("debug")
+            // Tanpa key.properties dipakai kunci debug: hanya untuk uji coba,
+            // tidak bisa ditimpa APK rilis tanpa mencopot app lebih dulu.
+            signingConfig = signingConfigs.getByName(
+                if (berkasKunci.exists()) "rilis" else "debug",
+            )
         }
     }
 }

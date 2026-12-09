@@ -117,23 +117,29 @@ class TeksPerubahan extends StatelessWidget {
       berat: FontWeight.w700,
       warna: warnaPakai,
     );
-    return Wrap(
-      spacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        if (arah != null)
-          PenandaArah(
-            arah,
-            ukuran: MediaQuery.textScalerOf(context).scale(ukuran) * 1.2,
-            warna: warnaPakai,
-          ),
-        Text(isi, style: gaya),
-        if (akhiran != null)
-          Text(
-            akhiran!,
-            style: HurufSeluler.isi(ukuran, warna: warna ?? WarnaSeluler.teks2),
-          ),
-      ],
+    // Satu butir bagi pembaca layar: "naik +0,84%", bukan dua ketukan.
+    return MergeSemantics(
+      child: Wrap(
+        spacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (arah != null)
+            PenandaArah(
+              arah,
+              ukuran: MediaQuery.textScalerOf(context).scale(ukuran) * 1.2,
+              warna: warnaPakai,
+            ),
+          Text(isi, style: gaya),
+          if (akhiran != null)
+            Text(
+              akhiran!,
+              style: HurufSeluler.isi(
+                ukuran,
+                warna: warna ?? WarnaSeluler.teks2,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
