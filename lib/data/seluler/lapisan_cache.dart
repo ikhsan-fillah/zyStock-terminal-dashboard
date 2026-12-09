@@ -203,12 +203,15 @@ class LapisanCache extends ChangeNotifier {
     if (pemilik() != akun) throw const AuthException('Sesi berakhir');
     _pulihkan(kunci);
     final waktu = _sekarang().toUtc();
-    cache.tulis(
-      akun,
-      kunci,
-      keJson(hasil),
-      diambilPada: waktu,
-      generasi: generasi,
+    // Tidak ditunggu: jalur baca tidak boleh menunggu berkas (REV6).
+    unawaited(
+      cache.tulisAsync(
+        akun,
+        kunci,
+        keJson(hasil),
+        diambilPada: waktu,
+        generasi: generasi,
+      ),
     );
     _catat(kunci, SajianCache(diambilPada: waktu));
     return hasil;

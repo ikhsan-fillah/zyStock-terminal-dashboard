@@ -96,6 +96,7 @@ void main() {
 
   test('hapusTandaGagal menyisakan waktu ambil data lama', () async {
     await _baca(lapisan);
+    await lapisan.cache.tungguTulis();
     final baru = _lapisanBaruDariCache(lapisan);
     await _baca(baru, galat: const SocketException('x'));
     await pumpEventQueue();

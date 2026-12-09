@@ -1,10 +1,13 @@
 /// Cache berkas JSON untuk data terakhir (PUTUSAN K5, tanpa Drift). Satu berkas
 /// per kunci kueri, dipisah per pemilik akun.
 ///
-/// Akses berkas sengaja sinkron: berkasnya kecil, tidak ada operasi yang bisa
-/// saling menyela (penting saat keluar akun), dan mudah diuji tanpa plugin.
+/// Pembacaan sengaja sinkron: berkasnya kecil dan mudah diuji tanpa plugin.
+/// Penulisan dari jalur baca ([CacheJson.tulisAsync]) tidak ditunggu dan tidak
+/// memblokir UI (REV6, 9 Des 2026); [CacheJson.tulis] sinkron tinggal untuk
+/// berkas kecil yang hasilnya langsung dipakai (ringkasan malam, pemeriksa).
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -103,6 +106,96 @@ class CacheJson {
       return true;
     } on Object {
       return false;
+    }
+  }
+
+  final Map<String, Future<void>> _antrean = {};
+  final Set<Future<bool>> _berjalan = {};
+
+  /// Seperti [tulis] tetapi tidak memblokir: berkas sementara ditulis dengan
+  /// `writeAsString(flush: true)` lalu diganti namanya, jadi berkas tujuan
+  /// selalu utuh (isi lama atau isi baru, tidak pernah setengah). Penulisan ke
+  /// berkas yang sama berjalan berurutan. Keluar akun di tengah jalan
+  /// ([hapusSemua]) membatalkannya: tidak ada berkas yang tersisa. Hasil true
+  /// bila berkas tujuan sudah diganti.
+  Future<bool> tulisAsync(
+    String pemilik,
+    String kunci,
+    Object? data, {
+    required DateTime diambilPada,
+    required int generasi,
+  }) {
+    if (generasi != _generasi) return Future.value(false);
+    final String isi;
+    try {
+      isi = jsonEncode({
+        'versi': versi,
+        'kunci': kunci,
+        'diambilPada': diambilPada.toUtc().toIso8601String(),
+        'data': data,
+      });
+    } on Object {
+      return Future.value(false);
+    }
+    final tujuan = _berkas(pemilik, kunci).path;
+    // Di zona akar: berkas ditulis dengan I/O sungguhan, tidak terikat jam
+    // palsu tes widget (di app memang hanya ada zona ini).
+    late final Future<bool> hasil;
+    Zone.root.run(() {
+      hasil = (_antrean[tujuan] ?? Future<void>.value()).then(
+        (_) => _tulisBerkas(pemilik, tujuan, isi, generasi),
+      );
+      final selesai = hasil.then<void>((_) {});
+      _antrean[tujuan] = selesai;
+      _berjalan.add(hasil);
+      unawaited(
+        hasil.whenComplete(() {
+          _berjalan.remove(hasil);
+          if (identical(_antrean[tujuan], selesai)) _antrean.remove(tujuan);
+        }),
+      );
+    });
+    return hasil;
+  }
+
+  Future<bool> _tulisBerkas(
+    String pemilik,
+    String tujuan,
+    String isi,
+    int generasi,
+  ) async {
+    final sementara = File('$tujuan.tmp');
+    try {
+      if (generasi != _generasi) return false;
+      await _folder(pemilik).create(recursive: true);
+      await sementara.writeAsString(isi, flush: true);
+      // Tanpa await antara pemeriksaan dan penggantian nama: keluar akun tidak
+      // bisa menyelinap di tengahnya.
+      if (generasi != _generasi) {
+        _hapusDiam(sementara);
+        return false;
+      }
+      sementara.renameSync(tujuan);
+      return true;
+    } on Object {
+      _hapusDiam(sementara);
+      return false;
+    }
+  }
+
+  static void _hapusDiam(File berkas) {
+    try {
+      if (berkas.existsSync()) berkas.deleteSync();
+    } on Object {
+      // Berkas sementara yang tersisa tidak dibaca siapa pun.
+    }
+  }
+
+  /// Menunggu semua penulisan [tulisAsync] yang sedang berjalan (uji, dan
+  /// sebelum membaca berkas langsung dari folder).
+  Future<void> tungguTulis() async {
+    while (_berjalan.isNotEmpty) {
+      await Future.wait(_berjalan.toList());
     }
   }
 

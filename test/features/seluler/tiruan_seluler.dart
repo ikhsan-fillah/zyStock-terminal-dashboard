@@ -71,11 +71,18 @@ class HargaTiruan implements HargaRepository {
   }
 }
 
-/// Folder cache sementara.
+/// Folder cache sementara. Windows menolak menghapus berkas yang masih dibuka
+/// penulisan async (REV6); sisa folder di temp sistem dibiarkan bila itu terjadi.
+/// Tidak menunggu penulisan di sini: di tes widget jam palsu membuat penantian
+/// itu menggantung.
 CacheJson cacheSementara(void Function(void Function()) pembersih) {
   final induk = Directory.systemTemp.createTempSync('zystock_cache_');
   pembersih(() {
-    if (induk.existsSync()) induk.deleteSync(recursive: true);
+    try {
+      if (induk.existsSync()) induk.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Penulisan async terakhir masih memegang berkas.
+    }
   });
   return CacheJson(Directory('${induk.path}/cache_data'));
 }

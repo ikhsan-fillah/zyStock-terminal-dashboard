@@ -189,6 +189,7 @@ void main() {
       );
       wadah.read(sahamTerpilihProvider.notifier).pilih('BBCA');
       await tester.pumpAndSettle();
+      await tungguCache(tester);
 
       final isiPreferensi =
           (await SharedPreferencesAsyncPlatform.instance!.getPreferences(

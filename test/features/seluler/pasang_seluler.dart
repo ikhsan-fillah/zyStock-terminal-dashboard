@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/data/seluler/providers_seluler.dart'
+    show cacheJsonProvider;
 import 'package:zystock/features/seluler/app_seluler.dart';
 import 'package:zystock/features/seluler/dock_seluler.dart';
 
@@ -34,6 +36,18 @@ Future<void> pasangSeluler(
     ),
   );
   await tester.pumpAndSettle();
+  await tungguCache(tester);
+}
+
+/// Menunggu penulisan cache berkas yang tidak ditunggu jalur baca (REV6).
+/// Berkas ditulis lewat I/O sungguhan, jadi menunggunya di luar jam palsu.
+Future<void> tungguCache(WidgetTester tester) async {
+  final element = tester.elementList(find.byType(ZyStockSeluler)).firstOrNull;
+  if (element == null) return;
+  final cache = ProviderScope.containerOf(element).read(cacheJsonProvider);
+  if (cache == null) return;
+  await tester.runAsync(cache.tungguTulis);
+  await tester.pump();
 }
 
 /// Tombol tab di dock menurut namanya.

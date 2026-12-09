@@ -38,13 +38,17 @@ LapisanCache _lapisan(
   return l;
 }
 
-Future<String> _baca(LapisanCache l, Future<String> Function() server) =>
-    l.baca<String>(
-      kunci: _kunci,
-      dariServer: server,
-      keJson: (v) => v,
-      dariJson: (j) => j! as String,
-    );
+Future<String> _baca(LapisanCache l, Future<String> Function() server) async {
+  final hasil = await l.baca<String>(
+    kunci: _kunci,
+    dariServer: server,
+    keJson: (v) => v,
+    dariJson: (j) => j! as String,
+  );
+  // Penulisan cache tidak ditunggu jalur baca (REV6); tes menunggunya.
+  await l.cache.tungguTulis();
+  return hasil;
+}
 
 void main() {
   test('tanpa cache: dari server, lalu disimpan', () async {
@@ -391,6 +395,7 @@ void main() {
         _lapisan(cache),
       ).bar('^JKSE', jumlah: 120);
       await HargaRepositoryCache(asal, _lapisan(cache)).kesegaran('^JKSE');
+      await cache.tungguTulis();
 
       asal.galat = const SocketException('putus');
       final repo = HargaRepositoryCache(asal, _lapisan(cache));
