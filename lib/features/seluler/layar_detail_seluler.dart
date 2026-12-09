@@ -36,6 +36,7 @@ import 'data_ihsg_seluler.dart';
 import 'data_teknikal_hp.dart';
 import 'halaman_tab.dart';
 import 'kartu_chart.dart';
+import 'kartu_kesegaran_detail.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
@@ -88,6 +89,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     final swing = ref.watch(swingDetailProvider(kode));
     final swingGagal = ref.watch(swingTerbaruProvider(kode)).hasError;
     final bagian = ref.watch(bagianDetailProvider);
+    final kesegaranDitutup = ref.watch(kesegaranDitutupProvider).contains(kode);
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
     // Saham tidak ber-B: cukup satu kartu "dimatikan" di Broker summary.
@@ -110,6 +112,16 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
               kode,
             ),
           );
+
+    // Data sudah segar: tutupan lama dilupakan, jadi kartu muncul lagi bila
+    // nanti basi (REV10).
+    if (kesegaranDitutup && ringkasan?.status == FreshnessStatus.segar) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(kesegaranDitutupProvider.notifier).lupakan(kode);
+        }
+      });
+    }
 
     return HalamanTab(
       judul: 'Detail',
@@ -140,6 +152,9 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           ringkasan: ringkasan,
           memuat: nilai == null && hasil.isLoading,
         ),
+        if (ringkasan != null &&
+            tampilKartuKesegaran(ringkasan, ditutup: kesegaranDitutup))
+          KartuKesegaranDetail(kode: kode, ringkasan: ringkasan),
         if (nilai == null && hasil.hasError && !hasil.isLoading)
           KartuKeadaan(
             jenisGagal(hasil.error!) == JenisGagal.offline
