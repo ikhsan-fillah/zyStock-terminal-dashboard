@@ -111,7 +111,7 @@ void main() {
     },
   );
 
-  test('batas waktu dianggap offline', () async {
+  test('batas waktu BUKAN offline: galat server (K-R3)', () async {
     final l = _lapisan(
       cacheSementara(addTearDown),
       batas: const Duration(milliseconds: 20),
@@ -121,7 +121,9 @@ void main() {
       _baca(l, () => Completer<String>().future),
       throwsA(isA<TimeoutException>()),
     );
-    expect(l.offline, isTrue);
+    expect(l.offline, isFalse);
+    expect(l.galatServer, isTrue);
+    expect(l.sajian('k')!.gagal, JenisGagal.server);
   });
 
   test('galat server bukan offline', () async {
@@ -142,7 +144,53 @@ void main() {
     expect(jenisGagal(StateError('x')), JenisGagal.server);
     expect(jenisGagal(const SocketException('x')), JenisGagal.offline);
     expect(jenisGagal(const HttpException('x')), JenisGagal.offline);
+    expect(jenisGagal(TimeoutException('lambat')), JenisGagal.server);
+    expect(
+      jenisGagal(const PostgrestException(message: '504')),
+      JenisGagal.server,
+    );
+    expect(
+      jenisGagal(const PostgrestException(message: 'x', code: '504')),
+      JenisGagal.server,
+    );
   });
+
+  test(
+    'server tiruan: tiap jenis galat dipetakan ke banner yang benar',
+    () async {
+      // Satu kunci utama per percobaan; yang dibaca hanya keadaan lapisan.
+      final kasus = <String, (Object, bool offline, bool server)>{
+        'bar|AAA|250': (const SocketException('putus'), true, false),
+        'bar|BBB|250': (AuthRetryableFetchException(), true, false),
+        'bar|CCC|250': (TimeoutException('lambat'), false, true),
+        'bar|DDD|250': (
+          const PostgrestException(message: 'gerbang', code: '504'),
+          false,
+          true,
+        ),
+        'bar|EEE|250': (
+          const PostgrestException(message: 'galat', code: '500'),
+          false,
+          true,
+        ),
+      };
+      for (final MapEntry(:key, :value) in kasus.entries) {
+        final l = _lapisan(cacheSementara(addTearDown));
+        await expectLater(
+          l.baca<String>(
+            kunci: key,
+            dariServer: () async => throw value.$1,
+            keJson: (v) => v,
+            dariJson: (j) => j! as String,
+          ),
+          throwsA(anything),
+          reason: key,
+        );
+        expect(l.offline, value.$2, reason: key);
+        expect(l.galatServer, value.$3, reason: key);
+      }
+    },
+  );
 
   test('server terjangkau lagi: tanda offline hilang', () async {
     final l = _lapisan(cacheSementara(addTearDown));

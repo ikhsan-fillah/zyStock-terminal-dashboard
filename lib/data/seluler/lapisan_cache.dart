@@ -19,18 +19,23 @@ import 'cache_json.dart';
 
 /// Mengapa data server tidak didapat.
 enum JenisGagal {
-  /// Tidak sampai ke server (jaringan, batas waktu).
+  /// Tidak sampai ke server (jaringan putus).
   offline,
 
-  /// Server menjawab galat, atau jawabannya tidak bisa dibaca.
+  /// Server menjawab galat, terlalu lama menjawab (batas waktu, K-R3 9 Des
+  /// 2026), atau jawabannya tidak bisa dibaca.
   server,
 }
 
 /// Mengelompokkan galat. Yang tidak pasti jaringan TIDAK disebut offline.
+///
+/// Batas waktu ([TimeoutException]) bukan bukti HP tanpa jaringan: bisa saja
+/// server atau gerbangnya yang lambat (mis. 504), jadi masuk [JenisGagal.server]
+/// dan memakai tanda "GAGAL MEMPERBARUI" yang sudah ada (K-R3, 9 Des 2026).
 JenisGagal jenisGagal(Object galat) {
   // Diperiksa sebelum AuthException karena turunannya.
   if (galat is AuthRetryableFetchException) return JenisGagal.offline;
-  if (galat is TimeoutException) return JenisGagal.offline;
+  if (galat is TimeoutException) return JenisGagal.server;
   if (galat is PostgrestException ||
       galat is AuthException ||
       galat is ParsingGalat ||
