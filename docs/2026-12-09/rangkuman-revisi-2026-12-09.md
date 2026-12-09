@@ -162,3 +162,10 @@ REV8 (daftar malas):
 - Daftar lain (Saring, Berita saham, Cari) sudah builder; Jurnal dibatasi `take(batas)`.
 - Skeleton: `KartuTunggu` yang sudah ada (kotak polos berteks "Memuat…", terbaca pembaca layar) dipertahankan; tidak ada animasi baru.
 - Tes: `halaman_malas_test.dart`. Dua tes lama disesuaikan (mencari watchlist lewat judulnya, dan tombol "Coba lagi" pada spanduk).
+
+REV10 (kartu kesegaran di Detail, K-R1):
+- `kartu_kesegaran_detail.dart`: kartu di bawah kepala saham untuk status sebagian, basi, kosong, dimatikan; segar tidak punya kartu (hilang sendiri). Tombol "Tutup" menyimpan penutupan per saham hanya selama sesi app; ditutup lalu data segar melupakan penutupan itu. Tag status di kepala tetap. Enum `FreshnessStatus` tidak diubah. Saat data memuat atau gagal dimuat tidak ada status, jadi kartu tidak tampil.
+
+## 12. Hasil verifikasi REV11 (9 Des 2026, komputer, bukan HP)
+- `flutter analyze`: bersih. `flutter test` penuh: 2490 tes hijau.
+- Tidak ada APK yang dibangun. Pengukuran di HP (waktu buka, kelancaran gulir, nilai 504) BELUM dilakukan; hasilnya dicatat Ikhsan di `docs/2026-12-09/hasil-ukur-2026-12-09.md`.
