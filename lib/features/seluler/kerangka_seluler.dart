@@ -11,7 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/pembaru_live.dart';
+import '../../core/berita/hari_bursa.dart' show perluUnduhUlang;
 import '../../data/seluler/pengirim_notifikasi.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
@@ -19,6 +21,7 @@ import 'dock_seluler.dart';
 import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
 import 'rute_seluler.dart';
+import '../utama/data_utama.dart' show tanggalAcuanProvider;
 
 /// Kerangka tiga tab.
 class KerangkaSeluler extends ConsumerStatefulWidget {
@@ -108,6 +111,20 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     ref.invalidate(pembaruLiveProvider);
   }
 
+  /// App dibuka lagi: unduh ulang hanya bila tanggal bursa dari server
+  /// menunjukkan ada yang baru (REV5). Di akhir pekan atau libur dengan
+  /// `ref_date` yang sudah sama dengan hari bursa terakhir tidak ada unduhan,
+  /// dan cache tidak disentuh.
+  void _segarkanBilaPerlu() {
+    final wadah = ProviderScope.containerOf(context, listen: false);
+    wadah.invalidate(waktuSekarangProvider);
+    final perlu = perluUnduhUlang(
+      sekarang: wadah.read(waktuSekarangProvider),
+      refDate: wadah.read(tanggalAcuanProvider),
+    );
+    if (perlu) unawaited(segarkanSemua(wadah));
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
@@ -119,9 +136,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
         unawaited(_lanjutkan());
         if (_pembaru != null) return;
         _sambung();
-        unawaited(
-          segarkanSemua(ProviderScope.containerOf(context, listen: false)),
-        );
+        _segarkanBilaPerlu();
       case AppLifecycleState.inactive:
         // Mis. panel notifikasi ditarik: app masih terlihat.
         break;

@@ -3,6 +3,7 @@ library;
 
 import '../broker/kategori_broker.dart';
 import '../format/format_angka.dart';
+import '../format/format_tanggal.dart';
 import '../berita/hari_bursa.dart';
 import 'saring.dart';
 
@@ -56,6 +57,22 @@ String teksStatusBursa(DateTime sekarang) {
   if (wib.hour < 9) return 'Pasar belum buka';
   if (wib.hour < 16) return 'Pasar sedang buka';
   return 'Pasar sudah tutup';
+}
+
+/// "Data per 4 Des 2026": tanggal bursa data yang ditampilkan (aturan g).
+String teksDataPer(DateTime tanggal) => 'Data per ${formatTanggal(tanggal)}';
+
+/// Keterangan di bawah judul tab IHSG (REV5, 9 Des 2026). Tertinggal: jumlah
+/// hari bursa. Hari ini bukan hari bursa: "Data per" diikuti tanggal, supaya jelas
+/// bahwa tidak ada yang kurang. Selain itu keadaan bursa menurut jam.
+String keteranganKepalaIhsg({
+  required DateTime sekarang,
+  required DateTime tanggalData,
+  required int tertinggal,
+}) {
+  if (tertinggal > 0) return 'Data tertinggal $tertinggal hari bursa';
+  if (!hariKerja(tanggalWib(sekarang))) return teksDataPer(tanggalData);
+  return teksStatusBursa(sekarang);
 }
 
 /// Kata MACD dari tanda histogram (MACD terhadap garis sinyal), aturan arah

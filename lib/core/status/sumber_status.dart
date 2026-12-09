@@ -65,6 +65,30 @@ DateTime hariBursaSeharusnya(DateTime sekarang) {
   return hariKerjaTerakhir(hariIni.subtract(const Duration(days: 1)));
 }
 
+/// Apakah `ref_date` yang dipegang boleh dijadikan acuan: baris kesegarannya
+/// baru diambil dari server HARI INI (tanggal WIB sama dengan [sekarang]) dan
+/// pengambilan terakhirnya tidak gagal. `ref_date` dari cache lama (mis. HP
+/// tanpa jaringan dua hari) bukan bukti bahwa tidak ada data yang tertinggal.
+bool refDateTerpercaya({
+  required DateTime sekarang,
+  required DateTime? diambil,
+  required bool gagal,
+}) =>
+    !gagal && diambil != null && tanggalWib(diambil) == tanggalWib(sekarang);
+
+/// Hari bursa yang dijadikan acuan "seharusnya sudah ada" (REV5, 9 Des 2026):
+/// `ref_date` dari server bila ada dan [terpercaya] (lihat
+/// [refDateTerpercaya]), sebab itu tanggal bursa terakhir yang benar-benar
+/// punya data; libur yang belum ada di kalender app tidak dianggap tertinggal.
+/// Selain itu [hariBursaSeharusnya] dari jam HP sebagai cadangan.
+DateTime acuanHariBursa(
+  DateTime sekarang,
+  DateTime? refDate, {
+  bool terpercaya = true,
+}) => refDate == null || !terpercaya
+    ? hariBursaSeharusnya(sekarang)
+    : DateTime.utc(refDate.year, refDate.month, refDate.day);
+
 /// Status sumber Harga untuk satu saham.
 ///
 /// - tidak ada baris atau tanpa `last_date`: [FreshnessStatus.kosong];

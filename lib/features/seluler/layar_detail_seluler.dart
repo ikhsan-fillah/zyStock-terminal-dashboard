@@ -20,6 +20,7 @@ import '../../core/seluler/waktu_wib.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
 import '../../data/seluler/lapisan_cache.dart';
+import '../../data/seluler/providers_seluler.dart' show lapisanCacheProvider;
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -99,7 +100,16 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     final nilai = hasil.value?.data.kode == kode ? hasil.value : null;
     final ringkasan = nilai == null
         ? null
-        : ringkasIhsg(nilai.data.bar, segar.value, sekarang);
+        : ringkasIhsg(
+            nilai.data.bar,
+            segar.value,
+            sekarang,
+            refDateTerpercaya: refDateServerTerpercaya(
+              ref.watch(lapisanCacheProvider),
+              sekarang,
+              kode,
+            ),
+          );
 
     return HalamanTab(
       judul: 'Detail',

@@ -16,6 +16,7 @@ import '../../data/models/news_item.dart';
 import '../../data/models/price_bar.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
+import '../../data/seluler/providers_seluler.dart' show lapisanCacheProvider;
 import '../berita/data_berita.dart';
 import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
 import '../ihsg/data_pasar.dart';
@@ -195,7 +196,16 @@ final kartuSahamProvider = Provider.family<KartuSaham, String>((ref, kode) {
   final memuat =
       (daftar == null && bar.isLoading) || (!segar.hasValue && segar.isLoading);
   // Aturan status sama dengan IHSG: dinilai dari tanggal bar yang tampil.
-  final r = ringkasIhsg(daftar ?? const [], segar.value, sekarang);
+  final r = ringkasIhsg(
+    daftar ?? const [],
+    segar.value,
+    sekarang,
+    refDateTerpercaya: refDateServerTerpercaya(
+      ref.watch(lapisanCacheProvider),
+      sekarang,
+      kode,
+    ),
+  );
   final tutup = [for (final b in daftar ?? const <PriceBar>[]) ?b.close];
   return KartuSaham(
     kode: kode,

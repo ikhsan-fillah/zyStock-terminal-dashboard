@@ -11,6 +11,9 @@ import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart';
 import '../../data/models/freshness_row.dart';
 import '../../data/models/price_bar.dart';
+import '../../data/seluler/lapisan_cache.dart';
+import '../../data/seluler/providers_seluler.dart' show lapisanCacheProvider;
+import '../../data/seluler/repositori_cache.dart' show KunciCache;
 import '../utama/data_utama.dart';
 
 /// Isi kartu IHSG.
@@ -49,20 +52,25 @@ class RingkasanIhsg {
 /// Status dinilai terhadap tanggal bar yang DITAMPILKAN, dan IHSG selalu
 /// dinilai dengan kalender bursa IDX walau view menandainya makro. Dengan itu
 /// cache lama tidak pernah tampil "Segar".
+///
+/// [refDateTerpercaya]: `ref_date` baris kesegaran boleh jadi acuan (baru dari
+/// server); bila tidak, jam HP yang dipakai (REV5).
 RingkasanIhsg ringkasIhsg(
   List<PriceBar> bar,
   FreshnessRow? baris,
-  DateTime sekarang,
-) {
+  DateTime sekarang, {
+  bool refDateTerpercaya = false,
+}) {
   if (bar.isEmpty) {
     return const RingkasanIhsg(status: FreshnessStatus.kosong);
   }
   final akhir = bar.last;
   final tutup = akhir.close;
   final sebelum = bar.length > 1 ? bar[bar.length - 2].close : null;
+  // Acuan dari server (`ref_date`); jam HP hanya cadangan (REV5).
   final tertinggal = selisihHariBursa(
     akhir.tradeDate,
-    hariBursaSeharusnya(sekarang),
+    acuanHariBursa(sekarang, baris?.refDate, terpercaya: refDateTerpercaya),
   );
 
   var status = baris == null
@@ -106,5 +114,33 @@ final ringkasanIhsgProvider = Provider<AsyncValue<RingkasanIhsg>>((ref) {
   }
   // Tunggu status pertama supaya tag tidak berkedip dari satu nilai ke lain.
   if (!segar.hasValue && segar.isLoading) return const AsyncValue.loading();
-  return AsyncValue.data(ringkasIhsg(bar.value!, segar.value, sekarang));
+  return AsyncValue.data(
+    ringkasIhsg(
+      bar.value!,
+      segar.value,
+      sekarang,
+      refDateTerpercaya: refDateServerTerpercaya(
+        ref.watch(lapisanCacheProvider),
+        sekarang,
+        kodeIhsgYahoo,
+      ),
+    ),
+  );
 });
+
+/// Apakah `ref_date` baris kesegaran [kode] baru diambil dari server hari ini.
+/// Tanpa lapisan cache (mode sample) datanya langsung dari sumber, jadi
+/// dipercaya.
+bool refDateServerTerpercaya(
+  LapisanCache? lapisan,
+  DateTime sekarang,
+  String kode,
+) {
+  if (lapisan == null) return true;
+  final sajian = lapisan.sajian(KunciCache.kesegaran(kode));
+  return refDateTerpercaya(
+    sekarang: sekarang,
+    diambil: sajian?.diambilPada,
+    gagal: sajian?.gagal != null,
+  );
+}

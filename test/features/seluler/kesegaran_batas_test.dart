@@ -75,4 +75,25 @@ void main() {
       expect(lapisan.galatServer, isFalse);
     },
   );
+
+  test('tertinggal dihitung dari ref_date server, bukan jam HP (REV5)', () {
+    // Jam HP: Senin 7 Des 2026 malam (jam HP bilang data Senin seharusnya ada).
+    final senin = DateTime.utc(2026, 12, 7, 14);
+    // Server baru punya sampai Jumat 4 Des: bar Jumat tidak tertinggal.
+    final dariServer = ringkasIhsg(
+      barIhsg(),
+      segarIhsg(),
+      senin,
+      refDateTerpercaya: true,
+    );
+    expect(dariServer.tertinggal, 0);
+    // Tanpa baris kesegaran (cadangan jam HP): tertinggal 1 hari bursa.
+    final cadangan = ringkasIhsg(barIhsg(), null, senin);
+    expect(cadangan.tertinggal, 1);
+    // ref_date dari cache lama (tidak terpercaya): jam HP yang dipakai, jadi
+    // HP tanpa jaringan tidak menampilkan data lama sebagai segar.
+    final lama = ringkasIhsg(barIhsg(), segarIhsg(), senin);
+    expect(lama.tertinggal, 1);
+    expect(lama.status, FreshnessStatus.basi);
+  });
 }

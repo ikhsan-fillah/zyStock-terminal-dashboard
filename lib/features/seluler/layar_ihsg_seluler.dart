@@ -49,9 +49,11 @@ class LayarIhsgSeluler extends ConsumerWidget {
       judul: tanggal == null ? 'IHSG' : tanggalBursaPanjang(tanggal),
       keterangan: tanggal == null
           ? null
-          : data!.tertinggal > 0
-          ? 'Data tertinggal ${data.tertinggal} hari bursa'
-          : teksStatusBursa(sekarang),
+          : keteranganKepalaIhsg(
+              sekarang: sekarang,
+              tanggalData: tanggal,
+              tertinggal: data!.tertinggal,
+            ),
       aksi: const [TombolRingkasan(), TombolPengaturan()],
       bagian: [
         switch (ringkasan) {
