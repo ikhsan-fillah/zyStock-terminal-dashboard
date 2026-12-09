@@ -15,6 +15,14 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import 'kontrol_cache.dart';
 import 'spanduk_offline.dart';
 
+/// Bagian yang daftarnya panjang: memecah isinya menjadi butir yang dibangun
+/// malas oleh [HalamanTab], jadi hanya butir yang terlihat (dan sedikit di
+/// sekitarnya) yang dibangun dan memicu pembacaan datanya (REV8).
+abstract interface class BagianBerbutir {
+  /// Butir-butir bagian, urut dari atas. Spasi antarbutir diatur pemanggil.
+  List<Widget> butir(BuildContext context, WidgetRef ref);
+}
+
 /// Satu halaman tab.
 class HalamanTab extends ConsumerWidget {
   /// Membuat halaman.
@@ -103,7 +111,38 @@ class HalamanTab extends ConsumerWidget {
     final cache = ref.watch(keadaanCacheProvider);
     Future<void> segarkan() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
-    final daftar = ListView(
+    // Butir daftar: spasi menyatu dengan butirnya supaya `ListView.builder`
+    // hanya membangun yang terlihat (REV8, 9 Des 2026).
+    final butir = <Widget>[
+      if (cache.offline || cache.galatServer)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: SpandukOffline(
+            offline: cache.offline,
+            diambilPada: cache.diambilTertinggal,
+            onCoba: segarkan,
+          ),
+        ),
+      kepalaKhusus ?? kepala,
+      for (final b in bagian)
+        if (b is BagianBerbutir) ...[
+          for (final (i, x)
+              in (b as BagianBerbutir).butir(context, ref).indexed)
+            Padding(
+              padding: EdgeInsets.only(
+                top: i == 0
+                    ? BentukSeluler.antarBagian
+                    : BentukSeluler.antarKartu,
+              ),
+              child: x,
+            ),
+        ] else
+          Padding(
+            padding: const EdgeInsets.only(top: BentukSeluler.antarBagian),
+            child: b,
+          ),
+    ];
+    final daftar = ListView.builder(
       key: kunciGulir,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -112,21 +151,8 @@ class HalamanTab extends ConsumerWidget {
         BentukSeluler.tepi,
         media.padding.bottom + BentukSeluler.tepi,
       ),
-      children: [
-        if (cache.offline || cache.galatServer) ...[
-          SpandukOffline(
-            offline: cache.offline,
-            diambilPada: cache.diambilTertinggal,
-            onCoba: segarkan,
-          ),
-          const SizedBox(height: 16),
-        ],
-        kepalaKhusus ?? kepala,
-        for (final b in bagian) ...[
-          const SizedBox(height: BentukSeluler.antarBagian),
-          b,
-        ],
-      ],
+      itemCount: butir.length,
+      itemBuilder: (_, i) => butir[i],
     );
 
     return SafeArea(

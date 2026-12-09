@@ -46,6 +46,38 @@ class BagianIhsg extends StatelessWidget {
   final Widget child;
 
   @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      KepalaBagianIhsg(judul: judul, keterangan: keterangan, status: status),
+      const SizedBox(height: BentukSeluler.antarKartu),
+      child,
+    ],
+  );
+}
+
+/// Judul bagian beserta keterangan dan status di kanannya. Dipisah dari
+/// [BagianIhsg] supaya bagian berdaftar panjang bisa memecah isinya menjadi
+/// butir yang dibangun malas (REV8).
+class KepalaBagianIhsg extends StatelessWidget {
+  /// Membuat kepala.
+  const KepalaBagianIhsg({
+    required this.judul,
+    this.keterangan,
+    this.status,
+    super.key,
+  });
+
+  /// Judul bagian.
+  final String judul;
+
+  /// Keterangan kecil.
+  final String? keterangan;
+
+  /// Status data bagian.
+  final FreshnessStatus? status;
+
+  @override
   Widget build(BuildContext context) {
     final gaya = HurufSeluler.isi(
       13,
@@ -53,42 +85,35 @@ class BagianIhsg extends StatelessWidget {
       warna: WarnaSeluler.teks3,
     );
     final s = status;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.end,
+      spacing: 12,
+      runSpacing: 4,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          spacing: 12,
-          runSpacing: 4,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                judul,
-                style: HurufSeluler.judul(24, berat: FontWeight.w700),
-              ),
-            ),
-            if (keterangan != null || s != null)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (s != null) ...[
-                    BentukStatus(s, warna: warnaStatus(s)),
-                    const SizedBox(width: 5),
-                  ],
-                  Flexible(
-                    child: Text(
-                      [?keterangan, if (s != null) namaStatus(s)].join(', '),
-                      style: gaya,
-                    ),
-                  ),
-                ],
-              ),
-          ],
+        Semantics(
+          header: true,
+          child: Text(
+            judul,
+            style: HurufSeluler.judul(24, berat: FontWeight.w700),
+          ),
         ),
-        const SizedBox(height: BentukSeluler.antarKartu),
-        child,
+        if (keterangan != null || s != null)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (s != null) ...[
+                BentukStatus(s, warna: warnaStatus(s)),
+                const SizedBox(width: 5),
+              ],
+              Flexible(
+                child: Text(
+                  [?keterangan, if (s != null) namaStatus(s)].join(', '),
+                  style: gaya,
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }

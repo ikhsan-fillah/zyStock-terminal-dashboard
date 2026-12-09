@@ -128,7 +128,12 @@ void main() {
     harga
       ..galat = null
       ..daftar = barIhsg(tutup: 7500);
-    await tester.tap(find.bySemanticsLabel('Coba lagi'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SpandukOffline),
+        matching: find.bySemanticsLabel('Coba lagi'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('7.500,00'), findsOneWidget);

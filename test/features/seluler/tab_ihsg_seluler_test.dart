@@ -425,8 +425,10 @@ void main() {
             '${ukuran.height.toInt()} skala $skala', (tester) async {
           await pasangSeluler(tester, ukuran: ukuran, skalaTeks: skala);
           // Menurut jenis: judul "Pasar global" juga muncul di status data.
+          // Watchlist dipecah menjadi butir malas (REV8): dicari lewat judulnya.
+          await gulirKe(tester, find.text('Watchlist saya'));
+          expect(tester.takeException(), isNull);
           for (final jenis in [
-            BagianWatchlist,
             BagianTeknikalIhsg,
             BagianStatusData,
             BagianSwingMl,

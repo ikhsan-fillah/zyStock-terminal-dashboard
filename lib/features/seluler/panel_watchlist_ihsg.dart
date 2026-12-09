@@ -21,13 +21,40 @@ import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import 'data_tab_ihsg.dart';
 import 'grafik_ihsg.dart' show PelukisGaris;
+import 'halaman_tab.dart' show BagianBerbutir;
 import 'komponen_ihsg.dart';
 import 'rute_seluler.dart';
 
 /// Bagian watchlist.
-class BagianWatchlist extends ConsumerWidget {
+class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
   /// Membuat bagian.
   const BagianWatchlist({super.key});
+
+  /// Di tab IHSG bagian ini dipecah per baris kartu supaya kartu yang belum
+  /// terlihat tidak dibangun dan tidak mengambil datanya (REV8).
+  @override
+  List<Widget> butir(BuildContext context, WidgetRef ref) {
+    final kode = ref.watch(kodeWatchlistProvider);
+    final daftar = kode.value;
+    if (daftar == null || daftar.isEmpty) {
+      return [build(context, ref)];
+    }
+    final kolom = teksBesar(context) ? 1 : 2;
+    return [
+      KepalaBagianIhsg(
+        judul: 'Watchlist saya',
+        keterangan: '${daftar.length} saham, baca saja',
+      ),
+      for (var i = 0; i < daftar.length; i += kolom)
+        if (kolom == 1)
+          KartuSahamView(daftar[i])
+        else
+          DuaKolom(
+            kiri: KartuSahamView(daftar[i]),
+            kanan: i + 1 < daftar.length ? KartuSahamView(daftar[i + 1]) : null,
+          ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
