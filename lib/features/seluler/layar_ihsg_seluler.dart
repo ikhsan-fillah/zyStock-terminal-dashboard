@@ -13,7 +13,6 @@ import '../../data/seluler/providers_seluler.dart';
 import '../../data/seluler/repositori_cache.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
-import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import 'data_ihsg_seluler.dart';
 import 'grafik_ihsg.dart';
@@ -37,7 +36,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
     ref.watch(keadaanCacheProvider);
     final sajian = ref
         .watch(lapisanCacheProvider)
-        ?.sajian(KunciCache.bar(kodeIhsgYahoo, jumlahBarUtama));
+        ?.sajian(KunciCache.bar(kodeIhsgYahoo));
     final data = ringkasan.value;
     final tanggal = data?.tanggal;
     final sekarang = ref.watch(waktuSekarangProvider);

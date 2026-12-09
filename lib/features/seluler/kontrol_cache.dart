@@ -70,23 +70,14 @@ void bacaUlangKunci(WidgetRef ref, String kunci) {
   final bagian = kunci.split('|');
   switch (bagian.first) {
     case 'bar' || 'makro':
-      // Hanya pembaca dengan panjang yang sama, supaya satu data baru tidak
-      // memicu permintaan lain ke server.
-      final jumlah = int.parse(bagian[2]);
-      if (jumlah == jumlahBarUtama) {
-        ref.invalidate(barUtamaProvider(bagian[1]));
-      }
-      if (bagian[1] == kodeIhsgYahoo) {
-        ref.invalidate(barIhsgProvider(jumlah));
-      }
-      if (jumlah ==
-          jumlahBarDetail(ref.read(jumlahBarDetailProvider), bagian[1])) {
-        ref.invalidate(dataDetailProvider(bagian[1]));
-      }
-      if (jumlah == jumlahBarSparkline) {
-        for (final s in daftarPasarGlobal) {
-          if (s.simbol == bagian[1]) ref.invalidate(barisGlobalProvider(s));
-        }
+      // Satu kunci per saham (REV7): semua pembaca saham itu, apa pun
+      // panjang barnya, mengambil dari simpanan yang sama.
+      final kode = bagian[1];
+      ref.invalidate(barUtamaProvider(kode));
+      if (kode == kodeIhsgYahoo) ref.invalidate(barIhsgProvider);
+      ref.invalidate(dataDetailProvider(kode));
+      for (final s in daftarPasarGlobal) {
+        if (s.simbol == kode) ref.invalidate(barisGlobalProvider(s));
       }
     case 'kesegaran':
       ref.invalidate(kesegaranProvider(bagian[1]));

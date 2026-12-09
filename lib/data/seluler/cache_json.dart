@@ -200,8 +200,9 @@ class CacheJson {
   }
 
   /// Menyisakan berkas milik [maks] kelompok terbaru di antara kunci berawalan
-  /// [awalan]. Kelompok = kunci tanpa bagian terakhirnya, jadi satu saham dengan
-  /// beberapa panjang bar dihitung satu.
+  /// [awalan]. Kelompok = dua bagian pertama kunci (`bar|BBCA`), jadi satu saham
+  /// dihitung satu, baik berkas lama (`bar|BBCA|250`) maupun satu kunci per
+  /// saham (`bar|BBCA`, REV7).
   void pangkas(String pemilik, {required String awalan, required int maks}) {
     try {
       final folder = _folder(pemilik);
@@ -211,7 +212,11 @@ class CacheJson {
           folder
               .listSync()
               .whereType<File>()
-              .where((f) => f.uri.pathSegments.last.startsWith(depan))
+              .where(
+                (f) =>
+                    f.uri.pathSegments.last.startsWith(depan) &&
+                    f.path.endsWith('.json'),
+              )
               .toList()
             ..sort(
               (a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()),
@@ -219,9 +224,13 @@ class CacheJson {
       final pemisah = namaAman('|');
       final disimpan = <String>{};
       for (final b in berkas) {
-        final nama = b.uri.pathSegments.last;
-        final akhir = nama.lastIndexOf(pemisah);
-        final kelompok = akhir < 0 ? nama : nama.substring(0, akhir);
+        var nama = b.uri.pathSegments.last;
+        nama = nama.substring(0, nama.length - '.json'.length);
+        final pertama = nama.indexOf(pemisah);
+        final kedua = pertama < 0
+            ? -1
+            : nama.indexOf(pemisah, pertama + pemisah.length);
+        final kelompok = kedua < 0 ? nama : nama.substring(0, kedua);
         if (disimpan.contains(kelompok) || disimpan.length < maks) {
           disimpan.add(kelompok);
         } else {

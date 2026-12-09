@@ -24,7 +24,6 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
-import '../utama/data_utama.dart';
 import 'keadaan_notifikasi.dart';
 import 'keluar_akun.dart';
 import 'komponen_notifikasi.dart';
@@ -98,7 +97,7 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
     final waktu = [
       for (final k in [
         KunciCache.statusSwing,
-        KunciCache.bar(kodeIhsgYahoo, jumlahBarUtama),
+        KunciCache.bar(kodeIhsgYahoo),
       ])
         ?cache.baca(akun, k)?.diambilPada,
     ]..sort();

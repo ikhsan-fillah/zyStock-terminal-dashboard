@@ -126,13 +126,16 @@ class LapisanCache extends ChangeNotifier {
   }
 
   /// Membaca [kunci]. [batas] menggantikan [batasWaktu] untuk kunci ini
-  /// (mis. kesegaran: 8 detik, K-R4 9 Des 2026).
+  /// (mis. kesegaran: 8 detik, K-R4 9 Des 2026). [langsung]: pembaca butuh
+  /// lebih dari yang tersimpan (mis. bar lebih lama), jadi cache tidak
+  /// ditampilkan lebih dulu; bila gagal, simpanan tetap menjadi cadangan.
   Future<T> baca<T>({
     required String kunci,
     required Future<T> Function() dariServer,
     required Object? Function(T) keJson,
     required T Function(Object?) dariJson,
     Duration? batas,
+    bool langsung = false,
   }) async {
     final akun = pemilik();
     if (akun == null) return dariServer();
@@ -142,7 +145,8 @@ class LapisanCache extends ChangeNotifier {
     final entri = cache.baca(akun, kunci);
     final (T,)? tersimpan = _urai(entri, dariJson);
 
-    if (_sudahDibaca.add(kunci) && tersimpan != null) {
+    final pertama = _sudahDibaca.add(kunci);
+    if (!langsung && pertama && tersimpan != null) {
       _catat(kunci, SajianCache(diambilPada: entri!.diambilPada));
       unawaited(
         _diBelakang(akun, kunci, entri.diambilPada, dariServer, keJson, batas),
@@ -229,7 +233,12 @@ class LapisanCache extends ChangeNotifier {
     final nomor = _mulai(kunci);
     try {
       final hasil = await _ambil(akun, kunci, nomor, dariServer, keJson, batas);
-      if (generasi != cache.generasi || _usang(kunci, nomor) || _ditutup) {
+      if (generasi != cache.generasi || _ditutup) return;
+      if (_usang(kunci, nomor)) {
+        // Pembaca lain pada kunci yang sama sudah mengambil lebih baru (REV7:
+        // satu kunci per saham, dibaca beberapa layar). Hasil ini dibuang,
+        // tetapi pembaca ini tetap harus tahu datanya sudah berganti.
+        _kunciBaru.add(kunci);
         return;
       }
       _siap[kunci] = hasil;
