@@ -256,6 +256,20 @@ class LapisanCache extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Menghapus tanda gagal semua kunci (data dan waktu ambilnya tetap).
+  /// Dipanggil sebelum membaca ulang semua data ("Coba lagi", tarik, app
+  /// dibuka lagi), supaya banner mengikuti percobaan TERBARU: yang gagal lagi
+  /// memasang tandanya kembali, yang berhasil tidak meninggalkan tanda lama.
+  void hapusTandaGagal() {
+    var berubah = false;
+    for (final MapEntry(:key, :value) in _sajian.entries.toList()) {
+      if (value.gagal == null) continue;
+      _sajian[key] = SajianCache(diambilPada: value.diambilPada);
+      berubah = true;
+    }
+    if (berubah && !_ditutup) notifyListeners();
+  }
+
   /// Membuang hasil belakang layar yang belum dipakai, sebelum menyegarkan
   /// semua supaya yang dibaca benar-benar dari server.
   void buangHasilTunggu() => _siap.clear();

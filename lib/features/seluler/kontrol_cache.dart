@@ -150,7 +150,11 @@ void _buangDataTabIhsg(ProviderContainer wadah) {
 
 /// Membaca ulang semua data (tarik ke bawah, "Coba lagi", app dibuka lagi).
 Future<void> segarkanSemua(ProviderContainer wadah) async {
-  wadah.read(lapisanCacheProvider)?.buangHasilTunggu();
+  final lapisan = wadah.read(lapisanCacheProvider);
+  // Tanda gagal lama dihapus SEBELUM permintaan dikirim (REV3, 9 Des 2026),
+  // jadi banner mengikuti hasil percobaan terbaru, bukan yang lama.
+  lapisan?.hapusTandaGagal();
+  lapisan?.buangHasilTunggu();
   wadah.invalidate(waktuSekarangProvider);
   wadah.invalidate(barUtamaProvider);
   wadah.invalidate(kesegaranProvider);
