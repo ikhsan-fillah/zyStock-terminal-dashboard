@@ -17,6 +17,9 @@ import 'package:zystock/data/seluler/repositori_cache.dart';
 
 import 'tiruan_seluler.dart';
 
+/// Kunci utama (bar harga), yang menentukan banner.
+const String _kunci = 'bar|KKK|250';
+
 final DateTime _sore = DateTime.utc(2026, 12, 4, 13, 14);
 
 LapisanCache _lapisan(
@@ -37,7 +40,7 @@ LapisanCache _lapisan(
 
 Future<String> _baca(LapisanCache l, Future<String> Function() server) =>
     l.baca<String>(
-      kunci: 'k',
+      kunci: _kunci,
       dariServer: server,
       keJson: (v) => v,
       dariJson: (j) => j! as String,
@@ -49,8 +52,8 @@ void main() {
     final l = _lapisan(cache);
 
     expect(await _baca(l, () async => 'server'), 'server');
-    expect(cache.baca('pengguna-uji', 'k')!.data, 'server');
-    expect(l.sajian('k')!.diambilPada, _sore);
+    expect(cache.baca('pengguna-uji', _kunci)!.data, 'server');
+    expect(l.sajian(_kunci)!.diambilPada, _sore);
     expect(l.offline, isFalse);
   });
 
@@ -70,7 +73,7 @@ void main() {
 
     expect(await _baca(l, server), 'lama');
     tahan.complete('baru');
-    expect(await datang, 'k');
+    expect(await datang, _kunci);
     expect(await _baca(l, server), 'baru');
     expect(
       panggilan,
@@ -123,7 +126,7 @@ void main() {
     );
     expect(l.offline, isFalse);
     expect(l.galatServer, isTrue);
-    expect(l.sajian('k')!.gagal, JenisGagal.server);
+    expect(l.sajian(_kunci)!.gagal, JenisGagal.server);
   });
 
   test('galat server bukan offline', () async {
@@ -192,6 +195,59 @@ void main() {
     },
   );
 
+  test(
+    'kunci kesegaran offline tidak memicu banner bila bar berhasil',
+    () async {
+      final l = _lapisan(cacheSementara(addTearDown));
+      await expectLater(
+        l.baca<String>(
+          kunci: 'kesegaran|BBCA.JK',
+          dariServer: () async => throw const SocketException('putus'),
+          keJson: (v) => v,
+          dariJson: (j) => j! as String,
+        ),
+        throwsA(isA<SocketException>()),
+      );
+      expect(l.sajian('kesegaran|BBCA.JK')!.gagal, JenisGagal.offline);
+      // Yang menentukan banner hanya kunci utama.
+      expect(l.offline, isFalse);
+      expect(l.galatServer, isFalse);
+      expect(l.diambilTertinggal, isNull);
+
+      expect(await _baca(l, () async => 'ok'), 'ok');
+      expect(l.offline, isFalse);
+      expect(l.galatServer, isFalse);
+    },
+  );
+
+  test(
+    'kunci kesegaran yang kena batas waktu tidak memicu galat server',
+    () async {
+      final l = _lapisan(
+        cacheSementara(addTearDown),
+        batas: const Duration(milliseconds: 20),
+      );
+      await expectLater(
+        l.baca<String>(
+          kunci: 'kesegaran|^JKSE',
+          dariServer: () => Completer<String>().future,
+          keJson: (v) => v,
+          dariJson: (j) => j! as String,
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(l.galatServer, isFalse);
+      expect(l.offline, isFalse);
+    },
+  );
+
+  test('kunci utama: bar, makro (indeks), watchlist; bukan kesegaran', () {
+    expect(LapisanCache.kunciUtama('bar|BBCA.JK|250'), isTrue);
+    expect(LapisanCache.kunciUtama('makro|^JKSE|250'), isTrue);
+    expect(LapisanCache.kunciUtama('watchlist|aktif'), isTrue);
+    expect(LapisanCache.kunciUtama('kesegaran|BBCA.JK'), isFalse);
+  });
+
   test('server terjangkau lagi: tanda offline hilang', () async {
     final l = _lapisan(cacheSementara(addTearDown));
     await expectLater(
@@ -201,7 +257,7 @@ void main() {
     expect(l.offline, isTrue);
 
     await l.baca<String>(
-      kunci: 'lain',
+      kunci: 'bar|LAIN|250',
       dariServer: () async => 'ok',
       keJson: (v) => v,
       dariJson: (j) => j! as String,
@@ -226,7 +282,7 @@ void main() {
         'baik',
       );
       await pumpEventQueue();
-      expect(cache.baca('pengguna-uji', 'k')!.data, 'baik');
+      expect(cache.baca('pengguna-uji', _kunci)!.data, 'baik');
       expect(l.galatServer, isTrue);
       expect(l.offline, isFalse);
     },
@@ -245,7 +301,7 @@ void main() {
     lambat.completeError(const SocketException('batas waktu'));
     await pumpEventQueue();
     expect(l.offline, isFalse);
-    expect(cache.baca('pengguna-uji', 'k')!.data, 'baru');
+    expect(cache.baca('pengguna-uji', _kunci)!.data, 'baru');
   });
 
   test('keberhasilan kunci lain tidak menghapus tanda offline data lama; '
@@ -261,14 +317,14 @@ void main() {
     final langganan = l.kunciBaru.listen(diminta.add);
     addTearDown(langganan.cancel);
     await l.baca<String>(
-      kunci: 'lain',
+      kunci: 'bar|LAIN|250',
       dariServer: () async => 'ok',
       keJson: (v) => v,
       dariJson: (j) => j! as String,
     );
     await pumpEventQueue();
     expect(l.offline, isTrue, reason: 'layar masih menampilkan data lama');
-    expect(diminta, ['k']);
+    expect(diminta, [_kunci]);
 
     expect(await _baca(l, () async => 'baru'), 'baru');
     expect(l.offline, isFalse);
@@ -285,7 +341,7 @@ void main() {
       lambat.completeError(const SocketException('x'));
       await expectLater(hasil, throwsA(isA<SocketException>()));
       expect(l.offline, isFalse);
-      expect(l.sajian('k'), isNull);
+      expect(l.sajian(_kunci), isNull);
     },
   );
 
@@ -301,7 +357,7 @@ void main() {
       tahan.complete('rahasia akun lama');
       await hasil;
       expect(isiSemuaCache(cache), isEmpty);
-      expect(l.sajian('k'), isNull);
+      expect(l.sajian(_kunci), isNull);
     },
   );
 

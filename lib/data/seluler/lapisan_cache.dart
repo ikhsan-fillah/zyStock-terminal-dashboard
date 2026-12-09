@@ -94,18 +94,30 @@ class LapisanCache extends ChangeNotifier {
   /// Keadaan satu kunci, atau null bila belum pernah dibaca.
   SajianCache? sajian(String kunci) => _sajian[kunci];
 
-  /// Apakah ada bacaan yang gagal karena tidak sampai ke server.
-  bool get offline => _sajian.values.any((s) => s.gagal == JenisGagal.offline);
+  /// Kunci utama: yang menentukan banner (REV2, 9 Des 2026). Hanya bar harga
+  /// (saham dan indeks) dan watchlist. Kesegaran yang gagal cukup tampil "-"
+  /// di tag status, tidak membuat seluruh app tampil gagal.
+  static bool kunciUtama(String kunci) =>
+      kunci.startsWith('bar|') ||
+      kunci.startsWith('makro|') ||
+      kunci.startsWith('watchlist|');
 
-  /// Apakah ada bacaan yang gagal di sisi server.
-  bool get galatServer =>
-      _sajian.values.any((s) => s.gagal == JenisGagal.server);
+  Iterable<SajianCache> get _sajianUtama => [
+    for (final MapEntry(:key, :value) in _sajian.entries)
+      if (kunciUtama(key)) value,
+  ];
 
-  /// Waktu ambil TERLAMA di antara data cache yang sedang dipakai karena
+  /// Apakah ada bacaan UTAMA yang gagal karena tidak sampai ke server.
+  bool get offline => _sajianUtama.any((s) => s.gagal == JenisGagal.offline);
+
+  /// Apakah ada bacaan UTAMA yang gagal di sisi server (termasuk batas waktu).
+  bool get galatServer => _sajianUtama.any((s) => s.gagal == JenisGagal.server);
+
+  /// Waktu ambil TERLAMA di antara data cache utama yang sedang dipakai karena
   /// gagal menyegarkan; null bila tidak ada.
   DateTime? get diambilTertinggal {
     DateTime? hasil;
-    for (final s in _sajian.values) {
+    for (final s in _sajianUtama) {
       final t = s.diambilPada;
       if (s.gagal == null || t == null) continue;
       if (hasil == null || t.isBefore(hasil)) hasil = t;
