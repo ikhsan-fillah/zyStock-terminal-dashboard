@@ -125,12 +125,14 @@ class LapisanCache extends ChangeNotifier {
     return hasil;
   }
 
-  /// Membaca [kunci].
+  /// Membaca [kunci]. [batas] menggantikan [batasWaktu] untuk kunci ini
+  /// (mis. kesegaran: 8 detik, K-R4 9 Des 2026).
   Future<T> baca<T>({
     required String kunci,
     required Future<T> Function() dariServer,
     required Object? Function(T) keJson,
     required T Function(Object?) dariJson,
+    Duration? batas,
   }) async {
     final akun = pemilik();
     if (akun == null) return dariServer();
@@ -143,14 +145,14 @@ class LapisanCache extends ChangeNotifier {
     if (_sudahDibaca.add(kunci) && tersimpan != null) {
       _catat(kunci, SajianCache(diambilPada: entri!.diambilPada));
       unawaited(
-        _diBelakang(akun, kunci, entri.diambilPada, dariServer, keJson),
+        _diBelakang(akun, kunci, entri.diambilPada, dariServer, keJson, batas),
       );
       return tersimpan.$1;
     }
 
     final nomor = _mulai(kunci);
     try {
-      return await _ambil(akun, kunci, nomor, dariServer, keJson);
+      return await _ambil(akun, kunci, nomor, dariServer, keJson, batas);
     } on Object catch (galat) {
       // Sudah ada permintaan lebih baru: kegagalan lama tidak dicatat.
       if (_usang(kunci, nomor)) {
@@ -190,9 +192,10 @@ class LapisanCache extends ChangeNotifier {
     int nomor,
     Future<T> Function() dariServer,
     Object? Function(T) keJson,
+    Duration? batas,
   ) async {
     final generasi = cache.generasi;
-    final hasil = await dariServer().timeout(batasWaktu);
+    final hasil = await dariServer().timeout(batas ?? batasWaktu);
     // Keluar akun di tengah jalan, atau sudah ada permintaan lebih baru.
     if (generasi != cache.generasi || _usang(kunci, nomor)) return hasil;
     // Sesi mati di tengah jalan: paket mengulang permintaan tanpa login dan
@@ -217,11 +220,12 @@ class LapisanCache extends ChangeNotifier {
     DateTime diambilLama,
     Future<T> Function() dariServer,
     Object? Function(T) keJson,
+    Duration? batas,
   ) async {
     final generasi = cache.generasi;
     final nomor = _mulai(kunci);
     try {
-      final hasil = await _ambil(akun, kunci, nomor, dariServer, keJson);
+      final hasil = await _ambil(akun, kunci, nomor, dariServer, keJson, batas);
       if (generasi != cache.generasi || _usang(kunci, nomor) || _ditutup) {
         return;
       }

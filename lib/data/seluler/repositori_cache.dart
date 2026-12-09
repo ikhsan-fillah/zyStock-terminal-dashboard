@@ -34,13 +34,25 @@ abstract final class KunciCache {
   static const String statusSwing = 'swing_status';
 }
 
+/// Batas tunggu baris kesegaran (K-R4, 9 Des 2026). Lebih pendek dari batas
+/// permintaan lain (20 detik) supaya kesegaran yang lambat tidak menahan
+/// ringkasan IHSG dan tag status; yang lewat batas tampil "sebagian" atau "-".
+const Duration batasTungguKesegaran = Duration(seconds: 8);
+
 /// Paling banyak berkas bar harga yang disimpan (PUTUSAN 7 Des 2026).
 const int maksBerkasBar = 30;
 
 /// Harga dengan cache.
 class HargaRepositoryCache implements HargaRepository {
-  /// Membungkus [asal].
-  const HargaRepositoryCache(this.asal, this.lapisan);
+  /// Membungkus [asal]. [batasKesegaran] dapat dipendekkan di uji.
+  const HargaRepositoryCache(
+    this.asal,
+    this.lapisan, {
+    this.batasKesegaran = batasTungguKesegaran,
+  });
+
+  /// Batas tunggu baris kesegaran; bar harga memakai batas lapisan.
+  final Duration batasKesegaran;
 
   /// Repositori live.
   final HargaRepository asal;
@@ -66,6 +78,7 @@ class HargaRepositoryCache implements HargaRepository {
   @override
   Future<FreshnessRow?> kesegaran(String ticker) => lapisan.baca<FreshnessRow?>(
     kunci: KunciCache.kesegaran(ticker),
+    batas: batasKesegaran,
     dariServer: () => asal.kesegaran(ticker),
     keJson: (d) => d == null ? null : kesegaranKeJson(d),
     dariJson: (j) => j == null
