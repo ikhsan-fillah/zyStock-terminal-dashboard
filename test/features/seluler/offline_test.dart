@@ -147,17 +147,19 @@ void main() {
     final harga = HargaTiruan(galat: _putus);
     await _buka(tester, cache: cache, harga: harga);
 
-    expect(find.byType(KartuGagalMuat), findsOneWidget);
+    // Dua kartu: IHSG dan bagian peta panas, dua-duanya gagal saat offline.
+    expect(find.byType(KartuGagalMuat), findsNWidgets(2));
     expect(find.byType(KartuIhsg), findsNothing);
+    // Kalimat yang sama muncul di kartu IHSG dan kartu peta panas.
     expect(
       find.text('Tidak ada koneksi, dan belum ada data tersimpan.'),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     expect(find.textContaining(RegExp(r'\d[.,]\d')), findsNothing);
 
     harga.galat = null;
     final coba = find.descendant(
-      of: find.byType(KartuGagalMuat),
+      of: find.byType(KartuGagalMuat).first,
       matching: find.bySemanticsLabel('Coba lagi'),
     );
     // Ke tengah layar: di tepi atas, spanduk yang berubah bisa menggesernya.
@@ -335,14 +337,15 @@ void main() {
     final cache = cacheSementara(addTearDown);
     final harga = HargaTiruan(galat: _putus);
     await _buka(tester, cache: cache, harga: harga);
-    expect(find.byType(KartuGagalMuat), findsOneWidget);
+    // Dua kartu: IHSG dan bagian peta panas, dua-duanya gagal saat offline.
+    expect(find.byType(KartuGagalMuat), findsNWidgets(2));
 
     final tahan = Completer<void>();
     harga
       ..galat = null
       ..tahan = tahan;
     final coba = find.descendant(
-      of: find.byType(KartuGagalMuat),
+      of: find.byType(KartuGagalMuat).first,
       matching: find.bySemanticsLabel('Coba lagi'),
     );
     await tester.ensureVisible(coba);
@@ -351,7 +354,9 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byType(KartuMemuat), findsOneWidget);
-    expect(find.byType(KartuGagalMuat), findsNothing);
+    // Kartu peta panas tetap gagal: sumber angka hariannya di fixture masih
+    // putus. Yang diuji di sini hanya kartu IHSG yang kembali memuat.
+    expect(find.byType(KartuGagalMuat), findsOneWidget);
 
     tahan.complete();
     await tester.pumpAndSettle();

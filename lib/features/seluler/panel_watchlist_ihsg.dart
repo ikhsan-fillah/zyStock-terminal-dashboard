@@ -34,7 +34,7 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
   /// terlihat tidak dibangun dan tidak mengambil datanya (REV8).
   @override
   List<Widget> butir(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistProvider);
+    final kode = ref.watch(kodeWatchlistBrokerProvider);
     final daftar = kode.value;
     if (daftar == null || daftar.isEmpty) {
       return [build(context, ref)];
@@ -43,7 +43,7 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
     return [
       KepalaBagianIhsg(
         judul: 'Watchlist saya',
-        keterangan: '${daftar.length} saham, baca saja',
+        keterangan: '${daftar.length} saham broker collect, baca saja',
       ),
       for (var i = 0; i < daftar.length; i += kolom)
         if (kolom == 1)
@@ -58,7 +58,7 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistProvider);
+    final kode = ref.watch(kodeWatchlistBrokerProvider);
     final daftar = kode.value;
     final Widget isi;
     if (daftar == null) {
@@ -70,9 +70,10 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
           : const KartuTunggu();
     } else if (daftar.isEmpty) {
       isi = const KartuKeadaan(
-        'Watchlist di HP hanya dibaca. Tambah saham dari app laptop, lalu '
-        'tarik ke bawah untuk menyegarkan.',
-        judul: 'Belum ada saham',
+        'Bagian ini hanya menampilkan saham watchlist yang ikut koleksi '
+        'broker. Aktifkan "broker collect" dari app laptop, lalu tarik ke '
+        'bawah untuk menyegarkan.',
+        judul: 'Belum ada saham broker collect',
       );
     } else {
       final kolom = teksBesar(context) ? 1 : 2;
@@ -96,7 +97,9 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
     }
     return BagianIhsg(
       judul: 'Watchlist saya',
-      keterangan: daftar == null ? null : '${daftar.length} saham, baca saja',
+      keterangan: daftar == null
+          ? null
+          : '${daftar.length} saham broker collect, baca saja',
       child: isi,
     );
   }

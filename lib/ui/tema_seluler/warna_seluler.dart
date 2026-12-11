@@ -82,4 +82,31 @@ abstract final class WarnaSeluler {
     Color(0xFF6F9CFF),
     teks,
   ];
+
+  /// Latar sembilan langkah skala peta panas, dari turun kuat (kiri) ke naik
+  /// kuat (kanan), seperti desain PetaPanas.
+  static const List<Color> skalaPetaLatar = [
+    Color(0xFFFF6B7E),
+    Color(0xFFD9475C),
+    Color(0xFFA6384B),
+    Color(0xFF6E2D3D),
+    Color(0xFF343B55),
+    Color(0xFF1F5747),
+    Color(0xFF24855F),
+    Color(0xFF2DB47D),
+    Color(0xFF4BE3A0),
+  ];
+
+  /// Teks di atas tiap langkah [skalaPetaLatar], dipilih agar terbaca.
+  static const List<Color> skalaPetaTeks = [
+    Color(0xFF0E1220),
+    Color(0xFFFFFFFF),
+    Color(0xFFFFFFFF),
+    Color(0xFFF3D9DE),
+    Color(0xFFC9CEDF),
+    Color(0xFFD8F5EA),
+    Color(0xFFFFFFFF),
+    Color(0xFF0E1220),
+    Color(0xFF0E1220),
+  ];
 }

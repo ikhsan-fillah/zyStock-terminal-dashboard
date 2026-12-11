@@ -26,6 +26,7 @@ import '../teknikal_saham/data_teknikal_saham.dart'
 import 'data_detail.dart';
 import 'data_teknikal_hp.dart';
 import 'data_tab_ihsg.dart';
+import '../ihsg/data_pemindai.dart' show barisPemindaiProvider;
 
 /// Yang perlu diketahui UI tentang cache.
 typedef KeadaanCache = ({
@@ -151,6 +152,7 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(kesegaranProvider);
   wadah.invalidate(watchlistProvider);
   wadah.invalidate(swingDasarProvider);
+  wadah.invalidate(barisPemindaiProvider);
   wadah.invalidate(swingStatusDasarProvider);
   wadah.invalidate(dataDetailProvider);
   _buangDataBrokerDanMl(wadah);

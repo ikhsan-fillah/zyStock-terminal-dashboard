@@ -123,8 +123,18 @@ class _WatchlistTiruan implements WatchlistRepository {
   Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) async {
     if (galat != null) throw galat!;
     return const [
-      WatchlistItem(id: '1', ticker: 'BBCA', isActive: true),
-      WatchlistItem(id: '2', ticker: 'TLKM', isActive: true),
+      WatchlistItem(
+        id: '1',
+        ticker: 'BBCA',
+        isActive: true,
+        brokerCollect: true,
+      ),
+      WatchlistItem(
+        id: '2',
+        ticker: 'TLKM',
+        isActive: true,
+        brokerCollect: true,
+      ),
     ];
   }
 
@@ -461,7 +471,17 @@ void main() {
     });
 
     testWidgets('ketuk kartu saham membuka Detail saham itu', (tester) async {
-      await pasangSeluler(tester);
+      // Mode sample memakai watchlist contoh, jadi tiruan dipasang langsung.
+      await pasangSeluler(
+        tester,
+        overrides: [
+          watchlistRepositoryProvider.overrideWithValue(_WatchlistTiruan()),
+        ],
+      );
+      // Kartu saham dibangun malas: gulir ke keterangan bagian dulu.
+      await gulirKe(tester, find.text('2 saham broker collect, baca saja'));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.pumpAndSettle();
       await gulirKe(tester, find.byType(KartuSahamView).first);
       final kartu = find.byType(KartuSahamView).first;
       final kode = tester.widget<KartuSahamView>(kartu).kode;
@@ -504,7 +524,7 @@ void main() {
       }
 
       await buka();
-      await gulirKe(tester, find.text('2 saham, baca saja'));
+      await gulirKe(tester, find.text('2 saham broker collect, baca saja'));
       await buka(galat: const SocketException('tidak ada jaringan'));
       expect(
         find.textContaining(RegExp(r'^OFFLINE · diambil ')),
