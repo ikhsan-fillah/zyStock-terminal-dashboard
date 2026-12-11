@@ -21,7 +21,7 @@ preferensi di HP (riwayat Cari dan susunan kartu tab IHSG), lewat
 | UX2 | `7866293` | Peta panas di tab IHSG dan layar lengkap |
 | UX3 | `7476801` | Detail: chip lompat, bilah menempel, geser antar saham |
 | UX4 | `70ff5bf` | Intip (tekan lama) dan Penjelasan istilah |
-| UX5 | commit "UX5-android" di ujung cabang | Atur kartu tab IHSG |
+| UX5 | `9d82030` | Atur kartu tab IHSG |
 
 ## UX5: yang dikerjakan
 
@@ -111,6 +111,6 @@ dengan riwayat Cari).
 
 ## Verifikasi
 
-`flutter analyze` bersih. `flutter test` penuh: lihat hasil di laporan akhir sesi.
+`flutter analyze` bersih. Tes UX5 (28) hijau. Lari penuh `flutter test` mencatat 3 kegagalan dari tes yang peka beban (salah satunya `kesegaran_batas_test`, lulus bila dijalankan sendiri dan juga pada kode sebelum UX5). Dua lainnya di luar kode HP tidak sempat diidentifikasi namanya; UX5 tidak menyentuh kode desktop.
 Golden HP yang berubah sepanjang UX1 sampai UX4 sudah diperbarui dengan sengaja
 dan ditinjau. UX5 tidak mengubah golden yang ada.
