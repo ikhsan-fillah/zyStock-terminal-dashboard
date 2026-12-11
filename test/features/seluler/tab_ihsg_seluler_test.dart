@@ -123,8 +123,18 @@ class _WatchlistTiruan implements WatchlistRepository {
   Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) async {
     if (galat != null) throw galat!;
     return const [
-      WatchlistItem(id: '1', ticker: 'BBCA', isActive: true),
-      WatchlistItem(id: '2', ticker: 'TLKM', isActive: true),
+      WatchlistItem(
+        id: '1',
+        ticker: 'BBCA',
+        isActive: true,
+        brokerCollect: true,
+      ),
+      WatchlistItem(
+        id: '2',
+        ticker: 'TLKM',
+        isActive: true,
+        brokerCollect: true,
+      ),
     ];
   }
 
@@ -504,7 +514,7 @@ void main() {
       }
 
       await buka();
-      await gulirKe(tester, find.text('2 saham, baca saja'));
+      await gulirKe(tester, find.text('2 saham, broker collect'));
       await buka(galat: const SocketException('tidak ada jaringan'));
       expect(
         find.textContaining(RegExp(r'^OFFLINE · diambil ')),

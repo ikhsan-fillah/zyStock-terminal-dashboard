@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/data/models/watchlist_item.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/data/seluler/providers_seluler.dart'
     show cacheJsonProvider;
 import 'package:zystock/features/seluler/app_seluler.dart';
@@ -15,6 +17,22 @@ const AppConfig konfigContoh = AppConfig(
   supabasePublishableKey: '',
   modeMentah: 'sample',
 );
+
+/// Watchlist contoh dengan semua saham ikut koleksi broker. Bagian watchlist di
+/// tab IHSG hanya menampilkan saham `broker_collect`, sedangkan contoh bawaan
+/// tidak mengisi kolom itu.
+class _WatchlistContohCollect extends WatchlistRepositoryContoh {
+  @override
+  Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) async => [
+    for (final i in await super.baca(hanyaAktif: hanyaAktif))
+      WatchlistItem(
+        id: i.id,
+        ticker: i.ticker,
+        isActive: i.isActive,
+        brokerCollect: true,
+      ),
+  ];
+}
 
 /// Memasang app HP pada ukuran [ukuran] (dp) dengan skala teks [skalaTeks].
 Future<void> pasangSeluler(
@@ -31,7 +49,15 @@ Future<void> pasangSeluler(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [appConfigProvider.overrideWithValue(config), ...overrides],
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        // Bawaan; dilewati bila pemanggil sudah mengganti watchlist sendiri.
+        if (!overrides.any((o) => o.origin == watchlistRepositoryProvider))
+          watchlistRepositoryProvider.overrideWithValue(
+            _WatchlistContohCollect(),
+          ),
+        ...overrides,
+      ],
       child: const ZyStockSeluler(),
     ),
   );

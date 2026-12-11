@@ -27,7 +27,7 @@ void main() {
       ProviderScope(
         overrides: [
           appConfigProvider.overrideWithValue(konfigContoh),
-          kodeWatchlistProvider.overrideWithValue(AsyncData(kode)),
+          kodeWatchlistBrokerProvider.overrideWithValue(AsyncData(kode)),
           kartuSahamProvider.overrideWith((ref, k) {
             dibaca.add(k);
             return KartuSaham(kode: k, status: FreshnessStatus.segar);

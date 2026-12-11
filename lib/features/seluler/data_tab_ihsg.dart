@@ -182,6 +182,23 @@ final kodeWatchlistProvider = Provider<AsyncValue<List<String>>>(
       ),
 );
 
+/// Kode watchlist yang ikut koleksi broker (`broker_collect == true`), untuk
+/// bagian "Watchlist saya" di tab IHSG. Null (kolom tidak terbaca) tidak
+/// dihitung ikut. Pencarian tetap memakai [kodeWatchlistProvider] (semua).
+final kodeWatchlistBrokerProvider = Provider<AsyncValue<List<String>>>(
+  (ref) => ref
+      .watch(watchlistProvider)
+      .whenData(
+        (daftar) => [
+          for (final i in daftar)
+            if (i.isActive != false &&
+                !isIndeks(i.ticker) &&
+                i.brokerCollect == true)
+              i.ticker,
+        ],
+      ),
+);
+
 /// Isi kartu satu saham.
 final kartuSahamProvider = Provider.family<KartuSaham, String>((ref, kode) {
   final bar = ref.watch(barUtamaProvider(kode));
