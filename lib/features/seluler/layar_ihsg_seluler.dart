@@ -1,4 +1,7 @@
-/// Tab IHSG (artboard 2): satu kolom digulir. Peta panas dan Pemindai fase 2.
+/// Tab IHSG (artboard 2): satu kolom digulir. Urutan dan pilihan tampil kartu
+/// mengikuti `susunanIhsgProvider` (UX5); kartu yang disembunyikan tidak
+/// dibangun di layar. Data untuk ringkasan malam dibaca langsung dari
+/// repositori oleh pemeriksa malam, bukan dari kartu ini.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../core/idx/kode_saham.dart';
+import '../../core/seluler/susunan_ihsg.dart';
 import '../../core/seluler/tab_ihsg.dart';
 import '../../core/seluler/waktu_wib.dart';
 import '../../data/seluler/lapisan_cache.dart';
@@ -58,26 +62,21 @@ class LayarIhsgSeluler extends ConsumerWidget {
             ),
       aksi: const [TombolRingkasan(), TombolPengaturan()],
       bagian: [
-        switch (ringkasan) {
-          AsyncValue(:final value?) => KartuIhsg(
-            value,
-            diperbarui: sajian?.diambilPada,
-            grafik: (lavender) => GrafikIhsg(diAtasLavender: lavender),
-          ),
-          AsyncValue(:final error?) => KartuGagalMuat(
-            offline: jenisGagal(error) == JenisGagal.offline,
-            onCoba: coba,
-          ),
-          _ => const KartuMemuat(),
-        },
-        const BagianWatchlist(),
-        const BagianPetaPanas(),
-        const BagianSaring(),
-        const BagianTeknikalIhsg(),
-        const BagianStatusData(),
-        const BagianSwingMl(),
-        const BagianPasarGlobal(),
-        const BagianBeritaPasar(),
+        ...susunKartuTabIhsg(
+          ref.watch(susunanIhsgProvider),
+          hero: switch (ringkasan) {
+            AsyncValue(:final value?) => KartuIhsg(
+              value,
+              diperbarui: sajian?.diambilPada,
+              grafik: (lavender) => GrafikIhsg(diAtasLavender: lavender),
+            ),
+            AsyncValue(:final error?) => KartuGagalMuat(
+              offline: jenisGagal(error) == JenisGagal.offline,
+              onCoba: coba,
+            ),
+            _ => const KartuMemuat(),
+          },
+        ),
         Text(
           'Tarik ke bawah untuk menyegarkan.',
           textAlign: TextAlign.center,
@@ -86,4 +85,40 @@ class LayarIhsgSeluler extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Widget tiap kartu yang tampil, menurut urutan [susunan]. Analisa swing dan
+/// ML yang bersebelahan digabung dua kolom seperti susunan awal.
+List<Widget> susunKartuTabIhsg(SusunanIhsg susunan, {required Widget hero}) {
+  final tampil = susunan.tampil;
+  final hasil = <Widget>[];
+  for (var i = 0; i < tampil.length; i++) {
+    final k = tampil[i];
+    switch (k) {
+      case KartuTabIhsg.ihsg:
+        hasil.add(hero);
+      case KartuTabIhsg.watchlist:
+        hasil.add(const BagianWatchlist());
+      case KartuTabIhsg.petaPanas:
+        hasil.add(const BagianPetaPanas());
+      case KartuTabIhsg.saring:
+        hasil.add(const BagianSaring());
+      case KartuTabIhsg.teknikal:
+        hasil.add(const BagianTeknikalIhsg());
+      case KartuTabIhsg.statusData:
+        hasil.add(const BagianStatusData());
+      case KartuTabIhsg.swing:
+        final berpasangan =
+            i + 1 < tampil.length && tampil[i + 1] == KartuTabIhsg.ml;
+        hasil.add(BagianSwingMl(ml: berpasangan));
+        if (berpasangan) i++;
+      case KartuTabIhsg.ml:
+        hasil.add(const BagianSwingMl(swing: false));
+      case KartuTabIhsg.pasarGlobal:
+        hasil.add(const BagianPasarGlobal());
+      case KartuTabIhsg.berita:
+        hasil.add(const BagianBeritaPasar());
+    }
+  }
+  return hasil;
 }

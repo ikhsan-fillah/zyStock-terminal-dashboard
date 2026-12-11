@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/seluler/riwayat_cari.dart';
 import '../../core/seluler/ringkasan_malam.dart';
+import '../../core/seluler/susunan_ihsg.dart';
 import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/jurnal/saring_jurnal.dart';
 
@@ -23,6 +24,9 @@ abstract final class KunciPengaturan {
 
   /// Lima saham terakhir dibuka lewat Cari, dengan waktunya (UX1c, 11 Des 2026).
   static const String riwayatCari = 'seluler.riwayat_cari';
+
+  /// Urutan dan pilihan tampil kartu tab IHSG (UX5, 11 Des 2026).
+  static const String susunanIhsg = 'seluler.susunan_ihsg';
 
   /// Saklar per jenis notifikasi (A3).
   static const String notifRingkasanMalam = 'seluler.notif.ringkasan_malam';
@@ -82,6 +86,7 @@ abstract final class KunciPengaturan {
     sahamTerakhir,
     saringanJurnal,
     riwayatCari,
+    susunanIhsg,
     notifRingkasanMalam,
     notifStatusSwing,
     notifMendekatiLevel,
@@ -240,6 +245,17 @@ class PengaturanSeluler {
     final teks = simpan.get(KunciPengaturan.riwayatCari);
     return RiwayatCari.dariJson(teks is String ? teks : null);
   }
+
+  /// Susunan kartu tab IHSG; bawaan bila belum disimpan atau isinya rusak.
+  SusunanIhsg get susunanIhsg {
+    final teks = simpan.get(KunciPengaturan.susunanIhsg);
+    return SusunanIhsg.dariJson(teks is String ? teks : null);
+  }
+
+  /// Menyimpan susunan kartu tab IHSG; susunan bawaan menghapus kuncinya.
+  Future<void> simpanSusunanIhsg(SusunanIhsg susunan) => susunan.sudahBawaan
+      ? simpan.remove(KunciPengaturan.susunanIhsg)
+      : simpan.setString(KunciPengaturan.susunanIhsg, susunan.keJson());
 
   /// Menyimpan riwayat Cari; riwayat kosong menghapus kuncinya.
   Future<void> simpanRiwayatCari(RiwayatCari riwayat) => riwayat.kosong

@@ -34,6 +34,9 @@ const String rutBeritaSeluler = '/detail/berita';
 /// Pengaturan, tanpa dock.
 const String rutPengaturanSeluler = '/pengaturan';
 
+/// Atur kartu tab IHSG (UX5), anak Pengaturan.
+const String rutAturIhsgSeluler = '/pengaturan/kartu-ihsg';
+
 /// Menentukan pengalihan: belum masuk ke [rutMasukSeluler]; sudah masuk tetapi
 /// masih di layar masuk ke [rutIhsgSeluler]. Null bila tidak perlu dialihkan.
 String? pengalihanSeluler(StatusAuth status, String lokasi) => switch (status) {

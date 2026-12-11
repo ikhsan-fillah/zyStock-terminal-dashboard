@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/format/format_tanggal.dart';
@@ -27,6 +28,7 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import 'keadaan_notifikasi.dart';
 import 'keluar_akun.dart';
 import 'komponen_notifikasi.dart';
+import 'rute_seluler.dart';
 
 /// Commit yang dibangun: `--dart-define=GIT_COMMIT=...` (R25).
 const String _commit = String.fromEnvironment('GIT_COMMIT');
@@ -343,6 +345,17 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
             ]),
             const _Judul('Lainnya'),
             _Kelompok([
+              _BarisNilai(
+                judul: 'Kartu tab IHSG',
+                keterangan: 'Urutan dan pilihan tampil',
+                nilai: TombolPil(
+                  label: 'Atur',
+                  latar: WarnaSeluler.permukaan2,
+                  teks: WarnaSeluler.teks,
+                  tinggi: BentukSeluler.sentuhMinimum,
+                  onTekan: () => context.push(rutAturIhsgSeluler),
+                ),
+              ),
               _BarisNilai(
                 judul: 'Log galat lokal',
                 keterangan: 'Tanpa token dan tanpa isi data',

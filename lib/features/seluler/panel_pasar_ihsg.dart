@@ -117,22 +117,34 @@ class IsiStatusData extends StatelessWidget {
   }
 }
 
-/// Dua ubin: analisa swing IHSG dan sinyal ML IHSG.
+/// Ubin analisa swing IHSG dan sinyal ML IHSG. Keduanya berdampingan (dua
+/// kolom) bila dua-duanya tampil; satu ubin saja memenuhi lebar bila kartu
+/// lainnya disembunyikan di Atur kartu tab IHSG (UX5). Ubin yang tidak tampil
+/// tidak dibaca datanya.
 class BagianSwingMl extends ConsumerWidget {
   /// Membuat bagian.
-  const BagianSwingMl({super.key});
+  const BagianSwingMl({this.swing = true, this.ml = true, super.key});
+
+  /// Apakah ubin analisa swing tampil.
+  final bool swing;
+
+  /// Apakah ubin sinyal ML tampil.
+  final bool ml;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => DuaKolom(
-    kiri: UbinSwingIhsg(
-      ref.watch(swingSemuaProvider),
-      acuan: ref.watch(tanggalAcuanProvider),
-    ),
-    kanan: UbinMlIhsg(
-      ref.watch(sinyalPasarProvider),
-      acuan: ref.watch(tanggalAcuanProvider),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final acuan = ref.watch(tanggalAcuanProvider);
+    final ubinSwing = swing
+        ? UbinSwingIhsg(ref.watch(swingSemuaProvider), acuan: acuan)
+        : null;
+    final ubinMl = ml
+        ? UbinMlIhsg(ref.watch(sinyalPasarProvider), acuan: acuan)
+        : null;
+    if (ubinSwing != null && ubinMl != null) {
+      return DuaKolom(kiri: ubinSwing, kanan: ubinMl);
+    }
+    return ubinSwing ?? ubinMl ?? const SizedBox.shrink();
+  }
 }
 
 class _Ubin extends StatelessWidget {

@@ -9,6 +9,7 @@ import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/saham_terpilih.dart';
 import '../../core/config/app_config.dart';
 import '../../core/seluler/riwayat_cari.dart';
+import '../../core/seluler/susunan_ihsg.dart';
 import '../repositories/harga_repository.dart';
 import '../repositories/harga_repository_contoh.dart';
 import '../repositories/harga_repository_live.dart';
@@ -115,6 +116,39 @@ class RiwayatCariNotifier extends Notifier<RiwayatCari> {
 /// Riwayat Cari.
 final riwayatCariProvider = NotifierProvider<RiwayatCariNotifier, RiwayatCari>(
   RiwayatCariNotifier.new,
+);
+
+/// Susunan kartu tab IHSG (UX5): disimpan lokal lewat pengaturan, tidak ke
+/// server. Tanpa penyimpanan, susunan hanya hidup selama app berjalan. Bukan
+/// data milik akun, jadi tidak dihapus saat keluar akun.
+class SusunanIhsgNotifier extends Notifier<SusunanIhsg> {
+  @override
+  SusunanIhsg build() =>
+      ref.read(pengaturanSelulerProvider)?.susunanIhsg ?? SusunanIhsg.bawaan;
+
+  /// Memindahkan kartu di indeks [dari] ke indeks akhir [ke].
+  void pindah(int dari, int ke) => _ganti(state.pindah(dari, ke));
+
+  /// Menampilkan atau menyembunyikan [kartu].
+  void atur(KartuTabIhsg kartu, {required bool tampil}) =>
+      _ganti(state.atur(kartu, tampil: tampil));
+
+  /// Kembali ke susunan awal.
+  void kembalikan() => _ganti(state.kembalikan());
+
+  void _ganti(SusunanIhsg baru) {
+    if (identical(baru, state)) return;
+    state = baru;
+    ref
+        .read(pengaturanSelulerProvider)
+        ?.simpanSusunanIhsg(baru)
+        .catchError((Object _) {});
+  }
+}
+
+/// Susunan kartu tab IHSG.
+final susunanIhsgProvider = NotifierProvider<SusunanIhsgNotifier, SusunanIhsg>(
+  SusunanIhsgNotifier.new,
 );
 
 /// Saham terpilih yang diingat antar pembukaan app.

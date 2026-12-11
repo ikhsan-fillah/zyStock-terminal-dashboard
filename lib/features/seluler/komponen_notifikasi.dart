@@ -17,10 +17,13 @@ import 'rute_seluler.dart';
 /// Tombol kembali, judul, dan aksi.
 class KepalaLayar extends StatelessWidget {
   /// Membuat kepala.
-  const KepalaLayar(this.judul, {this.aksi, super.key});
+  const KepalaLayar(this.judul, {this.keterangan, this.aksi, super.key});
 
   /// Judul layar.
   final String judul;
+
+  /// Satu baris keterangan di bawah judul, atau null.
+  final String? keterangan;
 
   /// Tombol di kanan.
   final Widget? aksi;
@@ -36,12 +39,26 @@ class KepalaLayar extends StatelessWidget {
       ),
       const SizedBox(width: 8),
       Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(
-            judul,
-            style: HurufSeluler.isi(17, berat: FontWeight.w700),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                judul,
+                style: HurufSeluler.isi(17, berat: FontWeight.w700),
+              ),
+            ),
+            if (keterangan != null)
+              Text(
+                keterangan!,
+                style: HurufSeluler.isi(
+                  13,
+                  berat: FontWeight.w600,
+                  warna: WarnaSeluler.teks3,
+                ),
+              ),
+          ],
         ),
       ),
       ?aksi,

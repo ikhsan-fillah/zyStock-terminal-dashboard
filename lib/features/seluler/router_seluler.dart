@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../bersama/auth_provider.dart';
 import 'kerangka_seluler.dart';
 import 'layar_analisa_seluler.dart';
+import 'layar_atur_ihsg.dart';
 import 'layar_berita_saham.dart';
 import 'layar_chart_penuh.dart';
 import 'layar_detail_seluler.dart';
@@ -96,6 +97,12 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: rutPengaturanSeluler,
         builder: (_, _) => const LayarPengaturan(),
+        routes: [
+          GoRoute(
+            path: 'kartu-ihsg',
+            builder: (_, _) => const LayarAturIhsg(),
+          ),
+        ],
       ),
     ],
   );
