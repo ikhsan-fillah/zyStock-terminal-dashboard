@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/format/format_angka.dart';
 import '../../core/seluler/susunan_ihsg.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
@@ -13,6 +14,8 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'data_peta_panas.dart';
+import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
 import 'komponen_notifikasi.dart' show KepalaLayar;
 
 /// Layar Atur kartu tab IHSG.
@@ -25,6 +28,7 @@ class LayarAturIhsg extends ConsumerWidget {
     final susunan = ref.watch(susunanIhsgProvider);
     final aksi = ref.read(susunanIhsgProvider.notifier);
     final tepi = BentukSeluler.tepi;
+    final hidup = _keteranganHidup(ref, susunan);
     return Scaffold(
       body: SafeArea(
         child: ReorderableListView.builder(
@@ -103,6 +107,7 @@ class LayarAturIhsg extends ConsumerWidget {
             return _Baris(
               key: ValueKey(kartu.kunci),
               kartu: kartu,
+              keterangan: hidup[kartu] ?? kartu.keterangan,
               indeks: i,
               pertama: i == 0,
               terakhir: i == susunan.urut.length - 1,
@@ -116,9 +121,31 @@ class LayarAturIhsg extends ConsumerWidget {
   }
 }
 
+/// Keterangan berisi angka yang sedang berlaku, memakai data yang sama dengan
+/// kartunya (jumlah saham berdata broker, jumlah kotak Peta panas). Hanya
+/// kartu yang tampil yang dibaca, supaya layar ini tidak memicu pengambilan
+/// data kartu yang disembunyikan. Data belum terbaca atau gagal: kosong, dan
+/// baris memakai keterangan statisnya (bukan angka karangan, aturan d).
+Map<KartuTabIhsg, String> _keteranganHidup(WidgetRef ref, SusunanIhsg susunan) {
+  final hasil = <KartuTabIhsg, String>{};
+  if (susunan.tampilkah(KartuTabIhsg.watchlist)) {
+    final n = ref.watch(kodeWatchlistBrokerProvider).value?.length;
+    if (n != null) hasil[KartuTabIhsg.watchlist] = '$n saham berdata broker';
+  }
+  if (susunan.tampilkah(KartuTabIhsg.petaPanas)) {
+    final n = ref.watch(dataPetaPanasProvider).value?.kotak.length;
+    if (n != null) {
+      hasil[KartuTabIhsg.petaPanas] =
+          'Naik dan turun terbesar, ${formatInt(n)} saham';
+    }
+  }
+  return hasil;
+}
+
 class _Baris extends StatelessWidget {
   const _Baris({
     required this.kartu,
+    required this.keterangan,
     required this.indeks,
     required this.pertama,
     required this.terakhir,
@@ -128,6 +155,7 @@ class _Baris extends StatelessWidget {
   });
 
   final KartuTabIhsg kartu;
+  final String? keterangan;
   final int indeks;
   final bool pertama;
   final bool terakhir;
@@ -176,9 +204,9 @@ class _Baris extends StatelessWidget {
                   warna: redup ? WarnaSeluler.teks3 : WarnaSeluler.teks,
                 ),
               ),
-              if (kartu.keterangan != null)
+              if (keterangan != null)
                 Text(
-                  kartu.keterangan!,
+                  keterangan!,
                   style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
                 ),
               if (kartu.terkunci && besar)

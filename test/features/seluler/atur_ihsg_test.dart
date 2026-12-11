@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:zystock/core/seluler/peta_panas.dart';
 import 'package:zystock/core/seluler/susunan_ihsg.dart';
+import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/data/seluler/pengaturan_seluler.dart';
 import 'package:zystock/data/seluler/providers_seluler.dart';
+import 'package:zystock/features/seluler/data_peta_panas.dart';
+import 'package:zystock/features/seluler/data_tab_ihsg.dart'
+    show kodeWatchlistBrokerProvider;
 import 'package:zystock/features/seluler/layar_atur_ihsg.dart';
 import 'package:zystock/features/seluler/layar_ihsg_seluler.dart';
 import 'package:zystock/features/seluler/panel_pasar_ihsg.dart';
@@ -35,6 +41,7 @@ Future<ProviderContainer> _buka(
   WidgetTester tester,
   PengaturanSeluler? p, {
   double skalaTeks = 1,
+  List<Override> tambahan = const [],
 }) async {
   tester.view.physicalSize = const Size(390, 1500);
   tester.view.devicePixelRatio = 1;
@@ -42,7 +49,7 @@ Future<ProviderContainer> _buka(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final wadah = ProviderContainer(
-    overrides: [pengaturanSelulerProvider.overrideWithValue(p)],
+    overrides: [pengaturanSelulerProvider.overrideWithValue(p), ...tambahan],
   );
   addTearDown(wadah.dispose);
   await tester.pumpWidget(
@@ -56,6 +63,71 @@ Future<ProviderContainer> _buka(
 }
 
 void main() {
+  testWidgets('keterangan hidup: jumlah saham berdata broker dan kotak peta', (
+    tester,
+  ) async {
+    await _buka(
+      tester,
+      await _simpanan(),
+      tambahan: [
+        kodeWatchlistBrokerProvider.overrideWithValue(
+          const AsyncData(['BBCA', 'BBRI', 'TLKM']),
+        ),
+        dataPetaPanasProvider.overrideWithValue(
+          AsyncData((
+            kotak: [
+              for (var i = 0; i < 1234; i++)
+                KotakPeta(kode: 'K$i', persen: null),
+            ],
+            tanggal: DateTime(2026, 12, 10),
+            status: FreshnessStatus.segar,
+          )),
+        ),
+      ],
+    );
+    expect(find.text('3 saham berdata broker'), findsOneWidget);
+    expect(find.text('Naik dan turun terbesar, 1.234 saham'), findsOneWidget);
+    // Kartu lain tetap memakai keterangan statisnya.
+    expect(find.text('Stoch RSI, MA, MACD'), findsOneWidget);
+  });
+
+  testWidgets('keterangan hidup: data belum terbaca memakai teks statis', (
+    tester,
+  ) async {
+    await _buka(
+      tester,
+      await _simpanan(),
+      tambahan: [
+        kodeWatchlistBrokerProvider.overrideWithValue(const AsyncLoading()),
+        dataPetaPanasProvider.overrideWithValue(const AsyncLoading()),
+      ],
+    );
+    expect(find.text('Saham berdata broker'), findsOneWidget);
+    expect(find.text('Naik dan turun terbesar'), findsOneWidget);
+  });
+
+  testWidgets('kartu tersembunyi tidak membaca datanya', (tester) async {
+    final p = await _simpanan();
+    await p.simpanSusunanIhsg(
+      SusunanIhsg.bawaan.atur(KartuTabIhsg.petaPanas, tampil: false),
+    );
+    await _buka(
+      tester,
+      p,
+      tambahan: [
+        dataPetaPanasProvider.overrideWithValue(
+          const AsyncData((
+            kotak: [KotakPeta(kode: 'AAAA', persen: 1)],
+            tanggal: null,
+            status: FreshnessStatus.segar,
+          )),
+        ),
+      ],
+    );
+    expect(find.textContaining('1 saham'), findsNothing);
+    expect(find.text('Naik dan turun terbesar'), findsOneWidget);
+  });
+
   testWidgets('menampilkan semua kartu, ringkasan jumlah, IHSG terkunci', (
     tester,
   ) async {

@@ -59,6 +59,13 @@ ringkasan malam.
 Susunan kartu bukan data milik akun, jadi tidak dihapus saat keluar akun (berbeda
 dengan riwayat Cari).
 
+## Susulan sesudah UX5: keterangan hidup di layar Atur
+
+`layar_atur_ihsg.dart` membaca `kodeWatchlistBrokerProvider` dan
+`dataPetaPanasProvider` (sumber yang sama dengan kartunya, tanpa kueri baru).
+Hanya kartu yang tampil yang dibaca. Data belum terbaca atau gagal: keterangan
+statis, bukan angka karangan. Tiga tes ditambah di `atur_ihsg_test.dart`.
+
 ## Tes UX5
 
 - `test/core/seluler/susunan_ihsg_test.dart`: urut ulang, IHSG tidak bisa
@@ -78,10 +85,9 @@ dengan riwayat Cari).
    jadi ikon notifikasi belum diganti.
 3. **Daftar kartu di desain `AturIHSG` hanya sembilan; di kode ada sepuluh (UX5).**
    Desain tidak memuat "Pasar global", padahal kartunya ada di tab IHSG. Saya
-   memasukkannya sebagai kartu yang bisa diatur. Desain juga menulis keterangan
-   Watchlist saya dinamis ("5 saham berdata broker") dan "102 saham" untuk Peta
-   panas; di layar Atur saya pakai keterangan statis. Perlu keputusan Ikhsan bila
-   ingin angka hidup di layar itu.
+   memasukkannya sebagai kartu yang bisa diatur. Keterangan hidup (Watchlist saya
+   "N saham berdata broker", Peta panas "..., N saham") sudah ditambahkan sesudah
+   UX5 (lihat "Susulan"); kartu lain tetap keterangan statis.
 4. **Peta panas dan ubah harian (UX2).** Sumbernya snapshot Orbit (`ubah_pct` hari
    ke-0), tanpa kueri baru. Kebutuhan view khusus dicatat sebagai bagian M di
    `docs/permintaan-skema.md`; belum diterapkan.
