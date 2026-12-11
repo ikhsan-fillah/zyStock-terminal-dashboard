@@ -12,7 +12,7 @@ Semua grafik memakai DATA CONTOH, bukan harga pasar. Tab ini untuk belajar memba
 | Sub tab Chart (21 bentuk) | Siap |
 | Sub tab Stoch RSI (14 kartu) | Siap |
 | Sub tab MACD (11 kartu) | Siap. Harga contoh sudah realistis, dan tiap kartu dicek sesuai judulnya |
-| Dokumen implementasi | **`implementasi-tab-teknikal-v2-2026-11-27.md`** (tahap T0 sampai T8, spesifikasi tampilan, format data, dan tes). Dokumen ini menggantikan dokumen 26 Nov |
+| Dokumen implementasi | **`../teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md`** (tahap T0 sampai T8, spesifikasi tampilan, format data, dan tes). Dokumen ini menggantikan dokumen 26 Nov |
 | Data contoh untuk app | `aset-contoh/` (3 JSON, sudah dicek: semua divergensi sesuai judulnya) |
 
 Kesimpulan (27 Nov, 00.40 WIB): **siap diimplementasikan.** K1 sampai K3 sudah diputuskan Ikhsan (bagian 5).
@@ -80,7 +80,7 @@ Panel: harga 60 bar, lalu garis MACD (biru), sinyal (kuning putus-putus), dan hi
 - Artboard 7 (konsep lama: chart saham + toggle indikator) masih ada di kanvas. Sesuai K1, konsep itu milik fitur teknikal saham yang terpisah, bukan tab ini.
 - Nav di app (`tab_halaman.dart`: Utama, Detail saham, Analisa swing, Berita, Fundamental DITUNDA) berbeda dari nav di kanvas (Orbit, IHSG, dan seterusnya). Perlu disamakan saat implementasi.
 
-## 7. Rencana implementasi (ringkas; versi lengkap di `implementasi-tab-teknikal-v2-2026-11-27.md`)
+## 7. Rencana implementasi (ringkas; versi lengkap di `../teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md`)
 
 1. Rute dan tab baru Teknikal di `tab_halaman.dart` dan router. Fitur baru di `lib/features/teknikal/` dengan tiga sub tab.
 2. Aset JSON berisi OHLCV contoh per kartu, dihasilkan oleh script di `generator/` dari seed tetap. Bukan data pasar dan tidak menyentuh Supabase.
@@ -110,11 +110,11 @@ Tab ini tidak membaca Supabase, jadi status data (segar, sebagian, basi, kosong,
   - Link Teknikal ditambahkan di nav semua artboard.
 - **27 Nov 09.40 (revisi Ikhsan):** candle diperbesar di ketiga sub tab dengan mengurangi jumlah bar: Chart 100 ke 60 (panel harga 150 ke 170 px, rentang harga pola dirapatkan 20%), Stoch RSI 120 ke 80, MACD 110 ke 66 (panel harga 120 ke 140 px).
 - **27 Nov 10.05 (revisi Ikhsan, "semua harus di-improve"):** candle Chart diperbesar lagi: rentang harga tiap pola disamakan sekitar 15% (sebelumnya 13% sampai 46%, jadi Uptrend, Downtrend, Flag, dan Rectangle tampak kecil) dan gerak harian dinaikkan 1,4 kali. Garis pola: badan candle tidak boleh menembus garis, sumbu boleh lewat sedikit. Stoch RSI panel harga 150 ke 170 px. MACD 66 ke 60 bar, panel harga 140 ke 160 px. Semua contoh dicari ulang dan dicek: garis pola tidak menembus candle, divergensi tetap sesuai judul. Model harga Chart diperbaiki: harga tidak lagi mendahului jalur pola satu hari.
-- **27 Nov 10.30 (revisi Ikhsan, crosshair):** tiap kartu di ketiga sub tab diberi crosshair: garis vertikal putus-putus di bar yang ditunjuk mouse, menembus panel harga, volume, dan indikator, dengan lingkaran di harga tutup dan di garis indikator, plus baris angka di kepala kartu. Sudah hidup di artboard 7e. Spesifikasi app di bagian 4.8 dokumen implementasi; prompt CLI `prompt-crosshair.md` (commit tk13).
+- **27 Nov 10.30 (revisi Ikhsan, crosshair):** tiap kartu di ketiga sub tab diberi crosshair: garis vertikal putus-putus di bar yang ditunjuk mouse, menembus panel harga, volume, dan indikator, dengan lingkaran di harga tutup dan di garis indikator, plus baris angka di kepala kartu. Sudah hidup di artboard 7e. Spesifikasi app di bagian 4.8 dokumen implementasi; prompt CLI `../teknikal-edukasi/prompt-crosshair.md` (commit tk13).
 - **27 Nov 10.45 (revisi Ikhsan):** artboard 7b, 7c, 7d disamakan dengan 7e: bar atas, nav dengan Teknikal aktif, bilah sub tab (sub tab lain berupa link ke artboard masing-masing), dan crosshair di tiap kartu. Padding harga MACD dibuat 3% di artboard dan dokumen (sebelumnya artboard hampir 0%, dokumen dan app 6%). Data JSON tidak berubah.
 - **27 Nov 11.50 (revisi Ikhsan, ukuran candle antar kartu):** skala harga min-max per kartu diganti skala log tetap (seperti 7f dan 7g), gerak harian disamakan (Chart sig 0,0126), dan contoh yang tidak muat ditolak. Median tinggi candle sekarang 18 sampai 24 px di hampir semua kartu (sebelumnya 7 sampai 29). Tiga pengecualian dengan candle lebih kecil: Pennant, Stoch RSI Bertahan di atas 80, MACD Histogram mengecil. JSON punya field baru `skalaLog` dan `tengahLog` per kartu (keputusan Ikhsan), jadi painter app memakai skala yang sama. Semua contoh dicari ulang, jadi bentuk harga berubah.
 
 ## Rujukan
-- Riset indikator bersumber: `riset-indikator-2026-11-26.md` (folder yang sama)
-- Dokumen implementasi lama: `implementasi-tab-teknikal-edukasi-2026-11-26.md` (perlu diperbarui)
+- Riset indikator bersumber: `../teknikal-edukasi/riset-indikator-2026-11-26.md` (docs/teknikal-edukasi/)
+- Dokumen implementasi lama: `../teknikal-edukasi/implementasi-tab-teknikal-edukasi-2026-11-26.md` (perlu diperbarui)
 - Script pembuat grafik contoh: `generator/` (gen7.py = Chart, gen_st2.py = Stoch RSI, gen_macd.py = MACD, gen_tab.py = gabungan)

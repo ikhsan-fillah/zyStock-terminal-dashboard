@@ -5,7 +5,7 @@
 Repo zyStock-terminal-dashboard, cabang `fitur/android`. Baca `CLAUDE.md`. A1 harus sudah hijau. Commit `A2-android: ...`. Tidak push.
 
 ## Rancangan: baca dulu
-Baca `docs/android/rangkuman-implementasi-mobile-2026-12-07.md` bagian 4 (data, penyimpanan, status). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
+Baca `docs/2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` bagian 4 (data, penyimpanan, status). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
 
 ## Desain: lihat dulu sebelum menulis UI
 Sebelum membuat atau mengubah widget apa pun, buka SEMUA gambar ini dengan alat Read dan jelaskan singkat apa yang kamu lihat:

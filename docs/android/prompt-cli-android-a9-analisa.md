@@ -2,10 +2,10 @@
 
 ---
 
-Repo zyStock-terminal-dashboard, cabang `fitur/android`. Baca `CLAUDE.md`, `docs/swing/rangkuman-implementasi-app-2026-12-03.md`. A6 hijau. Commit `A9-android: ...`. Tidak push.
+Repo zyStock-terminal-dashboard, cabang `fitur/android`. Baca `CLAUDE.md`, `docs/2026-12-03/rangkuman-implementasi-app-2026-12-03.md`. A6 hijau. Commit `A9-android: ...`. Tidak push.
 
 ## Rancangan: baca dulu
-Baca `docs/android/rangkuman-implementasi-mobile-2026-12-07.md` bagian 4 (fakta swing_status) dan 5 (Tab Analisa). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
+Baca `docs/2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` bagian 4 (fakta swing_status) dan 5 (Tab Analisa). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
 
 ## Desain: lihat dulu sebelum menulis UI
 Sebelum membuat atau mengubah widget apa pun, buka SEMUA gambar ini dengan alat Read dan jelaskan singkat apa yang kamu lihat:

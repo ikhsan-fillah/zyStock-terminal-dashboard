@@ -8,7 +8,7 @@ Lalu tempel semua teks di bawah garis ke Claude CLI yang dibuka di folder repo i
 
 ---
 
-Kamu bekerja di repo zyStock-terminal-dashboard (Flutter desktop, Windows dulu). Baca `CLAUDE.md` di repo lebih dulu; aturan a sampai m berlaku penuh. Lalu baca sampai habis `docs/swing/prompt-flutter-status-swing.md` (kontrak data, enam perubahan, tabel tag) dan `docs/swing/rangkuman-implementasi-app-2026-12-03.md` (berkas yang berubah dan alasannya). Acuan tampilan: artboard `3b · Analisa swing + status sentuhan` di kanvas Desain Terminal zyStock (https://claude.ai/artifact/5eusEmVVVYphToKiGd5cvg) dan halaman Analisa swing yang sudah berjalan di app. Jangan mengubah susunan lain.
+Kamu bekerja di repo zyStock-terminal-dashboard (Flutter desktop, Windows dulu). Baca `CLAUDE.md` di repo lebih dulu; aturan a sampai m berlaku penuh. Lalu baca sampai habis `docs/swing/prompt-flutter-status-swing.md` (kontrak data, enam perubahan, tabel tag) dan `docs/2026-12-03/rangkuman-implementasi-app-2026-12-03.md` (berkas yang berubah dan alasannya). Acuan tampilan: artboard `3b · Analisa swing + status sentuhan` di kanvas Desain Terminal zyStock (https://claude.ai/artifact/5eusEmVVVYphToKiGd5cvg) dan halaman Analisa swing yang sudah berjalan di app. Jangan mengubah susunan lain.
 
 ## Konteks singkat
 

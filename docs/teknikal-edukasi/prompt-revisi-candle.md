@@ -11,7 +11,7 @@ Revisi tab Teknikal: candle, volume, Stoch RSI, dan MACD dibuat sebesar desain k
 
 BACA DULU:
 1. CLAUDE.md
-2. docs/teknikal-edukasi/rangkuman-desain-tab-teknikal-2026-11-27.md, bagian 8 (riwayat 27 Nov 09.40 sampai 10.45)
+2. docs/2026-11-27/rangkuman-desain-tab-teknikal-2026-11-27.md, bagian 8 (riwayat 27 Nov 09.40 sampai 10.45)
 3. docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md, bagian 1 (field garisLevel.sisiLabel), 4.2 dan 4.3 (ukuran dan padding), 4.4 (sisi label)
 
 PENYEBAB GRAFIK APP LEBIH KECIL (sudah dicek dari kode tk11):

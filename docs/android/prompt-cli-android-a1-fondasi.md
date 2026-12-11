@@ -4,10 +4,10 @@ Tempel semua di bawah garis ke Claude CLI di folder repo.
 
 ---
 
-Kamu bekerja di repo zyStock-terminal-dashboard, cabang `fitur/android`. Baca `CLAUDE.md` sampai habis, lalu `docs/android/rangkuman-kanvas-mobile-2026-12-06.md`. Tidak ada push. Commit `A1-android: ...`.
+Kamu bekerja di repo zyStock-terminal-dashboard, cabang `fitur/android`. Baca `CLAUDE.md` sampai habis, lalu `docs/2026-12-06/rangkuman-kanvas-mobile-2026-12-06.md`. Tidak ada push. Commit `A1-android: ...`.
 
 ## Rancangan: baca dulu
-Baca `docs/android/rangkuman-implementasi-mobile-2026-12-07.md` bagian 2 (arsitektur), 3 (tampilan dasar), 7 (konfigurasi), dan 9 (keputusan). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
+Baca `docs/2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` bagian 2 (arsitektur), 3 (tampilan dasar), 7 (konfigurasi), dan 9 (keputusan). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
 
 ## Desain: lihat dulu sebelum menulis UI
 Sebelum membuat atau mengubah widget apa pun, buka SEMUA gambar ini dengan alat Read dan jelaskan singkat apa yang kamu lihat:

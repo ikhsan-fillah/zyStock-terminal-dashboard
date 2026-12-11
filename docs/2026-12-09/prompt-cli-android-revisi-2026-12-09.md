@@ -3,7 +3,7 @@
 Untuk Ikhsan. Dibagi dua bagian. Kerjakan BERURUTAN. Bagian 1 di repo ML, bagian 2 di repo terminal.
 Baca dulu `rangkuman-revisi-2026-12-09.md` di folder ini. Rujukan lain:
 - `CLAUDE.md` di repo terminal (aturan a sampai m dan Keputusan Android).
-- `docs/android/rangkuman-implementasi-mobile-2026-12-07.md` bagian K (K1 sampai K21) dan R (R1 sampai R26).
+- `docs/2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` bagian K (K1 sampai K21) dan R (R1 sampai R26).
 - `docs/kontrak-data.md` bagian `v_price_freshness`.
 
 Bila ada beda antara dokumen dan kode, laporkan dan berhenti (aturan j). Jangan menebak.

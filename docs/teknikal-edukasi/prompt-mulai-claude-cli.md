@@ -15,7 +15,7 @@ Kita mulai implementasi tab Teknikal (edukasi) di app zyStock.
 BACA DULU, berurutan:
 1. CLAUDE.md (aturan tetap a sampai m, wajib diikuti)
 2. docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md  <- acuan utama, tahap T0 sampai T8
-3. docs/teknikal-edukasi/rangkuman-desain-tab-teknikal-2026-11-27.md (keputusan K1 sampai K3)
+3. docs/2026-11-27/rangkuman-desain-tab-teknikal-2026-11-27.md (keputusan K1 sampai K3)
 4. docs/teknikal-edukasi/riset-indikator-2026-11-26.md (sumber rumus)
 Data contoh siap pakai ada di docs/teknikal-edukasi/aset-contoh/ (3 JSON). Script pembuatnya ada di docs/teknikal-edukasi/generator/.
 

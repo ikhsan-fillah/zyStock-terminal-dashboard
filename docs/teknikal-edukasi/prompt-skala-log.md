@@ -11,7 +11,7 @@ Tab Teknikal: skala harga log tetap supaya ukuran candle sama di semua kartu (pe
 
 BACA DULU:
 1. CLAUDE.md
-2. docs/teknikal-edukasi/rangkuman-desain-tab-teknikal-2026-11-27.md, bagian 8 (riwayat 27 Nov 11.50)
+2. docs/2026-11-27/rangkuman-desain-tab-teknikal-2026-11-27.md, bagian 8 (riwayat 27 Nov 11.50)
 3. docs/teknikal-edukasi/implementasi-tab-teknikal-v2-2026-11-27.md, bagian 1.1 (field baru skalaLog dan tengahLog) dan 4.3 (skala harga)
 4. lib/features/teknikal/painter_kartu.dart (SkalaKartu.untuk) dan logika_teknikal.dart (SkalaY, rentangHarga)
 

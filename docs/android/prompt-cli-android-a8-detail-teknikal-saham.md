@@ -5,7 +5,7 @@
 Repo zyStock-terminal-dashboard, cabang `fitur/android`. Baca `CLAUDE.md`, lalu SELURUHNYA `docs/teknikal-per-saham/implementasi-teknikal-per-saham-2026-12-01.md` (versi 7 Des, commit d9436c5) dan `prompt-teknikal-per-saham.md`. A6 hijau. Commit `A8-android: ...` (perubahan domain boleh commit terpisah `ts01: ...`). Tidak push.
 
 ## Rancangan: baca dulu
-Baca `docs/android/rangkuman-implementasi-mobile-2026-12-07.md` bagian 5 (Tab Detail) dan 9 (keputusan). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
+Baca `docs/2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` bagian 5 (Tab Detail) dan 9 (keputusan). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
 
 ## Desain: lihat dulu sebelum menulis UI
 Sebelum membuat atau mengubah widget apa pun, buka SEMUA gambar ini dengan alat Read dan jelaskan singkat apa yang kamu lihat:

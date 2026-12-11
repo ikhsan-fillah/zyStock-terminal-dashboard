@@ -1,7 +1,7 @@
 # Panduan kerja Claude Code CLI: Detail saham (tab), Broker flow, Fundamental (v2)
 
 Tanggal: 25 Nov 2026. Status: **USULAN** (belum final sampai Ikhsan menyetujui; tulis "USULAN" di komentar kode, aturan m).
-Pelengkap tiga dokumen spesifikasi: `implementasi-tab-broker-2026-11-25.md`, `implementasi-detail-saham-tab-2026-11-25.md`, dan `../fundamental/implementasi-tab-fundamental.md`. Dokumen itu menjelaskan APA dan KENAPA. Dokumen ini menjelaskan BAGAIMANA mengerjakannya di repo, urutannya, dan kapan harus berhenti.
+Pelengkap tiga dokumen spesifikasi: `../fase2/implementasi-tab-broker-2026-11-25.md`, `../fase2/implementasi-detail-saham-tab-2026-11-25.md`, dan `../fase2/implementasi-tab-fundamental.md`. Dokumen itu menjelaskan APA dan KENAPA. Dokumen ini menjelaskan BAGAIMANA mengerjakannya di repo, urutannya, dan kapan harus berhenti.
 
 **Perubahan v2 (dari versi pertama, 25 Nov 2026):**
 1. Skema `fundamental_*` yang SEBENARNYA ada kini dilampirkan (Lampiran A, dibaca baca-saja dari Supabase 25 Nov). Draf SQL 24 Nov sudah usang karena ada migrasi sesudahnya.
@@ -78,7 +78,7 @@ Tanpa B9 jangan membuat implementasi live yang menebak. Kerjakan mode sample (de
 
 **Penguraian angka.** `numeric` dan `bigint` dari API bisa datang sebagai angka atau teks (VERIFIKASI): parser harus menerima keduanya dan mengembalikan `null` untuk null, bukan 0. Rupiah dalam rupiah penuh; muat dalam `double` (nilai terbesar sekitar 1e15, di bawah batas 2^53).
 
-**Pemetaan rumus** (fungsi murni di `lib/core/fundamental/`): sama dengan `implementasi-tab-fundamental.md` bagian 4.3. Ringkas: PER = close / eps_ttm (hanya bila eps_ttm > 0), PBV = close / nilai_buku_per_saham (hanya bila > 0), yield = dividen_ttm / close, market cap = close × saham_beredar, margin = laba_bersih / pendapatan (keduanya ada, pendapatan > 0).
+**Pemetaan rumus** (fungsi murni di `lib/core/fundamental/`): sama dengan `../fase2/implementasi-tab-fundamental.md` bagian 4.3. Ringkas: PER = close / eps_ttm (hanya bila eps_ttm > 0), PBV = close / nilai_buku_per_saham (hanya bila > 0), yield = dividen_ttm / close, market cap = close × saham_beredar, margin = laba_bersih / pendapatan (keduanya ada, pendapatan > 0).
 
 **Data uji (bacaan layar Stockbit 24 Nov 2026; harga acuan = market cap dibagi saham beredar). Nilai diharapkan, toleransi ±0,01 untuk rasio:**
 
@@ -92,7 +92,7 @@ Kasus tepi: EPS −4,63 → PER "-"; `dividen_ttm` null → yield "-" (bukan "0,
 
 **Data contoh (mode sample).** Karena tabel kosong, buat repositori sample deterministik untuk pengembangan UI: BBCA, CUAN, MMIX berisi, BBRI kosong. Semua nilai bertanda "CONTOH" di kode dan di UI debug; boleh memakai angka layar di atas sebagai pola tetapi jangan menyalinnya sebagai data nyata di app.
 
-**Status (bagian 4.6 `implementasi-tab-fundamental.md`).** Batas umur segar/basi (Keystats > 14 hari, Profile > 40 hari) adalah USULAN dan TERBUKA: simpan di SATU konstanta bertanda USULAN supaya mudah diganti setelah Ikhsan memutuskan.
+**Status (bagian 4.6 `../fase2/implementasi-tab-fundamental.md`).** Batas umur segar/basi (Keystats > 14 hari, Profile > 40 hari) adalah USULAN dan TERBUKA: simpan di SATU konstanta bertanda USULAN supaya mudah diganti setelah Ikhsan memutuskan.
 
 ## 4. Prompt per tahap
 
@@ -113,13 +113,13 @@ Kasus tepi: EPS −4,63 → PER "-"; `dividen_ttm` null → yield "-" (bukan "0,
 > Tambah bagian baru di `docs/kontrak-data.md` untuk empat tabel `fundamental_*` memakai Lampiran A panduan ini (kolom, tipe, kunci, makna nilai null, bahwa persen berupa pecahan 0-1, bahwa kolom `per_ttm`, `pbv`, `market_cap`, `dividen_yield`, `harga_source`, `harga_captured_at` tidak dipakai app, bahwa tabel kosong sampai prosedur Stockbit berjalan). Tulis "USULAN, sumber: migrasi 24-25 Nov 2026, belum dicek ke database" bila izin 2b tidak diberikan. Jangan mengubah `CLAUDE.md`. Satu commit docs terpisah sebelum P21. Dengan ini aturan i terpenuhi untuk nama kolom di P21.
 
 ### P21: Fundamental, fungsi murni dan repositori
-> Ikuti `implementasi-tab-fundamental.md` bagian 2 sampai 4 dan 7, dan bagian 3b panduan ini: model, `lib/core/fundamental/fundamental_calc.dart` (PER, PBV, yield, market cap, margin dari close `price_history` dan kolom per-saham), `fundamental_status.dart` (5 status; batas umur satu konstanta USULAN), repositori baca-saja dengan kolom eksplisit dan penjaga `source` null, serta repositori sample deterministik. Tes: tabel data uji bagian 3b (semua baris dan kasus tepi), status di batas 14 dan 40 hari, parser angka menerima angka dan teks, `null` tidak pernah menjadi 0. Tanpa UI. **Berhenti dan laporkan** bila nama kolom berbeda dari Lampiran A, bila `kolomSelect` perlu diubah untuk fitur lain, atau bila ada kebutuhan menulis ke database.
+> Ikuti `../fase2/implementasi-tab-fundamental.md` bagian 2 sampai 4 dan 7, dan bagian 3b panduan ini: model, `lib/core/fundamental/fundamental_calc.dart` (PER, PBV, yield, market cap, margin dari close `price_history` dan kolom per-saham), `fundamental_status.dart` (5 status; batas umur satu konstanta USULAN), repositori baca-saja dengan kolom eksplisit dan penjaga `source` null, serta repositori sample deterministik. Tes: tabel data uji bagian 3b (semua baris dan kasus tepi), status di batas 14 dan 40 hari, parser angka menerima angka dan teks, `null` tidak pernah menjadi 0. Tanpa UI. **Berhenti dan laporkan** bila nama kolom berbeda dari Lampiran A, bila `kolomSelect` perlu diubah untuk fitur lain, atau bila ada kebutuhan menulis ke database.
 
 ### P22: tab atas Fundamental dan nav
 > Aktifkan item Fundamental di `TabHalaman` (ganti `_TabNonaktif`), buat halaman sesuai artboard 6 dengan chip pilih saham dari `watchlist` aktif dengan `broker_collect`, lima status tiap panel (simulasi 5 keadaan hanya di mode debug), strip periode/umur data/legenda/catatan terbuka. Mode live untuk saham tanpa baris menampilkan kosong dengan teks "Belum ada data fundamental. Tab ini hanya untuk saham yang ditandai B." Urutan item lain di nav: JANGAN diubah sebelum Ikhsan memutuskan (lihat bagian 1). Warna lewat `ZyColors`, format angka lewat fungsi format yang sudah ada.
 
 ### P23: dua widget ringkas di tab Fundamental Detail
-> Fundamental · ringkas (6 KPI, bar 6 kuartal, YoY) dan Profil · ringkas (donut, daftar pemegang bisa digulir, "Publik lainnya" tersemat, tombol "Lihat lengkap" membuka tab atas dengan saham sama), memakai fungsi murni dari P21 tanpa menulis ulang rumus. Dokumen implementasi-detail-saham bagian 4 dan 6. Detail hanya punya keadaan segar dan kosong. Catatan: bagian "Detail saham (baris 4)" di `implementasi-tab-fundamental.md` sudah usang; yang berlaku bagian 4 dokumen implementasi-detail-saham.
+> Fundamental · ringkas (6 KPI, bar 6 kuartal, YoY) dan Profil · ringkas (donut, daftar pemegang bisa digulir, "Publik lainnya" tersemat, tombol "Lihat lengkap" membuka tab atas dengan saham sama), memakai fungsi murni dari P21 tanpa menulis ulang rumus. Dokumen implementasi-detail-saham bagian 4 dan 6. Detail hanya punya keadaan segar dan kosong. Catatan: bagian "Detail saham (baris 4)" di `../fase2/implementasi-tab-fundamental.md` sudah usang; yang berlaku bagian 4 dokumen implementasi-detail-saham.
 
 ### P24: JANGAN dikerjakan (BARU v2)
 Lapisan Yahoo untuk saham umum (tag "PERKIRAAN", aturan prioritas sumber) adalah tahap 2 dan memerlukan keputusan Ikhsan. Jangan membangun atau membaca kolom Yahoo di `fundamental_snapshot`.

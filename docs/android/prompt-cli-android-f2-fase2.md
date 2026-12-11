@@ -2,7 +2,7 @@
 
 ---
 
-Repo zyStock-terminal-dashboard. Ini daftar, bukan perintah kerja. Rancangan fase 1 ada di `docs/android/rangkuman-implementasi-mobile-2026-12-07.md` (fase 2 di bagian 11). Setiap butir butuh keputusan Ikhsan dan tahap tersendiri.
+Repo zyStock-terminal-dashboard. Ini daftar, bukan perintah kerja. Rancangan fase 1 ada di `docs/2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` (fase 2 di bagian 11). Setiap butir butuh keputusan Ikhsan dan tahap tersendiri.
 
 - Chip Fundamental ringkas di Detail (data: `lib/features/fundamental/*`).
 - Peta panas dan Pemindai saham lengkap di IHSG.

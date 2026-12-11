@@ -3,7 +3,7 @@
 Tanggal: 27 Nov 2026. Dokumen ini menggantikan `implementasi-tab-teknikal-edukasi-2026-11-26.md`. Dokumen lama berisi konsep chart saham + toggle indikator, yang menurut PUTUSAN K1 adalah fitur lain.
 
 - Acuan desain: kanvas artboard **7e · Tab Teknikal** (https://claude.ai/artifact/5eusEmVVVYphToKiGd5cvg#artboard-TabTeknikal), dengan rincian di artboard 7b (Chart), 7c (Stoch RSI), dan 7d (MACD).
-- Keputusan: `rangkuman-desain-tab-teknikal-2026-11-27.md`, bagian 5.
+- Keputusan: `../2026-11-27/rangkuman-desain-tab-teknikal-2026-11-27.md`, bagian 5.
 - Repo: `zystock-terminal-dashboard`. Aturan tetap: `CLAUDE.md` (a sampai m).
 
 Penanda status di dokumen ini:
@@ -35,7 +35,7 @@ Folder `docs/teknikal-edukasi/`:
 | `aset-contoh/contoh_macd.json` | 11 kartu MACD (±100 KB) |
 | `generator/` | Script Python pembuat grafik dan JSON. Urutan: `gen7.py`, `gen_st2.py`, `gen_macd.py`, `tambah_teks.py`. Seed tetap, jadi hasilnya selalu sama. |
 | `riset-indikator-2026-11-26.md` | Sumber rumus dan batas (TradingView, Britannica) |
-| `rangkuman-desain-tab-teknikal-2026-11-27.md` | Keputusan dan daftar kartu |
+| `../2026-11-27/rangkuman-desain-tab-teknikal-2026-11-27.md` | Keputusan dan daftar kartu |
 
 ### 1.1 Format JSON (versi 1)
 

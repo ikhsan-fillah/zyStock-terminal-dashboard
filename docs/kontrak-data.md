@@ -124,7 +124,7 @@ Sebelum 24 Nov 2026 kolom `source` berisi 100+ nama media dari Google News; selu
 
 ## 10. `fundamental_*` (empat tabel, tab Fundamental)
 
-**USULAN. Sumber: migrasi 24-25 Nov 2026 sebagaimana dicatat di Lampiran A `docs/fase2/prompt-claude-cli-detail-saham-2026-11-25-v2.md`. Belum dicek ke database dari sisi app.**
+**USULAN. Sumber: migrasi 24-25 Nov 2026 sebagaimana dicatat di Lampiran A `docs/2026-11-25/prompt-claude-cli-detail-saham-2026-11-25-v2.md`. Belum dicek ke database dari sisi app.**
 Berkas migrasinya tidak ditemukan di salinan lokal repo `zyStock-machine-learning` (25 Nov 2026).
 
 RLS: satu policy `select` untuk role `authenticated`; tanpa hak tulis untuk `authenticated` dan `anon`. Penulisan oleh Edge Function

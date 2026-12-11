@@ -2,7 +2,7 @@
 
 Status: desain 3c final; D1 sampai D7 disetujui Ikhsan 4 Des 2026.
 
-Untuk Ikhsan dan Claude CLI. Berkas ini disimpan di repo di `docs/swing/rangkuman-implementasi-jurnal-swing-2026-12-04.md` dan dipanggil oleh prompt `prompt-cli-jurnal-swing-2026-12-04.md`. Acuan tampilan: artboard `3c · Jurnal dan evaluasi analisa swing (FINAL)` di kanvas Desain Terminal zyStock (https://claude.ai/artifact/5eusEmVVVYphToKiGd5cvg, tautan langsung `#artboard-SwingJurnal`).
+Untuk Ikhsan dan Claude CLI. Berkas ini disimpan di repo di `docs/2026-12-04/rangkuman-implementasi-jurnal-swing-2026-12-04.md` dan dipanggil oleh prompt `prompt-cli-jurnal-swing-2026-12-04.md`. Acuan tampilan: artboard `3c · Jurnal dan evaluasi analisa swing (FINAL)` di kanvas Desain Terminal zyStock (https://claude.ai/artifact/5eusEmVVVYphToKiGd5cvg, tautan langsung `#artboard-SwingJurnal`).
 
 Fakta kode di bawah berasal dari pembacaan baca-saja repo `D:\PROJECT\zystock\zyStock-terminal-dashboard` (cabang `fitur/swing-status`) pada 3 sampai 4 Des 2026. Bila kode berbeda dari yang ditulis di sini, berhenti dan laporkan (aturan j).
 

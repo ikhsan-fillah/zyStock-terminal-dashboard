@@ -5,7 +5,7 @@
 Repo zyStock-terminal-dashboard, cabang `fitur/android`. Baca `CLAUDE.md`. Semua tahap fase 1 yang dipilih hijau. Commit `A13-android: ...`. Tidak push.
 
 ## Rancangan: baca dulu
-Baca `docs/android/rangkuman-implementasi-mobile-2026-12-07.md` bagian 7 (konfigurasi), 8 (urutan), dan 10 (risiko). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
+Baca `docs/2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` bagian 7 (konfigurasi), 8 (urutan), dan 10 (risiko). Bila prompt ini berbeda dengan rangkuman, ikuti `CLAUDE.md` lalu rangkuman, dan laporkan bedanya.
 
 ## Desain: lihat dulu sebelum menulis UI
 Sebelum membuat atau mengubah widget apa pun, buka SEMUA gambar ini dengan alat Read dan jelaskan singkat apa yang kamu lihat:

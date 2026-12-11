@@ -4,7 +4,7 @@ Untuk Ikhsan. Dikerjakan lewat Claude CLI di laptop. Satu berkas per tahap, dike
 
 ## Rancangan implementasi (baca dulu)
 
-`rangkuman-implementasi-mobile-2026-12-07.md` memuat arsitektur, struktur folder, data dan cache, notifikasi, isi layar per tab, urutan tahap, keputusan K1 sampai K21 dan R1 sampai R26, serta risiko. Setiap berkas tahap menunjuk bagian yang perlu dibaca. Bila ada beda, `CLAUDE.md` menang, lalu rangkuman, lalu prompt tahap, lalu gambar desain.
+`../2026-12-07/rangkuman-implementasi-mobile-2026-12-07.md` memuat arsitektur, struktur folder, data dan cache, notifikasi, isi layar per tab, urutan tahap, keputusan K1 sampai K21 dan R1 sampai R26, serta risiko. Setiap berkas tahap menunjuk bagian yang perlu dibaca. Bila ada beda, `CLAUDE.md` menang, lalu rangkuman, lalu prompt tahap, lalu gambar desain.
 
 ## Desain mobile (wajib dilihat)
 

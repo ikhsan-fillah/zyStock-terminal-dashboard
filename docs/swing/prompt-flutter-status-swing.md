@@ -108,6 +108,6 @@ Artboard 3b hanya menggambar tiga dari sembilan (TERLEWAT, BATAL, ENTRY), karena
 
 - **Kolom `arah`, `level_batal`, `menggantikan_id`** belum ada di database. Jangan dibaca sebelum migrasi diterapkan dan skema hidup diverifikasi (Tugas B). Sebelum itu, kerjakan tampilan dengan data tiruan (Tugas A). Selama `arah` belum dibaca dari database, judul dan kolom Riwayat memakai tampilan `bias` yang sekarang sebagai fallback sementara (komentar `USULAN`), supaya app live tidak mundur. Fallback itu dihapus di Tugas B; sesudahnya `arah` null ditulis "-". `tipe_entry` ditunda dan tidak digambar.
 
-Pembagian tahap, daftar berkas, dan urutan commit ada di `rangkuman-implementasi-app-2026-12-03.md` dan `prompt-cli-dashboard-2026-12-03.md`. Kalau ada perbedaan, dua berkas itu yang berlaku.
+Pembagian tahap, daftar berkas, dan urutan commit ada di `../2026-12-03/rangkuman-implementasi-app-2026-12-03.md` dan `../2026-12-03/prompt-cli-dashboard-2026-12-03.md`. Kalau ada perbedaan, dua berkas itu yang berlaku.
 - **Antrean** tahu bahwa sebuah analisa sudah punya pengganti dari `menggantikan_id` baris lain yang menunjuk id-nya. Saham dengan status yang menuntut keputusan dan belum punya pengganti masuk hitungan.
 - **Peringatan syarat batal**: sampai `level_batal` diisi untuk sebuah analisa, kalimat banner untuk `entry_tersentuh` memuat "Syarat batal belum dicek otomatis". Setelah diisi, fungsi di database yang menghasilkan `batal_sebelum_entry`.

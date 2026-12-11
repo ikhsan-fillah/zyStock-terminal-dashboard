@@ -2,7 +2,7 @@
 
 Per 7 Desember 2026, branch `fitur/android`. Dokumen ini acuan bersama untuk semua prompt di folder ini.
 
-Sumbernya: dokumen kebutuhan Android (https://claude.ai/artifact/DjrrhhZUeCRkyVeiJEa4vd), kanvas desain di `desain/`, `docs/kontrak-data.md`, kode di repo ini, dan `zyStock-machine-learning/sql/012_swing_status_dan_arah.sql`. Semua dibaca tanpa menjalankan kueri ke Supabase.
+Sumbernya: dokumen kebutuhan Android (https://claude.ai/artifact/DjrrhhZUeCRkyVeiJEa4vd), kanvas desain di `docs/android/desain/`, `docs/kontrak-data.md`, kode di repo ini, dan `zyStock-machine-learning/sql/012_swing_status_dan_arah.sql`. Semua dibaca tanpa menjalankan kueri ke Supabase.
 
 Penanda:
 
@@ -87,7 +87,7 @@ Rute untuk Ringkasan malam, Pengaturan, Saring saham, dan Berita saham dinamai s
 
 ## 3. Tampilan dasar
 
-**PUTUSAN** dari kanvas 6 Desember. Rincian ada di `rangkuman-kanvas-mobile-2026-12-06.md`.
+**PUTUSAN** dari kanvas 6 Desember. Rincian ada di `../2026-12-06/rangkuman-kanvas-mobile-2026-12-06.md`.
 
 - Gelap saja (**K6**). Tema HP terpisah dari `ZyColors` dan IBM Plex desktop.
 - Warna: dasar `#0E1220`, permukaan `#171D31`, `#20273F`, `#2A3250`, garis `#262D47`; teks `#EEF0F8`, `#A9B0C8`, `#98A0BA`; lavender `#B8B2FF` (hero, pilihan aktif), kunyit `#F5C451` (perlu perhatian), naik `#4BE3A0`, turun `#FF7A8A`.
@@ -165,7 +165,7 @@ Nol sungguhan ditulis "0", tidak ada data ditulis "-" (aturan d). Format angka I
 
 ## 5. Layar
 
-Nomor dalam kurung adalah nomor artboard di `desain/png/`.
+Nomor dalam kurung adalah nomor artboard di `docs/android/desain/png/`.
 
 ### Kerangka dan masuk (1, 16)
 
@@ -396,4 +396,4 @@ Ditunda ke fase 2: R5 (widget layar utama), R11 (hemat data), R20 (getar). Dibua
 
 ## 11. Fase 2
 
-Jangan dikerjakan sebelum fase 1 selesai: Fundamental ringkas di Detail, peta panas dan Pemindai lengkap, widget layar utama, FCM bila notifikasi lokal tidak andal, filter sektor, mode hemat data, getar pada crosshair, dan sinkron level swing yang disesuaikan (butuh tabel baru dan perubahan aturan b). Rinciannya di `prompt-cli-android-f2-fase2.md`.
+Jangan dikerjakan sebelum fase 1 selesai: Fundamental ringkas di Detail, peta panas dan Pemindai lengkap, widget layar utama, FCM bila notifikasi lokal tidak andal, filter sektor, mode hemat data, getar pada crosshair, dan sinkron level swing yang disesuaikan (butuh tabel baru dan perubahan aturan b). Rinciannya di `docs/android/prompt-cli-android-f2-fase2.md`.
