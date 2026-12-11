@@ -5,4 +5,6 @@
     <string name="pintasan_analisa_panjang">Analisa swing</string>
     <string name="pintasan_cari_pendek">Cari</string>
     <string name="pintasan_cari_panjang">Cari saham</string>
+    <string name="pintasan_peta_pendek">Peta panas</string>
+    <string name="pintasan_peta_panjang">Peta panas saham</string>
 </resources>

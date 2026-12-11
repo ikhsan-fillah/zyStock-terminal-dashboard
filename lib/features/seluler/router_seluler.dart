@@ -17,6 +17,7 @@ import 'layar_ihsg_seluler.dart';
 import 'layar_masuk.dart';
 import 'layar_pengaturan.dart';
 import 'layar_ringkasan.dart';
+import 'layar_peta_panas.dart';
 import 'layar_saring.dart';
 import 'rute_seluler.dart';
 
@@ -50,6 +51,10 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'saring',
                     builder: (_, _) => const LayarSaring(),
+                  ),
+                  GoRoute(
+                    path: 'peta',
+                    builder: (_, _) => const LayarPetaPanas(),
                   ),
                 ],
               ),

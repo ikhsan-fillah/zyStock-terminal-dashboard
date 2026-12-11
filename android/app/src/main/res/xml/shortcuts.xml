@@ -2,8 +2,8 @@
 <!-- Pintasan statis (tekan lama ikon app), UX1e. Tiap pintasan membuka rute app
      lewat tautan zystock://app/<rute>; Flutter meneruskan path-nya ke router.
      Intent eksplisit ke MainActivity, jadi tidak ada intent-filter baru dan app
-     tidak bisa dibuka dari tautan luar. Pintasan Peta panas ditambah di UX2
-     setelah rutenya ada. -->
+     tidak bisa dibuka dari tautan luar. Peta panas ditambah di UX2d. Android
+     menampilkan paling banyak empat pintasan statis; ini tiga. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="analisa_swing"
@@ -28,5 +28,17 @@
             android:targetPackage="id.zystock.zystock"
             android:targetClass="id.zystock.zystock.MainActivity"
             android:data="zystock://app/detail?cari=1" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="peta_panas"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/pintasan_peta_pendek"
+        android:shortcutLongLabel="@string/pintasan_peta_panjang">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="id.zystock.zystock"
+            android:targetClass="id.zystock.zystock.MainActivity"
+            android:data="zystock://app/ihsg/peta" />
     </shortcut>
 </shortcuts>

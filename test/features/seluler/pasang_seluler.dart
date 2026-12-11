@@ -76,8 +76,9 @@ Future<void> tungguCache(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// Tombol tab di dock menurut namanya.
+/// Tombol tab di dock menurut namanya. Tab Analisa yang berlencana bernama
+/// "Analisa, N perlu keputusan" (UX1d), jadi nama boleh disusul koma.
 Finder tombolTab(String nama) => find.descendant(
   of: find.byType(DockSeluler),
-  matching: find.bySemanticsLabel(RegExp('^$nama\$')),
+  matching: find.bySemanticsLabel(RegExp('^$nama(,.*)?\$')),
 );

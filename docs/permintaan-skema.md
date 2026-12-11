@@ -124,3 +124,9 @@ Kebutuhan skema (aturan k). Latar: di HP muncul 504 pada `GET /rest/v1/v_price_f
 - **Perhatian:** ingest manual lewat skrip PowerShell tidak memicu refresh; jalankan `select public.refresh_freshness_harian();` sesudahnya. Ada jeda beberapa menit antara ingest dan refresh. Status tetap memakai selisih hari kalender seperti view lama.
 - **Verifikasi (Ikhsan, thread ML):** simpan hasil `select ticker, is_macro, last_date, ref_date, lag_days, n_bars, status from v_price_freshness order by ticker;` SEBELUM penerapan, ulangi sesudah refresh; hasilnya harus identik.
 - Ketidaksesuaian kecil: contoh draf di prompt memakai regex `'[\\^=.-]'`; definisi sebenarnya `'[\^=.-]'`. Berkas SQL memakai yang sebenarnya.
+
+## M. Ubah harian per saham untuk Peta panas (UX2, 11 Des 2026)
+
+Kebutuhan skema (aturan k), USULAN, TIDAK mendesak. Peta panas di HP membaca `ubah_pct` hari ke-0 dari `v_orbit_harian` lewat snapshot Orbit yang sudah dimuat Saring saham (K3: angka dihitung server, app hanya membaca), jadi tidak ada kueri baru ke `price_history`. Kalau view itu terlalu lambat atau terlalu lebar untuk HP, ganti dengan view khusus:
+- **M1. `v_ubah_harian`** (view aditif): `ticker`, `trade_date`, `close_price`, `close_sebelumnya`, `ubah_pct` untuk dua bar terakhir tiap saham aktif; `security_invoker = true`. Saham tanpa dua bar: `ubah_pct` null (app menulis "-").
+- Rencana awal (kueri terbatas ke `price_history`, 10 hari kalender, filter watchlist aktif) divalidasi dengan satu `EXPLAIN` baca-saja 11 Des 2026: Index Scan `price_history_pkey`, kira-kira 652 baris. Izin `EXPLAIN` itu sudah dipakai dan habis; rencana tidak dipakai karena Orbit sudah menyediakan angkanya.

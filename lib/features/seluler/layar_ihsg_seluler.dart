@@ -21,6 +21,7 @@ import 'gulir_tab.dart';
 import 'kontrol_cache.dart';
 import 'panel_ihsg.dart';
 import 'panel_pasar_ihsg.dart';
+import 'panel_peta_panas_ihsg.dart';
 import 'panel_saring_ihsg.dart';
 import 'panel_teknikal_ihsg.dart';
 import 'panel_watchlist_ihsg.dart';
@@ -70,6 +71,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
           _ => const KartuMemuat(),
         },
         const BagianWatchlist(),
+        const BagianPetaPanas(),
         const BagianSaring(),
         const BagianTeknikalIhsg(),
         const BagianStatusData(),

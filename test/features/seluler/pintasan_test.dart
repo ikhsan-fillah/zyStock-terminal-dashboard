@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/features/seluler/dock_seluler.dart';
 import 'package:zystock/features/seluler/layar_analisa_seluler.dart';
+import 'package:zystock/features/seluler/layar_peta_panas.dart';
 import 'package:zystock/features/seluler/router_seluler.dart';
 import 'package:zystock/features/seluler/rute_seluler.dart';
 
@@ -21,8 +22,9 @@ void main() {
         .map((m) => Uri.parse(m.group(1)!))
         .toList();
 
-    test('dua pintasan: Analisa swing dan Cari saham', () {
-      expect(RegExp('<shortcut\\b').allMatches(xml).length, 2);
+    test('tiga pintasan: Analisa swing, Cari saham, Peta panas', () {
+      expect(RegExp('<shortcut\\b').allMatches(xml).length, 3);
+      expect(xml, contains('android:shortcutId="peta_panas"'));
       expect(xml, contains('android:shortcutId="analisa_swing"'));
       expect(xml, contains('android:shortcutId="cari_saham"'));
     });
@@ -33,7 +35,7 @@ void main() {
         isTrue,
       );
       final rute = {for (final u in data) u.path};
-      expect(rute, {rutAnalisaSeluler, rutDetailSeluler});
+      expect(rute, {rutAnalisaSeluler, rutDetailSeluler, rutPetaPanasSeluler});
       expect(data.any((u) => u.queryParameters['cari'] == '1'), isTrue);
     });
 
@@ -42,7 +44,7 @@ void main() {
         RegExp(r'android:targetClass="id\.zystock\.zystock\.MainActivity"')
             .allMatches(xml)
             .length,
-        2,
+        3,
       );
       final manifest = _baca('android/app/src/main/AndroidManifest.xml');
       final activity = RegExp(r'<activity\b[\s\S]*?</activity>')
@@ -104,6 +106,16 @@ void main() {
       wadah.read(routerSelulerProvider).go(rutDetailSeluler);
       await tester.pumpAndSettle();
       expect(find.text('Pilih saham'), findsNothing);
+    });
+
+    testWidgets('/ihsg/peta membuka Peta panas layar lengkap', (tester) async {
+      await pasangSeluler(tester);
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(DockSeluler)),
+      );
+      wadah.read(routerSelulerProvider).go(rutPetaPanasSeluler);
+      await tester.pumpAndSettle();
+      expect(find.byType(LayarPetaPanas), findsOneWidget);
     });
 
     testWidgets('/analisa membuka tab Analisa', (tester) async {

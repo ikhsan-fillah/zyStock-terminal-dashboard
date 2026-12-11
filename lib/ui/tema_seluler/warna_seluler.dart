@@ -70,6 +70,62 @@ abstract final class WarnaSeluler {
   /// Arsir miring pada kartu basi (2,5%).
   static const Color arsirBasi = Color(0x06FFFFFF);
 
+  // Skala Peta panas, 9 tingkat (PUTUSAN D11-3, 11 Des 2026). Pasangan latar
+  // dan teks dipakai lewat warna_peta_panas.dart.
+  /// Peta panas turunSangat: latar.
+  static const Color petaLatarTurunSangat = Color(0xFFFF6B7E);
+
+  /// Peta panas turunSangat: teks.
+  static const Color petaTeksTurunSangat = Color(0xFF0E1220);
+
+  /// Peta panas turunBesar: latar.
+  static const Color petaLatarTurunBesar = Color(0xFFD9475C);
+
+  /// Peta panas turunBesar: teks.
+  static const Color petaTeksTurunBesar = Color(0xFFFFFFFF);
+
+  /// Peta panas turunSedang: latar.
+  static const Color petaLatarTurunSedang = Color(0xFFA6384B);
+
+  /// Peta panas turunSedang: teks.
+  static const Color petaTeksTurunSedang = Color(0xFFFFFFFF);
+
+  /// Peta panas turunKecil: latar.
+  static const Color petaLatarTurunKecil = Color(0xFF6E2D3D);
+
+  /// Peta panas turunKecil: teks.
+  static const Color petaTeksTurunKecil = Color(0xFFF3D9DE);
+
+  /// Peta panas datar: latar.
+  static const Color petaLatarDatar = Color(0xFF343B55);
+
+  /// Peta panas datar: teks.
+  static const Color petaTeksDatar = Color(0xFFC9CEDF);
+
+  /// Peta panas naikKecil: latar.
+  static const Color petaLatarNaikKecil = Color(0xFF1F5747);
+
+  /// Peta panas naikKecil: teks.
+  static const Color petaTeksNaikKecil = Color(0xFFD8F5EA);
+
+  /// Peta panas naikSedang: latar.
+  static const Color petaLatarNaikSedang = Color(0xFF24855F);
+
+  /// Peta panas naikSedang: teks.
+  static const Color petaTeksNaikSedang = Color(0xFFFFFFFF);
+
+  /// Peta panas naikBesar: latar.
+  static const Color petaLatarNaikBesar = Color(0xFF2DB47D);
+
+  /// Peta panas naikBesar: teks.
+  static const Color petaTeksNaikBesar = Color(0xFF0E1220);
+
+  /// Peta panas naikSangat: latar.
+  static const Color petaLatarNaikSangat = Color(0xFF4BE3A0);
+
+  /// Peta panas naikSangat: teks.
+  static const Color petaTeksNaikSangat = Color(0xFF0E1220);
+
   /// Garis broker di Broker flow (indeks palet 0 sampai 7). Tiga pertama dari
   /// kanvas; sisanya tambahan. Big memakai [lavender], Ritel [kunyit].
   static const List<Color> garisBroker = [
