@@ -35,6 +35,7 @@ import 'data_detail.dart';
 import 'data_ihsg_seluler.dart';
 import 'data_teknikal_hp.dart';
 import 'halaman_tab.dart';
+import 'gulir_tab.dart';
 import 'kartu_chart.dart';
 import 'kartu_kesegaran_detail.dart';
 import 'komponen_analisa_hp.dart';
@@ -124,6 +125,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     }
 
     return HalamanTab(
+      pengendali: ref.watch(pengendaliGulirTabProvider(tabDetail)),
       judul: 'Detail',
       kepalaKhusus: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

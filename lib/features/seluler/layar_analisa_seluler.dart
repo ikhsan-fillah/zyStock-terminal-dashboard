@@ -28,6 +28,7 @@ import 'data_analisa_hp.dart';
 import 'data_detail.dart';
 import 'data_jurnal_hp.dart';
 import 'halaman_tab.dart';
+import 'gulir_tab.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
@@ -159,6 +160,7 @@ class _DaftarAnalisa extends ConsumerWidget {
     ];
 
     return HalamanTab(
+      pengendali: ref.watch(pengendaliGulirTabProvider(tabAnalisa)),
       judul: 'Analisa',
       kepalaKhusus: const _Kepala(),
       bagian: bagian,

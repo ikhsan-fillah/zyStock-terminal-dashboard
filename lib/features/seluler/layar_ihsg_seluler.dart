@@ -17,6 +17,7 @@ import 'aksi_kepala.dart';
 import 'data_ihsg_seluler.dart';
 import 'grafik_ihsg.dart';
 import 'halaman_tab.dart';
+import 'gulir_tab.dart';
 import 'kontrol_cache.dart';
 import 'panel_ihsg.dart';
 import 'panel_pasar_ihsg.dart';
@@ -44,6 +45,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
 
     return HalamanTab(
+      pengendali: ref.watch(pengendaliGulirTabProvider(tabIhsg)),
       // Tanggal data, bukan "hari ini" (R21).
       judul: tanggal == null ? 'IHSG' : tanggalBursaPanjang(tanggal),
       keterangan: tanggal == null

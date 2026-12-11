@@ -33,8 +33,12 @@ class HalamanTab extends ConsumerWidget {
     this.aksi = const [],
     this.kepalaKhusus,
     this.kunciGulir,
+    this.pengendali,
     super.key,
   });
+
+  /// Pengendali gulir tab ini; dipakai dock untuk "ketuk tab aktif = ke atas".
+  final ScrollController? pengendali;
 
   /// Kunci posisi gulir, supaya tidak kembali ke atas saat halaman dibangun
   /// ulang (mis. kembali dari Rincian).
@@ -144,6 +148,7 @@ class HalamanTab extends ConsumerWidget {
     ];
     final daftar = ListView.builder(
       key: kunciGulir,
+      controller: pengendali,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         BentukSeluler.tepi,

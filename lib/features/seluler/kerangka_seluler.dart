@@ -18,6 +18,7 @@ import '../../data/seluler/pengirim_notifikasi.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import 'dock_seluler.dart';
+import 'gulir_tab.dart';
 import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
 import 'rute_seluler.dart';
@@ -195,8 +196,19 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
               bottom: BentukSeluler.bawahDock + bawahAman,
               child: DockSeluler(
                 aktif: shell.currentIndex,
-                onPilih: (i) =>
-                    shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                onPilih: (i) {
+                  final aktif = i == shell.currentIndex;
+                  // Ketuk tab aktif: kembali ke akar tab dan gulir ke atas.
+                  if (aktif) {
+                    unawaited(
+                      gulirKeAtas(
+                        ref.read(pengendaliGulirTabProvider(i)),
+                        animasi: !MediaQuery.disableAnimationsOf(context),
+                      ),
+                    );
+                  }
+                  shell.goBranch(i, initialLocation: aktif);
+                },
               ),
             ),
           ],
