@@ -18,6 +18,8 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../swing/jurnal/data_jurnal.dart';
 import 'komponen_ihsg.dart';
+import '../../core/seluler/istilah.dart';
+import 'lembar_istilah.dart';
 
 /// Isi banner sampel kecil (ambang [ambangNKecilSwing], sama dengan desktop).
 String pesanSampelKecilHp(RingkasanJurnal r) => r.penyebut == 0
@@ -103,6 +105,7 @@ class PetakWinRate extends StatelessWidget {
                 'TP1, TP2, dan SL yang dihitung.',
                 style: isi,
               ),
+              const BarisIstilah([Istilah.wilson95]),
             ],
             if (r.tp1 > 0) ...[
               const SizedBox(height: 10),

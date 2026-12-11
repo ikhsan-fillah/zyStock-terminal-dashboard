@@ -26,6 +26,7 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import '../detail/broker/data_broker.dart';
 import 'komponen_ihsg.dart';
 import 'panel_broker_summary_hp.dart';
+import '../../core/seluler/istilah.dart';
 
 TextStyle get _catatan =>
     HurufSeluler.isi(13, warna: WarnaSeluler.teks3, tinggi: 1.4);
@@ -65,6 +66,7 @@ class KategoriBigRitelHp extends ConsumerWidget {
       children: [
         JudulBroker(
           'BIG dan RITEL',
+          istilah: Istilah.bigRitel,
           kanan: semua.hasValue ? TagStatus(status) : null,
         ),
         const SizedBox(height: 12),

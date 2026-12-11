@@ -81,6 +81,9 @@ enum JenisIkon {
 
   /// Centang: baris terpilih.
   centang,
+
+  /// Lingkaran berhuruf "i": penjelasan istilah (UX4b).
+  info,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -397,6 +400,14 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(5, 12.5)
         ..lineTo(9.5, 17)
         ..lineTo(19, 7.5),
+    ],
+    JenisIkon.info => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),
+      Path()
+        ..moveTo(12, 11)
+        ..lineTo(12, 16.5)
+        ..moveTo(12, 7.8)
+        ..lineTo(12.01, 7.8),
     ],
     JenisIkon.gembok => [
       Path()..addRRect(

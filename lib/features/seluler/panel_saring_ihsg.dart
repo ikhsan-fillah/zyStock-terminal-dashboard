@@ -21,7 +21,10 @@ import '../orbit/orbit_state.dart' show orbitSnapshotProvider, statusOrbit;
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
 import 'data_saring.dart';
 import 'komponen_ihsg.dart';
+import 'lembar_intip.dart';
 import 'rute_seluler.dart';
+import '../../core/seluler/istilah.dart';
+import 'lembar_istilah.dart';
 
 /// Penjelasan di bawah saringan (K21).
 const String catatanSaring =
@@ -150,6 +153,7 @@ class IsiSaring extends StatelessWidget {
             catatanSaring,
             style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
           ),
+          const BarisIstilah([Istilah.akumDist, Istilah.sahamB]),
         ],
       ),
     );
@@ -380,8 +384,10 @@ class _BarisSaham extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       onTap: () => onBuka(saham.kode),
+      onLongPress: () => tampilkanIntip(context, saham.kode),
       child: InkWell(
         onTap: () => onBuka(saham.kode),
+        onLongPress: () => tampilkanIntip(context, saham.kode),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           child: Column(

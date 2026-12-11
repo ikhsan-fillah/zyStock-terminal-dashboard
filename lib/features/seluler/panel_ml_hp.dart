@@ -24,6 +24,7 @@ import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import 'komponen_ihsg.dart';
 import 'panel_broker_summary_hp.dart';
+import '../../core/seluler/istilah.dart';
 
 TextStyle get _isi =>
     HurufSeluler.isi(15, warna: WarnaSeluler.teks2, tinggi: 1.4);
@@ -81,6 +82,7 @@ class SinyalMlHp extends ConsumerWidget {
       children: [
         const JudulBroker(
           'Sinyal ML',
+          istilah: Istilah.probUp,
           kanan: TagSeluler(
             'Model ML',
             latar: WarnaSeluler.dasar,

@@ -70,6 +70,9 @@ abstract final class WarnaSeluler {
   /// Arsir miring pada kartu basi (2,5%).
   static const Color arsirBasi = Color(0x06FFFFFF);
 
+  /// Tirai gelap di belakang kartu Intip (UX4a).
+  static const Color tirai = Color(0x8C060810);
+
   // Skala Peta panas, 9 tingkat (PUTUSAN D11-3, 11 Des 2026). Pasangan latar
   // dan teks dipakai lewat warna_peta_panas.dart.
   /// Peta panas turunSangat: latar.

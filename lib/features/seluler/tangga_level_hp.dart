@@ -20,6 +20,8 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
+import '../../core/seluler/istilah.dart';
+import 'lembar_istilah.dart';
 
 /// Kartu "Tangga level".
 class TanggaLevelHp extends StatelessWidget {
@@ -55,6 +57,7 @@ class TanggaLevelHp extends StatelessWidget {
     final s = status;
     final kotakRr = _Kotak(
       judul: 'R : R ke TP1',
+      istilah: Istilah.rr,
       isi: switch (rr) {
         RRValid(:final rr1) => '1 : ${formatDesimal(rr1, 1)}',
         _ => teksKosong,
@@ -129,7 +132,11 @@ class _Kotak extends StatelessWidget {
     required this.isi,
     this.keterangan,
     this.kunyit = false,
+    this.istilah,
   });
+
+  /// Istilah yang dijelaskan lewat ikon info di pojok kanan atas (UX4b).
+  final Istilah? istilah;
 
   final String judul;
   final String isi;
@@ -139,7 +146,7 @@ class _Kotak extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warna = kunyit ? WarnaSeluler.kunyit : WarnaSeluler.teks;
-    return MergeSemantics(
+    final kotak = MergeSemantics(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
@@ -177,6 +184,9 @@ class _Kotak extends StatelessWidget {
         ),
       ),
     );
+    return istilah == null
+        ? kotak
+        : DenganInfoIstilah(istilah: istilah!, child: kotak);
   }
 }
 

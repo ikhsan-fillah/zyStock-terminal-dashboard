@@ -20,6 +20,7 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import 'data_peta_panas.dart';
 import 'komponen_ihsg.dart';
+import 'lembar_intip.dart';
 import 'panel_saring_ihsg.dart' show bukaDetail;
 import 'rute_seluler.dart';
 
@@ -265,6 +266,7 @@ class GridKotakPeta extends StatelessWidget {
         kotak[i],
         tinggi: tinggiKotakPeta(context),
         onTekan: () => onBuka(kotak[i].kode),
+        onTekanLama: () => tampilkanIntip(context, kotak[i].kode),
       ),
     );
   }

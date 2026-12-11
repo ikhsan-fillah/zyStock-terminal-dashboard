@@ -22,6 +22,8 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_ihsg_seluler.dart';
 import 'data_tab_ihsg.dart';
 import 'komponen_ihsg.dart';
+import '../../core/seluler/istilah.dart';
+import 'lembar_istilah.dart';
 
 /// Status bagian teknikal: mengikuti status harga; "sebagian" bila ada
 /// indikator yang belum bisa dihitung.
@@ -147,72 +149,75 @@ class _KartuStoch extends StatelessWidget {
       warna: WarnaSeluler.teks3,
     );
     final besar = teksBesar(context);
-    return Semantics(
-      container: true,
-      label: 'Stoch RSI ${formatDesimal(k, 1)}, $kata',
-      excludeSemantics: true,
-      child: KartuSeluler(
-        isi: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Stoch RSI',
-              style: HurufSeluler.isi(15, berat: FontWeight.w700),
-            ),
-            Text(
-              '14, 14, 3, 3',
-              style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 140),
-                child: AspectRatio(
-                  aspectRatio: 140 / 82,
-                  child: CustomPaint(
-                    painter: _PelukisGauge(
-                      k,
-                      redup ? WarnaSeluler.teks3 : WarnaSeluler.lavender,
+    return DenganInfoIstilah(
+      istilah: Istilah.stochRsi,
+      child: Semantics(
+        container: true,
+        label: 'Stoch RSI ${formatDesimal(k, 1)}, $kata',
+        excludeSemantics: true,
+        child: KartuSeluler(
+          isi: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Stoch RSI',
+                style: HurufSeluler.isi(15, berat: FontWeight.w700),
+              ),
+              Text(
+                '14, 14, 3, 3',
+                style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
+                  child: AspectRatio(
+                    aspectRatio: 140 / 82,
+                    child: CustomPaint(
+                      painter: _PelukisGauge(
+                        k,
+                        redup ? WarnaSeluler.teks3 : WarnaSeluler.lavender,
+                      ),
+                      // Teks besar tidak muat di dalam busur.
+                      child: besar
+                          ? null
+                          : Align(
+                              alignment: Alignment.bottomCenter,
+                              child: angka,
+                            ),
                     ),
-                    // Teks besar tidak muat di dalam busur.
-                    child: besar
-                        ? null
-                        : Align(
-                            alignment: Alignment.bottomCenter,
-                            child: angka,
-                          ),
                   ),
                 ),
               ),
-            ),
-            if (besar) Center(child: angka),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 140),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('0', style: kecil),
-                    Text('100', style: kecil),
-                  ],
+              if (besar) Center(child: angka),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('0', style: kecil),
+                      Text('100', style: kecil),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Center(
-              child: TagSeluler(
-                kata,
-                depan: zona == ZonaStoch.netral
-                    ? const IkonSeluler(
-                        JenisIkon.netral,
-                        ukuran: 12,
-                        warna: WarnaSeluler.teks2,
-                      )
-                    : null,
+              const SizedBox(height: 6),
+              Center(
+                child: TagSeluler(
+                  kata,
+                  depan: zona == ZonaStoch.netral
+                      ? const IkonSeluler(
+                          JenisIkon.netral,
+                          ukuran: 12,
+                          warna: WarnaSeluler.teks2,
+                        )
+                      : null,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

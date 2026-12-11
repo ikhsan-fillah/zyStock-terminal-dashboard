@@ -1,5 +1,5 @@
 /// "Watchlist saya" (R1): kartu dua kolom, hanya dibaca (K3). Ketuk membuka
-/// Detail saham itu.
+/// Detail saham itu; tekan lama membuka Intip (UX4a).
 library;
 
 import 'package:flutter/material.dart';
@@ -23,6 +23,7 @@ import 'data_tab_ihsg.dart';
 import 'grafik_ihsg.dart' show PelukisGaris;
 import 'halaman_tab.dart' show BagianBerbutir;
 import 'komponen_ihsg.dart';
+import 'lembar_intip.dart';
 import 'rute_seluler.dart';
 
 /// Bagian watchlist.
@@ -182,6 +183,8 @@ class KartuSahamView extends ConsumerWidget {
       context.go(rutDetailSeluler);
     }
 
+    void intip() => tampilkanIntip(context, kode);
+
     Widget tag(String teks, {Color? latar, Color? warna}) => TagSeluler(
       teks,
       latar: perlu ? WarnaSeluler.dasar : latar ?? WarnaSeluler.permukaan2,
@@ -314,7 +317,7 @@ class KartuSahamView extends ConsumerWidget {
           : WarnaSeluler.permukaan,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: buka, child: isi),
+      child: InkWell(onTap: buka, onLongPress: intip, child: isi),
     );
     return Semantics(
       container: true,
@@ -322,6 +325,7 @@ class KartuSahamView extends ConsumerWidget {
       label: label,
       excludeSemantics: true,
       onTap: buka,
+      onLongPress: intip,
       child: kosong && !perlu
           ? CustomPaint(foregroundPainter: const GarisPutus(), child: kartu)
           : kartu,

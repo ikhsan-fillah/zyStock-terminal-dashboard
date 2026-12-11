@@ -30,6 +30,8 @@ import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import 'data_tab_ihsg.dart';
 import 'komponen_ihsg.dart';
+import '../../core/seluler/istilah.dart';
+import 'lembar_istilah.dart';
 
 /// "Status data malam ini": empat sumber.
 class BagianStatusData extends ConsumerWidget {
@@ -139,7 +141,11 @@ class _Ubin extends StatelessWidget {
     required this.nilai,
     required this.penjelasan,
     this.status,
+    this.istilah,
   });
+
+  /// Istilah yang dijelaskan lewat ikon info di pojok kanan atas (UX4b).
+  final Istilah? istilah;
 
   final String judul;
   final String nilai;
@@ -147,7 +153,14 @@ class _Ubin extends StatelessWidget {
   final FreshnessStatus? status;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final kartu = _kartu();
+    return istilah == null
+        ? kartu
+        : DenganInfoIstilah(istilah: istilah!, child: kartu);
+  }
+
+  Widget _kartu() => Semantics(
     container: true,
     label: [
       judul,
@@ -255,6 +268,7 @@ class UbinMlIhsg extends StatelessWidget {
     if (daftar == null) {
       return _Ubin(
         judul: judul,
+        istilah: Istilah.probUp,
         nilai: teksKosong,
         penjelasan: sinyal.hasError && !sinyal.isLoading
             ? 'Gagal dimuat.'
@@ -265,6 +279,7 @@ class UbinMlIhsg extends StatelessWidget {
     if (s == null) {
       return const _Ubin(
         judul: judul,
+        istilah: Istilah.probUp,
         nilai: teksKosong,
         penjelasan: 'Belum ada model aktif untuk indeks.',
         status: FreshnessStatus.kosong,
@@ -276,6 +291,7 @@ class UbinMlIhsg extends StatelessWidget {
     // rata-rata data latih (`base_up`), bukan 50%.
     return _Ubin(
       judul: judul,
+      istilah: Istilah.probUp,
       nilai: persen(s.probUp),
       penjelasan:
           'Peluang menyentuh batas atas lebih dulu. Rata-rata '

@@ -27,6 +27,8 @@ import 'kontrol_cache.dart';
 import 'panel_kategori_saring.dart';
 import 'panel_saring_ihsg.dart';
 import 'rute_seluler.dart';
+import '../../core/seluler/istilah.dart';
+import 'lembar_istilah.dart';
 
 /// Layar lengkap.
 class LayarSaring extends ConsumerWidget {
@@ -115,6 +117,7 @@ class LayarSaring extends ConsumerWidget {
         onPilih: ref.read(pilihanSaringProvider.notifier).pilih,
       ),
       ...isi,
+      const BarisIstilah([Istilah.akumDist, Istilah.sahamB]),
     ];
 
     return SafeArea(

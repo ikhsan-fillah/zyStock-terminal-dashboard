@@ -20,8 +20,8 @@ const double tebalBingkaiSaya = 2.5;
 
 /// Kotak untuk satu saham.
 class KotakPetaPanas extends StatelessWidget {
-  /// Membuat kotak. [onTekan] membuka Detail; [onTekanLama] disiapkan untuk
-  /// UX4 (belum dipakai).
+  /// Membuat kotak. [onTekan] membuka Detail; [onTekanLama] membuka Intip
+  /// (UX4a).
   const KotakPetaPanas(
     this.kotak, {
     this.onTekan,

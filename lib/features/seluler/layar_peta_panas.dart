@@ -1,7 +1,7 @@
 /// Peta panas layar lengkap (UX2d): hero lavender dengan hitungan naik, datar,
 /// turun; cari kode; chip filter; urutan; grid empat kolom sama besar (bukan
-/// treemap) yang dibangun malas. Ketuk membuka Detail. Tekan lama disiapkan
-/// untuk UX4 (belum ada aksinya).
+/// treemap) yang dibangun malas. Ketuk membuka Detail; tekan lama membuka
+/// Intip (UX4a).
 library;
 
 import 'package:flutter/material.dart';
@@ -22,6 +22,7 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import 'data_peta_panas.dart';
 import 'kontrol_cache.dart';
+import 'lembar_intip.dart';
 import 'komponen_ihsg.dart';
 import 'panel_peta_panas_ihsg.dart';
 import 'panel_saring_ihsg.dart' show bukaDetail;
@@ -124,6 +125,8 @@ class _LayarPetaPanasState extends ConsumerState<LayarPetaPanas> {
                       tampil[i],
                       tinggi: tinggiKotakPeta(context),
                       onTekan: () => bukaDetail(context, ref, tampil[i].kode),
+                      onTekanLama: () =>
+                          tampilkanIntip(context, tampil[i].kode),
                     ),
                   ),
                 ),

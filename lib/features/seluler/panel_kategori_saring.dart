@@ -14,6 +14,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_saring.dart';
 import 'komponen_ihsg.dart';
+import 'lembar_intip.dart';
 
 /// Penjelasan huruf kategori.
 const String catatanKategori =
@@ -380,8 +381,10 @@ class _BarisKategori extends StatelessWidget {
           '${[for (final r in RentangKategori.values) '${r.label} ${_kata(k.arah(r))}'].join(', ')}',
       excludeSemantics: true,
       onTap: () => onBuka(saham.kode),
+      onLongPress: () => tampilkanIntip(context, saham.kode),
       child: InkWell(
         onTap: () => onBuka(saham.kode),
+        onLongPress: () => tampilkanIntip(context, saham.kode),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
@@ -488,8 +491,10 @@ class _BarisBelum extends StatelessWidget {
       label: [saham.kode, namaStatus(status), ?sebab].join(', '),
       excludeSemantics: true,
       onTap: () => onBuka(saham.kode),
+      onLongPress: () => tampilkanIntip(context, saham.kode),
       child: InkWell(
         onTap: () => onBuka(saham.kode),
+        onLongPress: () => tampilkanIntip(context, saham.kode),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 64),
           child: Padding(

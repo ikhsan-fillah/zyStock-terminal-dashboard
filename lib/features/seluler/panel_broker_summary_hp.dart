@@ -27,17 +27,22 @@ import '../detail/broker/data_broker.dart';
 import '../detail/broker/rentang_broker.dart';
 import 'data_broker_hp.dart';
 import 'komponen_ihsg.dart';
+import '../../core/seluler/istilah.dart';
+import 'lembar_istilah.dart';
 
 /// Judul bagian dengan tag status di kanan.
 class JudulBroker extends StatelessWidget {
   /// Membuat judul.
-  const JudulBroker(this.judul, {this.kanan, super.key});
+  const JudulBroker(this.judul, {this.kanan, this.istilah, super.key});
 
   /// Judul.
   final String judul;
 
   /// Tag di kanan.
   final Widget? kanan;
+
+  /// Istilah yang dijelaskan lewat ikon info di samping judul (UX4b).
+  final Istilah? istilah;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -46,12 +51,20 @@ class JudulBroker extends StatelessWidget {
     spacing: 12,
     runSpacing: 6,
     children: [
-      Semantics(
-        header: true,
-        child: Text(
-          judul,
-          style: HurufSeluler.judul(22, berat: FontWeight.w700),
-        ),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Semantics(
+              header: true,
+              child: Text(
+                judul,
+                style: HurufSeluler.judul(22, berat: FontWeight.w700),
+              ),
+            ),
+          ),
+          if (istilah != null) TombolInfoIstilah(istilah!),
+        ],
       ),
       ?kanan,
     ],
