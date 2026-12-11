@@ -7,6 +7,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,6 +18,7 @@ import '../../core/config/app_config.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/seluler/detail_navigasi.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../core/seluler/waktu_wib.dart';
 import '../../core/status/freshness_status.dart';
@@ -35,6 +37,7 @@ import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import 'data_detail.dart';
 import 'data_ihsg_seluler.dart';
+import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
 import 'data_teknikal_hp.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
@@ -45,6 +48,7 @@ import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'layar_chart_penuh.dart';
 import 'lembar_cari.dart';
+import 'navigasi_detail.dart';
 import 'panel_berita_saham_hp.dart';
 import 'panel_big_ritel_hp.dart';
 import 'panel_broker_summary_hp.dart';
@@ -71,10 +75,163 @@ class LayarDetailSeluler extends ConsumerStatefulWidget {
 class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   final _kunciLebihDalam = GlobalKey();
 
+  // UX3: kunci tiap bagian untuk chip lompat. Bagian Broker memakai kepala
+  // "Lebih dalam" yang sudah ada.
+  late final Map<BagianLompat, GlobalKey> _kunciBagian = {
+    for (final b in BagianLompat.values)
+      b: b == BagianLompat.broker ? _kunciLebihDalam : GlobalKey(),
+  };
+  final _kunciKepala = GlobalKey();
+  final _kunciBaris = GlobalKey();
+  final _kunciBilah = GlobalKey();
+
+  /// Chip yang menyala, mengikuti bagian yang terlihat.
+  final _aktif = ValueNotifier<BagianLompat>(BagianLompat.chart);
+
+  /// Bilah ringkas tampil setelah baris chip (atau kepala) keluar layar.
+  final _bilahTampil = ValueNotifier<bool>(false);
+
+  late final ScrollController _pengendali;
+  List<BagianLompat> _tersedia = const [];
+  bool _hitungDijadwalkan = false;
+  int _tokenLompat = 0;
+
+  /// Selama lompatan berjalan chip tujuan tetap menyala; posisi tengah jalan
+  /// belum menggambarkan bagian yang dituju.
+  bool _sedangLompat = false;
+
   @override
   void initState() {
     super.initState();
+    _pengendali = ref.read(pengendaliGulirTabProvider(tabDetail));
+    _pengendali.addListener(_jadwalkanHitung);
     if (widget.bukaCari) _bukaCariDariPintasan();
+  }
+
+  @override
+  void dispose() {
+    _pengendali.removeListener(_jadwalkanHitung);
+    _aktif.dispose();
+    _bilahTampil.dispose();
+    super.dispose();
+  }
+
+  /// Pengukuran posisi bagian dilakukan sesudah frame, saat tata letak sudah
+  /// final, dan digabung supaya satu frame paling banyak satu pengukuran.
+  void _jadwalkanHitung() {
+    if (_hitungDijadwalkan) return;
+    _hitungDijadwalkan = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _hitungDijadwalkan = false;
+      if (mounted) _hitungPosisiGulir();
+    });
+  }
+
+  double _tinggiBilah() => _kunciBilah.currentContext?.size?.height ?? 120;
+
+  /// Ujung bawah [kunci] sudah di atas tepi atas layar.
+  bool _keluarLayar(GlobalKey kunci) {
+    final ro = kunci.currentContext?.findRenderObject();
+    if (ro is RenderBox && ro.attached && ro.hasSize) {
+      final bawah = ro.localToGlobal(Offset(0, ro.size.height)).dy;
+      return bawah <= MediaQuery.paddingOf(context).top + 4;
+    }
+    // Tidak terbangun lagi: sudah digulir jauh melewatinya.
+    return _pengendali.hasClients && _pengendali.offset > 0;
+  }
+
+  void _hitungPosisiGulir() {
+    if (!_pengendali.hasClients) return;
+    _bilahTampil.value = _keluarLayar(
+      _tersedia.isEmpty ? _kunciKepala : _kunciBaris,
+    );
+    if (_sedangLompat) return;
+    final atas = <BagianLompat, double>{};
+    for (final b in _tersedia) {
+      final ro = _kunciBagian[b]!.currentContext?.findRenderObject();
+      if (ro is RenderBox && ro.attached) {
+        atas[b] = ro.localToGlobal(Offset.zero).dy;
+      }
+    }
+    final batas = MediaQuery.paddingOf(context).top + _tinggiBilah() + 24;
+    final pos = _pengendali.position;
+    _aktif.value = bagianAktif(
+      atas,
+      batas,
+      _tersedia,
+      diDasar: pos.pixels >= pos.maxScrollExtent - 8,
+    );
+  }
+
+  /// Offset gulir yang menaruh bagian [tujuan] tepat di bawah bilah menempel,
+  /// atau null bila bagian itu belum terbangun.
+  double? _offsetTujuan(BagianLompat tujuan) =>
+      _offsetKunci(_kunciBagian[tujuan]!);
+
+  double? _offsetKunci(GlobalKey kunci) {
+    final ro = kunci.currentContext?.findRenderObject();
+    final vp = ro == null ? null : RenderAbstractViewport.maybeOf(ro);
+    if (ro == null || vp == null || !_pengendali.hasClients) return null;
+    final p = _pengendali.position;
+    return (vp.getOffsetToReveal(ro, 0).offset - _tinggiBilah() - 8).clamp(
+      p.minScrollExtent,
+      p.maxScrollExtent,
+    );
+  }
+
+  /// Ketuk chip: gulir ke bagiannya, tepat di bawah bilah menempel. Daftar
+  /// dibangun malas, jadi bagian yang jauh digulir bertahap sampai terbangun,
+  /// lalu posisinya dikoreksi sampai stabil (panjang bagian yang belum
+  /// terbangun hanya perkiraan sampai ia benar-benar ditata).
+  Future<void> _lompat(BagianLompat tujuan) async {
+    final token = ++_tokenLompat;
+    final c = _pengendali;
+    if (!c.hasClients) return;
+    if (tujuan == BagianLompat.broker) {
+      ref.read(bagianDetailProvider.notifier).pilih(BagianDetail.broker);
+    }
+    final asal = _aktif.value;
+    _aktif.value = tujuan;
+    _sedangLompat = true;
+    bool batal() => !mounted || token != _tokenLompat || !c.hasClients;
+    try {
+      var sasaran = _offsetTujuan(tujuan);
+      for (var i = 0; sasaran == null && i < 80; i++) {
+        final p = c.position;
+        final arah = tujuan.index < asal.index ? -1 : 1;
+        final baru = (c.offset + arah * p.viewportDimension * 0.7).clamp(
+          p.minScrollExtent,
+          p.maxScrollExtent,
+        );
+        if (baru == c.offset) return;
+        c.jumpTo(baru);
+        await WidgetsBinding.instance.endOfFrame;
+        if (batal()) return;
+        sasaran = _offsetTujuan(tujuan);
+      }
+      if (sasaran == null || !mounted) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        c.jumpTo(sasaran);
+      } else {
+        await c.animateTo(
+          sasaran,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
+      for (var k = 0; k < 6; k++) {
+        await WidgetsBinding.instance.endOfFrame;
+        if (batal()) return;
+        final lagi = _offsetTujuan(tujuan);
+        if (lagi == null || (lagi - c.offset).abs() < 1) break;
+        c.jumpTo(lagi);
+      }
+    } finally {
+      if (token == _tokenLompat) {
+        _sedangLompat = false;
+        if (mounted) _jadwalkanHitung();
+      }
+    }
   }
 
   @override
@@ -93,18 +250,25 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     });
   }
 
-  /// Dari kartu ringkas: pilih Teknikal saham lalu gulir ke sana.
+  /// Dari kartu ringkas: pilih Teknikal saham lalu gulir ke sana, tepat di
+  /// bawah bilah menempel (bukan di baliknya).
   void _lihatTeknikal() {
     ref.read(bagianDetailProvider.notifier).pilih(BagianDetail.teknikal);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final tujuan = _kunciLebihDalam.currentContext;
-      if (!mounted || tujuan == null) return;
-      Scrollable.ensureVisible(
-        tujuan,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 250),
-      );
+      if (!mounted) return;
+      final sasaran = _offsetKunci(_kunciLebihDalam);
+      if (sasaran == null) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pengendali.jumpTo(sasaran);
+      } else {
+        unawaited(
+          _pengendali.animateTo(
+            sasaran,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      }
     });
   }
 
@@ -126,6 +290,13 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
         !isIndeks(kode) &&
         ref.watch(infoBrokerProvider(kode)).value?.keadaan ==
             KeadaanBroker.bukanWatchlist;
+
+    final daftarWl = ref.watch(kodeWatchlistBrokerProvider).value ?? const [];
+    final posisi = isIndeks(kode) ? null : posisiWatchlist(daftarWl, kode);
+    void geser({required bool berikut}) {
+      final k = tetanggaWatchlist(daftarWl, kode, berikut: berikut);
+      if (k != null) ref.read(sahamTerpilihProvider.notifier).pilih(k);
+    }
 
     // Data saham lain tidak pernah ditampilkan di bawah kode yang baru.
     final nilai = hasil.value?.data.kode == kode ? hasil.value : null;
@@ -152,8 +323,42 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
       });
     }
 
-    return HalamanTab(
-      pengendali: ref.watch(pengendaliGulirTabProvider(tabDetail)),
+    final tersedia = bagianTersedia(
+      indeks: isIndeks(kode),
+      adaAnalisa: swing != null || swingGagal,
+    );
+    _tersedia = tersedia;
+    _jadwalkanHitung();
+
+    final Widget chartIsi = nilai == null && hasil.hasError && !hasil.isLoading
+        ? KartuKeadaan(
+            jenisGagal(hasil.error!) == JenisGagal.offline
+                ? 'Tidak ada koneksi dan belum ada simpanan untuk saham ini.'
+                : 'Data harga belum bisa dimuat.',
+            onCoba: coba,
+          )
+        : nilai == null
+        ? const KartuTunggu(tinggi: 320)
+        : nilai.data.kosong
+        ? const KartuKeadaan(
+            'Belum ada data harga untuk saham ini.',
+            judul: 'Belum ada data',
+          )
+        : KartuChart(
+            hasil: nilai,
+            label: labelChart(nilai.data),
+            swing: swing,
+            memuatLagi:
+                hasil.isLoading &&
+                jumlahBarDetail(ref.watch(jumlahBarDetailProvider), kode) !=
+                    nilai.diminta,
+            gagalMuatLagi: hasil.hasError && !hasil.isLoading,
+            onCoba: () => ref.invalidate(dataDetailProvider(kode)),
+            onPenuh: () => context.push(rutChartSeluler),
+          );
+
+    final halaman = HalamanTab(
+      pengendali: _pengendali,
       judul: 'Detail',
       kepalaKhusus: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,49 +383,44 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
       ),
       bagian: [
         KepalaSaham(
+          key: _kunciKepala,
           kode: kode,
           ringkasan: ringkasan,
           memuat: nilai == null && hasil.isLoading,
+          posisi: posisi,
+          // Geser antar saham hanya untuk Watchlist saya yang berisi lebih dari
+          // satu saham.
+          onGeser: posisi != null && posisi.total > 1 ? geser : null,
         ),
+        if (tersedia.isNotEmpty)
+          ValueListenableBuilder<BagianLompat>(
+            key: _kunciBaris,
+            valueListenable: _aktif,
+            builder: (_, aktif, _) => BarisChipLompat(
+              bagian: tersedia,
+              aktif: aktif,
+              onPilih: _lompat,
+            ),
+          ),
         if (ringkasan != null &&
             tampilKartuKesegaran(ringkasan, ditutup: kesegaranDitutup))
           KartuKesegaranDetail(kode: kode, ringkasan: ringkasan),
-        if (nilai == null && hasil.hasError && !hasil.isLoading)
-          KartuKeadaan(
-            jenisGagal(hasil.error!) == JenisGagal.offline
-                ? 'Tidak ada koneksi dan belum ada simpanan untuk saham ini.'
-                : 'Data harga belum bisa dimuat.',
-            onCoba: coba,
-          )
-        else if (nilai == null)
-          const KartuTunggu(tinggi: 320)
-        else if (nilai.data.kosong)
-          const KartuKeadaan(
-            'Belum ada data harga untuk saham ini.',
-            judul: 'Belum ada data',
-          )
-        else
-          KartuChart(
-            hasil: nilai,
-            label: labelChart(nilai.data),
-            swing: swing,
-            memuatLagi:
-                hasil.isLoading &&
-                jumlahBarDetail(ref.watch(jumlahBarDetailProvider), kode) !=
-                    nilai.diminta,
-            gagalMuatLagi: hasil.hasError && !hasil.isLoading,
-            onCoba: () => ref.invalidate(dataDetailProvider(kode)),
-            onPenuh: () => context.push(rutChartSeluler),
+        KeyedSubtree(key: _kunciBagian[BagianLompat.chart], child: chartIsi),
+        if (swing != null || swingGagal)
+          KeyedSubtree(
+            key: _kunciBagian[BagianLompat.analisa],
+            child: swing != null
+                ? StripSwing(swing: swing, tutup: ringkasan?.tutup)
+                : KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
           ),
-        if (swing != null)
-          StripSwing(swing: swing, tutup: ringkasan?.tutup)
-        else if (swingGagal)
-          KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
         if (!isIndeks(kode)) ...[
-          TeknikalRingkasHp(
-            key: ValueKey('ringkas-$kode'),
-            kode: kode,
-            onLihat: _lihatTeknikal,
+          KeyedSubtree(
+            key: _kunciBagian[BagianLompat.teknikal],
+            child: TeknikalRingkasHp(
+              key: ValueKey('ringkas-$kode'),
+              kode: kode,
+              onLihat: _lihatTeknikal,
+            ),
           ),
           _LebihDalam(key: _kunciLebihDalam),
           // Kunci per saham: keadaan panel tidak terbawa ke saham lain.
@@ -236,9 +436,54 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
               BrokerFlowHp(key: ValueKey('flow-$kode'), kode: kode),
             ],
           ],
-          BeritaSahamDetailHp(key: ValueKey('berita-$kode'), kode: kode),
-          SinyalMlHp(key: ValueKey('ml-$kode'), kode: kode),
+          KeyedSubtree(
+            key: _kunciBagian[BagianLompat.berita],
+            child: BeritaSahamDetailHp(
+              key: ValueKey('berita-$kode'),
+              kode: kode,
+            ),
+          ),
+          KeyedSubtree(
+            key: _kunciBagian[BagianLompat.ml],
+            child: SinyalMlHp(key: ValueKey('ml-$kode'), kode: kode),
+          ),
         ],
+      ],
+    );
+
+    // Bilah ringkas menempel: tidak dibangun ulang saat gulir, hanya
+    // ditampilkan atau disembunyikan. Offstage tetap menata anaknya, jadi
+    // tingginya bisa diukur untuk menghitung tujuan lompat.
+    return Stack(
+      children: [
+        halaman,
+        Positioned(
+          top: MediaQuery.paddingOf(context).top,
+          left: 0,
+          right: 0,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _bilahTampil,
+            builder: (_, tampil, _) => Offstage(
+              offstage: !tampil,
+              child: ValueListenableBuilder<BagianLompat>(
+                valueListenable: _aktif,
+                builder: (_, aktif, _) => KeyedSubtree(
+                  key: _kunciBilah,
+                  child: BilahDetailMenempel(
+                    kode: kode,
+                    ringkasan: ringkasan,
+                    posisi: posisi,
+                    bagian: tersedia,
+                    aktif: aktif,
+                    onPilih: _lompat,
+                    onCari: () => bukaLembarCari(context),
+                    onGeser: posisi != null && posisi.total > 1 ? geser : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -323,8 +568,18 @@ class KepalaSaham extends StatelessWidget {
     required this.kode,
     required this.ringkasan,
     this.memuat = false,
+    this.posisi,
+    this.onGeser,
     super.key,
   });
+
+  /// Posisi di Watchlist saya (titik "i/N"); null = bukan watchlist.
+  final PosisiWatchlist? posisi;
+
+  /// Pindah saham lewat geser di area kepala: true = berikut. Null = tanpa
+  /// geser. Geser di atas canvas chart tidak dipasang: chart memakai geser
+  /// horizontalnya sendiri (digeser dan dicubit) dan akan bentrok.
+  final void Function({required bool berikut})? onGeser;
 
   /// Kode saham atau IHSG.
   final String kode;
@@ -340,13 +595,27 @@ class KepalaSaham extends StatelessWidget {
     final r = ringkasan;
     final indeks = isIndeks(kode);
     final tanggal = r?.tanggal;
-    return Column(
+    final p = posisi;
+    final g = onGeser;
+    final isi = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          // Nama emiten belum ada sumbernya di data (PERLU DICEK).
-          indeks ? 'Indeks Harga Saham Gabungan' : 'Nama emiten $teksKosong',
-          style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                // Nama emiten belum ada sumbernya di data (PERLU DICEK).
+                indeks
+                    ? 'Indeks Harga Saham Gabungan'
+                    : 'Nama emiten $teksKosong',
+                style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
+              ),
+            ),
+            if (p != null) ...[
+              const SizedBox(width: 8),
+              TitikPosisi(p, onGeser: g),
+            ],
+          ],
         ),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -395,6 +664,16 @@ class KepalaSaham extends StatelessWidget {
             ],
           ),
       ],
+    );
+    if (g == null) return isi;
+    // Translucent: ketukan dan gulir vertikal tetap lewat ke bawahnya.
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragEnd: (d) {
+        final berikut = arahGeser(d.primaryVelocity);
+        if (berikut != null) g(berikut: berikut);
+      },
+      child: SizedBox(width: double.infinity, child: isi),
     );
   }
 }

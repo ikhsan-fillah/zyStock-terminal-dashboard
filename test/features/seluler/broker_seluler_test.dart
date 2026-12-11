@@ -147,7 +147,7 @@ Future<void> _tampilkan(WidgetTester tester, Finder f) async {
     200,
     scrollable: find.byType(Scrollable).first,
   );
-  await Scrollable.ensureVisible(tester.element(f), alignment: 0.1);
+  await Scrollable.ensureVisible(tester.element(f), alignment: 0.4);
   await tester.pumpAndSettle();
 }
 

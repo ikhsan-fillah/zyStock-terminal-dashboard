@@ -310,7 +310,8 @@ void main() {
     Future<void> keFlow() =>
         tester.scrollUntilVisible(_chip('Ritel'), 300, scrollable: gulir);
     Future<void> ketuk(Finder f) async {
-      await tester.ensureVisible(f);
+      // Tengah layar: di tepi atas, kontrol tertutup bilah Detail menempel.
+      await Scrollable.ensureVisible(tester.element(f), alignment: 0.4);
       await tester.pumpAndSettle();
       await tester.tap(f);
       await tester.pumpAndSettle();
