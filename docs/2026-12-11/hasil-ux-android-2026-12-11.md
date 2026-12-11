@@ -111,6 +111,6 @@ dengan riwayat Cari).
 
 ## Verifikasi
 
-`flutter analyze` bersih. Tes UX5 (28) hijau. Lari penuh `flutter test` mencatat 3 kegagalan dari tes yang peka beban (salah satunya `kesegaran_batas_test`, lulus bila dijalankan sendiri dan juga pada kode sebelum UX5). Dua lainnya di luar kode HP tidak sempat diidentifikasi namanya; UX5 tidak menyentuh kode desktop.
+`flutter analyze` bersih. Tes UX5 (28) hijau. Lari penuh `flutter test` pertama mencatat 3 kegagalan yang peka beban (salah satunya `kesegaran_batas_test`, yang lulus bila dijalankan sendiri dan juga pada kode sebelum UX5). Lari penuh ulang pada commit `9d82030`: semua tes hijau, tanpa kegagalan. UX5 tidak menyentuh kode desktop.
 Golden HP yang berubah sepanjang UX1 sampai UX4 sudah diperbarui dengan sengaja
 dan ditinjau. UX5 tidak mengubah golden yang ada.
