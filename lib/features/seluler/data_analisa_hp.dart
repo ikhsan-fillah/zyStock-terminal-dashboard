@@ -190,3 +190,13 @@ UmurAnalisa? umurDari(DataChart? data, SwingAnalisa a) =>
 /// Harga tutup terakhir, null bila tidak ada.
 double? tutupDari(DataChart? data) =>
     data == null || data.kosong ? null : data.bar.last.close;
+
+/// Jumlah analisa yang perlu keputusan untuk badge tab Analisa (UX1d).
+/// Memakai daftar yang sama dengan bagian "Perlu keputusan" di tab itu (satu
+/// per saham), jadi angkanya selalu cocok dengan isi tab. Null selama belum
+/// terbaca atau status swing gagal dibaca: tanpa badge, bukan 0.
+final lencanaAnalisaProvider = Provider<int?>((ref) {
+  final daftar = ref.watch(daftarAnalisaHpProvider).value;
+  if (daftar == null || !daftar.statusTerbaca) return null;
+  return daftar.perlu.length;
+});

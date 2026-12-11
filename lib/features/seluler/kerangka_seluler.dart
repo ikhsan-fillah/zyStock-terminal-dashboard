@@ -17,6 +17,7 @@ import '../../core/berita/hari_bursa.dart' show perluUnduhUlang;
 import '../../data/seluler/pengirim_notifikasi.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
+import 'data_analisa_hp.dart' show lencanaAnalisaProvider;
 import 'dock_seluler.dart';
 import 'gulir_tab.dart';
 import 'keadaan_notifikasi.dart';
@@ -196,6 +197,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
               bottom: BentukSeluler.bawahDock + bawahAman,
               child: DockSeluler(
                 aktif: shell.currentIndex,
+                perluKeputusanAnalisa: ref.watch(lencanaAnalisaProvider),
                 onPilih: (i) {
                   final aktif = i == shell.currentIndex;
                   // Ketuk tab aktif: kembali ke akar tab dan gulir ke atas.

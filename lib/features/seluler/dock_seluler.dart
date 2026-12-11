@@ -4,10 +4,12 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../core/seluler/lencana_tab.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'gulir_tab.dart' show tabAnalisa;
 
 /// Satu tab di dock, berurutan sesuai cabang router.
 const List<({String nama, JenisIkon ikon})> tabSeluler = [
@@ -20,13 +22,22 @@ const List<({String nama, JenisIkon ikon})> tabSeluler = [
 /// seperti di artboard 17; namanya tetap dibacakan pembaca layar.
 class DockSeluler extends StatelessWidget {
   /// Membuat dock.
-  const DockSeluler({required this.aktif, required this.onPilih, super.key});
+  const DockSeluler({
+    required this.aktif,
+    required this.onPilih,
+    this.perluKeputusanAnalisa,
+    super.key,
+  });
 
   /// Indeks tab aktif.
   final int aktif;
 
   /// Dipanggil saat sebuah tab diketuk.
   final ValueChanged<int> onPilih;
+
+  /// Banyak analisa yang perlu keputusan, untuk badge di tab Analisa. Null
+  /// bila belum terbaca; 0 dan null sama-sama tanpa badge.
+  final int? perluKeputusanAnalisa;
 
   static const double _isi = 8;
   static const double _sela = 6;
@@ -84,6 +95,7 @@ class DockSeluler extends StatelessWidget {
                   ikon: tabSeluler[i].ikon,
                   aktif: i == aktif,
                   pakaiLabel: pakaiLabel,
+                  lencana: i == tabAnalisa ? perluKeputusanAnalisa : null,
                   onTekan: () => onPilih(i),
                 ),
               ),
@@ -102,6 +114,7 @@ class _Tombol extends StatelessWidget {
     required this.aktif,
     required this.pakaiLabel,
     required this.onTekan,
+    this.lencana,
   });
 
   final String nama;
@@ -109,6 +122,7 @@ class _Tombol extends StatelessWidget {
   final bool aktif;
   final bool pakaiLabel;
   final VoidCallback onTekan;
+  final int? lencana;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +131,7 @@ class _Tombol extends StatelessWidget {
       container: true,
       button: true,
       selected: aktif,
-      label: nama,
+      label: labelTab(nama, lencana),
       excludeSemantics: true,
       onTap: onTekan,
       child: Material(
@@ -131,7 +145,11 @@ class _Tombol extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IkonSeluler(ikon, warna: warna),
+                _IkonBerlencana(
+                  ikon: ikon,
+                  warna: warna,
+                  teks: teksLencana(lencana),
+                ),
                 if (pakaiLabel) ...[
                   const SizedBox(width: 8),
                   Text(nama, style: DockSeluler._gaya(warna)),
@@ -141,6 +159,56 @@ class _Tombol extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Ikon tab dengan badge kunyit di pojok kanan atas. Teks badge tidak ikut
+/// skala teks sistem (ruangnya kecil); jumlahnya dibacakan lewat label tab.
+class _IkonBerlencana extends StatelessWidget {
+  const _IkonBerlencana({
+    required this.ikon,
+    required this.warna,
+    required this.teks,
+  });
+
+  final JenisIkon ikon;
+  final Color warna;
+  final String? teks;
+
+  @override
+  Widget build(BuildContext context) {
+    final gambar = IkonSeluler(ikon, warna: warna);
+    if (teks == null) return gambar;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        gambar,
+        Positioned(
+          top: -7,
+          right: -11,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: WarnaSeluler.kunyit,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: WarnaSeluler.dasar, width: 2),
+            ),
+            child: Text(
+              teks!,
+              textScaler: TextScaler.noScaling,
+              style: HurufSeluler.isi(
+                11,
+                berat: FontWeight.w800,
+                warna: WarnaSeluler.dasar,
+                tinggi: 1.1,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
