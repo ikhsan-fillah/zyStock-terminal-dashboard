@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Label pintasan tekan lama ikon app (UX1e). Pendek: maks sekitar 10 huruf. -->
+    <string name="pintasan_analisa_pendek">Analisa</string>
+    <string name="pintasan_analisa_panjang">Analisa swing</string>
+    <string name="pintasan_cari_pendek">Cari</string>
+    <string name="pintasan_cari_panjang">Cari saham</string>
+</resources>

@@ -92,6 +92,8 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
         'Ringkasan malam',
         description: 'Satu notifikasi per hari bursa, sekitar 22.00 WIB.',
         importance: Importance.defaultImportance,
+        // Titik di ikon app dari launcher (Android 8+): jangan dimatikan.
+        showBadge: true,
       );
 
   static const AndroidNotificationChannel _kanalSesi =
@@ -100,6 +102,7 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
         'Sesi login',
         description: 'Pemberitahuan bila harus masuk ulang.',
         importance: Importance.defaultImportance,
+        showBadge: true,
       );
 
   final FlutterLocalNotificationsPlugin _plugin;

@@ -4,6 +4,8 @@
 /// teknikal per saham, broker, dan prediksi (sama dengan desktop).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,8 +57,12 @@ import 'rute_seluler.dart';
 
 /// Tab Detail.
 class LayarDetailSeluler extends ConsumerStatefulWidget {
-  /// Membuat tab.
-  const LayarDetailSeluler({super.key});
+  /// Membuat tab. [bukaCari] membuka lembar Cari sekali (pintasan ikon app,
+  /// `/detail?cari=1`).
+  const LayarDetailSeluler({this.bukaCari = false, super.key});
+
+  /// Apakah lembar Cari dibuka begitu layar tampil.
+  final bool bukaCari;
 
   @override
   ConsumerState<LayarDetailSeluler> createState() => _LayarDetailState();
@@ -64,6 +70,28 @@ class LayarDetailSeluler extends ConsumerStatefulWidget {
 
 class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   final _kunciLebihDalam = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.bukaCari) _bukaCariDariPintasan();
+  }
+
+  @override
+  void didUpdateWidget(LayarDetailSeluler lama) {
+    super.didUpdateWidget(lama);
+    if (widget.bukaCari && !lama.bukaCari) _bukaCariDariPintasan();
+  }
+
+  /// Pintasan "Cari saham": buka lembar Cari, lalu bersihkan `?cari=1` dari
+  /// alamat supaya memakai pintasan itu lagi (alamat sama) tetap membukanya.
+  void _bukaCariDariPintasan() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.go(rutDetailSeluler);
+      unawaited(bukaLembarCari(context));
+    });
+  }
 
   /// Dari kartu ringkas: pilih Teknikal saham lalu gulir ke sana.
   void _lihatTeknikal() {
