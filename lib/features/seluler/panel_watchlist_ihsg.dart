@@ -39,20 +39,12 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
     if (daftar == null || daftar.isEmpty) {
       return [build(context, ref)];
     }
-    final kolom = teksBesar(context) ? 1 : 2;
     return [
       KepalaBagianIhsg(
         judul: 'Watchlist saya',
-        keterangan: '${daftar.length} saham, broker collect',
+        keterangan: _label(daftar.length),
       ),
-      for (var i = 0; i < daftar.length; i += kolom)
-        if (kolom == 1)
-          KartuSahamView(daftar[i])
-        else
-          DuaKolom(
-            kiri: KartuSahamView(daftar[i]),
-            kanan: i + 1 < daftar.length ? KartuSahamView(daftar[i + 1]) : null,
-          ),
+      ..._baris(context, daftar),
     ];
   }
 
@@ -70,39 +62,71 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
           : const KartuTunggu();
     } else if (daftar.isEmpty) {
       isi = const KartuKeadaan(
-        'Bagian ini hanya menampilkan saham watchlist yang ikut koleksi '
-        'broker. Aktifkan "broker collect" dari app laptop, lalu tarik ke '
-        'bawah untuk menyegarkan.',
-        judul: 'Belum ada saham broker collect',
+        'Bagian ini hanya menampilkan saham yang punya data broker. Saham '
+        'lain ada di Peta panas. Ubah daftar lewat terminal desktop, lalu '
+        'tarik ke bawah untuk menyegarkan.',
+        judul: 'Belum ada saham berdata broker',
       );
     } else {
-      final kolom = teksBesar(context) ? 1 : 2;
+      final baris = _baris(context, daftar);
       isi = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < daftar.length; i += kolom) ...[
+          for (var i = 0; i < baris.length; i++) ...[
             if (i > 0) const SizedBox(height: BentukSeluler.antarKartu),
-            if (kolom == 1)
-              KartuSahamView(daftar[i])
-            else
-              DuaKolom(
-                kiri: KartuSahamView(daftar[i]),
-                kanan: i + 1 < daftar.length
-                    ? KartuSahamView(daftar[i + 1])
-                    : null,
-              ),
+            baris[i],
           ],
         ],
       );
     }
     return BagianIhsg(
       judul: 'Watchlist saya',
-      keterangan: daftar == null
-          ? null
-          : '${daftar.length} saham, broker collect',
+      keterangan: daftar == null ? null : _label(daftar.length),
       child: isi,
     );
   }
+}
+
+/// Label jumlah di kepala bagian; N dari data (UX1a, PUTUSAN D11-1).
+String _label(int n) => '$n saham berdata broker';
+
+/// Keterangan di sel terakhir bila jumlah kartu ganjil (UX1a).
+const String _keteranganBroker =
+    'Hanya saham dengan data broker. Saham lain ada di Peta panas. '
+    'Ubah daftar lewat terminal desktop.';
+
+/// Baris kartu: dua kolom, atau satu kolom saat teks besar. Jumlah ganjil
+/// menyisakan sel terakhir (dua kolom) atau baris tambahan (satu kolom) untuk
+/// [_keteranganBroker]; jumlah genap tanpa keterangan.
+List<Widget> _baris(BuildContext context, List<String> daftar) {
+  final kolom = teksBesar(context) ? 1 : 2;
+  const catatan = _KeteranganBroker();
+  if (kolom == 1) {
+    return [
+      for (final k in daftar) KartuSahamView(k),
+      if (daftar.length.isOdd) catatan,
+    ];
+  }
+  return [
+    for (var i = 0; i < daftar.length; i += 2)
+      DuaKolom(
+        kiri: KartuSahamView(daftar[i]),
+        kanan: i + 1 < daftar.length ? KartuSahamView(daftar[i + 1]) : catatan,
+      ),
+  ];
+}
+
+/// Keterangan asal daftar; bukan kartu saham.
+class _KeteranganBroker extends StatelessWidget {
+  const _KeteranganBroker();
+
+  @override
+  Widget build(BuildContext context) => KartuSeluler(
+    child: Text(
+      _keteranganBroker,
+      style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+    ),
+  );
 }
 
 /// Teks status swing di kartu, atau null bila tidak ada yang ditulis.

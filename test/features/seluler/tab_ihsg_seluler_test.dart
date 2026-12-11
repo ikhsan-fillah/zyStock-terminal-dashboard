@@ -514,7 +514,7 @@ void main() {
       }
 
       await buka();
-      await gulirKe(tester, find.text('2 saham, broker collect'));
+      await gulirKe(tester, find.text('2 saham berdata broker'));
       await buka(galat: const SocketException('tidak ada jaringan'));
       expect(
         find.textContaining(RegExp(r'^OFFLINE · diambil ')),
