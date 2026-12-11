@@ -5,12 +5,15 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/saham_terpilih.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/seluler/riwayat_cari.dart';
 import '../../core/seluler/teks_ringkasan.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
+import '../../data/seluler/providers_seluler.dart' show riwayatCariProvider;
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -122,6 +125,16 @@ class _LembarCariState extends ConsumerState<LembarCari> {
 
     // Dibangun malas: universe bisa ratusan saham.
     final baris = <Widget Function()>[
+      // Kolom kosong: jalan pintas ke saham yang sering dibuka (UX1c).
+      if (cari.isEmpty) ...[
+        () => const _Judul('Watchlist saya'),
+        () => _ChipWatchlist(
+          kode: ref.watch(kodeWatchlistBrokerProvider).value ?? const [],
+          onPilih: _pilih,
+        ),
+        () => const _Judul('Terakhir dibuka'),
+        () => _RiwayatCari(onPilih: _pilih),
+      ],
       () => const _Judul('Disematkan'),
       () => _BarisIhsg(onPilih: () => _pilih(kodeIhsgYahoo)),
       () => _Judul('Watchlist$akhiran'),
@@ -297,6 +310,119 @@ class _Catatan extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 8),
     child: Text(teks, style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3)),
   );
+}
+
+/// Chip saham Watchlist saya (hanya yang berdata broker, UX1a).
+class _ChipWatchlist extends StatelessWidget {
+  const _ChipWatchlist({required this.kode, required this.onPilih});
+
+  final List<String> kode;
+  final ValueChanged<String> onPilih;
+
+  @override
+  Widget build(BuildContext context) {
+    if (kode.isEmpty) return const _Catatan('Tidak ada.');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final k in kode)
+            Semantics(
+              button: true,
+              label: 'Buka $k',
+              excludeSemantics: true,
+              onTap: () => onPilih(k),
+              child: Material(
+                color: WarnaSeluler.permukaan2,
+                borderRadius: BorderRadius.circular(24),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onPilih(k),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: 48,
+                      minWidth: 72,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        child: Text(
+                          k,
+                          style: HurufSeluler.isi(16, berat: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Terakhir dibuka": maksimal 5 saham dengan waktu relatif, dan tombol hapus.
+class _RiwayatCari extends ConsumerWidget {
+  const _RiwayatCari({required this.onPilih});
+
+  final ValueChanged<String> onPilih;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final riwayat = ref.watch(riwayatCariProvider);
+    final sekarang = ref.watch(waktuSekarangProvider);
+    if (riwayat.kosong) {
+      return const _Catatan('Belum ada saham yang dibuka.');
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final e in riwayat.entri)
+          Semantics(
+            container: true,
+            button: true,
+            label: '${e.kode}, dibuka ${teksWaktuRelatif(e.waktu, sekarang)}',
+            excludeSemantics: true,
+            onTap: () => onPilih(e.kode),
+            child: InkWell(
+              onTap: () => onPilih(e.kode),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(e.kode, style: HurufSeluler.judul(20)),
+                    ),
+                    Text(
+                      teksWaktuRelatif(e.waktu, sekarang),
+                      style: HurufSeluler.isi(13, warna: WarnaSeluler.teks2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: ref.read(riwayatCariProvider.notifier).hapusSemua,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: WarnaSeluler.teks2,
+            ),
+            child: Text(
+              'Hapus riwayat',
+              style: HurufSeluler.isi(14, berat: FontWeight.w700),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _BarisIhsg extends ConsumerWidget {

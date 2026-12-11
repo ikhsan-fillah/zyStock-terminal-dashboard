@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/format/format_tanggal.dart';
+import '../../core/seluler/riwayat_cari.dart';
 import '../../core/seluler/ringkasan_malam.dart';
 import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/jurnal/saring_jurnal.dart';
@@ -19,6 +20,9 @@ abstract final class KunciPengaturan {
 
   /// Saringan dan urutan riwayat jurnal (A10).
   static const String saringanJurnal = 'seluler.saringan_jurnal';
+
+  /// Lima saham terakhir dibuka lewat Cari, dengan waktunya (UX1c, 11 Des 2026).
+  static const String riwayatCari = 'seluler.riwayat_cari';
 
   /// Saklar per jenis notifikasi (A3).
   static const String notifRingkasanMalam = 'seluler.notif.ringkasan_malam';
@@ -77,6 +81,7 @@ abstract final class KunciPengaturan {
   static const Set<String> semua = {
     sahamTerakhir,
     saringanJurnal,
+    riwayatCari,
     notifRingkasanMalam,
     notifStatusSwing,
     notifMendekatiLevel,
@@ -229,6 +234,17 @@ class PengaturanSeluler {
       'naik': s.urut.naik,
     }),
   );
+
+  /// Riwayat Cari. Isi rusak dibaca sebagai kosong.
+  RiwayatCari get riwayatCari {
+    final teks = simpan.get(KunciPengaturan.riwayatCari);
+    return RiwayatCari.dariJson(teks is String ? teks : null);
+  }
+
+  /// Menyimpan riwayat Cari; riwayat kosong menghapus kuncinya.
+  Future<void> simpanRiwayatCari(RiwayatCari riwayat) => riwayat.kosong
+      ? simpan.remove(KunciPengaturan.riwayatCari)
+      : simpan.setString(KunciPengaturan.riwayatCari, riwayat.keJson());
 
   /// Membaca ulang dari penyimpanan: isolate latar menulis di belakang.
   Future<void> muatUlang() => simpan.reloadCache();

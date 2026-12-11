@@ -5,8 +5,10 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/saham_terpilih.dart';
 import '../../core/config/app_config.dart';
+import '../../core/seluler/riwayat_cari.dart';
 import '../repositories/harga_repository.dart';
 import '../repositories/harga_repository_contoh.dart';
 import '../repositories/harga_repository_live.dart';
@@ -83,6 +85,38 @@ final swingAsalProvider = Provider<SwingRepository>(
   (ref) => SwingRepositoryLive(ref.watch(supabaseClientProvider)),
 );
 
+/// Riwayat saham yang dibuka (UX1c): disimpan lokal lewat pengaturan, tidak
+/// ke server. Tanpa penyimpanan, riwayat hanya hidup selama app berjalan.
+class RiwayatCariNotifier extends Notifier<RiwayatCari> {
+  @override
+  RiwayatCari build() =>
+      ref.read(pengaturanSelulerProvider)?.riwayatCari ?? const RiwayatCari();
+
+  /// Mencatat [kode] sebagai baru dibuka. Gagal menyimpan tidak mengganggu.
+  void catat(String kode) {
+    final baru = state.tambah(kode, ref.read(waktuSekarangProvider));
+    if (identical(baru, state)) return;
+    state = baru;
+    _simpan(baru);
+  }
+
+  /// Menghapus seluruh riwayat.
+  void hapusSemua() {
+    state = state.hapusSemua();
+    _simpan(state);
+  }
+
+  void _simpan(RiwayatCari r) => ref
+      .read(pengaturanSelulerProvider)
+      ?.simpanRiwayatCari(r)
+      .catchError((Object _) {});
+}
+
+/// Riwayat Cari.
+final riwayatCariProvider = NotifierProvider<RiwayatCariNotifier, RiwayatCari>(
+  RiwayatCariNotifier.new,
+);
+
 /// Saham terpilih yang diingat antar pembukaan app.
 class SahamTerpilihSeluler extends SahamTerpilihNotifier {
   @override
@@ -92,6 +126,8 @@ class SahamTerpilihSeluler extends SahamTerpilihNotifier {
   @override
   void pilih(String kode) {
     super.pilih(kode);
+    // Detail saham dibuka dari mana pun (kartu, Cari, Analisa): masuk riwayat.
+    ref.read(riwayatCariProvider.notifier).catat(kode);
     // Gagal menyimpan pengaturan tidak boleh mengganggu pemilihan.
     ref
         .read(pengaturanSelulerProvider)

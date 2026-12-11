@@ -31,6 +31,8 @@ Future<void> keluarAkun(BuildContext context) async {
     () async => wadah.read(penjadwalLatarProvider)?.batalkan(),
     () async => wadah.read(pengirimNotifikasiProvider)?.hapusSemua(),
     () async => wadah.read(pengaturanSelulerProvider)?.lupakanRingkasan(),
+    // Riwayat Cari milik pengguna ini, bukan pengguna berikutnya (UX1c).
+    () async => wadah.read(riwayatCariProvider.notifier).hapusSemua(),
   ]) {
     try {
       await bereskan().timeout(const Duration(seconds: 3));

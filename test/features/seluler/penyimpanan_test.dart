@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:zystock/core/seluler/riwayat_cari.dart';
 import 'package:zystock/core/seluler/waktu_wib.dart';
 import 'package:zystock/data/seluler/cache_json.dart';
 import 'package:zystock/data/seluler/pengaturan_seluler.dart';
@@ -62,6 +63,40 @@ void main() {
         expect((await PengaturanSeluler.buka()).sahamTerakhir, 'BBCA');
       },
     );
+  });
+
+  group('riwayat Cari', () {
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+    });
+
+    test(
+      'disimpan dan dibaca lagi setelah dibuka; kosong menghapus kunci',
+      () async {
+        final p = await PengaturanSeluler.buka();
+        expect(p.riwayatCari.kosong, isTrue);
+
+        final r = const RiwayatCari()
+            .tambah('BBCA', DateTime.utc(2026, 12, 11, 9))
+            .tambah('CUAN', DateTime.utc(2026, 12, 11, 10));
+        await p.simpanRiwayatCari(r);
+        expect((await PengaturanSeluler.buka()).riwayatCari.kode, [
+          'CUAN',
+          'BBCA',
+        ]);
+
+        await p.simpanRiwayatCari(const RiwayatCari());
+        expect((await PengaturanSeluler.buka()).riwayatCari.kosong, isTrue);
+        expect(p.simpan.getString(KunciPengaturan.riwayatCari), isNull);
+      },
+    );
+
+    test('isi simpanan rusak dibaca kosong', () async {
+      final p = await PengaturanSeluler.buka();
+      await p.simpan.setString(KunciPengaturan.riwayatCari, '{rusak');
+      expect(p.riwayatCari.kosong, isTrue);
+    });
   });
 
   group('cache JSON', () {
