@@ -32,9 +32,16 @@ enum JenisGagal {
 /// Batas waktu ([TimeoutException]) bukan bukti HP tanpa jaringan: bisa saja
 /// server atau gerbangnya yang lambat (mis. 504), jadi masuk [JenisGagal.server]
 /// dan memakai tanda "GAGAL MEMPERBARUI" yang sudah ada (K-R3, 9 Des 2026).
+///
+/// [AuthRetryableFetchException] dari `gotrue` punya kode status hanya bila
+/// server menjawab 500 ke atas, mis. 504 saat menyegarkan token: itu galat
+/// server (REV13, 13 Des 2026). Tanpa kode status dianggap offline: permintaan
+/// tidak sampai, atau (jarang) jawaban 2xx yang isinya tidak bisa diurai.
 JenisGagal jenisGagal(Object galat) {
   // Diperiksa sebelum AuthException karena turunannya.
-  if (galat is AuthRetryableFetchException) return JenisGagal.offline;
+  if (galat is AuthRetryableFetchException) {
+    return galat.statusCode == null ? JenisGagal.offline : JenisGagal.server;
+  }
   if (galat is TimeoutException) return JenisGagal.server;
   if (galat is PostgrestException ||
       galat is AuthException ||

@@ -2,8 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthException, AuthRetryableFetchException, PostgrestException;
+    show
+        AuthClientOptions,
+        AuthException,
+        AuthFlowType,
+        AuthRetryableFetchException,
+        PostgrestException,
+        SupabaseClient;
 import 'package:zystock/core/swing/status_sentuh.dart';
 import 'package:zystock/data/models/json_helper.dart';
 import 'package:zystock/data/models/swing_analisa.dart';
@@ -14,6 +22,8 @@ import 'package:zystock/data/seluler/cache_json.dart';
 import 'package:zystock/data/seluler/codec_cache.dart';
 import 'package:zystock/data/seluler/lapisan_cache.dart';
 import 'package:zystock/data/seluler/repositori_cache.dart';
+import 'package:zystock/features/seluler/panel_broker_summary_hp.dart'
+    show pesanGagalBroker;
 
 import 'tiruan_seluler.dart';
 
@@ -160,7 +170,70 @@ void main() {
       jenisGagal(const PostgrestException(message: 'x', code: '504')),
       JenisGagal.server,
     );
+    // Penyegaran token dijawab server (REV13): ada kode status, bukan offline.
+    for (final kode in ['500', '502', '503', '504', '520']) {
+      expect(
+        jenisGagal(AuthRetryableFetchException(statusCode: kode)),
+        JenisGagal.server,
+        reason: kode,
+      );
+    }
   });
+
+  test(
+    'pesan panel broker: 5xx saat segarkan token bukan "tidak ada koneksi"',
+    () {
+      expect(
+        pesanGagalBroker(AuthRetryableFetchException(statusCode: '504')),
+        'Data broker gagal dibaca.',
+      );
+      expect(
+        pesanGagalBroker(AuthRetryableFetchException()),
+        'Tidak ada koneksi. Data broker tidak disimpan di HP.',
+      );
+    },
+  );
+
+  // Perbaikan REV13 bertumpu pada perilaku paket `gotrue`: kode status hanya
+  // diisi bila server menjawab. `getUser` memakai lapisan fetch yang sama
+  // dengan penyegaran token, tanpa pengulangan 12 detiknya.
+  test(
+    'galat asli gotrue: jawaban 5xx server, putus jaringan offline',
+    () async {
+      Future<Object> galatDari(
+        Future<http.Response> Function(http.Request) server,
+      ) async {
+        final klien = SupabaseClient(
+          'https://contoh.invalid',
+          'bukan-kunci',
+          authOptions: const AuthClientOptions(
+            authFlowType: AuthFlowType.implicit,
+            autoRefreshToken: false,
+          ),
+          httpClient: MockClient(server),
+        );
+        addTearDown(klien.dispose);
+        try {
+          await klien.auth.getUser('bukan-token');
+        } on Object catch (galat) {
+          return galat;
+        }
+        fail('getUser seharusnya gagal');
+      }
+
+      final gerbang = await galatDari(
+        (_) async => http.Response('<html>504 Gateway Time-out</html>', 504),
+      );
+      expect(gerbang, isA<AuthRetryableFetchException>());
+      expect(jenisGagal(gerbang), JenisGagal.server);
+
+      final putus = await galatDari(
+        (_) async => throw http.ClientException('putus'),
+      );
+      expect(putus, isA<AuthRetryableFetchException>());
+      expect(jenisGagal(putus), JenisGagal.offline);
+    },
+  );
 
   test(
     'server tiruan: tiap jenis galat dipetakan ke banner yang benar',
@@ -169,6 +242,11 @@ void main() {
       final kasus = <String, (Object, bool offline, bool server)>{
         'bar|AAA|250': (const SocketException('putus'), true, false),
         'bar|BBB|250': (AuthRetryableFetchException(), true, false),
+        'bar|FFF|250': (
+          AuthRetryableFetchException(statusCode: '504'),
+          false,
+          true,
+        ),
         'bar|CCC|250': (TimeoutException('lambat'), false, true),
         'bar|DDD|250': (
           const PostgrestException(message: 'gerbang', code: '504'),
