@@ -159,6 +159,11 @@ class _SkalaWilson extends StatelessWidget {
           warna: WarnaSeluler.dasar,
         );
         final faktor = MediaQuery.textScalerOf(context).scale(12) / 12;
+        // Jarak dari tepi kotak sampai tepi terjauh angkanya. Pada teks besar
+        // angkanya mengisi seluruh kotak, jadi "0" dan "100" harus mengalah
+        // lebih awal supaya tidak menempel.
+        final jangkau = math.min(kotak, kotak / 2 + 14 * faktor);
+        final sela = math.max(0.0, 4 * (faktor - 1));
         final ujung = HurufSeluler.isi(
           12,
           berat: FontWeight.w600,
@@ -206,9 +211,9 @@ class _SkalaWilson extends StatelessWidget {
                 ),
               ),
             ),
-            if (kiri + 6 >= 9 * faktor)
+            if (kiri + kotak - jangkau >= 9 * faktor + sela)
               Positioned(left: 0, top: 33, child: Text('0', style: ujung)),
-            if (kanan + 34 <= lebar - 22 * faktor)
+            if (kanan + jangkau <= lebar - 22 * faktor - sela)
               Positioned(right: 0, top: 33, child: Text('100', style: ujung)),
             label(kiri, bawah),
             label(kanan, atas),

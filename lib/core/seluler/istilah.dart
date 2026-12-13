@@ -1,5 +1,5 @@
 /// Isi "Penjelasan istilah" app HP (UX4b). Teks statis di app, tidak dari
-/// server. Murni Dart. Salinan dari artboard Istilah (11 Des 2026) dengan dua
+/// server. Murni Dart. Salinan dari artboard Istilah (11 Des 2026) dengan tiga
 /// penyesuaian yang dicatat di komentar masing-masing.
 library;
 
@@ -36,9 +36,11 @@ enum Istilah {
     Istilah.stochRsi =>
       'Mengukur posisi RSI di antara titik terendah dan tertingginya selama '
           '14 hari, lalu dihaluskan. Nilainya 0 sampai 100.',
+    // Pembanding ditulis dengan nama kolomnya, base_rate, sesuai aturan proyek
+    // (13 Des 2026). Kata "sekitar": nilainya berbeda tiap baris prediksi.
     Istilah.probUp =>
       'Peluang harga menyentuh batas atas lebih dulu sebelum batas bawah, '
-          'bukan peluang naik. Bandingkan dengan base rate 0,27, bukan 0,5.',
+          'bukan peluang naik. Bandingkan dengan base_rate sekitar 0,27.',
     Istilah.akumDist =>
       'A berarti kelompok broker net beli di rentang itu, D net jual, berapa '
           'pun besarnya. Disebut konsisten bila 7D dan 1M sama.',

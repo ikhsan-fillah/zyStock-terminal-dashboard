@@ -347,7 +347,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LembarIstilah), findsOneWidget);
       expect(find.text('prob_up'), findsOneWidget);
-      expect(find.textContaining('base rate 0,27'), findsOneWidget);
+      expect(find.textContaining('base_rate sekitar 0,27'), findsOneWidget);
       expect(find.text('Istilah lain'), findsOneWidget);
       // Istilah yang diketuk tidak diulang di daftar "lain".
       expect(find.text('Stoch RSI'), findsOneWidget);

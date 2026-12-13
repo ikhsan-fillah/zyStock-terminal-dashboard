@@ -424,4 +424,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // Data contoh di atas hanya satu keadaan; keadaan lain punya kartu, tag, dan
+  // banner sendiri.
+  final keadaan = <String, (Override Function(), Finder Function())>{
+    'basi': (
+      () =>
+          _isi(AsyncData(_data([_baris(StatusSentuh.slTersentuh)], basi: true))),
+      () => find.textContaining('Evaluasi terakhir 10 Nov'),
+    ),
+    'sebagian': (
+      () => _isi(AsyncData(_data([_baris(null)]))),
+      () => find.text('Status analisa belum diketahui.'),
+    ),
+    'kosong': (
+      () => _isi(AsyncData(_data(const []))),
+      () => find.text('Belum ada analisa swing'),
+    ),
+    'dimatikan': (
+      () => jurnalDimatikanProvider.overrideWithValue(true),
+      () => find.text('Jurnal dimatikan'),
+    ),
+    'galat': (
+      () => _isi(AsyncError(StateError('x'), StackTrace.empty)),
+      () => find.text('Jurnal gagal dibaca'),
+    ),
+  };
+  for (final MapEntry(:key, value: (ganti, penanda)) in keadaan.entries) {
+    testWidgets('Jurnal $key muat di 360 dp, teks 2x', (tester) async {
+      await _buka(
+        tester,
+        ukuran: const Size(360, 16000),
+        skala: 2,
+        overrides: [ganti()],
+      );
+      expect(penanda(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

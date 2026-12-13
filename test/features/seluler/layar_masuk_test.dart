@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/config/app_config.dart';
@@ -167,4 +169,35 @@ void main() {
       });
     }
   }
+
+  // Tiap pesan galat panjangnya berbeda; semuanya harus muat pada teks 2x.
+  for (final galat in GalatLogin.values) {
+    testWidgets('360 dp teks 2x, galat ${galat.name}: pesan tampil, tanpa '
+        'overflow', (tester) async {
+      await _pasang(
+        tester,
+        AuthTiruan(hasilMasuk: LoginGagal(galat)),
+        skalaTeks: 2,
+      );
+      await _isi(tester, 'a@contoh.invalid', 'x');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text(pesanGalatMasuk(galat)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('360 dp teks 2x, sedang memproses: tanpa overflow', (
+    tester,
+  ) async {
+    final auth = AuthTiruan()..tahan = Completer<void>();
+    await _pasang(tester, auth, skalaTeks: 2);
+    await _isi(tester, 'a@contoh.invalid', 'x');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(find.text('Memproses…'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    auth.tahan!.complete();
+    await tester.pumpAndSettle();
+  });
 }

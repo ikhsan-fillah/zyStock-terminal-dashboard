@@ -262,9 +262,9 @@ String namaStatus(FreshnessStatus status) => switch (status) {
   FreshnessStatus.dimatikan => 'Dimatikan',
 };
 
-/// Bentuk status: ● segar, ◐ sebagian, ◔ basi, ○ kosong dan dimatikan.
-/// Kanvas menggambar ⊘ untuk dimatikan, tetapi belum diputuskan, jadi tetap ○
-/// seperti kode desktop.
+/// Bentuk status: ● segar, ◐ sebagian, ◔ basi, ○ kosong, ⊘ dimatikan.
+/// ⊘ hanya di HP (PUTUSAN 7 Des 2026); getter `ikon` yang dipakai desktop
+/// tetap ○.
 class BentukStatus extends StatelessWidget {
   /// Membuat bentuk.
   const BentukStatus(this.status, {required this.warna, super.key});
@@ -311,9 +311,15 @@ class _PelukisStatus extends CustomPainter {
         canvas.drawArc(lingkaran, atas, 3.141592653589793, true, isi);
       case FreshnessStatus.basi:
         canvas.drawArc(lingkaran, atas, 1.5707963267948966, true, isi);
-      case FreshnessStatus.segar ||
-          FreshnessStatus.kosong ||
-          FreshnessStatus.dimatikan:
+      case FreshnessStatus.dimatikan:
+        // Garis miring "/" dari tepi ke tepi lingkaran: cos 45° x jari-jari.
+        const d = 5.6 * 0.7071067811865476;
+        canvas.drawLine(
+          pusat + const Offset(-d, d),
+          pusat + const Offset(d, -d),
+          garis,
+        );
+      case FreshnessStatus.segar || FreshnessStatus.kosong:
         break;
     }
   }
@@ -507,7 +513,13 @@ class ChipPil extends StatelessWidget {
       onTap: onTekan,
       child: Material(
         color: terpilih ? WarnaSeluler.lavender : latar,
-        shape: const StadiumBorder(),
+        // Radius tetap, bukan StadiumBorder: pil setinggi 48 tampak sama, tetapi
+        // chip yang melipat (teks besar) tidak terpotong lengkung.
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(BentukSeluler.sentuhMinimum / 2),
+          ),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTekan,
@@ -520,7 +532,10 @@ class ChipPil extends StatelessWidget {
               widthFactor: 1,
               heightFactor: 1,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

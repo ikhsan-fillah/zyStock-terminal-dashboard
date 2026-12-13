@@ -72,11 +72,11 @@ void main() {
       }
     });
 
-    test('prob_up bukan peluang naik dan dibanding base rate 0,27', () {
+    test('prob_up bukan peluang naik dan dibanding base_rate sekitar 0,27', () {
       final t = Istilah.probUp.penjelasan;
       expect(t, contains('menyentuh batas atas lebih dulu'));
       expect(t, contains('bukan peluang naik'));
-      expect(t, contains('base rate 0,27'));
+      expect(t, contains('Bandingkan dengan base_rate sekitar 0,27.'));
     });
 
     test('hanya Stoch RSI yang punya tiga zona', () {
