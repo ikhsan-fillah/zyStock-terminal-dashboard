@@ -8,6 +8,10 @@ import 'auth_repository.dart';
 /// Mengelompokkan galat saat login ke [GalatLogin]. Hanya memeriksa jenis dan
 /// kode galat, tidak pernah membaca atau mencetak pesan/kredensial.
 GalatLogin klasifikasiGalatLogin(Object galat) {
+  // `gotrue` mengisi kode status hanya bila server menjawab 500 ke atas.
+  if (galat is AuthRetryableFetchException && galat.statusCode != null) {
+    return GalatLogin.serverBermasalah;
+  }
   if (galat is AuthRetryableFetchException ||
       galat is SocketException ||
       galat is TimeoutException) {

@@ -20,6 +20,8 @@ String pesanGalatLogin(GalatLogin galat) => switch (galat) {
       GalatLogin.kredensialSalah => 'Email atau kata sandi salah.',
       GalatLogin.tidakAdaJaringan =>
         'Tidak ada koneksi ke server. Periksa internet Anda lalu coba lagi.',
+      GalatLogin.serverBermasalah =>
+        'Server sedang bermasalah. Coba lagi beberapa saat lagi.',
       GalatLogin.tidakTerduga => 'Terjadi kesalahan tak terduga. Coba lagi.',
     };
 

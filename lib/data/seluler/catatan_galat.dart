@@ -27,7 +27,10 @@ class CatatanGalat {
     String kode(String? k) =>
         k != null && RegExp(r'^[A-Za-z0-9_]{1,40}$').hasMatch(k) ? ' $k' : '';
     return switch (galat) {
-      AuthRetryableFetchException() => 'jaringan (auth)',
+      // Tanpa kode status: umumnya permintaan tidak sampai ke server.
+      AuthRetryableFetchException(statusCode: null) => 'jaringan (auth)',
+      AuthRetryableFetchException(:final statusCode) =>
+        'server (auth)${kode(statusCode)}',
       AuthException(:final code) => 'auth${kode(code)}',
       PostgrestException(:final code) => 'server${kode(code)}',
       SocketException() => 'jaringan',

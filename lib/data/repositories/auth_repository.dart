@@ -20,6 +20,9 @@ enum GalatLogin {
   /// Tidak ada koneksi ke server.
   tidakAdaJaringan,
 
+  /// Server menjawab, tetapi dengan galat 500 ke atas (mis. 504).
+  serverBermasalah,
+
   /// Galat lain yang tidak diduga.
   tidakTerduga,
 }
