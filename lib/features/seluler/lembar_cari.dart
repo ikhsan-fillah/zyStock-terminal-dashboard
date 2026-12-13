@@ -31,20 +31,22 @@ import 'komponen_ihsg.dart';
 const String pesanGagalMemeriksa = 'Gagal memeriksa data. Coba lagi.';
 
 /// Membuka lembar cari. Lembar ada di atas dock; tombol back menutupnya dulu.
-Future<void> bukaLembarCari(BuildContext context) => showModalBottomSheet<void>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: WarnaSeluler.permukaan,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(
-      top: Radius.circular(BentukSeluler.radiusHero),
-    ),
-  ),
-  builder: (_) =>
-      const FractionallySizedBox(heightFactor: 0.92, child: LembarCari()),
-);
+/// Hasilnya kode yang dipilih, atau null bila lembar ditutup tanpa memilih.
+Future<String?> bukaLembarCari(BuildContext context) =>
+    showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: WarnaSeluler.permukaan,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(BentukSeluler.radiusHero),
+        ),
+      ),
+      builder: (_) =>
+          const FractionallySizedBox(heightFactor: 0.92, child: LembarCari()),
+    );
 
 /// Isi lembar cari.
 class LembarCari extends ConsumerStatefulWidget {
@@ -69,8 +71,11 @@ class _LembarCariState extends ConsumerState<LembarCari> {
   String get _cari => _teks.text.trim().toUpperCase();
 
   void _pilih(String kode) {
+    // Lembar yang sedang menutup masih terpasang: jawaban server yang telat
+    // tidak boleh menutup halaman di bawahnya atau mengganti saham.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     ref.read(sahamTerpilihProvider.notifier).pilih(kode);
-    Navigator.of(context).pop();
+    Navigator.of(context).pop(kode);
   }
 
   void _berubah(String masukan) {

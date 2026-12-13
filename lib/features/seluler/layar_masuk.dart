@@ -12,6 +12,7 @@ import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
+import '../../ui/tema_seluler/logo_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'hiasan_candle.dart';
 
@@ -81,6 +82,13 @@ class _LayarMasukState extends ConsumerState<LayarMasuk> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Align: kolom ini meregangkan anaknya, logo harus tetap
+                    // persegi.
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: LogoSeluler(),
+                    ),
+                    const SizedBox(height: 16),
                     Semantics(
                       header: true,
                       child: Text(

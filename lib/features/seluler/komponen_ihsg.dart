@@ -122,7 +122,13 @@ class KepalaBagianIhsg extends StatelessWidget {
 /// Kartu tanpa data: "-", penjelasan, dan tombol coba lagi bila gagal.
 class KartuKeadaan extends StatelessWidget {
   /// Membuat kartu.
-  const KartuKeadaan(this.pesan, {this.judul, this.onCoba, super.key});
+  const KartuKeadaan(
+    this.pesan, {
+    this.judul,
+    this.onCoba,
+    this.aksi = const [],
+    super.key,
+  });
 
   /// Penjelasan.
   final String pesan;
@@ -132,6 +138,9 @@ class KartuKeadaan extends StatelessWidget {
 
   /// Mencoba lagi; null berarti tanpa tombol.
   final VoidCallback? onCoba;
+
+  /// Tombol jalan keluar di bawah penjelasan.
+  final List<Widget> aksi;
 
   @override
   Widget build(BuildContext context) => KartuSeluler(
@@ -147,6 +156,10 @@ class KartuKeadaan extends StatelessWidget {
         if (onCoba != null) ...[
           const SizedBox(height: 14),
           TombolPil(label: 'Coba lagi', ikon: JenisIkon.ulang, onTekan: onCoba),
+        ],
+        if (aksi.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Wrap(spacing: 8, runSpacing: 8, children: aksi),
         ],
       ],
     ),

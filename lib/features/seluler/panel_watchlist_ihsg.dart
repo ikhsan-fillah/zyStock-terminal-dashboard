@@ -14,6 +14,7 @@ import '../../core/status/freshness_status.dart';
 import '../../core/swing/status_sentuh.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
@@ -23,6 +24,7 @@ import 'data_tab_ihsg.dart';
 import 'grafik_ihsg.dart' show PelukisGaris;
 import 'halaman_tab.dart' show BagianBerbutir;
 import 'komponen_ihsg.dart';
+import 'lembar_cari.dart';
 import 'lembar_intip.dart';
 import 'rute_seluler.dart';
 
@@ -62,11 +64,27 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
             )
           : const KartuTunggu();
     } else if (daftar.isEmpty) {
-      isi = const KartuKeadaan(
-        'Bagian ini hanya menampilkan saham yang punya data broker. Saham '
-        'lain ada di Peta panas. Ubah daftar lewat terminal desktop, lalu '
-        'tarik ke bawah untuk menyegarkan.',
+      // Keadaan pertama kali (artboard 2, PUTUSAN 13 Des 2026). HP hanya
+      // membaca: tidak ada tombol tambah watchlist, hanya jalan ke saham lain.
+      // Menambah saham ke watchlist saja tidak cukup; tanda B yang menentukan.
+      isi = KartuKeadaan(
+        'Bagian ini hanya menampilkan saham yang ikut koleksi broker, yaitu '
+        'yang bertanda B di watchlist terminal desktop. Sesudah ditandai, '
+        'tarik ke bawah untuk menyegarkan. Saham lain ada di Peta panas.',
         judul: 'Belum ada saham berdata broker',
+        aksi: [
+          TombolPil(
+            label: 'Buka Cari',
+            ikon: JenisIkon.cari,
+            onTekan: () => _cariSaham(context),
+          ),
+          TombolPil(
+            label: 'Buka Peta panas',
+            latar: WarnaSeluler.permukaan2,
+            teks: WarnaSeluler.teks,
+            onTekan: () => context.go(rutPetaPanasSeluler),
+          ),
+        ],
       );
     } else {
       final baris = _baris(context, daftar);
@@ -86,6 +104,13 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
       child: isi,
     );
   }
+}
+
+/// Lembar Cari dari tab IHSG. Lembar hanya mengganti saham terpilih, jadi
+/// sesudah memilih pindah ke Detail; ditutup tanpa memilih tetap di IHSG.
+Future<void> _cariSaham(BuildContext context) async {
+  final kode = await bukaLembarCari(context);
+  if (kode != null && context.mounted) context.go(rutDetailSeluler);
 }
 
 /// Label jumlah di kepala bagian; N dari data (UX1a, PUTUSAN D11-1).

@@ -9,6 +9,8 @@ import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/seluler/layar_ihsg_seluler.dart';
 import 'package:zystock/features/seluler/layar_masuk.dart';
 import 'package:zystock/bersama/pembaru_live.dart';
+import 'package:zystock/ui/tema_seluler/logo_seluler.dart';
+import 'package:zystock/ui/tema_seluler/warna_seluler.dart';
 
 import '../shell/fake_auth.dart';
 import 'pasang_seluler.dart';
@@ -59,6 +61,60 @@ void main() {
     expect(find.text('Riset pribadi'), findsOneWidget);
     expect(find.text('Data akhir hari'), findsOneWidget);
     expect(find.byType(LayarIhsgSeluler), findsNothing);
+  });
+
+  testWidgets('logo Z naik 64 dp tampil di atas judul Masuk', (tester) async {
+    final semantik = tester.ensureSemantics();
+    await _pasang(tester, AuthTiruan());
+
+    expect(find.bySemanticsLabel('Logo zyStock'), findsOneWidget);
+    final logo = find.byType(LogoSeluler);
+    // Kolom induk meregangkan anaknya; logo harus tetap persegi.
+    expect(tester.getSize(logo), const Size(64, 64));
+    // Judul "Masuk" muncul sebelum tombol "Masuk" di pohon.
+    expect(
+      tester.getRect(logo).bottom,
+      lessThanOrEqualTo(tester.getRect(find.text('Masuk').first).top),
+    );
+    // Ubin lavender, pembesaran seperti SVG logo, lalu dua garis. Kotak batas
+    // dan panjang garis mengunci titik-titiknya ke aset.
+    bool garis(
+      Symbol metode,
+      List<dynamic> argumen,
+      Rect batas,
+      double panjang,
+    ) {
+      if (metode != #drawPath) return false;
+      final jalur = argumen[0] as Path;
+      final cat = argumen[1] as Paint;
+      final total = jalur.computeMetrics().fold<double>(
+        0,
+        (j, m) => j + m.length,
+      );
+      return jalur.getBounds() == batas &&
+          (total - panjang).abs() < 0.1 &&
+          cat.color.toARGB32() == WarnaSeluler.dasar.toARGB32() &&
+          cat.strokeWidth == 10 &&
+          cat.strokeCap == StrokeCap.round;
+    }
+
+    expect(
+      logo,
+      paints
+        ..rrect(color: WarnaSeluler.lavender)
+        ..translate(x: 54, y: 53)
+        ..scale(x: 1.36)
+        ..translate(x: -54, y: -53)
+        // M28,34 H68 L30,72 H56 L80,50
+        ..something(
+          (m, a) => garis(m, a, const Rect.fromLTRB(28, 34, 80, 72), 152.3),
+        )
+        // M66,50 H80 V64
+        ..something(
+          (m, a) => garis(m, a, const Rect.fromLTRB(66, 50, 80, 64), 28),
+        ),
+    );
+    semantik.dispose();
   });
 
   testWidgets('tombol Masuk mati sampai kedua kolom terisi', (tester) async {
