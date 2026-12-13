@@ -4,12 +4,12 @@ library;
 import '../berita/hari_bursa.dart';
 import '../berita/libur_bursa.dart';
 
-/// Pemeriksaan mulai 21.30 WIB (server mengevaluasi swing pada jam itu).
-/// Satuan: menit sejak tengah malam WIB.
-const int menitMulaiPeriksa = 21 * 60 + 30;
+/// Pemeriksaan mulai 21.45 WIB: server menghitung sinyal 21.05 dan status
+/// swing 21.30 WIB. Satuan: menit sejak tengah malam WIB.
+const int menitMulaiPeriksa = 21 * 60 + 45;
 
-/// Sejak 22.30 WIB ringkasan dikirim walau data hari itu belum lengkap.
-const int menitBatasTunggu = 22 * 60 + 30;
+/// Sejak 22.15 WIB ringkasan dikirim walau data hari itu belum lengkap.
+const int menitBatasTunggu = 22 * 60 + 15;
 
 /// Mengapa pemeriksaan tidak dilanjutkan.
 enum AlasanLewati {
@@ -19,7 +19,7 @@ enum AlasanLewati {
   /// Sabtu, Minggu, atau libur bursa.
   bukanHariBursa,
 
-  /// Sebelum 21.30 WIB.
+  /// Sebelum 21.45 WIB.
   belumWaktunya,
 
   /// Ringkasan tanggal bursa itu sudah dibuat.
@@ -38,7 +38,7 @@ class JadwalRingkasan {
   /// Tanggal kalender WIB saat diperiksa (tanggal UTC tanpa jam).
   final DateTime tanggal;
 
-  /// Sudah 22.30 WIB atau lebih.
+  /// Sudah 22.15 WIB atau lebih.
   final bool lewatBatasTunggu;
 
   /// Null berarti ringkasan boleh disusun.

@@ -272,15 +272,15 @@ void main() {
     expect(r.tersimpan, hasLength(2));
   });
 
-  test('data belum masuk: menunggu sampai 22.30, lalu menyebutnya', () async {
+  test('data belum masuk: menunggu sampai 22.15, lalu menyebutnya', () async {
     final r = await _rig();
     r.ringkasan.hargaSampai = DateTime.utc(2026, 12, 3);
 
-    expect(await r.jalankan(_wib(22, 0)), HasilPeriksa.menungguData);
+    expect(await r.jalankan(_wib(22, 14)), HasilPeriksa.menungguData);
     expect(r.notifikasi.terkirim, isEmpty);
     expect(r.tersimpan, isEmpty);
 
-    expect(await r.jalankan(_wib(22, 30)), HasilPeriksa.terkirim);
+    expect(await r.jalankan(_wib(22, 15)), HasilPeriksa.terkirim);
     expect(
       kalimatBelumMasuk(r.notifikasi.terkirim.single),
       'Data Jum, 4 Des belum lengkap: harga',
@@ -298,7 +298,7 @@ void main() {
     r.swing.barTerakhir = DateTime.utc(2026, 12, 3);
 
     expect(await r.jalankan(_wib(22, 0)), HasilPeriksa.menungguData);
-    expect(await r.jalankan(_wib(22, 30)), HasilPeriksa.terkirim);
+    expect(await r.jalankan(_wib(22, 15)), HasilPeriksa.terkirim);
     expect(
       kalimatBelumMasuk(r.tersimpan.single),
       'Data Jum, 4 Des belum lengkap: status swing',
@@ -333,7 +333,7 @@ void main() {
     r.orbit.galat = const SocketException('putus');
 
     expect(await r.jalankan(_wib(22, 0)), HasilPeriksa.menungguData);
-    expect(await r.jalankan(_wib(22, 30)), HasilPeriksa.terkirim);
+    expect(await r.jalankan(_wib(22, 15)), HasilPeriksa.terkirim);
     expect(
       kalimatBelumMasuk(r.tersimpan.single),
       'Data Jum, 4 Des belum lengkap: angka harian',

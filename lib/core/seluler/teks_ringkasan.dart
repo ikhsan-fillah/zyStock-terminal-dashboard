@@ -60,8 +60,21 @@ String kalimatBroker(ButirRingkasan b) =>
     '${b.kelompok} kini konsisten '
     '${b.arah == ArahKelompok.akum ? 'akumulasi' : 'distribusi'}';
 
-/// Potongan singkat per saham, mis. "MMIX batal" atau "BBCA 1,6% ke TP1".
+/// Potongan singkat per saham, mis. "MMIX batal", "BBCA 1,6% ke TP1", atau
+/// "CUAN perhatian baru". Soal level lebih dulu; perhatian satu potongan per
+/// saham, rinciannya ada di teks lengkap.
 List<String> potonganHal(RingkasanMalam r) => [
+  ..._potonganLevel(r),
+  for (final kode in {
+    for (final b
+        in r.bagian[BagianRingkasan.perhatian] ?? const <ButirRingkasan>[])
+      b.kode,
+  })
+    '$kode perhatian baru',
+];
+
+/// Potongan soal level swing: status, mendekati, dan akan kedaluwarsa.
+List<String> _potonganLevel(RingkasanMalam r) => [
   for (final b in r.bagian[BagianRingkasan.status] ?? const <ButirRingkasan>[])
     '${b.kode} ${_statusKalimat(b.ke)}',
   for (final b
@@ -118,7 +131,11 @@ String judulRingkasan(RingkasanMalam r) {
   if (statusKosong) return 'Ringkasan pertama';
   // Saklar status mati: perubahan tidak dinilai, jangan disebut "tidak ada".
   if (!r.bagian.containsKey(BagianRingkasan.status)) {
-    return 'Tidak ada hal baru';
+    // USULAN: baris singkat notifikasi menyebut perhatian baru, jadi judulnya
+    // tidak boleh berkata tidak ada hal baru.
+    final adaPerhatian =
+        r.bagian[BagianRingkasan.perhatian]?.isNotEmpty ?? false;
+    return adaPerhatian ? 'Perhatian baru' : 'Tidak ada hal baru';
   }
   return 'Tidak ada perubahan status';
 }
@@ -154,6 +171,7 @@ String pengantarRingkasan(RingkasanMalam r) {
   RingkasanMalam r,
 ) {
   final potongan = potonganHal(r);
+  final level = _potonganLevel(r);
   final tanggal = 'data ${tanggalData(r.tanggal)}';
   final belum = kalimatBelumMasuk(r);
   final keputusan = r.jumlahPerluKeputusan;
@@ -169,8 +187,8 @@ String pengantarRingkasan(RingkasanMalam r) {
       : belum ?? '$tanpaHal ($tanggal)';
 
   final panjang = [
-    ...potongan.take(5),
-    if (potongan.length > 5) 'dan ${potongan.length - 5} lainnya',
+    ...level.take(5),
+    if (level.length > 5) 'dan ${level.length - 5} lainnya',
     for (final b
         in r.bagian[BagianRingkasan.bigRitel] ?? const <ButirRingkasan>[])
       '${b.kode}: ${kalimatBroker(b)}',

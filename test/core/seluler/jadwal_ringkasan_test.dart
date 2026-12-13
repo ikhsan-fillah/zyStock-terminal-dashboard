@@ -8,18 +8,18 @@ DateTime wib(int y, int m, int d, int jam, int menit) =>
 void main() {
   group('periksaJadwal', () {
     // Jumat 4 Des 2026.
-    test('21.29 WIB belum waktunya, 21.30 WIB jalan', () {
-      final sebelum = periksaJadwal(wib(2026, 12, 4, 21, 29));
+    test('21.44 WIB belum waktunya, 21.45 WIB jalan', () {
+      final sebelum = periksaJadwal(wib(2026, 12, 4, 21, 44));
       expect(sebelum.lewati, AlasanLewati.belumWaktunya);
-      final pas = periksaJadwal(wib(2026, 12, 4, 21, 30));
+      final pas = periksaJadwal(wib(2026, 12, 4, 21, 45));
       expect(pas.jalan, isTrue);
       expect(pas.tanggal, DateTime.utc(2026, 12, 4));
       expect(pas.lewatBatasTunggu, isFalse);
     });
 
-    test('batas tunggu mulai 22.30 WIB', () {
-      expect(periksaJadwal(wib(2026, 12, 4, 22, 29)).lewatBatasTunggu, isFalse);
-      expect(periksaJadwal(wib(2026, 12, 4, 22, 30)).lewatBatasTunggu, isTrue);
+    test('batas tunggu mulai 22.15 WIB', () {
+      expect(periksaJadwal(wib(2026, 12, 4, 22, 14)).lewatBatasTunggu, isFalse);
+      expect(periksaJadwal(wib(2026, 12, 4, 22, 15)).lewatBatasTunggu, isTrue);
     });
 
     test('memakai WIB, bukan zona HP: 15.00 UTC adalah 22.00 WIB', () {

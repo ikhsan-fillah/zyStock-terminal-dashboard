@@ -549,7 +549,7 @@ class _KartuKosong extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Dibuat sesudah 21.30 WIB pada hari bursa, dan butuh koneksi.',
+          'Dibuat sesudah 21.45 WIB pada hari bursa, dan butuh koneksi.',
           style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
         ),
       ],

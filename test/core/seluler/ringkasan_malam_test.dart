@@ -331,6 +331,92 @@ void main() {
       );
     });
 
+    test('status level yang berubah muncul di baris singkat', () {
+      final r = susun(
+        sebelum: const KeadaanMalam(
+          status: {'1': 'menunggu_entry'},
+          idAnalisa: {'1'},
+        ),
+        analisa: [analisa('1', 'MMIX', StatusSentuh.batalSebelumEntry)],
+      ).ringkasan;
+      expect(teksNotifikasi(r).singkat, 'MMIX batal');
+    });
+
+    test('hanya perhatian: baris singkat menyebut saham, sekali saja', () {
+      final r = susun(
+        sebelum: const KeadaanMalam(perhatian: {'MMIX': {}}),
+        saham: const [
+          SahamPantau(
+            kode: 'MMIX',
+            angkaTerbaru: true,
+            perhatian: {JenisPerhatianBaru.stochAtas, JenisPerhatianBaru.naik4},
+          ),
+        ],
+      ).ringkasan;
+      final t = teksNotifikasi(r);
+
+      expect(t.singkat, 'MMIX perhatian baru');
+      // Teks lengkap tetap memakai rincian, tanpa baris pendek tambahan.
+      expect(
+        t.panjang,
+        startsWith(
+          'MMIX: ${JenisPerhatianBaru.stochAtas.teks}\n'
+          'MMIX: ${JenisPerhatianBaru.naik4.teks}\n',
+        ),
+      );
+      expect(t.panjang, isNot(contains('perhatian baru')));
+    });
+
+    test('baris singkat tetap tiga potongan, soal level lebih dulu', () {
+      final r = susun(
+        sebelum: const KeadaanMalam(
+          status: {'1': 'menunggu_entry', '2': 'menunggu_entry'},
+          idAnalisa: {'1', '2'},
+          perhatian: {'CUAN': {}, 'COCO': {}},
+        ),
+        analisa: [
+          analisa('1', 'MMIX', StatusSentuh.batalSebelumEntry),
+          analisa('2', 'BBCA', StatusSentuh.entryTersentuh),
+        ],
+        saham: const [
+          SahamPantau(
+            kode: 'CUAN',
+            angkaTerbaru: true,
+            perhatian: {JenisPerhatianBaru.naik4},
+          ),
+          SahamPantau(
+            kode: 'COCO',
+            angkaTerbaru: true,
+            perhatian: {JenisPerhatianBaru.turun4},
+          ),
+        ],
+      ).ringkasan;
+      final t = teksNotifikasi(r);
+
+      expect(
+        t.singkat,
+        'MMIX batal, BBCA masuk zona entry, CUAN perhatian baru',
+      );
+      expect(t.panjang, isNot(contains('lainnya')));
+    });
+
+    test('saklar status mati: judul tidak membantah perhatian baru', () {
+      final r = susun(
+        aktif: {...semuaBagian}..remove(BagianRingkasan.status),
+        sebelum: const KeadaanMalam(perhatian: {'CUAN': {}}),
+        saham: const [
+          SahamPantau(
+            kode: 'CUAN',
+            angkaTerbaru: true,
+            perhatian: {JenisPerhatianBaru.stochAtas},
+          ),
+        ],
+      ).ringkasan;
+      final t = teksNotifikasi(r);
+      expect(t.judul, 'Ringkasan malam: perhatian baru');
+      expect(t.singkat, 'CUAN perhatian baru');
+    });
+
     test('saklar mati: bagian tidak disimpan, kesegaran tidak ditulis', () {
       final r = susun(aktif: {BagianRingkasan.status}).ringkasan;
       expect(r.bagian.keys, [BagianRingkasan.status]);

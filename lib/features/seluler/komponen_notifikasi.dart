@@ -157,7 +157,7 @@ class _PenjelasanIzin extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Sekitar 22.00 WIB, satu notifikasi: status level swing yang '
+            '21.45-22.15 WIB, satu notifikasi: status level swing yang '
             'berubah, saham yang mendekati level, dan kesegaran data. Tidak '
             'ada notifikasi per kejadian.',
             style: HurufSeluler.isi(15, warna: WarnaSeluler.dasar),

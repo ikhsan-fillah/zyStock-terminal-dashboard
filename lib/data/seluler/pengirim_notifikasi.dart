@@ -90,7 +90,7 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
       AndroidNotificationChannel(
         'ringkasan_malam',
         'Ringkasan malam',
-        description: 'Satu notifikasi per hari bursa, sekitar 22.00 WIB.',
+        description: 'Satu notifikasi per hari bursa, 21.45-22.15 WIB.',
         importance: Importance.defaultImportance,
         // Titik di ikon app dari launcher (Android 8+): jangan dimatikan.
         showBadge: true,

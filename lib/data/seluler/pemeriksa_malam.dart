@@ -115,7 +115,7 @@ enum HasilPeriksa {
   /// Gagal membaca atau menyimpan; coba lagi.
   cobaLagi,
 
-  /// Data hari itu belum lengkap dan belum 22.30.
+  /// Data hari itu belum lengkap dan belum 22.15.
   menungguData,
 
   /// Ringkasan dibuat dan notifikasi dikirim.

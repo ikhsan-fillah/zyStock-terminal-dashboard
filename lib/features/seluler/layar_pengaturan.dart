@@ -97,10 +97,7 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
     final akun = ref.read(authRepositoryProvider).sesiSaatIni?.userId;
     if (cache == null || akun == null) return null;
     final waktu = [
-      for (final k in [
-        KunciCache.statusSwing,
-        KunciCache.bar(kodeIhsgYahoo),
-      ])
+      for (final k in [KunciCache.statusSwing, KunciCache.bar(kodeIhsgYahoo)])
         ?cache.baca(akun, k)?.diambilPada,
     ]..sort();
     return waktu.lastOrNull;
@@ -172,7 +169,7 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
                             ),
                           ),
                           Text(
-                            'Tiap hari bursa, sekitar 22.00 WIB',
+                            'Tiap hari bursa, 21.45-22.15 WIB',
                             style: HurufSeluler.isi(
                               15,
                               warna: WarnaSeluler.dasar,

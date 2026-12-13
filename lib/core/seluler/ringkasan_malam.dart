@@ -289,7 +289,7 @@ class KesegaranRingkasan {
       statusSwing == FreshnessStatus.basi ||
       statusSwing == FreshnessStatus.sebagian;
 
-  /// Data yang ditunggu sampai 22.30: harga, evaluasi swing, broker, dan
+  /// Data yang ditunggu sampai 22.15: harga, evaluasi swing, broker, dan
   /// angka harian.
   bool get dataUtamaMasuk =>
       !hargaBelumLengkap &&
