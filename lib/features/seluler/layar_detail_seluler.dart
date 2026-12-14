@@ -37,6 +37,7 @@ import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import 'data_detail.dart';
 import 'data_ihsg_seluler.dart';
+import 'data_permintaan_hp.dart';
 import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
 import 'data_teknikal_hp.dart';
 import 'halaman_tab.dart';
@@ -53,6 +54,7 @@ import 'panel_berita_saham_hp.dart';
 import 'panel_big_ritel_hp.dart';
 import 'panel_broker_summary_hp.dart';
 import 'panel_flow_hp.dart';
+import 'panel_minta_analisa_hp.dart';
 import 'panel_ml_hp.dart';
 import 'panel_net_harian_hp.dart';
 import 'panel_teknikal_ringkas_hp.dart';
@@ -412,6 +414,14 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
             child: swing != null
                 ? StripSwing(swing: swing, tutup: ringkasan?.tutup)
                 : KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
+          ),
+        if (!isIndeks(kode) &&
+            ref.watch(permintaanAnalisaRepositoryProvider) != null)
+          PanelMintaAnalisaHp(
+            key: ValueKey('minta-$kode'),
+            kode: kode,
+            adaAnalisa: swing != null,
+            ringkasan: ringkasan,
           ),
         if (!isIndeks(kode)) ...[
           KeyedSubtree(

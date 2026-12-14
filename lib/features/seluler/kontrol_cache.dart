@@ -15,6 +15,7 @@ import '../berita/data_berita.dart';
 import '../detail/broker/data_broker.dart';
 import '../detail/broker_flow/data_broker_flow.dart';
 import 'data_flow_hp.dart';
+import 'data_permintaan_hp.dart';
 import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider;
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import '../swing/data_swing.dart';
@@ -152,6 +153,7 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(watchlistProvider);
   wadah.invalidate(swingDasarProvider);
   wadah.invalidate(swingStatusDasarProvider);
+  wadah.invalidate(permintaanAnalisaProvider);
   wadah.invalidate(dataDetailProvider);
   _buangDataBrokerDanMl(wadah);
   _buangDataTabIhsg(wadah);

@@ -28,6 +28,7 @@ import 'aksi_kepala.dart';
 import 'data_analisa_hp.dart';
 import 'data_detail.dart';
 import 'data_jurnal_hp.dart';
+import 'data_permintaan_hp.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
 import 'komponen_analisa_hp.dart';
@@ -36,6 +37,7 @@ import 'kontrol_cache.dart';
 import 'layar_jurnal_hp.dart';
 import 'layar_rincian_hp.dart';
 import 'lembar_analisa_hp.dart';
+import 'panel_minta_analisa_hp.dart';
 
 /// Tab Analisa.
 class LayarAnalisaSeluler extends ConsumerStatefulWidget {
@@ -156,6 +158,7 @@ class _DaftarAnalisa extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final daftar = ref.watch(daftarAnalisaHpProvider);
     final status = ref.watch(swingStatusDasarProvider);
+    final bisaMinta = ref.watch(permintaanAnalisaRepositoryProvider) != null;
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
     final d = daftar.value;
@@ -179,8 +182,10 @@ class _DaftarAnalisa extends ConsumerWidget {
       else if (d == null)
         const KartuTunggu(tinggi: 320)
       else if (d.saham == 0)
-        const KartuKeadaan(
-          'Belum ada analisa swing. Analisa baru dibuat di laptop.',
+        KartuKeadaan(
+          bisaMinta
+              ? 'Belum ada analisa swing. Minta analisa dari tab Detail.'
+              : 'Belum ada analisa swing. Analisa baru dibuat di laptop.',
           judul: 'Belum ada analisa',
         )
       else ...[
@@ -229,12 +234,14 @@ class _DaftarAnalisa extends ConsumerWidget {
               for (final b in d.lainnya.take(maksBarisAnalisa)) _Baris(b),
             ]),
           ),
-        Text(
-          'Analisa baru dibuat di laptop. Di HP hanya dibaca.',
-          textAlign: TextAlign.center,
-          style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
-        ),
+        if (!bisaMinta)
+          Text(
+            'Analisa baru dibuat di laptop. Di HP hanya dibaca.',
+            textAlign: TextAlign.center,
+            style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+          ),
       ],
+      if (bisaMinta) const BagianPermintaanHp(),
     ];
 
     return HalamanTab(

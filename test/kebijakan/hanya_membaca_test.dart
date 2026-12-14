@@ -18,12 +18,21 @@ import 'package:flutter_test/flutter_test.dart';
 /// `.insert(` dan `.update(`, tetapi HANYA pada tabel `watchlist` (literal
 /// `'watchlist'` atau `WatchlistItem.tabel`). `.delete(`, `.upsert(`, dan
 /// `.rpc(` tetap dilarang di sana: aplikasi hanya menambah dan menonaktifkan.
+///
+/// Pengecualian kedua (USULAN, menunggu persetujuan Ikhsan; analisa otomatis
+/// dari HP, 14 Des 2026): `permintaan_analisa_repository.dart` boleh `.insert(`
+/// dan `.update(` pada tabel `permintaan_analisa`, dan hanya berkas itu yang
+/// boleh memanggil Edge Function, khusus `analisa-swing`.
 final RegExp _fromKlien = RegExp(r'(?:\b[a-z_]\w*|\))\s*\.from\(');
 
 /// Rantai tulis: `.from(<tabel>) ... .insert|update|upsert|delete(`.
 final RegExp _rantaiTulis = RegExp(
     r'(?:\b[a-z_]\w*|\))\s*\.from\(\s*([^)]*?)\s*\)([^;]*?)\.(insert|update|upsert|delete)\(',
     dotAll: true);
+
+final RegExp _panggilFungsi = RegExp(
+  r'\.functions\s*\.invoke\(\s*([^,)]*)',
+);
 
 const Set<String> _tabelBolehDitulis = {"'watchlist'", 'WatchlistItem.tabel'};
 
@@ -32,6 +41,9 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
   final j = jalur.replaceAll('\\', '/');
   final boleh = RegExp(r'lib/data/repositories/watchlist_[^/]*$').hasMatch(j);
   final dalamRepositori = j.contains('lib/data/repositories/');
+  final antrean = j.endsWith(
+    'lib/data/repositories/permintaan_analisa_repository.dart',
+  );
 
   // Buang komentar baris agar contoh di dokumentasi tidak terhitung.
   final kode = sumber
@@ -51,12 +63,24 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
   for (final m in _rantaiTulis.allMatches(kode)) {
     final tabel = m.group(1)!.trim();
     final metode = m.group(3)!;
+    if (antrean &&
+        tabel == "'permintaan_analisa'" &&
+        (metode == 'insert' || metode == 'update')) {
+      continue;
+    }
     if (!boleh) {
       hasil.add('$j: rantai .from(...) memanggil insert/update/upsert/delete');
     } else if (metode == 'delete') {
       hasil.add('$j: .delete( dilarang (hanya nonaktifkan, bukan hapus)');
     } else if (metode != 'upsert' && !_tabelBolehDitulis.contains(tabel)) {
       hasil.add('$j: .$metode( hanya boleh pada tabel watchlist, bukan $tabel');
+    }
+  }
+  // Edge Function bisa menulis, jadi pemanggilannya dibatasi seperti rantai
+  // tulis.
+  for (final m in _panggilFungsi.allMatches(kode)) {
+    if (!antrean || m.group(1) != "'analisa-swing'") {
+      hasil.add('$j: functions.invoke(${m.group(1)}) dilarang');
     }
   }
   return hasil;
@@ -196,6 +220,45 @@ final baru = await c.from('watchlist').insert({'ticker': k}).select('ticker');
       expect(
           temukanPelanggaran('lib/data/repositories/data_watchlist.dart', s),
           isNotEmpty);
+    });
+  });
+
+  group('pengecualian antrean analisa', () {
+    const berkas = 'lib/data/repositories/permintaan_analisa_repository.dart';
+
+    test('insert, update, dan analisa-swing di berkas antrean: lolos', () {
+      const s = '''
+await c.from('permintaan_analisa').insert({'ticker': k});
+await c.from('permintaan_analisa').update({'status': 'batal'}).eq('id', id);
+await c.functions.invoke('analisa-swing', body: {'id': id});
+''';
+      expect(temukanPelanggaran(berkas, s), isEmpty);
+    });
+
+    test('tabel lain, delete, upsert, rpc, dan fungsi lain: ditolak', () {
+      for (final s in [
+        "await c.from('swing_analisa').insert({'a': 1});",
+        "await c.from('watchlist').insert({'a': 1});",
+        "await c.from('permintaan_analisa').delete().eq('a', 1);",
+        "await c.from('permintaan_analisa').upsert({'a': 1});",
+        "await c.rpc('f');",
+        "await c.functions.invoke('fungsi-lain');",
+      ]) {
+        expect(temukanPelanggaran(berkas, s), isNotEmpty, reason: s);
+      }
+    });
+
+    test('berkas lain tidak ikut mendapat pengecualian', () {
+      for (final s in [
+        "await c.from('permintaan_analisa').insert({'ticker': k});",
+        "await c.functions.invoke('analisa-swing', body: {'id': id});",
+      ]) {
+        expect(
+          temukanPelanggaran('lib/data/repositories/a.dart', s),
+          isNotEmpty,
+          reason: s,
+        );
+      }
     });
   });
 
