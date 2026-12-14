@@ -81,6 +81,12 @@ abstract final class KunciPengaturan {
   /// Tanggal ringkasan yang terakhir dibuka (titik di ikon lonceng).
   static const String ringkasanDibaca = 'seluler.notif.ringkasan_dibaca';
 
+  /// Id permintaan analisa yang hasilnya harus diberitahukan.
+  static const String analisaDitunggu = 'seluler.analisa.ditunggu';
+
+  /// Saklar "Beri tahu saat selesai", bawaan menyala.
+  static const String analisaBeriTahu = 'seluler.analisa.beri_tahu';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -104,6 +110,8 @@ abstract final class KunciPengaturan {
     notifSesiBerakhir,
     notifPemeriksaanTerakhir,
     ringkasanDibaca,
+    analisaDitunggu,
+    analisaBeriTahu,
   };
 }
 
@@ -359,7 +367,35 @@ class PengaturanSeluler {
     await simpan.remove(KunciPengaturan.notifTerakhirDiberitahu);
     await simpan.remove(KunciPengaturan.ringkasanDibaca);
     await simpan.remove(KunciPengaturan.notifSesiBerakhir);
+    await simpan.remove(KunciPengaturan.analisaDitunggu);
   }
+
+  /// Saklar "Beri tahu saat selesai".
+  bool get analisaBeriTahu =>
+      simpan.get(KunciPengaturan.analisaBeriTahu) != false;
+
+  /// Mengingat saklar "Beri tahu saat selesai".
+  Future<void> aturAnalisaBeriTahu(bool nilai) =>
+      simpan.setBool(KunciPengaturan.analisaBeriTahu, nilai);
+
+  /// Permintaan yang hasilnya masih ditunggu.
+  Set<String> get analisaDitunggu {
+    final v = simpan.get(KunciPengaturan.analisaDitunggu);
+    return v is List ? v.whereType<String>().toSet() : <String>{};
+  }
+
+  /// Menambah permintaan yang ditunggu.
+  Future<void> tungguAnalisa(String id) => simpan.setStringList(
+    KunciPengaturan.analisaDitunggu,
+    [...analisaDitunggu, id],
+  );
+
+  /// Membuang yang sudah diberitahukan. Dibaca ulang supaya id yang ditambah
+  /// sementara itu tidak ikut hilang.
+  Future<void> selesaiMenunggu(Set<String> id) => simpan.setStringList(
+    KunciPengaturan.analisaDitunggu,
+    [...analisaDitunggu.difference(id)],
+  );
 
   /// Izin notifikasi sudah pernah ditanyakan.
   bool get izinDitanya => _bool(KunciPengaturan.izinNotifDitanya);

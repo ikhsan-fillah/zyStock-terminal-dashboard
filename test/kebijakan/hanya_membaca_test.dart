@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// `'watchlist'` atau `WatchlistItem.tabel`). `.delete(`, `.upsert(`, dan
 /// `.rpc(` tetap dilarang di sana: aplikasi hanya menambah dan menonaktifkan.
 ///
-/// Pengecualian kedua (USULAN, menunggu persetujuan Ikhsan; analisa otomatis
+/// Pengecualian kedua (PUTUSAN Ikhsan 14 Des 2026; analisa otomatis
 /// dari HP, 14 Des 2026): `permintaan_analisa_repository.dart` boleh `.insert(`
 /// dan `.update(` pada tabel `permintaan_analisa`, dan hanya berkas itu yang
 /// boleh memanggil Edge Function, khusus `analisa-swing`.

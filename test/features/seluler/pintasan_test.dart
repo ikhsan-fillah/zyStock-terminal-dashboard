@@ -65,7 +65,7 @@ void main() {
 
   test('kanal notifikasi tidak mematikan badge ikon app', () {
     final kode = _baca('lib/data/seluler/pengirim_notifikasi.dart');
-    expect(RegExp('showBadge: true').allMatches(kode).length, 2);
+    expect(RegExp('showBadge: true').allMatches(kode).length, 3);
     expect(kode, isNot(contains('showBadge: false')));
   });
 

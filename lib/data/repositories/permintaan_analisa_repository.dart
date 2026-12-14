@@ -1,8 +1,8 @@
 /// Antrean analisa otomatis dari HP. Satu-satunya tulisan app HP ke server
 /// (permintaan Ikhsan 14 Des 2026): menambah baris `permintaan_analisa`
 /// (hanya kolom `ticker`), membatalkannya selagi antre, dan memanggil Edge
-/// Function `analisa-swing` dengan sesi login. Teks pengecualian aturan b di
-/// CLAUDE.md masih USULAN sampai disetujui.
+/// Function `analisa-swing` dengan sesi login. Pengecualian aturan b di
+/// CLAUDE.md: PUTUSAN Ikhsan 14 Des 2026.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,10 +12,13 @@ import '../models/permintaan_analisa.dart';
 /// Permintaan tidak terkirim; [pesan] boleh ditampilkan apa adanya.
 class KirimGagal implements Exception {
   /// Membuat galat.
-  const KirimGagal(this.pesan);
+  const KirimGagal(this.pesan, {this.sudahBerjalan = false});
 
   /// Penjelasan untuk pengguna.
   final String pesan;
+
+  /// Saham ini sudah punya permintaan aktif.
+  final bool sudahBerjalan;
 
   @override
   String toString() => pesan;
@@ -26,8 +29,9 @@ abstract interface class PermintaanAnalisaRepository {
   /// Permintaan milik sendiri sejak [sejak], terbaru dulu.
   Future<List<PermintaanAnalisa>> terbaru(DateTime sejak);
 
-  /// Mengantrekan [ticker] lalu membangunkan server. Melempar [KirimGagal].
-  Future<void> kirim(String ticker);
+  /// Mengantrekan [ticker] lalu membangunkan server; hasilnya id permintaan.
+  /// Melempar [KirimGagal].
+  Future<String> kirim(String ticker);
 
   /// Membatalkan permintaan yang masih antre; yang sudah berjalan dibiarkan.
   Future<void> batalkan(String id);
@@ -46,16 +50,19 @@ class PermintaanAnalisaRepositoryLive implements PermintaanAnalisaRepository {
   Future<List<PermintaanAnalisa>> terbaru(DateTime sejak) async {
     final baris = await _klien
         .from('permintaan_analisa')
-        .select('id,ticker,status,tahap,dibuat,alasan,tanpa_kuota,durasi_ms')
+        .select(
+          'id,ticker,status,tahap,dibuat,alasan,tanpa_kuota,durasi_ms,'
+          'token_input,token_output,swing_analisa_id',
+        )
         .gte('dibuat', sejak.toUtc().toIso8601String())
         .order('dibuat', ascending: false)
-        .limit(50)
+        .limit(300)
         .timeout(_batasWaktu);
     return [for (final b in baris) ?PermintaanAnalisa.dariJson(b)];
   }
 
   @override
-  Future<void> kirim(String ticker) async {
+  Future<String> kirim(String ticker) async {
     final String id;
     try {
       final baris = await _klien
@@ -68,7 +75,10 @@ class PermintaanAnalisaRepositoryLive implements PermintaanAnalisaRepository {
     } on PostgrestException catch (e) {
       // 23505 = indeks unik "satu permintaan aktif per saham".
       if (e.code == '23505') {
-        throw KirimGagal('$ticker sedang dianalisa. Tunggu hasilnya.');
+        throw KirimGagal(
+          '$ticker sedang dianalisa. Tunggu hasilnya.',
+          sudahBerjalan: true,
+        );
       }
       // Pemicu batas harian di server.
       if (e.code == 'P0001') {
@@ -101,6 +111,7 @@ class PermintaanAnalisaRepositoryLive implements PermintaanAnalisaRepository {
         'lagi bila tidak berjalan.',
       );
     }
+    return id;
   }
 
   @override

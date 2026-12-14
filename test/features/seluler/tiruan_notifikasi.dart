@@ -34,6 +34,15 @@ class PengirimTiruan implements PengirimNotifikasi {
   @override
   Future<void> masukUlang() async => masuk++;
 
+  final List<({String kode, String judul, String isi})> analisaTerkirim = [];
+
+  @override
+  Future<void> analisa(
+    String kode, {
+    required String judul,
+    required String isi,
+  }) async => analisaTerkirim.add((kode: kode, judul: judul, isi: isi));
+
   @override
   Future<void> hapusSemua() async => dihapus++;
 
@@ -58,4 +67,10 @@ class PenjadwalTiruan implements PenjadwalLatar {
 
   @override
   Future<void> ujiSekarang() async => catatan.add('uji');
+
+  @override
+  Future<void> pantauAnalisa() async => catatan.add('pantau analisa');
+
+  @override
+  Future<void> batalkanPantauAnalisa() async => catatan.add('batal pantau');
 }

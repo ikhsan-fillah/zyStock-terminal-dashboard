@@ -14,6 +14,7 @@ import 'package:workmanager/workmanager.dart';
 import '../../core/config/app_config.dart';
 import 'cache_json.dart';
 import 'catatan_galat.dart';
+import 'pantau_analisa.dart';
 import 'penanda_keluar.dart';
 import 'pengaturan_seluler.dart';
 import 'pengirim_notifikasi.dart';
@@ -22,6 +23,7 @@ import 'sesi_latar.dart';
 
 const String _tugasBerkala = 'zystock.ringkasan_malam';
 const String _tugasUji = 'zystock.uji_ringkasan';
+const String _tugasAnalisa = 'zystock.analisa';
 
 /// Berkas di folder dukungan app yang dipakai app dan isolate latar.
 class BerkasSeluler {
@@ -52,6 +54,17 @@ void pengarahTugasLatar() {
       final berkas = BerkasSeluler(await getApplicationSupportDirectory());
       catatan = berkas.catatan;
       final config = AppConfig.dariLingkungan();
+      if (tugas == _tugasAnalisa) {
+        // False = masih berjalan: WorkManager mengulang dengan jeda.
+        final tuntas = await pantauAnalisaLatar(
+          pengaturan: await PengaturanSeluler.buka(),
+          notifikasi: PengirimNotifikasiAndroid(),
+          bukaSesi: () => bukaSesiLatar(config),
+          sekarang: DateTime.now(),
+        );
+        beriTahuIsolateUtama();
+        return tuntas;
+      }
       final hasil = await PemeriksaMalam(
         pengaturan: await PengaturanSeluler.buka(),
         cache: berkas.cache,
@@ -79,6 +92,12 @@ abstract interface class PenjadwalLatar {
 
   /// Menjalankan satu pemeriksaan uji di isolate latar (build debug).
   Future<void> ujiSekarang();
+
+  /// Memeriksa permintaan analisa beberapa menit lagi, walau app ditutup.
+  Future<void> pantauAnalisa();
+
+  /// Membatalkan pemeriksaan analisa.
+  Future<void> batalkanPantauAnalisa();
 }
 
 /// Implementasi WorkManager.
@@ -111,6 +130,26 @@ class PenjadwalWorkManager implements PenjadwalLatar {
   Future<void> batalkan() async {
     await _siapkan();
     await Workmanager().cancelByUniqueName(_tugasBerkala);
+  }
+
+  @override
+  Future<void> pantauAnalisa() async {
+    await _siapkan();
+    await Workmanager().registerOneOffTask(
+      _tugasAnalisa,
+      _tugasAnalisa,
+      initialDelay: const Duration(minutes: 3),
+      constraints: _adaJaringan,
+      existingWorkPolicy: ExistingWorkPolicy.replace,
+      backoffPolicy: BackoffPolicy.linear,
+      backoffPolicyDelay: const Duration(minutes: 1),
+    );
+  }
+
+  @override
+  Future<void> batalkanPantauAnalisa() async {
+    await _siapkan();
+    await Workmanager().cancelByUniqueName(_tugasAnalisa);
   }
 
   @override

@@ -412,7 +412,15 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           KeyedSubtree(
             key: _kunciBagian[BagianLompat.analisa],
             child: swing != null
-                ? StripSwing(swing: swing, tutup: ringkasan?.tutup)
+                ? StripSwing(
+                    swing: swing,
+                    tutup: ringkasan?.tutup,
+                    baru:
+                        swing.analisa.id != null &&
+                        ref.watch(permintaanAnalisaRepositoryProvider) !=
+                            null &&
+                        swing.analisa.id == idAnalisaBaru(ref, kode),
+                  )
                 : KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
           ),
         if (!isIndeks(kode) &&
@@ -420,8 +428,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           PanelMintaAnalisaHp(
             key: ValueKey('minta-$kode'),
             kode: kode,
-            adaAnalisa: swing != null,
-            ringkasan: ringkasan,
+            swing: swing,
           ),
         if (!isIndeks(kode)) ...[
           KeyedSubtree(
@@ -691,7 +698,15 @@ class KepalaSaham extends StatelessWidget {
 /// Strip analisa swing (kunyit); ketuk membuka Rincian.
 class StripSwing extends ConsumerWidget {
   /// Membuat strip.
-  const StripSwing({required this.swing, required this.tutup, super.key});
+  const StripSwing({
+    required this.swing,
+    required this.tutup,
+    this.baru = false,
+    super.key,
+  });
+
+  /// Hasil permintaan analisa yang baru selesai.
+  final bool baru;
 
   /// Analisa dan statusnya.
   final SwingDetail swing;
@@ -733,14 +748,26 @@ class StripSwing extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Analisa swing, ${a.tanggal.day} '
-                      '${namaBulanSingkat(a.tanggal.month)}',
-                      style: HurufSeluler.isi(
-                        15,
-                        berat: FontWeight.w700,
-                        warna: WarnaSeluler.dasar,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'Analisa swing, ${a.tanggal.day} '
+                          '${namaBulanSingkat(a.tanggal.month)}',
+                          style: HurufSeluler.isi(
+                            15,
+                            berat: FontWeight.w700,
+                            warna: WarnaSeluler.dasar,
+                          ),
+                        ),
+                        if (baru)
+                          const TagSeluler(
+                            'Baru',
+                            latar: WarnaSeluler.dasar,
+                            warna: WarnaSeluler.kunyit,
+                          ),
+                      ],
                     ),
                     Row(
                       children: [

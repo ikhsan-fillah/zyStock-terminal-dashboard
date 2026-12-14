@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/core/seluler/analisa_otomatis.dart';
 import 'package:zystock/data/models/permintaan_analisa.dart';
 import 'package:zystock/data/repositories/permintaan_analisa_repository.dart';
 import 'package:zystock/features/seluler/data_permintaan_hp.dart';
@@ -23,11 +24,12 @@ class _Antrean implements PermintaanAnalisaRepository {
   Future<List<PermintaanAnalisa>> terbaru(DateTime sejak) async => [...baris];
 
   @override
-  Future<void> kirim(String ticker) async {
+  Future<String> kirim(String ticker) async {
     final g = galat;
     if (g != null) throw g;
     dikirim.add(ticker);
     baris.insert(0, _p(ticker, StatusPermintaan.antre, id: 'baru'));
+    return 'baru';
   }
 
   @override
@@ -153,6 +155,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('0 dari 5'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Kirim permintaan'));
     await tester.tap(find.text('Kirim permintaan'));
     await tester.pumpAndSettle();
     final kode = antrean.dikirim.single;
@@ -168,8 +171,8 @@ void main() {
       ),
     ];
     await _pantau(tester);
-    // Judul kartu dan baris tahapnya.
-    expect(find.text('Claude menganalisa'), findsNWidgets(2));
+    expect(find.text('Claude sedang menganalisa'), findsOneWidget);
+    expect(find.text('Claude menganalisa'), findsOneWidget);
     expect(find.text('Batalkan'), findsNothing);
 
     antrean.baris = [
@@ -183,7 +186,9 @@ void main() {
     await _pantau(tester);
     await tester.pumpAndSettle();
     expect(find.textContaining('urutan level salah'), findsOneWidget);
-    await _gulirKe(tester, _tombolMinta);
+    // Satu tombol saja: "Coba lagi" menggantikan tombol minta.
+    await _gulirKe(tester, find.text('Coba lagi'));
+    expect(_tombolMinta, findsNothing);
   });
 
   testWidgets('batalkan selagi antre', (tester) async {
@@ -204,6 +209,7 @@ void main() {
     await _gulirKe(tester, tombol);
     await tester.tap(tombol);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Kirim permintaan'));
     await tester.tap(find.text('Kirim permintaan'));
     await tester.pumpAndSettle();
     expect(find.text('Server tidak terjangkau.'), findsOneWidget);
@@ -232,7 +238,7 @@ void main() {
       await tester.pumpAndSettle();
       await _gulirKe(tester, find.text('Minta analisa saham lain'));
       expect(find.text('Permintaan analisa'), findsOneWidget);
-      expect(find.textContaining('sudah ada analisa'), findsOneWidget);
+      expect(find.text('sudah ada'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -28,6 +28,7 @@ import 'aksi_kepala.dart';
 import 'data_analisa_hp.dart';
 import 'data_detail.dart';
 import 'data_jurnal_hp.dart';
+import 'daftar_permintaan_hp.dart';
 import 'data_permintaan_hp.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
@@ -37,7 +38,6 @@ import 'kontrol_cache.dart';
 import 'layar_jurnal_hp.dart';
 import 'layar_rincian_hp.dart';
 import 'lembar_analisa_hp.dart';
-import 'panel_minta_analisa_hp.dart';
 
 /// Tab Analisa.
 class LayarAnalisaSeluler extends ConsumerStatefulWidget {
@@ -203,7 +203,20 @@ class _DaftarAnalisa extends ConsumerWidget {
             tampil: maksBarisAnalisa,
             lembar: DaftarLembar.perlu,
             child: _Kartu([
-              for (final b in d.perlu.take(maksBarisAnalisa)) _Baris(b),
+              for (final b in d.perlu.take(maksBarisAnalisa))
+                if (bisaMinta)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Baris(b),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                        child: TombolAnalisaUlang(b.analisa.ticker),
+                      ),
+                    ],
+                  )
+                else
+                  _Baris(b),
             ]),
           ),
         if (d.berjalan.isNotEmpty)

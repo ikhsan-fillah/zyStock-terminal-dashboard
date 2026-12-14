@@ -78,6 +78,37 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
       children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      _pilihan.label,
+                      style: HurufSeluler.judul(24),
+                    ),
+                  ),
+                  Text(
+                    _keteranganLembar(_pilihan),
+                    style: HurufSeluler.isi(14, warna: WarnaSeluler.teks2),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TombolBulat(
+              ikon: JenisIkon.silang,
+              label: 'Tutup',
+              latar: WarnaSeluler.permukaan2,
+              onTekan: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -113,10 +144,24 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
               pembuka: widget.pembuka,
             ),
           ],
+        const SizedBox(height: 12),
+        Text(
+          'Ketuk saham untuk membuka Rincian analisa. Tahan untuk intip, sama '
+          'seperti di tab IHSG.',
+          style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+        ),
       ],
     );
   }
 }
+
+String _keteranganLembar(DaftarLembar p) => switch (p) {
+  DaftarLembar.perlu =>
+    'Rencana yang sudah berakhir dan menunggu keputusanmu.',
+  DaftarLembar.aktif => 'Rencana yang masih berjalan.',
+  DaftarLembar.mendekati => 'Harga 2% atau kurang dari zona entry, SL, atau TP.',
+  DaftarLembar.tanpaStatus => 'Analisa yang statusnya belum tercatat.',
+};
 
 /// Satu saham di lembar: kode, arah, harga dan jarak ke level, tag, chevron.
 class _BarisLembar extends ConsumerWidget {

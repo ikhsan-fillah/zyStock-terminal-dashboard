@@ -26,6 +26,15 @@ class BisukanSaham extends TujuanNotifikasi {
   final String kode;
 }
 
+/// Notifikasi analisa otomatis [kode] ditekan.
+class BukaAnalisa extends TujuanNotifikasi {
+  /// Membuat tujuan.
+  const BukaAnalisa(this.kode);
+
+  /// Kode saham.
+  final String kode;
+}
+
 /// Notifikasi sesi berakhir ditekan.
 class BukaMasuk extends TujuanNotifikasi {
   /// Membuat tujuan.
@@ -36,10 +45,15 @@ const String _muatanRingkasan = 'ringkasan';
 const String _muatanMasuk = 'masuk';
 const String _aksiBuka = 'buka';
 const String _awalanBisu = 'bisu:';
+const String _awalanAnalisa = 'analisa:';
 
 /// Menerjemahkan ketukan notifikasi; null bila muatannya tidak dikenal.
 TujuanNotifikasi? tujuanDari(String? muatan, String? aksi) {
   if (muatan == _muatanMasuk) return const BukaMasuk();
+  if (muatan != null && muatan.startsWith(_awalanAnalisa)) {
+    final kode = muatan.substring(_awalanAnalisa.length);
+    return RegExp(r'^[A-Z]{4}$').hasMatch(kode) ? BukaAnalisa(kode) : null;
+  }
   if (muatan != _muatanRingkasan) return null;
   if (aksi != null && aksi.startsWith(_awalanBisu)) {
     final kode = aksi.substring(_awalanBisu.length);
@@ -64,6 +78,9 @@ abstract interface class PengirimNotifikasi {
 
   /// Notifikasi sesi berakhir.
   Future<void> masukUlang();
+
+  /// Notifikasi hasil analisa otomatis [kode]. Satu per saham.
+  Future<void> analisa(String kode, {required String judul, required String isi});
 
   /// Menghapus notifikasi yang masih tampil (keluar akun).
   Future<void> hapusSemua();
@@ -105,6 +122,19 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
         showBadge: true,
       );
 
+  static const AndroidNotificationChannel _kanalAnalisa =
+      AndroidNotificationChannel(
+        'analisa_otomatis',
+        'Analisa Claude',
+        description: 'Saat permintaan analisa selesai atau gagal.',
+        importance: Importance.high,
+        showBadge: true,
+      );
+
+  /// Id tetap per saham, jauh dari id lain: 4 huruf sebagai bilangan basis 26.
+  static int _idAnalisa(String kode) =>
+      kode.codeUnits.fold(0, (n, c) => n * 26 + (c - 65) % 26) + 1000;
+
   final FlutterLocalNotificationsPlugin _plugin;
   void Function(TujuanNotifikasi)? _saatDitekan;
   Future<void>? _siap;
@@ -126,6 +156,7 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
     );
     await _android?.createNotificationChannel(_kanalRingkasan);
     await _android?.createNotificationChannel(_kanalSesi);
+    await _android?.createNotificationChannel(_kanalAnalisa);
   }();
 
   @override
@@ -203,6 +234,32 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
         ),
       ),
       payload: _muatanMasuk,
+    );
+  }
+
+  @override
+  Future<void> analisa(
+    String kode, {
+    required String judul,
+    required String isi,
+  }) async {
+    await _siapkan();
+    await _plugin.show(
+      id: _idAnalisa(kode),
+      title: judul,
+      body: isi,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kanalAnalisa.id,
+          _kanalAnalisa.name,
+          channelDescription: _kanalAnalisa.description,
+          importance: Importance.high,
+          priority: Priority.high,
+          onlyAlertOnce: true,
+          styleInformation: BigTextStyleInformation(isi, contentTitle: judul),
+        ),
+      ),
+      payload: '$_awalanAnalisa$kode',
     );
   }
 

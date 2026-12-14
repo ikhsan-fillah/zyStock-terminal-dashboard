@@ -5,6 +5,8 @@
 /// Lembar atau dialog yang terbuka ditutup lebih dulu oleh Navigator.
 library;
 
+import '../../bersama/saham_terpilih.dart';
+import 'data_permintaan_hp.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -49,6 +51,10 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     super.initState();
     _wadah = ProviderScope.containerOf(context, listen: false);
     WidgetsBinding.instance.addObserver(this);
+    // Antrean analisa tetap dipantau walau pengguna pindah tab.
+    if (ref.read(permintaanAnalisaRepositoryProvider) != null) {
+      ref.listenManual(permintaanAnalisaProvider, (_, _) {});
+    }
     // Dipasang sebelum isi tab dibangun, supaya hasil pertama tidak terlewat.
     _cacheBaru = ref
         .read(lapisanCacheProvider)
@@ -88,9 +94,15 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     }
   }
 
-  /// Ketukan notifikasi: buka Ringkasan, dan bisukan bila diminta.
+  /// Ketukan notifikasi: buka Ringkasan, dan bisukan bila diminta. Notifikasi
+  /// analisa membuka saham itu di Detail.
   void _ikuti(TujuanNotifikasi tujuan) {
     if (!mounted || tujuan is BukaMasuk) return;
+    if (tujuan is BukaAnalisa) {
+      ref.read(sahamTerpilihProvider.notifier).pilih(tujuan.kode);
+      GoRouter.of(context).go(rutDetailSeluler);
+      return;
+    }
     if (tujuan is BisukanSaham) {
       unawaited(
         ref.read(notifikasiProvider.notifier).aturBisu(tujuan.kode, bisu: true),

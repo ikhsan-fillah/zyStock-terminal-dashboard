@@ -10,7 +10,7 @@ const String versiFlutter = '3.47.5';
 
 /// Versi aplikasi (sama dengan `version` di pubspec.yaml, tanpa nomor build).
 /// Uji `versi_build_test.dart` membandingkannya dengan pubspec.
-const String versiAplikasi = '0.2.0';
+const String versiAplikasi = '0.9.0';
 
 /// Versi Dart yang menjalankan aplikasi (bagian angka dari `Platform.version`).
 String get versiDart => Platform.version.split(' ').first;

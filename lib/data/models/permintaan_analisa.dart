@@ -28,6 +28,9 @@ class PermintaanAnalisa {
     this.alasan,
     this.tanpaKuota = false,
     this.durasiMs,
+    this.tokenInput,
+    this.tokenOutput,
+    this.analisaId,
   });
 
   /// Baris dari server, atau null bila bentuknya tidak dikenal.
@@ -51,6 +54,9 @@ class PermintaanAnalisa {
       alasan: j['alasan'] as String?,
       tanpaKuota: j['tanpa_kuota'] == true,
       durasiMs: (j['durasi_ms'] as num?)?.toInt(),
+      tokenInput: (j['token_input'] as num?)?.toInt(),
+      tokenOutput: (j['token_output'] as num?)?.toInt(),
+      analisaId: j['swing_analisa_id'] as String?,
     );
   }
 
@@ -77,6 +83,15 @@ class PermintaanAnalisa {
 
   /// Lama proses di server.
   final int? durasiMs;
+
+  /// Token masuk yang dilaporkan penyedia.
+  final int? tokenInput;
+
+  /// Token keluar.
+  final int? tokenOutput;
+
+  /// Baris `swing_analisa` hasilnya, bila selesai.
+  final String? analisaId;
 
   /// Masih antre atau berjalan.
   bool get aktif =>
