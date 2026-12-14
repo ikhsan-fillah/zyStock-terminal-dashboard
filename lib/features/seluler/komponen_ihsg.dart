@@ -30,6 +30,7 @@ class BagianIhsg extends StatelessWidget {
     required this.child,
     this.keterangan,
     this.status,
+    this.aksi,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class BagianIhsg extends StatelessWidget {
 
   /// Keterangan kecil, mis. tanggal data (R21).
   final String? keterangan;
+
+  /// Tombol di kanan judul, menggantikan keterangan dan status.
+  final Widget? aksi;
 
   /// Status data bagian.
   final FreshnessStatus? status;
@@ -49,7 +53,12 @@ class BagianIhsg extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      KepalaBagianIhsg(judul: judul, keterangan: keterangan, status: status),
+      KepalaBagianIhsg(
+        judul: judul,
+        keterangan: keterangan,
+        status: status,
+        aksi: aksi,
+      ),
       const SizedBox(height: BentukSeluler.antarKartu),
       child,
     ],
@@ -65,6 +74,7 @@ class KepalaBagianIhsg extends StatelessWidget {
     required this.judul,
     this.keterangan,
     this.status,
+    this.aksi,
     super.key,
   });
 
@@ -73,6 +83,9 @@ class KepalaBagianIhsg extends StatelessWidget {
 
   /// Keterangan kecil.
   final String? keterangan;
+
+  /// Tombol di kanan judul, menggantikan keterangan dan status.
+  final Widget? aksi;
 
   /// Status data bagian.
   final FreshnessStatus? status;
@@ -98,7 +111,9 @@ class KepalaBagianIhsg extends StatelessWidget {
             style: HurufSeluler.judul(24, berat: FontWeight.w700),
           ),
         ),
-        if (keterangan != null || s != null)
+        if (aksi != null)
+          aksi!
+        else if (keterangan != null || s != null)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [

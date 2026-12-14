@@ -5,12 +5,14 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/seluler/ringkasan_malam.dart' show levelTerdekat;
 import '../../core/swing/status_sentuh.dart';
 import '../../core/swing/umur_analisa.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/models/swing_status.dart';
 import '../swing/data_swing.dart';
 import '../utama/chart/data_chart.dart';
+import 'data_detail.dart' show pantauDetail;
 
 /// Satu analisa di daftar atau riwayat.
 class BarisAnalisaHp {
@@ -37,6 +39,27 @@ class BarisAnalisaHp {
   };
 }
 
+/// Daftar yang bisa dibuka di lembar tab Analisa.
+enum DaftarLembar {
+  /// Kartu "Perlu keputusan".
+  perlu('Perlu keputusan'),
+
+  /// Kartu "analisa aktif" dan "Lihat semua" di Berjalan.
+  aktif('Aktif'),
+
+  /// Kartu "mendekati level".
+  mendekati('Mendekati level'),
+
+  /// "Lihat semua" di bagian tanpa status; chipnya hanya ada bila dibuka dari
+  /// sana.
+  tanpaStatus('Tanpa status');
+
+  const DaftarLembar(this.label);
+
+  /// Tulisan chip.
+  final String label;
+}
+
 /// Isi segmen Analisa.
 class DaftarAnalisaHp {
   /// Membuat daftar.
@@ -58,22 +81,37 @@ class DaftarAnalisaHp {
   /// dikenal, atau statusnya belum atau gagal dibaca.
   final List<BarisAnalisaHp> lainnya;
 
-  /// Banyak saham yang punya analisa ("analisa aktif", USULAN: dihitung satu
-  /// per saham, seperti angka di artboard 4).
+  /// Banyak saham yang punya analisa; dipakai untuk keadaan "belum ada".
   final int saham;
 
   /// Apakah `swing_status` sudah terbaca. Bila belum, jumlah yang bergantung
   /// pada status ditulis "-", bukan 0.
   final bool statusTerbaca;
 
-  /// Banyak analisa yang ditandai server `mendekati_level`; null bila status
-  /// belum terbaca. Tidak dihitung ulang dari harga.
-  int? get mendekati => statusTerbaca
-      ? [
-          ...perlu,
-          ...berjalan,
-        ].where((b) => b.baris?.mendekatiLevel ?? false).length
-      : null;
+  /// Banyak analisa aktif, yaitu isi [berjalan]; null bila status belum
+  /// terbaca. Analisa yang perlu keputusan tidak pernah ada di [berjalan].
+  /// Saham yang punya analisa lama di [perlu] dan analisa baru yang berjalan
+  /// tetap dihitung, supaya angka kartu sama dengan bagian Berjalan (putusan
+  /// 14 Des 2026).
+  int? get jumlahAktif => statusTerbaca ? berjalan.length : null;
+
+  /// Analisa yang ditandai server `mendekati_level`; tidak dihitung ulang dari
+  /// harga.
+  List<BarisAnalisaHp> get daftarMendekati => [
+    for (final b in [...perlu, ...berjalan])
+      if (b.baris?.mendekatiLevel ?? false) b,
+  ];
+
+  /// Banyak [daftarMendekati]; null bila status belum terbaca.
+  int? get mendekati => statusTerbaca ? daftarMendekati.length : null;
+
+  /// Isi satu daftar lembar. Angka kartu dan chip dihitung dari sini juga.
+  List<BarisAnalisaHp> isi(DaftarLembar daftar) => switch (daftar) {
+    DaftarLembar.perlu => perlu,
+    DaftarLembar.aktif => berjalan,
+    DaftarLembar.mendekati => daftarMendekati,
+    DaftarLembar.tanpaStatus => lainnya,
+  };
 }
 
 LihatStatusSwing _lihat(
@@ -200,3 +238,92 @@ final lencanaAnalisaProvider = Provider<int?>((ref) {
   if (daftar == null || !daftar.statusTerbaca) return null;
   return daftar.perlu.length;
 });
+
+/// Jarak persen harga [tutup] ke level terdekat yang dipantau: zona entry
+/// selama menunggu, atau TP berikutnya dan SL. Sama dengan tanda "mendekati
+/// level"; null bila statusnya tidak punya level atau harganya tidak ada.
+({String nama, double nilai, double persen})? jarakMendesak(
+  BarisAnalisaHp b,
+  double? tutup,
+) => levelTerdekat(pantauDetail((analisa: b.analisa, status: b.status), tutup));
+
+/// Tanggal status berlaku, sama dengan kolom jurnal; null bila tidak tercatat.
+DateTime? tanggalStatusDari(BarisAnalisaHp b) {
+  final s = b.baris;
+  return switch (s?.status) {
+    StatusSentuh.entryTersentuh => s!.entryTanggal,
+    StatusSentuh.tp1Tersentuh => s!.tp1Tanggal,
+    StatusSentuh.tp2Tersentuh => s!.tp2Tanggal,
+    StatusSentuh.slTersentuh => s!.slTanggal,
+    StatusSentuh.terlewat => s!.tp1Tanggal ?? s.tp2Tanggal,
+    StatusSentuh.batalSebelumEntry => s!.slTanggal ?? s.batalTanggal,
+    StatusSentuh.ambigu || StatusSentuh.kedaluwarsa => s!.barTerakhir,
+    StatusSentuh.menungguEntry || StatusSentuh.tidakDikenal || null => null,
+  };
+}
+
+/// Urutan lembar, paling mendesak dulu: "perlu keputusan" dari tanggal status
+/// terbaru, daftar lain dari jarak terkecil ke level. Yang tidak bisa dinilai
+/// ditaruh paling belakang dengan urutan asalnya.
+List<BarisAnalisaHp> urutMendesak(
+  DaftarLembar daftar,
+  List<BarisAnalisaHp> isi,
+  Map<String, double?> tutup,
+) {
+  num? kunci(BarisAnalisaHp b) => daftar == DaftarLembar.perlu
+      ? switch (tanggalStatusDari(b)) {
+          null => null,
+          final t => -t.millisecondsSinceEpoch,
+        }
+      : jarakMendesak(b, tutup[b.analisa.ticker])?.persen;
+
+  final urut = isi.indexed.toList()
+    ..sort((x, y) {
+      final a = kunci(x.$2);
+      final b = kunci(y.$2);
+      final c = a == null
+          ? (b == null ? 0 : 1)
+          : (b == null ? -1 : a.compareTo(b));
+      return c != 0 ? c : x.$1.compareTo(y.$1);
+    });
+  return [for (final (_, b) in urut) b];
+}
+
+/// Saham berjalan yang tampil di tab Analisa: satu paling dekat TP berikutnya
+/// (TP1, atau TP2 bila TP1 sudah tersentuh), lalu satu paling dekat SL. [tutup] berisi harga tutup
+/// terakhir per kode; jarak dihitung dari situ, sama dengan teks "tinggal X%".
+/// Saham tanpa harga tutup tidak ikut diurutkan. Sisanya lewat "Lihat semua".
+List<BarisAnalisaHp> pilihBerjalanTampil(
+  List<BarisAnalisaHp> daftar,
+  Map<String, double?> tutup, {
+  int maks = 2,
+}) {
+  double? persen(double? harga, double? level) =>
+      harga == null || level == null || harga <= 0
+      ? null
+      : (harga - level).abs() / harga * 100;
+
+  double? jarakTp(BarisAnalisaHp b) => persen(
+    tutup[b.analisa.ticker],
+    b.baris?.tp1Tanggal == null ? b.analisa.tp1 : b.analisa.tp2,
+  );
+
+  double? jarakSl(BarisAnalisaHp b) =>
+      persen(tutup[b.analisa.ticker], b.analisa.sl);
+
+  List<BarisAnalisaHp> urut(double? Function(BarisAnalisaHp) jarak) => [
+    for (final b in daftar)
+      if (jarak(b) != null) b,
+  ]..sort((x, y) => jarak(x)!.compareTo(jarak(y)!));
+
+  final hasil = <BarisAnalisaHp>[];
+  final tp = urut(jarakTp);
+  if (tp.isNotEmpty) hasil.add(tp.first);
+  final sl = urut(jarakSl).where((b) => !hasil.contains(b));
+  if (sl.isNotEmpty) hasil.add(sl.first);
+  for (final b in daftar) {
+    if (hasil.length >= maks) break;
+    if (!hasil.contains(b)) hasil.add(b);
+  }
+  return hasil.take(maks).toList();
+}

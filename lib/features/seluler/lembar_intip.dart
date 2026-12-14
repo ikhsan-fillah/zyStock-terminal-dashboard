@@ -25,8 +25,13 @@ import 'grafik_ihsg.dart' show PelukisGaris;
 import 'panel_saring_ihsg.dart' show bukaDetail;
 import 'panel_watchlist_ihsg.dart' show teksSwingKartu;
 
-/// Membuka Intip untuk [kode].
-Future<void> tampilkanIntip(BuildContext context, String kode) {
+/// Membuka Intip untuk [kode]. [sebelumBukaDetail] dipakai pemanggil yang
+/// berada di lembar, untuk menutupnya sebelum Detail dibuka.
+Future<void> tampilkanIntip(
+  BuildContext context,
+  String kode, {
+  VoidCallback? sebelumBukaDetail,
+}) {
   return showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
@@ -50,6 +55,7 @@ Future<void> tampilkanIntip(BuildContext context, String kode) {
             kode,
             onBukaDetail: (ref) {
               Navigator.of(dialog).pop();
+              sebelumBukaDetail?.call();
               bukaDetail(context, ref, kode);
             },
           ),

@@ -84,6 +84,9 @@ enum JenisIkon {
 
   /// Lingkaran berhuruf "i": penjelasan istilah (UX4b).
   info,
+
+  /// Kurung siku ke kanan: bisa diketuk untuk melihat isinya.
+  lanjut,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -305,6 +308,12 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(7.1, 16.9)
         ..moveTo(16.9, 7.1)
         ..lineTo(18.7, 5.3),
+    ],
+    JenisIkon.lanjut => [
+      Path()
+        ..moveTo(9, 5)
+        ..lineTo(16, 12)
+        ..lineTo(9, 19),
     ],
     JenisIkon.kembali => [
       Path()

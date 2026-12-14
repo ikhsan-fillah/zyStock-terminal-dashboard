@@ -20,6 +20,7 @@ import '../../core/swing/teks_swing.dart';
 import '../../data/repositories/providers.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../swing/data_swing.dart';
@@ -34,6 +35,7 @@ import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'layar_jurnal_hp.dart';
 import 'layar_rincian_hp.dart';
+import 'lembar_analisa_hp.dart';
 
 /// Tab Analisa.
 class LayarAnalisaSeluler extends ConsumerStatefulWidget {
@@ -93,6 +95,60 @@ class _LayarAnalisaSelulerState extends ConsumerState<LayarAnalisaSeluler> {
   }
 }
 
+/// Banyak saham yang tampil per daftar di tab Analisa; sisanya lewat "Lihat semua".
+const int maksBarisAnalisa = 3;
+
+/// Tombol di kepala bagian yang terpotong; membuka lembar berisi semua saham.
+class _LihatSemua extends StatelessWidget {
+  const _LihatSemua({
+    required this.judul,
+    required this.jumlah,
+    required this.lembar,
+  });
+
+  final String judul;
+
+  final int jumlah;
+
+  /// Chip yang terpilih saat lembar terbuka.
+  final DaftarLembar lembar;
+
+  @override
+  Widget build(BuildContext context) {
+    void buka() => bukaLembarAnalisa(context, lembar);
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Lihat semua $judul, ${formatInt(jumlah)} saham',
+      excludeSemantics: true,
+      onTap: buka,
+      child: InkWell(
+        onTap: buka,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: BentukSeluler.sentuhMinimum,
+            minWidth: BentukSeluler.sentuhMinimum,
+          ),
+          child: Align(
+            // Sejajar dengan alas judul bagian.
+            alignment: Alignment.bottomCenter,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              'Lihat semua ${formatInt(jumlah)}',
+              style: HurufSeluler.isi(
+                15,
+                berat: FontWeight.w700,
+                warna: WarnaSeluler.teks,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DaftarAnalisa extends ConsumerWidget {
   const _DaftarAnalisa({super.key});
 
@@ -103,6 +159,18 @@ class _DaftarAnalisa extends ConsumerWidget {
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
     final d = daftar.value;
+
+    final tutupBerjalan = d == null
+        ? <String, double?>{}
+        : {
+            for (final b in d.berjalan)
+              b.analisa.ticker: tutupDari(
+                ref.watch(dataDetailProvider(b.analisa.ticker)).value?.data,
+              ),
+          };
+    final tampilBerjalan = d == null
+        ? const <BarisAnalisaHp>[]
+        : pilihBerjalanTampil(d.berjalan, tutupBerjalan);
 
     final bagian = <Widget>[
       const SegmenAnalisaHp(),
@@ -127,18 +195,24 @@ class _DaftarAnalisa extends ConsumerWidget {
           _Bagian(
             judul: 'Perlu keputusan',
             jumlah: d.perlu.length,
-            child: _Kartu([for (final b in d.perlu) _Baris(b)]),
+            tampil: maksBarisAnalisa,
+            lembar: DaftarLembar.perlu,
+            child: _Kartu([
+              for (final b in d.perlu.take(maksBarisAnalisa)) _Baris(b),
+            ]),
           ),
         if (d.berjalan.isNotEmpty)
           _Bagian(
             judul: 'Berjalan',
             jumlah: d.berjalan.length,
+            tampil: tampilBerjalan.length,
+            lembar: DaftarLembar.aktif,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < d.berjalan.length; i++) ...[
+                for (var i = 0; i < tampilBerjalan.length; i++) ...[
                   if (i > 0) const SizedBox(height: BentukSeluler.antarKartu),
-                  _KartuBerjalan(d.berjalan[i]),
+                  _KartuBerjalan(tampilBerjalan[i]),
                 ],
               ],
             ),
@@ -149,7 +223,11 @@ class _DaftarAnalisa extends ConsumerWidget {
                 ? teksBelumDievaluasi
                 : 'Tanpa status',
             jumlah: d.lainnya.length,
-            child: _Kartu([for (final b in d.lainnya) _Baris(b)]),
+            tampil: maksBarisAnalisa,
+            lembar: DaftarLembar.tanpaStatus,
+            child: _Kartu([
+              for (final b in d.lainnya.take(maksBarisAnalisa)) _Baris(b),
+            ]),
           ),
         Text(
           'Analisa baru dibuat di laptop. Di HP hanya dibaca.',
@@ -242,6 +320,55 @@ class _Kepala extends ConsumerWidget {
   }
 }
 
+/// Kartu ringkas yang bisa diketuk: membuka lembar daftar. Sorotan ketuk
+/// digambar di atas kartu karena latarnya menutupi sorotan di bawahnya.
+class _KartuTekan extends StatelessWidget {
+  const _KartuTekan({
+    required this.label,
+    required this.lembar,
+    required this.radius,
+    required this.child,
+  });
+
+  /// Kalimat untuk pembaca layar.
+  final String label;
+
+  /// Chip yang terpilih saat lembar terbuka.
+  final DaftarLembar lembar;
+
+  /// Radius sudut sorotan ketuk.
+  final double radius;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    void buka() => bukaLembarAnalisa(context, lembar);
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: buka,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          child,
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(radius),
+                onTap: buka,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Tiga petak ringkas. Jumlah yang bergantung pada status ditulis "-" selama
 /// status belum terbaca.
 class _Petak extends StatelessWidget {
@@ -253,6 +380,7 @@ class _Petak extends StatelessWidget {
   Widget build(BuildContext context) {
     final perlu = daftar.statusTerbaca ? daftar.perlu.length : null;
     final mendekati = daftar.mendekati;
+    final jumlahAktif = daftar.jumlahAktif;
     String angka(int? n) => n == null ? teksKosong : formatInt(n);
     Widget petak({
       required String nilai,
@@ -260,28 +388,43 @@ class _Petak extends StatelessWidget {
       required Color latar,
       required Color warna,
       Color? warnaKeterangan,
-    }) => MergeSemantics(
-      child: KartuSeluler(
-        warna: latar,
-        isi: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(nilai, style: HurufSeluler.judul(44, warna: warna)),
-            Text(
-              keterangan,
-              style: HurufSeluler.isi(
-                15,
-                berat: FontWeight.w700,
+    }) => KartuSeluler(
+      warna: latar,
+      isi: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(nilai, style: HurufSeluler.judul(44, warna: warna)),
+              ),
+              IkonSeluler(
+                JenisIkon.lanjut,
+                ukuran: 18,
                 warna: warnaKeterangan ?? warna,
               ),
+            ],
+          ),
+          Text(
+            keterangan,
+            style: HurufSeluler.isi(
+              15,
+              berat: FontWeight.w700,
+              warna: warnaKeterangan ?? warna,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
 
-    final besar = MergeSemantics(
+    final besar = _KartuTekan(
+      label: perlu == null
+          ? 'Jumlah perlu keputusan belum diketahui, lihat daftar'
+          : '${formatInt(perlu)} perlu keputusan, lihat daftar',
+      lembar: DaftarLembar.perlu,
+      radius: 32,
       child: KartuSeluler(
         warna: WarnaSeluler.kunyit,
         radius: 32,
@@ -291,13 +434,25 @@ class _Petak extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Perlu keputusan',
-              style: HurufSeluler.isi(
-                15,
-                berat: FontWeight.w700,
-                warna: WarnaSeluler.dasar,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Perlu keputusan',
+                    style: HurufSeluler.isi(
+                      15,
+                      berat: FontWeight.w700,
+                      warna: WarnaSeluler.dasar,
+                    ),
+                  ),
+                ),
+                const IkonSeluler(
+                  JenisIkon.lanjut,
+                  ukuran: 18,
+                  warna: WarnaSeluler.dasar,
+                ),
+              ],
             ),
             Text(
               angka(perlu),
@@ -319,18 +474,33 @@ class _Petak extends StatelessWidget {
         ),
       ),
     );
-    final aktif = petak(
-      nilai: formatInt(daftar.saham),
-      keterangan: 'analisa aktif',
-      latar: WarnaSeluler.permukaan,
-      warna: WarnaSeluler.teks,
-      warnaKeterangan: WarnaSeluler.teks2,
+    final aktif = _KartuTekan(
+      label: jumlahAktif == null
+          ? 'Jumlah analisa aktif belum diketahui, lihat daftar'
+          : '${formatInt(jumlahAktif)} analisa aktif, lihat daftar',
+      lembar: DaftarLembar.aktif,
+      radius: BentukSeluler.radiusKartu,
+      child: petak(
+        nilai: angka(jumlahAktif),
+        keterangan: 'analisa aktif',
+        latar: WarnaSeluler.permukaan,
+        warna: WarnaSeluler.teks,
+        warnaKeterangan: WarnaSeluler.teks2,
+      ),
     );
-    final dekat = petak(
-      nilai: angka(mendekati),
-      keterangan: 'mendekati level, 2% atau kurang',
-      latar: WarnaSeluler.lavender,
-      warna: WarnaSeluler.dasar,
+    final dekat = _KartuTekan(
+      label: mendekati == null
+          ? 'Jumlah mendekati level belum diketahui, lihat daftar'
+          : '${formatInt(mendekati)} mendekati level, 2% atau kurang, '
+                'lihat daftar',
+      lembar: DaftarLembar.mendekati,
+      radius: BentukSeluler.radiusKartu,
+      child: petak(
+        nilai: angka(mendekati),
+        keterangan: 'mendekati level, 2% atau kurang',
+        latar: WarnaSeluler.lavender,
+        warna: WarnaSeluler.dasar,
+      ),
     );
     return DuaKolom(
       bobotKiri: 5,
@@ -348,21 +518,30 @@ class _Petak extends StatelessWidget {
   }
 }
 
+/// Bagian daftar. Bila isinya lebih banyak dari yang tampil, keterangan jumlah
+/// di kepala diganti "Lihat semua N".
 class _Bagian extends StatelessWidget {
   const _Bagian({
     required this.judul,
     required this.jumlah,
+    required this.tampil,
+    required this.lembar,
     required this.child,
   });
 
   final String judul;
   final int jumlah;
+  final int tampil;
+  final DaftarLembar lembar;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => BagianIhsg(
     judul: judul,
     keterangan: '${formatInt(jumlah)} saham',
+    aksi: jumlah > tampil
+        ? _LihatSemua(judul: judul, jumlah: jumlah, lembar: lembar)
+        : null,
     child: child,
   );
 }
