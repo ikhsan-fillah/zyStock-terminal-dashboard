@@ -11,8 +11,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Kanal kecil untuk layar Pengaturan: status baterai, membuka info app, dan
- * versi. Tidak butuh izin tambahan.
+ * Kanal kecil untuk layar Pengaturan: status baterai, membuka info app, versi
+ * app, dan tingkat API Android. Tidak butuh izin tambahan.
  */
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -30,6 +30,7 @@ class MainActivity : FlutterActivity() {
                         )
                         hasil.success(null)
                     }
+                    "sdk" -> hasil.success(Build.VERSION.SDK_INT)
                     "versi" -> hasil.success(
                         packageManager.getPackageInfo(packageName, 0).versionName,
                     )

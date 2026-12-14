@@ -158,8 +158,29 @@ class NotifikasiNotifier extends Notifier<KeadaanNotifikasi> {
     _perbarui();
   }
 
-  /// Apakah penjelasan izin perlu ditampilkan sebelum saklar dinyalakan.
-  bool get perluJelaskanIzin => !state.izinDitanya && state.diizinkan != true;
+  bool _memeriksaIzin = false;
+
+  /// Android 13 (API 33) baru punya dialog izin notifikasi.
+  static const int _sdkDialogIzin = 33;
+
+  /// Apakah layar penjelasan izin perlu tampil sebelum saklar dinyalakan:
+  /// sekali saja, hanya bila belum diizinkan, dan tidak di Android 12 ke bawah.
+  /// Versi yang tidak terbaca dianggap 13 ke atas. Null berarti pemeriksaan
+  /// lain masih berjalan (ketukan ganda), jadi ketukan ini diabaikan.
+  Future<bool?> perluJelaskanIzin() async {
+    if (_memeriksaIzin) return null;
+    if (state.izinDitanya || state.diizinkan == true) return false;
+    _memeriksaIzin = true;
+    try {
+      final sdk = await _aman(
+        'versi android',
+        () async => ref.read(sistemHpProvider)?.sdk(),
+      );
+      return sdk == null || sdk >= _sdkDialogIzin;
+    } finally {
+      _memeriksaIzin = false;
+    }
+  }
 
   /// Penjelasan izin sudah dijawab "Nanti saja".
   Future<void> tundaIzin() async {

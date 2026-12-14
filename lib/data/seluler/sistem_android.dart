@@ -1,4 +1,5 @@
-/// Status baterai, info app, dan versi lewat kanal kecil di `MainActivity`.
+/// Status baterai, info app, versi app, dan versi Android lewat kanal kecil di
+/// `MainActivity`.
 library;
 
 import 'package:flutter/services.dart';
@@ -30,6 +31,9 @@ abstract interface class SistemHp {
 
   /// Versi app, null bila tidak terbaca.
   Future<String?> versi();
+
+  /// Tingkat API Android (33 = Android 13), null bila tidak terbaca.
+  Future<int?> sdk();
 }
 
 /// Implementasi lewat [MethodChannel].
@@ -41,27 +45,31 @@ class SistemAndroid implements SistemHp {
     'id.zystock.zystock/sistem',
   );
 
-  Future<String?> _teks(String metode) async {
+  Future<T?> _panggil<T>(String metode) async {
     try {
-      return await _kanal.invokeMethod<String>(metode);
+      return await _kanal.invokeMethod<T>(metode);
     } on Object {
       return null;
     }
   }
 
   @override
-  Future<StatusBaterai?> baterai() async => switch (await _teks('baterai')) {
-    'tidak_dibatasi' => StatusBaterai.tidakDibatasi,
-    'dioptimalkan' => StatusBaterai.dioptimalkan,
-    'dibatasi' => StatusBaterai.dibatasi,
-    _ => null,
-  };
+  Future<StatusBaterai?> baterai() async =>
+      switch (await _panggil<String>('baterai')) {
+        'tidak_dibatasi' => StatusBaterai.tidakDibatasi,
+        'dioptimalkan' => StatusBaterai.dioptimalkan,
+        'dibatasi' => StatusBaterai.dibatasi,
+        _ => null,
+      };
 
   @override
   Future<void> bukaPengaturanBaterai() async {
-    await _teks('bukaBaterai');
+    await _panggil<void>('bukaBaterai');
   }
 
   @override
-  Future<String?> versi() => _teks('versi');
+  Future<String?> versi() => _panggil<String>('versi');
+
+  @override
+  Future<int?> sdk() => _panggil<int>('sdk');
 }
