@@ -131,11 +131,7 @@ String judulRingkasan(RingkasanMalam r) {
   if (statusKosong) return 'Ringkasan pertama';
   // Saklar status mati: perubahan tidak dinilai, jangan disebut "tidak ada".
   if (!r.bagian.containsKey(BagianRingkasan.status)) {
-    // USULAN: baris singkat notifikasi menyebut perhatian baru, jadi judulnya
-    // tidak boleh berkata tidak ada hal baru.
-    final adaPerhatian =
-        r.bagian[BagianRingkasan.perhatian]?.isNotEmpty ?? false;
-    return adaPerhatian ? 'Perhatian baru' : 'Tidak ada hal baru';
+    return 'Tidak ada hal baru';
   }
   return 'Tidak ada perubahan status';
 }

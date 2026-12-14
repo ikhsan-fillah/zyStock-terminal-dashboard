@@ -355,6 +355,8 @@ void main() {
       ).ringkasan;
       final t = teksNotifikasi(r);
 
+      // Dua jenis perhatian pada satu saham tetap satu hal.
+      expect(judulRingkasan(r), '1 hal perlu dilihat');
       expect(t.singkat, 'MMIX perhatian baru');
       // Teks lengkap tetap memakai rincian, tanpa baris pendek tambahan.
       expect(
@@ -393,6 +395,7 @@ void main() {
       ).ringkasan;
       final t = teksNotifikasi(r);
 
+      expect(judulRingkasan(r), '4 hal perlu dilihat');
       expect(
         t.singkat,
         'MMIX batal, BBCA masuk zona entry, CUAN perhatian baru',
@@ -400,7 +403,7 @@ void main() {
       expect(t.panjang, isNot(contains('lainnya')));
     });
 
-    test('saklar status mati: judul tidak membantah perhatian baru', () {
+    test('saklar status mati: perhatian tetap dihitung di judul', () {
       final r = susun(
         aktif: {...semuaBagian}..remove(BagianRingkasan.status),
         sebelum: const KeadaanMalam(perhatian: {'CUAN': {}}),
@@ -413,7 +416,7 @@ void main() {
         ],
       ).ringkasan;
       final t = teksNotifikasi(r);
-      expect(t.judul, 'Ringkasan malam: perhatian baru');
+      expect(t.judul, 'Ringkasan malam: 1 hal perlu dilihat');
       expect(t.singkat, 'CUAN perhatian baru');
     });
 

@@ -458,12 +458,19 @@ class RingkasanMalam {
   /// Saklar "Kesegaran data" saat disusun.
   final bool tampilKesegaran;
 
-  /// Jumlah hal soal level (judul "N hal perlu dilihat", artboard 9).
-  int get jumlahHal => [
-    BagianRingkasan.status,
-    BagianRingkasan.mendekati,
-    BagianRingkasan.kedaluwarsaBesok,
-  ].fold(0, (n, b) => n + (bagian[b]?.length ?? 0));
+  /// Jumlah hal di judul "N hal perlu dilihat" (artboard 9): tiap soal level,
+  /// ditambah satu per saham yang punya perhatian baru (PUTUSAN 14 Des 2026).
+  int get jumlahHal =>
+      [
+        BagianRingkasan.status,
+        BagianRingkasan.mendekati,
+        BagianRingkasan.kedaluwarsaBesok,
+      ].fold(0, (n, b) => n + (bagian[b]?.length ?? 0)) +
+      {
+        for (final b
+            in bagian[BagianRingkasan.perhatian] ?? const <ButirRingkasan>[])
+          b.kode,
+      }.length;
 
   /// Bentuk JSON.
   Map<String, dynamic> keJson() => {

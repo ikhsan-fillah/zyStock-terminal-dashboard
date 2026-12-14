@@ -250,7 +250,7 @@ void main() {
     expect(kiriman.muatan, 'ringkasan');
     expect(
       kiriman.rincian!.android!.channelDescription,
-      'Satu notifikasi per hari bursa, 21.45-22.15 WIB.',
+      'Satu notifikasi per hari bursa, sekitar 21.45-22.15 WIB.',
     );
   });
 }

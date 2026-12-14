@@ -277,6 +277,10 @@ void main() {
     r.ringkasan.hargaSampai = DateTime.utc(2026, 12, 3);
 
     expect(await r.jalankan(_wib(22, 14)), HasilPeriksa.menungguData);
+    // Ulang berjeda WorkManager berlipat ganda dan bisa melompati 22.15;
+    // menunggu data cukup sampai pemeriksaan berkala berikutnya.
+    expect(HasilPeriksa.menungguData.perluDiulang, isFalse);
+    expect(HasilPeriksa.cobaLagi.perluDiulang, isTrue);
     expect(r.notifikasi.terkirim, isEmpty);
     expect(r.tersimpan, isEmpty);
 

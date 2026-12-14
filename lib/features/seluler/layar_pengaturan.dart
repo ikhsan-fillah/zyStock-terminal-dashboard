@@ -122,18 +122,14 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
     final notifikasi = ref.read(notifikasiProvider.notifier);
     final live = ref.watch(appConfigProvider).mode == ModeData.live;
 
+    // Saklar isi tidak meminta izin: tanpa saklar "Ringkasan malam" tidak ada
+    // notifikasi yang dikirim (PUTUSAN 14 Des 2026).
     Widget saklar(SaklarRingkasan s, String judul, [String? keterangan]) =>
         _BarisSaklar(
           judul: judul,
           keterangan: keterangan,
           nilai: keadaan.nyala(s),
-          onUbah: (v) => v
-              ? nyalakanDenganIzin(
-                  context,
-                  ref,
-                  () => notifikasi.aturSaklar(s, true),
-                )
-              : notifikasi.aturSaklar(s, false),
+          onUbah: (v) => notifikasi.aturSaklar(s, v),
         );
 
     return Scaffold(
@@ -169,7 +165,7 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
                             ),
                           ),
                           Text(
-                            'Tiap hari bursa, 21.45-22.15 WIB',
+                            'Tiap hari bursa, sekitar 21.45-22.15 WIB',
                             style: HurufSeluler.isi(
                               15,
                               warna: WarnaSeluler.dasar,

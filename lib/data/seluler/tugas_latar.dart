@@ -1,5 +1,7 @@
-/// Pekerjaan berkala WorkManager (K7): tiap 1 jam, hanya saat ada jaringan.
-/// Tanpa alarm presisi; jam kirim bisa bergeser karena penghemat baterai.
+/// Pekerjaan berkala WorkManager (K7): tiap 15 menit (batas minimum Android,
+/// PUTUSAN 14 Des 2026), hanya saat ada jaringan. Di luar jam ringkasan
+/// pemeriksaan berhenti sebelum membuka sesi. Tanpa alarm presisi; jam kirim
+/// bisa bergeser karena penghemat baterai.
 library;
 
 import 'dart:io';
@@ -69,7 +71,7 @@ void pengarahTugasLatar() {
 
 /// Mengatur pekerjaan berkala.
 abstract interface class PenjadwalLatar {
-  /// Mendaftarkan (atau memperbarui) pekerjaan tiap jam.
+  /// Mendaftarkan (atau memperbarui) pekerjaan berkala.
   Future<void> jadwalkan();
 
   /// Membatalkan pekerjaan.
@@ -99,7 +101,7 @@ class PenjadwalWorkManager implements PenjadwalLatar {
     await Workmanager().registerPeriodicTask(
       _tugasBerkala,
       _tugasBerkala,
-      frequency: const Duration(hours: 1),
+      frequency: const Duration(minutes: 15),
       constraints: _adaJaringan,
       existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     );

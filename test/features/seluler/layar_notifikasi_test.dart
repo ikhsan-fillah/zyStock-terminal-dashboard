@@ -108,11 +108,14 @@ void main() {
     final r = await _pasang(tester);
     await _kePengaturan(tester);
 
-    expect(find.text('Tiap hari bursa, 21.45-22.15 WIB'), findsOneWidget);
+    expect(
+      find.text('Tiap hari bursa, sekitar 21.45-22.15 WIB'),
+      findsOneWidget,
+    );
     await _tekan(tester, _saklar('Ringkasan malam'));
     expect(find.text('Ringkasan tiap malam bursa'), findsOneWidget);
     expect(
-      find.textContaining('21.45-22.15 WIB, satu notifikasi:'),
+      find.textContaining('Sekitar 21.45-22.15 WIB, satu notifikasi:'),
       findsOneWidget,
     );
     await _tekan(tester, find.bySemanticsLabel('Izinkan notifikasi'));

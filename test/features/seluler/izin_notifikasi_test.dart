@@ -214,7 +214,9 @@ void main() {
     expect(r.pengaturan.ringkasanMalam, isFalse);
   });
 
-  testWidgets('saklar isi juga memakai layar yang sama', (tester) async {
+  testWidgets('saklar isi: tanpa layar; jatah sekali tetap untuk induk', (
+    tester,
+  ) async {
     final r = await _pasang(tester, sistem: _SistemTiruan(33));
     final saklar = _saklar('Analisa baru tersimpan');
     await tester.scrollUntilVisible(
@@ -226,9 +228,21 @@ void main() {
     await tester.pumpAndSettle();
     await _tekan(tester, saklar);
 
-    expect(find.byType(LayarIzinNotifikasi), findsOneWidget);
-    await _tekan(tester, find.bySemanticsLabel('Nanti saja'));
+    expect(find.byType(LayarIzinNotifikasi), findsNothing);
+    expect(r.pengirim.dimintaIzin, 0);
+    expect(r.pengaturan.izinDitanya, isFalse);
     expect(r.pengaturan.saklar(SaklarRingkasan.analisaBaru), isTrue);
+
+    await tester.scrollUntilVisible(
+      find.text('Ringkasan malam'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(_saklar('Ringkasan malam'));
+    await tester.pumpAndSettle();
+    await _nyalakanInduk(tester);
+
+    expect(find.byType(LayarIzinNotifikasi), findsOneWidget);
   });
 
   testWidgets('ketukan ganda selagi versi dibaca: satu layar saja', (

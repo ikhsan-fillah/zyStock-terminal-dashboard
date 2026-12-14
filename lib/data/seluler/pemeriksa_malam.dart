@@ -124,8 +124,10 @@ enum HasilPeriksa {
   /// Ringkasan dibuat; notifikasi tidak diizinkan atau gagal.
   tersimpanTanpaNotifikasi;
 
-  /// Apakah WorkManager diminta mencoba lagi dengan jeda.
-  bool get perluDiulang => this == cobaLagi || this == menungguData;
+  /// Apakah WorkManager diminta mencoba lagi dengan jeda. Menunggu data tidak:
+  /// jeda ulangnya berlipat ganda dan bisa melompati 22.15, jadi cukup
+  /// menunggu pemeriksaan berkala berikutnya.
+  bool get perluDiulang => this == cobaLagi;
 }
 
 /// Jumlah bar yang cukup untuk menghitung umur sebelum entry.
