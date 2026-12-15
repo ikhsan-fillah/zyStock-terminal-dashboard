@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/repositories/providers.dart';
 import 'features/shell/layar_galat_env.dart';
 import 'features/shell/router.dart';
+import 'features/swing/analisa_b/penjaga_keluar_analisa_b.dart';
 import 'ui/tema/zy_scroll_behavior.dart';
 import 'ui/tema/zy_theme.dart';
 import 'ui/tema/zy_zoom.dart';
@@ -39,19 +40,25 @@ class ZyStockApp extends ConsumerWidget {
         home: LayarGalatEnv(
           judul: galatBootstrap,
           masalah: const [],
-          petunjuk: 'Periksa SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di '
+          petunjuk:
+              'Periksa SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di '
               'env/app.json, lalu jalankan ulang aplikasi.',
         ),
       );
     }
 
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'zyStock',
       debugShowCheckedModeBanner: false,
       theme: tema,
       scrollBehavior: const ZyScrollBehavior(),
-      routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => ZyZoom(child: child!),
+      routerConfig: router,
+      // G12: menutup jendela saat analisa berjalan minta persetujuan dulu.
+      builder: (context, child) => PenjagaKeluarAnalisaB(
+        konteksDialog: () => router.routerDelegate.navigatorKey.currentContext,
+        child: ZyZoom(child: child!),
+      ),
     );
   }
 }

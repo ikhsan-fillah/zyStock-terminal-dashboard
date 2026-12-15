@@ -8,6 +8,7 @@ import '../../core/config/app_config.dart';
 import '../repositories/providers.dart' show appConfigProvider;
 import 'penjalan_claude_contoh.dart';
 import 'penjalan_claude_live.dart';
+import 'pengaturan_claude.dart';
 import '../../core/swing/analisa_b/penjalan_claude.dart';
 
 /// Path `claude.exe` yang diisi pengguna (null = cari otomatis).
@@ -32,10 +33,12 @@ final pathClaudeManualProvider = NotifierProvider<PathClaudeManual, String?>(
 );
 
 /// Path `claude.exe` dari pengaturan app (null = tidak diatur, cari
-/// otomatis). Nilai awal null: tahap cangkang (PengaturanClaude) menggantinya
-/// dengan `overrideWith` yang membaca pengaturan tersimpan. B5 sengaja tidak
-/// membuat pengaturannya. Menang atas [pathClaudeManualProvider] bila terisi.
-final pathClaudeDiaturProvider = Provider<String?>((ref) => null);
+/// otomatis). B5 cangkang: membaca [pengaturanClaudeProvider] (SharedPreferences,
+/// diisi lewat `bukaDialogPathClaude`). Menang atas [pathClaudeManualProvider]
+/// bila terisi.
+final pathClaudeDiaturProvider = Provider<String?>(
+  (ref) => ref.watch(pengaturanClaudeProvider),
+);
 
 /// Penjalan `claude`: tiruan di mode sample, nyata di mode live. Penjalan
 /// ditutup (proses dibunuh) saat provider dibuang.

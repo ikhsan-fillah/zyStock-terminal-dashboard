@@ -7,9 +7,11 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../../bersama/data_status.dart';
+import 'item_claude_code.dart';
 
 /// Bar status 26 px: "KESEGARAN DATA" dan enam sumber (Harga, ML, Broker,
-/// Berita, Analisa Claude, Status swing), lalu versi di kanan.
+/// Berita, Analisa Claude, Status swing), lalu status alat Claude Code (B5,
+/// selalu tampil, tidak ikut terpotong) dan versi di kanan.
 ///
 /// Tiap sumber: nama, tag status (ikon bentuk ● ◐ ○ plus kata) dan keterangan
 /// ("Yahoo · 17 Nov"). Statusnya dari provider per sumber di `data_status.dart`
@@ -21,8 +23,18 @@ class BarStatus extends ConsumerWidget {
   /// Tinggi bar.
   static const double tinggi = 26;
 
+  /// Di bawah lebar ini (piksel logis) item Claude Code tanpa keterangan dan
+  /// versi Flutter pindah ke tooltip, supaya enam sumber tetap punya ruang.
+  /// USULAN.
+  static const double lebarPenuh = 1700;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
+    builder: (context, batas) =>
+        _isi(ref, ringkas: batas.maxWidth < lebarPenuh),
+  );
+
+  Widget _isi(WidgetRef ref, {required bool ringkas}) {
     return Container(
       height: tinggi,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -44,35 +56,46 @@ class BarStatus extends ConsumerWidget {
                 maxWidth: double.infinity,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                children: [
-                  _Sumber(nama: 'Harga', status: ref.watch(statusHargaProvider)),
-                  _Sumber(nama: 'ML', status: ref.watch(statusMlProvider)),
-                  _Sumber(
-                    nama: 'Broker',
-                    status: ref.watch(statusBrokerProvider),
-                  ),
-                  _Sumber(
-                    nama: 'Berita',
-                    status: ref.watch(statusSumberBeritaProvider),
-                  ),
-                  _Sumber(
-                    nama: 'Analisa Claude',
-                    status: ref.watch(statusAnalisaProvider),
-                  ),
-                  _Sumber(
-                    nama: 'Status swing',
-                    status: ref.watch(statusSwingProvider),
-                  ),
-                ],
+                  children: [
+                    _Sumber(
+                      nama: 'Harga',
+                      status: ref.watch(statusHargaProvider),
+                    ),
+                    _Sumber(nama: 'ML', status: ref.watch(statusMlProvider)),
+                    _Sumber(
+                      nama: 'Broker',
+                      status: ref.watch(statusBrokerProvider),
+                    ),
+                    _Sumber(
+                      nama: 'Berita',
+                      status: ref.watch(statusSumberBeritaProvider),
+                    ),
+                    _Sumber(
+                      nama: 'Analisa Claude',
+                      status: ref.watch(statusAnalisaProvider),
+                    ),
+                    _Sumber(
+                      nama: 'Status swing',
+                      status: ref.watch(statusSwingProvider),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
           const SizedBox(width: 12),
-          const Text(
-            'zyStock v$versiAplikasi · Flutter $versiFlutter',
-            style: ZyText.catatan,
-          ),
+          ItemClaudeCode(ringkas: ringkas),
+          const SizedBox(width: 12),
+          if (ringkas)
+            const Tooltip(
+              message: 'Flutter $versiFlutter',
+              child: Text('zyStock v$versiAplikasi', style: ZyText.catatan),
+            )
+          else
+            const Text(
+              'zyStock v$versiAplikasi · Flutter $versiFlutter',
+              style: ZyText.catatan,
+            ),
         ],
       ),
     );
