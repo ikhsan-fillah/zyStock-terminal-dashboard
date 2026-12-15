@@ -280,6 +280,49 @@ void main() {
       expect(h.akhir, AkhirJalanClaude.dibatalkan);
     });
 
+    test('hentikanSemua sebelum proses dimulai (saat mencari claude) '
+        'membatalkan jalan dan tidak memulai proses (G12)', () async {
+      var mulaiDicari = false;
+      final penjalan = _buat(
+        cari: () async {
+          mulaiDicari = true;
+          await Future<void>.delayed(const Duration(seconds: 1));
+          return _exe;
+        },
+      );
+      final jam = Stopwatch()..start();
+      final jalan = penjalan.jalankan(
+        _minta('gantung', batas: const Duration(seconds: 25)),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(mulaiDicari, isTrue);
+      await penjalan.hentikanSemua();
+      final h = await jalan;
+      jam.stop();
+      expect(h.akhir, AkhirJalanClaude.dibatalkan);
+      expect(h.stdout, isEmpty); // proses tidak pernah dimulai
+      expect(jam.elapsed, lessThan(const Duration(seconds: 10)));
+    });
+
+    test('hentikanSemua di antara percobaan 1 dan ulang: tidak ada percobaan '
+        'kedua (G12)', () async {
+      final penjalan = _buat();
+      final jalan = penjalan.jalankan(
+        _minta(
+          'sukses',
+          ulang: (_) {
+            // Dipanggil sesudah percobaan 1; batalkan sebelum percobaan 2.
+            unawaited(penjalan.hentikanSemua());
+            return true;
+          },
+        ),
+      );
+      final h = await jalan;
+      expect(h.akhir, AkhirJalanClaude.dibatalkan);
+      expect(h.percobaan, 2);
+      expect(h.stdout, isEmpty);
+    });
+
     test('hanya satu proses sekaligus (G4)', () async {
       final penjalan = _buat();
       final pertama = penjalan.jalankan(_minta('gantung'));

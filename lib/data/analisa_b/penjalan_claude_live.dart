@@ -98,10 +98,14 @@ class PenjalanClaudeLive implements PenjalanClaude {
     }
     _sibuk = true;
     final selesai = _selesaiJalan = Completer<void>();
+    // G12: token jalan dibuat di awal, sebelum pencarian claude, penyiapan
+    // folder kerja, dan jeda antarpercobaan, supaya hentikanSemua() yang
+    // datang di jendela sebelum Process.start tetap membatalkan jalan.
+    final tokenDalam = _tokenAktif = TokenBatalClaude();
     try {
       await _log.bersihkanLama(); // G17
       return await jalankanDenganUlang(
-        () => _sekali(permintaan),
+        () => _sekali(permintaan, tokenDalam),
         permintaan.perluUlang,
         token: permintaan.token,
       );
@@ -124,15 +128,19 @@ class PenjalanClaudeLive implements PenjalanClaude {
     }
   }
 
-  Future<HasilMentahClaude> _sekali(PermintaanClaude p) async {
+  Future<HasilMentahClaude> _sekali(
+    PermintaanClaude p,
+    TokenBatalClaude tokenDalam,
+  ) async {
     final tokenLuar = p.token;
-    if (tokenLuar?.dibatalkan ?? false) {
+    if ((tokenLuar?.dibatalkan ?? false) || tokenDalam.dibatalkan) {
       return const HasilMentahClaude(akhir: AkhirJalanClaude.dibatalkan);
     }
     final mulai = _sekarang();
     final jam = Stopwatch()..start();
 
     final pathClaude = await _cari();
+    if (tokenDalam.dibatalkan) return _dibatalkanSebelumMulai(jam); // G12
     if (pathClaude == null) {
       return const HasilMentahClaude(
         akhir: AkhirJalanClaude.tidakAda,
@@ -153,6 +161,11 @@ class PenjalanClaudeLive implements PenjalanClaude {
         akhir: AkhirJalanClaude.gagalMulai,
         galat: 'Folder kerja gagal disiapkan: ${_ringkas(e)}',
       );
+    }
+
+    // G12: batal yang datang selama penyiapan folder kerja.
+    if ((tokenLuar?.dibatalkan ?? false) || tokenDalam.dibatalkan) {
+      return _dibatalkanSebelumMulai(jam);
     }
 
     final Process proses;
@@ -180,8 +193,6 @@ class PenjalanClaudeLive implements PenjalanClaude {
       );
       return hasil;
     }
-
-    final tokenDalam = _tokenAktif = TokenBatalClaude();
 
     // Prompt lewat stdin sebagai UTF-8 (G10). Galat tulis (proses keluar dini)
     // ditelan: kode keluar dan stderr tetap dilaporkan.
@@ -263,6 +274,11 @@ class PenjalanClaudeLive implements PenjalanClaude {
     );
     return hasil;
   }
+
+  HasilMentahClaude _dibatalkanSebelumMulai(Stopwatch jam) => HasilMentahClaude(
+    akhir: AkhirJalanClaude.dibatalkan,
+    durasi: jam.elapsed,
+  );
 
   /// Mengosongkan folder kerja lalu menulis salinan aset (G9). Mengembalikan
   /// path berkas prompt sistem.
