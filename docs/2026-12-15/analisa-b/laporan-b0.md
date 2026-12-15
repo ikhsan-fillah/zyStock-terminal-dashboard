@@ -4,7 +4,7 @@ Dibuat 15 Des 2026. Tidak ada kode aplikasi yang diubah. Rujukan kode dikumpulka
 
 ## 1. Cabang dan keadaan kerja
 
-- Cabang sekarang: `fitur/android-ux-20261211` (HEAD `b6de917`). Semua cabang swing (`fitur/swing-status`, `fitur/jurnal-swing`, `fitur/kalibrasi-ml`, `fitur/android`, `fix/swing-baca-analisa-result`) sudah menjadi leluhur HEAD, jadi kode swing terbaru ada di sini.
+- Cabang sekarang: `fitur/android-ux-20261211` (HEAD `b6de917`). Semua cabang swing (`fitur/swing-status`, `fitur/jurnal-swing`, `fitur/kalibrasi-ml`, `fitur/android`, `fix/swing-baca-analysis-result`) sudah menjadi leluhur HEAD, jadi kode swing terbaru ada di sini.
 - Usulan: cabang baru `fitur/analisa-b-20261215` dari HEAD ini. Cabang ini ikut membawa kode HP Android. Aturan proyek memisahkan kode HP dari desktop lewat batas impor (`test/kebijakan/batas_impor_seluler_test.dart`), jadi ini aman, tetapi perlu diketahui.
 - Perubahan belum dikomit: tidak ada file terlacak yang berubah. Yang belum terlacak hanya `docs/2026-12-15/` (paket dokumen ini) dan `flutter_01.png` (tidak terkait, tidak ikut dikomit).
 
@@ -114,4 +114,4 @@ Saran bawaan dipakai bila Ikhsan tidak menjawab, dan ditandai USULAN di komentar
 
 ## 9. Verifikasi rujukan
 
-Setiap path dan simbol dalam bagian 2 berasal dari pembacaan langsung oleh pemeta. Verifikator terpisah memeriksa ulang keberadaannya; hasilnya dicatat di bagian ini bila ada koreksi.
+Verifikator terpisah memeriksa 159 klaim path dan simbol dari pemeta: 158 benar, 1 salah. Yang salah: nama `PermintaanHpNotifier` tidak ada. Kelas yang benar adalah `PermintaanNotifier` (`lib/features/seluler/data_permintaan_hp.dart:71`, `AsyncNotifier<List<PermintaanAnalisa>>`); metode `muat()` di baris 138 dan pola G16 (`ref.invalidate(swingDasarProvider)` dan `swingStatusDasarProvider`) ada di baris 155-166. Nama yang salah itu tidak dipakai di bagian 2 laporan ini.
