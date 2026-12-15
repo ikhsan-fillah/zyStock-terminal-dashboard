@@ -117,7 +117,7 @@ final class AnalisaBSelesai extends KeadaanAnalisaB {
   final Duration durasi;
 }
 
-/// Alur gagal. Tidak ada yang disimpan.
+/// Alur gagal. Tidak ada yang disimpan, kecuali [AnalisaBGagal.sudahDikirim].
 final class AnalisaBGagal extends KeadaanAnalisaB {
   /// Membuat keadaan gagal.
   const AnalisaBGagal({
@@ -125,6 +125,7 @@ final class AnalisaBGagal extends KeadaanAnalisaB {
     required this.penyebab,
     required this.rincian,
     this.galatSimpan,
+    this.sudahDikirim = false,
   });
 
   /// Kode saham.
@@ -143,6 +144,10 @@ final class AnalisaBGagal extends KeadaanAnalisaB {
   /// Pemetaan ke [PenyebabGagal.periksa] adalah USULAN: tujuh penyebab
   /// artboard tidak punya "gagal simpan". PERLU DICEK.
   final GalatSimpanAnalisaB? galatSimpan;
+
+  /// Benar bila insert sudah berhasil tetapi baris barunya belum terbaca
+  /// ulang (G16). Tampilan tidak boleh menyebut "tidak ada yang tersimpan".
+  final bool sudahDikirim;
 }
 
 /// Alasan alur ditolak tanpa memanggil Claude atau tanpa menyimpan.

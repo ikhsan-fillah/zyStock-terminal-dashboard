@@ -150,6 +150,9 @@ class MlUji implements MlRepository {
 
   List<MlPrediction> daftar;
 
+  /// Bila true, pembacaan daftar model melempar.
+  bool galatModel = false;
+
   @override
   Future<List<MlPrediction>> prediksi(
     String ticker, {
@@ -158,9 +161,12 @@ class MlUji implements MlRepository {
   }) async => daftar;
 
   @override
-  Future<List<MlModelInfo>> semuaModel() async => const [
-    MlModelInfo(version: 'ml-logit-ta-tb10-2026-11-01', isActive: true),
-  ];
+  Future<List<MlModelInfo>> semuaModel() async {
+    if (galatModel) throw Exception('model tidak terbaca');
+    return const [
+      MlModelInfo(version: 'ml-logit-ta-tb10-2026-11-01', isActive: true),
+    ];
+  }
 
   @override
   Future<List<MlModelInfo>> modelAktif() async => semuaModel();
@@ -277,11 +283,15 @@ class TokoAnalisaUji implements AnalisaBRepository {
   }
 
   @override
-  Future<HasilSimpanAnalisaB> simpanAnalisaB(AnalisaBUntukSimpan a) async {
+  Future<HasilSimpanAnalisaB> simpanAnalisaB(
+    AnalisaBUntukSimpan a, {
+    bool Function()? dibatalkan,
+  }) async {
     peristiwa.add('simpan');
     final galat = galatSimpan;
     if (galat != null) throw galat;
     final menggantikan = await analisaTerakhir(a.ticker);
+    if (dibatalkan?.call() ?? false) throw const SimpanAnalisaBDibatalkan();
     disimpan.add(a);
     if (!sembunyikanBarisBaru) {
       baris.add(
@@ -317,10 +327,18 @@ class SwingUji implements SwingRepository {
   int panggilanSemua = 0;
   int panggilanStatus = 0;
 
+  /// Bila true, pembacaan daftar analisa melempar.
+  bool galatBaca = false;
+
+  /// Dipanggil pada tiap pembacaan daftar, sebelum hasil dikembalikan.
+  void Function()? saatBaca;
+
   @override
   Future<List<SwingAnalisa>> semua({int batas = 200}) async {
     panggilanSemua++;
     toko.peristiwa.add('baca');
+    saatBaca?.call();
+    if (galatBaca) throw Exception('daftar tidak terbaca');
     return [...toko.baris];
   }
 

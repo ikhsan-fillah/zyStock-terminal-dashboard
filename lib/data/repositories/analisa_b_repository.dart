@@ -27,7 +27,21 @@ abstract interface class AnalisaBRepository {
 
   /// Menyimpan [analisa] (G15). Mengisi `menggantikan_id` dari
   /// [analisaTerakhir]. Melempar [GalatSimpanAnalisaB].
-  Future<HasilSimpanAnalisaB> simpanAnalisaB(AnalisaBUntukSimpan analisa);
+  ///
+  /// [dibatalkan] diperiksa sesudah semua pembacaan dan tepat sebelum insert
+  /// (G12). Bila benar, tidak ada yang ditulis dan dilempar
+  /// [SimpanAnalisaBDibatalkan].
+  Future<HasilSimpanAnalisaB> simpanAnalisaB(
+    AnalisaBUntukSimpan analisa, {
+    bool Function()? dibatalkan,
+  });
+}
+
+/// Penyimpanan dihentikan sebelum insert karena dibatalkan (G12). Bukan galat
+/// simpan, jadi sengaja di luar [GalatSimpanAnalisaB].
+class SimpanAnalisaBDibatalkan implements Exception {
+  /// Membuat penanda batal.
+  const SimpanAnalisaBDibatalkan();
 }
 
 /// Keterangan penyimpanan yang berhasil.

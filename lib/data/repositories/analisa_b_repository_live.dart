@@ -79,8 +79,9 @@ class AnalisaBRepositoryLive implements AnalisaBRepository {
 
   @override
   Future<HasilSimpanAnalisaB> simpanAnalisaB(
-    AnalisaBUntukSimpan analisa,
-  ) async {
+    AnalisaBUntukSimpan analisa, {
+    bool Function()? dibatalkan,
+  }) async {
     try {
       final menggantikan = await analisaTerakhir(analisa.ticker);
       // G15: hanya 15 kolom berhak; tanpa user_id, id, created_at, hasil.
@@ -88,9 +89,13 @@ class AnalisaBRepositoryLive implements AnalisaBRepository {
         analisa,
         menggantikanId: menggantikan,
       );
+      // G12: pemeriksaan terakhir; tidak ada pembacaan lagi sebelum insert.
+      if (dibatalkan?.call() ?? false) throw const SimpanAnalisaBDibatalkan();
       // Tanpa .select(): tidak meminta baris kembali, cukup insert.
       await _klien.from('swing_analisa').insert(payload).timeout(_batasWaktu);
       return HasilSimpanAnalisaB(menggantikanId: menggantikan);
+    } on SimpanAnalisaBDibatalkan {
+      rethrow;
     } on GalatSimpanAnalisaB {
       rethrow;
     } catch (e) {
