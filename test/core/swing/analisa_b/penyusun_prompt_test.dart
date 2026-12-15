@@ -1,0 +1,306 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/swing/analisa_b/penyusun_prompt.dart';
+
+import 'berkas_contoh.dart';
+
+DateTime _d(int y, int m, int d) => DateTime.utc(y, m, d);
+
+const _modelMl = 'ml-logit-ta-tb10-2026-11-01';
+
+RingkasanBrokerB _broker({
+  required Map<KelompokBrokerB, NetBrokerB> semua,
+  required Map<KelompokBrokerB, NetBrokerB> asing,
+}) => RingkasanBrokerB(
+  tanggalMulai: _d(2026, 12, 8),
+  tanggalAkhir: _d(2026, 12, 14),
+  semuaInvestor: semua,
+  asing: asing,
+  kualitas: 'perlu_cek',
+);
+
+NetBrokerB _n(double beli, double jual) =>
+    NetBrokerB(netBeliLot: beli, netJualLot: jual);
+
+/// Masukan prompt yang meniru isi contoh/prompt_*.txt (ML dan broker disalin
+/// dari berkas contoh).
+DataPromptB _data(String kode) {
+  final bar = barDariPrompt(kode);
+  return switch (kode) {
+    'BBCA' => DataPromptB(
+      kode: kode,
+      bar: bar,
+      ml: PrediksiMlB(
+        modelVersion: _modelMl,
+        tanggal: _d(2026, 12, 14),
+        horizonHariBursa: 10,
+        probUp: 0.2721,
+        baseRate: 0.2722,
+        sinyal: 'netral',
+        jarakAtas: 0.0727,
+        jarakBawah: 0.0678,
+      ),
+      broker: _broker(
+        semua: {
+          KelompokBrokerB.bigPlayer: _n(953328, 881000),
+          KelompokBrokerB.ritel: _n(7700, 82200),
+          KelompokBrokerB.belumDiklasifikasi: _n(96215, 90200),
+        },
+        asing: {
+          KelompokBrokerB.bigPlayer: _n(1044588, 640353),
+          KelompokBrokerB.ritel: _n(140, 0),
+          KelompokBrokerB.belumDiklasifikasi: _n(93083, 671),
+        },
+      ),
+    ),
+    'CBRE' => DataPromptB(
+      kode: kode,
+      bar: bar,
+      ml: PrediksiMlB(
+        modelVersion: _modelMl,
+        tanggal: _d(2026, 12, 14),
+        horizonHariBursa: 10,
+        probUp: 0.5282,
+        baseRate: 0.2722,
+        sinyal: 'peluang',
+        jarakAtas: 0.1714,
+        jarakBawah: 0.1463,
+      ),
+      broker: _broker(
+        semua: {
+          KelompokBrokerB.bigPlayer: _n(13279, 18604),
+          KelompokBrokerB.ritel: _n(19400, 9100),
+          KelompokBrokerB.belumDiklasifikasi: _n(1548, 5823),
+        },
+        asing: {
+          KelompokBrokerB.bigPlayer: _n(0, 2220),
+          KelompokBrokerB.ritel: _n(0, 0),
+          KelompokBrokerB.belumDiklasifikasi: _n(0, 0),
+        },
+      ),
+    ),
+    _ => DataPromptB(
+      kode: kode,
+      bar: bar,
+      ml: PrediksiMlB(
+        modelVersion: _modelMl,
+        tanggal: _d(2026, 12, 14),
+        horizonHariBursa: 10,
+        probUp: 0.3471,
+        baseRate: 0.2722,
+        sinyal: 'peluang',
+        jarakAtas: 0.1234,
+        jarakBawah: 0.1099,
+      ),
+    ),
+  };
+}
+
+/// Judul bagian ("## ...") dalam urutan kemunculan.
+List<String> _bagian(String teks) =>
+    teks.split('\n').where((l) => l.startsWith('## ')).toList();
+
+/// Toleransi selisih angka (dokumentasi, bukan pemaksaan): kolom yang
+/// bergantung riwayat (EMA, Wilder) dihitung dari 120 bar yang ada di contoh,
+/// sedangkan contoh dihitung dari riwayat penuh. Lihat laporan B2.
+const _tolMacd = 0.2; // MACD, signal, hist (teramati maks sekitar 0,12)
+const _tolOsilator = 0.25; // RSI/Stoch RSI, teramati maks 0,2
+const _tolVma = 1.0; // VMA20 lot: volume contoh sudah dibulatkan ke lot
+
+final _polaAngka = RegExp(r'−?\d[\d.]*(?:,\d+)?');
+
+List<double> _angkaDiBaris(String l) =>
+    _polaAngka.allMatches(l).map((m) => angkaId(m.group(0)!)).toList();
+
+void _cocokDenganToleransi(
+  List<String> contoh,
+  List<String> hasil,
+  List<String> beda,
+  List<double> selisihMaks,
+) {
+  for (var i = 0; i < contoh.length; i++) {
+    if (contoh[i] == hasil[i]) continue;
+    final a = contoh[i].split(' | ');
+    final b = hasil[i].split(' | ');
+    if (a.length == 12 && b.length == 12) {
+      var ok = true;
+      for (var c = 0; c < 12; c++) {
+        if (a[c] == b[c]) continue;
+        final tol = switch (c) {
+          4 || 5 || 6 => _tolMacd,
+          7 || 8 || 9 => _tolOsilator,
+          11 => _tolVma,
+          _ => 0.0,
+        };
+        final d = (angkaId(a[c]) - angkaId(b[c])).abs();
+        if (tol == 0 || d > tol + 1e-9) {
+          ok = false;
+        } else if (d > selisihMaks[c]) {
+          selisihMaks[c] = d;
+        }
+      }
+      if (ok) continue;
+    } else if ((contoh[i].startsWith('- MACD') &&
+            hasil[i].startsWith('- MACD')) ||
+        (contoh[i].startsWith('- RSI 14') && hasil[i].startsWith('- RSI 14'))) {
+      final x = _angkaDiBaris(contoh[i]);
+      final y = _angkaDiBaris(hasil[i]);
+      final tol = contoh[i].startsWith('- MACD') ? _tolMacd : _tolOsilator;
+      if (x.length == y.length &&
+          [for (var k = 0; k < x.length; k++) (x[k] - y[k]).abs()]
+              .every((d) => d <= tol + 1e-9)) {
+        continue;
+      }
+    }
+    beda.add('baris ${i + 1}:\n  contoh: ${contoh[i]}\n  hasil : ${hasil[i]}');
+  }
+}
+
+void main() {
+  for (final kode in const ['BBCA', 'CBRE', 'COCO']) {
+    group('penyusun prompt $kode', () {
+      final contoh = teksPrompt(kode).split('\n');
+      final hasil = susunPromptB(_data(kode)).split('\n');
+
+      test('jumlah baris dan urutan bagian sama dengan contoh', () {
+        expect(hasil.length, contoh.length);
+        expect(_bagian(hasil.join('\n')), _bagian(contoh.join('\n')));
+      });
+
+      test('semua baris sama; kolom bergantung riwayat dalam toleransi', () {
+        final beda = <String>[];
+        final maks = List<double>.filled(12, 0);
+        _cocokDenganToleransi(contoh, hasil, beda, maks);
+        expect(beda, isEmpty, reason: beda.join('\n'));
+        // ignore: avoid_print
+        print(
+          '[$kode] selisih maks MACD ${maks[4]}, signal ${maks[5]}, '
+          'hist ${maks[6]}, RSI ${maks[7]}, StochK ${maks[8]}, '
+          'StochD ${maks[9]}, VMA ${maks[11]}',
+        );
+      });
+
+      test('tanpa baris baru di akhir', () {
+        expect(susunPromptB(_data(kode)).endsWith('\n'), isFalse);
+      });
+    });
+  }
+
+  group('bagian yang tidak ada ditulis "-"', () {
+    test('tanpa ML dan tanpa broker', () {
+      final d = DataPromptB(kode: 'bbca', bar: barDariPrompt('BBCA'));
+      final t = susunPromptB(d);
+      expect(
+        t,
+        contains('# Data analisa swing BBCA (IDX), tanggal acuan 2026-12-14'),
+      );
+      expect(
+        t,
+        contains(
+          '- Tidak ada skor ML untuk tanggal acuan: -. Jangan menilai dari ML.',
+        ),
+      );
+      expect(
+        t,
+        contains(
+          '## Broker summary 7D (Stockbit, 8–14 Des 2026, board regular, basis net)\n'
+          '- Tidak ada data broker untuk saham ini: -. '
+          'Jangan menilai akumulasi atau distribusi.',
+        ),
+      );
+    });
+
+    test(
+      'ML dari tanggal lain dan broker yang tidak berakhir di acuan dibuang',
+      () {
+        final asli = _data('BBCA');
+        final d = DataPromptB(
+          kode: 'BBCA',
+          bar: asli.bar,
+          ml: PrediksiMlB(
+            modelVersion: _modelMl,
+            tanggal: _d(2026, 12, 11),
+            probUp: 0.3,
+          ),
+          broker: RingkasanBrokerB(
+            tanggalMulai: _d(2026, 12, 4),
+            tanggalAkhir: _d(2026, 12, 10),
+            semuaInvestor: const {},
+            asing: const {},
+          ),
+        );
+        final t = susunPromptB(d);
+        expect(t, contains('Tidak ada skor ML untuk tanggal acuan'));
+        expect(t, contains('Tidak ada data broker untuk saham ini'));
+        expect(t, isNot(contains('prob_up 0,3000')));
+      },
+    );
+
+    test('bar kurang dari 120 dan kurang dari 60: indikator belum ada "-"', () {
+      final bar = barDariPrompt('BBCA').sublist(100); // 20 bar
+      final t = susunPromptB(DataPromptB(kode: 'BBCA', bar: bar));
+      expect(t, contains('## Harga harian 20 bar terakhir'));
+      // MA50 belum ada.
+      expect(t, contains('MA50 -.'));
+      expect(t, contains('120 bar: - / -.'));
+      expect(t, contains('60 bar: - / -.'));
+      expect(t, isNot(contains('NaN')));
+    });
+
+    test('bar kosong melempar ArgumentError', () {
+      expect(
+        () => susunPromptB(const DataPromptB(kode: 'BBCA', bar: [])),
+        throwsArgumentError,
+      );
+    });
+
+    test('nol sungguhan ditulis 0, bukan "-" (broker CBRE asing)', () {
+      final t = susunPromptB(_data('CBRE'));
+      expect(t, contains('ritel: net beli 0 lot, net jual 0 lot (selisih 0)'));
+    });
+  });
+
+  group('agregasi broker', () {
+    test('menjumlah beli dan jual per kelompok, asing terpisah', () {
+      final a = agregasiBrokerB(const [
+        BarisBrokerB(
+          kelompok: KelompokBrokerB.bigPlayer,
+          sisi: SisiBrokerB.beli,
+          lot: 100,
+          asing: true,
+        ),
+        BarisBrokerB(
+          kelompok: KelompokBrokerB.bigPlayer,
+          sisi: SisiBrokerB.beli,
+          lot: 50,
+          asing: false,
+        ),
+        BarisBrokerB(
+          kelompok: KelompokBrokerB.bigPlayer,
+          sisi: SisiBrokerB.jual,
+          lot: 30,
+        ),
+        BarisBrokerB(
+          kelompok: KelompokBrokerB.ritel,
+          sisi: SisiBrokerB.jual,
+          lot: null,
+        ),
+      ]);
+      final big = a.semuaInvestor[KelompokBrokerB.bigPlayer]!;
+      expect(big.netBeliLot, 150);
+      expect(big.netJualLot, 30);
+      expect(big.selisih, 120);
+      final bigAsing = a.asing[KelompokBrokerB.bigPlayer]!;
+      expect(bigAsing.netBeliLot, 100);
+      // baris tanpa tanda asing tidak masuk total asing.
+      expect(bigAsing.netJualLot, 0);
+      // kelompok tanpa baris (atau lot null) = 0 sungguhan karena batch ada.
+      final ritel = a.semuaInvestor[KelompokBrokerB.ritel]!;
+      expect(ritel.netBeliLot, 0);
+      expect(ritel.netJualLot, 0);
+    });
+
+    test('selisih null bila salah satu sisi tidak ada', () {
+      expect(const NetBrokerB(netBeliLot: 5).selisih, isNull);
+    });
+  });
+}
