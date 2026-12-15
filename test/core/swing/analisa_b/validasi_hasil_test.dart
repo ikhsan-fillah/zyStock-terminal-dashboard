@@ -50,48 +50,21 @@ Map<String, dynamic> _ubah(void Function(Map<String, dynamic>) f) {
 }
 
 void main() {
-  // TEMUAN B2 (aturan j: dokumen vs kenyataan). G14 mewajibkan level_batal <
-  // zona_bawah (STRIK). Tiga dari enam hasil uji nyata memakai level_batal
-  // SAMA DENGAN zona_bawah (CBRE 252/252 dua kali, COCO sonnet 67/67), jadi
-  // GAGAL validasi nyata. Validator TIDAK dilonggarkan; skrip uji lama
-  // (uji_swing.dart) memang tidak memeriksa butir ini, dan prompt sistem
-  // tidak menyebutnya. Keputusan Ikhsan: perketat prompt sistem, atau
-  // izinkan level_batal <= zona_bawah.
-  const gagalLevelBatalSamaZona = {
-    'CBRE_opus_uji4',
-    'CBRE_sonnet_uji4',
-    'COCO_sonnet_uji4',
-  };
-
+  // PUTUSAN Ikhsan 16 Des 2026: level_batal boleh sama dengan zona_bawah.
+  // Tiga dari enam hasil uji nyata (CBRE 252/252 dua kali, COCO sonnet 67/67)
+  // memakai nilai yang sama, jadi keenamnya harus lolos.
   group('enam hasil uji nyata (harga tutup dari contoh/prompt_*.txt)', () {
     for (final h in daftarHasilUji) {
-      final sama = gagalLevelBatalSamaZona.contains(h.berkas);
-      test(
-        sama
-            ? '${h.berkas}: GAGAL hanya karena level_batal == zona_bawah'
-            : '${h.berkas}: lolos',
-        () {
-          final so = hasilUji(h.berkas)['structured_output'];
-          final acuan = acuanDariPrompt(h.kode);
-          final hasil = validasiHasilB(so, tutupAcuan: acuan.tutup);
-          if (sama) {
-            expect(_gagal(hasil), {
-              KodeAlasanValidasi.levelBatalTakDiBawahZona,
-            });
-            final m = so as Map<String, dynamic>;
-            expect(m['level_batal'], m['zona_bawah']);
-          } else {
-            expect(
-              hasil is ValidasiGagal ? hasil.alasan.join('\n') : '',
-              isEmpty,
-            );
-            expect(hasil, isA<ValidasiLolos>());
-            final r = (hasil as ValidasiLolos).rencana;
-            expect(r.keyakinan, inInclusiveRange(1, 5));
-            expect(r.argumen.length, inInclusiveRange(2, 5));
-          }
-        },
-      );
+      test('${h.berkas}: lolos', () {
+        final so = hasilUji(h.berkas)['structured_output'];
+        final acuan = acuanDariPrompt(h.kode);
+        final hasil = validasiHasilB(so, tutupAcuan: acuan.tutup);
+        expect(hasil is ValidasiGagal ? hasil.alasan.join('\n') : '', isEmpty);
+        expect(hasil, isA<ValidasiLolos>());
+        final r = (hasil as ValidasiLolos).rencana;
+        expect(r.keyakinan, inInclusiveRange(1, 5));
+        expect(r.argumen.length, inInclusiveRange(2, 5));
+      });
     }
 
     test('semua butir G14 lain lolos pada keenamnya (level_batal null)', () {
@@ -335,11 +308,8 @@ void main() {
       );
     });
 
-    test('level_batal >= zona_bawah ditolak, < zona_bawah boleh', () {
-      expect(
-        _gagal(_cek(_ubah((m) => m['level_batal'] = 5650))),
-        contains(KodeAlasanValidasi.levelBatalTakDiBawahZona),
-      );
+    test('level_batal > zona_bawah ditolak, <= zona_bawah boleh', () {
+      expect(_cek(_ubah((m) => m['level_batal'] = 5650)), isA<ValidasiLolos>());
       expect(
         _gagal(_cek(_ubah((m) => m['level_batal'] = 5700))),
         contains(KodeAlasanValidasi.levelBatalTakDiBawahZona),

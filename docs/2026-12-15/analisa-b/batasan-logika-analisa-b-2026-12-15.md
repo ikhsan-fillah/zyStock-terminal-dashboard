@@ -38,7 +38,7 @@ Label: PUTUSAN = sudah disetujui Ikhsan. USULAN = saran saya, belum diputuskan. 
   - `sl < zona_bawah <= zona_atas < tp1 < tp2`, semuanya > 0.
   - `keyakinan` bilangan bulat 1-5. `arah`, `bias`, dan `sumber` sesuai CHECK di database.
   - `argumen` berisi 2-5 butir, teksnya tidak kosong, dan minimal satu bersumber `teknikal`.
-  - `level_batal` null, atau > 0, sesuai tick, dan < `zona_bawah`.
+  - `level_batal` null, atau > 0, sesuai tick, dan <= `zona_bawah` (PUTUSAN 16 Des 2026; semula `<`, diubah karena 3 dari 6 hasil uji memakai nilai yang sama dengan dasar zona).
   - `bias = naik` hanya kalau `arah = naik` (aturan format swing_analisa).
   - USULAN: `arah` dicek ulang dengan aturan MA20 yang dihitung app (naik/turun/sideways). Kalau tidak cocok, tolak.
   - USULAN: zona entry berada dalam ±15% dari harga tutup acuan, untuk menangkap angka yang tidak masuk akal.

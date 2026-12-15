@@ -12,7 +12,8 @@
 /// 2. `sl < zona_bawah <= zona_atas < tp1 < tp2`, semuanya > 0.
 /// 3. `keyakinan` bilangan bulat 1-5; `arah`, `bias`, `sumber` sah.
 /// 4. `argumen` 2-5 butir, teks tidak kosong, minimal satu `teknikal`.
-/// 5. `level_batal` null, atau > 0, sesuai tick, dan < `zona_bawah`.
+/// 5. `level_batal` null, atau > 0, sesuai tick, dan <= `zona_bawah`
+///    (PUTUSAN Ikhsan 16 Des 2026: boleh sama dengan dasar zona).
 /// 6. `bias = naik` hanya bila `arah = naik`.
 /// 7. USULAN G14: arah dicek ulang dengan aturan MA20 ([arahMenurutMa20]).
 ///    AKTIF hanya bila `ambangSidewaysMa20` diberikan; null = NONAKTIF karena
@@ -82,7 +83,7 @@ enum KodeAlasanValidasi {
   /// `level_batal` bukan kelipatan tick.
   levelBatalBukanTick,
 
-  /// `level_batal` tidak di bawah `zona_bawah`.
+  /// `level_batal` di atas `zona_bawah`.
   levelBatalTakDiBawahZona,
 
   /// `bias = naik` tetapi `arah` bukan naik.
@@ -383,7 +384,7 @@ HasilValidasiB validasiHasilB(
     gagal(KodeAlasanValidasi.syaratBatalTakSah, 'syarat_batal bukan teks.');
   }
 
-  // level_batal: null, atau > 0, tick, dan < zona_bawah.
+  // level_batal: null, atau > 0, tick, dan <= zona_bawah (PUTUSAN 16 Des 2026).
   double? levelBatal;
   if (!s.containsKey('level_batal')) {
     gagal(KodeAlasanValidasi.bentukSalah, 'level_batal tidak ada.');
@@ -403,10 +404,10 @@ HasilValidasiB validasiHasilB(
         );
       }
       final zb = level['zona_bawah'];
-      if (zb != null && !(lb < zb)) {
+      if (zb != null && lb > zb) {
         gagal(
           KodeAlasanValidasi.levelBatalTakDiBawahZona,
-          'level_batal $lb harus di bawah zona_bawah $zb.',
+          'level_batal $lb tidak boleh di atas zona_bawah $zb.',
         );
       }
     }
