@@ -12,6 +12,15 @@ import '../../indikator/indikator.dart';
 
 /// Satu bar harian. Volume dalam LEMBAR (seperti `price_history.volume`;
 /// 1 lot = 100 lembar). Harga dalam rupiah.
+///
+/// Aturan d (nol sungguhan vs tidak ada data):
+/// - Volume boleh null (`PriceBar.volume` nullable) = TIDAK ADA data, ditulis
+///   "-" dan tidak pernah diganti 0. Volume 0 = nol sungguhan.
+/// - Harga (buka/tinggi/rendah/tutup) wajib ada. Pemanggil (B5) harus
+///   menyingkirkan bar yang salah satu harganya null SEBELUM membuat
+///   [BarHargaB] dan sebelum menyetor tanggal ke `tentukanTanggalAcuan`: bar
+///   tanpa harga bukan bar (konsisten dengan G2, jumlah bar minimum dihitung
+///   dari bar berharga lengkap saja), dan tidak diisi harga pengganti.
 class BarHargaB {
   /// Membuat bar.
   const BarHargaB({
@@ -38,11 +47,15 @@ class BarHargaB {
   /// Harga tutup.
   final double tutup;
 
-  /// Volume dalam lembar.
-  final double volumeLembar;
+  /// Volume dalam lembar; null = tidak ada data.
+  final double? volumeLembar;
 
-  /// Volume dalam lot (lembar / 100), pecahan dipertahankan.
-  double get volumeLot => volumeLembar / 100;
+  /// Volume dalam lot (lembar / 100), pecahan dipertahankan; null bila
+  /// [volumeLembar] null.
+  double? get volumeLot {
+    final v = volumeLembar;
+    return v == null ? null : v / 100;
+  }
 }
 
 /// Satu baris tabel "Indikator 15 bar terakhir". Nilai null = belum cukup
@@ -94,10 +107,12 @@ class BarisIndikatorB {
   /// Stoch RSI %D.
   final double? stochD;
 
-  /// Volume bar dalam lembar.
-  final double volumeLembar;
+  /// Volume bar dalam lembar; null = tidak ada data.
+  final double? volumeLembar;
 
-  /// Rata-rata volume 20 bar (termasuk bar ini) dalam LOT, pecahan dipertahankan.
+  /// Rata-rata volume 20 bar (termasuk bar ini) dalam LOT, pecahan
+  /// dipertahankan. Null bila bar kurang dari 20 atau ada volume yang tidak
+  /// ada datanya dalam jendela 20 bar itu (rata-rata parsial tidak disajikan).
   final double? vma20Lot;
 }
 
@@ -159,8 +174,8 @@ class RingkasanAcuanB {
   /// Stoch RSI %D.
   final double? stochD;
 
-  /// Volume bar acuan dalam lembar.
-  final double volumeLembar;
+  /// Volume bar acuan dalam lembar; null = tidak ada data.
+  final double? volumeLembar;
 
   /// VMA20 dalam lot.
   final double? vma20Lot;
@@ -197,7 +212,13 @@ const int jumlahBarHargaPrompt = 120;
 const int selisihBarMa20Arah = 5;
 
 /// Menghitung semua indikator dari [bar] (urutan bebas; diurutkan menurut
-/// tanggal naik). Melempar [ArgumentError] bila [bar] kosong.
+/// tanggal naik, tanggal ganda dibuang lewat [urutkanBarB]: yang terakhir
+/// muncul dipakai, sama dengan `tentukanTanggalAcuan` yang menghitung tanggal
+/// unik). Melempar [ArgumentError] bila [bar] kosong.
+///
+/// Bar harus sudah berharga lengkap (lihat [BarHargaB]). Volume yang null
+/// membuat VMA20 pada jendela yang memuatnya null; indikator harga tidak
+/// terpengaruh.
 ///
 /// Catatan keterbatasan: deret yang rekursif (EMA di MACD, Wilder di RSI)
 /// bergantung pada panjang riwayat. Dengan 120 bar saja hasilnya sedikit
@@ -216,7 +237,7 @@ HasilIndikatorB hitungIndikatorAnalisaB(List<BarHargaB> bar) {
   final m = macd(tutup);
   final rsi = rsiWilder(tutup);
   final st = stochRsi(tutup);
-  final vma20 = sma(volLot, 20);
+  final vma20 = _vmaLot(volLot, 20);
 
   final deret = List<BarisIndikatorB>.generate(
     urut.length,
@@ -267,6 +288,41 @@ HasilIndikatorB hitungIndikatorAnalisaB(List<BarHargaB> bar) {
   );
 }
 
-/// Salinan [bar] terurut menurut tanggal naik.
-List<BarHargaB> urutkanBarB(List<BarHargaB> bar) =>
-    List<BarHargaB>.of(bar)..sort((a, b) => a.tanggal.compareTo(b.tanggal));
+/// Rata-rata bergerak sederhana atas volume lot yang boleh null. Sama dengan
+/// `sma` (jumlah jendela dihitung ulang), tetapi null bila ada nilai yang
+/// tidak ada (null atau tidak finite) dalam jendela: jumlah parsial tidak
+/// boleh tampil sebagai rata-rata (aturan d).
+List<double?> _vmaLot(List<double?> lot, int n) {
+  final hasil = List<double?>.filled(lot.length, null);
+  for (var i = n - 1; i < lot.length; i++) {
+    var jumlah = 0.0;
+    var lengkap = true;
+    for (var j = i - n + 1; j <= i; j++) {
+      final v = lot[j];
+      if (v == null || !v.isFinite) {
+        lengkap = false;
+        break;
+      }
+      jumlah += v;
+    }
+    if (lengkap) hasil[i] = jumlah / n;
+  }
+  return hasil;
+}
+
+/// Salinan [bar] terurut menurut tanggal naik dengan tanggal ganda dibuang.
+///
+/// Dua bar yang tanggal kalendernya sama (jam diabaikan) dianggap satu bar;
+/// yang TERAKHIR muncul dalam [bar] dipertahankan (pembaruan belakangan
+/// menimpa). Perilaku ini sama dengan `tentukanTanggalAcuan` yang menghitung
+/// bar unik, sehingga jumlah bar, deret indikator, dan tabel harga di prompt
+/// konsisten.
+List<BarHargaB> urutkanBarB(List<BarHargaB> bar) {
+  final perTanggal = <DateTime, BarHargaB>{};
+  for (final b in bar) {
+    final t = b.tanggal;
+    perTanggal[DateTime.utc(t.year, t.month, t.day)] = b;
+  }
+  final kunci = perTanggal.keys.toList()..sort();
+  return [for (final k in kunci) perTanggal[k]!];
+}

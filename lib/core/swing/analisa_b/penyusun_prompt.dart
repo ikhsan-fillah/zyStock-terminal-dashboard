@@ -108,10 +108,12 @@ class BarisBrokerB {
   /// Sisi.
   final SisiBrokerB sisi;
 
-  /// Lot; null = tidak ada angka (baris dilewati).
+  /// Lot; null = tidak ada angka. Baris seperti ini membuat total sisi
+  /// kelompoknya null di [agregasiBrokerB] (bukan dilewati sebagai 0).
   final double? lot;
 
-  /// Apakah baris asing; null = tidak diketahui (tidak masuk total asing).
+  /// Apakah baris asing; null = tidak diketahui (tidak masuk total asing;
+  /// bila tidak ada satu pun baris yang diketahui, seluruh total asing null).
   final bool? asing;
 }
 
@@ -139,36 +141,51 @@ typedef AgregatBrokerB = ({
 });
 
 /// Agregasi baru broker 7D: jumlah lot sisi beli dan sisi jual per kelompok,
-/// untuk semua investor dan untuk baris bertanda asing. Kelompok tanpa baris
-/// bernilai 0 (batch ada, hasilnya nol sungguhan; aturan d). Pemanggil harus
-/// memakai [RingkasanBrokerB] null (bukan agregat kosong) bila batch tidak
-/// ada. Baris dengan `lot` null dilewati. USULAN (jawaban 8).
+/// untuk semua investor dan untuk baris bertanda asing. Aturan d:
+/// - Kelompok tanpa baris sama sekali pada batch yang ada bernilai 0 (nol
+///   sungguhan). Pemanggil harus memakai [RingkasanBrokerB] null (bukan agregat
+///   kosong) bila batch tidak ada.
+/// - Baris dengan `lot` null atau tidak finite pada suatu (peta, kelompok,
+///   sisi) membuat total sisi itu null ("-"): jumlah parsial tidak disajikan
+///   sebagai total.
+/// - Peta `asing`: bila TIDAK ada satu pun baris dengan `asing != null`, tanda
+///   asing tidak diketahui sama sekali dan seluruh nilainya null. Bila ada
+///   yang diketahui, hanya baris `asing == true` yang dijumlah; kelompok tanpa
+///   baris asing tetap 0. Baris `asing == null` di antara yang diketahui tidak
+///   masuk total asing.
+/// USULAN (jawaban 8).
 AgregatBrokerB agregasiBrokerB(Iterable<BarisBrokerB> baris) {
-  final semuaBeli = {for (final k in KelompokBrokerB.values) k: 0.0};
-  final semuaJual = {for (final k in KelompokBrokerB.values) k: 0.0};
-  final asingBeli = {for (final k in KelompokBrokerB.values) k: 0.0};
-  final asingJual = {for (final k in KelompokBrokerB.values) k: 0.0};
-  for (final b in baris) {
-    final lot = b.lot;
-    if (lot == null || !lot.isFinite) continue;
-    final beli = b.sisi == SisiBrokerB.beli;
-    final semua = beli ? semuaBeli : semuaJual;
-    semua[b.kelompok] = semua[b.kelompok]! + lot;
-    if (b.asing == true) {
-      final as = beli ? asingBeli : asingJual;
-      as[b.kelompok] = as[b.kelompok]! + lot;
+  final semua = baris.toList();
+  final asingDiketahui = semua.any((b) => b.asing != null);
+
+  double? total(
+    KelompokBrokerB k,
+    SisiBrokerB sisi,
+    bool Function(BarisBrokerB) ikut,
+  ) {
+    var jumlah = 0.0;
+    for (final b in semua) {
+      if (b.kelompok != k || b.sisi != sisi || !ikut(b)) continue;
+      final lot = b.lot;
+      if (lot == null || !lot.isFinite) return null;
+      jumlah += lot;
     }
+    return jumlah;
   }
-  Map<KelompokBrokerB, NetBrokerB> rakit(
-    Map<KelompokBrokerB, double> beli,
-    Map<KelompokBrokerB, double> jual,
-  ) => {
+
+  Map<KelompokBrokerB, NetBrokerB> rakit(bool Function(BarisBrokerB) ikut) => {
     for (final k in KelompokBrokerB.values)
-      k: NetBrokerB(netBeliLot: beli[k], netJualLot: jual[k]),
+      k: NetBrokerB(
+        netBeliLot: total(k, SisiBrokerB.beli, ikut),
+        netJualLot: total(k, SisiBrokerB.jual, ikut),
+      ),
   };
+
   return (
-    semuaInvestor: rakit(semuaBeli, semuaJual),
-    asing: rakit(asingBeli, asingJual),
+    semuaInvestor: rakit((_) => true),
+    asing: asingDiketahui
+        ? rakit((b) => b.asing == true)
+        : {for (final k in KelompokBrokerB.values) k: const NetBrokerB()},
   );
 }
 

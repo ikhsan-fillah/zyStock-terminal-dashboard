@@ -293,10 +293,125 @@ void main() {
       expect(bigAsing.netBeliLot, 100);
       // baris tanpa tanda asing tidak masuk total asing.
       expect(bigAsing.netJualLot, 0);
-      // kelompok tanpa baris (atau lot null) = 0 sungguhan karena batch ada.
+      // kelompok tanpa baris sama sekali = 0 sungguhan karena batch ada.
+      final belum = a.semuaInvestor[KelompokBrokerB.belumDiklasifikasi]!;
+      expect(belum.netBeliLot, 0);
+      expect(belum.netJualLot, 0);
+      // baris dengan lot null membuat total sisi itu null ("-"), bukan 0.
       final ritel = a.semuaInvestor[KelompokBrokerB.ritel]!;
       expect(ritel.netBeliLot, 0);
-      expect(ritel.netJualLot, 0);
+      expect(ritel.netJualLot, isNull);
+      expect(ritel.selisih, isNull);
+    });
+
+    test(
+      'lot null atau tidak finite membuat total sisi itu null, bukan parsial',
+      () {
+        final a = agregasiBrokerB(const [
+          BarisBrokerB(
+            kelompok: KelompokBrokerB.bigPlayer,
+            sisi: SisiBrokerB.beli,
+            lot: 100,
+            asing: true,
+          ),
+          BarisBrokerB(
+            kelompok: KelompokBrokerB.bigPlayer,
+            sisi: SisiBrokerB.beli,
+            lot: null,
+            asing: true,
+          ),
+          BarisBrokerB(
+            kelompok: KelompokBrokerB.ritel,
+            sisi: SisiBrokerB.jual,
+            lot: 40,
+            asing: false,
+          ),
+          BarisBrokerB(
+            kelompok: KelompokBrokerB.ritel,
+            sisi: SisiBrokerB.jual,
+            lot: double.nan,
+            asing: false,
+          ),
+        ]);
+        final big = a.semuaInvestor[KelompokBrokerB.bigPlayer]!;
+        expect(big.netBeliLot, isNull);
+        expect(big.netJualLot, 0);
+        expect(a.asing[KelompokBrokerB.bigPlayer]!.netBeliLot, isNull);
+        expect(a.semuaInvestor[KelompokBrokerB.ritel]!.netJualLot, isNull);
+        // baris asing=false dengan lot rusak tidak mengganggu total asing.
+        expect(a.asing[KelompokBrokerB.ritel]!.netJualLot, 0);
+      },
+    );
+
+    test(
+      'asing seluruhnya null bila tidak ada satu pun baris asing diketahui',
+      () {
+        final a = agregasiBrokerB(const [
+          BarisBrokerB(
+            kelompok: KelompokBrokerB.bigPlayer,
+            sisi: SisiBrokerB.beli,
+            lot: 100,
+          ),
+          BarisBrokerB(
+            kelompok: KelompokBrokerB.ritel,
+            sisi: SisiBrokerB.jual,
+            lot: 30,
+          ),
+        ]);
+        expect(a.semuaInvestor[KelompokBrokerB.bigPlayer]!.netBeliLot, 100);
+        for (final k in KelompokBrokerB.values) {
+          expect(a.asing[k]!.netBeliLot, isNull, reason: '$k');
+          expect(a.asing[k]!.netJualLot, isNull, reason: '$k');
+        }
+      },
+    );
+
+    test('kolom asing hanya null: tampil "-" di prompt, selisih "-"', () {
+      final a = agregasiBrokerB(const [
+        BarisBrokerB(
+          kelompok: KelompokBrokerB.bigPlayer,
+          sisi: SisiBrokerB.beli,
+          lot: 100,
+          asing: null,
+        ),
+      ]);
+      final t = susunPromptB(
+        DataPromptB(
+          kode: 'BBCA',
+          bar: barDariPrompt('BBCA'),
+          broker: _broker(semua: a.semuaInvestor, asing: a.asing),
+        ),
+      );
+      expect(
+        t,
+        contains(
+          '- Asing: big player: net beli -, net jual - (selisih -); '
+          'ritel: net beli -, net jual - (selisih -); '
+          'belum diklasifikasi: net beli -, net jual - (selisih -).',
+        ),
+      );
+      expect(t, contains('- Semua investor: big player: net beli 100 lot, '));
+    });
+
+    test('ada baris asing diketahui: kelompok tanpa baris asing tetap 0', () {
+      final a = agregasiBrokerB(const [
+        BarisBrokerB(
+          kelompok: KelompokBrokerB.bigPlayer,
+          sisi: SisiBrokerB.beli,
+          lot: 100,
+          asing: true,
+        ),
+        BarisBrokerB(
+          kelompok: KelompokBrokerB.ritel,
+          sisi: SisiBrokerB.beli,
+          lot: 7,
+          asing: false,
+        ),
+      ]);
+      expect(a.asing[KelompokBrokerB.bigPlayer]!.netBeliLot, 100);
+      expect(a.asing[KelompokBrokerB.bigPlayer]!.netJualLot, 0);
+      expect(a.asing[KelompokBrokerB.ritel]!.netBeliLot, 0);
+      expect(a.asing[KelompokBrokerB.belumDiklasifikasi]!.netJualLot, 0);
     });
 
     test('selisih null bila salah satu sisi tidak ada', () {
