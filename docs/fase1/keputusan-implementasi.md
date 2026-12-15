@@ -50,6 +50,18 @@ Label tiap butir:
 - **[PUTUSAN]** Ringkasan hasil selesai: donat TP1 / TP2 / Sideways / Cut loss, ditambah riwayat yang bisa digulir. Analisa yang belum selesai tidak dihitung di donat.
 - **[PUTUSAN]** Jangan hapus data analisa swing, ML, dan broker_group di Supabase.
 - **[TERBUKA]** Menjalankan Claude Code dari tombol (OAuth) belum diputuskan; ditunda ke fase lanjut. Ketentuan layanannya belum diperiksa.
+
+### Analisa swing otomatis versi B (desktop, 15 Des 2026)
+Rancangan dan penjaga: `docs/2026-12-15/analisa-b/` (rangkuman, `batasan-logika-analisa-b-2026-12-15.md` G1-G19, `laporan-b0.md`). Versi B khusus desktop; versi A (Edge Function) untuk HP.
+- **[PUTUSAN 15 Des 2026 09.08 WIB]** Pembagian implementasi: versi A (Supabase Edge Function + API key) untuk app HP, versi B (Claude Code di laptop) untuk app desktop.
+- **[PUTUSAN 15 Des 2026 09.36 WIB]** Jalur tulis hasil: app memvalidasi hasil lalu menyimpannya lewat sesi login (bukan `service_role`).
+- **[PUTUSAN 15 Des 2026 13.39 WIB]** Teks pengecualian aturan b ("setuju"), sudah masuk `CLAUDE.md` aturan b.
+- **[PUTUSAN 15 Des 2026 14.33 WIB]** Tolak analisa ulang untuk saham dan tanggal acuan yang sama (G3).
+- **[PUTUSAN 15 Des 2026 14.35 WIB]** SQL insert `swing_analisa` disetujui ("setuju"); diterapkan lewat repo `zyStock-machine-learning` (ML-B1), bukan dari kode app.
+- **[PUTUSAN 15 Des 2026 14.55 WIB]** `rule_version = swing-claude-cli-v1`; batas 5 analisa per hari WIB; batas waktu 3 menit; satu analisa berjalan untuk seluruh app (G4). Model: Sonnet.
+- **[TERBUKA]** Ketentuan langganan untuk pemakaian otomatis `claude -p` belum diperiksa (Batasan A.7).
+- **[USULAN, belum disetujui]** Satu kalimat penjelas bahwa app menjalankan `claude.exe` lokal milik pengguna dan tidak memanggil API Anthropic, supaya tidak bertentangan dengan aturan c. Belum dimasukkan ke `CLAUDE.md`.
+- **[USULAN, belum disetujui]** Jawaban bawaan atas 14 pertanyaan di `laporan-b0.md` bagian 5 dipakai sampai Ikhsan memutuskan lain; tiap pemakaiannya diberi komentar USULAN di kode.
 - **[TERBUKA]** Definisi hasil analisa (kena TP, kena SL, kedaluwarsa 10 hari) dan apakah tombol cukup mencatat permintaan lalu menampilkan perintah terminal.
 - **[USULAN, dikerjakan di P12, belum disetujui]** Aturan penilaian hasil (`evaluasiHasil`: SL menang bila satu bar menyentuh SL dan TP1; setelah TP1 tersentuh SL tidak dihitung; zona entry tidak diperiksa), ambang "n kecil" donat di bawah 30 analisa selesai, peringatan umur analisa mulai 1 hari bursa, arti `1.500` yang diketik di kolom level (1500, bukan 1,5; format Indonesia), dan rute `/swing` memakai saham terpilih global (bukan `/swing/:kode`). Rincian dan kebutuhan skema: permintaan-skema B1, B2, B6, B7, B8.
 

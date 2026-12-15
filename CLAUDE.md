@@ -18,6 +18,7 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 
 **b. Hanya membaca.** Aplikasi hanya membaca Supabase memakai kunci publishable dan sesi login pengguna. Satu-satunya penulisan yang diizinkan: tabel `watchlist` (tambah dan nonaktifkan baris milik sendiri, dan ubah kolom `broker_collect` milik sendiri; izin Ikhsan 22 Nov 2026). Selain itu dilarang: insert, update, delete, upsert, dan rpc yang menulis.
 - Pengecualian analisa otomatis (PUTUSAN Ikhsan 14 Des 2026): selain watchlist, aplikasi boleh: insert baris milik sendiri ke `permintaan_analisa` berstatus `antre`; mengubah baris milik sendiri menjadi `batal` selama masih `antre`; memanggil Edge Function `analisa-swing` dengan sesi login. Selain itu tetap dilarang.
+- Pengecualian analisa otomatis versi B (PUTUSAN Ikhsan 15 Des 2026 13.39 WIB): Selain watchlist, app desktop boleh insert baris milik sendiri ke `swing_analisa`, hanya dari fitur analisa otomatis versi B dan hanya setelah hasil lolos pemeriksaan di app (tick IDX, urutan SL < zona < TP1 < TP2, keyakinan 1 sampai 5, nilai arah dan sumber sah). Update dan delete tetap dilarang.
 
 **c. Rahasia dan panggilan luar.**
 - Dilarang ada di repo atau kode: `service_role`, kunci Gemini, kunci Claude atau Anthropic, kata sandi, token.
