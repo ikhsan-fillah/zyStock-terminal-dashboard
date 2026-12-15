@@ -1,0 +1,466 @@
+/// Penyusun teks prompt data per saham untuk analisa swing versi B. Murni Dart.
+///
+/// Mengikuti format `docs/2026-12-15/analisa-b/contoh/prompt_*.txt`: judul,
+/// ringkasan teknikal, indikator 15 bar, harga 120 bar, skor ML, broker 7D,
+/// bagian "tidak tersedia", dan kalimat penutup. Angka memakai format
+/// Indonesia (`lib/core/format/format_angka.dart`); data yang tidak ada
+/// ditulis "-" (aturan d), bukan 0.
+///
+/// Pilihan yang belum diputuskan Ikhsan (USULAN, jawaban bawaan laporan-b0
+/// bagian 5):
+/// - Volume masuk dalam LEMBAR, tampil dalam LOT (bagi 100). Volume bar
+///   dibulatkan ke BAWAH (sama dengan `formatLot`); VMA20 dihitung dari lot
+///   pecahan lalu dibulatkan ke bilangan bulat terdekat.
+/// - Tanggal acuan = tanggal bar terakhir (jawaban 1).
+/// - Skor ML yang tanggalnya bukan tanggal acuan, atau tidak ada, ditulis
+///   "-" dan analisa lanjut (jawaban 9).
+/// - Broker 7D yang tidak berakhir di tanggal acuan ditulis "-" (jawaban 8).
+library;
+
+import '../../format/format_angka.dart';
+import '../../format/format_tanggal.dart';
+import 'indikator_analisa_b.dart';
+
+/// Skor ML satu saham pada satu tanggal. Pecahan 0-1 seperti di
+/// `ml_prediction`; `prob_up` BUKAN peluang naik (peluang menyentuh batas atas
+/// lebih dulu), bandingkan dengan [baseRate].
+class PrediksiMlB {
+  /// Membuat skor ML.
+  const PrediksiMlB({
+    required this.modelVersion,
+    required this.tanggal,
+    this.horizonHariBursa,
+    this.probUp,
+    this.baseRate,
+    this.sinyal,
+    this.jarakAtas,
+    this.jarakBawah,
+  });
+
+  /// Versi model, mis. `ml-logit-ta-tb10-2026-11-01`.
+  final String modelVersion;
+
+  /// Tanggal bursa skor.
+  final DateTime tanggal;
+
+  /// Horizon dalam hari bursa.
+  final int? horizonHariBursa;
+
+  /// `prob_up` (pecahan).
+  final double? probUp;
+
+  /// `base_rate` (pecahan).
+  final double? baseRate;
+
+  /// Teks sinyal kontrak: `peluang`, `netral`, atau `risiko`.
+  final String? sinyal;
+
+  /// Jarak batas atas dari harga tutup, pecahan positif (0,0727 = +7,27%).
+  /// PERLU DICEK: B5 memetakan dari `upper_pct`; tanda dan satuan kolom itu
+  /// belum diverifikasi terhadap database.
+  final double? jarakAtas;
+
+  /// Jarak batas bawah dari harga tutup, pecahan; tandanya diabaikan (nilai
+  /// mutlak dipakai, ditulis negatif). PERLU DICEK seperti [jarakAtas].
+  final double? jarakBawah;
+}
+
+/// Kelompok broker pada ringkasan 7D.
+enum KelompokBrokerB {
+  /// Big player.
+  bigPlayer('big player'),
+
+  /// Ritel.
+  ritel('ritel'),
+
+  /// Belum diklasifikasi.
+  belumDiklasifikasi('belum diklasifikasi');
+
+  const KelompokBrokerB(this.label);
+
+  /// Label di prompt.
+  final String label;
+}
+
+/// Sisi transaksi satu baris broker.
+enum SisiBrokerB {
+  /// Net beli.
+  beli,
+
+  /// Net jual.
+  jual,
+}
+
+/// Satu baris broker mentah (masukan [agregasiBrokerB]); pemetaan dari baris
+/// database dikerjakan B5.
+class BarisBrokerB {
+  /// Membuat baris.
+  const BarisBrokerB({
+    required this.kelompok,
+    required this.sisi,
+    required this.lot,
+    this.asing,
+  });
+
+  /// Kelompok broker.
+  final KelompokBrokerB kelompok;
+
+  /// Sisi.
+  final SisiBrokerB sisi;
+
+  /// Lot; null = tidak ada angka (baris dilewati).
+  final double? lot;
+
+  /// Apakah baris asing; null = tidak diketahui (tidak masuk total asing).
+  final bool? asing;
+}
+
+/// Total satu kelompok. Null = tidak ada data (ditulis "-").
+class NetBrokerB {
+  /// Membuat total.
+  const NetBrokerB({this.netBeliLot, this.netJualLot});
+
+  /// Total net beli dalam lot.
+  final double? netBeliLot;
+
+  /// Total net jual dalam lot.
+  final double? netJualLot;
+
+  /// Net beli dikurangi net jual; null bila salah satunya tidak ada.
+  double? get selisih => netBeliLot == null || netJualLot == null
+      ? null
+      : netBeliLot! - netJualLot!;
+}
+
+/// Hasil agregasi per kelompok untuk semua investor dan untuk asing.
+typedef AgregatBrokerB = ({
+  Map<KelompokBrokerB, NetBrokerB> semuaInvestor,
+  Map<KelompokBrokerB, NetBrokerB> asing,
+});
+
+/// Agregasi baru broker 7D: jumlah lot sisi beli dan sisi jual per kelompok,
+/// untuk semua investor dan untuk baris bertanda asing. Kelompok tanpa baris
+/// bernilai 0 (batch ada, hasilnya nol sungguhan; aturan d). Pemanggil harus
+/// memakai [RingkasanBrokerB] null (bukan agregat kosong) bila batch tidak
+/// ada. Baris dengan `lot` null dilewati. USULAN (jawaban 8).
+AgregatBrokerB agregasiBrokerB(Iterable<BarisBrokerB> baris) {
+  final semuaBeli = {for (final k in KelompokBrokerB.values) k: 0.0};
+  final semuaJual = {for (final k in KelompokBrokerB.values) k: 0.0};
+  final asingBeli = {for (final k in KelompokBrokerB.values) k: 0.0};
+  final asingJual = {for (final k in KelompokBrokerB.values) k: 0.0};
+  for (final b in baris) {
+    final lot = b.lot;
+    if (lot == null || !lot.isFinite) continue;
+    final beli = b.sisi == SisiBrokerB.beli;
+    final semua = beli ? semuaBeli : semuaJual;
+    semua[b.kelompok] = semua[b.kelompok]! + lot;
+    if (b.asing == true) {
+      final as = beli ? asingBeli : asingJual;
+      as[b.kelompok] = as[b.kelompok]! + lot;
+    }
+  }
+  Map<KelompokBrokerB, NetBrokerB> rakit(
+    Map<KelompokBrokerB, double> beli,
+    Map<KelompokBrokerB, double> jual,
+  ) => {
+    for (final k in KelompokBrokerB.values)
+      k: NetBrokerB(netBeliLot: beli[k], netJualLot: jual[k]),
+  };
+  return (
+    semuaInvestor: rakit(semuaBeli, semuaJual),
+    asing: rakit(asingBeli, asingJual),
+  );
+}
+
+/// Ringkasan broker satu rentang (mis. 7D) yang sudah diagregasi.
+class RingkasanBrokerB {
+  /// Membuat ringkasan.
+  const RingkasanBrokerB({
+    required this.tanggalMulai,
+    required this.tanggalAkhir,
+    required this.semuaInvestor,
+    required this.asing,
+    this.rentang = '7D',
+    this.sumber = 'Stockbit',
+    this.board = 'regular',
+    this.basis = 'net',
+    this.kualitas,
+  });
+
+  /// Tanggal awal rentang.
+  final DateTime tanggalMulai;
+
+  /// Tanggal akhir rentang; harus sama dengan tanggal acuan agar dipakai.
+  final DateTime tanggalAkhir;
+
+  /// Total per kelompok, semua investor.
+  final Map<KelompokBrokerB, NetBrokerB> semuaInvestor;
+
+  /// Total per kelompok, investor asing.
+  final Map<KelompokBrokerB, NetBrokerB> asing;
+
+  /// Label rentang.
+  final String rentang;
+
+  /// Sumber data.
+  final String sumber;
+
+  /// Board.
+  final String board;
+
+  /// Basis.
+  final String basis;
+
+  /// Kualitas batch, mis. `perlu_cek`; null = tidak diketahui.
+  final String? kualitas;
+}
+
+/// Seluruh masukan prompt satu saham.
+class DataPromptB {
+  /// Membuat masukan.
+  const DataPromptB({
+    required this.kode,
+    required this.bar,
+    this.ml,
+    this.broker,
+  });
+
+  /// Kode saham 4 huruf.
+  final String kode;
+
+  /// Bar harian; sebaiknya SEMUA bar yang tersedia (lihat catatan di
+  /// [hitungIndikatorAnalisaB]). Hanya 120 bar terakhir ditampilkan.
+  final List<BarHargaB> bar;
+
+  /// Skor ML pada tanggal acuan, bila ada.
+  final PrediksiMlB? ml;
+
+  /// Ringkasan broker 7D yang berakhir di tanggal acuan, bila ada.
+  final RingkasanBrokerB? broker;
+}
+
+/// Menyusun teks prompt. Melempar [ArgumentError] bila `bar` kosong. Bar
+/// kurang dari 60 harus sudah ditolak oleh `tentukanTanggalAcuan` (G2); di
+/// sini indikator yang belum ada ditulis "-".
+///
+/// Teks tidak diakhiri baris baru.
+String susunPromptB(DataPromptB data) {
+  final kode = data.kode.toUpperCase();
+  final hasil = hitungIndikatorAnalisaB(data.bar);
+  final acuan = hasil.acuan;
+  final iso = isoTanggalB(acuan.tanggal);
+  final b = StringBuffer();
+
+  b.writeln('# Data analisa swing $kode (IDX), tanggal acuan $iso');
+  b.writeln(
+    'Hari bursa terakhir di data: $iso. Data akhir hari dari Yahoo lewat '
+    'zyStock. Volume dalam LOT (1 lot = 100 lembar). Format angka Indonesia: '
+    'titik ribuan, koma desimal, minus ditulis $tandaMinus.',
+  );
+  b.writeln();
+
+  // Ringkasan teknikal.
+  b.writeln('## Ringkasan teknikal pada tanggal acuan (dihitung app)');
+  b.writeln(
+    '- Tutup ${formatInt(acuan.tutup)}. MA20 ${_d2(acuan.ma20)} '
+    '(5 bar sebelumnya ${_d2(acuan.ma20LimaBarSebelumnya)}). '
+    'MA50 ${_d2(acuan.ma50)}.',
+  );
+  b.writeln(
+    '- MACD 12·26·9: garis ${_d2(acuan.macd)}, signal ${_d2(acuan.sinyal)}, '
+    'histogram ${_d2(acuan.histogram)}.',
+  );
+  b.writeln(
+    '- RSI 14: ${_d1(acuan.rsi14)}. Stoch RSI 14·14·3·3: '
+    'K ${_d1(acuan.stochK)}, D ${_d1(acuan.stochD)}.',
+  );
+  b.writeln(
+    '- Volume ${formatLot(acuan.volumeLembar)} lot; rata-rata 20 hari '
+    '${_lotBulat(acuan.vma20Lot)} lot.',
+  );
+  b.writeln(
+    '- Tertinggi/terendah 20 bar: ${_rentang(acuan.rentang20)}. '
+    '60 bar: ${_rentang(acuan.rentang60)}. '
+    '120 bar: ${_rentang(acuan.rentang120)}.',
+  );
+  b.writeln();
+
+  // Indikator 15 bar.
+  b.writeln('## Indikator $jumlahBarIndikatorPrompt bar terakhir');
+  b.writeln(
+    'tanggal | tutup | MA20 | MA50 | MACD | signal | hist | RSI14 | StochK | '
+    'StochD | vol_lot | VMA20_lot',
+  );
+  final awal15 = hasil.deret.length > jumlahBarIndikatorPrompt
+      ? hasil.deret.length - jumlahBarIndikatorPrompt
+      : 0;
+  for (final r in hasil.deret.sublist(awal15)) {
+    b.writeln(
+      [
+        isoTanggalB(r.tanggal),
+        formatInt(r.tutup),
+        _d2(r.ma20),
+        _d2(r.ma50),
+        _d2(r.macd),
+        _d2(r.sinyal),
+        _d2(r.histogram),
+        _d1(r.rsi14),
+        _d1(r.stochK),
+        _d1(r.stochD),
+        formatLot(r.volumeLembar),
+        _lotBulat(r.vma20Lot),
+      ].join(' | '),
+    );
+  }
+  b.writeln();
+
+  // Harga harian.
+  final urut = urutkanBarB(data.bar);
+  final awal120 = urut.length > jumlahBarHargaPrompt
+      ? urut.length - jumlahBarHargaPrompt
+      : 0;
+  final bar120 = urut.sublist(awal120);
+  b.writeln('## Harga harian ${bar120.length} bar terakhir');
+  b.writeln('tanggal | open | high | low | close | vol_lot');
+  for (final r in bar120) {
+    b.writeln(
+      [
+        isoTanggalB(r.tanggal),
+        formatInt(r.buka),
+        formatInt(r.tinggi),
+        formatInt(r.rendah),
+        formatInt(r.tutup),
+        formatLot(r.volumeLembar),
+      ].join(' | '),
+    );
+  }
+  b.writeln();
+
+  _tulisMl(b, data.ml, acuan);
+  b.writeln();
+  _tulisBroker(b, data.broker, acuan);
+  b.writeln();
+
+  b.writeln('## Yang tidak tersedia');
+  b.writeln('- Berita: dimatikan, tidak dipakai. Fundamental: tidak dipakai.');
+  b.writeln();
+  b.write(
+    'Tulis rencana swing $kode sesuai prosedur di prompt sistem, dalam format '
+    'JSON yang diminta.',
+  );
+  return b.toString();
+}
+
+void _tulisMl(StringBuffer b, PrediksiMlB? ml, RingkasanAcuanB acuan) {
+  b.writeln('## Skor ML (pendukung minor)');
+  final ada = ml != null && _sama(ml.tanggal, acuan.tanggal);
+  if (!ada) {
+    // USULAN (jawaban 9): ML tidak ada untuk tanggal acuan, lanjut dengan "-".
+    b.writeln(
+      '- Tidak ada skor ML untuk tanggal acuan: $teksKosong. '
+      'Jangan menilai dari ML.',
+    );
+    return;
+  }
+  final jarakAtas = ml.jarakAtas;
+  final jarakBawah = ml.jarakBawah?.abs();
+  b.writeln(
+    '- Model ${ml.modelVersion}, tanggal ${isoTanggalB(ml.tanggal)}, horizon '
+    '${ml.horizonHariBursa ?? teksKosong} hari bursa.',
+  );
+  b.writeln(
+    '- prob_up ${formatDesimal(ml.probUp, 4)} vs base_rate '
+    '${formatDesimal(ml.baseRate, 4)}; sinyal ${ml.sinyal ?? teksKosong}.',
+  );
+  b.writeln(
+    '- prob_up = peluang menyentuh batas atas '
+    '(${jarakAtas == null ? teksKosong : formatPersen(jarakAtas * 100, 2)}, '
+    'sekitar ${_levelMl(acuan.tutup, jarakAtas, 1)}) lebih dulu daripada '
+    'batas bawah '
+    '(${jarakBawah == null ? teksKosong : formatPersen(-jarakBawah * 100, 2)}, '
+    'sekitar ${_levelMl(acuan.tutup, jarakBawah, -1)}). '
+    'BUKAN peluang naik. Bandingkan dengan base_rate, bukan 0,5.',
+  );
+}
+
+String _levelMl(double tutup, double? jarak, int arah) =>
+    jarak == null ? teksKosong : formatInt(tutup * (1 + arah * jarak));
+
+void _tulisBroker(StringBuffer b, RingkasanBrokerB? r, RingkasanAcuanB acuan) {
+  // USULAN (jawaban 8): batch yang tidak berakhir di tanggal acuan ditulis "-".
+  final ada = r != null && _sama(r.tanggalAkhir, acuan.tanggal);
+  if (!ada) {
+    // Seperti contoh/prompt_COCO.txt: judul tetap memuat rentang 7 hari
+    // kalender yang berakhir di tanggal acuan (USULAN: 7D = 7 hari kalender,
+    // dari contoh 8-14 Des 2026; PERLU DICEK ke definisi rentang di database).
+    final mulai = acuan.tanggal.subtract(const Duration(days: 6));
+    b.writeln(
+      '## Broker summary 7D (Stockbit, '
+      '${_rentangTanggal(mulai, acuan.tanggal)}, board regular, basis net)',
+    );
+    b.writeln(
+      '- Tidak ada data broker untuk saham ini: $teksKosong. '
+      'Jangan menilai akumulasi atau distribusi.',
+    );
+    return;
+  }
+  b.writeln(
+    '## Broker summary ${r.rentang} (${r.sumber}, '
+    '${_rentangTanggal(r.tanggalMulai, r.tanggalAkhir)}, board ${r.board}, '
+    'basis ${r.basis})',
+  );
+  final kualitas = r.kualitas;
+  if (kualitas == 'perlu_cek') {
+    b.writeln(
+      '- Kualitas: perlu_cek. Hanya broker yang tercantum di daftar teratas, '
+      'jadi total tidak lengkap.',
+    );
+  } else {
+    b.writeln('- Kualitas: ${kualitas ?? teksKosong}.');
+  }
+  b.writeln('- Semua investor: ${_barisKelompok(r.semuaInvestor)}.');
+  b.writeln('- Asing: ${_barisKelompok(r.asing)}.');
+}
+
+String _barisKelompok(Map<KelompokBrokerB, NetBrokerB> data) => [
+  for (final k in KelompokBrokerB.values)
+    '${k.label}: ${_netKelompok(data[k])}',
+].join('; ');
+
+String _netKelompok(NetBrokerB? n) {
+  if (n == null) return teksKosong;
+  String lot(double? x) => x == null ? teksKosong : '${formatInt(x)} lot';
+  return 'net beli ${lot(n.netBeliLot)}, net jual ${lot(n.netJualLot)} '
+      '(selisih ${formatTanda(n.selisih, 0)})';
+}
+
+String _rentangTanggal(DateTime a, DateTime z) {
+  final bulanA = namaBulanSingkat(a.month);
+  final bulanZ = namaBulanSingkat(z.month);
+  if (a.year == z.year && a.month == z.month) {
+    return '${a.day}–${z.day} $bulanZ ${z.year}';
+  }
+  if (a.year == z.year) {
+    return '${a.day} $bulanA–${z.day} $bulanZ ${z.year}';
+  }
+  return '${a.day} $bulanA ${a.year}–${z.day} $bulanZ ${z.year}';
+}
+
+String _rentang(RentangHargaB r) =>
+    '${formatInt(r.tertinggi)} / ${formatInt(r.terendah)}';
+
+String _d1(double? x) => formatDesimal(x, 1);
+
+String _d2(double? x) => formatDesimal(x, 2);
+
+/// Lot hasil rata-rata (pecahan) dibulatkan ke bilangan bulat terdekat.
+String _lotBulat(double? lot) => formatInt(lot);
+
+bool _sama(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Tanggal ISO `yyyy-MM-dd` dari tanggal kalender (tanpa konversi zona).
+String isoTanggalB(DateTime t) =>
+    '${t.year.toString().padLeft(4, '0')}-'
+    '${t.month.toString().padLeft(2, '0')}-'
+    '${t.day.toString().padLeft(2, '0')}';
