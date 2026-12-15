@@ -125,6 +125,7 @@ final class AnalisaBGagal extends KeadaanAnalisaB {
     required this.penyebab,
     required this.rincian,
     this.galatSimpan,
+    this.sudahDikirim = false,
   });
 
   /// Kode saham.
@@ -143,6 +144,10 @@ final class AnalisaBGagal extends KeadaanAnalisaB {
   /// Pemetaan ke [PenyebabGagal.periksa] adalah USULAN: tujuh penyebab
   /// artboard tidak punya "gagal simpan". PERLU DICEK.
   final GalatSimpanAnalisaB? galatSimpan;
+
+  /// Benar bila insert sudah berhasil tetapi baris barunya belum terbaca
+  /// ulang (G16). Tampilan tidak boleh menyebut "tidak ada yang tersimpan".
+  final bool sudahDikirim;
 }
 
 /// Alasan alur ditolak tanpa memanggil Claude atau tanpa menyimpan.

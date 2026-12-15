@@ -16,8 +16,9 @@ import 'permintaan_swing.dart';
 
 /// Teks di bawah tombol salin. Dari panduan P12 tugas 4.
 const String keteranganTombolSalin =
-    'Tombol ini tidak memanggil Claude secara langsung. Ia menyalin kalimat '
-    'permintaan; kamu yang menjalankannya.';
+    'Tombol salin hanya menyalin kalimat permintaan; kamu yang '
+    'menjalankannya di Claude Code. Analisa otomatis ada di tombol "Analisa '
+    'dengan Claude" pada halaman Analisa swing.';
 
 /// Pesan bila penyalinan ke clipboard gagal.
 const String pesanGagalSalin = 'Gagal menyalin. Blok teks di atas lalu Ctrl+C.';
@@ -34,8 +35,16 @@ class TombolSalinSwing extends ConsumerWidget {
     required this.kode,
     this.label = 'Salin permintaan analisa',
     this.kecil = false,
+    this.sesudah,
+    this.varian = ZyButtonVarian.utama,
     super.key,
   });
+
+  /// Tampilan tombol; sekunder bila sebaris dengan "Analisa dengan Claude".
+  final ZyButtonVarian varian;
+
+  /// Dipanggil sesudah permintaan disalin (mis. menutup dialog).
+  final VoidCallback? sesudah;
 
   /// Kode saham (bukan indeks).
   final String kode;
@@ -52,12 +61,14 @@ class TombolSalinSwing extends ConsumerWidget {
     final tanggal = periksa.tanggalPenutupan;
     return ZyButton(
       label: label,
-      varian: ZyButtonVarian.utama,
+      varian: varian,
       kecil: kecil,
       semanticLabel: '$label $kode ke clipboard',
       onPressed: periksa.bisaSalin && tanggal != null
-          ? () =>
-                ref.read(permintaanSwingProvider.notifier).salin(kode, tanggal)
+          ? () {
+              ref.read(permintaanSwingProvider.notifier).salin(kode, tanggal);
+              sesudah?.call();
+            }
           : null,
     );
   }

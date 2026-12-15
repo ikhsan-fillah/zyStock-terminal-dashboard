@@ -8,6 +8,7 @@ import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
 import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
+import 'package:zystock/features/swing/panel_hasil_analisa.dart';
 
 import 'fake_harga.dart';
 
@@ -22,7 +23,9 @@ Future<void> _ketik(WidgetTester tester, String teks) async {
 }
 
 void main() {
-  testWidgets('Utama -> BBCA -> Detail -> salin swing -> Berita', (tester) async {
+  testWidgets('Utama -> BBCA -> Detail -> salin swing -> Berita', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -37,20 +40,28 @@ void main() {
         return null;
       },
     );
-    addTearDown(() => tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        appConfigProvider.overrideWithValue(const AppConfig(
-          supabaseUrl: '',
-          supabasePublishableKey: '',
-          modeMentah: 'sample',
-        )),
-        hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
-      ],
-      child: const ZyStockApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appConfigProvider.overrideWithValue(
+            const AppConfig(
+              supabaseUrl: '',
+              supabasePublishableKey: '',
+              modeMentah: 'sample',
+            ),
+          ),
+          hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+        ],
+        child: const ZyStockApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'buka aplikasi');
 
@@ -71,7 +82,12 @@ void main() {
     // 4. Swing, salin permintaan.
     await _ketik(tester, 'SWING BBCA');
     expect(find.byType(LayarSwing), findsOneWidget);
-    await tester.tap(find.text('Minta analisa'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PanelAnalisa),
+        matching: find.text('Salin permintaan'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'salin permintaan');
     expect(disalin, isNotNull);

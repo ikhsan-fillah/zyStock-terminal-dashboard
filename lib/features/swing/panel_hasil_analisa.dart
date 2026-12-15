@@ -12,12 +12,16 @@ import '../../core/swing/teks_swing.dart';
 import '../../core/swing/umur_analisa.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
+import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
+import 'analisa_b/analisa_b_notifier.dart';
+import 'analisa_b/keadaan_analisa_b.dart';
+import 'analisa_b/tampilan_analisa_b.dart';
 import 'chart_swing.dart';
 import 'data_swing.dart';
 import 'format_swing.dart';
@@ -27,11 +31,18 @@ import 'permintaan_swing.dart';
 
 export '../../core/swing/teks_swing.dart' show keteranganHasil;
 
+/// Lebar panel terkecil agar tombol "Salin permintaan" dan "Analisa dengan
+/// Claude" muat di header. Di bawahnya tombol pindah ke baris pertama isi.
+const double lebarTombolDiHeader = 660;
+
 /// Panel "Analisa" untuk saham [kode], gaya kanvas terakhir: satu panel.
 /// Header berisi kode, tag MENUNGGU · MANUAL (setelah diminta), tanggal
-/// analisa, dan tombol "Minta analisa". Isi: pemeriksaan data, lalu (bila ada
-/// analisa) kartu keputusan, peringatan umur, chart, dasar argumen per sumber,
-/// dan kotak "Batal bila". Bila belum ada analisa, keadaan kosong yang jujur.
+/// analisa, tombol "Salin permintaan", dan tombol "Analisa dengan Claude".
+/// Isi: pemeriksaan data, lalu (bila ada analisa) kartu keputusan, peringatan
+/// umur, chart, dasar argumen per sumber, dan kotak "Batal bila". Bila belum
+/// ada analisa, keadaan kosong yang jujur. Selama analisa otomatis saham ini
+/// berjalan, selesai, atau gagal, isi diganti tampilan keadaan itu (artboard
+/// 3d).
 class PanelAnalisa extends ConsumerWidget {
   /// Membuat panel.
   const PanelAnalisa({required this.kode, super.key});
@@ -45,47 +56,123 @@ class PanelAnalisa extends ConsumerWidget {
     if (isIndeks(kode)) {
       return ZyPanel(
         judul: 'Analisa · $nama',
-        child: const ZyEmptyState(
-          judul: 'Analisa swing hanya untuk saham',
-          penjelasan: pesanIndeksBukanSaham,
-          status: FreshnessStatus.kosong,
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BannerAnalisaB(kode: null),
+            ZyEmptyState(
+              judul: 'Analisa swing hanya untuk saham',
+              penjelasan: pesanIndeksBukanSaham,
+              status: FreshnessStatus.kosong,
+            ),
+          ],
         ),
       );
     }
     final terbaru = ref.watch(swingTerbaruProvider(kode));
-    return ZyPanel(
-      judul: 'Analisa · $nama',
-      judulKustom: _JudulAnalisa(
-        kode: kode,
-        nama: nama,
-        analisa: terbaru.value,
+    final keadaan = ref.watch(analisaBProvider);
+
+    Widget isiAnalisa() => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: terbaru.when(
+        loading: () => const Padding(
+          padding: EdgeInsets.all(8),
+          child: Text('Memuat analisa…', style: ZyText.catatan),
+        ),
+        error: (_, _) => const ZyEmptyState(
+          judul: 'Analisa gagal dibaca',
+          penjelasan: 'Riwayat analisa swing tidak bisa dibaca saat ini.',
+          status: FreshnessStatus.kosong,
+          tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+        ),
+        data: (a) =>
+            a == null ? _BelumAda(nama: nama) : HasilAnalisa(analisa: a),
       ),
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    );
+
+    List<Widget> isiBiasa() => [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: PemeriksaanData(kode: kode),
+      ),
+      const Divider(height: 1, thickness: 1, color: ZyColors.line),
+      isiAnalisa(),
+    ];
+
+    final isi = switch (keadaan) {
+      AnalisaBBerjalan() when keadaan.ticker == kode => [
+        TampilanBerjalanB(keadaan: keadaan),
+      ],
+      AnalisaBSelesai() when keadaan.ticker == kode => [
+        TampilanSelesaiB(keadaan: keadaan),
+      ],
+      AnalisaBGagal() when keadaan.ticker == kode => [
+        TampilanGagalB(keadaan: keadaan, analisaTetap: terbaru.value),
+      ],
+      AnalisaBDitolak() when keadaan.ticker == kode => [
+        TampilanDitolakB(keadaan: keadaan),
+        if (keadaan.analisaAda case final ada?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            child: HasilAnalisa(analisa: ada),
+          )
+        else
+          ...isiBiasa(),
+      ],
+      _ => isiBiasa(),
+    };
+
+    return LayoutBuilder(
+      builder: (context, batas) {
+        final tombolDiHeader = batas.maxWidth >= lebarTombolDiHeader;
+        return ZyPanel(
+          judul: 'Analisa · $nama',
+          judulKustom: _JudulAnalisa(
+            kode: kode,
+            nama: nama,
+            analisa: terbaru.value,
+            tombol: tombolDiHeader,
+          ),
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!tombolDiHeader) _BarisTombol(kode: kode),
+              BannerAnalisaB(kode: kode),
+              CatatanAnalisaB(kode: kode),
+              ...isi,
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Tombol header untuk jendela sempit: baris pertama isi panel.
+class _BarisTombol extends ConsumerWidget {
+  const _BarisTombol({required this.kode});
+
+  final String kode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final menunggu = ref.watch(permintaanMenungguProvider(kode)) != null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 6,
+        runSpacing: 6,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: PemeriksaanData(kode: kode),
-          ),
-          const Divider(height: 1, thickness: 1, color: ZyColors.line),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: terbaru.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.all(8),
-                child: Text('Memuat analisa…', style: ZyText.catatan),
-              ),
-              error: (_, _) => const ZyEmptyState(
-                judul: 'Analisa gagal dibaca',
-                penjelasan: 'Riwayat analisa swing tidak bisa dibaca saat ini.',
-                status: FreshnessStatus.kosong,
-                tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
-              ),
-              data: (a) =>
-                  a == null ? _BelumAda(nama: nama) : HasilAnalisa(analisa: a),
+          if (!menunggu)
+            TombolSalinSwing(
+              kode: kode,
+              varian: ZyButtonVarian.sekunder,
+              label: 'Salin permintaan',
+              kecil: true,
             ),
-          ),
+          TombolAnalisaClaude(kode: kode),
         ],
       ),
     );
@@ -93,19 +180,22 @@ class PanelAnalisa extends ConsumerWidget {
 }
 
 /// Header panel: "ANALISA", kode, tag MENUNGGU · MANUAL (bila permintaan sudah
-/// disalin), lalu di kanan "Analisa 14 Nov 2026" dan tombol "Minta analisa"
-/// (menyalin kalimat permintaan). Tombol disembunyikan selama permintaan
-/// menunggu, seperti di kanvas. Tanggal boleh terpotong di jendela sempit.
+/// disalin), lalu di kanan "Analisa 14 Nov 2026", tombol "Salin permintaan"
+/// (menyalin kalimat permintaan), dan "Analisa dengan Claude". Tombol salin
+/// disembunyikan selama permintaan menunggu, seperti di kanvas. Tanggal boleh
+/// terpotong di jendela sempit. Bila [tombol] false, kedua tombol ada di isi.
 class _JudulAnalisa extends ConsumerWidget {
   const _JudulAnalisa({
     required this.kode,
     required this.nama,
     required this.analisa,
+    required this.tombol,
   });
 
   final String kode;
   final String nama;
   final SwingAnalisa? analisa;
+  final bool tombol;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -143,9 +233,18 @@ class _JudulAnalisa extends ConsumerWidget {
                   ),
                 ),
         ),
-        if (!menunggu) ...[
+        if (tombol && !menunggu) ...[
           const SizedBox(width: 10),
-          TombolSalinSwing(kode: kode, label: 'Minta analisa', kecil: true),
+          TombolSalinSwing(
+            kode: kode,
+            varian: ZyButtonVarian.sekunder,
+            label: 'Salin permintaan',
+            kecil: true,
+          ),
+        ],
+        if (tombol) ...[
+          const SizedBox(width: 6),
+          TombolAnalisaClaude(kode: kode),
         ],
       ],
     );
@@ -169,13 +268,15 @@ class _BelumAda extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             sample
-                ? 'Belum pernah ada analisa swing untuk $nama. Tekan "Minta '
-                      'analisa" di kanan atas panel, lalu pakai "Simulasikan '
-                      'hasil masuk" untuk melihat tampilan hasil (data contoh).'
+                ? 'Belum pernah ada analisa swing untuk $nama. Tekan "Salin '
+                      'permintaan" di bagian atas panel, lalu pakai '
+                      '"Simulasikan hasil masuk" untuk melihat tampilan hasil '
+                      '(data contoh).'
                 : 'Belum pernah ada analisa swing untuk $nama. Datanya sudah '
-                      'ada di zyStock, jadi bisa diminta lewat tombol Minta '
-                      'analisa di kanan atas panel; analisa memakai teknikal '
-                      'dan ML, dan broker bila ada.',
+                      'ada di zyStock, jadi bisa diminta lewat "Analisa dengan '
+                      'Claude" (otomatis di laptop ini) atau "Salin '
+                      'permintaan" (manual) di bagian atas panel; analisa '
+                      'memakai teknikal dan ML, dan broker bila ada.',
             textAlign: TextAlign.center,
             style: ZyText.isiTabel.copyWith(color: ZyColors.dim, height: 1.55),
           ),

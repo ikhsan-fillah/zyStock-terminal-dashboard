@@ -242,12 +242,14 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     PenyebabGagal penyebab,
     String rincian, {
     GalatSimpanAnalisaB? galatSimpan,
+    bool sudahDikirim = false,
   }) => throw _Henti(
     AnalisaBGagal(
       ticker: ticker,
       penyebab: penyebab,
       rincian: rincian,
       galatSimpan: galatSimpan,
+      sudahDikirim: sudahDikirim,
     ),
   );
 
@@ -495,7 +497,18 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
 
     // G16: satu sumber kebenaran. Baca ulang daftar dari Supabase dan
     // konfirmasi baris baru ada; objek lokal tidak pernah ditampilkan.
-    final daftar = await _bacaUlangDaftar(ticker);
+    final List<SwingAnalisa> daftar;
+    try {
+      daftar = await _bacaUlangDaftar(ticker);
+    } on Object catch (e) {
+      _gagal(
+        ticker,
+        PenyebabGagal.periksa,
+        'Analisa sudah dikirim ke database, tetapi daftar gagal dibaca ulang '
+        '(${e.runtimeType}).',
+        sudahDikirim: true,
+      );
+    }
     final baru = _cari(daftar, ticker, tanggal);
     if (baru == null) {
       _gagal(
@@ -503,6 +516,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         PenyebabGagal.periksa,
         'Analisa sudah dikirim ke database, tetapi barisnya belum terbaca '
         'ulang. Muat ulang daftar analisa untuk memastikan.',
+        sudahDikirim: true,
       );
     }
     final idLama = hasilSimpan.menggantikanId;

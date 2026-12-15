@@ -1,0 +1,264 @@
+/// Dialog konfirmasi analisa dengan Claude (artboard 3d, keadaan 2): lapisan
+/// di atas kolom tengah halaman Analisa swing, digerakkan oleh keadaan
+/// [AnalisaBKonfirmasi] (bukan rute).
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/format/format_tanggal.dart';
+import '../../../core/idx/kode_saham.dart';
+import '../../../core/status/freshness_status.dart';
+import '../../../core/swing/analisa_b/konstanta_analisa_b.dart';
+import '../../../ui/komponen/zy_button.dart';
+import '../../../ui/komponen/zy_tag.dart';
+import '../../../ui/tema/zy_colors.dart';
+import '../../../ui/tema/zy_text.dart';
+import '../data_swing.dart';
+import '../panel_minta_analisa.dart';
+import '../pemeriksaan.dart';
+import 'analisa_b_notifier.dart';
+import 'format_analisa_b.dart';
+import 'keadaan_analisa_b.dart';
+
+/// Menaruh dialog konfirmasi di atas [child] selama keadaan konfirmasi.
+class LapisanKonfirmasiAnalisaB extends ConsumerWidget {
+  /// Membuat lapisan.
+  const LapisanKonfirmasiAnalisaB({required this.child, super.key});
+
+  /// Isi di bawah dialog.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final keadaan = ref.watch(analisaBProvider);
+    final konfirmasi = keadaan is AnalisaBKonfirmasi ? keadaan : null;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeFocus(excluding: konfirmasi != null, child: child),
+        if (konfirmasi != null)
+          ColoredBox(
+            color: ZyColors.bg0.withValues(alpha: 0.82),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(10, 40, 10, 10),
+                child: _Dialog(keadaan: konfirmasi),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Dialog extends ConsumerWidget {
+  const _Dialog({required this.keadaan});
+
+  final AnalisaBKonfirmasi keadaan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kode = keadaan.ticker;
+    final nama = labelKode(kode);
+    final data = ref.watch(pemeriksaanSwingProvider(kode)).baris;
+    final lama = ref.watch(swingTerbaruProvider(kode)).value;
+    final n = ref.read(analisaBProvider.notifier);
+    final terpakai = keadaan.terpakaiHariIni;
+    // G5: kuota penuh, tombol jalankan mati dengan alasan tertulis.
+    final penuh = terpakai != null && terpakai >= batasHarianAnalisaB;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): n.batalkanKonfirmasi,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Semantics(
+          container: true,
+          scopesRoute: true,
+          namesRoute: true,
+          explicitChildNodes: true,
+          label: 'Konfirmasi analisa dengan Claude',
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 620),
+            decoration: BoxDecoration(
+              color: ZyColors.panel,
+              border: Border.all(color: ZyColors.ml),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Jalankan analisa $nama dengan Claude Code?',
+                        style: ZyText.isiTabel.copyWith(
+                          color: ZyColors.textBright,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Berjalan di laptop ini. Prosedur sama dengan cara '
+                        'manual.',
+                        style: ZyText.catatan,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, thickness: 1, color: ZyColors.line),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Baris(
+                        label: 'Data yang dipakai',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [for (final b in data) _BarisData(b)],
+                        ),
+                      ),
+                      _Baris.teks('Model', '$namaModelAnalisaB (Claude Code)'),
+                      _Baris.teks(
+                        'Perkiraan waktu',
+                        'Sekitar 25 detik (uji 15 Des: 21 sampai 25 detik). '
+                            'Batas ${batasWaktuAnalisaB.inMinutes} menit.',
+                      ),
+                      _Baris.teks(
+                        'Biaya',
+                        'Memakai kuota langganan Claude, dibagi dengan chat dan '
+                            'Claude Code lain. Tanpa tagihan API.',
+                      ),
+                      _Baris.teks(
+                        'Kuota zyStock',
+                        'Batas $batasHarianAnalisaB analisa per hari (WIB). '
+                            'Hari ini ${terpakai ?? '-'} dari '
+                            '$batasHarianAnalisaB terpakai.',
+                      ),
+                      _Baris.teks(
+                        'Hasil',
+                        lama == null
+                            ? 'Baris analisa baru.'
+                            : 'Baris analisa baru. Analisa '
+                                  '${formatTanggal(lama.tanggal)} tidak dihapus '
+                                  'dan ditautkan sebagai analisa lama.',
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Hasilnya skenario edukatif dan teknis, bukan saran '
+                        'investasi. App harus tetap terbuka sampai selesai.',
+                        style: ZyText.catatan.copyWith(color: ZyColors.warn),
+                      ),
+                      if (penuh) ...[
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Batas harian penuh, analisa tidak bisa dijalankan '
+                          'hari ini.',
+                          style: ZyText.catatan,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, thickness: 1, color: ZyColors.line),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      TombolSalinSwing(
+                        kode: kode,
+                        varian: ZyButtonVarian.sekunder,
+                        label: 'Salin permintaan (cara lama)',
+                        sesudah: n.batalkanKonfirmasi,
+                      ),
+                      ZyButton(label: 'Batal', onPressed: n.batalkanKonfirmasi),
+                      ZyButton(
+                        label: 'Jalankan analisa',
+                        varian: ZyButtonVarian.claude,
+                        semanticLabel: 'Jalankan analisa $nama dengan Claude',
+                        onPressed: penuh ? null : n.konfirmasi,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu sumber data: tag status (teks) dan keterangannya, dari pemeriksaan
+/// data yang sama dengan chip di panel.
+class _BarisData extends StatelessWidget {
+  const _BarisData(this.baris);
+
+  final BarisPeriksa baris;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = baris.status;
+    final varian = switch (status) {
+      FreshnessStatus.segar => ZyTagVarian.segar,
+      FreshnessStatus.sebagian => ZyTagVarian.sebagian,
+      FreshnessStatus.basi => ZyTagVarian.basi,
+      FreshnessStatus.dimatikan => ZyTagVarian.dimatikan,
+      FreshnessStatus.kosong || null => ZyTagVarian.kosong,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ZyTag(varian, label: baris.tagLabel ?? status?.label ?? 'MEMUAT'),
+          Text(
+            '${baris.label}: ${baris.keterangan}',
+            style: ZyText.isiTabelRapat,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Baris extends StatelessWidget {
+  const _Baris({required this.label, required this.child});
+
+  _Baris.teks(this.label, String teks)
+    : child = Text(teks, style: ZyText.isiTabelRapat);
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 110, child: Text(label, style: ZyText.catatan)),
+        const SizedBox(width: 8),
+        Expanded(child: child),
+      ],
+    ),
+  );
+}

@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:zystock/core/swing/analisa_b/konstanta_analisa_b.dart';
 import 'package:zystock/core/swing/analisa_b/penjalan_claude.dart';
 import 'package:zystock/data/analisa_b/penjalan_claude_contoh.dart';
@@ -403,10 +404,12 @@ class PerlengkapanUji {
 
   late final SwingUji swing = SwingUji(toko);
 
-  /// Kontainer dengan semua tiruan terpasang.
-  ProviderContainer kontainer() {
+  /// Kontainer dengan semua tiruan terpasang. [tambahan] untuk provider lain
+  /// (tidak boleh menimpa ulang yang sudah ditimpa di sini).
+  ProviderContainer kontainer([List<Override> tambahan = const []]) {
     final k = ProviderContainer(
       overrides: [
+        ...tambahan,
         authRepositoryProvider.overrideWithValue(auth),
         hargaRepositoryProvider.overrideWithValue(harga),
         mlRepositoryProvider.overrideWithValue(mlUjiRepo),

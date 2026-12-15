@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/saham_terpilih.dart';
+import 'analisa_b/dialog_konfirmasi_b.dart';
+import 'analisa_b/panel_permintaan_hari_ini.dart';
 import 'daftar_saham_swing.dart';
 import 'jurnal/bar_sub_tab_swing.dart';
 import 'jurnal/layar_jurnal.dart';
@@ -26,8 +28,9 @@ abstract final class UkuranSwing {
 /// Rute `/swing` memakai saham terpilih global (sama dengan Utama, Detail, dan
 /// bar perintah), bukan `/swing/:kode` seperti di panduan, supaya semua
 /// halaman tetap mengikuti satu saham terpilih (keputusan yang sama dengan
-/// P11). Aplikasi hanya MENYALIN kalimat permintaan; analisa dijalankan
-/// manual di Claude Code (PUTUSAN).
+/// P11). Analisa bisa diminta manual (menyalin kalimat permintaan ke Claude
+/// Code) atau otomatis lewat tombol "Analisa dengan Claude" (versi B desktop,
+/// PUTUSAN 15 Des 2026).
 ///
 /// Dua sub tab (state lokal, bukan rute): "Analisa" (halaman di atas) dan
 /// "Jurnal dan evaluasi".
@@ -81,10 +84,12 @@ class _IsiAnalisa extends ConsumerWidget {
           ),
           const SizedBox(width: j),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [PanelAnalisa(kode: kode)],
+            child: LapisanKonfirmasiAnalisaB(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [PanelAnalisa(kode: kode)],
+                ),
               ),
             ),
           ),
@@ -94,6 +99,8 @@ class _IsiAnalisa extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                PanelPermintaanHariIni(),
+                SizedBox(height: j),
                 PanelDonatHasil(),
                 SizedBox(height: j),
                 Expanded(child: PanelRiwayatSwing()),
