@@ -29,6 +29,7 @@ class SwingAnalisa {
     this.argumen = const [],
     this.syaratBatal,
     this.hasil,
+    this.ruleVersion,
   }) : assert(
          keyakinan == null || (keyakinan >= 1 && keyakinan <= 5),
          'keyakinan 1 sampai 5',
@@ -98,6 +99,17 @@ class SwingAnalisa {
     return RencanaLevel(zonaBawah: a, zonaAtas: b, sl: s, tp1: t1, tp2: t2);
   }
 
-  /// Kunci unik analisa ini di memori: kode dan tanggal (ISO).
-  String get kunci => '$ticker|${tanggal.toIso8601String().substring(0, 10)}';
+  /// Penanda versi aturan (`rule_version`), mis. nilai `ruleVersionAnalisaB` untuk
+  /// analisa otomatis versi B. Null bila tidak tercatat (cache lama, data
+  /// contoh, simulasi).
+  final String? ruleVersion;
+
+  /// Kunci unik analisa ini di memori: kode, tanggal (ISO), dan
+  /// [ruleVersion] (null menjadi teks kosong). USULAN (laporan-b0 pertanyaan
+  /// 4, belum disetujui Ikhsan): `rule_version` ikut kunci supaya baris
+  /// analisa B tampil berdampingan dengan baris versi lain pada tanggal yang
+  /// sama, tidak saling menyembunyikan.
+  String get kunci =>
+      '$ticker|${tanggal.toIso8601String().substring(0, 10)}|'
+      '${ruleVersion ?? ''}';
 }

@@ -19,7 +19,8 @@ class SwingRepositoryLive implements SwingRepository {
   /// Kolom untuk `select(...)` pada [tabelSwingAnalisa].
   static const String kolomSwingAnalisa =
       'id, ticker, tanggal, bias, arah, zona_bawah, zona_atas, sl, tp1, tp2, '
-      'keyakinan, argumen, syarat_batal, level_batal, menggantikan_id, hasil';
+      'keyakinan, argumen, syarat_batal, level_batal, menggantikan_id, hasil, '
+      'rule_version';
 
   /// Paling banyak baris `swing_status` yang dibaca; sama dengan batas bawaan
   /// [semua], dan statusnya paling banyak satu per analisa.
@@ -58,6 +59,7 @@ class SwingRepositoryLive implements SwingRepository {
       ],
       syaratBatal: p.teksOpsional('syarat_batal'),
       hasil: _hasil(p.teksOpsional('hasil')),
+      ruleVersion: p.teksOpsional('rule_version'),
     );
   }
 
@@ -99,6 +101,9 @@ class SwingRepositoryLive implements SwingRepository {
         .order('tanggal', ascending: false)
         .order('ticker', ascending: true)
         .limit(batas);
+    // Kunci dedupe memuat `rule_version` (USULAN laporan-b0 pertanyaan 4):
+    // baris analisa B dan baris versi lain pada tanggal yang sama sama-sama
+    // tampil.
     final per = <String, SwingAnalisa>{};
     for (final b in baris) {
       final a = dariSwingAnalisa(b);

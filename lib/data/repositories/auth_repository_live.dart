@@ -68,4 +68,18 @@ class AuthRepositoryLive implements AuthRepository {
       // bisa mengulang. Tidak dicatat.
     }
   }
+
+  @override
+  Future<SesiPengguna?> segarkanSesi() async {
+    // G6: tanpa sesi tersimpan tidak ada yang disegarkan.
+    if (_klien.auth.currentSession == null) return null;
+    try {
+      final respons = await _klien.auth.refreshSession();
+      return _petakan(respons.session ?? _klien.auth.currentSession);
+    } catch (_) {
+      // Sengaja tidak dicatat: pesan galat bisa memuat token. Pemanggil hanya
+      // perlu tahu sesi tidak valid.
+      return null;
+    }
+  }
 }

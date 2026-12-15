@@ -66,4 +66,10 @@ abstract interface class AuthRepository {
 
   /// Keluar dari sesi ini.
   Future<void> keluar();
+
+  /// Menyegarkan token sesi ke server (G6 analisa B: dipanggil sebelum mulai
+  /// dan sekali lagi tepat sebelum insert). Mengembalikan sesi yang valid
+  /// setelahnya, atau null bila belum masuk atau penyegaran gagal (mis. tanpa
+  /// jaringan). Tidak pernah melempar dan tidak mencatat token.
+  Future<SesiPengguna?> segarkanSesi();
 }

@@ -98,6 +98,8 @@ Map<String, Object?> swingKeJson(SwingAnalisa a) => {
     HasilSwing.sideways => 'sideways',
     null => null,
   },
+  // Cache lama tidak punya kunci ini; pembaca memperlakukannya sebagai null.
+  'rule_version': a.ruleVersion,
 };
 
 /// Pembaca `swing_analisa`, sama dengan repositori live.
