@@ -130,3 +130,19 @@ Kebutuhan skema (aturan k). Latar: di HP muncul 504 pada `GET /rest/v1/v_price_f
 Kebutuhan skema (aturan k), USULAN, TIDAK mendesak. Peta panas di HP membaca `ubah_pct` hari ke-0 dari `v_orbit_harian` lewat snapshot Orbit yang sudah dimuat Saring saham (K3: angka dihitung server, app hanya membaca), jadi tidak ada kueri baru ke `price_history`. Kalau view itu terlalu lambat atau terlalu lebar untuk HP, ganti dengan view khusus:
 - **M1. `v_ubah_harian`** (view aditif): `ticker`, `trade_date`, `close_price`, `close_sebelumnya`, `ubah_pct` untuk dua bar terakhir tiap saham aktif; `security_invoker = true`. Saham tanpa dua bar: `ubah_pct` null (app menulis "-").
 - Rencana awal (kueri terbatas ke `price_history`, 10 hari kalender, filter watchlist aktif) divalidasi dengan satu `EXPLAIN` baca-saja 11 Des 2026: Index Scan `price_history_pkey`, kira-kira 652 baris. Izin `EXPLAIN` itu sudah dipakai dan habis; rencana tidak dipakai karena Orbit sudah menyediakan angkanya.
+
+## N. Izin `rule_version` v2 untuk analisa B (AB3, 16 Des 2026)
+
+**SELESAI 16 Des 2026**: disetujui Ikhsan dan diterapkan (`zyStock-machine-learning/sql/018_izin_rule_version_v2_analisa_b.sql`, migrasi `izin_rule_version_v2_analisa_b`). Verifikasi baca-saja `pg_policies` cocok.
+
+```sql
+-- Izinkan rule_version v2 untuk analisa B. Tidak mengubah tabel, kolom, atau data.
+drop policy swing_analisa_tambah_sendiri_versi_b on public.swing_analisa;
+create policy swing_analisa_tambah_sendiri_versi_b
+  on public.swing_analisa
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and rule_version in ('swing-claude-cli-v1', 'swing-claude-cli-v2')
+  );
+```
