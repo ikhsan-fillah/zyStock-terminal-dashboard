@@ -40,7 +40,7 @@ class AnalisaBRepositoryLive implements AnalisaBRepository {
         .select('id')
         .eq('ticker', ticker)
         .eq('tanggal', teksTanggalDatabase(tanggalAcuan))
-        .eq('rule_version', ruleVersionAnalisaB)
+        .inFilter('rule_version', ruleVersionCliAnalisaB.toList())
         .limit(1)
         .timeout(_batasWaktu);
     return baris.isNotEmpty;
@@ -53,7 +53,7 @@ class AnalisaBRepositoryLive implements AnalisaBRepository {
     final baris = await _klien
         .from('swing_analisa')
         .select('id')
-        .eq('rule_version', ruleVersionAnalisaB)
+        .inFilter('rule_version', ruleVersionCliAnalisaB.toList())
         .gte('created_at', awalHariWib(sekarang).toIso8601String())
         .lt('created_at', awalHariWibBerikutnya(sekarang).toIso8601String())
         .limit(_batasBaca)

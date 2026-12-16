@@ -12,6 +12,16 @@ library;
 /// versi lain, SQL juga harus diganti.
 const String ruleVersionAnalisaB = 'swing-claude-cli-v2';
 
+/// Semua `rule_version` analisa B yang pernah dipakai. Cek "sudah ada" (G3)
+/// dan batas harian (G5) menghitung semuanya, supaya pergantian versi tidak
+/// memberi analisa kedua atau kuota tambahan (PUTUSAN Ikhsan 16 Des 2026).
+/// Ditulis harfiah: saat versi naik, TAMBAHKAN versi baru tanpa menghapus yang
+/// lama.
+const Set<String> ruleVersionCliAnalisaB = {
+  'swing-claude-cli-v1',
+  'swing-claude-cli-v2',
+};
+
 /// Versi aturan yang prompt-nya memuat berita, dipakai keterangan di bawah
 /// hasil analisa. Saat versi naik, tambahkan versi baru tanpa menghapus yang
 /// lama (baris lama tetap ada di database).

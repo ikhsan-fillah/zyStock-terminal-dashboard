@@ -397,6 +397,23 @@ void main() {
       },
     );
 
+    test('G3: analisa B versi v1 di tanggal yang sama juga menolak', () async {
+      final ada = SwingAnalisa(
+        ticker: 'BBCA',
+        tanggal: tanggalAcuanUji,
+        id: 'v1-1',
+        ruleVersion: 'swing-claude-cli-v1',
+      );
+      final p = PerlengkapanUji(toko: TokoAnalisaUji(awal: [ada]));
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      final d = await _jalan(k) as AnalisaBDitolak;
+      expect(d.alasan, AlasanDitolakAnalisaB.sudahAda);
+      expect(d.analisaAda?.id, 'v1-1');
+      expect(p.penjalan.permintaanDiterima, isEmpty);
+      expect(p.toko.disimpan, isEmpty);
+    });
+
     test('G3: baris versi lain di tanggal yang sama tidak menolak', () async {
       final lain = SwingAnalisa(
         ticker: 'BBCA',

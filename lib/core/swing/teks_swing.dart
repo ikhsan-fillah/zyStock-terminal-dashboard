@@ -51,7 +51,7 @@ const String keteranganHasil =
 
 /// Keterangan untuk analisa yang prompt-nya memuat berita.
 ///
-/// USULAN: susunan kalimatnya belum disetujui Ikhsan.
+/// Susunan kalimat: PUTUSAN Ikhsan 16 Des 2026.
 const String keteranganHasilDenganBerita =
     '$_bukanSaran Fundamental tidak dipakai; berita hanya sebagai konteks '
     'bila ada; $_penutupKeterangan';

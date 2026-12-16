@@ -13,7 +13,7 @@ export '../../core/swing/analisa_b/payload_simpan_analisa_b.dart'
 /// aturan b). Tidak ada update, delete, upsert, maupun rpc.
 abstract interface class AnalisaBRepository {
   /// Apakah analisa B untuk [ticker] pada [tanggalAcuan] sudah ada milik
-  /// pengguna ini (G3). `rule_version` dari konstanta.
+  /// pengguna ini (G3), versi analisa B mana pun (`ruleVersionCliAnalisaB`).
   Future<bool> adaAnalisaB(String ticker, DateTime tanggalAcuan);
 
   /// Jumlah analisa B milik pengguna ini yang dibuat pada hari ini menurut

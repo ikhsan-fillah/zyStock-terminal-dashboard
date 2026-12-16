@@ -119,7 +119,7 @@ class _Dialog extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      // USULAN: susunan kalimat belum disetujui Ikhsan.
+                      // Susunan kalimat: PUTUSAN Ikhsan 16 Des 2026.
                       const Text(
                         'Berjalan di laptop ini. Data disusun zyStock; level, '
                         'pola, dan berita ikut dikirim bila ada.',

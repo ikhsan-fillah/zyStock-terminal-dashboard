@@ -123,6 +123,44 @@ void main() {
     );
   });
 
+  test('G3 dan G5 ikut menghitung analisa v1', () async {
+    final acuan = DateTime.utc(2026, 12, 14);
+    final r = AnalisaBRepositoryContoh(
+      sekarang: () => DateTime.utc(2026, 12, 15, 3),
+      awal: [
+        BarisAnalisaContoh(
+          id: 'lama-v1',
+          ticker: 'BBRI',
+          tanggal: acuan,
+          ruleVersion: 'swing-claude-cli-v1',
+          dibuat: DateTime.utc(2026, 12, 15, 2),
+        ),
+      ],
+    );
+    expect(await r.adaAnalisaB('BBRI', acuan), isTrue);
+    expect(await r.jumlahAnalisaBHariIni(), 1);
+  });
+
+  test(
+    'UNIQUE memuat rule_version: baris v1 tidak membentrok simpan v2',
+    () async {
+      final r = AnalisaBRepositoryContoh(
+        sekarang: () => DateTime.utc(2026, 12, 15, 3),
+        awal: [
+          BarisAnalisaContoh(
+            id: 'lama-v1',
+            ticker: 'BBRI',
+            tanggal: acuan,
+            ruleVersion: 'swing-claude-cli-v1',
+            dibuat: DateTime.utc(2026, 12, 15, 2),
+          ),
+        ],
+      );
+      final hasil = await r.simpanAnalisaB(_baru('BBRI', acuan));
+      expect(hasil.menggantikanId, 'lama-v1');
+    },
+  );
+
   group('jumlahAnalisaBHariIni (G5, hari WIB)', () {
     BarisAnalisaContoh b(String id, DateTime dibuat) => BarisAnalisaContoh(
       id: id,

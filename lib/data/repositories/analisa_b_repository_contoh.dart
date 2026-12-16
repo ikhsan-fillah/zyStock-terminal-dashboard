@@ -72,13 +72,16 @@ class AnalisaBRepositoryContoh implements AnalisaBRepository {
   ];
 
   @override
-  Future<bool> adaAnalisaB(String ticker, DateTime tanggalAcuan) async {
-    // G3
+  Future<bool> adaAnalisaB(String ticker, DateTime tanggalAcuan) async =>
+      // G3
+      _ada(ticker, tanggalAcuan, ruleVersionCliAnalisaB);
+
+  bool _ada(String ticker, DateTime tanggalAcuan, Set<String> versi) {
     final t = teksTanggalDatabase(tanggalAcuan);
     return _baris.any(
       (b) =>
           b.ticker == ticker &&
-          b.ruleVersion == ruleVersionAnalisaB &&
+          versi.contains(b.ruleVersion) &&
           teksTanggalDatabase(b.tanggal) == t,
     );
   }
@@ -92,7 +95,7 @@ class AnalisaBRepositoryContoh implements AnalisaBRepository {
     return _baris
         .where(
           (b) =>
-              b.ruleVersion == ruleVersionAnalisaB &&
+              ruleVersionCliAnalisaB.contains(b.ruleVersion) &&
               !b.dibuat.toUtc().isBefore(awal) &&
               b.dibuat.toUtc().isBefore(akhir),
         )
@@ -124,7 +127,8 @@ class AnalisaBRepositoryContoh implements AnalisaBRepository {
     bool Function()? dibatalkan,
   }) async {
     // G15: meniru UNIQUE (user_id, ticker, tanggal, rule_version) -> 23505.
-    if (await adaAnalisaB(analisa.ticker, analisa.tanggalAcuan)) {
+    // UNIQUE memuat rule_version, jadi hanya versi yang ditulis yang bentrok.
+    if (_ada(analisa.ticker, analisa.tanggalAcuan, {ruleVersionAnalisaB})) {
       throw const SudahAdaAnalisaB();
     }
     final menggantikan = await analisaTerakhir(analisa.ticker);

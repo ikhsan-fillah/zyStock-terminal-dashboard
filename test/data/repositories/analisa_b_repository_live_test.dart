@@ -97,7 +97,10 @@ void main() {
       expect(q['select'], 'id');
       expect(q['ticker'], 'eq.BBCA');
       expect(q['tanggal'], 'eq.2026-12-14');
-      expect(q['rule_version'], 'eq.$ruleVersionAnalisaB');
+      expect(
+        q['rule_version'],
+        'in.("swing-claude-cli-v1","swing-claude-cli-v2")',
+      );
       expect(s.gets.single.url.pathSegments.last, 'swing_analisa');
     });
 
@@ -117,7 +120,10 @@ void main() {
       final r = AnalisaBRepositoryLive(s.klien, sekarang: sekarang);
       expect(await r.jumlahAnalisaBHariIni(), 2);
       final u = s.gets.single.url;
-      expect(u.queryParameters['rule_version'], 'eq.$ruleVersionAnalisaB');
+      expect(
+        u.queryParameters['rule_version'],
+        'in.("swing-claude-cli-v1","swing-claude-cli-v2")',
+      );
       final created = u.queryParametersAll['created_at']!;
       expect(created, hasLength(2));
       expect(created, contains('gte.2026-12-14T17:00:00.000Z'));

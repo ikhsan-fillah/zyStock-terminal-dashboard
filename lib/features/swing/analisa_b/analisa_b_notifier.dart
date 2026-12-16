@@ -586,7 +586,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         sudahDikirim: true,
       );
     }
-    final baru = _cari(daftar, ticker, tanggal);
+    final baru = _cari(daftar, ticker, tanggal, const {ruleVersionAnalisaB});
     if (baru == null) {
       _gagal(
         ticker,
@@ -614,7 +614,12 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
   ) async {
     SwingAnalisa? ada;
     try {
-      ada = _cari(await _bacaUlangDaftar(ticker), ticker, tanggal);
+      ada = _cari(
+        await _bacaUlangDaftar(ticker),
+        ticker,
+        tanggal,
+        ruleVersionCliAnalisaB,
+      );
     } on Object {
       ada = null;
     }
@@ -645,10 +650,11 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     List<SwingAnalisa> daftar,
     String ticker,
     DateTime tanggal,
+    Set<String> versi,
   ) {
     for (final a in daftar) {
       if (a.ticker == ticker &&
-          a.ruleVersion == ruleVersionAnalisaB &&
+          versi.contains(a.ruleVersion) &&
           a.tanggal.year == tanggal.year &&
           a.tanggal.month == tanggal.month &&
           a.tanggal.day == tanggal.day) {

@@ -22,8 +22,9 @@ Rencana:
 - level_batal: penutupan harian di bawah level ini SEBELUM zona entry tersentuh berarti analisa batal; null bila tidak ada syarat seperti itu.
 - syarat_batal: daftar syarat batal dalam satu teks, dipisah baris baru. Syarat "harga sudah mencapai target sebelum zona entry tersentuh" selalu memakai TP1 (bukan TP2), karena aplikasi menandainya terlewat saat TP1 tersentuh.
 - Level S/R swing dan Fibonacci di bagian 'Level dan pola' dihitung app dengan aturan yang sama dengan tab Teknikal saham. Utamakan level itu untuk zona, SL, dan TP, dan sebutkan level yang dipakai di argumen teknikal. Level lain dari data harga boleh dipakai bila asalnya disebut.
+- zona_bawah dan zona_atas wajib berada dalam ±15% dari harga tutup tanggal acuan; aplikasi menolak hasil di luar rentang itu. Level S/R atau Fibonacci di luar rentang itu jangan dipakai untuk zona; pakai level lain dari data harga yang ada di dalam rentang.
 - Level dari bagian itu bisa bukan kelipatan tick; bulatkan ke fraksi harga yang sah sebelum dipakai.
-- Pola Bentuk harga dan Candlestick adalah deteksi otomatis app. Pakai hanya sebagai konteks; pola tidak boleh menaikkan keyakinan sendirian.
+- Pola Bentuk harga dan Candlestick adalah deteksi otomatis app. Pakai hanya sebagai konteks; pola tidak boleh menaikkan keyakinan sendirian. Pola juga tidak menentukan arah (arah tetap mengikuti aturan Arah di atas), dan keyakinan yang tertulis pada pola bukan field keyakinan rencana.
 
 Argumen: 2 sampai 5 butir, masing-masing {"sumber": "teknikal" | "ml" | "broker" | "konteks", "teks": "..."}. Teknikal wajib ada. Sebutkan risiko eksekusi bila relevan (likuiditas tipis, gerak harian lebar).
 

@@ -269,7 +269,7 @@ class TokoAnalisaUji implements AnalisaBRepository {
     return baris.any(
       (a) =>
           a.ticker == ticker &&
-          a.ruleVersion == ruleVersionAnalisaB &&
+          ruleVersionCliAnalisaB.contains(a.ruleVersion) &&
           _samaHari(a.tanggal, tanggalAcuan),
     );
   }

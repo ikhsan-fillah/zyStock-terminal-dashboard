@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/swing/analisa_b/konstanta_analisa_b.dart';
+import 'package:zystock/core/swing/analisa_b/validasi_hasil.dart';
 import 'package:zystock/core/swing/teks_swing.dart';
 
 void main() {
@@ -131,9 +132,18 @@ void main() {
       expect(sertakanTeknikalAnalisaB, isTrue);
       expect(sertakanBeritaAnalisaB, isTrue);
       expect(ruleVersionDenganBeritaAnalisaB, contains(ruleVersionAnalisaB));
+      // Cek "sudah ada" dan batas harian: versi aktif dan semua versi lama.
+      for (final v in [
+        'swing-claude-cli-v1',
+        'swing-claude-cli-v2',
+        ruleVersionAnalisaB,
+        ...ruleVersionDenganBeritaAnalisaB,
+      ]) {
+        expect(ruleVersionCliAnalisaB, contains(v));
+      }
     });
 
-    test('prompt v2 = v1 ditambah empat butir, v1 tetap terdaftar', () async {
+    test('prompt v2 = v1 ditambah lima butir, v1 tetap terdaftar', () async {
       List<String> baris(String teks) =>
           teks.replaceAll('\r\n', '\n').split('\n');
       final v1 = baris(
@@ -153,11 +163,17 @@ void main() {
             'level itu untuk zona, SL, dan TP, dan sebutkan level yang dipakai '
             'di argumen teknikal. Level lain dari data harga boleh dipakai '
             'bila asalnya disebut.',
+        '- zona_bawah dan zona_atas wajib berada dalam ±15% dari harga tutup '
+            'tanggal acuan; aplikasi menolak hasil di luar rentang itu. Level '
+            'S/R atau Fibonacci di luar rentang itu jangan dipakai untuk zona; '
+            'pakai level lain dari data harga yang ada di dalam rentang.',
         '- Level dari bagian itu bisa bukan kelipatan tick; bulatkan ke '
             'fraksi harga yang sah sebelum dipakai.',
         '- Pola Bentuk harga dan Candlestick adalah deteksi otomatis app. '
             'Pakai hanya sebagai konteks; pola tidak boleh menaikkan keyakinan '
-            'sendirian.',
+            'sendirian. Pola juga tidak menentukan arah (arah tetap mengikuti '
+            'aturan Arah di atas), dan keyakinan yang tertulis pada pola bukan '
+            'field keyakinan rencana.',
       ];
       // Butir baru ditaruh di akhir bagiannya (sebelum baris kosong).
       final harapan = [...v1];
@@ -166,6 +182,11 @@ void main() {
       harapan.insertAll(akhirBagian('Aturan data:'), tambahanData);
       harapan.insertAll(akhirBagian('Rencana:'), tambahanRencana);
       expect(v2, harapan);
+      // Angka di prompt harus sama dengan batas yang dipakai validator.
+      expect(
+        v2.join('\n'),
+        contains('±${(batasZonaDariTutup * 100).round()}% dari harga tutup'),
+      );
     });
   });
 }

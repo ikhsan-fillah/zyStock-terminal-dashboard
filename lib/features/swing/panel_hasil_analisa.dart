@@ -284,8 +284,8 @@ class _BelumAda extends ConsumerWidget {
         children: [
           const ZyTag(ZyTagVarian.kosong, label: 'BELUM ADA ANALISA'),
           const SizedBox(height: 8),
-          // USULAN: kalimat "Analisa otomatis juga memakai berita..." belum
-          // disetujui Ikhsan.
+          // Kalimat "Analisa otomatis juga memakai berita...": PUTUSAN
+          // Ikhsan 16 Des 2026.
           Text(
             sample
                 ? 'Belum pernah ada analisa swing untuk $nama. Tekan "Salin '
