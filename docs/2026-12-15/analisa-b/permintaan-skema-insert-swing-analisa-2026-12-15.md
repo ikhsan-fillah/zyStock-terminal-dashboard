@@ -10,7 +10,9 @@ Dibuat 15 Des 2026 untuk thread ML (aturan k). Dasar: PUTUSAN Ikhsan 15 Des 09.3
 - CHECK yang sudah ada: arah (naik/sideways/turun), bias (naik/menunggu_konfirmasi), keyakinan 1-5, level_batal > 0 atau null, hasil (berjalan/tp1/tp2/cut_loss/sideways).
 - UNIQUE (user_id, ticker, tanggal, rule_version). Akibatnya: analisa versi B kedua untuk saham dan tanggal acuan yang sama akan DITOLAK (insert biasa, tanpa update).
 
-## SQL (PUTUSAN Ikhsan 15 Des 2026 14.35 WIB "setuju"; belum diterapkan, dijalankan CLI repo ML)
+## SQL (PUTUSAN Ikhsan 15 Des 2026 14.35 WIB "setuju"; DITERAPKAN 16 Des 2026)
+
+Berkas: `zyStock-machine-learning/sql/017_insert_swing_analisa_versi_b.sql` (migrasi `insert_swing_analisa_versi_b`). Verifikasi baca-saja sesudahnya cocok; insert sungguhan dari app belum dicoba.
 
 ```sql
 -- Hak insert hanya untuk kolom yang diisi app. user_id, id, created_at

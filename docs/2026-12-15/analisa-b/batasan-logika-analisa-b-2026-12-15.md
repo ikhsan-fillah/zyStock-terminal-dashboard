@@ -53,7 +53,7 @@ Label: PUTUSAN = sudah disetujui Ikhsan. USULAN = saran saya, belum diputuskan. 
 ### Lain-lain
 - **G17 Log lokal.** Stdout mentah dan argumen (tanpa token sesi) disimpan ke file log per jalan untuk debugging. Hapus otomatis setelah 30 hari (USULAN).
 - **G18 Hasil tidak deterministik.** Menjalankan ulang dengan data yang sama memberi angka yang sedikit berbeda (Uji 4 vs 4b). Tidak ada jalan ulang otomatis.
-- **G19 Pemantauan status.** Baris B dievaluasi cron `swing_status` pukul 21.30 WIB seperti baris lain. PERLU DICEK: fungsi `evaluasi_swing_status` sudah menangani `menggantikan_id` (baris lama berhenti dipantau) atau belum.
+- **G19 Pemantauan status.** Baris B dievaluasi cron `swing_status` pukul 21.30 WIB seperti baris lain. PERLU DICEK: fungsi `evaluasi_swing_status` sudah menangani `menggantikan_id` (baris lama berhenti dipantau) atau belum. DICEK 16 Des 2026 (baca-saja): BELUM. Fungsi mengevaluasi semua baris `swing-claude%`, jadi baris yang sudah digantikan tetap dipantau. Mengubahnya butuh SQL baru dan persetujuan.
 
 ## C. Tes yang disarankan
 - Unit test validator memakai 9 JSON hasil uji (harus lolos), ditambah kasus rusak: tick salah, urutan terbalik, keyakinan 0, argumen tanpa teknikal, level_batal di atas zona.
