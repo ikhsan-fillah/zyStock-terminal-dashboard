@@ -45,6 +45,20 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | Q12 split/dividen | Belum diverifikasi. |
 | Q13 izin data bila dibagikan | Pengingat; tercatat di README. |
 
+## Analisa swing otomatis versi B (B6, 16 Des 2026)
+
+Cabang `fitur/analisa-b-20261215`. Kode terakhir diuji otomatis di `3b24285`: `flutter test` 3163 lulus, 1 gagal peka waktu (`kesegaran_batas_test`) yang lulus saat dijalankan sendiri.
+
+| Butir | Status | Bukti |
+|---|---|---|
+| Izin insert `swing_analisa` versi B | Terpenuhi | `zyStock-machine-learning/sql/017`, verifikasi baca-saja 16 Des. |
+| Satu saham nyata dari awal sampai tampil di tab Analisa (`claude` asli, insert asli) | Terpenuhi | Ikhsan, tangkapan layar PTRO; baris di database: 16 Des 2026 14:01:00 WIB, `swing-claude-cli-v1`, tanggal 15 Des, `menggantikan_id` null. |
+| Hitungan "n dari 5" | Terpenuhi | Tangkapan layar: "1 dari 5". |
+| Kecepatan | Laporan | Ikhsan: cepat. Durasi tidak diukur. |
+| Saham yang sama ditolak sebelum `claude` dipanggil (G3) | Belum dikonfirmasi | Baru diuji otomatis. |
+| Peringatan saat jendela ditutup di tengah analisa | Belum dikonfirmasi | Baru diuji otomatis. |
+| Status sentuhan untuk baris versi B | Belum | Menunggu cron 21.30 WIB. Baris yang digantikan tetap dipantau (G19). |
+
 ## Pemindaian hasil build (`dist/zyStock-2026-11-21`)
 
 Pemindaian byte semua berkas (hanya hitungan, nilai tidak dicetak).
