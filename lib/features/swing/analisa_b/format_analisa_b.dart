@@ -34,6 +34,19 @@ String teksSelisihAnalisa(num? lama, num? baru) {
   return '${d > 0 ? '▲' : '▼'} ${formatTanda(d, digit)}';
 }
 
+/// Perubahan zona entry: kedua batas dibandingkan. Geseran yang sama besar
+/// ditulis sekali; selain itu tiap batas ditulis sendiri.
+String teksSelisihZona({
+  num? lamaBawah,
+  num? lamaAtas,
+  num? baruBawah,
+  num? baruAtas,
+}) {
+  final bawah = teksSelisihAnalisa(lamaBawah, baruBawah);
+  final atas = teksSelisihAnalisa(lamaAtas, baruAtas);
+  return bawah == atas ? bawah : 'bawah $bawah\natas $atas';
+}
+
 /// Kode saham pada [keadaan]; null bila keadaan siap.
 String? tickerAnalisaB(KeadaanAnalisaB keadaan) => switch (keadaan) {
   AnalisaBSiap() => null,

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/format_angka.dart';
 import '../../../core/format/format_tanggal.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/status/freshness_status.dart';
@@ -19,6 +20,7 @@ import '../data_swing.dart';
 import '../panel_minta_analisa.dart';
 import '../pemeriksaan.dart';
 import 'analisa_b_notifier.dart';
+import 'data_pendukung_analisa_b.dart';
 import 'format_analisa_b.dart';
 import 'keadaan_analisa_b.dart';
 
@@ -63,7 +65,17 @@ class _Dialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kode = keadaan.ticker;
     final nama = labelKode(kode);
-    final data = ref.watch(pemeriksaanSwingProvider(kode)).baris;
+    // Harga, Berita, dan Fundamental sama dengan chip panel. Skor ML dan
+    // broker memakai pemilihan data alur B (tanggal acuan, batch 7D), bukan
+    // pemeriksaan cara manual.
+    final periksa = ref.watch(pemeriksaanSwingProvider(kode)).baris;
+    final pendukung = ref.watch(pendukungAnalisaBProvider(kode));
+    final data = [
+      periksa[0],
+      _barisMl(pendukung),
+      _barisBroker(pendukung),
+      ...periksa.skip(3),
+    ];
     final lama = ref.watch(swingTerbaruProvider(kode)).value;
     final n = ref.read(analisaBProvider.notifier);
     final terpakai = keadaan.terpakaiHariIni;
@@ -205,8 +217,92 @@ class _Dialog extends ConsumerWidget {
   }
 }
 
-/// Satu sumber data: tag status (teks) dan keterangannya, dari pemeriksaan
-/// data yang sama dengan chip di panel.
+/// Baris sumber yang belum bisa dinilai (memuat, gagal, atau acuan ditolak);
+/// null bila data pendukung sudah terbaca dengan tanggal acuan.
+BarisPeriksa? _barisBelumSiap(
+  String label,
+  AsyncValue<PendukungAnalisaB> data,
+) {
+  if (data.hasError) {
+    return BarisPeriksa(
+      label: label,
+      status: FreshnessStatus.kosong,
+      tagLabel: 'GAGAL DIBACA',
+      keterangan: 'gagal dibaca',
+    );
+  }
+  final d = data.value;
+  if (d == null) {
+    return BarisPeriksa(label: label, status: null, keterangan: 'Memuat…');
+  }
+  if (d.tanggalAcuan == null) {
+    return BarisPeriksa(
+      label: label,
+      status: FreshnessStatus.kosong,
+      keterangan:
+          '$teksKosong · data harga belum memenuhi syarat, analisa akan '
+          'ditolak',
+    );
+  }
+  return null;
+}
+
+BarisPeriksa _barisMl(AsyncValue<PendukungAnalisaB> data) {
+  const label = 'Skor ML model aktif';
+  final belum = _barisBelumSiap(label, data);
+  if (belum != null) return belum;
+  final d = data.requireValue;
+  if (d.mlGagal) {
+    return const BarisPeriksa(
+      label: label,
+      status: FreshnessStatus.kosong,
+      tagLabel: 'GAGAL DIBACA',
+      keterangan: 'gagal dibaca · tidak dikirim',
+    );
+  }
+  final tanggal = formatTanggal(d.tanggalAcuan);
+  return BarisPeriksa(
+    label: label,
+    status: d.ml == null ? FreshnessStatus.kosong : FreshnessStatus.segar,
+    keterangan: d.ml == null
+        ? 'tidak ada untuk $tanggal · tidak dikirim'
+        : '$tanggal · dikirim',
+  );
+}
+
+BarisPeriksa _barisBroker(AsyncValue<PendukungAnalisaB> data) {
+  const label = 'Broker summary 7D (Stockbit)';
+  final belum = _barisBelumSiap(label, data);
+  if (belum != null) return belum;
+  final d = data.requireValue;
+  if (d.brokerGagal) {
+    return const BarisPeriksa(
+      label: label,
+      status: FreshnessStatus.kosong,
+      tagLabel: 'GAGAL DIBACA',
+      keterangan: 'gagal dibaca · tidak dikirim',
+    );
+  }
+  final tanggal = formatTanggal(d.tanggalAcuan);
+  final broker = d.broker;
+  if (broker == null) {
+    return BarisPeriksa(
+      label: label,
+      status: FreshnessStatus.kosong,
+      keterangan: 'tidak ada 7D sampai $tanggal · tidak dikirim',
+    );
+  }
+  final perluCek = broker.kualitas != null;
+  return BarisPeriksa(
+    label: label,
+    status: perluCek ? FreshnessStatus.sebagian : FreshnessStatus.segar,
+    keterangan: perluCek
+        ? 'sampai $tanggal · dikirim, perlu cek'
+        : 'sampai $tanggal · dikirim',
+  );
+}
+
+/// Satu sumber data: tag status (teks) dan keterangannya.
 class _BarisData extends StatelessWidget {
   const _BarisData(this.baris);
 

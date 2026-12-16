@@ -77,10 +77,18 @@ class TombolSalinSwing extends ConsumerWidget {
 /// Kartu "MENUNGGU · MANUAL": kalimat yang disalin dan hasil penyalinannya.
 class KartuMenunggu extends StatelessWidget {
   /// Membuat kartu.
-  const KartuMenunggu({required this.permintaan, super.key});
+  const KartuMenunggu({
+    required this.permintaan,
+    this.menunggu = true,
+    super.key,
+  });
 
-  /// Permintaan yang menunggu hasil.
+  /// Permintaan yang disalin.
   final PermintaanSwing permintaan;
+
+  /// Masih menunggu hasil (bertag "MENUNGGU · MANUAL"). False bila analisa
+  /// untuk tanggal itu sudah ada dan kartu hanya memberi hasil penyalinan.
+  final bool menunggu;
 
   @override
   Widget build(BuildContext context) {
@@ -97,12 +105,14 @@ class KartuMenunggu extends StatelessWidget {
         children: [
           Row(
             children: [
-              const ZyTag(
-                ZyTagVarian.manual,
-                label: 'MENUNGGU · MANUAL',
-                ikon: '◐',
-              ),
-              const SizedBox(width: 8),
+              if (menunggu) ...const [
+                ZyTag(
+                  ZyTagVarian.manual,
+                  label: 'MENUNGGU · MANUAL',
+                  ikon: '◐',
+                ),
+                SizedBox(width: 8),
+              ],
               Text('Permintaan ${permintaan.kode}', style: ZyText.catatan),
             ],
           ),

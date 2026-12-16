@@ -19,7 +19,6 @@ import '../../../core/swing/analisa_b/penyebab_gagal.dart';
 import '../../../core/swing/istilah_swing.dart';
 import '../../../data/analisa_b/providers_penjalan_claude.dart';
 import '../../../data/models/swing_analisa.dart';
-import '../../../data/repositories/analisa_b_repository.dart';
 import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
@@ -52,12 +51,15 @@ class TombolAnalisaClaude extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final keadaan = ref.watch(analisaBProvider);
-    final terpakai = ref.watch(jumlahAnalisaBHariIniProvider).value;
+    final terpakai = ref.watch(terpakaiAnalisaBProvider);
     // G4: satu analisa untuk seluruh app (Notifier juga menolak klik ganda).
     final berjalan = keadaan is AnalisaBBerjalan;
     // G5: batas harian penuh.
     final penuh = terpakai != null && terpakai >= batasHarianAnalisaB;
-    final gagal = keadaan is AnalisaBGagal && keadaan.ticker == kode;
+    final gagal =
+        keadaan is AnalisaBGagal &&
+        keadaan.ticker == kode &&
+        keadaan.tanpaHasil != GagalTanpaHasilB.dataKurang;
     final label = berjalan
         ? 'Sedang berjalan…'
         : (gagal ? 'Coba lagi dengan Claude' : 'Analisa dengan Claude');
@@ -89,7 +91,7 @@ class CatatanAnalisaB extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final keadaan = ref.watch(analisaBProvider);
-    final terpakai = ref.watch(jumlahAnalisaBHariIniProvider).value;
+    final terpakai = ref.watch(terpakaiAnalisaBProvider);
     final kunci = ref.watch(peringatanEnvTerlarangProvider);
     final penuh = terpakai != null && terpakai >= batasHarianAnalisaB;
     // Tampilan keadaan untuk saham ini sudah menjelaskan sendiri.
@@ -146,6 +148,11 @@ class BannerAnalisaB extends ConsumerWidget {
       AnalisaBSelesai() => (
         const ZyTag(ZyTagVarian.segar, label: '✓ TERSIMPAN'),
         'Analisa $nama selesai dan tersimpan.',
+      ),
+      // G16: baris mungkin sudah tersimpan, jadi tidak disebut gagal.
+      AnalisaBGagal(mungkinTersimpan: true) => (
+        const ZyTag(ZyTagVarian.sebagian, label: 'PERLU DICEK'),
+        'Analisa $nama belum pasti tersimpan. Periksa daftar analisa.',
       ),
       AnalisaBGagal() => (
         const ZyTag(ZyTagVarian.gagal, label: '✕ GAGAL'),
@@ -514,7 +521,12 @@ class _TabelBanding extends StatelessWidget {
         _zona(l),
         _zona(baru),
         ZyColors.accent,
-        teksSelisihAnalisa(l?.zonaBawah, baru.zonaBawah),
+        teksSelisihZona(
+          lamaBawah: l?.zonaBawah,
+          lamaAtas: l?.zonaAtas,
+          baruBawah: baru.zonaBawah,
+          baruAtas: baru.zonaAtas,
+        ),
       ),
       (
         'Stop loss',
@@ -613,7 +625,8 @@ class TampilanGagalB extends ConsumerWidget {
     // Baris pasti tidak ada bila belum sampai insert atau insert ditolak
     // database (42501). Galat simpan lain (mis. jaringan) tidak bisa
     // dipastikan.
-    final mungkinTersimpan = keadaan.sudahDikirim || galat is GalatUmumAnalisaB;
+    final mungkinTersimpan = keadaan.mungkinTersimpan;
+    final tanpaHasil = keadaan.tanpaHasil;
     final (tag, judul, teks) = keadaan.sudahDikirim
         ? (
             'PERLU DICEK',
@@ -622,6 +635,8 @@ class TampilanGagalB extends ConsumerWidget {
           )
         : galat != null
         ? ('GAGAL SIMPAN', 'Hasil tidak tersimpan', galat.pesan)
+        : tanpaHasil != null
+        ? (tanpaHasil.tag, tanpaHasil.judul, tanpaHasil.penjelasan)
         : (
             tagPenyebabAnalisa(keadaan.penyebab),
             keadaan.penyebab.judul,
@@ -633,7 +648,7 @@ class TampilanGagalB extends ConsumerWidget {
         : tetap == null
         ? 'Tidak ada.'
         : 'Tidak ada. Analisa ${formatTanggal(tetap.tanggal)} tetap dipakai.';
-    final terpakai = ref.watch(jumlahAnalisaBHariIniProvider).value;
+    final terpakai = ref.watch(terpakaiAnalisaBProvider);
     final penuh = terpakai != null && terpakai >= batasHarianAnalisaB;
     final bukaPengaturan = ref.watch(bukaPengaturanClaudeProvider);
     final n = ref.read(analisaBProvider.notifier);
@@ -696,7 +711,7 @@ class TampilanGagalB extends ConsumerWidget {
                       n.tutup();
                     },
                   )
-                else
+                else if (tanpaHasil != GagalTanpaHasilB.dataKurang)
                   ZyButton(
                     label: 'Coba lagi',
                     onPressed: penuh ? null : () => n.ajukan(keadaan.ticker),

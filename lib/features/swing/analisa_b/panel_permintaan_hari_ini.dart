@@ -19,19 +19,57 @@ import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import 'analisa_b_notifier.dart';
 import 'format_analisa_b.dart';
+import 'jam_analisa_b.dart';
 import 'keadaan_analisa_b.dart';
 
-/// Panel kecil "Permintaan hari ini (n dari 5)".
-class PanelPermintaanHariIni extends ConsumerWidget {
+/// Panel kecil "Permintaan hari ini (n dari 5)". Selama tampil, pergantian
+/// hari WIB dan pembacaan yang gagal diperiksa berkala: saat kuota penuh
+/// tombol mati, jadi tidak ada alur yang membaca ulang hitungannya (G5).
+class PanelPermintaanHariIni extends ConsumerStatefulWidget {
   /// Membuat panel.
   const PanelPermintaanHariIni({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PanelPermintaanHariIni> createState() =>
+      _PanelPermintaanHariIniState();
+}
+
+class _PanelPermintaanHariIniState
+    extends ConsumerState<PanelPermintaanHariIni> {
+  void Function()? _henti;
+
+  @override
+  void initState() {
+    super.initState();
+    _henti = ref
+        .read(jamAnalisaBProvider)
+        .ulangi(selangPeriksaKuotaAnalisaB, _periksa);
+    // Layar bisa dibuka lagi pada hari lain; provider tidak boleh diubah saat
+    // pohon widget sedang dibangun.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _periksa();
+    });
+  }
+
+  void _periksa() {
+    ref.read(hariKuotaAnalisaBProvider.notifier).periksa();
+    if (ref.read(jumlahAnalisaBHariIniProvider).hasError) {
+      ref.invalidate(jumlahAnalisaBHariIniProvider);
+    }
+  }
+
+  @override
+  void dispose() {
+    _henti?.call();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final jumlah = ref.watch(jumlahAnalisaBHariIniProvider);
     final keadaan = ref.watch(analisaBProvider);
     // G5: dihitung WIB; yang gagal tidak dihitung. Belum terbaca = "-".
-    final n = jumlah.value;
+    final n = ref.watch(terpakaiAnalisaBProvider);
     final status = switch (keadaan) {
       AnalisaBBerjalan(:final detik) => (
         ZyTagVarian.ml,
@@ -42,6 +80,11 @@ class PanelPermintaanHariIni extends ConsumerWidget {
         ZyTagVarian.segar,
         '✓ SELESAI',
         teksJamAnalisa(durasi.inSeconds),
+      ),
+      AnalisaBGagal(mungkinTersimpan: true) => (
+        ZyTagVarian.sebagian,
+        'PERLU DICEK',
+        teksKosong,
       ),
       AnalisaBGagal() => (ZyTagVarian.gagal, '✕ GAGAL', teksKosong),
       _ => null,
@@ -87,9 +130,12 @@ class PanelPermintaanHariIni extends ConsumerWidget {
                 ],
               ),
             ),
-          const Text(
-            'Batas $batasHarianAnalisaB analisa otomatis per hari (WIB). Yang '
-            'gagal tidak dihitung.',
+          Text(
+            keadaan is AnalisaBGagal && keadaan.mungkinTersimpan
+                ? 'Batas $batasHarianAnalisaB analisa otomatis per hari (WIB). '
+                      'Yang belum pasti ikut dihitung bila ternyata tersimpan.'
+                : 'Batas $batasHarianAnalisaB analisa otomatis per hari (WIB). '
+                      'Yang gagal tidak dihitung.',
             style: ZyText.catatan,
           ),
         ],

@@ -199,10 +199,12 @@ MlPrediction mlUji(DateTime tanggal) => MlPrediction(
   closePrice: 5800,
 );
 
-/// Repositori broker uji: tanpa data (null untuk semua rentang).
+/// Repositori broker uji: tanpa data (null untuk semua rentang) kecuali diisi.
+/// [latest] untuk rentang Latest (dibaca panel), [semua] dan [asing] untuk 7D.
 class BrokerUji implements BrokerRepository {
-  BrokerUji({this.semua, this.asing});
+  BrokerUji({this.semua, this.asing, this.latest});
 
+  BrokerRingkasan? latest;
   BrokerRingkasan? semua;
   BrokerRingkasan? asing;
 
@@ -212,7 +214,7 @@ class BrokerUji implements BrokerRepository {
     DateTime? tanggal,
     String rentang = 'Latest',
     String investor = 'all',
-  }) async => rentang == '7D' ? (investor == 'all' ? semua : asing) : null;
+  }) async => rentang == '7D' ? (investor == 'all' ? semua : asing) : latest;
 
   @override
   Future<List<HariFlow>?> seriFlow(
@@ -232,6 +234,9 @@ class TokoAnalisaUji implements AnalisaBRepository {
 
   /// Jumlah analisa B hari ini sebelum jalan ini.
   int terpakai;
+
+  /// Bila true, [jumlahAnalisaBHariIni] melempar (mis. jaringan putus).
+  bool gagalJumlah = false;
 
   /// Galat yang dilempar [simpanAnalisaB] bila diisi.
   GalatSimpanAnalisaB? galatSimpan;
@@ -264,6 +269,7 @@ class TokoAnalisaUji implements AnalisaBRepository {
   @override
   Future<int> jumlahAnalisaBHariIni() async {
     peristiwa.add('jumlah');
+    if (gagalJumlah) throw StateError('jaringan uji putus');
     return terpakai + disimpan.length;
   }
 

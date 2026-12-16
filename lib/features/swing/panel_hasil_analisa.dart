@@ -99,17 +99,35 @@ class PanelAnalisa extends ConsumerWidget {
       isiAnalisa(),
     ];
 
+    // Tampilan keadaan menggantikan pemeriksaan data, tempat hasil "Salin
+    // permintaan" biasanya muncul. Tombolnya tetap ada di header, jadi kalimat
+    // dan hasil penyalinannya ditampilkan di atas tampilan keadaan.
+    final salinan = ref.watch(permintaanSwingProvider)[kode];
+    final menunggu = ref.watch(permintaanMenungguProvider(kode)) != null;
+    List<Widget> hasilSalin() => [
+      if (salinan != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: KartuMenunggu(permintaan: salinan, menunggu: menunggu),
+        ),
+    ];
+
     final isi = switch (keadaan) {
       AnalisaBBerjalan() when keadaan.ticker == kode => [
+        ...hasilSalin(),
         TampilanBerjalanB(keadaan: keadaan),
       ],
       AnalisaBSelesai() when keadaan.ticker == kode => [
+        ...hasilSalin(),
         TampilanSelesaiB(keadaan: keadaan),
       ],
       AnalisaBGagal() when keadaan.ticker == kode => [
+        ...hasilSalin(),
         TampilanGagalB(keadaan: keadaan, analisaTetap: terbaru.value),
       ],
       AnalisaBDitolak() when keadaan.ticker == kode => [
+        // Tanpa analisa, isi biasa di bawah sudah memuat hasil salin.
+        if (keadaan.analisaAda != null) ...hasilSalin(),
         TampilanDitolakB(keadaan: keadaan),
         if (keadaan.analisaAda case final ada?)
           Padding(
