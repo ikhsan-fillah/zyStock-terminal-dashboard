@@ -75,10 +75,13 @@ class DasarArgumenHp extends StatelessWidget {
 /// Kotak "Batal bila" bergaris merah, dengan keterangan "bukan saran".
 class BatalBilaHp extends StatelessWidget {
   /// Membuat kotak.
-  const BatalBilaHp(this.syarat, {super.key});
+  const BatalBilaHp(this.syarat, {required this.ruleVersion, super.key});
 
   /// `syarat_batal`.
   final String? syarat;
+
+  /// `rule_version` analisa, untuk memilih keterangan data yang dipakai.
+  final String? ruleVersion;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +119,7 @@ class BatalBilaHp extends StatelessWidget {
             for (final b in butir) Text('• $b', style: gaya),
           const SizedBox(height: 10),
           Text(
-            keteranganHasil,
+            keteranganHasilUntuk(ruleVersion),
             style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
           ),
         ],

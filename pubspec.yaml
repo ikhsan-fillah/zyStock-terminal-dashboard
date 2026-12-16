@@ -49,6 +49,7 @@ flutter:
     - assets/teknikal/contoh_mtf.json
     # Analisa swing otomatis versi B: prompt sistem dan skema keluaran, versi dikunci.
     - assets/analisa_b/sistem_swing.v1.txt
+    - assets/analisa_b/sistem_swing.v2.txt
     - assets/analisa_b/skema_swing.v1.json
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).

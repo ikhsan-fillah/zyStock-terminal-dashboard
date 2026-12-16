@@ -17,9 +17,13 @@ import 'jam_analisa_b.dart';
 /// repositori log.
 const int _hariLogMinimum = 21;
 
+/// Batas tunggu tiap pembacaan berita dan log, sama dengan batas pembacaan
+/// G3/G5. Tanpa ini sambungan yang macet menahan analisa (dan kunci G4).
+const Duration batasWaktuBacaBeritaB = Duration(seconds: 30);
+
 Future<T?> _coba<T>(Future<T> Function() baca) async {
   try {
-    return await baca();
+    return await baca().timeout(batasWaktuBacaBeritaB);
   } on Object {
     return null;
   }

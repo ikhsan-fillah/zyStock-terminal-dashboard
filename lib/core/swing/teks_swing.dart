@@ -4,6 +4,8 @@ library;
 
 import '../format/format_angka.dart';
 import '../format/format_tanggal.dart';
+import 'analisa_b/konstanta_analisa_b.dart'
+    show ruleVersionDenganBeritaAnalisaB;
 import 'ringkasan_hasil.dart';
 import 'status_sentuh.dart';
 
@@ -35,13 +37,40 @@ String tanggalPendek(DateTime tanggal) =>
   return (akhiran: '< $level', ucapan: 'tutup di bawah $level');
 }
 
-/// Keterangan di bawah hasil. Dari panduan P12 tugas 6; kalimat pertamanya
-/// sama dengan kanvas ("Skenario, bukan saran investasi.").
-const String keteranganHasil =
-    'Skenario, bukan saran investasi. Fundamental dan berita tidak dipakai; '
+const String _bukanSaran = 'Skenario, bukan saran investasi.';
+
+const String _penutupKeterangan =
     'keputusan tetap di kamu. Keyakinan dilaporkan Claude sendiri dan belum '
     'terkalibrasi; nilainya baru berarti setelah dicocokkan dengan hasil nyata '
     'di riwayat.';
+
+/// Keterangan di bawah hasil. Dari panduan P12 tugas 6; kalimat pertamanya
+/// sama dengan kanvas ("Skenario, bukan saran investasi.").
+const String keteranganHasil =
+    '$_bukanSaran Fundamental dan berita tidak dipakai; $_penutupKeterangan';
+
+/// Keterangan untuk analisa yang prompt-nya memuat berita.
+///
+/// USULAN: susunan kalimatnya belum disetujui Ikhsan.
+const String keteranganHasilDenganBerita =
+    '$_bukanSaran Fundamental tidak dipakai; berita hanya sebagai konteks '
+    'bila ada; $_penutupKeterangan';
+
+/// `rule_version` analisa versi A (Edge Function `analisa-swing`, repo ML
+/// `inti.ts`). Prompt-nya memuat berita, tanpa fundamental.
+const String ruleVersionAnalisaA = 'swing-claude-api-v1';
+
+/// Semua versi aturan yang prompt-nya memuat berita (analisa A dan B).
+const Set<String> ruleVersionDenganBerita = {
+  ruleVersionAnalisaA,
+  ...ruleVersionDenganBeritaAnalisaB,
+};
+
+/// Keterangan yang cocok dengan `rule_version` analisa yang ditampilkan.
+String keteranganHasilUntuk(String? ruleVersion) =>
+    ruleVersionDenganBerita.contains(ruleVersion)
+    ? keteranganHasilDenganBerita
+    : keteranganHasil;
 
 /// Memecah syarat batal per baris dan membuang nomor di depan ("1. ").
 List<String> butirSyaratBatal(String? teks) {

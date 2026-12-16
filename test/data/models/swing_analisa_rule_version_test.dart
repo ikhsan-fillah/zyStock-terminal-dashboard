@@ -71,6 +71,33 @@ void main() {
     expect(urutkanSwing([b, b]).length, 1);
   });
 
+  test(
+    'urutkanSwing: pengganti di depan yang digantikan, apa pun urutannya',
+    () {
+      SwingAnalisa baris(String id, String versi, [String? ganti]) =>
+          SwingAnalisa(
+            ticker: 'BBCA',
+            tanggal: tanggal,
+            id: id,
+            ruleVersion: versi,
+            menggantikanId: ganti,
+          );
+      final v1 = baris('v1', 'swing-claude-cli-v1');
+      final v2 = baris('v2', 'swing-claude-cli-v2', 'v1');
+      expect(urutkanSwing([v1, v2]).map((e) => e.id), ['v2', 'v1']);
+      expect(urutkanSwing([v2, v1]).map((e) => e.id), ['v2', 'v1']);
+
+      // Penggantian tidak mengalahkan tanggal yang lebih baru.
+      final besok = SwingAnalisa(
+        ticker: 'BBCA',
+        tanggal: tanggal.add(const Duration(days: 1)),
+        id: 'besok',
+      );
+      final ganti = baris('v3', 'swing-claude-cli-v2', 'besok');
+      expect(urutkanSwing([ganti, besok]).first.id, 'besok');
+    },
+  );
+
   group('cache HP', () {
     test('bolak-balik mempertahankan rule_version', () {
       final a = SwingAnalisa(

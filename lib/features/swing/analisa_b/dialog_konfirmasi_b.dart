@@ -119,9 +119,10 @@ class _Dialog extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
+                      // USULAN: susunan kalimat belum disetujui Ikhsan.
                       const Text(
-                        'Berjalan di laptop ini. Prosedur sama dengan cara '
-                        'manual.',
+                        'Berjalan di laptop ini. Data disusun zyStock; level, '
+                        'pola, dan berita ikut dikirim bila ada.',
                         style: ZyText.catatan,
                       ),
                     ],

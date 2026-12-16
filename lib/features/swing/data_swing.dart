@@ -20,9 +20,7 @@ const Duration selangBacaUlangSwing = Duration(seconds: 30);
 /// Selang yang dipakai pembaca swing; null berarti tidak dibaca ulang berkala.
 /// App HP menimpanya dengan null (PUTUSAN 8 Des 2026): di sana data dibaca ulang saat
 /// ditarik atau dibuka lagi, supaya baterai dan kuota tidak terkuras.
-final selangSwingProvider = Provider<Duration?>(
-  (ref) => selangBacaUlangSwing,
-);
+final selangSwingProvider = Provider<Duration?>((ref) => selangBacaUlangSwing);
 
 void _jadwalkanBacaUlang(Ref ref) {
   final selang = ref.watch(selangSwingProvider);
@@ -36,26 +34,20 @@ void _jadwalkanBacaUlang(Ref ref) {
 /// Di mode live dibaca ulang tiap [selangBacaUlangSwing]; data lama tetap
 /// tampil selama pembacaan ulang berjalan. Galat tidak diulang otomatis:
 /// ditampilkan di panel, dan pembacaan berikutnya mencoba lagi.
-final swingDasarProvider = FutureProvider<List<SwingAnalisa>>(
-  (ref) {
-    _jadwalkanBacaUlang(ref);
-    return ref.watch(swingRepositoryProvider).semua();
-  },
-  retry: (_, _) => null,
-);
+final swingDasarProvider = FutureProvider<List<SwingAnalisa>>((ref) {
+  _jadwalkanBacaUlang(ref);
+  return ref.watch(swingRepositoryProvider).semua();
+}, retry: (_, _) => null);
 
 /// Semua baris `swing_status` dari repositori. Mode live dibaca ulang tiap
 /// [selangBacaUlangSwing], sama seperti [swingDasarProvider] (status hanya
 /// berubah sekali sehari, jadi pembacaan berkala cukup; Realtime tidak dipakai
 /// karena tabelnya belum didaftarkan di publikasi). Galat tidak diulang
 /// otomatis dan tampil sebagai status galat, BUKAN sebagai "tidak ada status".
-final swingStatusDasarProvider = FutureProvider<List<SwingStatus>>(
-  (ref) {
-    _jadwalkanBacaUlang(ref);
-    return ref.watch(swingRepositoryProvider).statusSemua();
-  },
-  retry: (_, _) => null,
-);
+final swingStatusDasarProvider = FutureProvider<List<SwingStatus>>((ref) {
+  _jadwalkanBacaUlang(ref);
+  return ref.watch(swingRepositoryProvider).statusSemua();
+}, retry: (_, _) => null);
 
 /// Peta status per `swing_id`. Bila satu id punya lebih dari satu baris, yang
 /// pertama menang (seharusnya tidak terjadi: satu baris per analisa).
@@ -105,8 +97,10 @@ class StatusSwingBelum extends LihatStatusSwing {
 /// Nilai lama tetap dipakai selama pembacaan ulang berjalan. Kunci family
 /// adalah id (bukan objek analisa), supaya tidak membuat instance baru tiap
 /// pembacaan ulang.
-final statusAnalisaSwingProvider =
-    Provider.family<LihatStatusSwing, String?>((ref, id) {
+final statusAnalisaSwingProvider = Provider.family<LihatStatusSwing, String?>((
+  ref,
+  id,
+) {
   final dasar = ref.watch(swingStatusDasarProvider);
   if (dasar.hasError) return const StatusSwingGalat();
   final daftar = dasar.value;
@@ -128,9 +122,7 @@ List<SwingAnalisa> susunAntrean(
   Map<String, SwingStatus> statusPerId,
 ) {
   final daftar = semua.toList();
-  final digantikan = <String>{
-    for (final a in daftar) ?a.menggantikanId,
-  };
+  final digantikan = <String>{for (final a in daftar) ?a.menggantikanId};
   return [
     for (final a in daftar)
       if (a.id != null &&
@@ -171,21 +163,29 @@ class SimulasiSwingNotifier extends Notifier<List<SwingAnalisa>> {
 /// Analisa simulasi (sample).
 final simulasiSwingProvider =
     NotifierProvider<SimulasiSwingNotifier, List<SwingAnalisa>>(
-  SimulasiSwingNotifier.new,
-);
+      SimulasiSwingNotifier.new,
+    );
 
 /// Mengurutkan [daftar]: terbaru dulu, lalu kode. Satu analisa per kunci
-/// (kode dan tanggal); yang lebih dulu di [daftar] menang.
+/// ([SwingAnalisa.kunci]: kode, tanggal, dan `rule_version`); yang lebih dulu
+/// di [daftar] menang. Untuk kode dan tanggal yang sama, analisa yang sudah
+/// digantikan (id-nya ditunjuk `menggantikanId` analisa lain) ditaruh sesudah
+/// penggantinya, supaya yang tampil sebagai terbaru tidak bergantung pada
+/// urutan baris dari database.
 List<SwingAnalisa> urutkanSwing(Iterable<SwingAnalisa> daftar) {
   final lihat = <String>{};
   final hasil = [
     for (final a in daftar)
       if (lihat.add(a.kunci)) a,
-  ]..sort((a, b) {
-      final t = b.tanggal.compareTo(a.tanggal);
-      return t != 0 ? t : a.ticker.compareTo(b.ticker);
-    });
-  return hasil;
+  ];
+  final digantikan = <String>{for (final a in hasil) ?a.menggantikanId};
+  int peringkat(SwingAnalisa a) => digantikan.contains(a.id) ? 1 : 0;
+  return hasil..sort((a, b) {
+    final t = b.tanggal.compareTo(a.tanggal);
+    if (t != 0) return t;
+    final k = a.ticker.compareTo(b.ticker);
+    return k != 0 ? k : peringkat(a).compareTo(peringkat(b));
+  });
 }
 
 /// Semua analisa (repositori digabung simulasi), terbaru dulu.
@@ -197,15 +197,16 @@ final swingSemuaProvider = Provider<AsyncValue<List<SwingAnalisa>>>((ref) {
 });
 
 /// Analisa terbaru satu saham, atau null bila belum ada.
-final swingTerbaruProvider =
-    Provider.family<AsyncValue<SwingAnalisa?>, String>((ref, kode) {
-  return ref.watch(swingSemuaProvider).whenData((semua) {
-    for (final a in semua) {
-      if (a.ticker == kode) return a;
-    }
-    return null;
-  });
-});
+final swingTerbaruProvider = Provider.family<AsyncValue<SwingAnalisa?>, String>(
+  (ref, kode) {
+    return ref.watch(swingSemuaProvider).whenData((semua) {
+      for (final a in semua) {
+        if (a.ticker == kode) return a;
+      }
+      return null;
+    });
+  },
+);
 
 /// Ringkasan hasil seluruh analisa untuk donat (hanya yang selesai dihitung).
 final ringkasanHasilProvider = Provider<AsyncValue<RingkasanHasil>>(
@@ -243,8 +244,8 @@ class LevelDisesuaikanNotifier extends Notifier<Map<String, RencanaLevel>> {
 /// Level yang disesuaikan pengguna (di memori).
 final levelDisesuaikanProvider =
     NotifierProvider<LevelDisesuaikanNotifier, Map<String, RencanaLevel>>(
-  LevelDisesuaikanNotifier.new,
-);
+      LevelDisesuaikanNotifier.new,
+    );
 
 /// Level yang berlaku untuk [analisa] dari peta [disesuaikan]: hasil
 /// penyesuaian bila ada, selain itu saran Claude (null bila levelnya tidak
@@ -252,5 +253,4 @@ final levelDisesuaikanProvider =
 RencanaLevel? levelEfektif(
   Map<String, RencanaLevel> disesuaikan,
   SwingAnalisa analisa,
-) =>
-    disesuaikan[analisa.kunci] ?? analisa.saran;
+) => disesuaikan[analisa.kunci] ?? analisa.saran;

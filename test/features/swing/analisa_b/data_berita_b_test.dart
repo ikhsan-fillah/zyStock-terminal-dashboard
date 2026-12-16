@@ -1,4 +1,6 @@
 // Uji pembacaan berita analisa B. Repositori tiruan; semua data karangan uji.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +77,19 @@ class _Log implements LogBeritaRepository {
     if (data == null) throw StateError('gagal baca log');
     return data;
   }
+}
+
+/// Tidak pernah selesai (sambungan macet).
+class _RepoMacet implements BeritaRepository {
+  @override
+  Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50}) =>
+      Completer<List<NewsItem>>().future;
+}
+
+class _LogMacet implements LogBeritaRepository {
+  @override
+  Future<Set<DateTime>> hariDiambil(String kode, {int hari = 21}) =>
+      Completer<Set<DateTime>>().future;
 }
 
 NewsItem _berita(String id, DateTime terbit, [SentimenLabel? label]) =>
@@ -159,6 +174,21 @@ void main() {
       tambahan: [beritaDinyalakanProvider.overrideWithValue(false)],
     );
     expect(repo.diminta, isNotEmpty);
+  });
+
+  testWidgets('pembacaan macet: selesai "-" sesudah batas waktu', (
+    tester,
+  ) async {
+    BeritaPromptB? data;
+    unawaited(
+      _baca(repo: _RepoMacet(), log: _LogMacet()).then((d) => data = d),
+    );
+    await tester.pump(batasWaktuBacaBeritaB - const Duration(seconds: 1));
+    expect(data, isNull);
+    await tester.pump(const Duration(seconds: 2));
+    expect(data, isNotNull);
+    expect(data!.status, FreshnessStatus.kosong);
+    expect(ringkasanBeritaB(data!), '-');
   });
 
   test('gagal baca berita: "-" tanpa melempar', () async {

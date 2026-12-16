@@ -284,6 +284,8 @@ class _BelumAda extends ConsumerWidget {
         children: [
           const ZyTag(ZyTagVarian.kosong, label: 'BELUM ADA ANALISA'),
           const SizedBox(height: 8),
+          // USULAN: kalimat "Analisa otomatis juga memakai berita..." belum
+          // disetujui Ikhsan.
           Text(
             sample
                 ? 'Belum pernah ada analisa swing untuk $nama. Tekan "Salin '
@@ -294,7 +296,8 @@ class _BelumAda extends ConsumerWidget {
                       'ada di zyStock, jadi bisa diminta lewat "Analisa dengan '
                       'Claude" (otomatis di laptop ini) atau "Salin '
                       'permintaan" (manual) di bagian atas panel; analisa '
-                      'memakai teknikal dan ML, dan broker bila ada.',
+                      'memakai teknikal dan ML, dan broker bila ada. Analisa '
+                      'otomatis juga memakai berita sebagai konteks bila ada.',
             textAlign: TextAlign.center,
             style: ZyText.isiTabel.copyWith(color: ZyColors.dim, height: 1.55),
           ),
@@ -354,7 +357,10 @@ class HasilAnalisa extends ConsumerWidget {
         const SizedBox(height: 10),
         _DasarArgumen(argumen: analisa.argumen),
         const SizedBox(height: 10),
-        _KotakBatal(syarat: analisa.syaratBatal),
+        _KotakBatal(
+          syarat: analisa.syaratBatal,
+          ruleVersion: analisa.ruleVersion,
+        ),
       ],
     );
   }
@@ -634,9 +640,12 @@ class _KartuArgumen extends StatelessWidget {
 /// Kotak "Batal bila" (merah gelap) berisi butir syarat batal dan keterangan
 /// "Skenario, bukan saran investasi...".
 class _KotakBatal extends StatelessWidget {
-  const _KotakBatal({required this.syarat});
+  const _KotakBatal({required this.syarat, required this.ruleVersion});
 
   final String? syarat;
+
+  /// `rule_version` analisa, untuk memilih keterangan data yang dipakai.
+  final String? ruleVersion;
 
   @override
   Widget build(BuildContext context) {
@@ -677,7 +686,10 @@ class _KotakBatal extends StatelessWidget {
                 ),
               ),
           const SizedBox(height: 6),
-          Text(keteranganHasil, style: ZyText.catatan.copyWith(height: 1.45)),
+          Text(
+            keteranganHasilUntuk(ruleVersion),
+            style: ZyText.catatan.copyWith(height: 1.45),
+          ),
         ],
       ),
     );

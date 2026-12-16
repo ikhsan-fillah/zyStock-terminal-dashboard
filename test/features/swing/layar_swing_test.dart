@@ -36,6 +36,27 @@ class _SwingKosong implements SwingRepository {
   Future<List<SwingStatus>> statusSemua() async => const [];
 }
 
+/// Satu analisa BBCA dengan `rule_version` tertentu.
+class _SwingBerversi implements SwingRepository {
+  const _SwingBerversi(this.ruleVersion);
+
+  final String ruleVersion;
+
+  @override
+  Future<List<SwingAnalisa>> semua({int batas = 200}) async => [
+    SwingAnalisa(
+      id: 'v',
+      ticker: 'BBCA',
+      tanggal: DateTime.utc(2026, 11, 17),
+      syaratBatal: 'Syarat batal uji',
+      ruleVersion: ruleVersion,
+    ),
+  ];
+
+  @override
+  Future<List<SwingStatus>> statusSemua() async => const [];
+}
+
 class _Terpilih extends SahamTerpilihNotifier {
   _Terpilih(this.kode);
 
@@ -65,6 +86,7 @@ Future<void> _pasang(
   bool live = false,
   Size ukuran = const Size(1440, 900),
   Widget isi = const LayarSwing(),
+  SwingRepository? swing,
 }) async {
   tester.view.physicalSize = ukuran;
   tester.view.devicePixelRatio = 1;
@@ -81,8 +103,10 @@ Future<void> _pasang(
         brokerRepositoryProvider.overrideWithValue(
           const BrokerRepositoryContoh(keadaan: KeadaanBroker.kosong),
         ),
-        if (live)
-          swingRepositoryProvider.overrideWithValue(const _SwingKosong()),
+        if (live || swing != null)
+          swingRepositoryProvider.overrideWithValue(
+            swing ?? const _SwingKosong(),
+          ),
         sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
       ],
       child: MaterialApp(home: Scaffold(body: isi)),
@@ -180,10 +204,12 @@ void main() {
         reason: 'broker kosong dilewati',
       );
       // Berita menyala: barisnya berisi data, bukan lagi teks tetap
-      // "dimatikan". Berita dan Teknikal saham belum masuk prompt.
+      // "dimatikan". Sejak AB4 Berita dan Teknikal saham masuk prompt, jadi
+      // tanda "belum dipakai" tidak ada lagi.
       expect(find.textContaining('dimatikan · dilewati'), findsNothing);
       expect(find.textContaining('ditunda · dilewati'), findsOneWidget);
-      expect(find.textContaining('belum dipakai'), findsNWidgets(2));
+      expect(find.textContaining('belum dipakai'), findsNothing);
+      expect(find.textContaining('S/R '), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -257,6 +283,17 @@ void main() {
       expect(find.textContaining('DISESUAIKAN'), findsNothing);
     });
   });
+
+  for (final versi in ['swing-claude-cli-v2', 'swing-claude-api-v1']) {
+    testWidgets('keterangan hasil $versi menyebut berita', (tester) async {
+      await _pasang(tester, swing: _SwingBerversi(versi));
+      expect(
+        find.textContaining('berita hanya sebagai konteks'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('berita tidak dipakai'), findsNothing);
+    });
+  }
 
   group('tombol salin', () {
     testWidgets('menyalin kalimat yang benar dan menampilkan kartu MENUNGGU', (

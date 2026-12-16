@@ -136,7 +136,7 @@ class LayarRincianHp extends ConsumerWidget {
       else
         _ChartSwing(hasil: nilai, swing: (analisa: a, status: lihat)),
       DasarArgumenHp(a.argumen),
-      BatalBilaHp(a.syaratBatal),
+      BatalBilaHp(a.syaratBatal, ruleVersion: a.ruleVersion),
       PemeriksaanHp(kode, key: ValueKey('periksa-$kode')),
       HasilRiwayatHp(kode),
     ];

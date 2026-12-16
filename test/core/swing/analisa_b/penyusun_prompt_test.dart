@@ -1,5 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/swing/analisa_b/bagian_berita.dart';
+import 'package:zystock/core/swing/analisa_b/bagian_teknikal.dart';
+import 'package:zystock/core/swing/analisa_b/indikator_analisa_b.dart';
 import 'package:zystock/core/swing/analisa_b/penyusun_prompt.dart';
+import 'package:zystock/data/models/news_item.dart';
+import 'package:zystock/data/models/price_bar.dart';
+import 'package:zystock/features/swing/analisa_b/pemetaan_teknikal_b.dart';
 
 import 'berkas_contoh.dart';
 
@@ -418,4 +426,82 @@ void main() {
       expect(const NetBrokerB(netBeliLot: 5).selisih, isNull);
     });
   });
+
+  // Contoh v2: data contoh v1 ditambah level dan pola (dihitung dari 120 bar
+  // contoh) serta berita karangan uji (bukan berita sungguhan).
+  for (final kode in const ['BBCA', 'CBRE', 'COCO']) {
+    group('penyusun prompt v2 $kode', () {
+      final dasar = _data(kode);
+      final tanggal = urutkanBarB(dasar.bar).last.tanggal;
+      final teknikal = teknikalAnalisaB(
+        kode,
+        _mentah(kode, dasar.bar),
+        tanggal,
+      );
+      final berita = _beritaKarangan(kode, tanggal);
+      final hasil = susunPromptB(
+        DataPromptB(
+          kode: kode,
+          bar: dasar.bar,
+          ml: dasar.ml,
+          broker: dasar.broker,
+          teknikal: teknikal,
+          berita: berita,
+        ),
+      );
+
+      test('sama persis dengan berkas contoh v2', () {
+        final contoh = File('test/fixtures/analisa_b_v2/prompt_$kode.txt')
+            .readAsStringSync()
+            .replaceAll('\r\n', '\n');
+        expect(hasil.split('\n'), contoh.split('\n'));
+      });
+
+      test('tanpa kedua bagian sama dengan prompt v1', () {
+        final tutup = hitungIndikatorAnalisaB(dasar.bar).acuan.tutup;
+        final tanpa = hasil
+            .replaceFirst('${bagianTeknikalB(teknikal, tutup: tutup)}\n', '')
+            .replaceFirst('${bagianBeritaB(berita)}\n', '')
+            .replaceFirst(
+              '- Fundamental: tidak dipakai.',
+              '- Berita: dimatikan, tidak dipakai. Fundamental: tidak dipakai.',
+            );
+        expect(tanpa, susunPromptB(dasar));
+      });
+    });
+  }
+}
+
+List<PriceBar> _mentah(String kode, List<BarHargaB> bar) => [
+  for (final b in bar)
+    PriceBar(
+      ticker: kode,
+      tradeDate: b.tanggal,
+      open: b.buka,
+      high: b.tinggi,
+      low: b.rendah,
+      close: b.tutup,
+      volume: b.volumeLembar?.round(),
+    ),
+];
+
+BeritaPromptB _beritaKarangan(String kode, DateTime tanggal) {
+  NewsItem butir(String id, String judul, SentimenLabel label) => NewsItem(
+    id: id,
+    url: 'https://contoh.invalid/$id',
+    title: judul,
+    source: 'CNBC Indonesia',
+    publishedAt: DateTime.utc(tanggal.year, tanggal.month, tanggal.day, 3),
+    label: label,
+  );
+  return susunBeritaB(
+    kode: kode,
+    tanggalAcuan: tanggal,
+    beritaSaham: [
+      butir('s1', 'Judul karangan uji tentang $kode', SentimenLabel.positif),
+    ],
+    beritaIhsg: [
+      butir('i1', 'Judul karangan uji tentang pasar', SentimenLabel.netral),
+    ],
+  );
 }

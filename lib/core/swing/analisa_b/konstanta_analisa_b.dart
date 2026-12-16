@@ -7,9 +7,15 @@
 library;
 
 /// Penanda versi aturan pada kolom `rule_version` di `swing_analisa`
-/// (PUTUSAN 14.55 WIB). Sudah tertulis di SQL kebijakan insert; kalau diganti,
-/// SQL juga harus diganti.
-const String ruleVersionAnalisaB = 'swing-claude-cli-v1';
+/// (PUTUSAN 14.55 WIB; v2 sejak tahap AB4, sejalan dengan prompt sistem v2).
+/// Kebijakan insert di repo ML `sql/018` menerima v1 dan v2; kalau diganti ke
+/// versi lain, SQL juga harus diganti.
+const String ruleVersionAnalisaB = 'swing-claude-cli-v2';
+
+/// Versi aturan yang prompt-nya memuat berita, dipakai keterangan di bawah
+/// hasil analisa. Saat versi naik, tambahkan versi baru tanpa menghapus yang
+/// lama (baris lama tetap ada di database).
+const Set<String> ruleVersionDenganBeritaAnalisaB = {'swing-claude-cli-v2'};
 
 /// Batas analisa B per hari WIB (PUTUSAN 14.55 WIB). Analisa yang gagal tidak
 /// dihitung (G5).
@@ -23,10 +29,10 @@ const Duration batasWaktuAnalisaB = Duration(minutes: 3);
 /// PUTUSAN Ikhsan 16 Des 2026: cek aktif; nilai 0 USULAN.
 const double ambangSidewaysMa20AnalisaB = 0.0;
 
-/// Saklar isi prompt tambahan. Mati sampai AB4 (prompt sistem v2 dan
-/// `rule_version` v2 naik bersamaan), supaya prompt v1 tidak berubah.
-const bool sertakanTeknikalAnalisaB = false;
-const bool sertakanBeritaAnalisaB = false;
+/// Saklar isi prompt tambahan (level dan pola Teknikal saham; berita). Menyala
+/// sejak AB4, bersama prompt sistem v2 dan `rule_version` v2.
+const bool sertakanTeknikalAnalisaB = true;
+const bool sertakanBeritaAnalisaB = true;
 
 /// Model yang dipakai (alias CLI claude).
 const String modelAnalisaB = 'sonnet';
@@ -35,11 +41,14 @@ const String modelAnalisaB = 'sonnet';
 const String zonaWaktuAnalisaB = 'Asia/Jakarta';
 const Duration selisihWibAnalisaB = Duration(hours: 7);
 
-/// Aset yang dikunci versinya (isi sama dengan aset/ Uji 4b di
-/// docs/2026-12-15/analisa-b/). Ganti versi dengan berkas baru, jangan
-/// mengubah isi berkas lama.
-const String versiAsetAnalisaB = 'v1';
-const String pathAsetSistemAnalisaB = 'assets/analisa_b/sistem_swing.v1.txt';
+/// Aset yang dikunci versinya. Ganti versi dengan berkas baru, jangan mengubah
+/// isi berkas lama. Versi prompt sistem dan versi skema keluaran terpisah:
+/// v1 keduanya sama dengan aset/ Uji 4b di docs/2026-12-15/analisa-b/; prompt
+/// sistem v2 (AB4) menambah aturan berita, level, dan pola, sedangkan skema
+/// tidak berubah.
+const String versiPromptSistemAnalisaB = 'v2';
+const String versiSkemaAnalisaB = 'v1';
+const String pathAsetSistemAnalisaB = 'assets/analisa_b/sistem_swing.v2.txt';
 const String pathAsetSkemaAnalisaB = 'assets/analisa_b/skema_swing.v1.json';
 
 /// Nama berkas di folder kerja sementara saat claude dijalankan.

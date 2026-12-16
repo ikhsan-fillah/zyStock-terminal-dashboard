@@ -100,12 +100,14 @@ final _statusSemua = [
 ];
 
 class _Swing implements SwingRepository {
-  _Swing({this.galatStatus = false});
+  _Swing({this.galatStatus = false, this.analisa});
 
   final bool galatStatus;
+  final List<SwingAnalisa>? analisa;
 
   @override
-  Future<List<SwingAnalisa>> semua({int batas = 200}) async => _semua;
+  Future<List<SwingAnalisa>> semua({int batas = 200}) async =>
+      analisa ?? _semua;
 
   @override
   Future<List<SwingStatus>> statusSemua() async =>
@@ -120,12 +122,15 @@ Future<void> _pasang(
   bool galatStatus = false,
   Size ukuran = const Size(412, 6000),
   double skala = 1,
+  List<SwingAnalisa>? analisa,
 }) => pasangSeluler(
   tester,
   ukuran: ukuran,
   skalaTeks: skala,
   overrides: [
-    swingRepositoryProvider.overrideWithValue(_Swing(galatStatus: galatStatus)),
+    swingRepositoryProvider.overrideWithValue(
+      _Swing(galatStatus: galatStatus, analisa: analisa),
+    ),
   ],
 );
 
@@ -286,6 +291,25 @@ void main() {
     expect(find.text('Belum ada hasil selesai.'), findsOneWidget);
     expect(find.text('Kedaluwarsa'), findsOneWidget);
     _tanpaKontrolUbah();
+  });
+
+  testWidgets('Rincian: keterangan hasil v2 menyebut berita', (tester) async {
+    await _pasang(
+      tester,
+      analisa: [
+        SwingAnalisa(
+          id: 'v2',
+          ticker: 'BBCA',
+          tanggal: _hari(7),
+          syaratBatal: 'Syarat batal v2',
+          ruleVersion: 'swing-claude-cli-v2',
+        ),
+      ],
+    );
+    await _ke(tester, '/analisa?kode=BBCA');
+
+    expect(find.textContaining('berita hanya sebagai konteks'), findsOneWidget);
+    expect(find.textContaining('berita tidak dipakai'), findsNothing);
   });
 
   testWidgets('pemeriksaan data bisa ditutup dan dibuka', (tester) async {
