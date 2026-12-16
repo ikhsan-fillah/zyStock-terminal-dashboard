@@ -169,6 +169,7 @@ void main() {
         'Broker summary (Stockbit)',
         'Berita',
         'Fundamental',
+        'Teknikal saham',
       ]) {
         expect(find.text(b), findsOneWidget, reason: b);
       }
@@ -178,8 +179,11 @@ void main() {
         findsOneWidget,
         reason: 'broker kosong dilewati',
       );
-      expect(find.textContaining('dimatikan · dilewati'), findsOneWidget);
+      // Berita menyala: barisnya berisi data, bukan lagi teks tetap
+      // "dimatikan". Berita dan Teknikal saham belum masuk prompt.
+      expect(find.textContaining('dimatikan · dilewati'), findsNothing);
       expect(find.textContaining('ditunda · dilewati'), findsOneWidget);
+      expect(find.textContaining('belum dipakai'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
 

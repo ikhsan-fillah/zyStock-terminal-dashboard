@@ -23,6 +23,11 @@ const Duration batasWaktuAnalisaB = Duration(minutes: 3);
 /// PUTUSAN Ikhsan 16 Des 2026: cek aktif; nilai 0 USULAN.
 const double ambangSidewaysMa20AnalisaB = 0.0;
 
+/// Saklar isi prompt tambahan. Mati sampai AB4 (prompt sistem v2 dan
+/// `rule_version` v2 naik bersamaan), supaya prompt v1 tidak berubah.
+const bool sertakanTeknikalAnalisaB = false;
+const bool sertakanBeritaAnalisaB = false;
+
 /// Model yang dipakai (alias CLI claude).
 const String modelAnalisaB = 'sonnet';
 

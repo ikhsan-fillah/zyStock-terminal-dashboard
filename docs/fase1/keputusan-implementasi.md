@@ -61,6 +61,7 @@ Rancangan dan penjaga: `docs/2026-12-15/analisa-b/` (rangkuman, `batasan-logika-
 - **[PUTUSAN 15 Des 2026 14.55 WIB]** `rule_version = swing-claude-cli-v1`; batas 5 analisa per hari WIB; batas waktu 3 menit; satu analisa berjalan untuk seluruh app (G4). Model: Sonnet.
 - **[PUTUSAN 16 Des 2026]** G14: `level_batal` boleh sama dengan `zona_bawah` (`level_batal <= zona_bawah`). Prompt sistem v1 tidak diubah.
 - **[PUTUSAN 16 Des 2026]** AB1: cek arah MA20 di validator analisa B diaktifkan. Ambang 0 dan pembulatan MA20 2 desimal masih USULAN.
+- **[PUTUSAN 16 Des 2026]** AB2 dan AB2b: data Teknikal saham (S/R, Fibonacci, pola) dan berita masuk prompt analisa B; fundamental tidak. Keduanya di belakang saklar yang mati sampai AB4. Isi berita: jumlah positif/netral/negatif saham dan IHSG, paling banyak 5 judul saham, hanya konteks. USULAN: jendela 7 hari kalender sampai 23.59 WIB tanggal acuan, panjang judul 160, dan aturan status berita.
 - **[TERBUKA]** Ketentuan langganan untuk pemakaian otomatis `claude -p` belum diperiksa (Batasan A.7).
 - **[USULAN, belum disetujui]** Satu kalimat penjelas bahwa app menjalankan `claude.exe` lokal milik pengguna dan tidak memanggil API Anthropic, supaya tidak bertentangan dengan aturan c. Belum dimasukkan ke `CLAUDE.md`.
 - **[USULAN, belum disetujui]** Jawaban bawaan atas 14 pertanyaan di `laporan-b0.md` bagian 5 dipakai sampai Ikhsan memutuskan lain; tiap pemakaiannya diberi komentar USULAN di kode.

@@ -19,6 +19,8 @@ library;
 
 import '../../format/format_angka.dart';
 import '../../format/format_tanggal.dart';
+import 'bagian_berita.dart';
+import 'bagian_teknikal.dart';
 import 'indikator_analisa_b.dart';
 
 /// Skor ML satu saham pada satu tanggal. Pecahan 0-1 seperti di
@@ -240,6 +242,8 @@ class DataPromptB {
     required this.bar,
     this.ml,
     this.broker,
+    this.teknikal,
+    this.berita,
   });
 
   /// Kode saham 4 huruf.
@@ -254,6 +258,14 @@ class DataPromptB {
 
   /// Ringkasan broker 7D yang berakhir di tanggal acuan, bila ada.
   final RingkasanBrokerB? broker;
+
+  /// Level dan pola tab Teknikal saham pada tanggal acuan. Null = bagian ini
+  /// tidak ditulis (prompt v1).
+  final TeknikalPromptB? teknikal;
+
+  /// Berita saham dan IHSG sampai tanggal acuan. Null = tidak ditulis dan
+  /// prompt tetap menyebut berita dimatikan (prompt v1).
+  final BeritaPromptB? berita;
 }
 
 /// Menyusun teks prompt. Melempar [ArgumentError] bila `bar` kosong. Bar
@@ -353,13 +365,29 @@ String susunPromptB(DataPromptB data) {
   }
   b.writeln();
 
+  final teknikal = data.teknikal;
+  if (teknikal != null) {
+    b.write(bagianTeknikalB(teknikal, tutup: acuan.tutup));
+    b.writeln();
+  }
+
   _tulisMl(b, data.ml, acuan);
   b.writeln();
   _tulisBroker(b, data.broker, acuan);
   b.writeln();
 
+  final berita = data.berita;
+  if (berita != null) {
+    b.write(bagianBeritaB(berita));
+    b.writeln();
+  }
+
   b.writeln('## Yang tidak tersedia');
-  b.writeln('- Berita: dimatikan, tidak dipakai. Fundamental: tidak dipakai.');
+  b.writeln(
+    berita == null
+        ? '- Berita: dimatikan, tidak dipakai. Fundamental: tidak dipakai.'
+        : '- Fundamental: tidak dipakai.',
+  );
   b.writeln();
   b.write(
     'Tulis rencana swing $kode sesuai prosedur di prompt sistem, dalam format '

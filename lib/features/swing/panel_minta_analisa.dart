@@ -11,6 +11,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'data_swing.dart';
+import 'analisa_b/pemeriksaan_analisa_b.dart';
 import 'pemeriksaan.dart';
 import 'permintaan_swing.dart';
 
@@ -153,7 +154,7 @@ class PemeriksaanData extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final periksa = ref.watch(pemeriksaanSwingProvider(kode));
+    final periksa = ref.watch(pemeriksaanAnalisaBProvider(kode));
     final menunggu = ref.watch(permintaanMenungguProvider(kode));
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
     return Column(

@@ -19,6 +19,7 @@ import '../../../ui/tema/zy_text.dart';
 import '../data_swing.dart';
 import '../panel_minta_analisa.dart';
 import '../pemeriksaan.dart';
+import 'pemeriksaan_analisa_b.dart';
 import 'analisa_b_notifier.dart';
 import 'data_pendukung_analisa_b.dart';
 import 'format_analisa_b.dart';
@@ -65,10 +66,10 @@ class _Dialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kode = keadaan.ticker;
     final nama = labelKode(kode);
-    // Harga, Berita, dan Fundamental sama dengan chip panel. Skor ML dan
-    // broker memakai pemilihan data alur B (tanggal acuan, batch 7D), bukan
-    // pemeriksaan cara manual.
-    final periksa = ref.watch(pemeriksaanSwingProvider(kode)).baris;
+    // Harga, Berita, Fundamental, dan Teknikal saham sama dengan chip panel.
+    // Skor ML dan broker memakai pemilihan data alur B (tanggal acuan, batch
+    // 7D), bukan pemeriksaan cara manual.
+    final periksa = ref.watch(pemeriksaanAnalisaBProvider(kode)).baris;
     final pendukung = ref.watch(pendukungAnalisaBProvider(kode));
     final data = [
       periksa[0],

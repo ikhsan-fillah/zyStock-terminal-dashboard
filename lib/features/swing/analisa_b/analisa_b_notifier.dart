@@ -39,16 +39,19 @@ import '../../../core/swing/analisa_b/tanggal_acuan.dart';
 import '../../../core/swing/analisa_b/validasi_hasil.dart';
 import '../../../data/analisa_b/penyedia_aset_analisa_b.dart';
 import '../../../data/analisa_b/providers_penjalan_claude.dart';
+import '../../../data/models/price_bar.dart';
 import '../../../data/models/swing_analisa.dart';
 import '../../../data/repositories/analisa_b_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../data/repositories/providers_analisa_b.dart';
 import '../../utama/data_utama.dart';
 import '../data_swing.dart';
+import 'data_berita_b.dart';
 import 'data_pendukung_analisa_b.dart';
 import 'jam_analisa_b.dart';
 import 'keadaan_analisa_b.dart';
 import 'pemetaan_data_analisa_b.dart';
+import 'pemetaan_teknikal_b.dart';
 
 export 'data_pendukung_analisa_b.dart' show jumlahBarAmbilAnalisaB;
 
@@ -97,6 +100,16 @@ final terpakaiAnalisaBHariIniProvider = Provider<int?>((ref) {
   final jumlah = ref.watch(jumlahAnalisaBHariIniProvider);
   return jumlah.hasError || jumlah.isReloading ? null : jumlah.value;
 });
+
+/// Saklar bagian Teknikal saham di prompt (bisa ditimpa di tes).
+final sertakanTeknikalAnalisaBProvider = Provider<bool>(
+  (ref) => sertakanTeknikalAnalisaB,
+);
+
+/// Saklar bagian berita di prompt (bisa ditimpa di tes).
+final sertakanBeritaAnalisaBProvider = Provider<bool>(
+  (ref) => sertakanBeritaAnalisaB,
+);
 
 /// Notifier alur analisa B.
 class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
@@ -331,8 +344,9 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     _periksaBatal(token);
 
     final List<BarHargaB> bar;
+    final List<PriceBar> mentah;
     try {
-      final mentah = await ref
+      mentah = await ref
           .read(hargaRepositoryProvider)
           .bar(ticker, jumlah: jumlahBarAmbilAnalisaB);
       bar = petaBarKeBarB(mentah);
@@ -411,12 +425,25 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     _periksaBatal(token);
     final broker = await _ambilBroker(ticker, tanggal);
     _periksaBatal(token);
+    final berita = ref.read(sertakanBeritaAnalisaBProvider)
+        ? await bacaBeritaAnalisaB(ref, ticker, tanggal)
+        : null;
+    _periksaBatal(token);
 
     // ---- Tahap 2: analisa ----------------------------------------------
     _tahap(TahapAnalisaB.analisa);
     final indikator = hitungIndikatorAnalisaB(bar);
     final prompt = susunPromptB(
-      DataPromptB(kode: ticker, bar: bar, ml: ml, broker: broker),
+      DataPromptB(
+        kode: ticker,
+        bar: bar,
+        ml: ml,
+        broker: broker,
+        teknikal: ref.read(sertakanTeknikalAnalisaBProvider)
+            ? teknikalAnalisaB(ticker, mentah, tanggal)
+            : null,
+        berita: berita,
+      ),
     );
     final penyedia = ref.read(penyediaAsetAnalisaBProvider);
     final String teksSistem;
