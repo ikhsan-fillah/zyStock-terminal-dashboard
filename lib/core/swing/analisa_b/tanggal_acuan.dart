@@ -4,14 +4,16 @@
 /// bawaan laporan-b0 nomor 1). Tanggal ini dipakai sebagai `tanggal` baris
 /// yang disimpan, bukan tanggal hari ini.
 ///
-/// "Basi" TIDAK diputuskan di sini dengan logika baru: pemanggil memberi
+/// "Basi" memakai fungsi kesegaran yang sudah ada: pemanggil memberi
 /// `sekarang` dan `ref_date` server (bila ada), lalu acuan hari bursa dihitung
 /// oleh [acuanHariBursa] dan selisihnya oleh [selisihHariBursa] yang sudah
 /// ada. Akibatnya:
 /// - akhir pekan dan libur BEI (kalender 2026-2027) tidak membuat data basi;
 /// - bar hari ini yang sudah ada sebelum 20.00 WIB boleh dipakai (bar lebih
 ///   baru dari acuan tidak pernah basi; USULAN jawaban bawaan nomor 14);
-/// - libur dadakan yang belum ada di kalender tertangkap lewat `ref_date`.
+/// - libur dadakan yang belum ada di kalender tertangkap lewat `ref_date`,
+///   tetapi hanya sampai [toleransiRefDateHariBursa]: `ref_date` yang
+///   tertinggal lebih jauh berarti pipeline harga berhenti, jadi basi.
 library;
 
 import '../../berita/hari_bursa.dart';
@@ -22,6 +24,16 @@ import 'penyebab_gagal.dart';
 /// lima bar sebelumnya dan deret 15 bar. Di bawah ini ditolak, indikator
 /// tidak diisi angka pengganti (aturan d).
 const int minimumBarAnalisaB = 60;
+
+/// Berapa hari bursa `ref_date` boleh tertinggal dari [hariBursaSeharusnya]
+/// dan masih dipercaya (G1). Satu hari menampung libur dadakan yang belum ada
+/// di kalender; lebih dari itu dianggap pipeline berhenti.
+///
+/// USULAN, belum disetujui Ikhsan (PERLU DICEK). Akibat angka 1: pipeline yang
+/// terlewat tepat satu hari masih lolos, dan libur dadakan dua hari berturut
+/// ditolak basi sampai data baru masuk. Nilai 0 sama ketatnya dengan
+/// `statusHarga`.
+const int toleransiRefDateHariBursa = 1;
 
 /// Alasan penolakan sebelum Claude dipanggil.
 enum AlasanTolakAcuan {
@@ -132,7 +144,13 @@ HasilTanggalAcuan tentukanTanggalAcuan({
           '(MA50 butuh 50 bar).',
     );
   }
-  final acuan = acuanHariBursa(sekarang, refDate, terpercaya: refTerpercaya);
+  // G1, USULAN: ref_date sendiri diperiksa terhadap jam. Tanpa ini pipeline
+  // yang berhenti membuat bar lama = ref_date lama tampak segar.
+  var acuan = acuanHariBursa(sekarang, refDate, terpercaya: refTerpercaya);
+  final seharusnya = hariBursaSeharusnya(sekarang);
+  if (selisihHariBursa(acuan, seharusnya) > toleransiRefDateHariBursa) {
+    acuan = seharusnya;
+  }
   final tertinggal = selisihHariBursa(terakhir, acuan);
   if (tertinggal > 0) {
     return TanggalAcuanDitolak(

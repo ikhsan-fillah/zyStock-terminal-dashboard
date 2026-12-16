@@ -31,6 +31,12 @@ final pathClaudeManualProvider = NotifierProvider<PathClaudeManual, String?>(
   PathClaudeManual.new,
 );
 
+/// Path `claude.exe` dari pengaturan app (null = tidak diatur, cari
+/// otomatis). Nilai awal null: tahap cangkang (PengaturanClaude) menggantinya
+/// dengan `overrideWith` yang membaca pengaturan tersimpan. B5 sengaja tidak
+/// membuat pengaturannya. Menang atas [pathClaudeManualProvider] bila terisi.
+final pathClaudeDiaturProvider = Provider<String?>((ref) => null);
+
 /// Penjalan `claude`: tiruan di mode sample, nyata di mode live. Penjalan
 /// ditutup (proses dibunuh) saat provider dibuang.
 final penjalanClaudeProvider = Provider<PenjalanClaude>((ref) {
@@ -41,7 +47,9 @@ final penjalanClaudeProvider = Provider<PenjalanClaude>((ref) {
     case ModeData.live:
     case null:
       final penjalan = PenjalanClaudeLive(
-        pathPengaturan: () async => ref.read(pathClaudeManualProvider),
+        pathPengaturan: () async =>
+            ref.read(pathClaudeDiaturProvider) ??
+            ref.read(pathClaudeManualProvider),
       );
       ref.onDispose(penjalan.hentikanSemua);
       return penjalan;
