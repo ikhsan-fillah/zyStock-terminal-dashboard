@@ -95,8 +95,10 @@ class _Isi extends ConsumerWidget {
           data: (a) => a == null
               ? ZyEmptyState(
                   judul: 'Belum ada analisa',
-                  penjelasan: 'Belum ada analisa swing untuk $kode. Salin '
-                      'permintaan di bawah lalu jalankan di Claude Code.',
+                  penjelasan:
+                      'Belum ada analisa swing untuk $kode. Salin permintaan '
+                      'di bawah lalu jalankan di Claude Code, atau buka '
+                      'halaman Analisa swing untuk analisa otomatis.',
                   status: FreshnessStatus.kosong,
                 )
               : _Ringkas(analisa: a),
@@ -114,8 +116,8 @@ class _Isi extends ConsumerWidget {
                 ringkasan == null || ringkasan.selesai == 0
                     ? 'Hasil analisa selesai: -'
                     : 'n = ${formatInt(ringkasan.selesai)}'
-                        '${ringkasan.nKecil ? ' (terlalu kecil)' : ''}'
-                        '${ringkasan.berjalan > 0 ? '\n${pesanMasihBerjalan(ringkasan.berjalan)}' : ''}',
+                          '${ringkasan.nKecil ? ' (terlalu kecil)' : ''}'
+                          '${ringkasan.berjalan > 0 ? '\n${pesanMasihBerjalan(ringkasan.berjalan)}' : ''}',
                 style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim),
               ),
             ),

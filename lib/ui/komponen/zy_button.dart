@@ -11,6 +11,10 @@ enum ZyButtonVarian {
 
   /// Tombol sekunder (garis kontrol).
   sekunder,
+
+  /// Tombol lavender untuk aksi yang menjalankan Claude. Teksnya wajib
+  /// menyebut Claude, supaya warna bukan satu-satunya penanda (aturan f).
+  claude,
 }
 
 /// Tombol zyStock. Tinggi 26 px (kecil: 20 px, sama dengan target klik
@@ -66,6 +70,7 @@ class ZyButton extends StatelessWidget {
         final aktif = onPressed != null;
         final terpilih = selected ?? false;
         final utama = varian == ZyButtonVarian.utama;
+        final claude = varian == ZyButtonVarian.claude;
 
         final Color latar;
         final Color teks;
@@ -74,8 +79,9 @@ class ZyButton extends StatelessWidget {
           latar = ZyColors.bg0;
           teks = ZyColors.mute;
           garis = ZyColors.line;
-        } else if (utama) {
-          latar = hover ? ZyColors.textBright : ZyColors.accent;
+        } else if (utama || claude) {
+          final dasar = claude ? ZyColors.ml : ZyColors.accent;
+          latar = hover ? ZyColors.textBright : dasar;
           teks = ZyColors.bg0;
           garis = latar;
         } else if (terpilih) {
@@ -90,7 +96,9 @@ class ZyButton extends StatelessWidget {
 
         return Container(
           height: tinggi,
-          padding: EdgeInsets.symmetric(horizontal: besar ? 14 : (kecil ? 8 : 12)),
+          padding: EdgeInsets.symmetric(
+            horizontal: besar ? 14 : (kecil ? 8 : 12),
+          ),
           decoration: BoxDecoration(
             color: latar,
             borderRadius: BorderRadius.circular(4),
@@ -108,8 +116,9 @@ class ZyButton extends StatelessWidget {
                 style: ZyText.isiTabel.copyWith(
                   color: teks,
                   fontSize: besar ? 14 : (kecil ? 11 : 12),
-                  fontWeight:
-                      utama || terpilih ? FontWeight.w600 : FontWeight.w500,
+                  fontWeight: utama || claude || terpilih
+                      ? FontWeight.w600
+                      : FontWeight.w500,
                 ),
               ),
             ],

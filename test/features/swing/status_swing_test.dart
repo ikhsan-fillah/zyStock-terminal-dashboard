@@ -14,6 +14,7 @@ import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/swing_repository_contoh.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/features/swing/daftar_saham_swing.dart';
 import 'package:zystock/features/swing/data_swing.dart';
 import 'package:zystock/features/swing/format_swing.dart';
 import 'package:zystock/features/swing/kartu_level.dart';
@@ -243,22 +244,26 @@ void main() {
   });
 
   group('daftar saham dan Riwayat (data contoh)', () {
-    testWidgets('daftar memakai tag status; tanpa baris status "Belum dievaluasi"', (
-      tester,
-    ) async {
-      await _pasang(tester);
-      Finder tagDaftar(String t) => _dalamPanel('SAHAM', find.text(t));
-      expect(tagDaftar('TERLEWAT'), findsOneWidget, reason: 'BBCA');
-      expect(tagDaftar('BATAL · KENA SL'), findsOneWidget, reason: 'CUAN');
-      expect(tagDaftar('TP1'), findsOneWidget, reason: 'MMIX');
-      expect(tagDaftar('Belum dievaluasi'), findsOneWidget, reason: 'DOOH');
-      // Tag "N HARI" digantikan; teks bawahnya tetap.
-      expect(_dalamPanel('SAHAM', find.textContaining(' HARI')), findsNothing);
-      expect(
-        _dalamPanel('SAHAM', find.textContaining('hari bursa lalu')),
-        findsWidgets,
-      );
-    });
+    testWidgets(
+      'daftar memakai tag status; tanpa baris status "Belum dievaluasi"',
+      (tester) async {
+        await _pasang(tester);
+        Finder tagDaftar(String t) => _dalamPanel('SAHAM', find.text(t));
+        expect(tagDaftar('TERLEWAT'), findsOneWidget, reason: 'BBCA');
+        expect(tagDaftar('BATAL · KENA SL'), findsOneWidget, reason: 'CUAN');
+        expect(tagDaftar('TP1'), findsOneWidget, reason: 'MMIX');
+        expect(tagDaftar('Belum dievaluasi'), findsOneWidget, reason: 'DOOH');
+        // Tag "N HARI" digantikan; teks bawahnya tetap.
+        expect(
+          _dalamPanel('SAHAM', find.textContaining(' HARI')),
+          findsNothing,
+        );
+        expect(
+          _dalamPanel('SAHAM', find.textContaining('hari bursa lalu')),
+          findsWidgets,
+        );
+      },
+    );
 
     testWidgets('Riwayat memakai tag yang sama dengan daftar', (tester) async {
       await _pasang(tester);
@@ -273,7 +278,10 @@ void main() {
           reason: 'Riwayat memuat ${s.tag}',
         );
       }
-      expect(_dalamPanel('RIWAYAT', find.text('Belum dievaluasi')), findsWidgets);
+      expect(
+        _dalamPanel('RIWAYAT', find.text('Belum dievaluasi')),
+        findsWidgets,
+      );
       // Daftar dan Riwayat: tag yang sama untuk analisa terbaru BBCA.
       expect(_dalamPanel('SAHAM', find.text('TERLEWAT')), findsOneWidget);
       expect(_dalamPanel('RIWAYAT', find.text('TERLEWAT')), findsWidgets);
@@ -309,7 +317,10 @@ void main() {
         find.textContaining(RegExp(r'TP1 tersentuh \d+ \w+\. Zona entry')),
         findsOneWidget,
       );
-      expect(find.textContaining('sejak analisa (2 hari bursa).'), findsOneWidget);
+      expect(
+        find.textContaining('sejak analisa (2 hari bursa).'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('ENTRY memakai banner netral (bukan perlu keputusan)', (
@@ -336,8 +347,14 @@ void main() {
         find.bySemanticsLabel(RegExp(r'^Status Entry tersentuh')),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel(RegExp(r'^Perlu keputusan\. ')), findsNothing);
-      expect(find.textContaining('Zona entry tersentuh 16 Nov.'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Perlu keputusan\. ')),
+        findsNothing,
+      );
+      expect(
+        find.textContaining('Zona entry tersentuh 16 Nov.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tanpa baris status: banner umur lama tidak berubah', (
@@ -345,7 +362,10 @@ void main() {
     ) async {
       await _pasang(tester, kode: 'DOOH');
       expect(find.textContaining('Cek ulang level'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^Perlu keputusan\. ')), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Perlu keputusan\. ')),
+        findsNothing,
+      );
     });
 
     testWidgets('status gagal dibaca: baris galat di panel analisa', (
@@ -367,89 +387,100 @@ void main() {
   });
 
   group('antrean perlu keputusan', () {
-    testWidgets('baris antrean, tombol menyalin satu kalimat berisi semua kode', (
-      tester,
-    ) async {
-      final disalin = _clipboardTiruan(tester);
-      await _pasang(tester);
-      expect(find.textContaining('Perlu keputusan:'), findsOneWidget);
-      expect(find.textContaining(' saham'), findsWidgets);
-      await tester.tap(find.text('Salin permintaan'));
-      await tester.pumpAndSettle();
-      final t = disalin()!;
-      for (final k in ['BBCA', 'CUAN', 'DOOH', 'MMIX']) {
-        expect(t, contains(k), reason: k);
-      }
-      expect(t, contains('per penutupan 17 Nov 2026'));
-      expect(t, contains('tanggal baru, jangan menimpa yang lama'));
-      expect(find.textContaining('tersalin ✓'), findsOneWidget);
-    });
+    testWidgets(
+      'baris antrean, tombol menyalin satu kalimat berisi semua kode',
+      (tester) async {
+        final disalin = _clipboardTiruan(tester);
+        await _pasang(tester);
+        expect(find.textContaining('Perlu keputusan:'), findsOneWidget);
+        expect(find.textContaining(' saham'), findsWidgets);
+        // Header panel Analisa juga punya tombol "Salin permintaan".
+        await tester.tap(
+          find.descendant(
+            of: find.byType(DaftarSahamSwing),
+            matching: find.text('Salin permintaan'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final t = disalin()!;
+        for (final k in ['BBCA', 'CUAN', 'DOOH', 'MMIX']) {
+          expect(t, contains(k), reason: k);
+        }
+        expect(t, contains('per penutupan 17 Nov 2026'));
+        expect(t, contains('tanggal baru, jangan menimpa yang lama'));
+        expect(find.textContaining('tersalin ✓'), findsOneWidget);
+      },
+    );
 
-    test('analisa yang sudah punya pengganti tidak masuk antrean contoh', () async {
-      final c = ProviderContainer(
-        overrides: [appConfigProvider.overrideWithValue(_sample)],
-      );
-      addTearDown(c.dispose);
-      await c.read(swingDasarProvider.future);
-      await c.read(swingStatusDasarProvider.future);
-      final semua = c.read(swingSemuaProvider).value!;
-      final digantikan = {
-        for (final a in semua) ?a.menggantikanId,
-      };
-      expect(digantikan, isNotEmpty, reason: 'data contoh punya pengganti');
-      final antrean = c.read(antreanSwingProvider);
-      expect(antrean, isNotEmpty);
-      for (final a in antrean) {
-        expect(digantikan, isNot(contains(a.id)));
-      }
-      // Yang digantikan memang berstatus menuntut keputusan: tanpa aturan
-      // pengganti ia akan masuk.
-      final status = petaStatusPerId(c.read(swingStatusDasarProvider).value!);
-      expect(
-        digantikan.any((id) => status[id]?.status.menuntutKeputusan ?? false),
-        isTrue,
-      );
-    });
-  });
-
-  group('donat tidak berubah oleh status sentuhan', () {
-    test('terlewat, batal, kedaluwarsa, ambigu tidak dihitung ke persen', () async {
-      Future<(int, int, int)> ringkas(List<Override> o) async {
+    test(
+      'analisa yang sudah punya pengganti tidak masuk antrean contoh',
+      () async {
         final c = ProviderContainer(
-          overrides: [appConfigProvider.overrideWithValue(_sample), ...o],
+          overrides: [appConfigProvider.overrideWithValue(_sample)],
         );
         addTearDown(c.dispose);
         await c.read(swingDasarProvider.future);
-        final r = c.read(ringkasanHasilProvider).value!;
-        return (r.selesai, r.berjalan, r.total);
-      }
+        await c.read(swingStatusDasarProvider.future);
+        final semua = c.read(swingSemuaProvider).value!;
+        final digantikan = {for (final a in semua) ?a.menggantikanId};
+        expect(digantikan, isNotEmpty, reason: 'data contoh punya pengganti');
+        final antrean = c.read(antreanSwingProvider);
+        expect(antrean, isNotEmpty);
+        for (final a in antrean) {
+          expect(digantikan, isNot(contains(a.id)));
+        }
+        // Yang digantikan memang berstatus menuntut keputusan: tanpa aturan
+        // pengganti ia akan masuk.
+        final status = petaStatusPerId(c.read(swingStatusDasarProvider).value!);
+        expect(
+          digantikan.any((id) => status[id]?.status.menuntutKeputusan ?? false),
+          isTrue,
+        );
+      },
+    );
+  });
 
-      final dasar = await ringkas(const []);
-      final semuaTerlewat = await ringkas([
-        swingStatusDasarProvider.overrideWith((ref) async {
-          final analisa = [
-            for (final k in sahamSwingContoh)
-              ...SwingRepositoryContoh.buat(k),
-          ];
-          return [
-            for (final (i, a) in analisa.indexed)
-              SwingStatus(
-                swingId: a.id!,
-                ticker: a.ticker,
-                tanggalAcuan: a.tanggal,
-                status: const [
-                  StatusSentuh.terlewat,
-                  StatusSentuh.batalSebelumEntry,
-                  StatusSentuh.kedaluwarsa,
-                  StatusSentuh.ambigu,
-                ][i % 4],
-              ),
-          ];
-        }),
-      ]);
-      expect(semuaTerlewat, dasar);
-      expect(dasar.$1 + dasar.$2, dasar.$3, reason: 'hanya hasil analisa');
-    });
+  group('donat tidak berubah oleh status sentuhan', () {
+    test(
+      'terlewat, batal, kedaluwarsa, ambigu tidak dihitung ke persen',
+      () async {
+        Future<(int, int, int)> ringkas(List<Override> o) async {
+          final c = ProviderContainer(
+            overrides: [appConfigProvider.overrideWithValue(_sample), ...o],
+          );
+          addTearDown(c.dispose);
+          await c.read(swingDasarProvider.future);
+          final r = c.read(ringkasanHasilProvider).value!;
+          return (r.selesai, r.berjalan, r.total);
+        }
+
+        final dasar = await ringkas(const []);
+        final semuaTerlewat = await ringkas([
+          swingStatusDasarProvider.overrideWith((ref) async {
+            final analisa = [
+              for (final k in sahamSwingContoh)
+                ...SwingRepositoryContoh.buat(k),
+            ];
+            return [
+              for (final (i, a) in analisa.indexed)
+                SwingStatus(
+                  swingId: a.id!,
+                  ticker: a.ticker,
+                  tanggalAcuan: a.tanggal,
+                  status: const [
+                    StatusSentuh.terlewat,
+                    StatusSentuh.batalSebelumEntry,
+                    StatusSentuh.kedaluwarsa,
+                    StatusSentuh.ambigu,
+                  ][i % 4],
+                ),
+            ];
+          }),
+        ]);
+        expect(semuaTerlewat, dasar);
+        expect(dasar.$1 + dasar.$2, dasar.$3, reason: 'hanya hasil analisa');
+      },
+    );
   });
 
   group('panel ringkas swing di Detail memakai tag arah', () {
