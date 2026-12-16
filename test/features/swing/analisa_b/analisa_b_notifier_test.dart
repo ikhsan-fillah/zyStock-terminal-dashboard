@@ -3,6 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zystock/core/swing/analisa_b/konstanta_analisa_b.dart';
 import 'package:zystock/core/swing/analisa_b/penjalan_claude.dart';
 import 'package:zystock/core/swing/analisa_b/penyebab_gagal.dart';
@@ -10,10 +13,60 @@ import 'package:zystock/data/analisa_b/penjalan_claude_contoh.dart';
 import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/models/swing_analisa.dart';
 import 'package:zystock/data/repositories/analisa_b_repository.dart';
+import 'package:zystock/data/repositories/analisa_b_repository_live.dart';
+import 'package:zystock/data/repositories/auth_repository.dart';
 import 'package:zystock/features/swing/analisa_b/analisa_b_notifier.dart';
 import 'package:zystock/features/swing/analisa_b/keadaan_analisa_b.dart';
 
+import '../../shell/fake_auth.dart';
 import 'fake_analisa_b.dart';
+
+/// Repositori B yang meneruskan semua panggilan ke implementasi live, supaya
+/// pembacaan jaringan di dalam `simpanAnalisaB` ikut teruji.
+class _TokoLewatLive extends TokoAnalisaUji {
+  _TokoLewatLive(this.live);
+
+  final AnalisaBRepository live;
+
+  @override
+  Future<bool> adaAnalisaB(String ticker, DateTime tanggalAcuan) =>
+      live.adaAnalisaB(ticker, tanggalAcuan);
+
+  @override
+  Future<int> jumlahAnalisaBHariIni() => live.jumlahAnalisaBHariIni();
+
+  @override
+  Future<String?> analisaTerakhir(String ticker) =>
+      live.analisaTerakhir(ticker);
+
+  @override
+  Future<HasilSimpanAnalisaB> simpanAnalisaB(
+    AnalisaBUntukSimpan a, {
+    bool Function()? dibatalkan,
+  }) => live.simpanAnalisaB(a, dibatalkan: dibatalkan);
+}
+
+/// Auth uji yang menahan penyegaran sesi kedua (tepat sebelum insert).
+class _AuthTahanKedua extends AuthTiruan {
+  _AuthTahanKedua() : super(sesi: sesiUji);
+
+  final Completer<void> tahanKedua = Completer<void>();
+
+  @override
+  Future<SesiPengguna?> segarkanSesi() async {
+    panggilanSegarkan++;
+    if (panggilanSegarkan == 2) await tahanKedua.future;
+    return sesi;
+  }
+}
+
+/// Menunggu sampai [syarat] benar.
+Future<void> _sampai(bool Function() syarat) async {
+  for (var i = 0; i < 500 && !syarat(); i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+  expect(syarat(), isTrue);
+}
 
 /// Baris lama milik pengguna (versi lain) untuk BBCA pada 11 Des.
 SwingAnalisa _lama() => SwingAnalisa(
@@ -129,6 +182,7 @@ void main() {
         addTearDown(k.dispose);
         final g = _gagal(await _jalan(k));
         expect(g.rincian, contains('belum terbaca ulang'));
+        expect(g.sudahDikirim, isTrue);
       },
     );
   });
@@ -505,6 +559,129 @@ void main() {
       await _n(k).hentikanSemua();
       expect(p.penjalan.jumlahHentikan, 1);
       expect(_s(k), isA<AnalisaBSiap>());
+    });
+  });
+
+  group('pembatalan G12 tepat sebelum insert', () {
+    test(
+      'batal saat repositori live masih membaca analisa terakhir: tanpa POST',
+      () async {
+        final tahan = Completer<void>();
+        final permintaan = <http.Request>[];
+        var membacaTerakhir = false;
+        final klien = SupabaseClient(
+          'https://contoh.invalid',
+          'bukan-kunci',
+          httpClient: MockClient((r) async {
+            permintaan.add(r);
+            // Hanya pembacaan `analisaTerakhir` yang memakai `order`.
+            if (r.url.queryParameters.containsKey('order')) {
+              membacaTerakhir = true;
+              await tahan.future;
+            }
+            return http.Response(
+              r.method == 'POST' ? '' : '[]',
+              r.method == 'POST' ? 201 : 200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+              request: r,
+            );
+          }),
+        );
+        addTearDown(klien.dispose);
+        final p = PerlengkapanUji(
+          toko: _TokoLewatLive(AnalisaBRepositoryLive(klien)),
+        );
+        final k = p.kontainer();
+        addTearDown(k.dispose);
+        final f = _n(k).mulai('BBCA');
+        await _sampai(() => membacaTerakhir);
+        _n(k).batal();
+        tahan.complete();
+        await f;
+        expect(permintaan.where((r) => r.method == 'POST'), isEmpty);
+        expect(_s(k), isA<AnalisaBSiap>());
+      },
+    );
+
+    test('batal saat penyegaran sesi kedua: simpan tidak dipanggil', () async {
+      final auth = _AuthTahanKedua();
+      final p = PerlengkapanUji(auth: auth);
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      final f = _n(k).mulai('BBCA');
+      await _sampai(() => auth.panggilanSegarkan == 2);
+      _n(k).batal();
+      auth.tahanKedua.complete();
+      await f;
+      expect(p.toko.peristiwa, isNot(contains('simpan')));
+      expect(_s(k), isA<AnalisaBSiap>());
+    });
+
+    test('batal saat tahap periksa: sesi tidak disegarkan lagi', () async {
+      final p = PerlengkapanUji();
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      k.listen(analisaBProvider, (_, s) {
+        if (s is AnalisaBBerjalan &&
+            s.tahap == TahapAnalisaB.periksa &&
+            !s.membatalkan) {
+          _n(k).batal();
+        }
+      });
+      expect(await _jalan(k), isA<AnalisaBSiap>());
+      expect(p.auth.panggilanSegarkan, 1);
+      expect(p.toko.peristiwa, isNot(contains('simpan')));
+    });
+  });
+
+  group('ML gagal dibaca', () {
+    test('lanjut dengan "-" tanpa menunggu pengulangan provider', () async {
+      final p = PerlengkapanUji();
+      p.mlUjiRepo.galatModel = true;
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      await _n(k).mulai('BBCA').timeout(const Duration(seconds: 5));
+      expect(_s(k), isA<AnalisaBSelesai>());
+      expect(
+        p.penjalan.permintaanDiterima.single.prompt,
+        contains('Tidak ada skor ML'),
+      );
+    });
+  });
+
+  group('baca ulang gagal sesudah insert (G16)', () {
+    test('tidak dilaporkan sebagai tidak disimpan', () async {
+      final p = PerlengkapanUji();
+      p.swing.galatBaca = true;
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      final g = _gagal(await _jalan(k));
+      expect(p.toko.disimpan, hasLength(1));
+      expect(g.sudahDikirim, isTrue);
+      expect(g.rincian, contains('sudah dikirim ke database'));
+    });
+
+    test('batal saat baca ulang: tetap dilaporkan sudah terkirim', () async {
+      final p = PerlengkapanUji();
+      p.swing.galatBaca = true;
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      p.swing.saatBaca = () => _n(k).batal();
+      final g = _gagal(await _jalan(k));
+      expect(p.toko.disimpan, hasLength(1));
+      expect(g.rincian, contains('sudah dikirim ke database'));
+    });
+  });
+
+  group('pipeline harga berhenti (G1)', () {
+    test('bar = ref_date tetapi tertinggal dua minggu: basi, claude tidak dipanggil', () async {
+      // Selasa 29 Des 2026 09.00 WIB; data berhenti di 14 Des.
+      final p = PerlengkapanUji(jam: JamPalsu(DateTime.utc(2026, 12, 29, 2)));
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      expect(_gagal(await _jalan(k)).penyebab, PenyebabGagal.basi);
+      expect(p.penjalan.permintaanDiterima, isEmpty);
+      expect(p.toko.disimpan, isEmpty);
     });
   });
 

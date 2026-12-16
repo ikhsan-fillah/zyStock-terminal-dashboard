@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:zystock/core/swing/analisa_b/konstanta_analisa_b.dart';
 import 'package:zystock/core/swing/analisa_b/penjalan_claude.dart';
 import 'package:zystock/data/analisa_b/penjalan_claude_contoh.dart';
@@ -150,6 +151,9 @@ class MlUji implements MlRepository {
 
   List<MlPrediction> daftar;
 
+  /// Bila true, pembacaan daftar model melempar.
+  bool galatModel = false;
+
   @override
   Future<List<MlPrediction>> prediksi(
     String ticker, {
@@ -158,9 +162,12 @@ class MlUji implements MlRepository {
   }) async => daftar;
 
   @override
-  Future<List<MlModelInfo>> semuaModel() async => const [
-    MlModelInfo(version: 'ml-logit-ta-tb10-2026-11-01', isActive: true),
-  ];
+  Future<List<MlModelInfo>> semuaModel() async {
+    if (galatModel) throw Exception('model tidak terbaca');
+    return const [
+      MlModelInfo(version: 'ml-logit-ta-tb10-2026-11-01', isActive: true),
+    ];
+  }
 
   @override
   Future<List<MlModelInfo>> modelAktif() async => semuaModel();
@@ -198,10 +205,12 @@ MlPrediction mlUji(DateTime tanggal) => MlPrediction(
   closePrice: 5800,
 );
 
-/// Repositori broker uji: tanpa data (null untuk semua rentang).
+/// Repositori broker uji: tanpa data (null untuk semua rentang) kecuali diisi.
+/// [latest] untuk rentang Latest (dibaca panel), [semua] dan [asing] untuk 7D.
 class BrokerUji implements BrokerRepository {
-  BrokerUji({this.semua, this.asing});
+  BrokerUji({this.semua, this.asing, this.latest});
 
+  BrokerRingkasan? latest;
   BrokerRingkasan? semua;
   BrokerRingkasan? asing;
 
@@ -211,7 +220,7 @@ class BrokerUji implements BrokerRepository {
     DateTime? tanggal,
     String rentang = 'Latest',
     String investor = 'all',
-  }) async => rentang == '7D' ? (investor == 'all' ? semua : asing) : null;
+  }) async => rentang == '7D' ? (investor == 'all' ? semua : asing) : latest;
 
   @override
   Future<List<HariFlow>?> seriFlow(
@@ -231,6 +240,9 @@ class TokoAnalisaUji implements AnalisaBRepository {
 
   /// Jumlah analisa B hari ini sebelum jalan ini.
   int terpakai;
+
+  /// Bila true, [jumlahAnalisaBHariIni] melempar (mis. jaringan putus).
+  bool gagalJumlah = false;
 
   /// Galat yang dilempar [simpanAnalisaB] bila diisi.
   GalatSimpanAnalisaB? galatSimpan;
@@ -263,6 +275,7 @@ class TokoAnalisaUji implements AnalisaBRepository {
   @override
   Future<int> jumlahAnalisaBHariIni() async {
     peristiwa.add('jumlah');
+    if (gagalJumlah) throw StateError('jaringan uji putus');
     return terpakai + disimpan.length;
   }
 
@@ -277,11 +290,15 @@ class TokoAnalisaUji implements AnalisaBRepository {
   }
 
   @override
-  Future<HasilSimpanAnalisaB> simpanAnalisaB(AnalisaBUntukSimpan a) async {
+  Future<HasilSimpanAnalisaB> simpanAnalisaB(
+    AnalisaBUntukSimpan a, {
+    bool Function()? dibatalkan,
+  }) async {
     peristiwa.add('simpan');
     final galat = galatSimpan;
     if (galat != null) throw galat;
     final menggantikan = await analisaTerakhir(a.ticker);
+    if (dibatalkan?.call() ?? false) throw const SimpanAnalisaBDibatalkan();
     disimpan.add(a);
     if (!sembunyikanBarisBaru) {
       baris.add(
@@ -317,10 +334,18 @@ class SwingUji implements SwingRepository {
   int panggilanSemua = 0;
   int panggilanStatus = 0;
 
+  /// Bila true, pembacaan daftar analisa melempar.
+  bool galatBaca = false;
+
+  /// Dipanggil pada tiap pembacaan daftar, sebelum hasil dikembalikan.
+  void Function()? saatBaca;
+
   @override
   Future<List<SwingAnalisa>> semua({int batas = 200}) async {
     panggilanSemua++;
     toko.peristiwa.add('baca');
+    saatBaca?.call();
+    if (galatBaca) throw Exception('daftar tidak terbaca');
     return [...toko.baris];
   }
 
@@ -403,10 +428,12 @@ class PerlengkapanUji {
 
   late final SwingUji swing = SwingUji(toko);
 
-  /// Kontainer dengan semua tiruan terpasang.
-  ProviderContainer kontainer() {
+  /// Kontainer dengan semua tiruan terpasang. [tambahan] untuk provider lain
+  /// (tidak boleh menimpa ulang yang sudah ditimpa di sini).
+  ProviderContainer kontainer([List<Override> tambahan = const []]) {
     final k = ProviderContainer(
       overrides: [
+        ...tambahan,
         authRepositoryProvider.overrideWithValue(auth),
         hargaRepositoryProvider.overrideWithValue(harga),
         mlRepositoryProvider.overrideWithValue(mlUjiRepo),

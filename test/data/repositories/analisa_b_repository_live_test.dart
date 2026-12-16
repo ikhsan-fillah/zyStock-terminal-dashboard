@@ -137,7 +137,10 @@ void main() {
         final u = s.gets.single.url;
         expect(u.queryParameters['ticker'], 'eq.BBCA');
         expect(u.queryParameters.containsKey('rule_version'), isFalse);
-        expect(u.queryParameters['order'], 'tanggal.desc.nullslast,created_at.desc.nullslast');
+        expect(
+          u.queryParameters['order'],
+          'tanggal.desc.nullslast,created_at.desc.nullslast',
+        );
         expect(u.queryParameters['limit'], '1');
       },
     );
@@ -209,6 +212,24 @@ void main() {
       ).simpanAnalisaB(_baru());
       expect(s.permintaan.map((r) => r.method).toSet(), {'GET', 'POST'});
       expect(s.posts, hasLength(1));
+    });
+
+    test('batal diperiksa sesudah GET: tanpa POST (G12)', () async {
+      final s = _Server();
+      final r = AnalisaBRepositoryLive(s.klien, sekarang: sekarang);
+      var getSaatDiperiksa = 0;
+      await expectLater(
+        r.simpanAnalisaB(
+          _baru(),
+          dibatalkan: () {
+            getSaatDiperiksa = s.gets.length;
+            return true;
+          },
+        ),
+        throwsA(isA<SimpanAnalisaBDibatalkan>()),
+      );
+      expect(getSaatDiperiksa, 1);
+      expect(s.posts, isEmpty);
     });
 
     test('409 kode 23505 menjadi SudahAdaAnalisaB', () async {

@@ -120,8 +120,9 @@ class AnalisaBRepositoryContoh implements AnalisaBRepository {
 
   @override
   Future<HasilSimpanAnalisaB> simpanAnalisaB(
-    AnalisaBUntukSimpan analisa,
-  ) async {
+    AnalisaBUntukSimpan analisa, {
+    bool Function()? dibatalkan,
+  }) async {
     // G15: meniru UNIQUE (user_id, ticker, tanggal, rule_version) -> 23505.
     if (await adaAnalisaB(analisa.ticker, analisa.tanggalAcuan)) {
       throw const SudahAdaAnalisaB();
@@ -129,6 +130,8 @@ class AnalisaBRepositoryContoh implements AnalisaBRepository {
     final menggantikan = await analisaTerakhir(analisa.ticker);
     // Bangun payload agar bentuknya ikut tervalidasi seperti di live.
     payloadInsertAnalisaB(analisa, menggantikanId: menggantikan);
+    // G12: sama seperti live, diperiksa tepat sebelum menulis.
+    if (dibatalkan?.call() ?? false) throw const SimpanAnalisaBDibatalkan();
     _urutan++;
     _baris.add(
       BarisAnalisaContoh(

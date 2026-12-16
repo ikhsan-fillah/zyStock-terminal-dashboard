@@ -13,7 +13,8 @@
 /// pembatalan.
 ///
 /// Pembatalan G12: [TokenBatalClaude] diperiksa setelah setiap `await` dan
-/// tepat sebelum insert. Hasil yang sudah dibatalkan tidak pernah disimpan.
+/// sekali lagi di dalam repositori tepat sebelum insert. Hasil yang sudah
+/// dibatalkan tidak pernah disimpan.
 ///
 /// USULAN (jawaban bawaan laporan-b0, belum disetujui Ikhsan): 1 tanggal acuan
 /// = bar terakhir saham itu, basi lewat `acuanHariBursa` dengan `ref_date`;
@@ -26,7 +27,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/broker/top5_kelompok.dart' show KelompokBroker;
 import '../../../core/swing/analisa_b/baca_keluaran.dart';
 import '../../../core/swing/analisa_b/hari_wib.dart';
 import '../../../core/swing/analisa_b/indikator_analisa_b.dart';
@@ -40,24 +40,18 @@ import '../../../core/swing/analisa_b/tanggal_acuan.dart';
 import '../../../core/swing/analisa_b/validasi_hasil.dart';
 import '../../../data/analisa_b/penyedia_aset_analisa_b.dart';
 import '../../../data/analisa_b/providers_penjalan_claude.dart';
-import '../../../data/models/ml_prediction.dart';
 import '../../../data/models/swing_analisa.dart';
 import '../../../data/repositories/analisa_b_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../data/repositories/providers_analisa_b.dart';
 import '../../utama/data_utama.dart';
-import '../../utama/ml/data_ml.dart';
 import '../data_swing.dart';
+import 'data_pendukung_analisa_b.dart';
 import 'jam_analisa_b.dart';
 import 'keadaan_analisa_b.dart';
 import 'pemetaan_data_analisa_b.dart';
 
-/// Jumlah bar harga yang diminta untuk satu analisa. Cukup panjang agar
-/// deret rekursif (EMA di MACD, Wilder di RSI) sudah konvergen (selisih ke
-/// riwayat penuh di bawah 1e-9 setelah sekitar 300 bar), dan masih satu
-/// halaman permintaan (batas 1.000 baris), jadi tidak menambah beban besar.
-/// B2 mencatat 120 bar saja membuat MACD dan RSI sedikit meleset.
-const int jumlahBarAmbilAnalisaB = 500;
+export 'data_pendukung_analisa_b.dart' show jumlahBarAmbilAnalisaB;
 
 /// Selang pembaruan penghitung detik pada tampilan berjalan.
 const Duration selangDetikAnalisaB = Duration(seconds: 1);
@@ -248,6 +242,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         ticker: ticker,
         penyebab: PenyebabGagal.periksa,
         rincian: 'Galat tak terduga (${e.runtimeType}).',
+        tanpaHasil: GagalTanpaHasilB.aplikasi,
       );
     }
     _hentiPencacah?.call();
@@ -255,11 +250,12 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     if (!ref.mounted || nomor != _nomorJalan) return;
     _token = null;
     // G12: jalan yang dibatalkan kembali ke siap. Pengecualian: analisa yang
-    // sudah tersimpan dan terbaca ulang tetap ditampilkan sebagai selesai
+    // sudah terkirim ke database tetap ditampilkan, terbaca ulang atau belum
     // (pembatalan sesudah insert tidak membatalkan apa pun).
-    state = (token.dibatalkan && akhir is! AnalisaBSelesai)
-        ? const AnalisaBSiap()
-        : akhir;
+    final terkirim =
+        akhir is AnalisaBSelesai ||
+        (akhir is AnalisaBGagal && akhir.sudahDikirim);
+    state = (token.dibatalkan && !terkirim) ? const AnalisaBSiap() : akhir;
     ref.invalidate(jumlahAnalisaBHariIniProvider);
   }
 
@@ -278,12 +274,16 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     PenyebabGagal penyebab,
     String rincian, {
     GalatSimpanAnalisaB? galatSimpan,
+    bool sudahDikirim = false,
+    GagalTanpaHasilB? tanpaHasil,
   }) => throw _Henti(
     AnalisaBGagal(
       ticker: ticker,
       penyebab: penyebab,
       rincian: rincian,
       galatSimpan: galatSimpan,
+      sudahDikirim: sudahDikirim,
+      tanpaHasil: tanpaHasil,
     ),
   );
 
@@ -342,6 +342,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         ticker,
         PenyebabGagal.periksa,
         'Gagal membaca harga (${e.runtimeType}).',
+        tanpaHasil: GagalTanpaHasilB.aplikasi,
       );
     }
     _periksaBatal(token);
@@ -355,7 +356,14 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
       refTerpercaya: refTerpercaya,
     );
     if (acuan is TanggalAcuanDitolak) {
-      _gagal(ticker, acuan.penyebab, acuan.rincian);
+      _gagal(
+        ticker,
+        acuan.penyebab,
+        acuan.rincian,
+        tanpaHasil: acuan.alasan == AlasanTolakAcuan.basi
+            ? null
+            : GagalTanpaHasilB.dataKurang,
+      );
     }
     final tanggal = (acuan as TanggalAcuanSiap).tanggal;
 
@@ -369,6 +377,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         ticker,
         PenyebabGagal.periksa,
         'Gagal memeriksa analisa yang sudah ada (${e.runtimeType}).',
+        tanpaHasil: GagalTanpaHasilB.aplikasi,
       );
     }
     _periksaBatal(token);
@@ -384,6 +393,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         ticker,
         PenyebabGagal.periksa,
         'Gagal membaca jumlah analisa hari ini (${e.runtimeType}).',
+        tanpaHasil: GagalTanpaHasilB.aplikasi,
       );
     }
     _periksaBatal(token);
@@ -420,6 +430,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         ticker,
         PenyebabGagal.periksa,
         'Aset prompt gagal dibaca (${e.runtimeType}).',
+        tanpaHasil: GagalTanpaHasilB.aplikasi,
       );
     }
     _periksaBatal(token);
@@ -455,6 +466,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
           ticker,
           PenyebabGagal.periksa,
           hasilMentah.galat ?? 'Proses claude gagal dimulai.',
+          tanpaHasil: GagalTanpaHasilB.aplikasi,
         );
       case AkhirJalanClaude.waktuHabis:
         _gagal(
@@ -516,9 +528,14 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     final HasilSimpanAnalisaB hasilSimpan;
     try {
       // G15: menggantikan_id diisi repositori dari analisaTerakhir.
+      // G12: repositori masih membaca menggantikan_id lewat jaringan, jadi
+      // token diperiksa lagi di sana tepat sebelum insert.
       hasilSimpan = await repoB.simpanAnalisaB(
         _untukSimpan(ticker, tanggal, rencana),
+        dibatalkan: () => token.dibatalkan,
       );
+    } on SimpanAnalisaBDibatalkan {
+      throw const _Henti(null);
     } on SudahAdaAnalisaB {
       // 23505: seperti G3, bukan galat umum.
       return _ditolakSudahAda(ticker, tanggal);
@@ -531,7 +548,18 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
 
     // G16: satu sumber kebenaran. Baca ulang daftar dari Supabase dan
     // konfirmasi baris baru ada; objek lokal tidak pernah ditampilkan.
-    final daftar = await _bacaUlangDaftar(ticker);
+    final List<SwingAnalisa> daftar;
+    try {
+      daftar = await _bacaUlangDaftar(ticker);
+    } on Object catch (e) {
+      _gagal(
+        ticker,
+        PenyebabGagal.periksa,
+        'Analisa sudah dikirim ke database, tetapi daftar gagal dibaca ulang '
+        '(${e.runtimeType}).',
+        sudahDikirim: true,
+      );
+    }
     final baru = _cari(daftar, ticker, tanggal);
     if (baru == null) {
       _gagal(
@@ -539,6 +567,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
         PenyebabGagal.periksa,
         'Analisa sudah dikirim ke database, tetapi barisnya belum terbaca '
         'ulang. Muat ulang daftar analisa untuk memastikan.',
+        sudahDikirim: true,
       );
     }
     final idLama = hasilSimpan.menggantikanId;
@@ -605,13 +634,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
 
   Future<PrediksiMlB?> _ambilMl(String ticker, DateTime tanggal) async {
     try {
-      final kelompok = await ref.read(kelompokModelProvider.future);
-      final versi = kelompok.produksi?.version;
-      if (versi == null) return null;
-      final List<MlPrediction> daftar = await ref
-          .read(mlRepositoryProvider)
-          .prediksi(ticker, batas: 30, modelVersion: versi);
-      return petaMlKePrediksiB(daftar, tanggal);
+      return await bacaMlAnalisaB(ref, ticker, tanggal);
     } on Object {
       // ML pendukung minor (USULAN jawaban 9): "-" dan lanjut.
       return null;
@@ -623,31 +646,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     DateTime tanggal,
   ) async {
     try {
-      final repo = ref.read(brokerRepositoryProvider);
-      final semua = await repo.ringkasan(
-        ticker,
-        rentang: '7D',
-        investor: 'all',
-      );
-      if (semua == null) return null;
-      final asing = await repo.ringkasan(
-        ticker,
-        rentang: '7D',
-        investor: 'foreign',
-      );
-      Map<String, KelompokBroker> kelompok;
-      try {
-        kelompok = await ref.read(brokerLanjutanRepositoryProvider).kelompok();
-      } on Object {
-        // Tanpa peta kelompok semua broker "belum diklasifikasi".
-        kelompok = const {};
-      }
-      return petaBrokerKeRingkasanB(
-        semua: semua,
-        asing: asing,
-        kelompok: kelompok,
-        tanggalAcuan: tanggal,
-      );
+      return await bacaBrokerAnalisaB(ref, ticker, tanggal);
     } on Object {
       // Broker pendukung (USULAN jawaban 8): "-" dan lanjut.
       return null;

@@ -141,6 +141,40 @@ void main() {
     });
   });
 
+  group('ref_date tertinggal jauh: pipeline berhenti (G1, USULAN)', () {
+    HasilTanggalAcuan hasil(DateTime sekarang) => tentukanTanggalAcuan(
+      tanggalBar: _bar(_d(2026, 12, 14)),
+      sekarang: sekarang,
+      refDate: _d(2026, 12, 14),
+    );
+
+    test('satu hari bursa: masih dipercaya (libur dadakan)', () {
+      expect(hasil(_wib(2026, 12, 15, 21)), isA<TanggalAcuanSiap>());
+    });
+
+    test('dua hari bursa: basi', () {
+      final h = hasil(_wib(2026, 12, 16, 21)) as TanggalAcuanDitolak;
+      expect(h.alasan, AlasanTolakAcuan.basi);
+      expect(h.tertinggalHariBursa, 2);
+    });
+
+    test('dua minggu: basi', () {
+      final h = hasil(_wib(2026, 12, 29, 9)) as TanggalAcuanDitolak;
+      expect(h.alasan, AlasanTolakAcuan.basi);
+      expect(h.tertinggalHariBursa, greaterThan(toleransiRefDateHariBursa));
+    });
+
+    test('akhir pekan panjang libur kalender tidak ikut dihitung', () {
+      // Kamis 24 dan Jumat 25 Des libur: Senin 28 pagi masih segar.
+      final h = tentukanTanggalAcuan(
+        tanggalBar: _bar(_d(2026, 12, 23)),
+        sekarang: _wib(2026, 12, 28, 9),
+        refDate: _d(2026, 12, 23),
+      );
+      expect(h, isA<TanggalAcuanSiap>());
+    });
+  });
+
   group('bar cukup (G2)', () {
     test('59 bar ditolak, 60 bar boleh', () {
       final akhir = _d(2026, 12, 11);

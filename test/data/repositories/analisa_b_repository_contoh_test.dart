@@ -54,6 +54,16 @@ void main() {
       expect(await r.jumlahAnalisaBHariIni(), 0);
     });
 
+    test('dibatalkan sebelum insert: tidak ada yang tersimpan (G12)', () async {
+      final r = AnalisaBRepositoryContoh(sekarang: () => siang);
+      await expectLater(
+        r.simpanAnalisaB(_baru('BBRI', acuan), dibatalkan: () => true),
+        throwsA(isA<SimpanAnalisaBDibatalkan>()),
+      );
+      expect(await r.adaAnalisaB('BBRI', acuan), isFalse);
+      expect(await r.jumlahAnalisaBHariIni(), 0);
+    });
+
     test('simpan dua kali untuk kunci sama: SudahAdaAnalisaB', () async {
       final r = AnalisaBRepositoryContoh(sekarang: () => siang);
       await r.simpanAnalisaB(_baru('BBRI', acuan));
