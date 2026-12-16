@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/swing/analisa_b/konstanta_analisa_b.dart';
 import 'package:zystock/core/swing/analisa_b/validasi_hasil.dart';
 
 import 'berkas_contoh.dart';
@@ -58,7 +59,14 @@ void main() {
       test('${h.berkas}: lolos', () {
         final so = hasilUji(h.berkas)['structured_output'];
         final acuan = acuanDariPrompt(h.kode);
-        final hasil = validasiHasilB(so, tutupAcuan: acuan.tutup);
+        // Dengan cek arah MA20 aktif, seperti di app (PUTUSAN 16 Des 2026).
+        final hasil = validasiHasilB(
+          so,
+          tutupAcuan: acuan.tutup,
+          ma20: acuan.ma20,
+          ma20LimaBarSebelumnya: acuan.ma20Lalu,
+          ambangSidewaysMa20: ambangSidewaysMa20AnalisaB,
+        );
         expect(hasil is ValidasiGagal ? hasil.alasan.join('\n') : '', isEmpty);
         expect(hasil, isA<ValidasiLolos>());
         final r = (hasil as ValidasiLolos).rencana;
@@ -501,6 +509,55 @@ void main() {
         );
       },
     );
+
+    test('pesan galat memuat arah dan angka MA20 format Indonesia', () {
+      final h = _cek(
+        _ubah((m) => m['arah'] = 'naik'),
+        ma20: 5880,
+        ma20Lalu: 5757.5,
+        ambang: ambangSidewaysMa20AnalisaB,
+      );
+      expect(
+        (h as ValidasiGagal).alasan.map((a) => a.teks),
+        contains(
+          'Arah dari Claude: naik; menurut aturan MA20: sideways '
+          '(tutup 5.800, MA20 5.880,00, 5 bar sebelumnya 5.757,50).',
+        ),
+      );
+    });
+
+    test('MA20 sama dengan 5 bar sebelumnya berarti sideways', () {
+      HasilValidasiB cek(String arah) => _cek(
+        _ubah((m) => m['arah'] = arah),
+        ma20: 5700,
+        ma20Lalu: 5700,
+        ambang: ambangSidewaysMa20AnalisaB,
+      );
+      expect(cek('sideways'), isA<ValidasiLolos>());
+      for (final arah in ['naik', 'turun']) {
+        expect(
+          _gagal(cek(arah)),
+          contains(KodeAlasanValidasi.arahTakCocokMa20),
+          reason: arah,
+        );
+      }
+    });
+
+    test('selisih mentah di bawah 0,005 yang hilang setelah dibulatkan '
+        'berarti sideways', () {
+      // Mentah: MA20 naik 0,002. Di prompt keduanya tampil 5.700,00.
+      HasilValidasiB cek(String arah) => _cek(
+        _ubah((m) => m['arah'] = arah),
+        ma20: 5700.003,
+        ma20Lalu: 5700.001,
+        ambang: ambangSidewaysMa20AnalisaB,
+      );
+      expect(cek('sideways'), isA<ValidasiLolos>());
+      expect(
+        _gagal(cek('naik')),
+        contains(KodeAlasanValidasi.arahTakCocokMa20),
+      );
+    });
 
     test('arahMenurutMa20: naik, turun, sideways, dan ambang', () {
       String? f(double t, double m, double l, double a) => arahMenurutMa20(

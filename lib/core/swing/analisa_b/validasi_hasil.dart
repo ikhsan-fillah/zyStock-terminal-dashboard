@@ -22,6 +22,7 @@
 /// 8. USULAN G14: zona entry dalam +-15% harga tutup acuan ([batasZonaDariTutup]).
 library;
 
+import '../../format/format_angka.dart';
 import '../../idx/tick_size.dart';
 
 /// Batas jarak zona entry dari harga tutup acuan (pecahan). USULAN G14.
@@ -213,9 +214,8 @@ final class ValidasiGagal extends HasilValidasiB {
 ///
 /// Kemiringan = `ma20 / ma20LimaBarSebelumnya - 1` (pecahan). [ambang] 0
 /// sama persis dengan aturan di prompt sistem ("lebih tinggi/rendah daripada
-/// 5 bar sebelumnya"). Nilai ambang yang berarti BELUM ditetapkan Ikhsan, jadi
-/// pemeriksa di [validasiHasilB] tidak aktif tanpa ambang. Null bila masukan
-/// tidak bermakna (MA20 sebelumnya tidak positif atau bukan angka).
+/// 5 bar sebelumnya"). App memakai `ambangSidewaysMa20AnalisaB`. Null bila
+/// masukan tidak bermakna (MA20 sebelumnya tidak positif atau bukan angka).
 String? arahMenurutMa20({
   required double tutup,
   required double ma20,
@@ -234,12 +234,15 @@ String? arahMenurutMa20({
   return 'sideways';
 }
 
+/// Pembulatan yang sama dengan `formatDesimal(x, 2)` di prompt.
+double _duaDesimal(double x) => double.parse(x.toStringAsFixed(2));
+
 /// Memeriksa [structuredOutput] (hasil decode JSON).
 ///
 /// - [tutupAcuan]: harga tutup pada tanggal acuan (untuk zona +-15%).
 /// - [ma20], [ma20LimaBarSebelumnya], [ambangSidewaysMa20]: pemeriksaan arah
-///   MA20 AKTIF hanya bila ketiganya non-null. Ambang null = NONAKTIF (ambang
-///   belum ditetapkan Ikhsan; jawaban bawaan 2).
+///   MA20 AKTIF hanya bila ketiganya non-null. Kedua MA20 dibulatkan 2 desimal
+///   dulu, sama dengan angka yang dibaca model di prompt (USULAN).
 HasilValidasiB validasiHasilB(
   Object? structuredOutput, {
   required double tutupAcuan,
@@ -418,16 +421,20 @@ HasilValidasiB validasiHasilB(
       ambangSidewaysMa20 != null &&
       ma20 != null &&
       ma20LimaBarSebelumnya != null) {
+    final rata = _duaDesimal(ma20);
+    final rataLalu = _duaDesimal(ma20LimaBarSebelumnya);
     final dugaan = arahMenurutMa20(
       tutup: tutupAcuan,
-      ma20: ma20,
-      ma20LimaBarSebelumnya: ma20LimaBarSebelumnya,
+      ma20: rata,
+      ma20LimaBarSebelumnya: rataLalu,
       ambang: ambangSidewaysMa20,
     );
     if (dugaan != null && dugaan != arah) {
       gagal(
         KodeAlasanValidasi.arahTakCocokMa20,
-        'arah "$arah" tidak cocok dengan aturan MA20 ("$dugaan").',
+        'Arah dari Claude: $arah; menurut aturan MA20: $dugaan '
+        '(tutup ${formatHarga(tutupAcuan)}, MA20 ${formatDesimal(rata, 2)}, '
+        '5 bar sebelumnya ${formatDesimal(rataLalu, 2)}).',
       );
     }
   }

@@ -18,6 +18,11 @@ const int batasHarianAnalisaB = 5;
 /// Batas waktu satu analisa (PUTUSAN 14.55 WIB; menggantikan usulan 6 menit).
 const Duration batasWaktuAnalisaB = Duration(minutes: 3);
 
+/// Ambang kemiringan MA20 untuk cek arah di validator (G14). Kemiringan di
+/// dalam ambang ini berarti sideways.
+/// PUTUSAN Ikhsan 16 Des 2026: cek aktif; nilai 0 USULAN.
+const double ambangSidewaysMa20AnalisaB = 0.0;
+
 /// Model yang dipakai (alias CLI claude).
 const String modelAnalisaB = 'sonnet';
 

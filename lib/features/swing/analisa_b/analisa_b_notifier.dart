@@ -19,8 +19,7 @@
 /// USULAN (jawaban bawaan laporan-b0, belum disetujui Ikhsan): 1 tanggal acuan
 /// = bar terakhir saham itu, basi lewat `acuanHariBursa` dengan `ref_date`;
 /// 8 broker 7D agregasi baru; 9 ML tidak ada -> "-" dan lanjut; 14 boleh
-/// sebelum 20.00 WIB bila bar hari itu sudah ada. Pemeriksaan arah MA20 (G14)
-/// NONAKTIF sampai Ikhsan menetapkan ambang sideways (jawaban 2).
+/// sebelum 20.00 WIB bila bar hari itu sudah ada.
 library;
 
 import 'dart:async';
@@ -493,14 +492,14 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
 
     // ---- Tahap 3: periksa ----------------------------------------------
     _tahap(TahapAnalisaB.periksa);
-    // G14. Pemeriksaan arah MA20 NONAKTIF (ambang tidak diberikan): ambang
-    // sideways belum ditetapkan Ikhsan (laporan-b0 jawaban 2).
+    // G14, termasuk cek arah MA20 (PUTUSAN Ikhsan 16 Des 2026).
     final ringkasan = indikator.acuan;
     final validasi = validasiHasilB(
       sukses.structuredOutput,
       tutupAcuan: ringkasan.tutup,
       ma20: ringkasan.ma20,
       ma20LimaBarSebelumnya: ringkasan.ma20LimaBarSebelumnya,
+      ambangSidewaysMa20: ambangSidewaysMa20AnalisaB,
     );
     if (validasi is ValidasiGagal) {
       _gagal(

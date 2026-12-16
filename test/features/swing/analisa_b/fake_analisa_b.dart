@@ -65,7 +65,9 @@ List<PriceBar> barUji({
         open: 5750.0 + (i % 7) * 5,
         high: 5900.0 + (i % 5) * 5,
         low: 5650.0 + (i % 3) * 5,
-        close: i == urut.length - 1 ? 5800.0 : 5760.0 + (i % 9) * 5,
+        // MA20 sedikit di atas tutup terakhir dan masih naik: menurut aturan
+        // MA20 arahnya sideways, sama dengan [rencanaSah].
+        close: i == urut.length - 1 ? 5800.0 : 5780.0 + (i % 9) * 5,
         volume: 90000000 + i * 1000,
         source: 'yahoo',
       ),

@@ -270,6 +270,19 @@ void main() {
       expect(_gagal(await _jalan(k)).penyebab, PenyebabGagal.waktu);
     });
 
+    test('periksa: arah tidak cocok aturan MA20, tidak disimpan', () async {
+      final rusak = rencanaSah()..['arah'] = 'naik';
+      final p = PerlengkapanUji(
+        penjalan: PenjalanClaudeContoh.urut([hasilSukses(rusak)]),
+      );
+      final k = p.kontainer();
+      addTearDown(k.dispose);
+      final g = _gagal(await _jalan(k));
+      expect(g.penyebab, PenyebabGagal.periksa);
+      expect(g.rincian, contains('menurut aturan MA20: sideways'));
+      expect(p.toko.disimpan, isEmpty);
+    });
+
     test('periksa: isi tidak lolos G14, tidak disimpan', () async {
       final rusak = rencanaSah()..['keyakinan'] = 9;
       final p = PerlengkapanUji(
