@@ -158,7 +158,7 @@ final statusClaudeCodeProvider = Provider<AsyncValue<StatusClaudeCode>>((ref) {
             peringatanEnv: ref.watch(peringatanEnvTerlarangProvider),
             keadaan: ref.watch(analisaBProvider),
             terpakaiHariIni: info.ada
-                ? ref.watch(jumlahAnalisaBHariIniProvider).value
+                ? ref.watch(terpakaiAnalisaBHariIniProvider)
                 : null,
           ),
         ),

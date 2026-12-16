@@ -28,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/broker/top5_kelompok.dart' show KelompokBroker;
 import '../../../core/swing/analisa_b/baca_keluaran.dart';
+import '../../../core/swing/analisa_b/hari_wib.dart';
 import '../../../core/swing/analisa_b/indikator_analisa_b.dart';
 import '../../../core/swing/analisa_b/konstanta_analisa_b.dart';
 import '../../../core/swing/analisa_b/lingkungan_claude.dart'
@@ -61,13 +62,48 @@ const int jumlahBarAmbilAnalisaB = 500;
 /// Selang pembaruan penghitung detik pada tampilan berjalan.
 const Duration selangDetikAnalisaB = Duration(seconds: 1);
 
+/// Selang pemeriksaan pergantian hari WIB dan pembacaan ulang jumlah yang
+/// gagal.
+const Duration selangPeriksaHariAnalisaB = Duration(minutes: 1);
+
+/// Awal hari WIB berjalan (G5); berganti sendiri lewat tengah malam. Diperiksa
+/// berkala, bukan sekali pada tengah malam, supaya tetap benar sesudah
+/// komputer tidur.
+final hariWibAnalisaBProvider = Provider<DateTime>((ref) {
+  final jam = ref.watch(jamAnalisaBProvider);
+  final hari = awalHariWib(jam.sekarang());
+  ref.onDispose(
+    jam.ulangi(selangPeriksaHariAnalisaB, () {
+      if (awalHariWib(jam.sekarang()) != hari) ref.invalidateSelf();
+    }),
+  );
+  return hari;
+});
+
 /// Jumlah analisa B milik pengguna yang sudah dibuat hari ini (WIB), untuk
 /// panel "Permintaan hari ini (n dari 5)". Dibaca ulang setelah tiap alur
-/// berakhir.
-final jumlahAnalisaBHariIniProvider = FutureProvider<int>(
-  (ref) => ref.watch(analisaBRepositoryProvider).jumlahAnalisaBHariIni(),
-  retry: (_, _) => null,
-);
+/// berakhir, saat hari WIB berganti, dan berkala selama pembacaan gagal.
+/// Untuk ditampilkan pakai [terpakaiAnalisaBHariIniProvider].
+final jumlahAnalisaBHariIniProvider = FutureProvider<int>((ref) async {
+  ref.watch(hariWibAnalisaBProvider);
+  final jam = ref.watch(jamAnalisaBProvider);
+  final repo = ref.watch(analisaBRepositoryProvider);
+  try {
+    return await repo.jumlahAnalisaBHariIni();
+  } on Object {
+    if (ref.mounted) {
+      ref.onDispose(jam.ulangi(selangPeriksaHariAnalisaB, ref.invalidateSelf));
+    }
+    rethrow;
+  }
+}, retry: (_, _) => null);
+
+/// Jumlah hari ini yang boleh ditampilkan; null (ditulis "-", aturan d) bila
+/// belum terbaca, gagal dibaca, atau yang tersimpan masih angka hari lain.
+final terpakaiAnalisaBHariIniProvider = Provider<int?>((ref) {
+  final jumlah = ref.watch(jumlahAnalisaBHariIniProvider);
+  return jumlah.hasError || jumlah.isReloading ? null : jumlah.value;
+});
 
 /// Notifier alur analisa B.
 class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
