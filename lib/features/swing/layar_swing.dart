@@ -90,7 +90,11 @@ class _IsiAnalisa extends ConsumerWidget {
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [PanelAnalisa(kode: kode)],
+                    children: [
+                      const KartuAnalisaNaik(),
+                      const SizedBox(height: j),
+                      PanelAnalisa(kode: kode),
+                    ],
                   ),
                 ),
               ),

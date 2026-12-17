@@ -15,6 +15,7 @@ import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/swing_repository.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/features/swing/analisa_b/tampilan_analisa_naik.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/swing/panel_donat_riwayat.dart';
 import 'package:zystock/features/swing/panel_hasil_analisa.dart';
@@ -149,11 +150,12 @@ String _isiKolom(WidgetTester tester, String label) =>
 
 final _kalimatBbca = bangunKalimatPermintaan('BBCA', tanggalAkhirContoh);
 
-/// Tombol "Analisa naik tinggi" di header panel Analisa; menggantikan tombol
-/// "Salin permintaan" di sana (17 Des 2026). Salin permintaan tetap ada di
-/// dialog "Analisa dengan Claude" sebagai "cara lama".
+/// Tombol "Analisa naik tinggi" di kartu tetap di atas kolom tengah (17 Des
+/// 2026); menggantikan tombol "Salin permintaan" di header panel Analisa.
+/// Salin permintaan tetap ada di dialog "Analisa dengan Claude" sebagai "cara
+/// lama".
 Finder _naikTinggi() => find.descendant(
-  of: find.byType(PanelAnalisa),
+  of: find.byType(KartuAnalisaNaik),
   matching: find.text('Analisa naik tinggi'),
 );
 
@@ -641,7 +643,8 @@ void main() {
     testWidgets('IHSG terpilih: analisa hanya untuk saham', (tester) async {
       await _pasang(tester, kode: '^JKSE');
       expect(find.text('Analisa swing hanya untuk saham'), findsOneWidget);
-      expect(_naikTinggi(), findsNothing);
+      // Kartu tetap ada walau IHSG terpilih: fiturnya tidak terikat ke saham.
+      expect(_naikTinggi(), findsOneWidget);
     });
   });
 

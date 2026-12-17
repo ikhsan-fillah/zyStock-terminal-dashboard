@@ -16,6 +16,7 @@ import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/ihsg/data_pemindai.dart';
 import 'package:zystock/features/swing/analisa_b/analisa_naik_notifier.dart';
 import 'package:zystock/features/swing/analisa_b/keadaan_analisa_naik.dart';
+import 'package:zystock/features/swing/analisa_b/tampilan_analisa_naik.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/swing/panel_hasil_analisa.dart';
 
@@ -28,8 +29,12 @@ const _sample = AppConfig(
 );
 
 class _Terpilih extends SahamTerpilihNotifier {
+  _Terpilih(this.kode);
+
+  final String kode;
+
   @override
-  String build() => 'BBCA';
+  String build() => kode;
 }
 
 const _bigAkum = [
@@ -49,6 +54,7 @@ Future<(ProviderContainer, PerlengkapanUji)> _pasang(
   WidgetTester tester,
   List<BarisPemindai> baris, {
   Size ukuran = const Size(1440, 900),
+  String kode = 'BBCA',
 }) async {
   tester.view.physicalSize = ukuran;
   tester.view.devicePixelRatio = 1;
@@ -61,7 +67,7 @@ Future<(ProviderContainer, PerlengkapanUji)> _pasang(
   final k = p.kontainer([
     appConfigProvider.overrideWithValue(_sample),
     watchlistRepositoryProvider.overrideWithValue(WatchlistRepositoryContoh()),
-    sahamTerpilihProvider.overrideWith(_Terpilih.new),
+    sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
     barisPemindaiProvider.overrideWith((ref) async => baris),
   ]);
   addTearDown(k.dispose);
@@ -97,12 +103,15 @@ List<BarisPemindai> _tujuh() => [
 void main() {
   for (final ukuran in const [Size(1440, 900), Size(1080, 700)]) {
     group('lebar ${ukuran.width.toInt()}', () {
-      testWidgets('tombol menggantikan Salin permintaan di header panel', (
-        tester,
-      ) async {
-        await _pasang(tester, _tujuh(), ukuran: ukuran);
+      testWidgets('kartu tetap: tombol ada walau IHSG terpilih, header tanpa '
+          'Salin permintaan', (tester) async {
+        await _pasang(tester, _tujuh(), ukuran: ukuran, kode: '^JKSE');
+        expect(find.text('Analisa swing hanya untuk saham'), findsOneWidget);
+        expect(
+          find.descendant(of: find.byType(KartuAnalisaNaik), matching: _tombol),
+          findsOneWidget,
+        );
         final panel = find.byType(PanelAnalisa);
-        expect(find.descendant(of: panel, matching: _tombol), findsOneWidget);
         expect(
           find.descendant(of: panel, matching: find.text('Salin permintaan')),
           findsNothing,

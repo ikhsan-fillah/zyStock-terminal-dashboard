@@ -21,7 +21,6 @@ import '../utama/data_utama.dart';
 import 'analisa_b/analisa_b_notifier.dart';
 import 'analisa_b/keadaan_analisa_b.dart';
 import 'analisa_b/tampilan_analisa_b.dart';
-import 'analisa_b/tampilan_analisa_naik.dart';
 import 'chart_swing.dart';
 import 'data_swing.dart';
 import 'format_swing.dart';
@@ -181,20 +180,17 @@ class _BarisTombol extends ConsumerWidget {
         alignment: WrapAlignment.end,
         spacing: 6,
         runSpacing: 6,
-        children: [
-          const TombolAnalisaNaik(),
-          TombolAnalisaClaude(kode: kode),
-        ],
+        children: [TombolAnalisaClaude(kode: kode)],
       ),
     );
   }
 }
 
 /// Header panel: "ANALISA", kode, tag MENUNGGU · MANUAL (bila permintaan sudah
-/// disalin), lalu di kanan "Analisa 14 Nov 2026", tombol "Salin permintaan"
-/// (menyalin kalimat permintaan), dan "Analisa dengan Claude". Tombol salin
-/// disembunyikan selama permintaan menunggu, seperti di kanvas. Tanggal boleh
-/// terpotong di jendela sempit. Bila [tombol] false, kedua tombol ada di isi.
+/// disalin), lalu di kanan "Analisa 14 Nov 2026" dan "Analisa dengan Claude".
+/// Tanggal boleh terpotong di jendela sempit. Bila [tombol] false, tombol ada
+/// di isi. "Analisa naik tinggi" ada di kartu tetap di atas kolom (bukan di
+/// header ini), supaya tetap terlihat saat IHSG terpilih.
 class _JudulAnalisa extends ConsumerWidget {
   const _JudulAnalisa({
     required this.kode,
@@ -244,7 +240,6 @@ class _JudulAnalisa extends ConsumerWidget {
                   ),
                 ),
         ),
-        if (tombol) ...[const SizedBox(width: 10), const TombolAnalisaNaik()],
         if (tombol) ...[
           const SizedBox(width: 6),
           TombolAnalisaClaude(kode: kode),

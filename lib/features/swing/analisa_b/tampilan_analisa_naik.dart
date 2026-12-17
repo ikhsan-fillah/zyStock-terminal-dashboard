@@ -16,6 +16,7 @@ import '../../../core/format/format_tanggal.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/swing/analisa_b/konstanta_analisa_b.dart';
 import '../../../ui/komponen/zy_button.dart';
+import '../../../ui/komponen/zy_panel.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
@@ -27,8 +28,33 @@ import 'keadaan_analisa_b.dart';
 import 'keadaan_analisa_naik.dart';
 import 'kunci_batch_analisa_b.dart';
 
-/// Tombol header "Analisa naik tinggi". Mati selama ada analisa lain yang
-/// berjalan (G4) atau putaran sedang berjalan.
+/// Kartu tetap di atas kolom tengah halaman Analisa swing. Tidak terikat ke
+/// saham terpilih, jadi tetap tampil saat IHSG terpilih (bawaan).
+class KartuAnalisaNaik extends StatelessWidget {
+  /// Membuat kartu.
+  const KartuAnalisaNaik({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ZyPanel(
+    judul: 'ANALISA NAIK TINGGI',
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Saring 5 saham Big akum. dengan sinyal Orbit NAIK, analisa '
+            'semuanya dengan Claude, lalu pilih 0 sampai 5 untuk disimpan.',
+            style: ZyText.catatan,
+          ),
+        ),
+        SizedBox(width: 12),
+        TombolAnalisaNaik(),
+      ],
+    ),
+  );
+}
+
+/// Tombol "Analisa naik tinggi". Mati selama ada analisa lain yang berjalan
+/// (G4) atau putaran sedang berjalan.
 class TombolAnalisaNaik extends ConsumerWidget {
   /// Membuat tombol.
   const TombolAnalisaNaik({super.key});
@@ -41,7 +67,6 @@ class TombolAnalisaNaik extends ConsumerWidget {
     return ZyButton(
       label: 'Analisa naik tinggi',
       varian: ZyButtonVarian.claude,
-      kecil: true,
       semanticLabel: mati
           ? 'Analisa naik tinggi mati: ada analisa lain yang berjalan'
           : 'Analisa naik tinggi: saring lima saham Big akum dengan sinyal '
