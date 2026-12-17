@@ -143,7 +143,7 @@ void main() {
       }
     });
 
-    test('prompt v2 = v1 ditambah lima butir, v1 tetap terdaftar', () async {
+    test('prompt v2 = v1 ditambah enam butir, v1 tetap terdaftar', () async {
       List<String> baris(String teks) =>
           teks.replaceAll('\r\n', '\n').split('\n');
       final v1 = baris(
@@ -174,6 +174,9 @@ void main() {
             'sendirian. Pola juga tidak menentukan arah (arah tetap mengikuti '
             'aturan Arah di atas), dan keyakinan yang tertulis pada pola bukan '
             'field keyakinan rencana.',
+        '- level_batal, bila diisi, tidak boleh di atas zona_bawah (boleh '
+            'sama) dan mengikuti fraksi harga (tick); aplikasi menolak hasil '
+            'yang melanggarnya.',
       ];
       // Butir baru ditaruh di akhir bagiannya (sebelum baris kosong).
       final harapan = [...v1];
