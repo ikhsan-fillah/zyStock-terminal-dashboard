@@ -146,3 +146,23 @@ create policy swing_analisa_tambah_sendiri_versi_b
     and rule_version in ('swing-claude-cli-v1', 'swing-claude-cli-v2')
   );
 ```
+
+## O. Izin `rule_version` v3 untuk analisa B (v3, 17 Des 2026)
+
+**USULAN, BELUM DITERAPKAN.** Menunggu persetujuan Ikhsan untuk SQL ini (aturan k). Berkas: `zyStock-machine-learning/sql/019_izin_rule_version_v3_analisa_b.sql`. Prompt v3 memuat bagian gap harga yang belum tertutup, aturan "-" berarti tidak diketahui, dan persen jarak dari tutup. Kode v3 sudah ada di repo tetapi saklarnya mati (`sertakanGapAnalisaB = false`, `ruleVersionAnalisaB` masih v2) sampai SQL ini diterapkan.
+
+```sql
+-- Izinkan rule_version v3 untuk analisa B. Tidak mengubah tabel, kolom, atau data.
+drop policy swing_analisa_tambah_sendiri_versi_b on public.swing_analisa;
+create policy swing_analisa_tambah_sendiri_versi_b
+  on public.swing_analisa
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and rule_version in (
+      'swing-claude-cli-v1',
+      'swing-claude-cli-v2',
+      'swing-claude-cli-v3'
+    )
+  );
+```

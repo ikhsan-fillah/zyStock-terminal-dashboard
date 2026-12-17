@@ -437,6 +437,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
             ? teknikalAnalisaB(ticker, mentah, tanggal)
             : null,
         berita: berita,
+        denganGap: ref.read(sertakanGapAnalisaBProvider),
       ),
     );
     final penyedia = ref.read(penyediaAsetAnalisaBProvider);

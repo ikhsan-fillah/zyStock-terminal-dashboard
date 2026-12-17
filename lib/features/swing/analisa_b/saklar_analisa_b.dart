@@ -16,3 +16,8 @@ final sertakanTeknikalAnalisaBProvider = Provider<bool>(
 final sertakanBeritaAnalisaBProvider = Provider<bool>(
   (ref) => sertakanBeritaAnalisaB,
 );
+
+/// Saklar bagian gap harga di prompt (bisa ditimpa di tes).
+final sertakanGapAnalisaBProvider = Provider<bool>(
+  (ref) => sertakanGapAnalisaB,
+);

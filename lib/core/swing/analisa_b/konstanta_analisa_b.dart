@@ -44,6 +44,10 @@ const double ambangSidewaysMa20AnalisaB = 0.0;
 const bool sertakanTeknikalAnalisaB = true;
 const bool sertakanBeritaAnalisaB = true;
 
+/// Saklar bagian gap harga (prompt v3). USULAN: baru menyala bersama prompt
+/// sistem v3 dan `rule_version` v3, sesudah SQL 019 diterapkan atas izin Ikhsan.
+const bool sertakanGapAnalisaB = false;
+
 /// Model yang dipakai (alias CLI claude).
 const String modelAnalisaB = 'sonnet';
 

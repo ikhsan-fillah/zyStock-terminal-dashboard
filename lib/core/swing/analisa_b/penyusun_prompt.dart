@@ -19,7 +19,9 @@ library;
 
 import '../../format/format_angka.dart';
 import '../../format/format_tanggal.dart';
+import '../../indikator/gap_harga.dart';
 import 'bagian_berita.dart';
+import 'bagian_gap.dart';
 import 'bagian_teknikal.dart';
 import 'indikator_analisa_b.dart';
 
@@ -244,6 +246,7 @@ class DataPromptB {
     this.broker,
     this.teknikal,
     this.berita,
+    this.denganGap = false,
   });
 
   /// Kode saham 4 huruf.
@@ -266,6 +269,10 @@ class DataPromptB {
   /// Berita saham dan IHSG sampai tanggal acuan. Null = tidak ditulis dan
   /// prompt tetap menyebut berita dimatikan (prompt v1).
   final BeritaPromptB? berita;
+
+  /// Menulis bagian gap harga yang belum tertutup (prompt v3). False = tidak
+  /// ditulis (prompt v1 dan v2 tidak berubah).
+  final bool denganGap;
 }
 
 /// Menyusun teks prompt. Melempar [ArgumentError] bila `bar` kosong. Bar
@@ -368,6 +375,28 @@ String susunPromptB(DataPromptB data) {
   final teknikal = data.teknikal;
   if (teknikal != null) {
     b.write(bagianTeknikalB(teknikal, tutup: acuan.tutup));
+    b.writeln();
+  }
+
+  if (data.denganGap) {
+    // Hanya bar sampai tanggal acuan, tanpa memakai masa depan.
+    final sampai = [
+      for (final r in urut)
+        if (isoTanggalB(r.tanggal).compareTo(iso) <= 0) r,
+    ];
+    b.write(
+      bagianGapB(
+        cariGapHarga(
+          tanggal: [for (final r in sampai) r.tanggal],
+          buka: [for (final r in sampai) r.buka],
+          tinggi: [for (final r in sampai) r.tinggi],
+          rendah: [for (final r in sampai) r.rendah],
+          tutup: [for (final r in sampai) r.tutup],
+        ),
+        tutup: acuan.tutup,
+        jumlahBar: sampai.length,
+      ),
+    );
     b.writeln();
   }
 
