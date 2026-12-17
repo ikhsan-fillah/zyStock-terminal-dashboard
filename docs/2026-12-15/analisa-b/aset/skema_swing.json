@@ -1,0 +1,13 @@
+{"type":"object","additionalProperties":false,
+ "properties":{
+  "arah":{"type":"string","enum":["naik","sideways","turun"]},
+  "bias":{"type":"string","enum":["naik","menunggu_konfirmasi"]},
+  "zona_bawah":{"type":"number"},"zona_atas":{"type":"number"},
+  "sl":{"type":"number"},"tp1":{"type":"number"},"tp2":{"type":"number"},
+  "keyakinan":{"type":"integer","minimum":1,"maximum":5},
+  "argumen":{"type":"array","minItems":2,"maxItems":5,"items":{"type":"object","additionalProperties":false,
+    "properties":{"sumber":{"type":"string","enum":["teknikal","ml","broker","konteks"]},"teks":{"type":"string"}},"required":["sumber","teks"]}},
+  "syarat_batal":{"type":"string"},
+  "level_batal":{"type":["number","null"]}
+ },
+ "required":["arah","bias","zona_bawah","zona_atas","sl","tp1","tp2","keyakinan","argumen","syarat_batal","level_batal"]}

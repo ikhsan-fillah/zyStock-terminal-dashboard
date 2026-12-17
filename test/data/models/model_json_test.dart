@@ -14,9 +14,9 @@ import 'package:zystock/data/models/news_item.dart';
 import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/models/watchlist_item.dart';
 
-Map<String, dynamic> _muat(String berkas) => jsonDecode(
-        File('test/fixtures/json/$berkas').readAsStringSync())
-    as Map<String, dynamic>;
+Map<String, dynamic> _muat(String berkas) =>
+    jsonDecode(File('test/fixtures/json/$berkas').readAsStringSync())
+        as Map<String, dynamic>;
 
 List<Map<String, dynamic>> _baris(Map<String, dynamic> j, String kunci) =>
     (j[kunci] as List).cast<Map<String, dynamic>>();
@@ -77,13 +77,15 @@ void main() {
       expect(b.lengkap, isFalse);
     });
 
-    test('volume 0 pada IHSG tetap 0 (Q10 diputuskan di P9, bukan di model)',
-        () {
-      final b = PriceBar.fromJson(baris[2]);
-      expect(b.ticker, '^JKSE');
-      expect(b.volume, 0);
-      expect(b.close, 7123.456);
-    });
+    test(
+      'volume 0 pada IHSG tetap 0 (Q10 diputuskan di P9, bukan di model)',
+      () {
+        final b = PriceBar.fromJson(baris[2]);
+        expect(b.ticker, '^JKSE');
+        expect(b.volume, 0);
+        expect(b.close, 7123.456);
+      },
+    );
 
     test('string kosong menjadi null; volume bigint dari String', () {
       final b = PriceBar.fromJson(baris[3]);
@@ -98,22 +100,30 @@ void main() {
     });
 
     test('kolom wajib hilang: galat yang jelas', () {
-      final tanpaTanggal = Map<String, dynamic>.of(baris[0])..remove('trade_date');
+      final tanpaTanggal = Map<String, dynamic>.of(baris[0])
+        ..remove('trade_date');
       expect(
         () => PriceBar.fromJson(tanpaTanggal),
-        throwsA(isA<ParsingGalat>()
-            .having((e) => e.kolom, 'kolom', 'trade_date')
-            .having((e) => e.tabel, 'tabel', 'price_history')),
+        throwsA(
+          isA<ParsingGalat>()
+              .having((e) => e.kolom, 'kolom', 'trade_date')
+              .having((e) => e.tabel, 'tabel', 'price_history'),
+        ),
       );
       final tanpaTicker = Map<String, dynamic>.of(baris[0])..['ticker'] = null;
-      expect(() => PriceBar.fromJson(tanpaTicker), throwsA(isA<ParsingGalat>()));
+      expect(
+        () => PriceBar.fromJson(tanpaTicker),
+        throwsA(isA<ParsingGalat>()),
+      );
     });
 
     test('harga rusak ("abc") melempar, tidak jadi null diam-diam', () {
       final rusak = Map<String, dynamic>.of(baris[0])..['close_price'] = 'abc';
       expect(
         () => PriceBar.fromJson(rusak),
-        throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'close_price')),
+        throwsA(
+          isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'close_price'),
+        ),
       );
     });
 
@@ -159,8 +169,10 @@ void main() {
     });
 
     test('ticker wajib', () {
-      expect(() => FreshnessRow.fromJson({'status': 'segar'}),
-          throwsA(isA<ParsingGalat>()));
+      expect(
+        () => FreshnessRow.fromJson({'status': 'segar'}),
+        throwsA(isA<ParsingGalat>()),
+      );
     });
   });
 
@@ -190,10 +202,14 @@ void main() {
     });
 
     test('id dan ticker wajib', () {
-      expect(() => WatchlistItem.fromJson({'ticker': 'BBCA'}),
-          throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'id')));
-      expect(() => WatchlistItem.fromJson({'id': 1}),
-          throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'ticker')));
+      expect(
+        () => WatchlistItem.fromJson({'ticker': 'BBCA'}),
+        throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'id')),
+      );
+      expect(
+        () => WatchlistItem.fromJson({'id': 1}),
+        throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'ticker')),
+      );
     });
   });
 
@@ -241,8 +257,10 @@ void main() {
 
     test('sinyal tidak dikenal melempar', () {
       final b = Map<String, dynamic>.of(baris[0])..['signal'] = 'beli';
-      expect(() => MlPrediction.fromJson(b),
-          throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'signal')));
+      expect(
+        () => MlPrediction.fromJson(b),
+        throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', 'signal')),
+      );
     });
 
     test('elemen drivers yang bukan objek melempar', () {
@@ -253,7 +271,7 @@ void main() {
     test('drivers tanpa feature melempar', () {
       final b = Map<String, dynamic>.of(baris[0])
         ..['drivers'] = [
-          {'value': 1}
+          {'value': 1},
         ];
       expect(() => MlPrediction.fromJson(b), throwsA(isA<ParsingGalat>()));
     });
@@ -261,9 +279,11 @@ void main() {
     test('wajib: ticker, trade_date, model_version', () {
       for (final k in ['ticker', 'trade_date', 'model_version']) {
         final b = Map<String, dynamic>.of(baris[0])..remove(k);
-        expect(() => MlPrediction.fromJson(b),
-            throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', k)),
-            reason: k);
+        expect(
+          () => MlPrediction.fromJson(b),
+          throwsA(isA<ParsingGalat>().having((e) => e.kolom, 'kolom', k)),
+          reason: k,
+        );
       }
     });
   });
@@ -287,8 +307,10 @@ void main() {
     });
 
     test('version wajib', () {
-      expect(() => MlModelInfo.fromJson({'is_active': true}),
-          throwsA(isA<ParsingGalat>()));
+      expect(
+        () => MlModelInfo.fromJson({'is_active': true}),
+        throwsA(isA<ParsingGalat>()),
+      );
     });
   });
 
@@ -320,9 +342,13 @@ void main() {
 
     test('rev_state tidak dikenal melempar; cycle_start wajib', () {
       expect(
-          () => MlCycle.fromJson({'cycle_start': '2026-11-05', 'rev_state': 'x'}),
-          throwsA(isA<ParsingGalat>()));
-      expect(() => MlCycle.fromJson({'close0': 1}), throwsA(isA<ParsingGalat>()));
+        () => MlCycle.fromJson({'cycle_start': '2026-11-05', 'rev_state': 'x'}),
+        throwsA(isA<ParsingGalat>()),
+      );
+      expect(
+        () => MlCycle.fromJson({'close0': 1}),
+        throwsA(isA<ParsingGalat>()),
+      );
     });
   });
 
@@ -333,7 +359,7 @@ void main() {
       expect(m.probUp, 0.3);
       expect(m.baseDown, 0.22);
       expect(m.drivers, [
-        {'apa': 'saja'}
+        {'apa': 'saja'},
       ]);
       expect(m.note, isNull);
     });
@@ -344,10 +370,14 @@ void main() {
     });
 
     test('wajib: trade_date dan model_version', () {
-      expect(() => MarketSignal.fromJson({'model_version': 'x'}),
-          throwsA(isA<ParsingGalat>()));
-      expect(() => MarketSignal.fromJson({'trade_date': '2026-11-17'}),
-          throwsA(isA<ParsingGalat>()));
+      expect(
+        () => MarketSignal.fromJson({'model_version': 'x'}),
+        throwsA(isA<ParsingGalat>()),
+      );
+      expect(
+        () => MarketSignal.fromJson({'trade_date': '2026-11-17'}),
+        throwsA(isA<ParsingGalat>()),
+      );
     });
   });
 
@@ -362,43 +392,70 @@ void main() {
     });
 
     test('wajib: id, ticker, trade_date', () {
-      expect(() => AnalysisResult.fromJson({'ticker': 'BBCA', 'trade_date': '2026-11-17'}),
-          throwsA(isA<ParsingGalat>()));
+      expect(
+        () => AnalysisResult.fromJson({
+          'ticker': 'BBCA',
+          'trade_date': '2026-11-17',
+        }),
+        throwsA(isA<ParsingGalat>()),
+      );
     });
   });
 
   group('NewsItem', () {
-    final baris = _baris(lain, 'market_news');
+    final baris = _baris(lain, 'news_item');
 
-    test('baris lengkap; field PERLU SKEMA (Q8) tetap null', () {
+    test('baris lengkap news_item: semua kolom dibaca, kode tanpa news_ticker kosong', () {
       final n = NewsItem.fromJson(baris[0]);
       expect(n.id, '1');
       expect(n.title, 'Judul A');
+      expect(n.source, 'CNBC Indonesia');
       expect(n.sentiment, 0.4, reason: 'String');
-      expect(n.posHits, 3);
-      expect(n.negHits, 1, reason: 'String');
-      expect(n.topics, ['bank', 'suku bunga']);
+      expect(n.label, SentimenLabel.positif);
+      expect(n.cuplikan, 'Cuplikan A');
+      expect(n.ringkasanAi, 'Ringkasan A');
+      expect(n.namaModel, 'model-x');
+      expect(n.versiPrompt, 'v1-2026-11-21');
       expect(n.kodeSaham, isNull);
-      expect(n.cuplikan, isNull);
-      expect(n.label, isNull);
-      expect(n.ringkasanAi, isNull);
-      expect(n.namaModel, isNull);
-      expect(n.versiPrompt, isNull);
+      expect(n.kodeTag, isEmpty);
     });
 
-    test('topics teks tunggal, null, dan sentimen null', () {
-      expect(NewsItem.fromJson(baris[1]).topics, ['energi']);
-      expect(NewsItem.fromJson(baris[1]).sentiment, isNull);
-      expect(NewsItem.fromJson(baris[2]).topics, isNull);
+    test(
+      'label tak dikenal atau null = belum dinilai (null), bukan netral',
+      () {
+        expect(NewsItem.fromJson(baris[1]).label, isNull);
+        expect(NewsItem.fromJson(baris[1]).sentiment, isNull);
+        expect(NewsItem.fromJson(baris[2]).label, isNull);
+      },
+    );
+
+    test('kode dari news_ticker: IHSG dibedakan, saham didahulukan, semua tag dibawa', () {
+      expect(NewsItem.pilihKodeBerita(['IHSG']), '^JKSE');
+      expect(NewsItem.pilihKodeBerita(['IHSG', 'BBCA']), 'BBCA');
+      expect(NewsItem.pilihKodeBerita(['TLKM', 'BBCA']), 'BBCA');
+      expect(NewsItem.pilihKodeBerita(const []), isNull);
+      expect(NewsItem.kodeDariTag([' IHSG ', 'BBCA', 'BBCA', '']), [
+        'BBCA',
+        '^JKSE',
+      ]);
+      final n = NewsItem.fromJson(
+        baris[0],
+        kodeSaham: 'BBCA',
+        kodeTag: NewsItem.kodeDariTag(['IHSG', 'BBCA']),
+      );
+      expect(n.menyebut('BBCA'), isTrue);
+      expect(n.menyebut('^JKSE'), isTrue);
+      expect(n.menyebut('TLKM'), isFalse);
     });
 
-    test('topics bertipe aneh melempar; id/url/title wajib', () {
-      final b = Map<String, dynamic>.of(baris[0])..['topics'] = 5;
-      expect(() => NewsItem.fromJson(b), throwsA(isA<ParsingGalat>()));
+    test('id/url/title wajib', () {
       for (final k in ['id', 'url', 'title']) {
         final x = Map<String, dynamic>.of(baris[0])..remove(k);
-        expect(() => NewsItem.fromJson(x), throwsA(isA<ParsingGalat>()),
-            reason: k);
+        expect(
+          () => NewsItem.fromJson(x),
+          throwsA(isA<ParsingGalat>()),
+          reason: k,
+        );
       }
     });
 

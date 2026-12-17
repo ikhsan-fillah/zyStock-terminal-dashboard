@@ -5,7 +5,7 @@ import '../../core/idx/kode_saham.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
-import 'saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 
 /// Halaman yang dikerjakan di tahap berikutnya (Detail saham, Analisa swing,
 /// Berita). Menampilkan saham terpilih dan status kosong dengan tag FASE

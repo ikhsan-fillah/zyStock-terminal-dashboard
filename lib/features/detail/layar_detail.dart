@@ -7,55 +7,90 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_empty_state.dart';
-import '../shell/saham_terpilih.dart';
-import '../berita/panel_berita.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/panel_chart.dart';
+import '../../ui/komponen/zy_button.dart';
+import '../../core/watchlist/universe.dart' show BarisUniverse;
+import '../watchlist/data_universe.dart';
 import 'bar_cari_kode.dart';
-import 'broker/panel_broker_net10.dart';
+import 'panel_watchlist_detail.dart';
 import 'broker/panel_broker_summary.dart';
-import 'panel_ml_riwayat.dart';
 import 'panel_teknikal_detail.dart';
 import 'pemilih_keadaan_broker.dart';
+import 'tab_detail.dart';
 
 /// Ukuran tata letak Detail (kanvas), dalam piksel logis.
 abstract final class UkuranDetail {
-  /// Tinggi baris 1 (chart | teknikal + broker summary).
-  static const double tinggiBaris1 = 860;
-
-  /// Tinggi baris 2 (berita | ML riwayat | broker net 10 hari).
-  static const double tinggiBaris2 = 330;
+  /// Tinggi baris 1 (chart | teknikal + broker summary). Di bawahnya bilah tab
+  /// dan area tab ([UkuranTabDetail]).
+  static const double tinggiBaris1 = 830;
 
   /// Lebar kolom kanan baris 1.
   static const double lebarKolomKanan = 396;
 
-  /// Lebar panel ML riwayat dan Broker net 10 hari.
-  static const double lebarPanelBawah = 420;
-
   /// Jarak antarpanel.
-  static const double jarak = 6;
+  static const double jarak = UkuranTabDetail.jarak;
 
   /// Tinggi area gambar chart besar (baris 1 dikurangi header panel, judul
   /// harga, toolbar, dan legenda).
-  static const double tinggiChart = 700;
+  static const double tinggiChart = 670;
 }
 
 /// Halaman Detail saham untuk saham terpilih (bukan IHSG: indeks hanya dilihat
 /// di Utama, dan bila IHSG terpilih halaman ini menampilkan penjelasan): kolom "Cari kode"
 /// dan tab cepat, chart besar dengan Bollinger, panel Teknikal (10 baris),
-/// Broker summary (Semua/Asing), lalu baris kedua: Berita, ML riwayat
-/// prediksi, dan Broker net 10 hari.
+/// Broker summary (Semua/Asing), lalu bilah tab Broker, Analisa, dan
+/// Fundamental ([BilahTabDetail], [AreaTabDetail]).
 ///
 /// Rute `/detail` memakai saham terpilih (global, sama dengan Utama dan bar
 /// perintah), bukan `/detail/:kode`, supaya semua halaman tetap mengikuti satu
 /// saham terpilih (PUTUSAN P6).
-class LayarDetail extends ConsumerWidget {
+///
+/// Saham terpilih awal aplikasi adalah IHSG, yang tidak punya Detail. Saat
+/// layar ini dibuka dengan IHSG terpilih, saham pertama di watchlist Detail
+/// (urutan teratas: ber-B dulu, lalu abjad) dipilih otomatis, SEKALI per
+/// pembukaan. Memilih IHSG lagi dari kolom Cari kode tidak dibatalkan.
+class LayarDetail extends ConsumerStatefulWidget {
   /// Membuat layar Detail.
   const LayarDetail({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LayarDetail> createState() => _LayarDetailState();
+}
+
+class _LayarDetailState extends ConsumerState<LayarDetail> {
+  bool _sudahMemilihAwal = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual<AsyncValue<List<BarisUniverse>>>(
+      daftarUniverseProvider,
+      (_, baru) => _pilihAwal(baru),
+      fireImmediately: true,
+    );
+  }
+
+  /// Memilih saham teratas bila IHSG masih terpilih dan daftar sudah terbaca.
+  /// Dijalankan setelah frame supaya tidak mengubah state saat membangun.
+  void _pilihAwal(AsyncValue<List<BarisUniverse>> daftar) {
+    if (_sudahMemilihAwal) return;
+    final isi = daftar.value;
+    if (isi == null) return; // masih memuat atau gagal: penjelasan tetap tampil
+    _sudahMemilihAwal = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (isIndeks(ref.read(sahamTerpilihProvider)) && isi.isNotEmpty) {
+        ref.read(sahamTerpilihProvider.notifier).pilih(isi.first.kode);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final kode = ref.watch(sahamTerpilihProvider);
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
+    final terbuka = ref.watch(watchlistTerbukaProvider);
     const j = UkuranDetail.jarak;
     if (isIndeks(kode)) {
       return const Padding(
@@ -79,38 +114,53 @@ class LayarDetail extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(child: BarCariKode()),
-              if (kDebugMode && sample) ...[
-                const SizedBox(width: 12),
-                const PemilihKeadaanBroker(),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          const SizedBox(
+          if (kDebugMode && sample) ...const [
+            Align(
+              alignment: Alignment.centerRight,
+              child: PemilihKeadaanBroker(),
+            ),
+            SizedBox(height: 8),
+          ],
+          SizedBox(
             height: UkuranDetail.tinggiBaris1,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (terbuka) ...const [
+                  SizedBox(
+                    width: lebarWatchlistDetail,
+                    child: PanelWatchlistDetail(),
+                  ),
+                  SizedBox(width: j),
+                ],
                 Expanded(
                   child: PanelChart(
                     tinggiChart: UkuranDetail.tinggiChart,
                     denganBollinger: true,
+                    denganZoom: true,
+                    // Watchlist terbuka tidak mengecilkan candle: plot
+                    // menyempit, jadi hari yang terlihat berkurang (4d).
+                    selisihLebarPenuh:
+                        terbuka ? lebarWatchlistDetail + j : 0,
+                    tombolAwalJudul: ZyButton(
+                      label: terbuka ? '< Watchlist' : '> Watchlist',
+                      besar: true,
+                      semanticLabel: terbuka
+                          ? 'Sembunyikan watchlist'
+                          : 'Tampilkan watchlist',
+                      onPressed: () => ref
+                          .read(watchlistTerbukaProvider.notifier)
+                          .balik(),
+                    ),
                   ),
                 ),
-                SizedBox(width: j),
-                SizedBox(
+                const SizedBox(width: j),
+                const SizedBox(
                   width: UkuranDetail.lebarKolomKanan,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(
-                        height: tinggiPanelTeknikalDetail,
-                        child: PanelTeknikalDetail(),
-                      ),
+                      PanelTeknikalDetail(),
                       SizedBox(height: j),
                       Expanded(child: PanelBrokerSummary()),
                     ],
@@ -120,25 +170,9 @@ class LayarDetail extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: j),
-          const SizedBox(
-            height: UkuranDetail.tinggiBaris2,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: PanelBerita()),
-                SizedBox(width: j),
-                SizedBox(
-                  width: UkuranDetail.lebarPanelBawah,
-                  child: PanelMlRiwayat(),
-                ),
-                SizedBox(width: j),
-                SizedBox(
-                  width: UkuranDetail.lebarPanelBawah,
-                  child: PanelBrokerNet10(),
-                ),
-              ],
-            ),
-          ),
+          const BilahTabDetail(),
+          const SizedBox(height: j),
+          const AreaTabDetail(),
         ],
       ),
     );

@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/perubahan.dart';
 import '../../../core/idx/kode_saham.dart';
+import '../../../core/indikator/sr_fibo.dart';
 import '../../../core/teknikal/ringkasan_teknikal.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/tema/zy_colors.dart';
@@ -241,6 +242,37 @@ SelTeknikal selResist(String kode, RingkasanTeknikal? r) {
   return SelTeknikal(
     teks: formatHargaKode(kode, t),
     kata: 'tertinggi ${ButuhBar.n20} bar',
+    warna: ZyColors.text,
+  );
+}
+
+/// Stoch RSI %K / %D (14, 14, 3, 3), skala 0 sampai 100. Merah di atas 80
+/// (jenuh beli) dan hijau di bawah 20 (jenuh jual), SELALU dengan kata
+/// (aturan f). Salah satu nilai null: "-".
+SelTeknikal selStochRsi(double? k, double? d) {
+  if (k == null || d == null) {
+    return const SelTeknikal.kosong('butuh data Stoch RSI');
+  }
+  final (kata, warna) = k > 80
+      ? ('jenuh beli', ZyColors.down)
+      : k < 20
+      ? ('jenuh jual', ZyColors.up)
+      : ('netral', ZyColors.text);
+  return SelTeknikal(
+    teks: '${formatDesimal(k, 1)} / ${formatDesimal(d, 1)}',
+    kata: kata,
+    warna: warna,
+  );
+}
+
+/// Support dan resist pivot terdekat dari harga acuan (N2). Sisi yang tidak
+/// ada ditulis "-" (bukan 0).
+SelTeknikal selSrTerdekat(String kode, HasilSr? sr) {
+  if (sr == null) return const SelTeknikal.kosong('butuh riwayat bar');
+  String sisi(List<LevelSr> l) =>
+      l.isEmpty ? teksKosong : formatHargaKode(kode, l.first.harga);
+  return SelTeknikal(
+    teks: '${sisi(sr.support)} / ${sisi(sr.resist)}',
     warna: ZyColors.text,
   );
 }

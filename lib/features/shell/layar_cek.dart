@@ -47,7 +47,7 @@ class LayarCek extends ConsumerWidget {
                     ZyButton(
                       label: 'Kembali',
                       kecil: true,
-                      onPressed: () => context.go(rutUtama),
+                      onPressed: () => context.go(rutOrbit),
                     ),
                   ],
                 ),

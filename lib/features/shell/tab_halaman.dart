@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../ui/komponen/zy_focusable.dart';
-import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import 'kontrol_zoom.dart';
 import 'rute.dart';
 
-/// Tab halaman 30 px: Utama, Detail saham, Analisa swing, Berita, Fundamental
-/// (nonaktif, DITUNDA).
+/// Tab halaman 30 px: Orbit, IHSG, Detail saham, Analisa swing, Berita,
+/// Fundamental (diaktifkan 25 Nov 2026), Teknikal (edukasi, PUTUSAN K3
+/// 27 Nov 2026).
 class TabHalaman extends StatelessWidget {
   /// Membuat tab halaman. [lokasi] adalah rute yang sedang aktif.
   const TabHalaman({required this.lokasi, super.key});
@@ -30,12 +31,23 @@ class TabHalaman extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _Tab(label: 'Utama', rute: rutUtama, aktif: lokasi == rutUtama),
+          _Tab(label: 'Orbit', rute: rutOrbit, aktif: lokasi == rutOrbit),
+          _Tab(label: 'IHSG', rute: rutIhsg, aktif: lokasi == rutIhsg),
           _Tab(label: 'Detail saham', rute: rutDetail, aktif: lokasi == rutDetail),
           _Tab(label: 'Analisa swing', rute: rutSwing, aktif: lokasi == rutSwing),
           _Tab(label: 'Berita', rute: rutBerita, aktif: lokasi == rutBerita),
-          const _TabNonaktif(label: 'Fundamental', tag: 'DITUNDA'),
+          _Tab(
+            label: 'Fundamental',
+            rute: rutFundamental,
+            aktif: lokasi == rutFundamental,
+          ),
+          _Tab(
+            label: 'Teknikal',
+            rute: rutTeknikal,
+            aktif: lokasi == rutTeknikal,
+          ),
           const Spacer(),
+          const KontrolZoom(),
         ],
       ),
     );
@@ -43,7 +55,11 @@ class TabHalaman extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.rute, required this.aktif});
+  const _Tab({
+    required this.label,
+    required this.rute,
+    required this.aktif,
+  });
 
   final String label;
   final String rute;
@@ -74,32 +90,6 @@ class _Tab extends StatelessWidget {
             color: aktif ? ZyColors.text : ZyColors.dim,
             fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Tab yang tidak bisa dibuka, dengan tag teks (bukan hanya warna redup).
-class _TabNonaktif extends StatelessWidget {
-  const _TabNonaktif({required this.label, required this.tag});
-
-  final String label;
-  final String tag;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: '$label, nonaktif, $tag',
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            Text(label, style: ZyText.isiTabel.copyWith(color: ZyColors.mute)),
-            const SizedBox(width: 6),
-            ZyTag(ZyTagVarian.info, label: tag),
-          ],
         ),
       ),
     );

@@ -49,13 +49,13 @@
       "rule_version": "ml-logit-ta-tb10-2026-11-01", "created_at": "2026-11-17T13:01:00+00:00"
     }
   ],
-  "market_news": [
+  "news_item": [
     {
-      "id": 1, "url": "https://contoh.invalid/a", "title": "Judul A", "source": "CNBC RSS",
-      "published_at": "2026-11-17T01:00:00+00:00", "query": "IHSG", "sentiment": "0.4", "pos_hits": 3, "neg_hits": "1",
-      "topics": ["bank", "suku bunga"], "fetched_at": "2026-11-17T02:00:00+00:00"
+      "id": 1, "url": "https://contoh.invalid/a", "title": "Judul A", "source": "CNBC Indonesia",
+      "published_at": "2026-11-17T01:00:00+00:00", "snippet": "Cuplikan A", "fetched_at": "2026-11-17T02:00:00+00:00",
+      "sentiment_label": "Positif", "sentiment_score": "0.4", "summary_ai": "Ringkasan A", "model": "model-x", "prompt_version": "v1-2026-11-21"
     },
-    {"id": 2, "url": "https://contoh.invalid/b", "title": "Judul B", "topics": "energi", "sentiment": null},
-    {"id": 3, "url": "https://contoh.invalid/c", "title": "Judul C", "topics": null}
+    {"id": 2, "url": "https://contoh.invalid/b", "title": "Judul B", "source": "Kontan", "sentiment_label": "bingung", "sentiment_score": null},
+    {"id": 3, "url": "https://contoh.invalid/c", "title": "Judul C", "sentiment_label": null}
   ]
 }

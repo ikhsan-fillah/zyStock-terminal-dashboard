@@ -9,7 +9,7 @@ import 'package:zystock/data/models/ml_model_info.dart';
 import 'package:zystock/data/models/ml_prediction.dart';
 import 'package:zystock/data/repositories/ml_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/utama/ml/bar_pendorong.dart';
 import 'package:zystock/features/utama/ml/panel_ml.dart';
 import 'package:zystock/features/utama/ml/tabel_riwayat.dart';
@@ -100,6 +100,11 @@ class _RepoMl implements MlRepository {
   Future<List<MlPrediction>> prediksiSelesai(String modelVersion,
           {int batas = 5000}) async =>
       (selesai_ ?? () async => _selesai(10, 9))();
+
+  @override
+  Future<List<MlPrediction>> prediksiKalibrasi(String modelVersion,
+          {int batas = 5000}) async =>
+      const [];
 
   @override
   Future<List<MlCycle>> siklus(String ticker) async => const [];

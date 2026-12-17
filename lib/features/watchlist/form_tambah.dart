@@ -6,7 +6,7 @@ import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import 'tambah_watchlist.dart';
 
@@ -15,7 +15,14 @@ import 'tambah_watchlist.dart';
 /// berhasil, daftar dimuat ulang, saham baru dipilih, dan [onSelesai] dipanggil.
 class FormTambahWatchlist extends ConsumerStatefulWidget {
   /// Membuat form. [onSelesai] menutup form (berhasil atau dibatalkan).
-  const FormTambahWatchlist({required this.onSelesai, super.key});
+  const FormTambahWatchlist({
+    required this.onSelesai,
+    this.syaratRiwayatCukup = false,
+    super.key,
+  });
+
+  /// Detail (N4): kode yang masih backfill ditolak.
+  final bool syaratRiwayatCukup;
 
   /// Dipanggil saat form harus ditutup.
   final VoidCallback onSelesai;
@@ -51,6 +58,7 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
         aktif: aktif,
         harga: harga,
         watchlist: watchlist,
+        syaratRiwayatCukup: widget.syaratRiwayatCukup,
       );
       if (!mounted) return;
       switch (hasil) {

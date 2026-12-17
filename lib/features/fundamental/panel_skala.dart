@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+
+import '../../core/format/format_angka.dart';
+import '../../core/fundamental/fundamental_calc.dart';
+import '../../core/fundamental/fundamental_format.dart';
+import '../../core/fundamental/fundamental_tampilan.dart';
+import '../../core/status/freshness_status.dart';
+import '../../data/models/fundamental_models.dart';
+import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_text.dart';
+import 'panel_status_fundamental.dart';
+
+/// Panel skala penanda PER, PBV, ROE, DER. Hanya posisi, tanpa penilaian.
+class PanelSkala extends StatelessWidget {
+  /// Membuat panel.
+  const PanelSkala({
+    required this.status,
+    required this.snapshot,
+    required this.harga,
+    super.key,
+  });
+
+  /// Status Keystats.
+  final FreshnessStatus status;
+
+  /// Keystats terbaru.
+  final FundamentalSnapshot? snapshot;
+
+  /// Harga acuan.
+  final HargaAcuan? harga;
+
+  @override
+  Widget build(BuildContext context) {
+    return PanelStatusFundamental(
+      judul: 'Posisi pada skala',
+      status: status,
+      kosong: 'Tidak ada penanda yang digambar.',
+      builder: (context) {
+        final per = hitungPer(harga?.close, snapshot?.epsTtm);
+        final pbv = hitungPbv(harga?.close, snapshot?.nilaiBukuPerSaham);
+        final r = rentangSkala;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Skala('PER (TTM)', per, teksRasio(per), r.per, teksRasio),
+            _Skala('PBV', pbv, teksRasio(pbv), r.pbv, teksRasio),
+            _Skala(
+              'ROE (TTM)',
+              snapshot?.roeTtm,
+              teksPersenPecahan(snapshot?.roeTtm),
+              r.roe,
+              (v) => v == null ? teksKosong : '${formatInt(v * 100)}%',
+            ),
+            _Skala(
+              'DER',
+              snapshot?.der,
+              teksRasio(snapshot?.der),
+              r.der,
+              teksRasio,
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Rentang tampilan (USULAN), bukan penilaian.',
+              style: ZyText.catatan,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Skala extends StatelessWidget {
+  const _Skala(
+    this.label,
+    this.nilai,
+    this.teks,
+    this.rentang,
+    this.teksUjung,
+  );
+
+  final String label;
+  final double? nilai;
+  final String teks;
+  final ({double min, double maks}) rentang;
+  final String Function(double?) teksUjung;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = posisiSkala(nilai, rentang);
+    final luar = switch (p?.luar) {
+      -1 => ' · di bawah rentang',
+      1 => ' · di atas rentang',
+      _ => '',
+    };
+    return Semantics(
+      container: true,
+      label: '$label: $teks$luar',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Text(label, style: ZyText.isiTabel),
+                const Spacer(),
+                Text('$teks$luar', style: ZyText.isiTabelAngka),
+              ],
+            ),
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 10,
+              child: LayoutBuilder(
+                builder: (context, batas) => Stack(
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 4,
+                      height: 2,
+                      child: Container(color: ZyColors.lineControl),
+                    ),
+                    if (p != null)
+                      Positioned(
+                        key: ValueKey('penanda-$label'),
+                        left: p.posisi * (batas.maxWidth - 4),
+                        top: 0,
+                        width: 4,
+                        height: 10,
+                        child: Container(color: ZyColors.text),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Text(teksUjung(rentang.min), style: ZyText.catatan),
+                const Spacer(),
+                Text(teksUjung(rentang.maks), style: ZyText.catatan),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

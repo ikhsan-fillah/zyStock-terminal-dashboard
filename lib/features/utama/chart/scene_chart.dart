@@ -4,6 +4,8 @@ import 'dart:ui' show Size;
 import '../../../core/chart/peta_koordinat.dart';
 import '../../../core/chart/rentang_chart.dart';
 import '../../../core/chart/tata_letak_chart.dart';
+import '../../../core/indikator/gap_harga.dart';
+import '../../../core/indikator/sr_fibo.dart';
 import 'data_chart.dart';
 
 /// Lebar kolom label harga di kanan plot (artboard: 64 px).
@@ -11,6 +13,18 @@ const double lebarSumbuHarga = 64;
 
 /// Jumlah garis grid harga.
 const int barisGridHarga = 6;
+
+/// Banyak level S/R per sisi di chart (PUTUSAN Ikhsan, 23 Nov 2026). Tiga
+/// terdekat selalu ada; dua lagi ikut bila jendela zoom out memuatnya. Detail
+/// dan Orbit tetap memakai bawaan 3.
+const int maksLevelSrChart = 5;
+
+/// Banyak gap per sisi harga yang digambar di chart (USULAN v3b: lebih longgar
+/// daripada prompt, yang hanya memakai 3 di bawah dan 2 di atas).
+const int maksGapDibawahChart = 5;
+
+/// Lihat [maksGapDibawahChart]; sisi atas harga.
+const int maksGapDiatasChart = 3;
 
 /// Satu jendela chart yang siap digambar: data, potongan bar, tata letak, dan
 /// semua objek peta koordinat. Painter DAN hit-test hover memakai objek ini
@@ -32,6 +46,9 @@ class SceneChart {
     required this.petaRsi,
     required this.petaMacd,
     required this.maksVolume,
+    required this.sr,
+    required this.fibo,
+    required this.gap,
   });
 
   /// Membuat scene untuk [data] pada [rentang] dan [ukuran] kanvas.
@@ -40,8 +57,23 @@ class SceneChart {
     required RentangChart rentang,
     required KonfigChart konfig,
     required Size ukuran,
+    int? jumlahBar,
+    int geser = 0,
+    List<double> ikutRentang = const [],
   }) {
-    final j = rentang.jendela(data.jumlah);
+    // [jumlahBar] (zoom Detail, N3) menggantikan [rentang] bila diisi. [geser]
+    // (chart HP) = banyak bar terbaru yang disembunyikan di kanan, hanya
+    // berlaku bersama [jumlahBar].
+    final akhirJendela = math.max<int>(
+      0,
+      data.jumlah - math.max<int>(0, geser),
+    );
+    final j = jumlahBar == null
+        ? rentang.jendela(data.jumlah)
+        : (
+            awal: math.max(0, akhirJendela - jumlahBar),
+            jumlah: math.min(jumlahBar, akhirJendela),
+          );
     final lebarPlot = math.max(0.0, ukuran.width - lebarSumbuHarga);
     final tata = TataLetakChart.hitung(
       tinggi: ukuran.height,
@@ -88,6 +120,12 @@ class SceneChart {
     if (j.jumlah == 0) {
       tinggi = 1;
       rendah = 0;
+    } else {
+      // Garis tambahan (level swing di HP) yang harus ikut terlihat.
+      for (final v in ikutRentang) {
+        if (v > tinggi) tinggi = v;
+        if (v < rendah) rendah = v;
+      }
     }
 
     final petaHarga = PetaHarga.dengan(
@@ -96,6 +134,55 @@ class SceneChart {
       tertinggi: tinggi,
       terendah: rendah,
     );
+    // S/R dan Fibo dihitung dari jendela yang terlihat (USULAN, 23 Nov 2026:
+    // S/R mengikuti zoom seperti Fibo). Acuan = close bar terakhir jendela.
+    HasilSr? sr;
+    HasilFibo? fibo;
+    if (j.jumlah > 0 && (konfig.sr || konfig.fibo)) {
+      final tinggiBar = [for (final b in data.bar) b.high!];
+      final rendahBar = [for (final b in data.bar) b.low!];
+      if (konfig.sr) {
+        final akhir = j.awal + j.jumlah;
+        sr = hitungSupportResist(
+          tinggiBar.sublist(j.awal, akhir),
+          rendahBar.sublist(j.awal, akhir),
+          data.bar[akhir - 1].close,
+          riwayat: j.jumlah,
+          maksLevel: maksLevelSrChart,
+          sertakanRentang: true,
+        );
+      }
+      if (konfig.fibo) {
+        fibo = hitungFibo(
+          tinggiBar.sublist(j.awal, j.awal + j.jumlah),
+          rendahBar.sublist(j.awal, j.awal + j.jumlah),
+          riwayat: j.jumlah,
+        );
+      }
+    }
+    // Gap yang belum tertutup SAMPAI bar terakhir jendela. Bila jendela
+    // berhenti sebelum bar terakhir data (geser), gap dihitung ulang dari bar
+    // sampai ujung jendela supaya tidak memakai masa depan.
+    List<GapHarga>? gap;
+    if (j.jumlah > 0 && konfig.gap) {
+      final akhir = j.awal + j.jumlah;
+      final semua = akhir == data.jumlah
+          ? data.gap
+          : cariGapHarga(
+              tanggal: [for (final b in data.bar.take(akhir)) b.tradeDate],
+              buka: [for (final b in data.bar.take(akhir)) b.open!],
+              tinggi: [for (final b in data.bar.take(akhir)) b.high!],
+              rendah: [for (final b in data.bar.take(akhir)) b.low!],
+              tutup: [for (final b in data.bar.take(akhir)) b.close!],
+            );
+      final pilihan = pilihGapTerdekat(
+        semua,
+        data.bar[akhir - 1].close!,
+        maksDibawah: maksGapDibawahChart,
+        maksDiatas: maksGapDiatasChart,
+      );
+      gap = [...pilihan.dibawah, ...pilihan.diatas];
+    }
     final areaRsi = tata.rsi;
     final areaMacd = tata.macd;
     return SceneChart._(
@@ -124,6 +211,9 @@ class SceneChart {
               maksMutlak: maksMacd,
             ),
       maksVolume: maksVolume,
+      sr: sr,
+      fibo: fibo,
+      gap: gap,
     );
   }
 
@@ -163,6 +253,17 @@ class SceneChart {
   /// Volume terbesar di jendela, dalam lembar. Nol bila tidak ada.
   final int maksVolume;
 
+  /// Support dan resist pivot (riwayat penuh); null bila S/R mati.
+  final HasilSr? sr;
+
+  /// Fibonacci atas jendela terlihat; indeks bar RELATIF jendela. Null bila
+  /// mati atau tidak ada gerakan.
+  final HasilFibo? fibo;
+
+  /// Gap terdekat yang belum tertutup (indeks di [data], bukan relatif
+  /// jendela); null bila tombol Gap mati.
+  final List<GapHarga>? gap;
+
   /// Indeks di [data] untuk indeks jendela [i].
   int global(int i) => awal + i;
 
@@ -180,7 +281,9 @@ class SceneChart {
       other.awal == awal &&
       other.jumlah == jumlah &&
       other.konfig == konfig &&
-      other.ukuran == ukuran;
+      other.ukuran == ukuran &&
+      other.petaHarga.tertinggi == petaHarga.tertinggi &&
+      other.petaHarga.terendah == petaHarga.terendah;
 
   @override
   int get hashCode =>

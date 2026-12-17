@@ -8,6 +8,10 @@ import 'auth_repository.dart';
 /// Mengelompokkan galat saat login ke [GalatLogin]. Hanya memeriksa jenis dan
 /// kode galat, tidak pernah membaca atau mencetak pesan/kredensial.
 GalatLogin klasifikasiGalatLogin(Object galat) {
+  // `gotrue` mengisi kode status hanya bila server menjawab 500 ke atas.
+  if (galat is AuthRetryableFetchException && galat.statusCode != null) {
+    return GalatLogin.serverBermasalah;
+  }
   if (galat is AuthRetryableFetchException ||
       galat is SocketException ||
       galat is TimeoutException) {
@@ -62,6 +66,20 @@ class AuthRepositoryLive implements AuthRepository {
     } on AuthException {
       // Gagal menghubungi server saat keluar: sesi tetap ada dan pengguna
       // bisa mengulang. Tidak dicatat.
+    }
+  }
+
+  @override
+  Future<SesiPengguna?> segarkanSesi() async {
+    // G6: tanpa sesi tersimpan tidak ada yang disegarkan.
+    if (_klien.auth.currentSession == null) return null;
+    try {
+      final respons = await _klien.auth.refreshSession();
+      return _petakan(respons.session ?? _klien.auth.currentSession);
+    } catch (_) {
+      // Sengaja tidak dicatat: pesan galat bisa memuat token. Pemanggil hanya
+      // perlu tahu sesi tidak valid.
+      return null;
     }
   }
 }

@@ -63,6 +63,18 @@ abstract final class ZyColors {
   /// TP2 (hijau muda) di donat swing.
   static const Color tp2 = Color(0xFFA8F0CF);
 
+  /// Garis support (S/R pivot) di chart Detail.
+  static const Color supportSr = Color(0xFF4FD1C5);
+
+  /// Garis resistance (S/R pivot) di chart Detail.
+  static const Color resistSr = Color(0xFFFF9F7A);
+
+  /// Level Fibonacci kunci (38,2% dan 61,8%).
+  static const Color fiboKunci = Color(0xFFE6C15A);
+
+  /// Level Fibonacci lain.
+  static const Color fiboBiasa = Color(0xFFB59B4A);
+
   // Tag: pasangan latar dan teks.
   /// Tag segar: latar.
   static const Color tagSegarBg = Color(0xFF10281D);
@@ -100,6 +112,16 @@ abstract final class ZyColors {
   /// Tag teknikal: teks.
   static const Color tagTeknikalFg = Color(0xFF5AAEFF);
 
+  // Kotak "Batal bila".
+  /// Latar kotak "Batal bila" (merah gelap).
+  static const Color batalBg = Color(0xFF160D0F);
+
+  /// Garis kotak "Batal bila".
+  static const Color batalGaris = Color(0xFF4A2024);
+
+  /// Teks isi kotak "Batal bila".
+  static const Color batalTeks = Color(0xFFE3C4C6);
+
   // Peringatan jujur.
   /// Kotak peringatan jujur: latar.
   static const Color warnBoxBg = Color(0xFF2A2410);
@@ -116,4 +138,73 @@ abstract final class ZyColors {
 
   /// Batang turun redup.
   static const Color volDown = Color(0xFF8F4343);
+
+  // Panel statistik Berita (kanvas Berita).
+  /// Segmen netral pada bar sentimen per saham.
+  static const Color beritaNetral = Color(0xFF6E7F95);
+
+  /// Batang berita per hari (selain hari terbaru).
+  static const Color beritaBatang = Color(0xFF3B4B5E);
+
+  // Broker flow (USULAN, docs/fase2 implementasi-tab-broker 5.5).
+  /// Garis kelompok Big.
+  static const Color flowBig = accent;
+
+  /// Garis kelompok Ritel.
+  static const Color flowRitel = warn;
+
+  /// Palet garis broker, urut. Dipakai indeks bebas terkecil.
+  static const List<Color> flowPalet = [
+    Color(0xFF4FD1C5),
+    Color(0xFFB49CFF),
+    Color(0xFFFF7AB6),
+    Color(0xFFA3E635),
+    Color(0xFFE5E7EB),
+    Color(0xFFC08457),
+    Color(0xFF9CA3AF),
+    Color(0xFFD946EF),
+  ];
+
+  // Fundamental (kanvas Detail 25 Nov, USULAN).
+  /// Batang pendapatan.
+  static const Color fundPendapatan = beritaNetral;
+
+  /// Batang laba bersih.
+  static const Color fundLaba = accent;
+
+  /// Batang rugi (angkanya juga bertanda minus).
+  static const Color fundRugi = down;
+
+  /// Warna irisan pemegang saham, berputar.
+  static const List<Color> donatPemegang = [accent, supportSr, ml, warn];
+
+  /// Irisan "Publik lainnya".
+  static const Color donatSisa = beritaBatang;
+
+  // Tab Orbit (kanvas 3D, 1c).
+  /// Latar kanvas Orbit.
+  static const Color orbitLatar = Color(0xFF05080C);
+
+  /// Pusat gradien radial latar Orbit.
+  static const Color orbitLatarTengah = Color(0xFF0E1722);
+
+  /// Panel kaca gelap yang melayang di atas kanvas Orbit (rgba 12,18,26,.82).
+  static const Color orbitKaca = Color(0xD10C121A);
+
+  /// Warna cincin sektor (11 sektor IDX-IC, urut A sampai K). Bukan warna naik
+  /// atau turun: cincin tipis hanya penanda gugus, nama sektor selalu ada.
+  static const List<Color> sektorOrbit = [
+    Color(0xFFF2994A),
+    Color(0xFFD4B483),
+    Color(0xFF8FA3BF),
+    Color(0xFF9BD36B),
+    Color(0xFFE58BC2),
+    Color(0xFF56CCF2),
+    Color(0xFF5AAEFF),
+    Color(0xFFB49CFF),
+    Color(0xFF4FD1C5),
+    Color(0xFFF2C94C),
+    Color(0xFFC77DFF),
+    Color(0xFF93A1B3),
+  ];
 }

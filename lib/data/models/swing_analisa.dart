@@ -1,23 +1,24 @@
 /// Hasil analisa swing.
 ///
-/// Seluruhnya PERLU SKEMA (Q6): `analysis_result` tidak punya kolom entry, SL,
-/// TP1, TP2, keyakinan, atau hasil. Hanya dipakai oleh implementasi contoh
-/// sampai skemanya diputuskan di thread ML (lihat `docs/permintaan-skema.md`
-/// B1).
+/// Dibaca dari tabel `swing_analisa` (skema B1, `docs/permintaan-skema.md`).
 library;
 
 import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/rencana_level.dart';
 
 export '../../core/swing/istilah_swing.dart'
-    show ArgumenSwing, BiasSwing, HasilSwing, SumberArgumen;
+    show ArahSwing, ArgumenSwing, BiasSwing, HasilSwing, SumberArgumen;
 
-/// Satu analisa swing (PERLU SKEMA, Q6).
+/// Satu analisa swing.
 class SwingAnalisa {
   /// Membuat analisa swing.
   const SwingAnalisa({
     required this.ticker,
     required this.tanggal,
+    this.id,
+    this.arah,
+    this.levelBatal,
+    this.menggantikanId,
     this.bias,
     this.zonaBawah,
     this.zonaAtas,
@@ -28,16 +29,31 @@ class SwingAnalisa {
     this.argumen = const [],
     this.syaratBatal,
     this.hasil,
+    this.ruleVersion,
   }) : assert(
-          keyakinan == null || (keyakinan >= 1 && keyakinan <= 5),
-          'keyakinan 1 sampai 5',
-        );
+         keyakinan == null || (keyakinan >= 1 && keyakinan <= 5),
+         'keyakinan 1 sampai 5',
+       );
 
   /// Kode saham.
   final String ticker;
 
   /// Tanggal penutupan acuan analisa.
   final DateTime tanggal;
+
+  /// Id baris `swing_analisa` (kunci `swing_status.swing_id`). Null untuk
+  /// analisa tanpa id (mis. simulasi). Bukan bagian dari [kunci].
+  final String? id;
+
+  /// Arah tren (kolom `arah`). Null bila tidak tercatat.
+  final ArahSwing? arah;
+
+  /// Level penutupan yang membatalkan analisa sebelum entry (`level_batal`).
+  /// Null bila syarat batal tidak berbentuk angka.
+  final double? levelBatal;
+
+  /// Id analisa lama yang digantikan baris ini (`menggantikan_id`).
+  final String? menggantikanId;
 
   /// Bias.
   final BiasSwing? bias;
@@ -83,6 +99,17 @@ class SwingAnalisa {
     return RencanaLevel(zonaBawah: a, zonaAtas: b, sl: s, tp1: t1, tp2: t2);
   }
 
-  /// Kunci unik analisa ini di memori: kode dan tanggal (ISO).
-  String get kunci => '$ticker|${tanggal.toIso8601String().substring(0, 10)}';
+  /// Penanda versi aturan (`rule_version`), mis. nilai `ruleVersionAnalisaB` untuk
+  /// analisa otomatis versi B. Null bila tidak tercatat (cache lama, data
+  /// contoh, simulasi).
+  final String? ruleVersion;
+
+  /// Kunci unik analisa ini di memori: kode, tanggal (ISO), dan
+  /// [ruleVersion] (null menjadi teks kosong). USULAN (laporan-b0 pertanyaan
+  /// 4, belum disetujui Ikhsan): `rule_version` ikut kunci supaya baris
+  /// analisa B tampil berdampingan dengan baris versi lain pada tanggal yang
+  /// sama, tidak saling menyembunyikan.
+  String get kunci =>
+      '$ticker|${tanggal.toIso8601String().substring(0, 10)}|'
+      '${ruleVersion ?? ''}';
 }

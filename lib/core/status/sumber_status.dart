@@ -2,8 +2,8 @@
 /// Claude) untuk bar status. Murni Dart.
 ///
 /// Semua fungsi di sini USULAN sampai Ikhsan menyetujui (keputusan-implementasi
-/// bagian 3). Kalender libur BEI belum ada (PERLU DICEK): "hari bursa" berarti
-/// Senin sampai Jumat, jadi libur bursa tidak diperhitungkan.
+/// bagian 3). "Hari bursa" berarti Senin sampai Jumat yang bukan libur bursa;
+/// kalender libur BEI tercatat untuk 2026 saja (`core/berita/libur_bursa.dart`).
 library;
 
 import '../berita/hari_bursa.dart';
@@ -57,13 +57,37 @@ String teksTertinggal(int hari) => 'tertinggal $hari hari bursa';
 /// Hari bursa terakhir yang SEHARUSNYA sudah punya data pada [sekarang]
 /// (instan; dikonversi ke WIB): hari ini bila hari kerja dan jam WIB sudah
 /// mencapai [jamBatasCronWib]; selain itu hari kerja terakhir sebelum hari ini.
-/// Akhir pekan tidak pernah jadi hari bursa. Libur BEI tidak diperhitungkan.
+/// Akhir pekan dan libur BEI (kalender 2026) tidak pernah jadi hari bursa.
 DateTime hariBursaSeharusnya(DateTime sekarang) {
   final wib = sekarang.toUtc().add(const Duration(hours: 7));
   final hariIni = DateTime.utc(wib.year, wib.month, wib.day);
   if (hariKerja(hariIni) && wib.hour >= jamBatasCronWib) return hariIni;
   return hariKerjaTerakhir(hariIni.subtract(const Duration(days: 1)));
 }
+
+/// Apakah `ref_date` yang dipegang boleh dijadikan acuan: baris kesegarannya
+/// baru diambil dari server HARI INI (tanggal WIB sama dengan [sekarang]) dan
+/// pengambilan terakhirnya tidak gagal. `ref_date` dari cache lama (mis. HP
+/// tanpa jaringan dua hari) bukan bukti bahwa tidak ada data yang tertinggal.
+bool refDateTerpercaya({
+  required DateTime sekarang,
+  required DateTime? diambil,
+  required bool gagal,
+}) =>
+    !gagal && diambil != null && tanggalWib(diambil) == tanggalWib(sekarang);
+
+/// Hari bursa yang dijadikan acuan "seharusnya sudah ada" (REV5, 9 Des 2026):
+/// `ref_date` dari server bila ada dan [terpercaya] (lihat
+/// [refDateTerpercaya]), sebab itu tanggal bursa terakhir yang benar-benar
+/// punya data; libur yang belum ada di kalender app tidak dianggap tertinggal.
+/// Selain itu [hariBursaSeharusnya] dari jam HP sebagai cadangan.
+DateTime acuanHariBursa(
+  DateTime sekarang,
+  DateTime? refDate, {
+  bool terpercaya = true,
+}) => refDate == null || !terpercaya
+    ? hariBursaSeharusnya(sekarang)
+    : DateTime.utc(refDate.year, refDate.month, refDate.day);
 
 /// Status sumber Harga untuk satu saham.
 ///
@@ -194,6 +218,61 @@ SumberStatus statusAnalisa({
     tanggalData: terakhir,
     keterangan: ket,
   );
+}
+
+/// Status sumber "Status swing" (evaluasi sentuhan malam hari, USULAN 3 Des
+/// 2026). Memakai enum status data yang sudah ada (aturan e):
+/// - tabel terbaca tetapi tanpa baris ([adaBaris] false): kosong;
+/// - evaluasi terbaru ([dievaluasiTerakhir], instan) sudah mencakup hari bursa
+///   terakhir ([acuan]): segar;
+/// - tertinggal satu hari bursa: sebagian; lebih dari itu: basi.
+/// Hari bursa dihitung dengan kalender hari bursa yang sudah ada
+/// ([selisihHariBursa]). [acuan] belum diketahui atau tanggal evaluasi tidak
+/// ada: sebagian (ada data, kesegarannya belum bisa dinilai).
+SumberStatus statusSwing({
+  required bool adaBaris,
+  required DateTime? dievaluasiTerakhir,
+  required DateTime? acuan,
+}) {
+  if (!adaBaris) {
+    return const SumberStatus(
+      status: FreshnessStatus.kosong,
+      keterangan: 'kosong',
+    );
+  }
+  if (dievaluasiTerakhir == null) {
+    return const SumberStatus(
+      status: FreshnessStatus.sebagian,
+      keterangan: 'tanggal evaluasi belum ada',
+    );
+  }
+  final tanggal = tanggalWib(dievaluasiTerakhir);
+  final tgl = tanggalSingkat(tanggal);
+  if (acuan == null) {
+    return SumberStatus(
+      status: FreshnessStatus.sebagian,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl · acuan belum ada',
+    );
+  }
+  final tertinggal = selisihHariBursa(tanggal, acuan);
+  return switch (tertinggal) {
+    0 => SumberStatus(
+      status: FreshnessStatus.segar,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl',
+    ),
+    1 => SumberStatus(
+      status: FreshnessStatus.sebagian,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl · ${teksTertinggal(1)}',
+    ),
+    _ => SumberStatus(
+      status: FreshnessStatus.basi,
+      tanggalData: tanggal,
+      keterangan: 'dievaluasi $tgl · ${teksTertinggal(tertinggal)}',
+    ),
+  };
 }
 
 /// Keterangan generik untuk sumber yang statusnya sudah ditentukan di tempat

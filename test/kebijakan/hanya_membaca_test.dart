@@ -18,12 +18,28 @@ import 'package:flutter_test/flutter_test.dart';
 /// `.insert(` dan `.update(`, tetapi HANYA pada tabel `watchlist` (literal
 /// `'watchlist'` atau `WatchlistItem.tabel`). `.delete(`, `.upsert(`, dan
 /// `.rpc(` tetap dilarang di sana: aplikasi hanya menambah dan menonaktifkan.
+///
+/// Pengecualian kedua (PUTUSAN Ikhsan 14 Des 2026; analisa otomatis
+/// dari HP, 14 Des 2026): `permintaan_analisa_repository.dart` boleh `.insert(`
+/// dan `.update(` pada tabel `permintaan_analisa`, dan hanya berkas itu yang
+/// boleh memanggil Edge Function, khusus `analisa-swing`.
+///
+/// Pengecualian ketiga (PUTUSAN Ikhsan 15 Des 2026 13.39 WIB, CLAUDE.md aturan
+/// b; analisa swing versi B dari desktop): HANYA berkas persis
+/// `lib/data/repositories/analisa_b_repository_live.dart` boleh `.insert(` dan
+/// HANYA pada tabel `swing_analisa`. `.update(`, `.delete(`, `.upsert(`,
+/// `.rpc(`, dan tabel lain tetap dilarang di sana; berkas lain yang insert ke
+/// `swing_analisa` tetap tertangkap.
 final RegExp _fromKlien = RegExp(r'(?:\b[a-z_]\w*|\))\s*\.from\(');
 
 /// Rantai tulis: `.from(<tabel>) ... .insert|update|upsert|delete(`.
 final RegExp _rantaiTulis = RegExp(
     r'(?:\b[a-z_]\w*|\))\s*\.from\(\s*([^)]*?)\s*\)([^;]*?)\.(insert|update|upsert|delete)\(',
     dotAll: true);
+
+final RegExp _panggilFungsi = RegExp(
+  r'\.functions\s*\.invoke\(\s*([^,)]*)',
+);
 
 const Set<String> _tabelBolehDitulis = {"'watchlist'", 'WatchlistItem.tabel'};
 
@@ -32,6 +48,13 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
   final j = jalur.replaceAll('\\', '/');
   final boleh = RegExp(r'lib/data/repositories/watchlist_[^/]*$').hasMatch(j);
   final dalamRepositori = j.contains('lib/data/repositories/');
+  final antrean = j.endsWith(
+    'lib/data/repositories/permintaan_analisa_repository.dart',
+  );
+  // Pengecualian sempit analisa B: jalur berkas persis (bukan awalan).
+  final analisaB = j.endsWith(
+    'lib/data/repositories/analisa_b_repository_live.dart',
+  );
 
   // Buang komentar baris agar contoh di dokumentasi tidak terhitung.
   final kode = sumber
@@ -51,12 +74,27 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
   for (final m in _rantaiTulis.allMatches(kode)) {
     final tabel = m.group(1)!.trim();
     final metode = m.group(3)!;
+    if (antrean &&
+        tabel == "'permintaan_analisa'" &&
+        (metode == 'insert' || metode == 'update')) {
+      continue;
+    }
+    if (analisaB && tabel == "'swing_analisa'" && metode == 'insert') {
+      continue;
+    }
     if (!boleh) {
       hasil.add('$j: rantai .from(...) memanggil insert/update/upsert/delete');
     } else if (metode == 'delete') {
       hasil.add('$j: .delete( dilarang (hanya nonaktifkan, bukan hapus)');
     } else if (metode != 'upsert' && !_tabelBolehDitulis.contains(tabel)) {
       hasil.add('$j: .$metode( hanya boleh pada tabel watchlist, bukan $tabel');
+    }
+  }
+  // Edge Function bisa menulis, jadi pemanggilannya dibatasi seperti rantai
+  // tulis.
+  for (final m in _panggilFungsi.allMatches(kode)) {
+    if (!antrean || m.group(1) != "'analisa-swing'") {
+      hasil.add('$j: functions.invoke(${m.group(1)}) dilarang');
     }
   }
   return hasil;
@@ -196,6 +234,105 @@ final baru = await c.from('watchlist').insert({'ticker': k}).select('ticker');
       expect(
           temukanPelanggaran('lib/data/repositories/data_watchlist.dart', s),
           isNotEmpty);
+    });
+  });
+
+  group('pengecualian antrean analisa', () {
+    const berkas = 'lib/data/repositories/permintaan_analisa_repository.dart';
+
+    test('insert, update, dan analisa-swing di berkas antrean: lolos', () {
+      const s = '''
+await c.from('permintaan_analisa').insert({'ticker': k});
+await c.from('permintaan_analisa').update({'status': 'batal'}).eq('id', id);
+await c.functions.invoke('analisa-swing', body: {'id': id});
+''';
+      expect(temukanPelanggaran(berkas, s), isEmpty);
+    });
+
+    test('tabel lain, delete, upsert, rpc, dan fungsi lain: ditolak', () {
+      for (final s in [
+        "await c.from('swing_analisa').insert({'a': 1});",
+        "await c.from('watchlist').insert({'a': 1});",
+        "await c.from('permintaan_analisa').delete().eq('a', 1);",
+        "await c.from('permintaan_analisa').upsert({'a': 1});",
+        "await c.rpc('f');",
+        "await c.functions.invoke('fungsi-lain');",
+      ]) {
+        expect(temukanPelanggaran(berkas, s), isNotEmpty, reason: s);
+      }
+    });
+
+    test('berkas lain tidak ikut mendapat pengecualian', () {
+      for (final s in [
+        "await c.from('permintaan_analisa').insert({'ticker': k});",
+        "await c.functions.invoke('analisa-swing', body: {'id': id});",
+      ]) {
+        expect(
+          temukanPelanggaran('lib/data/repositories/a.dart', s),
+          isNotEmpty,
+          reason: s,
+        );
+      }
+    });
+  });
+
+  group('pengecualian analisa B (insert swing_analisa)', () {
+    const berkas = 'lib/data/repositories/analisa_b_repository_live.dart';
+    const insert = "await c.from('swing_analisa').insert({'ticker': k});";
+
+    test('insert ke swing_analisa di berkas live B: lolos', () {
+      expect(temukanPelanggaran(berkas, insert), isEmpty);
+      const bertingkat = '''
+await _klien
+    .from('swing_analisa')
+    .insert(payload)
+    .timeout(_batasWaktu);
+''';
+      expect(temukanPelanggaran(berkas, bertingkat), isEmpty);
+    });
+
+    test('select di berkas live B: lolos', () {
+      const s = "final b = await c.from('swing_analisa').select('id').limit(1);";
+      expect(temukanPelanggaran(berkas, s), isEmpty);
+    });
+
+    test('update, delete, upsert, rpc, dan tabel lain di berkas B: ditolak', () {
+      for (final s in [
+        "await c.from('swing_analisa').update({'a': 1}).eq('id', i);",
+        "await c.from('swing_analisa').delete().eq('id', i);",
+        "await c.from('swing_analisa').upsert({'a': 1});",
+        "await c.rpc('f');",
+        "await c.from('watchlist').insert({'a': 1});",
+        "await c.from('permintaan_analisa').insert({'a': 1});",
+        "await c.from('swing_status').insert({'a': 1});",
+        'await c.from(SwingStatus.tabel).insert({});',
+      ]) {
+        expect(temukanPelanggaran(berkas, s), isNotEmpty, reason: s);
+      }
+    });
+
+    test('berkas lain yang insert ke swing_analisa tetap tertangkap', () {
+      for (final jalur in [
+        'lib/data/repositories/a.dart',
+        'lib/data/repositories/analisa_b_repository_contoh.dart',
+        'lib/data/repositories/swing_repository_live.dart',
+        'lib/data/repositories/watchlist_swing.dart',
+        'lib/data/repositories/analisa_b_repository_live.dart.bak',
+        'lib/data/repositories/x/analisa_b_repository_live_lain.dart',
+        'lib/features/analisa_b/analisa_b_repository_live.dart',
+      ]) {
+        expect(temukanPelanggaran(jalur, insert), isNotEmpty, reason: jalur);
+      }
+    });
+
+    test('pengecualian tidak berlaku untuk antrean maupun fungsi edge', () {
+      expect(
+        temukanPelanggaran(
+          berkas,
+          "await c.functions.invoke('analisa-swing', body: {'id': id});",
+        ),
+        isNotEmpty,
+      );
     });
   });
 

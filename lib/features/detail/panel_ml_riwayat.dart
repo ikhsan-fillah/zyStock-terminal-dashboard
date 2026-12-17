@@ -11,7 +11,7 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_text.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import '../utama/ml/format_ml.dart';

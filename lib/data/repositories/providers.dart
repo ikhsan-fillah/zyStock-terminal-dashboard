@@ -10,10 +10,32 @@ import '../supabase/supabase_client_provider.dart';
 import 'berita_repository.dart';
 import 'berita_repository_contoh.dart';
 import 'berita_repository_live.dart';
+import 'fundamental_repository.dart';
+import 'fundamental_repository_contoh.dart';
+import 'fundamental_repository_live.dart';
+import 'log_berita_repository.dart';
+import 'penanda_berita_repository.dart';
+import 'log_berita_repository_contoh.dart';
+import 'log_berita_repository_live.dart';
+import 'broker_lanjutan_repository.dart';
+import 'broker_lanjutan_repository_contoh.dart';
+import 'broker_lanjutan_repository_live.dart';
+import 'broker_master_repository.dart';
+import 'broker_master_repository_contoh.dart';
+import 'broker_master_repository_live.dart';
 import 'broker_repository.dart';
 import 'broker_repository_contoh.dart';
 import 'broker_repository_live.dart';
 import 'harga_repository.dart';
+import 'harian_saham_repository.dart';
+import 'harian_saham_repository_contoh.dart';
+import 'harian_saham_repository_live.dart';
+import 'kategori_broker_repository.dart';
+import 'orbit_repository.dart';
+import 'orbit_repository_contoh.dart';
+import 'orbit_repository_live.dart';
+import 'kategori_broker_repository_contoh.dart';
+import 'kategori_broker_repository_live.dart';
 import 'harga_repository_contoh.dart';
 import 'harga_repository_live.dart';
 import 'ml_repository.dart';
@@ -31,6 +53,9 @@ import 'sumber_data_repository_live.dart';
 import 'swing_repository.dart';
 import 'swing_repository_contoh.dart';
 import 'swing_repository_live.dart';
+import 'universe_repository.dart';
+import 'universe_repository_contoh.dart';
+import 'universe_repository_live.dart';
 import 'watchlist_repository.dart';
 import 'watchlist_repository_contoh.dart';
 import 'watchlist_repository_live.dart';
@@ -56,8 +81,8 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const AuthRepositoryContoh(),
-    ModeData.live || null =>
-      AuthRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => AuthRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -66,8 +91,8 @@ final cekKoneksiRepositoryProvider = Provider<CekKoneksiRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const CekKoneksiRepositoryContoh(),
-    ModeData.live || null =>
-      CekKoneksiRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => CekKoneksiRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -80,8 +105,40 @@ final hargaRepositoryProvider = Provider<HargaRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const HargaRepositoryContoh(),
-    ModeData.live || null =>
-      HargaRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => HargaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori daftar saham ber-data (universe watchlist Detail) sesuai mode.
+final universeRepositoryProvider = Provider<UniverseRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const UniverseRepositoryContoh(),
+    ModeData.live ||
+    null => UniverseRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori angka harian semua saham (Pemindai, Peta panas) sesuai mode.
+final harianSahamRepositoryProvider = Provider<HarianSahamRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const HarianSahamRepositoryContoh(),
+    ModeData.live ||
+    null => HarianSahamRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori kategori broker BIG dan RITEL sesuai mode.
+final kategoriBrokerRepositoryProvider = Provider<KategoriBrokerRepository>((
+  ref,
+) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const KategoriBrokerRepositoryContoh(),
+    ModeData.live ||
+    null => KategoriBrokerRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -90,8 +147,8 @@ final watchlistRepositoryProvider = Provider<WatchlistRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => WatchlistRepositoryContoh(),
-    ModeData.live || null =>
-      WatchlistRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => WatchlistRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -100,7 +157,8 @@ final mlRepositoryProvider = Provider<MlRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const MlRepositoryContoh(),
-    ModeData.live || null => MlRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => MlRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
@@ -117,8 +175,8 @@ class KeadaanBrokerContohNotifier extends Notifier<KeadaanBroker?> {
 /// Keadaan broker contoh yang dipaksakan (pemilih debug).
 final keadaanBrokerContohProvider =
     NotifierProvider<KeadaanBrokerContohNotifier, KeadaanBroker?>(
-  KeadaanBrokerContohNotifier.new,
-);
+      KeadaanBrokerContohNotifier.new,
+    );
 
 /// Repositori broker sesuai mode. Live membaca `broker_daily` (kosong sejak
 /// 18 Nov 2026); sample memakai data contoh sesuai keadaan yang dipaksakan.
@@ -126,29 +184,87 @@ final brokerRepositoryProvider = Provider<BrokerRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => BrokerRepositoryContoh(
-        keadaan: ref.watch(keadaanBrokerContohProvider) ?? KeadaanBroker.lengkap,
-      ),
-    ModeData.live || null =>
-      BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
+      keadaan: ref.watch(keadaanBrokerContohProvider) ?? KeadaanBroker.lengkap,
+    ),
+    ModeData.live ||
+    null => BrokerRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
-/// Repositori swing sesuai mode. Live jujur "belum ada analisa" (Q6); sample
-/// memakai analisa contoh.
+/// Repositori fundamental sesuai mode. Live membaca empat tabel
+/// `fundamental_*` (masih kosong); sample memakai data karangan.
+final fundamentalRepositoryProvider = Provider<FundamentalRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const FundamentalRepositoryContoh(),
+    ModeData.live ||
+    null => FundamentalRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori broker lanjutan (kelompok dan net harian) sesuai mode.
+final brokerLanjutanRepositoryProvider = Provider<BrokerLanjutanRepository>((
+  ref,
+) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const BrokerLanjutanRepositoryContoh(),
+    ModeData.live ||
+    null => BrokerLanjutanRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori swing sesuai mode. Live membaca `swing_analisa` (B1); sample memakai
+/// analisa contoh.
 final swingRepositoryProvider = Provider<SwingRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return mode == ModeData.sample
       ? const SwingRepositoryContoh()
-      : const SwingRepositoryLive();
+      : SwingRepositoryLive(ref.watch(supabaseClientProvider));
 });
 
-/// Repositori berita sesuai mode. Live membaca `market_news` (dimatikan dan
-/// kosong sejak 18 Nov 2026, Q8); sample memakai berita contoh.
+/// Repositori berita sesuai mode. Live membaca `news_item` dan `news_ticker`
+/// (skema baru); sample memakai berita contoh.
 final beritaRepositoryProvider = Provider<BeritaRepository>((ref) {
   final mode = ref.watch(appConfigProvider).mode;
   return switch (mode) {
     ModeData.sample => const BeritaRepositoryContoh(),
-    ModeData.live || null =>
-      BeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+    ModeData.live ||
+    null => BeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Log pengambilan berita sesuai mode (membedakan "0" dan "-").
+final logBeritaRepositoryProvider = Provider<LogBeritaRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const LogBeritaRepositoryContoh(),
+    ModeData.live ||
+    null => LogBeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori data Orbit sesuai mode.
+final orbitRepositoryProvider = Provider<OrbitRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const OrbitRepositoryContoh(),
+    ModeData.live ||
+    null => OrbitRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Penanda perubahan berita untuk pembaruan otomatis (hanya mode live; klien
+/// Supabase baru dibaca saat dipakai).
+final penandaBeritaRepositoryProvider = Provider<PenandaBeritaRepository>(
+  (ref) => PenandaBeritaRepository(ref.watch(supabaseClientProvider)),
+);
+
+/// Nama sekuritas per kode broker.
+final brokerMasterRepositoryProvider = Provider<BrokerMasterRepository>((ref) {
+  return switch (ref.watch(appConfigProvider).mode) {
+    ModeData.sample => const BrokerMasterRepositoryContoh(),
+    ModeData.live ||
+    null => BrokerMasterRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });

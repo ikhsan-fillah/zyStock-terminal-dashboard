@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/permintaan.dart';
 import '../../core/swing/umur_analisa.dart';
 import '../../ui/komponen/zy_button.dart';
@@ -13,10 +15,11 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../shell/perintah_service.dart';
 import '../shell/rute.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import 'data_swing.dart';
 import 'format_swing.dart';
+import 'permintaan_swing.dart';
 
 /// Daftar kode di kolom kiri: watchlist aktif, lalu saham lain yang sudah
 /// punya analisa, lalu saham terpilih bila belum ada di daftar. IHSG tidak
@@ -67,7 +70,9 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
     final masukan = _teks.text;
     if (masukan.trim().isEmpty) return;
     setState(() => _sibuk = true);
-    final hasil = await ref.read(perintahServiceProvider).pilihKode(
+    final hasil = await ref
+        .read(perintahServiceProvider)
+        .pilihKode(
           masukan,
           rute: rutSwing,
           pesanTanpaData: pesanBelumBisaDianalisa,
@@ -99,42 +104,52 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
     ];
     return ZyPanel(
       judul: 'Saham',
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: ZyTextField(
-                  label: 'Cari kode',
-                  controller: _teks,
-                  textInputAction: TextInputAction.search,
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _pilih(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: ZyTextField(
+                    label: 'Cari kode',
+                    labelTampak: false,
+                    hint: 'Cari kode saham',
+                    controller: _teks,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _pilih(),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              ZyButton(
-                label: 'Pilih',
-                varian: ZyButtonVarian.utama,
-                onPressed: _sibuk ? null : _pilih,
-              ),
-            ],
+                const SizedBox(width: 6),
+                ZyButton(label: 'Pilih', onPressed: _sibuk ? null : _pilih),
+              ],
+            ),
           ),
-          if (_galat != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                'GALAT  $_galat',
-                style: ZyText.catatan.copyWith(color: ZyColors.tagNegFg),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 30),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_galat != null)
+                    Text(
+                      _galat!,
+                      style: ZyText.catatan.copyWith(color: ZyColors.tagNegFg),
+                    ),
+                  const _BarisAntrean(),
+                ],
               ),
             ),
-          const SizedBox(height: 8),
-          const _HeaderDaftar(),
+          ),
+          const _JudulKolomDaftar(),
           if (tampil.isEmpty)
             const Padding(
-              padding: EdgeInsets.all(8),
+              padding: EdgeInsets.all(12),
               child: Text(
                 'Tidak ada kode di daftar yang cocok. Tekan Pilih untuk '
                 'membuka kode yang diketik.',
@@ -149,23 +164,79 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
   }
 }
 
-class _HeaderDaftar extends StatelessWidget {
-  const _HeaderDaftar();
+/// Satu baris antrean "perlu keputusan" di bawah kotak cari: jumlah saham dan
+/// tombol "Salin permintaan" yang menyalin SATU kalimat berisi semua kodenya.
+/// Antrean kosong tertulis "Tidak ada" (USULAN; artboard 3b belum dicocokkan).
+/// Status yang belum terbaca atau gagal dibaca tidak ditulis "Tidak ada".
+class _BarisAntrean extends ConsumerStatefulWidget {
+  const _BarisAntrean();
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: 22,
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: ZyColors.line)),
+  ConsumerState<_BarisAntrean> createState() => _BarisAntreanState();
+}
+
+class _BarisAntreanState extends ConsumerState<_BarisAntrean> {
+  /// Hasil penyalinan terakhir; null sebelum pernah menyalin.
+  bool? _tersalin;
+
+  Future<void> _salin(List<String> kode, DateTime tanggal) async {
+    final ok = await salinAntrean(kode, tanggal);
+    if (!mounted) return;
+    setState(() => _tersalin = ok);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dasar = ref.watch(swingStatusDasarProvider);
+    final antrean = ref.watch(antreanSwingProvider);
+    final tanggal = ref.watch(tanggalAcuanProvider);
+    final kode = {for (final a in antrean) a.ticker}.toList()..sort();
+
+    final String teks;
+    final Color warna;
+    if (dasar.hasError) {
+      teks = 'Status swing gagal dibaca';
+      warna = ZyColors.tagNegFg;
+    } else if (!dasar.hasValue) {
+      teks = 'Perlu keputusan: $teksKosong';
+      warna = ZyColors.dim;
+    } else if (kode.isEmpty) {
+      teks = 'Perlu keputusan: Tidak ada';
+      warna = ZyColors.dim;
+    } else {
+      teks = 'Perlu keputusan: ${formatInt(kode.length)} saham';
+      warna = ZyColors.warn;
+    }
+    final adaTombol = kode.isNotEmpty;
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              _tersalin == null || !adaTombol
+                  ? teks
+                  : (_tersalin! ? '$teks · tersalin ✓' : '$teks · gagal salin'),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: ZyText.isiTabelRapat.copyWith(color: warna),
+            ),
+          ),
         ),
-        child: const Row(
-          children: [
-            Expanded(flex: 4, child: Text('Kode', style: ZyText.catatan)),
-            Expanded(flex: 6, child: Text('Umur analisa', style: ZyText.catatan)),
-            Expanded(flex: 7, child: Text('Tag', style: ZyText.catatan)),
-          ],
-        ),
-      );
+        if (adaTombol) ...[
+          const SizedBox(width: 6),
+          ZyButton(
+            label: 'Salin permintaan',
+            kecil: true,
+            semanticLabel:
+                'Salin permintaan analisa baru untuk ${kode.join(', ')}',
+            onPressed: tanggal == null ? null : () => _salin(kode, tanggal),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _BarisSaham extends ConsumerWidget {
@@ -177,66 +248,136 @@ class _BarisSaham extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider) == kode;
     final analisa = ref.watch(swingTerbaruProvider(kode)).value;
-    String umurTeks = '-';
+    final lihatStatus = analisa == null
+        ? null
+        : ref.watch(statusAnalisaSwingProvider(analisa.id));
+    final diminta = ref.watch(permintaanMenungguProvider(kode)) != null;
+    UmurAnalisa? umur;
     if (analisa != null) {
       final bar = ref.watch(barUtamaProvider(kode)).value;
       if (bar != null && bar.isNotEmpty) {
-        final umur = hitungUmurAnalisa(
+        umur = hitungUmurAnalisa(
           tanggalAnalisa: analisa.tanggal,
           bar: [
             for (final b in bar)
               if (b.close != null) (tanggal: b.tradeDate, close: b.close!),
           ],
         );
-        if (umur != null) {
-          umurTeks = umur.hariBursa == 0 ? 'hari ini' : '${umur.hariBursa} hr bursa';
-        }
       }
     }
-    final tag = analisa == null
-        ? const ZyTag(ZyTagVarian.kosong, label: 'BELUM ADA')
-        : TagHasilSwing(analisa.hasil);
+
+    // Sub teks dan tag: "14 Nov · 2 hari bursa lalu" dengan tag STATUS SENTUHAN
+    // (MENUNGGU, ENTRY, TP1, ...; "Belum dievaluasi" bila belum ada baris
+    // status), "BARU" bila hari ini, "DIMINTA" bila permintaan sudah disalin,
+    // "BELUM" bila belum pernah dianalisa.
+    final String sub;
+    final Widget tag;
+    final String ringkasUmur;
+    if (analisa != null) {
+      final tgl = tanggalPendek(analisa.tanggal);
+      final hasil = analisa.hasil;
+      if (hasil != null && hasil.selesai) {
+        // Analisa selesai: tag memuat hasilnya (✓ TP1, ✓ TP2, ✗ CL, ◆
+        // SIDEWAYS). Tanggal yang tampil adalah tanggal analisa.
+        sub = '$tgl · ${namaHasilLegenda(hasil)}';
+        tag = switch (hasil) {
+          HasilSwing.tp1 => const ZyTag(ZyTagVarian.segar, label: '✓ TP1'),
+          HasilSwing.tp2 => const ZyTag(ZyTagVarian.segar, label: '✓ TP2'),
+          HasilSwing.cutLoss => const ZyTag(ZyTagVarian.basi, label: '✗ CL'),
+          _ => const ZyTag(ZyTagVarian.kosong, label: '◆ SIDEWAYS'),
+        };
+        ringkasUmur = 'selesai, ${namaHasilLegenda(hasil)}';
+      } else if (umur == null) {
+        sub = tgl;
+        tag = const ZyTag(ZyTagVarian.kosong, label: '-');
+        ringkasUmur = 'umur tidak diketahui';
+      } else if (umur.hariBursa == 0) {
+        sub = '$tgl · hari ini';
+        tag = const ZyTag(ZyTagVarian.segar, label: 'BARU');
+        ringkasUmur = 'hari ini';
+      } else {
+        final n = umur.hariBursa;
+        sub = '$tgl · $n hari bursa lalu';
+        tag = TagStatusSwing(lihatStatus!, levelBatal: analisa.levelBatal);
+        ringkasUmur =
+            '$n hari bursa, '
+            '${TagStatusSwing.ringkas(lihatStatus, levelBatal: analisa.levelBatal)}';
+      }
+    } else if (diminta) {
+      sub = 'menunggu dijalankan manual';
+      tag = const ZyTag(ZyTagVarian.sebagian, label: 'DIMINTA');
+      ringkasUmur = 'diminta, menunggu dijalankan manual';
+    } else {
+      sub = 'belum pernah dianalisa';
+      tag = const ZyTag(ZyTagVarian.kosong, label: 'BELUM');
+      ringkasUmur = 'belum pernah dianalisa';
+    }
     return ZyFocusable(
       selected: terpilih,
       radius: 3,
-      semanticLabel: 'Saham $kode${terpilih ? ', terpilih' : ''}, umur analisa '
-          '$umurTeks',
+      semanticLabel:
+          'Saham $kode${terpilih ? ', terpilih' : ''}, umur analisa '
+          '$ringkasUmur',
       onTap: () => ref.read(sahamTerpilihProvider.notifier).pilih(kode),
       builder: (context, hover, fokus) => Container(
-        height: 28,
-        decoration: BoxDecoration(
-          color: terpilih
-              ? ZyColors.rowSel
-              : (hover ? ZyColors.panel : Colors.transparent),
-          border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
-        ),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        color: terpilih
+            ? ZyColors.rowSel
+            : (hover ? ZyColors.bg1 : Colors.transparent),
         child: Row(
           children: [
-            Expanded(
-              flex: 4,
+            SizedBox(
+              width: 48,
               child: Text(
                 kode,
                 style: ZyText.isiTabelAngka.copyWith(
-                  fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: FontWeight.w600,
+                  color: terpilih ? ZyColors.accent : ZyColors.text,
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             Expanded(
-              flex: 6,
+              // Dua baris: tag panjang (mis. "BATAL · KENA SL") mempersempit
+              // kolom ini; teksnya turun baris, tidak terpotong.
               child: Text(
-                umurTeks,
-                maxLines: 1,
-                softWrap: false,
+                sub,
+                maxLines: 2,
                 overflow: TextOverflow.clip,
                 style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim),
               ),
             ),
-            Expanded(
-              flex: 7,
-              child: Align(alignment: Alignment.centerLeft, child: tag),
-            ),
+            const SizedBox(width: 8),
+            tag,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Baris judul kolom daftar: KODE, ANALISA TERAKHIR, STATUS.
+class _JudulKolomDaftar extends StatelessWidget {
+  const _JudulKolomDaftar();
+
+  @override
+  Widget build(BuildContext context) {
+    final gaya = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    return Container(
+      height: 26,
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(width: 48, child: Text('KODE', style: gaya)),
+          const SizedBox(width: 8),
+          Expanded(child: Text('ANALISA TERAKHIR', style: gaya)),
+          Text('STATUS', style: gaya),
+        ],
       ),
     );
   }

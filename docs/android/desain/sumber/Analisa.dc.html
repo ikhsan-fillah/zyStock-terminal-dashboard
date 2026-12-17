@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>zyStock Android, Tab Analisa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1220;--s1:#171D31;--s2:#20273F;--s3:#2A3250;--line:#262D47;--tx:#EEF0F8;--t2:#A9B0C8;--t3:#98A0BA;--lav:#B8B2FF;--lav2:#D9D5FF;--kun:#F5C451;--up:#4BE3A0;--dn:#FF7A8A}
+body{margin:0;background:#0E1220}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.root{width:390px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--ink);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.45}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:28px;padding:0 16px 120px}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-optical-sizing:auto;letter-spacing:-.02em}
+.n{font-variant-numeric:tabular-nums lining-nums}
+.sb{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:700;color:var(--tx)}
+.sb svg{display:block}
+.top{display:flex;align-items:center;gap:8px;padding-top:4px}
+.rb{width:48px;height:48px;flex:none;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.rb.ink{background:var(--ink);color:var(--lav)}
+.rb.ink2{background:var(--ink);color:var(--kun)}
+.h2{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sech small{font-size:13px;color:var(--t3);font-weight:600}
+.card{background:var(--s1);border-radius:24px;padding:20px}
+.tile{background:var(--s1);border-radius:24px;padding:16px}
+.lav{background:var(--lav);color:var(--ink)}
+.kun{background:var(--kun);color:var(--ink)}
+.hero{border-radius:32px;padding:24px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;line-height:1}
+.t-lav{background:var(--lav);color:var(--ink)}
+.t-kun{background:var(--kun);color:var(--ink)}
+.t-up{background:rgba(75,227,160,.14);color:var(--up)}
+.t-dn{background:rgba(255,122,138,.14);color:var(--dn)}
+.t-mut{background:var(--s2);color:var(--t2)}
+.t-ink{background:var(--ink);color:var(--tx)}
+.t-line{border:1.5px solid rgba(14,18,32,.35);color:var(--ink)}
+.up{color:var(--up)}.dn{color:var(--dn)}.t2{color:var(--t2)}.t3{color:var(--t3)}
+.muted{opacity:.55}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.note{font-size:13px;color:var(--t3);text-align:center;padding:4px 12px}
+.seg{display:flex;padding:5px;background:var(--s1);border-radius:999px;gap:4px}
+.seg>*{flex:1;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--t2)}
+.seg .on{background:var(--tx);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;padding:0 16px;border-radius:999px;background:var(--s1);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--t2)}
+.chip.on{background:var(--lav);color:var(--ink)}
+.dock{position:absolute;left:16px;right:16px;bottom:18px;height:72px;border-radius:36px;background:rgba(32,39,63,.96);display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:6px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dock a{border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--t2)}
+.dock a.on{background:var(--lav);color:var(--ink)}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv b{font-size:13px;font-weight:600;color:var(--t3)}
+.kv span{font-size:18px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.rng>button{display:flex;align-items:center;justify-content:center}
+.tr{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;flex:none}
+.g{display:inline-block;width:.9em;height:.9em;vertical-align:-.08em;flex:none}
+.list{display:flex;flex-direction:column;background:var(--s1);border-radius:24px;overflow:hidden}
+.list>*{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 18px}
+.list>*+*{border-top:1px solid var(--line)}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--s3);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--t2)}
+.sw.on{background:var(--lav)}.sw.on::after{left:24px;background:var(--ink)}
+</style>
+</helmet>
+<div class="root" style="width:390px;height:1431px;">
+<div class="sb" aria-hidden="true"><span class="n">21.48</span><span class="row" style="gap:6px"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="#EEF0F8"/></svg><svg width="15" height="12" viewBox="0 0 15 12"><path d="M7.5 11.5L0 3.2a11 11 0 0 1 15 0z" fill="#EEF0F8"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="#EEF0F8"/><rect x="2" y="2" width="14" height="8" rx="1.5" fill="#EEF0F8"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="#EEF0F8"/></svg></span></div>
+<main>
+<header class="top" style="padding-top:8px;align-items:flex-start">
+<div class="grow"><p class="t2" style="font-size:15px;font-weight:600">Dievaluasi Jum 5 Des, 21.30 WIB</p><h1 class="d" style="font-size:44px;font-weight:800;line-height:1;letter-spacing:-.04em;margin-top:4px">Analisa</h1></div>
+<a href="Ringkasan.dc.html" class="rb" aria-label="Ringkasan malam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></a>
+<a href="Pengaturan.dc.html" class="rb" aria-label="Pengaturan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+</header>
+<nav class="seg" aria-label="Segmen analisa"><a href="Analisa.dc.html" class="on" aria-current="page">Analisa</a><a href="Jurnal.dc.html" >Jurnal</a></nav>
+
+<section style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px">
+<div class="kun" style="border-radius:32px;padding:20px;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;min-height:220px">
+<p style="font-size:15px;font-weight:700">Perlu keputusan</p>
+<p class="d n" style="font-size:120px;font-weight:800;line-height:.8;letter-spacing:-.06em">3</p>
+<p style="font-size:15px;font-weight:600">Rencananya sudah berakhir.</p>
+</div>
+<div class="tile" style="border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between"><p class="d n" style="font-size:44px;font-weight:800;line-height:1">4</p><p class="t2" style="font-size:15px;font-weight:600">analisa aktif</p></div>
+<div class="lav" style="border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between"><p class="d n" style="font-size:44px;font-weight:800;line-height:1">1</p><p style="font-size:15px;font-weight:700">mendekati level, 2% atau kurang</p></div>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Perlu keputusan</h2><small>3 saham</small></div>
+<div class="list">
+<a href="Rincian.dc.html" style="align-items:flex-start;padding:16px 20px;gap:14px">
+<div class="grow" style="display:flex;flex-direction:column;gap:6px">
+<div class="row" style="gap:10px"><span class="d" style="font-size:24px;font-weight:800;line-height:1">MMIX</span><span class="dn" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> Down trend</span></div>
+<p class="t2" style="font-size:15px">Tutup di bawah 330 sebelum zona entry tersentuh.</p></div>
+<span class="tag t-kun">Batal</span></a>
+<a href="Rincian.dc.html" style="align-items:flex-start;padding:16px 20px;gap:14px">
+<div class="grow" style="display:flex;flex-direction:column;gap:6px">
+<div class="row" style="gap:10px"><span class="d" style="font-size:24px;font-weight:800;line-height:1">COCO</span><span class="dn" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> Down trend</span></div>
+<p class="t2" style="font-size:15px">TP tersentuh sebelum zona entry.</p></div>
+<span class="tag t-kun">Terlewat</span></a>
+<a href="Rincian.dc.html" style="align-items:flex-start;padding:16px 20px;gap:14px">
+<div class="grow" style="display:flex;flex-direction:column;gap:6px">
+<div class="row" style="gap:10px"><span class="d" style="font-size:24px;font-weight:800;line-height:1">CBRE</span><span class="dn" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> Down trend</span></div>
+<p class="t2" style="font-size:15px">10 hari bursa lewat tanpa entry.</p></div>
+<span class="tag t-kun">Kedaluwarsa</span></a>
+</div>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Berjalan</h2><small>1 saham</small></div>
+<a href="Rincian.dc.html" style="border-radius:24px;overflow:hidden;background:var(--s1);display:flex;flex-direction:column">
+<div class="lav" style="padding:18px 18px 16px;display:flex;align-items:flex-start;gap:12px">
+<div class="grow"><p class="d" style="font-size:44px;font-weight:800;line-height:.95;letter-spacing:-.04em">BBCA</p><p style="font-size:15px;font-weight:700;margin-top:6px"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> Up trend, keyakinan 3</p></div>
+<span class="tag t-ink">Entry</span>
+</div>
+<div style="padding:22px 18px 18px;display:flex;flex-direction:column;gap:16px">
+<div style="position:relative;height:64px;margin:4px 6px 0" role="img" aria-label="Posisi harga 9.250 di antara SL 8.150 dan TP2 9.800, dekat TP1 9.400">
+<div style="position:absolute;left:0;right:0;top:22px;height:18px;border-radius:999px;background:var(--s3)"></div>
+<div style="position:absolute;left:0;width:15.2%;top:22px;height:18px;border-radius:999px 0 0 999px;background:rgba(255,122,138,.35)"></div>
+<div style="position:absolute;left:15.2%;width:12.1%;top:22px;height:18px;background:var(--lav)"></div>
+<div style="position:absolute;left:75.8%;right:0;top:22px;height:18px;border-radius:0 999px 999px 0;background:rgba(75,227,160,.35)"></div>
+<div style="position:absolute;left:66.7%;top:12px;width:4px;height:38px;margin-left:-2px;border-radius:2px;background:var(--tx)"></div>
+<span class="n" style="position:absolute;left:66.7%;top:-8px;transform:translateX(-50%);font-size:12px;font-weight:800;background:var(--tx);color:var(--ink);border-radius:999px;padding:2px 8px">9.250</span>
+<span class="t3" style="position:absolute;left:0;top:46px;font-size:12px;font-weight:700">SL</span>
+<span class="t3" style="position:absolute;left:15.2%;top:46px;font-size:12px;font-weight:700">Entry</span>
+<span class="t3" style="position:absolute;left:75.8%;top:46px;font-size:12px;font-weight:700;transform:translateX(-50%)">TP1</span>
+<span class="t3" style="position:absolute;right:0;top:46px;font-size:12px;font-weight:700">TP2</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center">
+<div><p class="t3" style="font-size:12px;font-weight:700">SL</p><p class="n" style="font-weight:700">8.150</p></div>
+<div><p class="t3" style="font-size:12px;font-weight:700">Entry</p><p class="n" style="font-weight:700;font-size:13px;white-space:nowrap">8.400–8.600</p></div>
+<div><p class="t3" style="font-size:12px;font-weight:700">TP1</p><p class="n" style="font-weight:700">9.400</p></div>
+<div><p class="t3" style="font-size:12px;font-weight:700">TP2</p><p class="n" style="font-weight:700">9.800</p></div>
+</div>
+<div class="row" style="background:rgba(245,196,81,.14);border-radius:16px;padding:12px 14px;color:var(--kun);font-weight:700;font-size:15px">⚑ 1,6% lagi ke TP1</div>
+</div>
+</a>
+</section>
+
+<p class="note">Analisa baru dibuat di laptop. Di HP hanya dibaca. Data contoh.</p>
+</main>
+<nav class="dock" aria-label="Navigasi utama"><a href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>IHSG</a><a href="Detail.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>Detail</a><a href="Analisa.dc.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Analisa</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1431}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

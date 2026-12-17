@@ -37,10 +37,7 @@ class DonatHasil extends StatelessWidget {
     final label = n == 0
         ? 'Hasil analisa selesai: belum ada'
         : 'Hasil analisa selesai, n = $n: '
-            '${[
-            for (final h in urutanDonat)
-              '${h.label} ${ringkasan.cacah(h)}',
-          ].join(', ')}';
+              '${[for (final h in urutanDonat) '${h.label} ${ringkasan.cacah(h)}'].join(', ')}';
     return Semantics(
       label: label,
       excludeSemantics: true,
@@ -94,7 +91,13 @@ class _PainterDonat extends CustomPainter {
         ..strokeWidth = 2;
       const segmen = 36;
       for (var i = 0; i < segmen; i++) {
-        canvas.drawArc(rect, i * 2 * math.pi / segmen, math.pi / segmen, false, cat);
+        canvas.drawArc(
+          rect,
+          i * 2 * math.pi / segmen,
+          math.pi / segmen,
+          false,
+          cat,
+        );
       }
       return;
     }
@@ -106,7 +109,13 @@ class _PainterDonat extends CustomPainter {
       cat.color = warnaHasil(h);
       // Celah 1,5 derajat antarbusur supaya batas terlihat tanpa warna.
       final celah = ringkasan.cacah(h) == n ? 0.0 : math.pi / 120;
-      canvas.drawArc(rect, mulai + celah / 2, math.max(0.0, sapuan - celah), false, cat);
+      canvas.drawArc(
+        rect,
+        mulai + celah / 2,
+        math.max(0.0, sapuan - celah),
+        false,
+        cat,
+      );
       mulai += sapuan;
     }
   }
@@ -136,28 +145,43 @@ class LegendaDonat extends StatelessWidget {
       children: [
         for (final h in urutanDonat)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: 2.5),
             child: Row(
               children: [
-                SizedBox(
-                  width: 16,
-                  child: Text(
-                    h.simbol,
-                    style: ZyText.isiTabel.copyWith(color: warnaHasil(h)),
-                  ),
-                ),
+                // Kotak warna 10 px seperti kanvas; namanya ada di teks.
+                Container(width: 10, height: 10, color: warnaHasil(h)),
+                const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    h.label,
-                    style: ZyText.isiTabelRapat.copyWith(color: ZyColors.textBright),
+                    namaHasilLegenda(h),
+                    style: ZyText.isiTabel.copyWith(
+                      color: ZyColors.textBright,
+                      fontSize: 11.5,
+                    ),
                   ),
                 ),
-                Text(
-                  ringkasan.selesai == 0
-                      ? teksKosong
-                      : '${formatInt(ringkasan.cacah(h))}  '
-                          '(${formatDesimal(ringkasan.persen(h), 0)}%)',
-                  style: ZyText.isiTabelAngka.copyWith(fontSize: 11.5),
+                SizedBox(
+                  width: 26,
+                  child: Text(
+                    ringkasan.selesai == 0
+                        ? teksKosong
+                        : formatInt(ringkasan.cacah(h)),
+                    textAlign: TextAlign.right,
+                    style: ZyText.isiTabelAngka.copyWith(
+                      fontSize: 11.5,
+                      color: ZyColors.dim,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 42,
+                  child: Text(
+                    ringkasan.selesai == 0
+                        ? teksKosong
+                        : '${formatDesimal(ringkasan.persen(h), 0)}%',
+                    textAlign: TextAlign.right,
+                    style: ZyText.isiTabelAngka.copyWith(fontSize: 11.5),
+                  ),
                 ),
               ],
             ),

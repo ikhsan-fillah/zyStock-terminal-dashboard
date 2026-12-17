@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/models/watchlist_item.dart';
 import 'package:zystock/data/repositories/watchlist_galat.dart';
 import 'package:zystock/data/repositories/watchlist_repository.dart';
@@ -137,6 +138,59 @@ void main() {
     test('kode yang tidak aktif: galat berpesan', () async {
       final wl = WatchlistRepositoryContoh();
       await expectLater(wl.nonaktifkan('XXXX'), throwsA(isA<WatchlistGalat>()));
+    });
+  });
+
+  group('syaratRiwayatCukup (Detail, N4)', () {
+    test('kode backfill (BARU, 12 bar) ditolak dan tidak menulis', () async {
+      final wl = _WatchlistTiruan();
+      final h = await tambahKeWatchlist(
+        'BARU',
+        aktif: await wl.baca(),
+        harga: const HargaTiruan(),
+        watchlist: wl,
+        syaratRiwayatCukup: true,
+      );
+      expect(h, isA<TambahDitolak>());
+      expect(_pesan(h), pesanRiwayatBelumCukup('BARU'));
+      expect(wl.jumlahTambah, 0);
+    });
+
+    test('kode tanpa data ditolak dengan pesan tidak ada data', () async {
+      final wl = _WatchlistTiruan();
+      final h = await tambahKeWatchlist(
+        'ZZZZ',
+        aktif: await wl.baca(),
+        harga: const HargaTiruan(),
+        watchlist: wl,
+        syaratRiwayatCukup: true,
+      );
+      expect(_pesan(h), pesanTidakAdaData('ZZZZ'));
+      expect(wl.jumlahTambah, 0);
+    });
+
+    test('kode dengan riwayat cukup tetap ditambahkan', () async {
+      final wl = _WatchlistTiruan();
+      final h = await tambahKeWatchlist(
+        'TLKM',
+        aktif: await wl.baca(),
+        harga: const HargaTiruan(),
+        watchlist: wl,
+        syaratRiwayatCukup: true,
+      );
+      expect(h, isA<TambahBerhasil>());
+      expect(wl.jumlahTambah, 1);
+    });
+
+    test('ubahBroker mengubah penanda di repositori contoh', () async {
+      final wl = _WatchlistTiruan();
+      await wl.ubahBroker('BBCA', nilai: true);
+      final bbca = (await wl.baca()).firstWhere((e) => e.ticker == 'BBCA');
+      expect(bbca.brokerCollect, isTrue);
+      await expectLater(
+        wl.ubahBroker('ZZZZ', nilai: true),
+        throwsA(isA<WatchlistGalat>()),
+      );
     });
   });
 }

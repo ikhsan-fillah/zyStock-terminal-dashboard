@@ -1,8 +1,12 @@
-/// Rute utama.
-const String rutUtama = '/';
+/// Rute tab Orbit (tab pertama). Deep link: `/?kode=BBCA` memilih dan
+/// menerbangkan kamera ke saham itu.
+const String rutOrbit = '/';
 
 /// Rute login.
 const String rutLogin = '/login';
+
+/// Rute tab IHSG.
+const String rutIhsg = '/ihsg';
 
 /// Rute Detail saham.
 const String rutDetail = '/detail';
@@ -12,6 +16,12 @@ const String rutSwing = '/swing';
 
 /// Rute Berita.
 const String rutBerita = '/berita';
+
+/// Rute Fundamental.
+const String rutFundamental = '/fundamental';
+
+/// Rute Teknikal (edukasi, DATA CONTOH). Nama rute USULAN.
+const String rutTeknikal = '/teknikal';
 
 /// Rute smoke test koneksi. Hanya terdaftar di mode debug.
 const String rutCek = '/cek';

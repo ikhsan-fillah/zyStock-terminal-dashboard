@@ -11,6 +11,10 @@ enum ZyButtonVarian {
 
   /// Tombol sekunder (garis kontrol).
   sekunder,
+
+  /// Tombol lavender untuk aksi yang menjalankan Claude. Teksnya wajib
+  /// menyebut Claude, supaya warna bukan satu-satunya penanda (aturan f).
+  claude,
 }
 
 /// Tombol zyStock. Tinggi 26 px (kecil: 20 px, sama dengan target klik
@@ -23,6 +27,8 @@ class ZyButton extends StatelessWidget {
     required this.onPressed,
     this.varian = ZyButtonVarian.sekunder,
     this.kecil = false,
+    this.besar = false,
+    this.penuh = false,
     this.selected,
     this.semanticLabel,
     super.key,
@@ -40,6 +46,13 @@ class ZyButton extends StatelessWidget {
   /// Ukuran kecil (tinggi 20).
   final bool kecil;
 
+  /// Ukuran besar (tinggi 30, setinggi judul kode saham 26 px), untuk tombol
+  /// yang sebaris dengan judul besar. Menang atas [kecil].
+  final bool besar;
+
+  /// Melebar mengisi lebar induknya (tombol satu baris penuh).
+  final bool penuh;
+
   /// Status terpilih bila ini tombol toggle; null bila bukan.
   final bool? selected;
 
@@ -48,7 +61,7 @@ class ZyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tinggi = kecil ? 20.0 : 26.0;
+    final tinggi = besar ? 30.0 : (kecil ? 20.0 : 26.0);
     return ZyFocusable(
       onTap: onPressed,
       selected: selected,
@@ -57,6 +70,7 @@ class ZyButton extends StatelessWidget {
         final aktif = onPressed != null;
         final terpilih = selected ?? false;
         final utama = varian == ZyButtonVarian.utama;
+        final claude = varian == ZyButtonVarian.claude;
 
         final Color latar;
         final Color teks;
@@ -65,8 +79,9 @@ class ZyButton extends StatelessWidget {
           latar = ZyColors.bg0;
           teks = ZyColors.mute;
           garis = ZyColors.line;
-        } else if (utama) {
-          latar = hover ? ZyColors.textBright : ZyColors.accent;
+        } else if (utama || claude) {
+          final dasar = claude ? ZyColors.ml : ZyColors.accent;
+          latar = hover ? ZyColors.textBright : dasar;
           teks = ZyColors.bg0;
           garis = latar;
         } else if (terpilih) {
@@ -81,7 +96,9 @@ class ZyButton extends StatelessWidget {
 
         return Container(
           height: tinggi,
-          padding: EdgeInsets.symmetric(horizontal: kecil ? 8 : 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: besar ? 14 : (kecil ? 8 : 12),
+          ),
           decoration: BoxDecoration(
             color: latar,
             borderRadius: BorderRadius.circular(4),
@@ -89,7 +106,7 @@ class ZyButton extends StatelessWidget {
           ),
           // Row (bukan alignment) agar lebar mengikuti isi, tidak melebar.
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: penuh ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
@@ -98,9 +115,10 @@ class ZyButton extends StatelessWidget {
                 softWrap: false,
                 style: ZyText.isiTabel.copyWith(
                   color: teks,
-                  fontSize: kecil ? 11 : 12,
-                  fontWeight:
-                      utama || terpilih ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: besar ? 14 : (kecil ? 11 : 12),
+                  fontWeight: utama || claude || terpilih
+                      ? FontWeight.w600
+                      : FontWeight.w500,
                 ),
               ),
             ],

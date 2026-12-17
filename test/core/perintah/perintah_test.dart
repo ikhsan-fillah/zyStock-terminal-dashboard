@@ -72,6 +72,18 @@ void main() {
     });
   });
 
+  group('TEKNIKAL', () {
+    test('tanpa kode membuka Teknikal, besar kecil huruf bebas', () {
+      expect(uraiPerintah('TEKNIKAL'), isA<BukaTeknikal>());
+      expect(uraiPerintah('  teknikal '), isA<BukaTeknikal>());
+    });
+
+    test('dengan kode ditolak dengan pesan jelas', () {
+      final p = uraiPerintah('TEKNIKAL BBCA') as PerintahSalah;
+      expect(p.pesan, pesanTeknikalTanpaKode);
+    });
+  });
+
   test('kosong tidak melakukan apa-apa', () {
     expect(uraiPerintah(''), isA<PerintahKosong>());
     expect(uraiPerintah('   '), isA<PerintahKosong>());

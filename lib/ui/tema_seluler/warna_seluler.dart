@@ -1,0 +1,144 @@
+/// Token warna app HP (PUTUSAN kanvas 6 Des 2026). Terpisah dari `ZyColors`
+/// desktop. Satu-satunya berkas HP yang boleh memuat literal warna
+/// (`test/kebijakan/warna_hanya_di_tema_test.dart`).
+///
+/// Lavender mirip warna ML di desktop. Karena itu tanda ML di HP tidak boleh
+/// hanya mengandalkan warna: harus ada teks atau ikon.
+library;
+
+import 'package:flutter/painting.dart';
+
+/// Warna app HP. Gelap saja (K6).
+abstract final class WarnaSeluler {
+  /// Latar dasar.
+  static const Color dasar = Color(0xFF0E1220);
+
+  /// Permukaan kartu.
+  static const Color permukaan = Color(0xFF171D31);
+
+  /// Permukaan bertingkat dua (tag redup, kartu basi).
+  static const Color permukaan2 = Color(0xFF20273F);
+
+  /// Permukaan bertingkat tiga (garis putus kartu kosong).
+  static const Color permukaan3 = Color(0xFF2A3250);
+
+  /// Garis pemisah.
+  static const Color garis = Color(0xFF262D47);
+
+  /// Teks utama.
+  static const Color teks = Color(0xFFEEF0F8);
+
+  /// Teks kedua.
+  static const Color teks2 = Color(0xFFA9B0C8);
+
+  /// Teks ketiga (catatan), dinaikkan agar kontras cukup.
+  static const Color teks3 = Color(0xFF98A0BA);
+
+  /// Blok hero dan pilihan aktif.
+  static const Color lavender = Color(0xFFB8B2FF);
+
+  /// Perlu perhatian (offline, basi).
+  static const Color kunyit = Color(0xFFF5C451);
+
+  /// Arah naik. Selalu bersama ikon tren dan tanda +.
+  static const Color naik = Color(0xFF4BE3A0);
+
+  /// Arah turun dan galat. Selalu bersama ikon atau teks.
+  static const Color turun = Color(0xFFFF7A8A);
+
+  /// Latar tag naik (14%).
+  static const Color naikTipis = Color(0x244BE3A0);
+
+  /// Latar tag turun (14%).
+  static const Color turunTipis = Color(0x24FF7A8A);
+
+  /// Isian grafik hero dan latar pilihan rentang di atas lavender (10%).
+  static const Color isiGrafik = Color(0x1A0E1220);
+
+  /// Latar tag "sebagian" (16%).
+  static const Color kunyitTipis = Color(0x29F5C451);
+
+  /// Latar dock mengambang (96%).
+  static const Color dock = Color(0xF520273F);
+
+  /// Bayangan dock (45%).
+  static const Color bayanganDock = Color(0x73000000);
+
+  /// Garis tepi pil di atas lavender (35%).
+  static const Color garisDiLavender = Color(0x590E1220);
+
+  /// Arsir miring pada kartu basi (2,5%).
+  static const Color arsirBasi = Color(0x06FFFFFF);
+
+  /// Tirai gelap di belakang kartu Intip (UX4a).
+  static const Color tirai = Color(0x8C060810);
+
+  // Skala Peta panas, 9 tingkat (PUTUSAN D11-3, 11 Des 2026). Pasangan latar
+  // dan teks dipakai lewat warna_peta_panas.dart.
+  /// Peta panas turunSangat: latar.
+  static const Color petaLatarTurunSangat = Color(0xFFFF6B7E);
+
+  /// Peta panas turunSangat: teks.
+  static const Color petaTeksTurunSangat = Color(0xFF0E1220);
+
+  /// Peta panas turunBesar: latar.
+  static const Color petaLatarTurunBesar = Color(0xFFD9475C);
+
+  /// Peta panas turunBesar: teks.
+  static const Color petaTeksTurunBesar = Color(0xFFFFFFFF);
+
+  /// Peta panas turunSedang: latar.
+  static const Color petaLatarTurunSedang = Color(0xFFA6384B);
+
+  /// Peta panas turunSedang: teks.
+  static const Color petaTeksTurunSedang = Color(0xFFFFFFFF);
+
+  /// Peta panas turunKecil: latar.
+  static const Color petaLatarTurunKecil = Color(0xFF6E2D3D);
+
+  /// Peta panas turunKecil: teks.
+  static const Color petaTeksTurunKecil = Color(0xFFF3D9DE);
+
+  /// Peta panas datar: latar.
+  static const Color petaLatarDatar = Color(0xFF343B55);
+
+  /// Peta panas datar: teks.
+  static const Color petaTeksDatar = Color(0xFFC9CEDF);
+
+  /// Peta panas naikKecil: latar.
+  static const Color petaLatarNaikKecil = Color(0xFF1F5747);
+
+  /// Peta panas naikKecil: teks.
+  static const Color petaTeksNaikKecil = Color(0xFFD8F5EA);
+
+  /// Peta panas naikSedang: latar.
+  static const Color petaLatarNaikSedang = Color(0xFF24855F);
+
+  /// Peta panas naikSedang: teks.
+  static const Color petaTeksNaikSedang = Color(0xFFFFFFFF);
+
+  /// Peta panas naikBesar: latar.
+  static const Color petaLatarNaikBesar = Color(0xFF2DB47D);
+
+  /// Peta panas naikBesar: teks.
+  static const Color petaTeksNaikBesar = Color(0xFF0E1220);
+
+  /// Peta panas naikSangat: latar.
+  static const Color petaLatarNaikSangat = Color(0xFF4BE3A0);
+
+  /// Peta panas naikSangat: teks.
+  static const Color petaTeksNaikSangat = Color(0xFF0E1220);
+
+  /// Garis broker di Broker flow (indeks palet 0 sampai 7). Tiga pertama dari
+  /// kanvas; sisanya tambahan. Big memakai [lavender], Ritel [kunyit].
+  static const List<Color> garisBroker = [
+    naik,
+    Color(0xFF7FD6FF),
+    turun,
+    Color(0xFFFFA45C),
+    Color(0xFFE88BF0),
+    Color(0xFFB7E36B),
+    Color(0xFF6F9CFF),
+    teks,
+  ];
+}

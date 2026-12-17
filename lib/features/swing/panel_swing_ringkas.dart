@@ -19,7 +19,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../shell/rute.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import 'data_swing.dart';
 import 'donat_hasil.dart';
 import 'format_swing.dart';
@@ -30,7 +30,7 @@ import 'pemeriksaan.dart';
 import 'permintaan_swing.dart';
 
 /// Panel ringkas "Analisa swing · Claude" di kolom kanan baris 1 Utama
-/// (lebar 370): kode, tag MANUAL, bias, tanggal, level dan R:R (atau "Belum
+/// (lebar 370): kode, tag MANUAL, arah, tanggal, level dan R:R (atau "Belum
 /// ada analisa"), donat ringkas, kalimat permintaan, tombol salin, dan tautan
 /// "Buka" ke halaman Analisa swing. Mengikuti saham terpilih.
 class PanelSwingRingkas extends ConsumerWidget {
@@ -95,8 +95,10 @@ class _Isi extends ConsumerWidget {
           data: (a) => a == null
               ? ZyEmptyState(
                   judul: 'Belum ada analisa',
-                  penjelasan: 'Belum ada analisa swing untuk $kode. Salin '
-                      'permintaan di bawah lalu jalankan di Claude Code.',
+                  penjelasan:
+                      'Belum ada analisa swing untuk $kode. Salin permintaan '
+                      'di bawah lalu jalankan di Claude Code, atau buka '
+                      'halaman Analisa swing untuk analisa otomatis.',
                   status: FreshnessStatus.kosong,
                 )
               : _Ringkas(analisa: a),
@@ -114,8 +116,8 @@ class _Isi extends ConsumerWidget {
                 ringkasan == null || ringkasan.selesai == 0
                     ? 'Hasil analisa selesai: -'
                     : 'n = ${formatInt(ringkasan.selesai)}'
-                        '${ringkasan.nKecil ? ' (terlalu kecil)' : ''}'
-                        '${ringkasan.berjalan > 0 ? '\n${pesanMasihBerjalan(ringkasan.berjalan)}' : ''}',
+                          '${ringkasan.nKecil ? ' (terlalu kecil)' : ''}'
+                          '${ringkasan.berjalan > 0 ? '\n${pesanMasihBerjalan(ringkasan.berjalan)}' : ''}',
                 style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim),
               ),
             ),
@@ -164,10 +166,9 @@ class _Ringkas extends ConsumerWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (analisa.bias != null)
-              TagBiasSwing(analisa.bias!)
-            else
-              const ZyTag(ZyTagVarian.kosong, label: 'BIAS: -'),
+            // Tag arah, sama dengan judul di halaman Analisa swing (disetujui
+            // Ikhsan 3 Des 2026). Arah null tampil "ARAH: -".
+            TagArahSwing(analisa.arah),
             TagHasilSwing(analisa.hasil),
             if (berubah) const TagDisesuaikan(),
           ],

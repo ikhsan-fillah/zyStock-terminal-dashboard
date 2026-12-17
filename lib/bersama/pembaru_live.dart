@@ -1,0 +1,169 @@
+/// Pembaruan data otomatis (mode live): bila isi database berubah, panel
+/// yang membacanya dibaca ulang tanpa tombol dan tanpa membuka ulang aplikasi.
+///
+/// Hanya MEMBACA (aturan b): berlangganan perubahan lewat Supabase Realtime
+/// (postgres changes) dengan kunci publishable dan sesi login pengguna, lalu
+/// membuang cache provider yang bersangkutan.
+///
+/// Realtime hanya mengirim perubahan untuk tabel yang terdaftar di publikasi
+/// `supabase_realtime`. Pendaftaran itu perubahan database, jadi tidak
+/// dilakukan dari kode ini (aturan k): lihat `docs/permintaan-skema.md`
+/// bagian I. Sampai tabel terdaftar, berita tetap diperbarui lewat pemeriksaan
+/// berkala (satu baris `fetched_at` terbaru, ringan), bukan membaca ulang
+/// semuanya.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/config/app_config.dart';
+import '../data/models/news_item.dart';
+import '../data/repositories/providers.dart';
+import '../data/supabase/supabase_client_provider.dart';
+import '../features/berita/data_berita.dart';
+import '../features/detail/broker/data_broker.dart';
+import '../features/detail/broker_flow/data_broker_flow.dart';
+import '../features/ihsg/data_pasar.dart';
+import '../features/orbit/orbit_state.dart';
+import '../features/swing/data_swing.dart';
+import '../features/utama/chart/data_chart.dart';
+import '../features/utama/data_utama.dart';
+import '../features/utama/ml/data_ml.dart';
+
+/// Satu tabel yang diamati dan provider yang dibaca ulang bila isinya
+/// berubah.
+class SumberPembaruan {
+  /// Membuat sumber.
+  const SumberPembaruan(this.tabel, this.provider);
+
+  /// Nama tabel di skema `public`.
+  final String tabel;
+
+  /// Provider (atau keluarga provider) yang dibuang cache-nya.
+  final List<ProviderOrFamily> provider;
+}
+
+/// Tabel yang diamati. Menambah panel baru ke pembaruan otomatis cukup dengan
+/// menambah baris di sini.
+final List<SumberPembaruan> daftarSumberPembaruan = [
+  SumberPembaruan(NewsItem.tabel, [beritaSemuaProvider, beritaKodeProvider]),
+  SumberPembaruan(NewsItem.tabelTicker, [
+    beritaSemuaProvider,
+    beritaKodeProvider,
+  ]),
+  SumberPembaruan('news_fetch_log', [hariDiambilBeritaProvider]),
+  SumberPembaruan('price_history', [
+    barUtamaProvider,
+    dataChartProvider,
+    kesegaranProvider,
+    orbitSnapshotProvider,
+  ]),
+  SumberPembaruan('ml_prediction', [prediksiMlProvider]),
+  SumberPembaruan('ml_model', [
+    modelMlProvider,
+    kelompokModelProvider,
+    rekamJejakProvider,
+  ]),
+  SumberPembaruan('swing_analisa', [swingDasarProvider]),
+  SumberPembaruan('broker_capture_batch', [
+    brokerRingkasanProvider,
+    brokerRingkasanRentangProvider,
+    seriFlowProvider,
+    netHarianProvider,
+    infoDataBrokerProvider,
+    perluCekBrokerBProvider,
+  ]),
+];
+
+/// Jeda penggabungan: pengambilan data menulis banyak baris sekaligus, jadi
+/// perubahan beruntun pada satu tabel dibaca ulang satu kali.
+const Duration jedaGabungPembaruan = Duration(seconds: 3);
+
+/// Selang pemeriksaan berkala berita (cadangan selama tabel belum terdaftar
+/// di Realtime).
+const Duration selangPeriksaBerita = Duration(seconds: 60);
+
+/// Berlangganan perubahan database dan membaca ulang provider yang terkena.
+/// Mode sample tidak melakukan apa pun.
+final pembaruLiveProvider = Provider<void>((ref) {
+  if (ref.watch(appConfigProvider).mode != ModeData.live) return;
+  final SupabaseClient klien;
+  try {
+    klien = ref.watch(supabaseClientProvider);
+  } on Object {
+    // Klien belum dipasang (mis. uji): tidak ada yang diamati.
+    return;
+  }
+
+  final penunda = <String, Timer>{};
+  void jadwalkan(SumberPembaruan s) {
+    penunda[s.tabel]?.cancel();
+    penunda[s.tabel] = Timer(jedaGabungPembaruan, () {
+      for (final p in s.provider) {
+        ref.invalidate(p, asReload: true);
+      }
+    });
+  }
+
+  final saluran = klien.channel('zystock-pembaruan-data');
+  for (final s in daftarSumberPembaruan) {
+    saluran.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: s.tabel,
+      callback: (_) => jadwalkan(s),
+    );
+  }
+  saluran.subscribe();
+
+  // Cadangan berita: bandingkan waktu ambil terbaru; baca ulang hanya bila
+  // berubah.
+  String? terakhir;
+  var sedangPeriksa = false;
+  Future<void> periksaBerita() async {
+    if (sedangPeriksa) return;
+    sedangPeriksa = true;
+    try {
+      final nilai = await ref.read(penandaBeritaRepositoryProvider).terbaru();
+      if (terakhir != null && terakhir != nilai) {
+        jadwalkan(daftarSumberPembaruan.first);
+      }
+      terakhir = nilai;
+    } on Object {
+      // Gagal sesaat: dicoba lagi pada putaran berikutnya.
+    } finally {
+      sedangPeriksa = false;
+    }
+  }
+
+  unawaited(periksaBerita());
+  final pewaktu = Timer.periodic(selangPeriksaBerita, (_) => periksaBerita());
+
+  ref.onDispose(() {
+    pewaktu.cancel();
+    for (final t in penunda.values) {
+      t.cancel();
+    }
+    unawaited(klien.removeChannel(saluran));
+  });
+});
+
+/// Menyalakan [pembaruLiveProvider] selama [child] tampil (shell setelah
+/// login).
+class PembaruData extends ConsumerWidget {
+  /// Membuat pembungkus.
+  const PembaruData({required this.child, super.key});
+
+  /// Isi.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(pembaruLiveProvider);
+    return child;
+  }
+}

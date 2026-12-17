@@ -4,14 +4,17 @@ import 'package:flutter/services.dart';
 import '../../ui/tema/zy_colors.dart';
 import 'bar_perintah.dart';
 import 'bar_status.dart';
+import '../../bersama/pembaru_live.dart';
 import 'tab_halaman.dart';
 
 /// Lebar minimum tata letak (piksel logis). Di bawahnya area digulir
 /// horizontal (tidak overflow).
 ///
-/// Jendela Windows berukuran minimum 1100 px adalah ukuran LUAR; area
-/// kliennya sekitar 1084 px karena bingkai. Karena itu batas ini sengaja 1080
-/// (bukan 1100): pada jendela minimum seluruh tata letak muat tanpa gulir.
+/// Jendela Windows berukuran minimum 1280 px (K9, 22 Nov 2026; sebelumnya
+/// 1100) adalah ukuran LUAR; area
+/// kliennya sekitar 1264 px karena bingkai. Batas 1080 dipertahankan sebagai
+/// pengaman (jendela lebih sempit dari minimum, mis. layar kecil): tata letak
+/// tetap muat tanpa gulir pada ukuran minimum baru.
 const double lebarMinimumShell = 1080;
 
 class _FokusPerintahIntent extends Intent {
@@ -75,28 +78,28 @@ class _ShellPageState extends State<ShellPage> {
       ],
     );
 
-    return Shortcuts(
-      shortcuts: const {
-        SingleActivator(LogicalKeyboardKey.slash): _FokusPerintahIntent(),
-      },
-      child: Actions(
-        actions: {
-          _FokusPerintahIntent: _FokusPerintahAction(_fokusPerintah),
+    return PembaruData(
+      child: Shortcuts(
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.slash): _FokusPerintahIntent(),
         },
-        child: Scaffold(
-          backgroundColor: ZyColors.bg0,
-          body: LayoutBuilder(
-            builder: (context, batas) {
-              if (batas.maxWidth >= lebarMinimumShell) return isi;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: lebarMinimumShell,
-                  height: batas.maxHeight,
-                  child: isi,
-                ),
-              );
-            },
+        child: Actions(
+          actions: {_FokusPerintahIntent: _FokusPerintahAction(_fokusPerintah)},
+          child: Scaffold(
+            backgroundColor: ZyColors.bg0,
+            body: LayoutBuilder(
+              builder: (context, batas) {
+                if (batas.maxWidth >= lebarMinimumShell) return isi;
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: lebarMinimumShell,
+                    height: batas.maxHeight,
+                    child: isi,
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

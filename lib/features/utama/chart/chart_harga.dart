@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/chart/rentang_chart.dart';
+import '../../../core/chart/zoom_chart.dart' hide rentangBawaan;
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/perubahan.dart';
 import '../../../core/idx/kode_saham.dart';
@@ -39,8 +40,26 @@ class ChartHarga extends ConsumerWidget {
     required this.kode,
     this.tinggi = tinggiChart,
     this.denganBollinger = false,
+    this.denganZoom = false,
+    this.selisihLebarPenuh = 0,
+    this.pengaturanZoom = zoomDetail,
+    this.denganSrFibo = true,
+    this.denganMacd = true,
     super.key,
   });
+
+  /// Chip dan batas zoom (Detail: [zoomDetail]; IHSG: [zoomIhsg]).
+  final PengaturanZoom pengaturanZoom;
+
+  /// Tombol S/R dan Fibo tersedia (Detail). IHSG: tidak.
+  final bool denganSrFibo;
+
+  /// Tombol MACD tersedia (Detail dan Utama). IHSG: tidak (revisi 4f).
+  final bool denganMacd;
+
+  /// Lebar plot yang hilang karena panel samping terbuka (Detail, N4). Lebar
+  /// plot penuh = lebar plot sekarang + selisih ini; 0 bila panel tertutup.
+  final double selisihLebarPenuh;
 
   /// Kode saham atau `^JKSE`.
   final String kode;
@@ -52,10 +71,15 @@ class ChartHarga extends ConsumerWidget {
   /// (PUTUSAN: Utama memakai MACD); Detail menyalakannya.
   final bool denganBollinger;
 
+  /// Mode Detail (N3): rentang chip 30H sampai 120H, zoom scroll, S/R, Fibo.
+  final bool denganZoom;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nama = labelKode(kode);
-    return ref.watch(dataChartProvider(kode)).when(
+    return ref
+        .watch(dataChartProvider(kode))
+        .when(
           loading: () => KerangkaChart(nama: nama, tinggi: tinggi),
           error: (_, _) => GalatChart(
             nama: nama,
@@ -64,7 +88,8 @@ class ChartHarga extends ConsumerWidget {
           data: (data) => data.kosong
               ? ZyEmptyState(
                   judul: 'BELUM ADA RIWAYAT · $nama',
-                  penjelasan: 'Belum ada bar harga dengan OHLC lengkap untuk '
+                  penjelasan:
+                      'Belum ada bar harga dengan OHLC lengkap untuk '
                       '$nama. Aplikasi tidak menebak data yang belum ada.',
                   status: FreshnessStatus.kosong,
                 )
@@ -73,6 +98,11 @@ class ChartHarga extends ConsumerWidget {
                   data: data,
                   tinggi: tinggi,
                   denganBollinger: denganBollinger,
+                  denganZoom: denganZoom,
+                  selisihLebarPenuh: selisihLebarPenuh,
+                  pengaturanZoom: pengaturanZoom,
+                  denganSrFibo: denganSrFibo,
+                  denganMacd: denganMacd,
                 ),
         );
   }
@@ -81,7 +111,11 @@ class ChartHarga extends ConsumerWidget {
 /// Kerangka saat memuat: kotak setinggi chart.
 class KerangkaChart extends StatelessWidget {
   /// Membuat kerangka untuk [nama].
-  const KerangkaChart({required this.nama, this.tinggi = tinggiChart, super.key});
+  const KerangkaChart({
+    required this.nama,
+    this.tinggi = tinggiChart,
+    super.key,
+  });
 
   /// Nama tampilan saham.
   final String nama;
@@ -163,8 +197,27 @@ class IsiChart extends StatefulWidget {
     required this.data,
     this.tinggi = tinggiChart,
     this.denganBollinger = false,
+    this.denganZoom = false,
+    this.lebarPlotPenuh,
+    this.selisihLebarPenuh = 0,
+    this.pengaturanZoom = zoomDetail,
+    this.denganSrFibo = true,
+    this.denganMacd = true,
     super.key,
   });
+
+  /// Chip dan batas zoom.
+  final PengaturanZoom pengaturanZoom;
+
+  /// Tombol S/R dan Fibo (dan overlay S/R bawaan nyala) tersedia.
+  final bool denganSrFibo;
+
+  /// Tombol MACD tersedia.
+  final bool denganMacd;
+
+  /// Dipakai bila [lebarPlotPenuh] null: lebar plot penuh = lebar sekarang +
+  /// selisih ini (lebar panel watchlist yang sedang terbuka).
+  final double selisihLebarPenuh;
 
   /// Bar dan indikator.
   final DataChart data;
@@ -175,13 +228,28 @@ class IsiChart extends StatefulWidget {
   /// Apakah Bollinger tersedia (dan menyala sejak awal).
   final bool denganBollinger;
 
+  /// Mode Detail (N3).
+  final bool denganZoom;
+
+  /// Lebar plot saat watchlist tertutup (acuan ukuran candle). Null = lebar
+  /// saat ini, jadi jumlah candle terlihat sama dengan rentang. Watchlist
+  /// Detail (N4) mengisinya supaya plot yang menyempit mengurangi hari terlihat.
+  final double? lebarPlotPenuh;
+
   @override
   State<IsiChart> createState() => _IsiChartState();
 }
 
 class _IsiChartState extends State<IsiChart> {
   RentangChart _rentang = rentangBawaan;
-  late KonfigChart _konfig = KonfigChart(bollinger: widget.denganBollinger);
+  late int _rentangPenuh = widget.pengaturanZoom.bawaan;
+  late KonfigChart _konfig = KonfigChart(
+    bollinger: widget.denganBollinger,
+    sr:
+        widget.denganZoom &&
+        widget.denganSrFibo, // bawaan kanvas: S/R menyala, Fibo mati
+    macd: widget.denganMacd, // tab IHSG tanpa MACD: areanya ikut hilang
+  );
   final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
   final ValueNotifier<Offset?> _posisi = ValueNotifier<Offset?>(null);
 
@@ -192,11 +260,12 @@ class _IsiChartState extends State<IsiChart> {
     super.dispose();
   }
 
-  void _ubah({RentangChart? rentang, KonfigChart? konfig}) {
+  void _ubah({RentangChart? rentang, KonfigChart? konfig, int? rentangPenuh}) {
     _indeks.value = null;
     _posisi.value = null;
     setState(() {
       _rentang = rentang ?? _rentang;
+      _rentangPenuh = rentangPenuh ?? _rentangPenuh;
       _konfig = konfig ?? _konfig;
     });
   }
@@ -221,24 +290,57 @@ class _IsiChartState extends State<IsiChart> {
           rentang: _rentang,
           konfig: _konfig,
           denganBollinger: widget.denganBollinger,
+          denganZoom: widget.denganZoom,
+          pengaturanZoom: widget.pengaturanZoom,
+          denganSrFibo: widget.denganSrFibo,
+          denganMacd: widget.denganMacd,
+          rentangPenuh: _rentangPenuh,
+          onRentangPenuh: (r) => _ubah(rentangPenuh: r),
           onRentang: (r) => _ubah(rentang: r),
           onKonfig: (k) => _ubah(konfig: k),
         ),
         const SizedBox(height: 8),
         LayoutBuilder(
           builder: (context, batas) {
+            final lebarPlot = batas.maxWidth - lebarSumbuHarga;
             final scene = SceneChart.buat(
               data: data,
               rentang: _rentang,
               konfig: _konfig,
               ukuran: Size(batas.maxWidth, widget.tinggi),
+              jumlahBar: widget.denganZoom
+                  ? candleTerlihat(
+                      rentangPenuh: _rentangPenuh,
+                      lebarPlot: lebarPlot,
+                      pengaturan: widget.pengaturanZoom,
+                      lebarPlotPenuh:
+                          widget.lebarPlotPenuh ??
+                          (lebarPlot + widget.selisihLebarPenuh),
+                    )
+                  : null,
             );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Legenda(scene: scene, indeks: _indeks),
+                if (widget.denganZoom)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      teksHariTerlihat(scene.jumlah),
+                      key: const ValueKey('teks-hari-terlihat'),
+                      style: ZyText.catatan,
+                    ),
+                  ),
                 const SizedBox(height: 6),
                 _AreaGambar(
+                  zoom: widget.denganZoom,
+                  onZoom: (masuk) => _ubah(
+                    rentangPenuh: widget.pengaturanZoom.zoom(
+                      _rentangPenuh,
+                      masuk: masuk,
+                    ),
+                  ),
                   scene: scene,
                   indeks: _indeks,
                   posisi: _posisi,
@@ -260,6 +362,12 @@ class _Toolbar extends StatelessWidget {
     required this.rentang,
     required this.konfig,
     required this.denganBollinger,
+    required this.denganZoom,
+    required this.pengaturanZoom,
+    required this.denganSrFibo,
+    required this.denganMacd,
+    required this.rentangPenuh,
+    required this.onRentangPenuh,
     required this.onRentang,
     required this.onKonfig,
   });
@@ -267,6 +375,12 @@ class _Toolbar extends StatelessWidget {
   final RentangChart rentang;
   final KonfigChart konfig;
   final bool denganBollinger;
+  final bool denganZoom;
+  final PengaturanZoom pengaturanZoom;
+  final bool denganSrFibo;
+  final bool denganMacd;
+  final int rentangPenuh;
+  final ValueChanged<int> onRentangPenuh;
   final ValueChanged<RentangChart> onRentang;
   final ValueChanged<KonfigChart> onKonfig;
 
@@ -286,14 +400,28 @@ class _Toolbar extends StatelessWidget {
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        ZyToggleGroup<RentangChart>(
-          kecil: true,
-          value: rentang,
-          onChanged: onRentang,
-          items: [
-            for (final r in RentangChart.values) ZyToggleItem(r, r.label),
-          ],
-        ),
+        if (denganZoom)
+          // Rentang custom (hasil zoom): tidak ada chip menyala (nilai -1).
+          ZyToggleGroup<int>(
+            kecil: true,
+            value: pengaturanZoom.adalahPreset(rentangPenuh)
+                ? rentangPenuh
+                : -1,
+            onChanged: onRentangPenuh,
+            items: [
+              for (final r in pengaturanZoom.chip)
+                ZyToggleItem(r, pengaturanZoom.labelChip(r)),
+            ],
+          )
+        else
+          ZyToggleGroup<RentangChart>(
+            kecil: true,
+            value: rentang,
+            onChanged: onRentang,
+            items: [
+              for (final r in RentangChart.values) ZyToggleItem(r, r.label),
+            ],
+          ),
         Wrap(
           spacing: 4,
           runSpacing: 4,
@@ -301,12 +429,36 @@ class _Toolbar extends StatelessWidget {
             tombol('MA20', konfig.ma20, () => konfig.salin(ma20: !konfig.ma20)),
             tombol('MA50', konfig.ma50, () => konfig.salin(ma50: !konfig.ma50)),
             if (denganBollinger)
-              tombol('BB', konfig.bollinger,
-                  () => konfig.salin(bollinger: !konfig.bollinger)),
-            tombol('Vol', konfig.volume,
-                () => konfig.salin(volume: !konfig.volume)),
-            tombol('Stoch RSI', konfig.rsi, () => konfig.salin(rsi: !konfig.rsi)),
-            tombol('MACD', konfig.macd, () => konfig.salin(macd: !konfig.macd)),
+              tombol(
+                'BB',
+                konfig.bollinger,
+                () => konfig.salin(bollinger: !konfig.bollinger),
+              ),
+            if (denganZoom && denganSrFibo) ...[
+              tombol('S/R', konfig.sr, () => konfig.salin(sr: !konfig.sr)),
+              tombol(
+                'Fibo',
+                konfig.fibo,
+                () => konfig.salin(fibo: !konfig.fibo),
+              ),
+              tombol('Gap', konfig.gap, () => konfig.salin(gap: !konfig.gap)),
+            ],
+            tombol(
+              'Vol',
+              konfig.volume,
+              () => konfig.salin(volume: !konfig.volume),
+            ),
+            tombol(
+              'Stoch RSI',
+              konfig.rsi,
+              () => konfig.salin(rsi: !konfig.rsi),
+            ),
+            if (denganMacd)
+              tombol(
+                'MACD',
+                konfig.macd,
+                () => konfig.salin(macd: !konfig.macd),
+              ),
           ],
         ),
       ],
@@ -332,7 +484,8 @@ class _Legenda extends StatelessWidget {
         final lokal = (i != null && i < s.jumlah) ? i : s.jumlah - 1;
         final g = s.global(lokal);
         final d = s.data;
-        String harga(double? v) => v == null ? teksKosong : formatHargaKode(d.kode, v);
+        String harga(double? v) =>
+            v == null ? teksKosong : formatHargaKode(d.kode, v);
         String angka(double? v, int digit) =>
             v == null ? teksKosong : formatDesimal(v, digit);
 
@@ -395,7 +548,10 @@ class _ItemLegenda extends StatelessWidget {
           '$nama $nilai',
           maxLines: 1,
           softWrap: false,
-          style: ZyText.isiTabelAngka.copyWith(fontSize: 10.5, color: ZyColors.dim),
+          style: ZyText.isiTabelAngka.copyWith(
+            fontSize: 10.5,
+            color: ZyColors.dim,
+          ),
         ),
       ],
     );
@@ -411,8 +567,12 @@ class _AreaGambar extends StatelessWidget {
     required this.posisi,
     required this.onHover,
     required this.onKeluar,
+    required this.zoom,
+    required this.onZoom,
   });
 
+  final bool zoom;
+  final ValueChanged<bool> onZoom;
   final SceneChart scene;
   final ValueListenable<int?> indeks;
   final ValueListenable<Offset?> posisi;
@@ -441,42 +601,56 @@ class _AreaGambar extends StatelessWidget {
       container: true,
       label: _ringkasan,
       excludeSemantics: true,
-      child: MouseRegion(
-        key: const ValueKey('area-gambar-chart'),
-        cursor: SystemMouseCursors.precise,
-        onHover: onHover,
-        onExit: (_) => onKeluar(),
-        child: SizedBox(
-          width: ukuran.width,
-          height: ukuran.height,
-          child: Stack(
-            children: [
-              RepaintBoundary(
-                child: Stack(
-                  children: [
-                    for (final painter in <CustomPainter>[
-                      PainterHarga(scene),
-                      PainterVolume(scene),
-                      PainterRsi(scene),
-                      PainterMacd(scene),
-                      PainterSumbuTanggal(scene),
-                    ])
-                      Positioned.fill(child: CustomPaint(painter: painter)),
-                  ],
+      // Scroll di atas chart = zoom (naik: masuk, turun: keluar).
+      child: Listener(
+        onPointerSignal: !zoom
+            ? null
+            : (e) {
+                if (e is PointerScrollEvent && e.scrollDelta.dy != 0) {
+                  GestureBinding.instance.pointerSignalResolver.register(
+                    e,
+                    (_) => onZoom(e.scrollDelta.dy < 0),
+                  );
+                }
+              },
+        child: MouseRegion(
+          key: const ValueKey('area-gambar-chart'),
+          cursor: SystemMouseCursors.precise,
+          onHover: onHover,
+          onExit: (_) => onKeluar(),
+          child: SizedBox(
+            width: ukuran.width,
+            height: ukuran.height,
+            child: Stack(
+              children: [
+                RepaintBoundary(
+                  child: Stack(
+                    children: [
+                      for (final painter in <CustomPainter>[
+                        PainterHarga(scene),
+                        PainterOverlaySr(scene),
+                        PainterVolume(scene),
+                        PainterRsi(scene),
+                        PainterMacd(scene),
+                        PainterSumbuTanggal(scene),
+                      ])
+                        Positioned.fill(child: CustomPaint(painter: painter)),
+                    ],
+                  ),
                 ),
-              ),
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: PainterCrosshair(
-                      scene: scene,
-                      indeks: indeks,
-                      posisi: posisi,
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: PainterCrosshair(
+                        scene: scene,
+                        indeks: indeks,
+                        posisi: posisi,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

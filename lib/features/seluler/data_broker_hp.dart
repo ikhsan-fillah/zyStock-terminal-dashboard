@@ -1,0 +1,68 @@
+/// Pilihan tampilan broker di HP. Datanya memakai provider Detail desktop.
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/broker/keadaan_broker.dart';
+import '../../core/broker/mode_broker.dart';
+import '../../core/idx/kode_saham.dart';
+import '../detail/broker/data_broker.dart';
+import '../detail/broker/rentang_broker.dart';
+import '../utama/data_utama.dart' show barUtamaProvider;
+
+/// Semua broker atau Asing.
+class ModeBrokerHpNotifier extends Notifier<ModeBroker> {
+  @override
+  ModeBroker build() => ModeBroker.semua;
+
+  /// Mengganti mode.
+  void pilih(ModeBroker mode) => state = mode;
+}
+
+/// Mode Broker summary yang aktif.
+final modeBrokerHpProvider = NotifierProvider<ModeBrokerHpNotifier, ModeBroker>(
+  ModeBrokerHpNotifier.new,
+);
+
+/// Saham dan rentang Broker summary.
+typedef KunciInfoRentang = ({String kode, RentangBroker rentang});
+
+/// Keadaan broker untuk rentang terpilih (K18). Latest sama persis dengan
+/// desktop; rentang lain dinilai dengan aturan yang sama dari batch rentang
+/// itu, jadi status panel tidak meminjam status Latest.
+final infoBrokerRentangHpProvider =
+    Provider.family<AsyncValue<InfoBroker>, KunciInfoRentang>((ref, k) {
+      if (k.rentang == RentangBroker.latest) {
+        return ref.watch(infoBrokerProvider(k.kode));
+      }
+      final indeks = isIndeks(k.kode);
+      final collect = ref.watch(brokerCollectProvider(k.kode));
+      final bar = ref.watch(barUtamaProvider(k.kode)).value;
+      final batch = ref.watch(
+        brokerRingkasanRentangProvider((
+          kode: k.kode,
+          rentang: k.rentang.label,
+          investor: 'all',
+        )),
+      );
+      return batch.whenData((data) {
+        final tertinggal = (data == null || bar == null)
+            ? 0
+            : hariBursaTertinggal(data.tanggal, bar.map((b) => b.tradeDate));
+        final keadaan = tentukanKeadaanBroker(
+          adaData: data != null,
+          brokerCollect: collect,
+          indeks: indeks,
+          brokerTerbaca: data?.kualitas.brokerTerbaca,
+          brokerTotal: data?.kualitas.brokerTotal,
+          hariTertinggal: tertinggal,
+        );
+        return InfoBroker(
+          keadaan: keadaan,
+          data: keadaan == KeadaanBroker.bukanWatchlist ? null : data,
+          hariTertinggal: tertinggal,
+          brokerCollect: collect,
+          indeks: indeks,
+        );
+      });
+    });

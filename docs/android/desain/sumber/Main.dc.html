@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>zyStock Android, Tab IHSG</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1220;--s1:#171D31;--s2:#20273F;--s3:#2A3250;--line:#262D47;--tx:#EEF0F8;--t2:#A9B0C8;--t3:#98A0BA;--lav:#B8B2FF;--lav2:#D9D5FF;--kun:#F5C451;--up:#4BE3A0;--dn:#FF7A8A}
+body{margin:0;background:#0E1220}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.root{width:390px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--ink);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.45}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:28px;padding:0 16px 120px}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-optical-sizing:auto;letter-spacing:-.02em}
+.n{font-variant-numeric:tabular-nums lining-nums}
+.sb{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:700;color:var(--tx)}
+.sb svg{display:block}
+.top{display:flex;align-items:center;gap:8px;padding-top:4px}
+.rb{width:48px;height:48px;flex:none;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.rb.ink{background:var(--ink);color:var(--lav)}
+.rb.ink2{background:var(--ink);color:var(--kun)}
+.h2{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sech small{font-size:13px;color:var(--t3);font-weight:600}
+.card{background:var(--s1);border-radius:24px;padding:20px}
+.tile{background:var(--s1);border-radius:24px;padding:16px}
+.lav{background:var(--lav);color:var(--ink)}
+.kun{background:var(--kun);color:var(--ink)}
+.hero{border-radius:32px;padding:24px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;line-height:1}
+.t-lav{background:var(--lav);color:var(--ink)}
+.t-kun{background:var(--kun);color:var(--ink)}
+.t-up{background:rgba(75,227,160,.14);color:var(--up)}
+.t-dn{background:rgba(255,122,138,.14);color:var(--dn)}
+.t-mut{background:var(--s2);color:var(--t2)}
+.t-ink{background:var(--ink);color:var(--tx)}
+.t-line{border:1.5px solid rgba(14,18,32,.35);color:var(--ink)}
+.up{color:var(--up)}.dn{color:var(--dn)}.t2{color:var(--t2)}.t3{color:var(--t3)}
+.muted{opacity:.55}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.note{font-size:13px;color:var(--t3);text-align:center;padding:4px 12px}
+.seg{display:flex;padding:5px;background:var(--s1);border-radius:999px;gap:4px}
+.seg>*{flex:1;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--t2)}
+.seg .on{background:var(--tx);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;padding:0 16px;border-radius:999px;background:var(--s1);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--t2)}
+.chip.on{background:var(--lav);color:var(--ink)}
+.dock{position:absolute;left:16px;right:16px;bottom:18px;height:72px;border-radius:36px;background:rgba(32,39,63,.96);display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:6px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dock a{border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--t2)}
+.dock a.on{background:var(--lav);color:var(--ink)}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv b{font-size:13px;font-weight:600;color:var(--t3)}
+.kv span{font-size:18px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.rng>button{display:flex;align-items:center;justify-content:center}
+.tr{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;flex:none}
+.g{display:inline-block;width:.9em;height:.9em;vertical-align:-.08em;flex:none}
+.list{display:flex;flex-direction:column;background:var(--s1);border-radius:24px;overflow:hidden}
+.list>*{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 18px}
+.list>*+*{border-top:1px solid var(--line)}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--s3);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--t2)}
+.sw.on{background:var(--lav)}.sw.on::after{left:24px;background:var(--ink)}
+</style>
+</helmet>
+<div class="root" style="width:390px;height:3149px;">
+<div class="sb" aria-hidden="true"><span class="n">20.31</span><span class="row" style="gap:6px"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="#EEF0F8"/></svg><svg width="15" height="12" viewBox="0 0 15 12"><path d="M7.5 11.5L0 3.2a11 11 0 0 1 15 0z" fill="#EEF0F8"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="#EEF0F8"/><rect x="2" y="2" width="14" height="8" rx="1.5" fill="#EEF0F8"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="#EEF0F8"/></svg></span></div>
+<main>
+<header class="top">
+<div class="grow"><p class="t2" style="font-size:15px;font-weight:600">Jumat, 5 Des 2026</p><p style="font-size:15px;font-weight:700">Pasar sudah tutup</p></div>
+<a href="Cari.dc.html" class="rb" aria-label="Cari saham"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+<a href="Ringkasan.dc.html" class="rb" aria-label="Ringkasan malam, 3 hal baru" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span style="position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--kun);box-shadow:0 0 0 2px var(--s1)"></span></a>
+<a href="Pengaturan.dc.html" class="rb" aria-label="Pengaturan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+</header>
+
+<section class="lav hero" style="display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px">
+<div class="row" style="justify-content:space-between"><span style="font-size:15px;font-weight:800">IHSG</span><span class="tag t-ink"><span class="dot" style="background:var(--up)"></span>Segar, 20.14 WIB</span></div>
+<div>
+<p class="d n" style="font-size:64px;font-weight:800;line-height:.95;letter-spacing:-.04em">7.412,35</p>
+<p class="n" style="margin-top:10px;font-size:17px;font-weight:800"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> +62,10 &nbsp;(+0,84%) <span style="font-weight:600;opacity:.7">hari ini</span></p>
+</div>
+<svg width="310" height="150" viewBox="0 0 310 150" role="img" aria-label="Grafik IHSG 60 hari, naik dari 7.180 ke 7.412">
+<path d="M2.0 111.9 L6.9 121.7 L11.8 117.8 L16.7 108.7 L21.7 112.4 L26.6 123.0 L31.5 122.9 L36.4 118.2 L41.3 108.2 L46.2 117.9 L51.2 128.2 L56.1 121.5 L61.0 116.8 L65.9 103.1 L70.8 94.0 L75.7 94.2 L80.6 95.9 L85.6 73.3 L90.5 75.1 L95.4 81.1 L100.3 90.2 L105.2 88.7 L110.1 86.8 L115.1 89.1 L120.0 88.9 L124.9 85.9 L129.8 79.4 L134.7 69.3 L139.6 66.9 L144.5 81.5 L149.5 74.8 L154.4 86.3 L159.3 87.1 L164.2 99.0 L169.1 98.3 L174.0 104.3 L178.9 101.8 L183.9 73.0 L188.8 72.7 L193.7 64.8 L198.6 75.5 L203.5 77.3 L208.4 70.9 L213.4 71.1 L218.3 67.2 L223.2 65.7 L228.1 73.6 L233.0 68.1 L237.9 74.4 L242.8 57.8 L247.8 61.4 L252.7 54.9 L257.6 54.2 L262.5 45.4 L267.4 49.9 L272.3 40.7 L277.3 41.1 L282.2 29.6 L287.1 23.6 L292.0 21.8 L292 150 L2 150 Z" fill="rgba(14,18,32,.10)"/>
+<path d="M2.0 111.9 L6.9 121.7 L11.8 117.8 L16.7 108.7 L21.7 112.4 L26.6 123.0 L31.5 122.9 L36.4 118.2 L41.3 108.2 L46.2 117.9 L51.2 128.2 L56.1 121.5 L61.0 116.8 L65.9 103.1 L70.8 94.0 L75.7 94.2 L80.6 95.9 L85.6 73.3 L90.5 75.1 L95.4 81.1 L100.3 90.2 L105.2 88.7 L110.1 86.8 L115.1 89.1 L120.0 88.9 L124.9 85.9 L129.8 79.4 L134.7 69.3 L139.6 66.9 L144.5 81.5 L149.5 74.8 L154.4 86.3 L159.3 87.1 L164.2 99.0 L169.1 98.3 L174.0 104.3 L178.9 101.8 L183.9 73.0 L188.8 72.7 L193.7 64.8 L198.6 75.5 L203.5 77.3 L208.4 70.9 L213.4 71.1 L218.3 67.2 L223.2 65.7 L228.1 73.6 L233.0 68.1 L237.9 74.4 L242.8 57.8 L247.8 61.4 L252.7 54.9 L257.6 54.2 L262.5 45.4 L267.4 49.9 L272.3 40.7 L277.3 41.1 L282.2 29.6 L287.1 23.6 L292.0 21.8" fill="none" stroke="#0E1220" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="292.0" cy="21.8" r="6" fill="#0E1220"/><circle cx="292.0" cy="21.8" r="11" fill="none" stroke="#0E1220" stroke-opacity=".35" stroke-width="2"/>
+</svg>
+<div class="rng" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(14,18,32,.10);border-radius:999px;padding:4px">
+<button style="height:44px;border-radius:999px;font-weight:700">1B</button><button style="height:44px;border-radius:999px;font-weight:800;background:var(--ink);color:var(--lav)" aria-pressed="true">3B</button><button style="height:44px;border-radius:999px;font-weight:700">6B</button><button style="height:44px;border-radius:999px;font-weight:700">1T</button><button style="height:44px;border-radius:999px;font-weight:700">Maks</button>
+</div>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Watchlist saya</h2><small>4 saham, baca saja</small></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+<a href="Detail.dc.html" class="tile" style="border-radius:24px;padding:16px;display:grid;grid-template-rows:32px 34px auto auto;row-gap:12px;">
+<div class="row" style="justify-content:space-between"><span class="d" style="font-size:24px;font-weight:800;line-height:1">BBCA</span><span class="tag t-lav">Entry</span></div>
+<svg width="120" height="34" viewBox="0 0 120 34" aria-hidden="true"><path d="M1.0 32.0 L7.2 30.5 L13.4 26.0 L19.6 27.3 L25.8 23.4 L32.1 22.9 L38.3 22.4 L44.5 16.1 L50.7 14.4 L56.9 13.3 L63.1 10.2 L69.3 5.9 L75.5 4.8 L81.7 2.0 L87.9 3.4 L94.2 3.2 L100.4 3.2 L106.6 5.6 L112.8 8.5 L119.0 11.7" fill="none" stroke="#4BE3A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><p class="d n" style="font-size:24px;font-weight:700;line-height:1.1">9.250</p><p class="n" style="font-size:13px;font-weight:700;margin-top:2px"><span class="up"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> +1,37%</span></p></div>
+<div><span class="tag t-up">BIG akum</span></div>
+</a>
+<a href="Detail.dc.html" class="tile" style="border-radius:24px;padding:16px;display:grid;grid-template-rows:32px 34px auto auto;row-gap:12px;">
+<div class="row" style="justify-content:space-between"><span class="d" style="font-size:24px;font-weight:800;line-height:1">CUAN</span></div>
+<svg width="120" height="34" viewBox="0 0 120 34" aria-hidden="true"><path d="M1.0 2.0 L7.2 7.6 L13.4 13.0 L19.6 9.5 L25.8 20.6 L32.1 21.1 L38.3 32.0 L44.5 26.3 L50.7 25.0 L56.9 18.1 L63.1 20.3 L69.3 18.1 L75.5 19.3 L81.7 22.7 L87.9 21.7 L94.2 27.7 L100.4 29.2 L106.6 25.5 L112.8 25.0 L119.0 26.8" fill="none" stroke="#FF7A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><p class="d n" style="font-size:24px;font-weight:700;line-height:1.1">1.210</p><p class="n" style="font-size:13px;font-weight:700;margin-top:2px"><span class="dn"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> −2,42%</span></p></div>
+<div><span class="tag t-mut">Belum dianalisa</span></div>
+</a>
+<a href="Detail.dc.html" style="border-radius:24px;padding:16px;display:grid;grid-template-rows:32px 34px auto auto;row-gap:12px;border:2px dashed var(--s3);">
+<div class="row" style="justify-content:space-between"><span class="d" style="font-size:24px;font-weight:800;line-height:1">DOOH</span></div>
+<svg width="120" height="34" viewBox="0 0 120 34" aria-hidden="true"><line x1="1" x2="119" y1="17" y2="17" stroke="#2A3250" stroke-width="2" stroke-dasharray="4 5"/></svg>
+<div><p class="d n" style="font-size:24px;font-weight:700;line-height:1.1">-</p><p class="n" style="font-size:13px;font-weight:700;margin-top:2px"><span class="t3">harga belum terambil</span></p></div>
+<div><span class="tag t-mut"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> Kosong</span></div>
+</a>
+<a href="Rincian.dc.html" class="kun" style="border-radius:24px;padding:16px;display:grid;grid-template-rows:32px 34px auto auto;row-gap:12px;">
+<div class="row" style="justify-content:space-between"><span class="d" style="font-size:24px;font-weight:800;line-height:1">MMIX</span><span class="tag t-ink">Batal</span></div>
+<svg width="120" height="34" viewBox="0 0 120 34" aria-hidden="true"><path d="M1.0 10.5 L7.2 11.6 L13.4 5.0 L19.6 3.5 L25.8 2.0 L32.1 2.1 L38.3 3.2 L44.5 3.2 L50.7 5.7 L56.9 10.6 L63.1 16.2 L69.3 22.6 L75.5 23.8 L81.7 23.9 L87.9 20.0 L94.2 20.3 L100.4 21.3 L106.6 21.0 L112.8 23.1 L119.0 32.0" fill="none" stroke="#0E1220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><p class="d n" style="font-size:24px;font-weight:700;line-height:1.1">340</p><p class="n" style="font-size:13px;font-weight:700;margin-top:2px"><span><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> −2,86%</span></p></div>
+<div><span class="tag t-ink">Perlu keputusan</span></div>
+</a>
+</div>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Saring saham</h2><small>100 saham, 5 Des</small></div>
+<div style="margin:0 -16px;overflow:hidden" aria-label="Pilih saringan, sudah digeser"><div style="display:flex;gap:8px;padding:0 16px;transform:translateX(-150px)"><button class="chip" style="flex:none;background:var(--s1);gap:8px" aria-pressed="false"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> Akum<span class="n" style="min-width:28px;height:26px;border-radius:999px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--s3);color:var(--tx)">1</span></button><button class="chip" style="flex:none;background:var(--s1);gap:8px" aria-pressed="false"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> Dist<span class="n" style="min-width:28px;height:26px;border-radius:999px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--s3);color:var(--tx)">1</span></button><button class="chip on" style="flex:none;gap:8px" aria-pressed="true"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> Sinyal naik<span class="n" style="min-width:28px;height:26px;border-radius:999px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--ink);color:var(--lav)">31</span></button><button class="chip" style="flex:none;background:var(--s1);gap:8px" aria-pressed="false"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> Sinyal turun<span class="n" style="min-width:28px;height:26px;border-radius:999px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--s3);color:var(--tx)">27</span></button><button class="chip" style="flex:none;background:var(--s1);gap:8px" aria-pressed="false">⚑ Perhatian<span class="n" style="min-width:28px;height:26px;border-radius:999px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--s3);color:var(--tx)">22</span></button></div></div>
+<div class="list"><a href="Detail.dc.html"><div class="grow"><p class="d" style="font-size:20px;font-weight:800">BBRI</p><p class="t3" style="font-size:13px">6 dari 6 komponen naik</p></div><div style="text-align:right"><p class="d n" style="font-size:20px;font-weight:700">4.120</p><p class="n up" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> +0,73%</p></div></a><a href="Detail.dc.html"><div class="grow"><p class="d" style="font-size:20px;font-weight:800">TLKM</p><p class="t3" style="font-size:13px">5 dari 6 komponen naik</p></div><div style="text-align:right"><p class="d n" style="font-size:20px;font-weight:700">2.950</p><p class="n up" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> +1,03%</p></div></a><a href="Detail.dc.html"><div class="grow"><p class="d" style="font-size:20px;font-weight:800">ASII</p><p class="t3" style="font-size:13px">5 dari 6 komponen naik</p></div><div style="text-align:right"><p class="d n" style="font-size:20px;font-weight:700">5.125</p><p class="n up" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> +0,49%</p></div></a><a href="Detail.dc.html"><div class="grow"><p class="d" style="font-size:20px;font-weight:800">ANTM</p><p class="t3" style="font-size:13px">4 dari 6 komponen naik</p></div><div style="text-align:right"><p class="d n" style="font-size:20px;font-weight:700">1.585</p><p class="n up" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> +2,26%</p></div></a><a href="Detail.dc.html"><div class="grow"><p class="d" style="font-size:20px;font-weight:800">ADRO</p><p class="t3" style="font-size:13px">4 dari 6, harga turun hari ini</p></div><div style="text-align:right"><p class="d n" style="font-size:20px;font-weight:700">2.480</p><p class="n dn" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> −0,40%</p></div></a>
+<a href="Kategori.dc.html" style="justify-content:center;color:var(--lav);font-weight:700;gap:6px">Lihat semua 31 saham <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
+<p class="t3" style="font-size:13px;padding:0 4px">Geser tombol ke samping untuk pilihan lain. Sinyal naik dan turun memakai aturan awal 6 komponen teknikal, belum diuji (backtest), bukan prediksi. Akum dan dist hanya untuk saham B.</p>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Teknikal IHSG</h2><small>harian, tutup 5 Des</small></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px">
+<div class="card" style="grid-row:span 2;display:flex;flex-direction:column;gap:6px;padding:16px">
+<p style="font-size:15px;font-weight:700">Stoch RSI</p>
+<p class="t3" style="font-size:13px;margin-top:-4px">14, 14, 3, 3</p>
+<div style="position:relative;width:140px;height:84px;align-self:center;margin-top:6px"><svg width="140" height="78" viewBox="0 0 140 78" aria-hidden="true">
+<path d="M14 70 A56 56 0 0 1 126 70" fill="none" stroke="#2A3250" stroke-width="12" stroke-linecap="round"/>
+<path d="M14 70 A56 56 0 0 1 94.2 19.5" fill="none" stroke="#B8B2FF" stroke-width="12" stroke-linecap="round"/>
+</svg><p class="d n" style="position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:32px;font-weight:800;line-height:1">64,2</p></div>
+<div class="row t3" style="justify-content:space-between;width:140px;align-self:center;font-size:12px;font-weight:600;margin-top:-2px"><span>0</span><span>100</span></div>
+<span class="tag t-mut" style="align-self:center">◆ Netral</span>
+</div>
+<div class="tile"><p class="t3" style="font-size:13px;font-weight:600">MA20</p><p class="d n" style="font-size:24px;font-weight:700">7.360</p><p class="up" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> harga di atas</p></div>
+<div class="tile"><p class="t3" style="font-size:13px;font-weight:600">MA50</p><p class="d n" style="font-size:24px;font-weight:700">7.288</p><p class="up" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> harga di atas</p></div>
+<div class="card" style="grid-column:span 2;display:flex;align-items:center;gap:14px;padding:16px 18px">
+<div class="grow"><p style="font-size:15px;font-weight:700">MACD</p><p class="d" style="font-size:24px;font-weight:800">Menguat</p><p class="up" style="font-size:13px;font-weight:700"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> histogram di atas nol</p></div>
+<svg width="124" height="56" viewBox="0 0 124 56" aria-hidden="true"><line x1="0" x2="124" y1="30" y2="30" stroke="#2A3250"/><rect x="4" y="30.0" width="6" height="14.4" rx="2" fill="#FF7A8A"/><rect x="14" y="30.0" width="6" height="9.6" rx="2" fill="#FF7A8A"/><rect x="24" y="30.0" width="6" height="7.2" rx="2" fill="#FF7A8A"/><rect x="34" y="30.0" width="6" height="2.4" rx="2" fill="#FF7A8A"/><rect x="44" y="27.6" width="6" height="2.4" rx="2" fill="#4BE3A0"/><rect x="54" y="25.2" width="6" height="4.8" rx="2" fill="#4BE3A0"/><rect x="64" y="20.4" width="6" height="9.6" rx="2" fill="#4BE3A0"/><rect x="74" y="18.0" width="6" height="12.0" rx="2" fill="#4BE3A0"/><rect x="84" y="13.2" width="6" height="16.8" rx="2" fill="#4BE3A0"/><rect x="94" y="15.6" width="6" height="14.4" rx="2" fill="#4BE3A0"/><rect x="104" y="10.8" width="6" height="19.2" rx="2" fill="#4BE3A0"/><rect x="114" y="8.4" width="6" height="21.6" rx="2" fill="#4BE3A0"/></svg>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Status data malam ini</h2></div>
+<div class="card" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 12px">
+<div><p style="font-size:15px;font-weight:700"><span class="up"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor"/></svg></span> Harga</p><p class="t3" style="font-size:13px">Segar</p></div>
+<div><p style="font-size:15px;font-weight:700"><span style="color:var(--kun)"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg></span> Broker</p><p class="t3" style="font-size:13px">Sebagian, 7 dari 10</p></div>
+<div><p style="font-size:15px;font-weight:700"><span class="t3"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span> Pasar global</p><p class="t3" style="font-size:13px">Kosong</p></div>
+<div><p style="font-size:15px;font-weight:700"><span class="up"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor"/></svg></span> Sinyal ML</p><p class="t3" style="font-size:13px">Segar</p></div>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+<div class="tile" style="border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:6px">
+<p style="font-size:15px;font-weight:700">Analisa swing IHSG</p><p class="d" style="font-size:32px;font-weight:800">-</p><p class="t3" style="font-size:13px">Belum ada analisa untuk indeks.</p></div>
+<div class="tile" style="border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:6px">
+<p style="font-size:15px;font-weight:700">Sinyal ML IHSG</p><p class="d" style="font-size:32px;font-weight:800">-</p><p class="t3" style="font-size:13px">Model ML dihitung per saham, bukan untuk indeks.</p></div>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Pasar global</h2><small><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> kosong</small></div>
+<div class="list">
+<div><span class="grow" style="font-weight:700">Nikkei 225</span><span class="d" style="font-size:20px;font-weight:700">-</span></div>
+<div><span class="grow" style="font-weight:700">Hang Seng</span><span class="d" style="font-size:20px;font-weight:700">-</span></div>
+<div><span class="grow" style="font-weight:700">S&amp;P 500</span><span class="d" style="font-size:20px;font-weight:700">-</span></div>
+</div>
+<p class="t3" style="font-size:13px;padding:0 4px">Belum terambil untuk 5 Des, jadi ditulis "-".</p>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">Berita pasar</h2><small><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> kosong</small></div>
+<div class="card" style="display:flex;flex-direction:column;gap:6px"><p class="d" style="font-size:24px;font-weight:700">-</p><p class="t2" style="font-size:15px">Belum ada judul untuk 5 Des. Bila ada, ketuk judul untuk membuka tautan di peramban.</p></div>
+</section>
+
+<p class="note">Tarik ke bawah untuk menyegarkan. Semua angka di layar ini data contoh.</p>
+</main>
+<nav class="dock" aria-label="Navigasi utama"><a href="Main.dc.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>IHSG</a><a href="Detail.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>Detail</a><a href="Analisa.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Analisa</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3149}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
