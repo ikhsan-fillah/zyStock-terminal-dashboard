@@ -58,6 +58,7 @@ Cabang `fitur/analisa-b-20261215`. Kode terakhir diuji otomatis di `3b24285`: `f
 | Saham yang sama ditolak sebelum `claude` dipanggil (G3) | Belum dikonfirmasi | Baru diuji otomatis. |
 | Peringatan saat jendela ditutup di tengah analisa | Belum dikonfirmasi | Baru diuji otomatis. |
 | Status sentuhan untuk baris versi B | Belum | Menunggu cron 21.30 WIB. Baris yang digantikan tetap dipantau (G19). |
+| Prompt v2 (Teknikal saham dan berita) satu saham nyata | Terpenuhi | MMIX, 17 Des 2026 09.35 WIB, `swing-claude-cli-v2`, lolos periksa, 24 detik, `menggantikan_id` terisi. Hanya satu saham; rincian di `docs/2026-12-16/uji-analisa-b-v2.md`. |
 
 ## Pemindaian hasil build (`dist/zyStock-2026-11-21`)
 
