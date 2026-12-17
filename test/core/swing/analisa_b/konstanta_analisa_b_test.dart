@@ -9,8 +9,8 @@ import 'package:zystock/core/swing/teks_swing.dart';
 
 void main() {
   group('konstanta analisa B', () {
-    test('nilai sesuai putusan 15 Des 2026 14.55 WIB (versi aturan v2)', () {
-      expect(ruleVersionAnalisaB, 'swing-claude-cli-v2');
+    test('nilai sesuai putusan 15 Des 2026 14.55 WIB (versi aturan v3)', () {
+      expect(ruleVersionAnalisaB, 'swing-claude-cli-v3');
       expect(batasHarianAnalisaB, 5);
       expect(batasWaktuAnalisaB, const Duration(minutes: 3));
       expect(modelAnalisaB, 'sonnet');
@@ -125,17 +125,19 @@ void main() {
       expect(pathAsetSkemaAnalisaB, contains('.$versiSkemaAnalisaB.'));
     });
 
-    test('bawaan: prompt v2, skema v1, rule_version v2, saklar menyala', () {
-      expect(versiPromptSistemAnalisaB, 'v2');
+    test('bawaan: prompt v3, skema v1, rule_version v3, saklar menyala', () {
+      expect(versiPromptSistemAnalisaB, 'v3');
       expect(versiSkemaAnalisaB, 'v1');
       expect(ruleVersionAnalisaB, endsWith('-$versiPromptSistemAnalisaB'));
       expect(sertakanTeknikalAnalisaB, isTrue);
       expect(sertakanBeritaAnalisaB, isTrue);
+      expect(sertakanGapAnalisaB, isTrue);
       expect(ruleVersionDenganBeritaAnalisaB, contains(ruleVersionAnalisaB));
       // Cek "sudah ada" dan batas harian: versi aktif dan semua versi lama.
       for (final v in [
         'swing-claude-cli-v1',
         'swing-claude-cli-v2',
+        'swing-claude-cli-v3',
         ruleVersionAnalisaB,
         ...ruleVersionDenganBeritaAnalisaB,
       ]) {
@@ -149,7 +151,9 @@ void main() {
       final v1 = baris(
         await rootBundle.loadString('assets/analisa_b/sistem_swing.v1.txt'),
       );
-      final v2 = baris(await rootBundle.loadString(pathAsetSistemAnalisaB));
+      final v2 = baris(
+        await rootBundle.loadString('assets/analisa_b/sistem_swing.v2.txt'),
+      );
       const tambahanData = [
         '- Berita adalah konteks saja: label positif, netral, negatif adalah '
             'nada berita, bukan arah harga. Berita tidak boleh menaikkan '
@@ -190,6 +194,43 @@ void main() {
         v2.join('\n'),
         contains('±${(batasZonaDariTutup * 100).round()}% dari harga tutup'),
       );
+    });
+    test('prompt v3 = v2 ditambah tiga butir, v2 tetap terdaftar', () async {
+      List<String> baris(String teks) =>
+          teks.replaceAll('\r\n', '\n').split('\n');
+      final v2 = baris(
+        await rootBundle.loadString('assets/analisa_b/sistem_swing.v2.txt'),
+      );
+      final v3 = baris(await rootBundle.loadString(pathAsetSistemAnalisaB));
+      const tambahanData = [
+        '- Tanda "-" di data berarti TIDAK DIKETAHUI (data belum ada), bukan '
+            '"tidak ada". Jangan menulis "tidak ada berita", "tidak ada '
+            'broker" atau sejenisnya untuk data yang "-"; tulis "tidak '
+            'diketahui" atau lewati.',
+        '- Persentase jarak dihitung dari harga tutup tanggal acuan, kecuali '
+            'kamu menyebut titik acuan lain di kalimat yang sama (mis. "+19% '
+            'dari zona entri"). Bila data sudah memberi persen jarak, pakai '
+            'angka itu.',
+      ];
+      const tambahanRencana = [
+        "- Bagian 'Gap harga yang belum tertutup' dihitung app. Gap hanya "
+            'petunjuk, BUKAN kepastian: harga cenderung mampir ke gap yang '
+            'masih terbuka, paling jelas untuk gap naik 10 sampai 35% di '
+            'bawah tutup saat harga turun tajam; gap yang lebih dari 35% di '
+            'bawah tutup tidak memberi dorongan yang jelas. Gap naik di bawah '
+            'zona entri adalah risiko turun atau target turun bagi entri di '
+            'atasnya; gap di atas tutup adalah kandidat target naik. Bila ada '
+            'gap terbuka yang dekat di bawah zona entri, sebutkan di argumen '
+            'teknikal dan pertimbangkan zona entri lebih rendah atau '
+            'keyakinan lebih rendah. Gap bukan level S/R: jangan memakainya '
+            'sebagai SL tanpa alasan lain.',
+      ];
+      final harapan = [...v2];
+      int akhirBagian(String judul) =>
+          harapan.indexOf('', harapan.indexOf(judul));
+      harapan.insertAll(akhirBagian('Aturan data:'), tambahanData);
+      harapan.insertAll(akhirBagian('Rencana:'), tambahanRencana);
+      expect(v3, harapan);
     });
   });
 }

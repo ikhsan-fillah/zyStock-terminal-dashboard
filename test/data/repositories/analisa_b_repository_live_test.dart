@@ -99,7 +99,7 @@ void main() {
       expect(q['tanggal'], 'eq.2026-12-14');
       expect(
         q['rule_version'],
-        'in.("swing-claude-cli-v1","swing-claude-cli-v2")',
+        'in.("swing-claude-cli-v1","swing-claude-cli-v2","swing-claude-cli-v3")',
       );
       expect(s.gets.single.url.pathSegments.last, 'swing_analisa');
     });
@@ -122,7 +122,7 @@ void main() {
       final u = s.gets.single.url;
       expect(
         u.queryParameters['rule_version'],
-        'in.("swing-claude-cli-v1","swing-claude-cli-v2")',
+        'in.("swing-claude-cli-v1","swing-claude-cli-v2","swing-claude-cli-v3")',
       );
       final created = u.queryParametersAll['created_at']!;
       expect(created, hasLength(2));

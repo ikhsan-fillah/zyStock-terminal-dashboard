@@ -149,7 +149,7 @@ create policy swing_analisa_tambah_sendiri_versi_b
 
 ## O. Izin `rule_version` v3 untuk analisa B (v3, 17 Des 2026)
 
-**USULAN, BELUM DITERAPKAN.** Menunggu persetujuan Ikhsan untuk SQL ini (aturan k). Berkas: `zyStock-machine-learning/sql/019_izin_rule_version_v3_analisa_b.sql`. Prompt v3 memuat bagian gap harga yang belum tertutup, aturan "-" berarti tidak diketahui, dan persen jarak dari tutup. Kode v3 sudah ada di repo tetapi saklarnya mati (`sertakanGapAnalisaB = false`, `ruleVersionAnalisaB` masih v2) sampai SQL ini diterapkan.
+**SELESAI 17 Des 2026**: disetujui Ikhsan dan diterapkan (`zyStock-machine-learning/sql/019_izin_rule_version_v3_analisa_b.sql`, migrasi `izin_rule_version_v3_analisa_b`). Verifikasi baca-saja `pg_policies`: INSERT menerima v1, v2, v3 dengan `user_id = auth.uid()`; hanya ada kebijakan SELECT dan INSERT (tanpa UPDATE atau DELETE); jumlah baris `swing_analisa` tidak berubah (10). Prompt v3 memuat bagian gap harga yang belum tertutup, aturan "-" berarti tidak diketahui, dan persen jarak dari tutup. Kode v3 aktif (`ruleVersionAnalisaB` v3, saklar gap menyala).
 
 ```sql
 -- Izinkan rule_version v3 untuk analisa B. Tidak mengubah tabel, kolom, atau data.

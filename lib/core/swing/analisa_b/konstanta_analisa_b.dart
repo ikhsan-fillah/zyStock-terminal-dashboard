@@ -7,10 +7,11 @@
 library;
 
 /// Penanda versi aturan pada kolom `rule_version` di `swing_analisa`
-/// (PUTUSAN 14.55 WIB; v2 sejak tahap AB4, sejalan dengan prompt sistem v2).
-/// Kebijakan insert di repo ML `sql/018` menerima v1 dan v2; kalau diganti ke
-/// versi lain, SQL juga harus diganti.
-const String ruleVersionAnalisaB = 'swing-claude-cli-v2';
+/// (PUTUSAN 14.55 WIB; v2 sejak tahap AB4, v3 sejak 17 Des 2026 bersama prompt
+/// sistem v3). Kebijakan insert di repo ML `sql/019` menerima v1, v2, dan v3
+/// (diterapkan atas izin Ikhsan 17 Des 2026); kalau diganti ke versi lain, SQL
+/// juga harus diganti.
+const String ruleVersionAnalisaB = 'swing-claude-cli-v3';
 
 /// Semua `rule_version` analisa B yang pernah dipakai. Cek "sudah ada" (G3)
 /// dan batas harian (G5) menghitung semuanya, supaya pergantian versi tidak
@@ -20,12 +21,16 @@ const String ruleVersionAnalisaB = 'swing-claude-cli-v2';
 const Set<String> ruleVersionCliAnalisaB = {
   'swing-claude-cli-v1',
   'swing-claude-cli-v2',
+  'swing-claude-cli-v3',
 };
 
 /// Versi aturan yang prompt-nya memuat berita, dipakai keterangan di bawah
 /// hasil analisa. Saat versi naik, tambahkan versi baru tanpa menghapus yang
 /// lama (baris lama tetap ada di database).
-const Set<String> ruleVersionDenganBeritaAnalisaB = {'swing-claude-cli-v2'};
+const Set<String> ruleVersionDenganBeritaAnalisaB = {
+  'swing-claude-cli-v2',
+  'swing-claude-cli-v3',
+};
 
 /// Batas analisa B per hari WIB (PUTUSAN 14.55 WIB). Analisa yang gagal tidak
 /// dihitung (G5).
@@ -44,9 +49,9 @@ const double ambangSidewaysMa20AnalisaB = 0.0;
 const bool sertakanTeknikalAnalisaB = true;
 const bool sertakanBeritaAnalisaB = true;
 
-/// Saklar bagian gap harga (prompt v3). USULAN: baru menyala bersama prompt
-/// sistem v3 dan `rule_version` v3, sesudah SQL 019 diterapkan atas izin Ikhsan.
-const bool sertakanGapAnalisaB = false;
+/// Saklar bagian gap harga (prompt v3). Menyala bersama prompt sistem v3 dan
+/// `rule_version` v3 sejak SQL 019 diterapkan atas izin Ikhsan (17 Des 2026).
+const bool sertakanGapAnalisaB = true;
 
 /// Model yang dipakai (alias CLI claude).
 const String modelAnalisaB = 'sonnet';
@@ -60,9 +65,9 @@ const Duration selisihWibAnalisaB = Duration(hours: 7);
 /// v1 keduanya sama dengan aset/ Uji 4b di docs/2026-12-15/analisa-b/; prompt
 /// sistem v2 (AB4) menambah aturan berita, level, dan pola, sedangkan skema
 /// tidak berubah.
-const String versiPromptSistemAnalisaB = 'v2';
+const String versiPromptSistemAnalisaB = 'v3';
 const String versiSkemaAnalisaB = 'v1';
-const String pathAsetSistemAnalisaB = 'assets/analisa_b/sistem_swing.v2.txt';
+const String pathAsetSistemAnalisaB = 'assets/analisa_b/sistem_swing.v3.txt';
 const String pathAsetSkemaAnalisaB = 'assets/analisa_b/skema_swing.v1.json';
 
 /// Nama berkas di folder kerja sementara saat claude dijalankan.

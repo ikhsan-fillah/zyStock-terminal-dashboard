@@ -50,6 +50,7 @@ List<Override> _tambahan({bool? saklar}) => [
   if (saklar != null) ...[
     sertakanTeknikalAnalisaBProvider.overrideWithValue(saklar),
     sertakanBeritaAnalisaBProvider.overrideWithValue(saklar),
+    sertakanGapAnalisaBProvider.overrideWithValue(saklar),
   ],
 ];
 
@@ -92,6 +93,7 @@ void main() {
     final prompt = (await _permintaan(saklar: false)).prompt;
     expect(prompt, isNot(contains(_bagianTeknikal)));
     expect(prompt, isNot(contains(_bagianBerita)));
+    expect(prompt, isNot(contains('## Gap harga yang belum tertutup')));
     expect(prompt, contains(_barisBeritaMati));
   });
 
@@ -100,12 +102,13 @@ void main() {
   });
 
   test(
-    'bawaan: kedua bagian masuk dan prompt sistem memakai aset v2',
+    'bawaan: ketiga bagian masuk dan prompt sistem memakai aset v3',
     () async {
       final minta = await _permintaan();
       _duaBagianMasuk(minta.prompt);
+      expect(minta.prompt, contains('## Gap harga yang belum tertutup'));
       // Penyedia aset uji mengembalikan 'isi-<jalur>'.
-      expect(minta.teksSistem, 'isi-assets/analisa_b/sistem_swing.v2.txt');
+      expect(minta.teksSistem, 'isi-assets/analisa_b/sistem_swing.v3.txt');
       expect(minta.teksSkema, 'isi-assets/analisa_b/skema_swing.v1.json');
     },
   );
