@@ -51,6 +51,7 @@ import 'data_pendukung_analisa_b.dart';
 import 'hasil_tahan_b.dart';
 import 'jam_analisa_b.dart';
 import 'keadaan_analisa_b.dart';
+import 'kunci_batch_analisa_b.dart';
 import 'pemetaan_data_analisa_b.dart';
 import 'pemetaan_teknikal_b.dart';
 import 'saklar_analisa_b.dart';
@@ -138,7 +139,9 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
   /// keadaan siap, selesai, gagal, atau ditolak; selain itu (konfirmasi lain
   /// terbuka atau sedang berjalan) diabaikan di sini (G4).
   Future<void> ajukan(String ticker) async {
-    // G4: diperiksa dan dipasang secara sinkron, sebelum await.
+    // G4: diperiksa dan dipasang secara sinkron, sebelum await. Putaran analisa
+    // saham naik tinggi memegang alur sampai selesai.
+    if (ref.read(kunciBatchAnalisaBProvider)) return;
     if (!_boleh(dariKonfirmasi: false)) return;
     final kode = ticker.trim().toUpperCase();
     if (kode.isEmpty) return;
@@ -178,6 +181,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
   Future<void> mulai(String ticker) async {
     final kode = ticker.trim().toUpperCase();
     final s = state;
+    if (ref.read(kunciBatchAnalisaBProvider)) return;
     if (s is AnalisaBKonfirmasi && s.ticker != kode) return;
     if (!_boleh(dariKonfirmasi: true)) return;
     if (kode.isEmpty) return;
