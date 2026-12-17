@@ -245,7 +245,9 @@ class _IsiChartState extends State<IsiChart> {
   late int _rentangPenuh = widget.pengaturanZoom.bawaan;
   late KonfigChart _konfig = KonfigChart(
     bollinger: widget.denganBollinger,
-    sr: widget.denganZoom && widget.denganSrFibo, // bawaan kanvas: S/R menyala, Fibo mati
+    sr:
+        widget.denganZoom &&
+        widget.denganSrFibo, // bawaan kanvas: S/R menyala, Fibo mati
     macd: widget.denganMacd, // tab IHSG tanpa MACD: areanya ikut hilang
   );
   final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
@@ -311,7 +313,8 @@ class _IsiChartState extends State<IsiChart> {
                       rentangPenuh: _rentangPenuh,
                       lebarPlot: lebarPlot,
                       pengaturan: widget.pengaturanZoom,
-                      lebarPlotPenuh: widget.lebarPlotPenuh ??
+                      lebarPlotPenuh:
+                          widget.lebarPlotPenuh ??
                           (lebarPlot + widget.selisihLebarPenuh),
                     )
                   : null,
@@ -401,7 +404,9 @@ class _Toolbar extends StatelessWidget {
           // Rentang custom (hasil zoom): tidak ada chip menyala (nilai -1).
           ZyToggleGroup<int>(
             kecil: true,
-            value: pengaturanZoom.adalahPreset(rentangPenuh) ? rentangPenuh : -1,
+            value: pengaturanZoom.adalahPreset(rentangPenuh)
+                ? rentangPenuh
+                : -1,
             onChanged: onRentangPenuh,
             items: [
               for (final r in pengaturanZoom.chip)
@@ -436,6 +441,7 @@ class _Toolbar extends StatelessWidget {
                 konfig.fibo,
                 () => konfig.salin(fibo: !konfig.fibo),
               ),
+              tombol('Gap', konfig.gap, () => konfig.salin(gap: !konfig.gap)),
             ],
             tombol(
               'Vol',
@@ -448,7 +454,11 @@ class _Toolbar extends StatelessWidget {
               () => konfig.salin(rsi: !konfig.rsi),
             ),
             if (denganMacd)
-              tombol('MACD', konfig.macd, () => konfig.salin(macd: !konfig.macd)),
+              tombol(
+                'MACD',
+                konfig.macd,
+                () => konfig.salin(macd: !konfig.macd),
+              ),
           ],
         ),
       ],

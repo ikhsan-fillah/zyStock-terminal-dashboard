@@ -6,6 +6,7 @@ import '../../../core/chart/label_sumbu.dart';
 import '../../../core/chart/tata_letak_chart.dart';
 import '../../../core/format/format_angka.dart';
 import '../../../core/idx/kode_saham.dart';
+import '../../../core/indikator/gap_harga.dart';
 import '../../../core/idx/tick_size.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/tema/zy_colors.dart';
@@ -487,7 +488,9 @@ class PainterOverlaySr extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = scene;
-    if (s.jumlah == 0 || (s.sr == null && s.fibo == null)) return;
+    if (s.jumlah == 0 || (s.sr == null && s.fibo == null && s.gap == null)) {
+      return;
+    }
     final area = s.tata.harga;
     final peta = s.petaHarga;
     bool terlihat(double h) => h >= peta.terendah && h <= peta.tertinggi;
@@ -495,6 +498,41 @@ class PainterOverlaySr extends CustomPainter {
 
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
+
+    // Zona gap di paling bawah: pita transparan dari bar pembuka gap sampai
+    // tepi kanan. Arah dan ukuran juga ditulis ("▲ Gap 5,2% sedang"), jadi
+    // warna bukan satu-satunya penanda (aturan f).
+    for (final g in s.gap ?? const <GapHarga>[]) {
+      if (g.atas < peta.terendah || g.bawah > peta.tertinggi) continue;
+      final x0 = g.indeks < s.awal ? 0.0 : s.petaX.xTengah(g.indeks - s.awal);
+      final yAtas = peta.y(g.atas);
+      final yBawah = peta.y(g.bawah);
+      final kotak = Rect.fromLTRB(
+        x0,
+        yAtas,
+        s.lebarPlot,
+        math.max(yBawah, yAtas + 2),
+      );
+      canvas.drawRect(
+        kotak,
+        Paint()..color = ZyColors.accent.withValues(alpha: 0.13),
+      );
+      canvas.drawLine(
+        kotak.topLeft,
+        kotak.topRight,
+        Paint()
+          ..color = ZyColors.accent.withValues(alpha: 0.5)
+          ..strokeWidth = 1,
+      );
+      gambarTeks(
+        canvas,
+        '${g.naik ? '▲' : '▼'} Gap ${formatDesimal(g.ukuran * 100, 1)}% '
+        '${g.kelas.label}${g.sebagian ? ' · sebagian' : ''}',
+        math.max(x0, 0) + 4,
+        yAtas + 2,
+        gayaSumbu.copyWith(color: ZyColors.accent),
+      );
+    }
 
     final sr = s.sr;
     if (sr != null) {
