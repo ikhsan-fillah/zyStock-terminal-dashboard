@@ -160,13 +160,13 @@ void main() {
 
   group('jumlah hari ini dibaca ulang tanpa menunggu alur', () {
     testWidgets('lewat tengah malam WIB: tombol hidup lagi', (tester) async {
-      final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 5));
+      final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 10));
       final k = await _pasang(tester, p);
-      expect(find.text('5 dari 5'), findsOneWidget);
+      expect(find.text('10 dari 10'), findsOneWidget);
       p.toko.terpakai = 0;
       p.jam.maju(24 * 60 * 60);
       await tester.pumpAndSettle();
-      expect(find.text('0 dari 5'), findsOneWidget);
+      expect(find.text('0 dari 10'), findsOneWidget);
       expect(find.text('KUOTA PENUH'), findsNothing);
       await _tekan(tester, find.byType(TombolAnalisaClaude));
       expect(k.read(analisaBProvider), isA<AnalisaBKonfirmasi>());
@@ -180,7 +180,7 @@ void main() {
       p.jam.maju(60);
       await tester.pumpAndSettle();
       expect(find.text('GAGAL DIBACA'), findsNothing);
-      expect(find.text('0 dari 5'), findsOneWidget);
+      expect(find.text('0 dari 10'), findsOneWidget);
     });
 
     // Pencacah hidup bersama app (footer juga memakai hitungan ini), bukan

@@ -23,17 +23,17 @@ void main() {
     final s = _peta();
     expect(s.status, FreshnessStatus.segar);
     expect(s.label, 'SIAP');
-    expect(s.keterangan, '1/5 hari ini');
+    expect(s.keterangan, '1/10 hari ini');
     expect(s.rincian, contains('v2.1.347'));
   });
 
   test('jumlah belum terbaca ditulis "-", bukan 0; nol ditulis 0', () {
-    expect(_peta(terpakai: null).keterangan, '-/5 hari ini');
-    expect(_peta(terpakai: 0).keterangan, '0/5 hari ini');
+    expect(_peta(terpakai: null).keterangan, '-/10 hari ini');
+    expect(_peta(terpakai: 0).keterangan, '0/10 hari ini');
   });
 
   test('kuota penuh: dimatikan', () {
-    final s = _peta(terpakai: 5);
+    final s = _peta(terpakai: 10);
     expect(s.status, FreshnessStatus.dimatikan);
     expect(s.label, 'KUOTA HABIS');
   });
@@ -44,7 +44,7 @@ void main() {
       tahap: TahapAnalisaB.analisa,
       detik: 9,
     );
-    final s = _peta(keadaan: jalan, terpakai: 5);
+    final s = _peta(keadaan: jalan, terpakai: 10);
     expect(s.status, FreshnessStatus.sebagian);
     expect(s.label, 'BERJALAN');
     expect(s.keterangan, 'BBCA · tahap 2/4');

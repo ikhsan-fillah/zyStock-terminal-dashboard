@@ -11,7 +11,7 @@ void main() {
   group('konstanta analisa B', () {
     test('nilai sesuai putusan 15 Des 2026 14.55 WIB (versi aturan v3)', () {
       expect(ruleVersionAnalisaB, 'swing-claude-cli-v3');
-      expect(batasHarianAnalisaB, 5);
+      expect(batasHarianAnalisaB, 10);
       expect(batasWaktuAnalisaB, const Duration(minutes: 3));
       expect(modelAnalisaB, 'sonnet');
       expect(zonaWaktuAnalisaB, 'Asia/Jakarta');

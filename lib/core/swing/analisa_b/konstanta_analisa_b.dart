@@ -32,9 +32,10 @@ const Set<String> ruleVersionDenganBeritaAnalisaB = {
   'swing-claude-cli-v3',
 };
 
-/// Batas analisa B per hari WIB (PUTUSAN 14.55 WIB). Analisa yang gagal tidak
-/// dihitung (G5).
-const int batasHarianAnalisaB = 5;
+/// Batas analisa B tersimpan per hari WIB (PUTUSAN 14.55 WIB: 5; PUTUSAN Ikhsan
+/// 17 Des 2026: dinaikkan jadi 10, termasuk untuk analisa saham naik tinggi).
+/// Analisa yang gagal atau tidak disimpan tidak dihitung (G5).
+const int batasHarianAnalisaB = 10;
 
 /// Batas waktu satu analisa (PUTUSAN 14.55 WIB; menggantikan usulan 6 menit).
 const Duration batasWaktuAnalisaB = Duration(minutes: 3);

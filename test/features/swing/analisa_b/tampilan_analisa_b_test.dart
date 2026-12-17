@@ -137,7 +137,7 @@ void main() {
         expect(find.text('Analisa dengan Claude'), findsOneWidget);
         expect(find.text('Salin permintaan'), findsWidgets);
         expect(find.text('PERMINTAAN HARI INI'), findsOneWidget);
-        expect(find.text('2 dari 5'), findsOneWidget);
+        expect(find.text('2 dari 10'), findsOneWidget);
       });
 
       testWidgets('dialog konfirmasi lalu Batal', (tester) async {
@@ -151,7 +151,7 @@ void main() {
         expect(find.textContaining('Sonnet'), findsOneWidget);
         expect(find.textContaining('Batas 3 menit'), findsOneWidget);
         expect(find.textContaining('kuota langganan Claude'), findsOneWidget);
-        expect(find.textContaining('Hari ini 2 dari 5'), findsOneWidget);
+        expect(find.textContaining('Hari ini 2 dari 10'), findsOneWidget);
         expect(find.textContaining('bukan saran investasi'), findsOneWidget);
         await _tekan(tester, find.text('Batal'));
         expect(k.read(analisaBProvider), isA<AnalisaBSiap>());
@@ -375,21 +375,23 @@ void main() {
           keadaan: const AnalisaBDitolak(
             ticker: 'BBCA',
             alasan: AlasanDitolakAnalisaB.kuotaPenuh,
-            terpakaiHariIni: 5,
-            batas: 5,
+            terpakaiHariIni: 10,
+            batas: 10,
           ),
         );
         expect(
-          find.textContaining('5 dari 5 analisa otomatis'),
+          find.textContaining('10 dari 10 analisa otomatis'),
           findsOneWidget,
         );
       });
 
-      testWidgets('kuota 5/5: tombol mati dengan alasan (G5)', (tester) async {
-        final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 5));
+      testWidgets('kuota 10/10: tombol mati dengan alasan (G5)', (
+        tester,
+      ) async {
+        final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 10));
         final k = await _pasang(tester, p, ukuran: ukuran);
-        expect(find.textContaining('5 dari 5 analisa hari ini'), findsOne);
-        expect(find.text('5 dari 5'), findsOneWidget);
+        expect(find.textContaining('10 dari 10 analisa hari ini'), findsOne);
+        expect(find.text('10 dari 10'), findsOneWidget);
         expect(find.text('KUOTA PENUH'), findsWidgets);
         await _tekan(tester, _tombolClaude());
         expect(k.read(analisaBProvider), isA<AnalisaBSiap>());
@@ -415,7 +417,7 @@ void main() {
     await _tekan(tester, find.text('Jalankan analisa'));
     expect(p.toko.disimpan, hasLength(1));
     expect(find.text('✓ TERSIMPAN'), findsOneWidget);
-    expect(find.text('3 dari 5'), findsOneWidget);
+    expect(find.text('3 dari 10'), findsOneWidget);
   });
 
   testWidgets('Buka pengaturan tampil bila cangkang menyediakannya', (

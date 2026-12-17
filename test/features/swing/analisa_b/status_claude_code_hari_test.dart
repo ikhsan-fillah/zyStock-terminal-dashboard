@@ -1,4 +1,4 @@
-/// Hitungan "n/5 hari ini" di footer: dibaca ulang saat hari WIB berganti
+/// Hitungan "n/10 hari ini" di footer: dibaca ulang saat hari WIB berganti
 /// (G5) dan sesudah pembacaan yang gagal.
 library;
 
@@ -62,10 +62,10 @@ final _menjelangTengahMalam = DateTime.utc(2026, 12, 16, 16, 59);
 
 void main() {
   test('lewat tengah malam WIB: hitungan kemarin dibaca ulang', () async {
-    final toko = _Toko(terpakai: 5);
+    final toko = _Toko(terpakai: 10);
     final jam = JamPalsu(_menjelangTengahMalam);
     final k = await _tonton(toko, jam);
-    expect(_ket(k), '5/5 hari ini');
+    expect(_ket(k), '10/10 hari ini');
 
     // Masih hari yang sama: tidak membaca ulang.
     final dibaca = toko.peristiwa.length;
@@ -76,19 +76,19 @@ void main() {
     toko.terpakai = 0;
     jam.maju(60);
     await _tenang(k);
-    expect(_ket(k), '0/5 hari ini');
+    expect(_ket(k), '0/10 hari ini');
     expect(k.read(statusClaudeCodeProvider).value?.label, 'SIAP');
   });
 
   test('hari berganti tetapi gagal dibaca: "-", bukan angka kemarin', () async {
-    final toko = _Toko(terpakai: 5);
+    final toko = _Toko(terpakai: 10);
     final jam = JamPalsu(_menjelangTengahMalam);
     final k = await _tonton(toko, jam);
 
     toko.gagal = true;
     jam.maju(120);
     await _tenang(k);
-    expect(_ket(k), '-/5 hari ini');
+    expect(_ket(k), '-/10 hari ini');
   });
 
   test('pembacaan pertama gagal: dicoba lagi berkala', () async {
@@ -97,12 +97,12 @@ void main() {
       _menjelangTengahMalam.subtract(const Duration(hours: 6)),
     );
     final k = await _tonton(toko, jam);
-    expect(_ket(k), '-/5 hari ini');
+    expect(_ket(k), '-/10 hari ini');
 
     toko.gagal = false;
     jam.maju(60);
     await _tenang(k);
-    expect(_ket(k), '2/5 hari ini');
+    expect(_ket(k), '2/10 hari ini');
   });
 
   test('dibuang: tidak ada pencacah tersisa', () async {

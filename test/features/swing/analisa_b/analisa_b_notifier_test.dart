@@ -428,21 +428,21 @@ void main() {
       expect(s.baru.menggantikanId, 'lain-1');
     });
 
-    test('G5: 5 dari 5 menolak sebelum claude dipanggil', () async {
-      final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 5));
+    test('G5: 10 dari 10 menolak sebelum claude dipanggil', () async {
+      final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 10));
       final k = p.kontainer();
       addTearDown(k.dispose);
       final s = await _jalan(k);
       expect(s, isA<AnalisaBDitolak>());
       final d = s as AnalisaBDitolak;
       expect(d.alasan, AlasanDitolakAnalisaB.kuotaPenuh);
-      expect(d.terpakaiHariIni, 5);
+      expect(d.terpakaiHariIni, 10);
       expect(d.batas, batasHarianAnalisaB);
       expect(p.penjalan.permintaanDiterima, isEmpty);
     });
 
-    test('G5: 4 dari 5 masih boleh', () async {
-      final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 4));
+    test('G5: 9 dari 10 masih boleh', () async {
+      final p = PerlengkapanUji(toko: TokoAnalisaUji(terpakai: 9));
       final k = p.kontainer();
       addTearDown(k.dispose);
       expect(await _jalan(k), isA<AnalisaBSelesai>());
