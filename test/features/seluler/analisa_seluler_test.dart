@@ -321,6 +321,17 @@ void main() {
     expect(find.textContaining('Status swing:'), findsNothing);
   });
 
+  testWidgets('pemeriksaan data HP: berita dari data nyata, fundamental '
+      'tidak dipakai', (tester) async {
+    await _pasang(tester);
+    await _ke(tester, '/analisa?kode=BBCA');
+
+    expect(find.textContaining('Berita'), findsWidgets);
+    expect(find.textContaining('dimatikan · dilewati'), findsNothing);
+    expect(find.textContaining('ditunda'), findsNothing);
+    expect(find.textContaining('tidak dipakai'), findsWidgets);
+  });
+
   testWidgets('status gagal dibaca tampil sebagai galat', (tester) async {
     await _pasang(tester, galatStatus: true);
     await _ke(tester, '/analisa');

@@ -61,8 +61,9 @@ class PemeriksaanSwing {
 }
 
 /// Pemeriksaan data [kode] dari provider yang sudah ada (harga, ML, broker).
-/// Berita dimatikan dan Fundamental ditunda, keduanya dilewati. Isinya dari
-/// data nyata, bukan teks tetap.
+/// Fundamental tidak dipakai (putusan Ikhsan 17 Des 2026). Baris Berita di
+/// sini masih teks tetap "dimatikan": layar yang butuh berita sungguhan
+/// memakai `pemeriksaanAnalisaBProvider`, yang menggantinya dengan data nyata.
 final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
   ref,
   kode,
@@ -185,8 +186,8 @@ final pemeriksaanSwingProvider = Provider.family<PemeriksaanSwing, String>((
       const BarisPeriksa(
         label: 'Fundamental',
         status: FreshnessStatus.dimatikan,
-        tagLabel: 'DITUNDA',
-        keterangan: 'ditunda · dilewati',
+        tagLabel: 'TIDAK DIPAKAI',
+        keterangan: 'tidak dipakai',
       ),
     ],
     tanggalPenutupan: tanggal,

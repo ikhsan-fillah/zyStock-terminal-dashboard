@@ -207,7 +207,8 @@ void main() {
       // "dimatikan". Sejak AB4 Berita dan Teknikal saham masuk prompt, jadi
       // tanda "belum dipakai" tidak ada lagi.
       expect(find.textContaining('dimatikan · dilewati'), findsNothing);
-      expect(find.textContaining('ditunda · dilewati'), findsOneWidget);
+      expect(find.textContaining('ditunda'), findsNothing);
+      expect(find.text('tidak dipakai'), findsOneWidget);
       expect(find.textContaining('belum dipakai'), findsNothing);
       expect(find.textContaining('S/R '), findsOneWidget);
       expect(tester.takeException(), isNull);

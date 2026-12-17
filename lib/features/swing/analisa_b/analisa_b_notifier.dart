@@ -52,6 +52,10 @@ import 'jam_analisa_b.dart';
 import 'keadaan_analisa_b.dart';
 import 'pemetaan_data_analisa_b.dart';
 import 'pemetaan_teknikal_b.dart';
+import 'saklar_analisa_b.dart';
+
+// Tetap diekspor dari sini supaya impor lama (dan tes) tidak berubah.
+export 'saklar_analisa_b.dart';
 
 export 'data_pendukung_analisa_b.dart' show jumlahBarAmbilAnalisaB;
 
@@ -100,16 +104,6 @@ final terpakaiAnalisaBHariIniProvider = Provider<int?>((ref) {
   final jumlah = ref.watch(jumlahAnalisaBHariIniProvider);
   return jumlah.hasError || jumlah.isReloading ? null : jumlah.value;
 });
-
-/// Saklar bagian Teknikal saham di prompt (bisa ditimpa di tes).
-final sertakanTeknikalAnalisaBProvider = Provider<bool>(
-  (ref) => sertakanTeknikalAnalisaB,
-);
-
-/// Saklar bagian berita di prompt (bisa ditimpa di tes).
-final sertakanBeritaAnalisaBProvider = Provider<bool>(
-  (ref) => sertakanBeritaAnalisaB,
-);
 
 /// Notifier alur analisa B.
 class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {

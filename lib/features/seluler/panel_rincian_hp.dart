@@ -17,6 +17,7 @@ import '../../data/models/swing_analisa.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import '../swing/analisa_b/pemeriksaan_analisa_b.dart';
 import '../swing/pemeriksaan.dart';
 import 'data_analisa_hp.dart';
 import 'komponen_analisa_hp.dart';
@@ -146,7 +147,9 @@ class _PemeriksaanHpState extends ConsumerState<PemeriksaanHp> {
 
   @override
   Widget build(BuildContext context) {
-    final periksa = ref.watch(pemeriksaanSwingProvider(widget.kode));
+    // Berita dan Teknikal saham dari data nyata, sama dengan desktop
+    // (putusan Ikhsan 17 Des 2026: berita dipakai, baris HP ikut diperbaiki).
+    final periksa = ref.watch(pemeriksaanAnalisaBProvider(widget.kode));
     final swing = ref.watch(statusSwingProvider);
     final baris = [
       ...periksa.baris,

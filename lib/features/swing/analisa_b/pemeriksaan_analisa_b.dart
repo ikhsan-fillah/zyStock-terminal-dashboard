@@ -12,9 +12,9 @@ import '../../../core/swing/analisa_b/bagian_teknikal.dart';
 import '../../teknikal_saham/data_teknikal_saham.dart';
 import '../../teknikal_saham/domain/model_hasil.dart';
 import '../pemeriksaan.dart';
-import 'analisa_b_notifier.dart';
 import 'data_berita_b.dart';
 import 'pemetaan_teknikal_b.dart';
+import 'saklar_analisa_b.dart';
 
 /// Tambahan keterangan selagi datanya belum masuk prompt (saklar mati).
 const String keteranganBelumDipakaiB = ' · belum dipakai';
