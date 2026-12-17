@@ -189,7 +189,7 @@ void main() {
         lebar,
         tambahan: [
           analisaBRepositoryProvider.overrideWithValue(
-            TokoAnalisaUji(terpakai: 5),
+            TokoAnalisaUji(terpakai: 10),
           ),
         ],
       );

@@ -82,12 +82,16 @@ void main() {
     // 4. Swing, salin permintaan.
     await _ketik(tester, 'SWING BBCA');
     expect(find.byType(LayarSwing), findsOneWidget);
+    // Tombol header kini "Analisa naik tinggi"; salin permintaan lewat "cara
+    // lama" di dialog Analisa dengan Claude.
     await tester.tap(
       find.descendant(
         of: find.byType(PanelAnalisa),
-        matching: find.text('Salin permintaan'),
+        matching: find.text('Analisa dengan Claude'),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salin permintaan (cara lama)'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'salin permintaan');
     expect(disalin, isNotNull);

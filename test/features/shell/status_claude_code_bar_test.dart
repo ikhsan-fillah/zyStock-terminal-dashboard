@@ -74,7 +74,7 @@ void main() {
     tahan.complete();
     await tester.pumpAndSettle();
     expect(find.text('● SIAP'), findsOneWidget);
-    expect(find.text('0/5 hari ini'), findsOneWidget);
+    expect(find.text('0/10 hari ini'), findsOneWidget);
     // Enam sumber data tetap ada.
     for (final nama in [
       'Harga',
@@ -93,11 +93,11 @@ void main() {
     await _pasang(tester, _Deteksi(_ada), lebar: 1280);
     await tester.pumpAndSettle();
     expect(find.text('● SIAP'), findsOneWidget);
-    expect(find.text('0/5 hari ini'), findsNothing);
+    expect(find.text('0/10 hari ini'), findsNothing);
     expect(find.textContaining('Flutter '), findsNothing);
     expect(
       find.byWidgetPredicate(
-        (w) => w is Tooltip && (w.message ?? '').startsWith('0/5 hari ini'),
+        (w) => w is Tooltip && (w.message ?? '').startsWith('0/10 hari ini'),
       ),
       findsOneWidget,
     );

@@ -17,6 +17,7 @@ import 'package:zystock/features/swing/analisa_b/keadaan_analisa_b.dart';
 import 'package:zystock/features/swing/analisa_b/tampilan_analisa_b.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/swing/panel_minta_analisa.dart';
+import 'package:zystock/features/swing/permintaan_swing.dart';
 
 import 'fake_analisa_b.dart';
 
@@ -217,13 +218,18 @@ void main() {
     for (final e in keadaan.entries) {
       testWidgets(e.key, (tester) async {
         final ada = e.key == 'selesai' || e.key == 'ditolak';
-        await _pasang(
+        final k = await _pasang(
           tester,
           PerlengkapanUji(toko: TokoAnalisaUji(awal: [if (ada) _analisa()])),
           keadaan: e.value,
         );
         expect(find.byType(KartuMenunggu), findsNothing);
-        await _tekan(tester, find.text('Salin permintaan'));
+        // Tombol header kini "Analisa naik tinggi"; permintaan disalin lewat
+        // jalur yang sama dengan tombol "cara lama" (notifier permintaan).
+        await k
+            .read(permintaanSwingProvider.notifier)
+            .salin('BBCA', tanggalAcuanUji);
+        await tester.pumpAndSettle();
         expect(find.byType(KartuMenunggu), findsOneWidget);
         expect(find.text(pesanTersalin), findsOneWidget);
         // Tag "menunggu" hanya bila memang masih menunggu hasil.

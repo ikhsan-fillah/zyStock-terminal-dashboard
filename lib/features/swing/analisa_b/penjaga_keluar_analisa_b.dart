@@ -16,7 +16,10 @@ import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import 'analisa_b_notifier.dart';
+import 'analisa_naik_notifier.dart';
 import 'keadaan_analisa_b.dart';
+import 'keadaan_analisa_naik.dart';
+import 'kunci_batch_analisa_b.dart';
 
 /// Menahan permintaan keluar selama analisa berjalan.
 class PenjagaKeluarAnalisaB extends ConsumerStatefulWidget {
@@ -56,9 +59,14 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
   }
 
   Future<AppExitResponse> _mintaKeluar() async {
-    if (ref.read(analisaBProvider) is! AnalisaBBerjalan) {
-      return AppExitResponse.exit;
-    }
+    // Analisa tunggal berjalan, putaran naik tinggi berjalan (termasuk jeda
+    // antar saham), atau hasil putaran menunggu dipilih (akan terbuang).
+    final naik = ref.read(analisaNaikProvider);
+    final hasilMenunggu = naik is NaikHasil && naik.fase == FaseNaik.memilih;
+    final berjalan =
+        ref.read(analisaBProvider) is AnalisaBBerjalan ||
+        ref.read(kunciBatchAnalisaBProvider);
+    if (!berjalan && !hasilMenunggu) return AppExitResponse.exit;
     // Tombol tutup ditekan lagi selagi dialog terbuka: tetap menunggu.
     if (_menanya) return AppExitResponse.cancel;
     final konteks = widget.konteksDialog == null
@@ -72,11 +80,12 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
       final keluar = await showDialog<bool>(
         context: konteks,
         barrierDismissible: false,
-        builder: (_) => const _DialogKeluar(),
+        builder: (_) => _DialogKeluar(hanyaHasilMenunggu: !berjalan),
       );
       if (keluar != true) return AppExitResponse.cancel;
       try {
         // G12: bunuh proses claude; hasil yang dibatalkan tidak disimpan.
+        ref.read(analisaNaikProvider.notifier).batal();
         await alur.hentikanSemua();
       } on Object {
         // Pengguna sudah memilih keluar; gagal menghentikan tidak menahannya.
@@ -92,7 +101,11 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
 }
 
 class _DialogKeluar extends StatelessWidget {
-  const _DialogKeluar();
+  const _DialogKeluar({this.hanyaHasilMenunggu = false});
+
+  /// Tidak ada analisa berjalan, hanya hasil analisa naik tinggi yang belum
+  /// dipilih dan akan terbuang.
+  final bool hanyaHasilMenunggu;
 
   @override
   Widget build(BuildContext context) => Dialog(
@@ -111,8 +124,11 @@ class _DialogKeluar extends StatelessWidget {
           children: [
             const Text('Keluar dari zyStock?', style: ZyText.judulIsi),
             const SizedBox(height: 8),
-            const Text(
-              'Analisa sedang berjalan; keluar akan membatalkannya.',
+            Text(
+              hanyaHasilMenunggu
+                  ? 'Hasil analisa naik tinggi belum disimpan; keluar akan '
+                        'membuangnya.'
+                  : 'Analisa sedang berjalan; keluar akan membatalkannya.',
               style: ZyText.isiTabel,
             ),
             const SizedBox(height: 16),

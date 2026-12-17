@@ -127,7 +127,7 @@ void main() {
 
   for (final ukuran in [_standar, _sempit]) {
     group('lebar ${ukuran.width.toInt()}', () {
-      testWidgets('siap: tombol Claude di samping Salin permintaan, panel '
+      testWidgets('siap: tombol Claude di samping Analisa naik tinggi, panel '
           'hari ini', (tester) async {
         await _pasang(
           tester,
@@ -135,7 +135,8 @@ void main() {
           ukuran: ukuran,
         );
         expect(find.text('Analisa dengan Claude'), findsOneWidget);
-        expect(find.text('Salin permintaan'), findsWidgets);
+        expect(find.text('Analisa naik tinggi'), findsOneWidget);
+        expect(find.text('Salin permintaan'), findsNothing);
         expect(find.text('PERMINTAAN HARI INI'), findsOneWidget);
         expect(find.text('2 dari 10'), findsOneWidget);
       });

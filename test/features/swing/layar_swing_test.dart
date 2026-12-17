@@ -149,12 +149,26 @@ String _isiKolom(WidgetTester tester, String label) =>
 
 final _kalimatBbca = bangunKalimatPermintaan('BBCA', tanggalAkhirContoh);
 
-/// Tombol "Salin permintaan" di panel Analisa (daftar saham punya tombol
-/// berteks sama untuk antrean).
-Finder _salinPanel() => find.descendant(
+/// Tombol "Analisa naik tinggi" di header panel Analisa; menggantikan tombol
+/// "Salin permintaan" di sana (17 Des 2026). Salin permintaan tetap ada di
+/// dialog "Analisa dengan Claude" sebagai "cara lama".
+Finder _naikTinggi() => find.descendant(
   of: find.byType(PanelAnalisa),
-  matching: find.text('Salin permintaan'),
+  matching: find.text('Analisa naik tinggi'),
 );
+
+/// Menyalin permintaan lewat jalur "cara lama" di dialog konfirmasi.
+Future<void> _tekanSalin(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(PanelAnalisa),
+      matching: find.text('Analisa dengan Claude'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Salin permintaan (cara lama)'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   group('Analisa swing (mode sample, BBCA)', () {
@@ -178,11 +192,12 @@ void main() {
       await _pasang(tester);
       expect(find.text('SAHAM'), findsOneWidget);
       // Satu panel "ANALISA" (tidak ada lagi "Minta analisa" dan "Hasil
-      // analisa" terpisah); "Salin permintaan" kini tombol di header.
+      // analisa" terpisah); "Analisa naik tinggi" kini tombol di header
+      // (menggantikan "Salin permintaan").
       expect(find.text('ANALISA'), findsOneWidget);
       expect(find.text('MINTA ANALISA'), findsNothing);
       expect(find.text('HASIL ANALISA'), findsNothing);
-      expect(_salinPanel(), findsOneWidget);
+      expect(_naikTinggi(), findsOneWidget);
       expect(find.text('BBCA'), findsWidgets);
       expect(find.text('HASIL ANALISA SELESAI'), findsOneWidget);
       expect(find.text('RIWAYAT'), findsOneWidget);
@@ -221,8 +236,7 @@ void main() {
       // Kalimat baru tampil (di kartu kecil) setelah tombol ditekan.
       expect(find.text(_kalimatBbca), findsNothing);
       final disalin = _clipboardTiruan(tester);
-      await tester.tap(_salinPanel());
-      await tester.pumpAndSettle();
+      await _tekanSalin(tester);
       expect(find.text(_kalimatBbca), findsOneWidget);
       expect(
         find.text(
@@ -304,8 +318,7 @@ void main() {
       await _pasang(tester);
       expect(find.textContaining('MENUNGGU · MANUAL'), findsNothing);
 
-      await tester.tap(_salinPanel());
-      await tester.pumpAndSettle();
+      await _tekanSalin(tester);
 
       expect(disalin(), _kalimatBbca);
       expect(find.textContaining('MENUNGGU · MANUAL'), findsOneWidget);
@@ -321,8 +334,7 @@ void main() {
     ) async {
       _clipboardTiruan(tester, gagal: true);
       await _pasang(tester);
-      await tester.tap(_salinPanel());
-      await tester.pumpAndSettle();
+      await _tekanSalin(tester);
       expect(
         find.text('Gagal menyalin. Blok teks di atas lalu Ctrl+C.'),
         findsOneWidget,
@@ -341,8 +353,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(_salinPanel());
-      await tester.pumpAndSettle();
+      await _tekanSalin(tester);
       expect(find.textContaining('MENUNGGU · MANUAL'), findsOneWidget);
 
       await tester.tap(find.text('Simulasikan hasil masuk (mockup)'));
@@ -622,8 +633,7 @@ void main() {
         find.textContaining('ZZZZ belum ada datanya di zyStock'),
         findsWidgets,
       );
-      await tester.tap(_salinPanel(), warnIfMissed: false);
-      await tester.pumpAndSettle();
+      expect(_naikTinggi(), findsOneWidget);
       expect(disalin(), isNull);
       expect(find.textContaining('MENUNGGU · MANUAL'), findsNothing);
     });
@@ -631,7 +641,7 @@ void main() {
     testWidgets('IHSG terpilih: analisa hanya untuk saham', (tester) async {
       await _pasang(tester, kode: '^JKSE');
       expect(find.text('Analisa swing hanya untuk saham'), findsOneWidget);
-      expect(_salinPanel(), findsNothing);
+      expect(_naikTinggi(), findsNothing);
     });
   });
 
@@ -651,8 +661,7 @@ void main() {
       expect(find.text('BELUM'), findsWidgets);
       // Tombol salin tetap hidup: permintaan bisa dibawa ke Claude Code.
       final disalin = _clipboardTiruan(tester);
-      await tester.tap(_salinPanel());
-      await tester.pumpAndSettle();
+      await _tekanSalin(tester);
       expect(disalin(), _kalimatBbca);
     });
   });
@@ -734,8 +743,7 @@ void main() {
         (tester) async {
           _clipboardTiruan(tester);
           await _pasang(tester, ukuran: ukuran);
-          await tester.tap(_salinPanel());
-          await tester.pumpAndSettle();
+          await _tekanSalin(tester);
           expect(tester.takeException(), isNull);
         },
       );

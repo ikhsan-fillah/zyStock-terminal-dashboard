@@ -12,7 +12,6 @@ import '../../core/swing/teks_swing.dart';
 import '../../core/swing/umur_analisa.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
-import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
@@ -22,6 +21,7 @@ import '../utama/data_utama.dart';
 import 'analisa_b/analisa_b_notifier.dart';
 import 'analisa_b/keadaan_analisa_b.dart';
 import 'analisa_b/tampilan_analisa_b.dart';
+import 'analisa_b/tampilan_analisa_naik.dart';
 import 'chart_swing.dart';
 import 'data_swing.dart';
 import 'format_swing.dart';
@@ -175,7 +175,6 @@ class _BarisTombol extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final menunggu = ref.watch(permintaanMenungguProvider(kode)) != null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Wrap(
@@ -183,13 +182,7 @@ class _BarisTombol extends ConsumerWidget {
         spacing: 6,
         runSpacing: 6,
         children: [
-          if (!menunggu)
-            TombolSalinSwing(
-              kode: kode,
-              varian: ZyButtonVarian.sekunder,
-              label: 'Salin permintaan',
-              kecil: true,
-            ),
+          const TombolAnalisaNaik(),
           TombolAnalisaClaude(kode: kode),
         ],
       ),
@@ -251,15 +244,7 @@ class _JudulAnalisa extends ConsumerWidget {
                   ),
                 ),
         ),
-        if (tombol && !menunggu) ...[
-          const SizedBox(width: 10),
-          TombolSalinSwing(
-            kode: kode,
-            varian: ZyButtonVarian.sekunder,
-            label: 'Salin permintaan',
-            kecil: true,
-          ),
-        ],
+        if (tombol) ...[const SizedBox(width: 10), const TombolAnalisaNaik()],
         if (tombol) ...[
           const SizedBox(width: 6),
           TombolAnalisaClaude(kode: kode),

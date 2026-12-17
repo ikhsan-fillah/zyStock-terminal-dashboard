@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../bersama/saham_terpilih.dart';
 import 'analisa_b/dialog_konfirmasi_b.dart';
 import 'analisa_b/panel_permintaan_hari_ini.dart';
+import 'analisa_b/tampilan_analisa_naik.dart';
 import 'daftar_saham_swing.dart';
 import 'jurnal/bar_sub_tab_swing.dart';
 import 'jurnal/layar_jurnal.dart';
@@ -84,11 +85,13 @@ class _IsiAnalisa extends ConsumerWidget {
           ),
           const SizedBox(width: j),
           Expanded(
-            child: LapisanKonfirmasiAnalisaB(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [PanelAnalisa(kode: kode)],
+            child: LapisanAnalisaNaik(
+              child: LapisanKonfirmasiAnalisaB(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [PanelAnalisa(kode: kode)],
+                  ),
                 ),
               ),
             ),
