@@ -3,7 +3,7 @@
 Cabang `fitur/analisa-b-20261215`, kode di `1ccbd31` (prompt sistem v2, `rule_version` `swing-claude-cli-v2`).
 Build rilis Windows dengan `env/app.json`, dijalankan Ikhsan. Isi baris dibaca baca-saja dari `swing_analisa`.
 
-**Cakupan.** Spesifikasi AB5 meminta BBCA, CBRE, dan COCO. Atas keputusan Ikhsan hanya satu saham yang diuji: **MMIX**. Perbandingan dengan hasil uji4 v1 (BBCA, CBRE, COCO) tidak bisa dilakukan angka per angka karena sahamnya berbeda. Pembandingnya adalah satu-satunya hasil nyata v1 (PTRO, 16 Des 2026, 14.01 WIB).
+**Cakupan.** Spesifikasi AB5 meminta BBCA, CBRE, dan COCO. Atas keputusan Ikhsan yang diuji **MMIX**; sesudahnya Ikhsan menjalankan juga **DOOH** dan **PACK** (lihat bagian terakhir). Perbandingan dengan hasil uji4 v1 (BBCA, CBRE, COCO) tidak bisa dilakukan angka per angka karena sahamnya berbeda. Pembandingnya adalah satu-satunya hasil nyata v1 (PTRO, 16 Des 2026, 14.01 WIB).
 
 ## Hasil MMIX
 
@@ -39,8 +39,31 @@ Pemeriksaan data di app sebelum jalan: harga harian 16 Des segar, skor ML tersed
 - Keyakinan keduanya rendah (2 dari 5) pada arah turun, wajar untuk rencana pantul melawan tren.
 
 ## Yang belum diketahui
-- Hanya satu saham, satu kali jalan: belum menunjukkan apakah kalimat batas zona ±15% dan syarat `level_batal` di prompt benar-benar mengurangi penolakan. Zona dan `level_batal` hasil ini kebetulan sah.
+- Hanya tiga saham, satu kali jalan tiap saham: belum menunjukkan apakah kalimat batas zona ±15% dan syarat `level_batal` di prompt benar-benar mengurangi penolakan. Zona dan `level_batal` hasil ini kebetulan sah.
 - Angka harga dan volume di argumen belum dicocokkan dengan `price_history` (tidak ada izin kueri baca-saja untuk itu).
 - BBCA, CBRE, dan COCO belum dijalankan dengan v2.
 - G3 (saham yang sama ditolak) dan status sentuhan baris v2 oleh cron belum dikonfirmasi.
 - Baris "Berita" tetap "-" untuk MMIX: server menyimpan berita 5 hari bursa, jadi saham tanpa berita sering tertulis "-".
+
+## Tambahan: DOOH dan PACK (17 Des 2026, dijalankan Ikhsan)
+
+Keduanya tersimpan sebagai `swing-claude-cli-v2`, tanggal acuan 16 Des, arah turun, bias menunggu_konfirmasi, keyakinan 2 dari 5. Durasi tidak dicatat.
+
+| | MMIX | DOOH | PACK |
+|---|---|---|---|
+| Waktu simpan (WIB) | 09.35 | 09.38 | 09.40 |
+| Tutup acuan | 208 | 158 | 294 |
+| Zona entry | 196 sampai 208 | 150 sampai 154 | 288 sampai 292 |
+| SL / TP1 / TP2 | 188 / 242 / 260 | 143 / 181 / 189 | 276 / 316 / 326 |
+| `level_batal` | 190 | 145 | 280 |
+| TP1 dari tutup | +16,3% | +14,6% | +7,5% |
+| R:R (TP1 / TP2) | 1:2,9 / 1:4,1 | 1:3,2 / 1:4,1 | 1:1,9 / 1:2,6 |
+| Dasar level | support swing 194; target dari penutupan 10 dan 9 Des | support swing 150; resist swing 181 dan 189 | support swing 292 dan 288; Fibonacci 38,2% dan resist 326 |
+| Broker | ada, kualitas "-" | ada, kualitas perlu_cek | tidak ada (bukan watchlist broker); argumen menulis "tidak tersedia (-)" |
+| Berita saham | "-" | "-" | 3 judul positif, hitungan minimal |
+
+Temuan dari membaca argumen (bukan dari validator):
+- DOOH: argumen menulis TP1 "+19% dari tutup", padahal +19% dihitung dari zona entry (152); dari tutup 158 jaraknya +14,6%. Persentase buatan model tidak diperiksa app.
+- DOOH: berita saham "-" (tidak diketahui) ditulis model menjadi "tidak ada". Menurut aturan d, "-" bukan "0" atau "tidak ada".
+- PACK: tanpa broker, model tidak mengarang data broker.
+- Ketiganya adalah rencana pantul melawan tren dengan target 7 sampai 16% dari tutup untuk horizon 10 hari bursa. App hanya memeriksa struktur (tick, urutan, zona ±15%), bukan apakah target terjangkau; DOOH sendiri menulis "10 hari bursa mungkin tidak cukup".
