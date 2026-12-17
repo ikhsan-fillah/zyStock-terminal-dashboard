@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/format_tanggal.dart';
+import '../../../core/pemindai/kandidat_naik.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/swing/analisa_b/konstanta_analisa_b.dart';
 import '../../../ui/komponen/zy_button.dart';
@@ -41,7 +42,7 @@ class KartuAnalisaNaik extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            'Saring 5 saham Big akum. dengan sinyal Orbit NAIK, analisa '
+            'Saring 5 saham Big akum. atau bersinyal Orbit NAIK, analisa '
             'semuanya dengan Claude, lalu pilih 0 sampai 5 untuk disimpan.',
             style: ZyText.catatan,
           ),
@@ -69,7 +70,7 @@ class TombolAnalisaNaik extends ConsumerWidget {
       varian: ZyButtonVarian.claude,
       semanticLabel: mati
           ? 'Analisa naik tinggi mati: ada analisa lain yang berjalan'
-          : 'Analisa naik tinggi: saring lima saham Big akum dengan sinyal '
+          : 'Analisa naik tinggi: saring lima saham Big akum atau sinyal '
                 'naik lalu analisa dengan Claude',
       onPressed: mati ? null : ref.read(analisaNaikProvider.notifier).mulai,
     );
@@ -122,7 +123,7 @@ class _Dialog extends ConsumerWidget {
         'Menyaring kandidat…',
         const [
           Text(
-            'Membaca saham yang memenuhi Big akum. dan sinyal NAIK, serta sisa '
+            'Membaca saham yang Big akum. atau bersinyal NAIK, serta sisa '
             'batas simpan hari ini.',
             style: ZyText.catatan,
           ),
@@ -249,7 +250,8 @@ class _Dialog extends ConsumerWidget {
 }
 
 const String _catatanKandidat =
-    'Kandidat: saham Big akum. dengan sinyal Orbit NAIK, urut rasio skor. '
+    'Kandidat: saham Big akum. atau bersinyal Orbit NAIK; yang memenuhi '
+    'keduanya di atas, lalu NAIK saja, lalu Big akum. saja. '
     'Sinyal Orbit memakai aturan awal yang belum di-backtest. Hasil analisa '
     'adalah skenario untuk riset pribadi, bukan saran investasi.';
 
@@ -268,7 +270,7 @@ class _IsiTidakJalan extends StatelessWidget {
             ? 'Data harian belum punya tanggal, jadi kandidat tidak bisa '
                   'dipilih.'
             : 'Pada data ${formatTanggal(tanggal)}, ${formatInt(p?.lolosSemua)} '
-                  'saham memenuhi Big akum. dan sinyal NAIK'
+                  'saham Big akum. atau bersinyal NAIK'
                   '${(p?.dilewati.length ?? 0) > 0 ? ', semuanya sudah dianalisa untuk tanggal itu (${p!.dilewati.join(', ')})' : ''}. '
                   'Coba lagi setelah data berikutnya masuk.',
       AlasanNaikTidakJalan.kuotaPenuh =>
@@ -428,7 +430,10 @@ class _BarisItem extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(sinyal, style: ZyText.catatan),
+                    Text(
+                      '${adaBigAkum(item.baris) ? 'Big akum. · ' : ''}$sinyal',
+                      style: ZyText.catatan,
+                    ),
                     _tagStatus(item),
                     if (keterangan != null)
                       Text(keterangan!, style: ZyText.catatan),

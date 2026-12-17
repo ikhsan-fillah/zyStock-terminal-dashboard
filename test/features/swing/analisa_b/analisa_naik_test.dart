@@ -27,14 +27,21 @@ const _bigAkum = [
   AlasanPerhatian(JenisAlasan.big, 'BIG ▲', arah: ArahKategori.akumulasi),
 ];
 
-BarisPemindai _b(String kode, {int skor = 5, List<AlasanPerhatian>? alasan}) =>
-    BarisPemindai(
-      kode: kode,
-      tanggal: tanggalAcuanUji,
-      tutup: 5700,
-      sinyal: SinyalSaham(label: LabelSinyal.naik, skor: skor, maks: 6),
-      alasanServer: alasan ?? _bigAkum,
-    );
+/// [naik] false: sinyal netral, jadi tanpa alasan Big akum. tidak lolos.
+BarisPemindai _b(
+  String kode, {
+  int skor = 5,
+  bool naik = true,
+  List<AlasanPerhatian>? alasan,
+}) => BarisPemindai(
+  kode: kode,
+  tanggal: tanggalAcuanUji,
+  tutup: 5700,
+  sinyal: naik
+      ? SinyalSaham(label: LabelSinyal.naik, skor: skor, maks: 6)
+      : const SinyalSaham(label: LabelSinyal.netral, skor: 0, maks: 6),
+  alasanServer: alasan ?? _bigAkum,
+);
 
 /// Tujuh saham lolos; peringkat: AAAA (6) ... GGGG (0 turun terus ke 5).
 List<BarisPemindai> _banyak() => [
@@ -45,7 +52,7 @@ List<BarisPemindai> _banyak() => [
   _b('EEEE', skor: 2),
   _b('FFFF', skor: 1),
   _b('GGGG', skor: 1),
-  _b('XXXX', alasan: const []),
+  _b('XXXX', naik: false, alasan: const []),
 ];
 
 PerlengkapanUji _p({
@@ -164,7 +171,7 @@ void main() {
 
   test('tidak ada kandidat: pesan beralasan, bukan daftar kosong', () async {
     final p = _p();
-    final k = _k(p, [_b('XXXX', alasan: const [])]);
+    final k = _k(p, [_b('XXXX', naik: false, alasan: const [])]);
     await _n(k).mulai();
 
     final s = _s(k) as NaikTidakJalan;

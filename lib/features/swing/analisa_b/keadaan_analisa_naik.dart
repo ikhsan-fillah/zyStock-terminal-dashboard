@@ -1,6 +1,6 @@
 /// Keadaan (sealed) alur "analisa saham naik tinggi" (17 Des 2026).
 ///
-/// Kandidat disaring app (Big akum. dan sinyal NAIK, 5 teratas), semuanya
+/// Kandidat disaring app (Big akum. atau sinyal NAIK, 5 teratas), semuanya
 /// dianalisa tanpa disimpan, lalu pengguna memilih 0 sampai 5 untuk disimpan.
 /// PUTUSAN Ikhsan 17 Des 2026 untuk alur ini; urutan peringkat adalah USULAN
 /// (lihat `kandidat_naik.dart`).

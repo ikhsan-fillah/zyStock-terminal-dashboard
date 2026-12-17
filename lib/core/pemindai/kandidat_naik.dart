@@ -1,15 +1,20 @@
 /// Pemilihan kandidat "analisa saham naik tinggi" (17 Des 2026). Tanpa Flutter.
 ///
-/// Kandidat = saham yang lolos filter Pemindai "Big akum." DAN bersinyal NAIK
-/// (skor aturan awal 4o, belum di-backtest, bukan prediksi). Dari semua yang
+/// Kandidat = saham yang lolos filter Pemindai "Big akum." ATAU bersinyal NAIK
+/// (skor aturan awal 4o, belum di-backtest, bukan prediksi). Big akum. hanya
+/// terisi untuk saham yang brokernya di-collect, jadi syarat "keduanya" terlalu
+/// sempit (PUTUSAN Ikhsan 17 Des 2026: "big akum / naik"). Dari semua yang
 /// lolos, app mengambil paling banyak [jumlahKandidatNaik] teratas supaya
 /// daftar tidak membengkak saat pasar baru naik dan pilihan tidak bias.
 ///
 /// PUTUSAN Ikhsan 17 Des 2026: app (bukan pengguna) menyaring 5 terbaik; sesudah
 /// dianalisa, pengguna memilih 0 sampai 5 untuk disimpan.
 /// USULAN: definisi "sinyal naik" = sinyal Pemindai (skor 4o); urutan peringkat
-/// di [urutkanKandidatNaik]; saham yang datanya tertinggal dari tanggal data
-/// terbaru tidak ikut. Peringkat ini bukan penilaian mutu dan bukan saran.
+/// di [bandingkanKandidatNaik] (keduanya dulu, lalu NAIK saja, lalu Big akum.
+/// saja; tiap tingkat menurut rasio skor); saham yang datanya tertinggal dari
+/// tanggal data terbaru tidak ikut. Big akum. saja tidak menyaring sinyal
+/// NETRAL atau TURUN; layar menampilkan sinyalnya. Peringkat ini bukan
+/// penilaian mutu dan bukan saran.
 library;
 
 import 'pemindai.dart';
@@ -18,28 +23,37 @@ import 'sinyal.dart';
 /// PUTUSAN Ikhsan 17 Des 2026: banyak kandidat yang dianalisa sekali jalan.
 const int jumlahKandidatNaik = 5;
 
-/// Apakah [b] memenuhi kedua syarat (Big akum. dan sinyal NAIK yang terhitung,
-/// dengan harga tutup ada).
-bool lolosKriteriaNaik(BarisPemindai b) {
+/// Apakah [b] lolos filter Big akum. (konsisten 7D dan 1M).
+bool adaBigAkum(BarisPemindai b) => FilterPemindai.bigAkum.lolos(b);
+
+/// Apakah [b] bersinyal NAIK yang terhitung.
+bool adaSinyalNaik(BarisPemindai b) {
   final s = b.sinyal;
-  return FilterPemindai.bigAkum.lolos(b) &&
-      b.tutup != null &&
-      s != null &&
-      s.terhitung &&
-      s.label == LabelSinyal.naik;
+  return s != null && s.terhitung && s.label == LabelSinyal.naik;
 }
 
-/// Pembanding peringkat (USULAN): rasio skor terhadap maks yang lebih besar
-/// dulu, lalu skor, lalu rasio volume (yang tidak ada paling akhir), lalu kode
-/// menurut abjad supaya urutan selalu sama untuk data yang sama.
+/// Apakah [b] memenuhi salah satu syarat (Big akum. atau sinyal NAIK), dengan
+/// harga tutup ada.
+bool lolosKriteriaNaik(BarisPemindai b) =>
+    b.tutup != null && (adaBigAkum(b) || adaSinyalNaik(b));
+
+/// Tingkat peringkat: 2 = Big akum. dan NAIK, 1 = NAIK saja, 0 = Big akum.
+/// saja.
+int tingkatKandidatNaik(BarisPemindai b) =>
+    adaBigAkum(b) && adaSinyalNaik(b) ? 2 : (adaSinyalNaik(b) ? 1 : 0);
+
+/// Pembanding peringkat (USULAN): tingkat lebih tinggi dulu, lalu rasio skor
+/// terhadap maks yang lebih besar (tanpa sinyal paling akhir), lalu skor, lalu
+/// rasio volume (yang tidak ada paling akhir), lalu kode menurut abjad supaya
+/// urutan selalu sama untuk data yang sama.
 int bandingkanKandidatNaik(BarisPemindai a, BarisPemindai b) {
-  final sa = a.sinyal!;
-  final sb = b.sinyal!;
-  final rasio = (sb.rasio ?? double.negativeInfinity).compareTo(
-    sa.rasio ?? double.negativeInfinity,
+  final tingkat = tingkatKandidatNaik(b).compareTo(tingkatKandidatNaik(a));
+  if (tingkat != 0) return tingkat;
+  final rasio = (b.sinyal?.rasio ?? double.negativeInfinity).compareTo(
+    a.sinyal?.rasio ?? double.negativeInfinity,
   );
   if (rasio != 0) return rasio;
-  final skor = (sb.skor ?? 0).compareTo(sa.skor ?? 0);
+  final skor = (b.sinyal?.skor ?? 0).compareTo(a.sinyal?.skor ?? 0);
   if (skor != 0) return skor;
   final vol = (b.volumeRasio ?? double.negativeInfinity).compareTo(
     a.volumeRasio ?? double.negativeInfinity,

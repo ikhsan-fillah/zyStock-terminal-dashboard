@@ -41,13 +41,15 @@ const _bigAkum = [
   AlasanPerhatian(JenisAlasan.big, 'BIG ▲', arah: ArahKategori.akumulasi),
 ];
 
-BarisPemindai _b(String kode, {int skor = 5, bool bigAkum = true}) =>
+BarisPemindai _b(String kode, {int skor = 5, bool memenuhi = true}) =>
     BarisPemindai(
       kode: kode,
       tanggal: tanggalAcuanUji,
       tutup: 5700,
-      sinyal: SinyalSaham(label: LabelSinyal.naik, skor: skor, maks: 6),
-      alasanServer: bigAkum ? _bigAkum : const [],
+      sinyal: memenuhi
+          ? SinyalSaham(label: LabelSinyal.naik, skor: skor, maks: 6)
+          : const SinyalSaham(label: LabelSinyal.netral, skor: 0, maks: 6),
+      alasanServer: memenuhi ? _bigAkum : const [],
     );
 
 Future<(ProviderContainer, PerlengkapanUji)> _pasang(
@@ -168,7 +170,7 @@ void main() {
         tester,
       ) async {
         final (_, p) = await _pasang(tester, [
-          _b('AAAA', bigAkum: false),
+          _b('AAAA', memenuhi: false),
         ], ukuran: ukuran);
         await _tekan(tester, _tombol);
 
@@ -176,7 +178,10 @@ void main() {
           find.text('Analisa naik tinggi · Tidak ada kandidat'),
           findsOneWidget,
         );
-        expect(find.textContaining('0 saham memenuhi Big akum.'), findsOne);
+        expect(
+          find.textContaining('0 saham Big akum. atau bersinyal NAIK'),
+          findsOne,
+        );
         expect(p.penjalan.permintaanDiterima, isEmpty);
         await _tekan(tester, find.text('Tutup'));
         expect(find.textContaining('Tidak ada kandidat'), findsNothing);

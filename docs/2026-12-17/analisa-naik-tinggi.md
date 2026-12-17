@@ -3,7 +3,7 @@
 Permintaan Ikhsan 17 Des 2026: analisa khusus saham yang sedang naik kuat. App menyaring sendiri 5 saham terbaik dari kategori Big akum. dan sinyal NAIK, menganalisa semuanya, lalu pengguna memilih 0 sampai 5 untuk disimpan (0 = batal). Alasannya: memilih sendiri bias, dan saat pasar baru naik kandidatnya terlalu banyak.
 
 ## Alur
-1. Kandidat = baris Pemindai yang lolos filter "Big akum." DAN bersinyal NAIK (skor aturan 4o, belum di-backtest, bukan prediksi), pada tanggal data terbaru. Saham yang datanya tertinggal tidak ikut.
+1. Kandidat = baris Pemindai yang lolos filter "Big akum." ATAU bersinyal NAIK (skor aturan 4o, belum di-backtest, bukan prediksi), pada tanggal data terbaru. Saham yang datanya tertinggal tidak ikut.
 2. App mengambil paling banyak 5 teratas. Saham yang sudah punya analisa B untuk tanggal itu dilewati dan diganti peringkat berikutnya.
 3. Kelima saham dianalisa satu per satu (analisa B, prompt dan validasi yang sama), dengan progres dan tombol batal. Hasil yang lolos validasi TIDAK langsung disimpan.
 4. Hasil tampil sebagai kartu (zona, SL, TP, keyakinan, argumen). Pengguna mencentang 0 sampai 5, lalu menyimpan. Hanya yang dicentang masuk ke `swing_analisa`; yang tidak dicentang dibuang. Saham yang gagal atau tertolak validasi tampil dengan alasannya dan tidak bisa dicentang.
@@ -12,11 +12,12 @@ Permintaan Ikhsan 17 Des 2026: analisa khusus saham yang sedang naik kuat. App m
 ## Status keputusan
 - PUTUSAN (Ikhsan 17 Des 2026): app yang menyaring 5 terbaik; pengguna memilih 0 sampai 5 sesudah analisa.
 - PUTUSAN (Ikhsan 17 Des 2026): "sinyal naik" = sinyal Orbit (aturan awal 4o, belum di-backtest).
+- PUTUSAN (Ikhsan 17 Des 2026, naik8): syaratnya Big akum. ATAU sinyal NAIK, bukan keduanya, karena Big akum. hanya terisi untuk saham yang brokernya di-collect sehingga saham yang naik jarang tersorot. Percobaan pertama dengan syarat "keduanya" menghasilkan 0 kandidat.
 - PUTUSAN (Ikhsan 17 Des 2026): batas analisa B tersimpan per hari WIB naik dari 5 menjadi 10. Isi satu putaran tetap 5 saham.
 - PUTUSAN (Ikhsan 17 Des 2026): tombol "Salin permintaan" di header panel Analisa digantikan tombol "Analisa naik tinggi" (salin permintaan tetap ada di dialog Analisa dengan Claude sebagai "cara lama", dan di panel ringkas Detail).
 - PUTUSAN (Ikhsan 17 Des 2026): izin tulis fitur ini termasuk pengecualian analisa otomatis versi B (dicatat di CLAUDE.md aturan b). Tidak ada SQL baru; RLS `swing_analisa_tambah_sendiri_versi_b` sudah cukup.
 - PUTUSAN: saham yang gagal atau ditolak validasi tampil dengan alasannya, tidak bisa dicentang, dan tidak diganti peringkat ke-6. Jumlah centang dibatasi sisa kuota hari itu.
-- USULAN (dipakai bawaan): urutan peringkat = rasio skor/maks, lalu skor, lalu rasio volume, lalu kode; saham tertinggal dari tanggal data terbaru tidak ikut; saham yang sudah dianalisa untuk tanggal itu diganti peringkat berikutnya.
+- USULAN (dipakai bawaan): urutan peringkat = tingkat (keduanya, lalu NAIK saja, lalu Big akum. saja), lalu rasio skor/maks, skor, rasio volume, kode; Big akum. saja tidak menyaring sinyal netral atau turun (layar menampilkan sinyalnya); saham tertinggal dari tanggal data terbaru tidak ikut; saham yang sudah dianalisa untuk tanggal itu diganti peringkat berikutnya.
 - Peringkat bukan penilaian mutu dan bukan saran investasi. Keyakinan Claude belum terkalibrasi, jadi tidak dipakai untuk meranking.
 
 ## Batasan yang tetap berlaku

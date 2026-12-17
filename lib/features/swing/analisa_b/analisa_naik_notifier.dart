@@ -3,7 +3,8 @@
 /// Urutan satu putaran:
 ///
 /// 1. baca sisa kuota simpan hari ini (G5, batas 10) dan kandidat
-/// 2. pilih paling banyak 5 saham Big akum. + sinyal NAIK (`kandidat_naik.dart`)
+/// 2. pilih paling banyak 5 saham Big akum. atau sinyal NAIK
+///    (`kandidat_naik.dart`)
 /// 3. analisa satu per satu TANPA menyimpan (`analisaTahan`, G1-G4, G12-G14)
 /// 4. pengguna memilih 0 sampai 5 hasil; 0 berarti semuanya dibuang
 /// 5. yang dipilih disimpan satu per satu lewat jalan simpan analisa B
