@@ -48,6 +48,7 @@ import '../../utama/data_utama.dart';
 import '../data_swing.dart';
 import 'data_berita_b.dart';
 import 'data_pendukung_analisa_b.dart';
+import 'hasil_tahan_b.dart';
 import 'jam_analisa_b.dart';
 import 'keadaan_analisa_b.dart';
 import 'pemetaan_data_analisa_b.dart';
@@ -109,6 +110,9 @@ final terpakaiAnalisaBHariIniProvider = Provider<int?>((ref) {
 class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
   TokenBatalClaude? _token;
   int _nomorJalan = 0;
+
+  /// Diisi alur mode tahan saat hasil lolos validasi; dibaca [analisaTahan].
+  TahanLolos? _tahan;
   void Function()? _hentiPencacah;
 
   @override
@@ -180,6 +184,37 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     await _jalankan(kode);
   }
 
+  /// Menganalisa [ticker] sampai lolos pemeriksaan (G14) TANPA menyimpan.
+  /// Dipakai analisa saham naik tinggi: hasil ditahan dulu, lalu pengguna
+  /// memilih yang disimpan lewat [simpanTahan]. Penjaga G1-G5, kunci G4,
+  /// pembatalan G12, dan validasi G14 sama dengan analisa tunggal. Sesudah
+  /// selesai keadaan kembali ke siap; hasilnya ada pada nilai kembalian.
+  Future<HasilTahanB> analisaTahan(String ticker) async {
+    final kode = ticker.trim().toUpperCase();
+    if (kode.isEmpty || !_boleh(dariKonfirmasi: false)) {
+      return const TahanBatal();
+    }
+    _tahan = null;
+    final akhir = await _jalankan(kode, tahan: true);
+    final hasil = _tahan;
+    _tahan = null;
+    if (hasil != null) return hasil;
+    if (akhir is AnalisaBGagal || akhir is AnalisaBDitolak) {
+      return TahanTidakLolos(akhir);
+    }
+    return const TahanBatal();
+  }
+
+  /// Menyimpan hasil yang ditahan [hasil] lewat jalan simpan yang sama dengan
+  /// analisa tunggal (G6 segarkan sesi, G15 menggantikan, G16 baca ulang).
+  /// Kuota harian (G5) diperiksa ulang tepat sebelum menyimpan. Kembali:
+  /// [AnalisaBSelesai], [AnalisaBGagal], atau [AnalisaBDitolak]; [AnalisaBSiap]
+  /// berarti dibatalkan dan tidak tersimpan. Keadaan notifier kembali ke siap.
+  Future<KeadaanAnalisaB> simpanTahan(TahanLolos hasil) async {
+    if (!_boleh(dariKonfirmasi: false)) return const AnalisaBSiap();
+    return _jalankan(hasil.ticker, simpan: hasil);
+  }
+
   /// Membatalkan jalan aktif (G12). Hasil yang sudah dibatalkan tidak pernah
   /// disimpan. Keadaan tetap berjalan (dengan `membatalkan` true) sampai alur
   /// berhenti, lalu kembali ke siap.
@@ -217,7 +252,15 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     AnalisaBBerjalan() => false,
   };
 
-  Future<void> _jalankan(String ticker) async {
+  /// Menjalankan satu alur. [tahan]: berhenti sesudah validasi (hasil ke
+  /// [_tahan]). [simpan]: hanya tahap simpan untuk hasil yang ditahan. Kembali
+  /// keadaan akhir; pada mode [tahan] dan [simpan] notifier sendiri kembali ke
+  /// siap (tampilan batch yang menampilkan hasilnya).
+  Future<KeadaanAnalisaB> _jalankan(
+    String ticker, {
+    bool tahan = false,
+    TahanLolos? simpan,
+  }) async {
     // G4: keadaan berjalan dipasang SEBELUM await pertama.
     final token = TokenBatalClaude();
     final nomor = ++_nomorJalan;
@@ -226,7 +269,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     final mulai = jam.sekarang();
     state = AnalisaBBerjalan(
       ticker: ticker,
-      tahap: TahapAnalisaB.ambilData,
+      tahap: simpan == null ? TahapAnalisaB.ambilData : TahapAnalisaB.simpan,
       detik: 0,
     );
     _hentiPencacah?.call();
@@ -240,7 +283,17 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
 
     KeadaanAnalisaB akhir;
     try {
-      akhir = await _alur(ticker, token, jam, mulai);
+      akhir = simpan != null
+          ? await _simpanDanBacaUlang(
+              ticker,
+              simpan.tanggal,
+              simpan.rencana,
+              token,
+              jam,
+              mulai,
+              periksaKuota: true,
+            )
+          : await _alur(ticker, token, jam, mulai, tahan: tahan);
     } on _Henti catch (h) {
       akhir = h.keadaan ?? const AnalisaBSiap();
     } on Object catch (e) {
@@ -253,7 +306,7 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     }
     _hentiPencacah?.call();
     _hentiPencacah = null;
-    if (!ref.mounted || nomor != _nomorJalan) return;
+    if (!ref.mounted || nomor != _nomorJalan) return const AnalisaBSiap();
     _token = null;
     // G12: jalan yang dibatalkan kembali ke siap. Pengecualian: analisa yang
     // sudah terkirim ke database tetap ditampilkan, terbaca ulang atau belum
@@ -261,8 +314,13 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     final terkirim =
         akhir is AnalisaBSelesai ||
         (akhir is AnalisaBGagal && akhir.sudahDikirim);
-    state = (token.dibatalkan && !terkirim) ? const AnalisaBSiap() : akhir;
+    final tampil = (token.dibatalkan && !terkirim)
+        ? const AnalisaBSiap()
+        : akhir;
+    // Mode batch: hasil tampil di layar batch, bukan di lapisan analisa tunggal.
+    state = (tahan || simpan != null) ? const AnalisaBSiap() : tampil;
     ref.invalidate(jumlahAnalisaBHariIniProvider);
+    return tampil;
   }
 
   void _tahap(TahapAnalisaB t) {
@@ -297,8 +355,9 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     String ticker,
     TokenBatalClaude token,
     JamAnalisaB jam,
-    DateTime mulai,
-  ) async {
+    DateTime mulai, {
+    bool tahan = false,
+  }) async {
     final auth = ref.read(authRepositoryProvider);
     final repoB = ref.read(analisaBRepositoryProvider);
 
@@ -532,6 +591,59 @@ class AnalisaBNotifier extends Notifier<KeadaanAnalisaB> {
     }
     final rencana = (validasi as ValidasiLolos).rencana;
     _periksaBatal(token);
+
+    // Mode tahan: hasil lolos validasi ditahan, belum ada yang dikirim.
+    if (tahan) {
+      _tahan = TahanLolos(
+        ticker: ticker,
+        tanggal: tanggal,
+        rencana: rencana,
+        durasi: jam.sekarang().difference(mulai),
+      );
+      return const AnalisaBSiap();
+    }
+    return _simpanDanBacaUlang(ticker, tanggal, rencana, token, jam, mulai);
+  }
+
+  /// Tahap 4 (simpan) dan G16 (baca ulang). Dipakai analisa tunggal dan
+  /// [simpanTahan]. Hanya menerima rencana yang sudah lolos validasi.
+  Future<KeadaanAnalisaB> _simpanDanBacaUlang(
+    String ticker,
+    DateTime tanggal,
+    RencanaAnalisaB rencana,
+    TokenBatalClaude token,
+    JamAnalisaB jam,
+    DateTime mulai, {
+    bool periksaKuota = false,
+  }) async {
+    final auth = ref.read(authRepositoryProvider);
+    final repoB = ref.read(analisaBRepositoryProvider);
+
+    // Hasil yang ditahan bisa tersimpan beberapa menit sesudah dianalisa:
+    // kuota harian (G5) diperiksa ulang tepat sebelum menyimpan.
+    if (periksaKuota) {
+      final int terpakai;
+      try {
+        terpakai = await repoB.jumlahAnalisaBHariIni();
+      } on Object catch (e) {
+        _gagal(
+          ticker,
+          PenyebabGagal.periksa,
+          'Gagal membaca jumlah analisa hari ini (${e.runtimeType}).',
+          tanpaHasil: GagalTanpaHasilB.aplikasi,
+        );
+      }
+      _periksaBatal(token);
+      if (terpakai >= batasHarianAnalisaB) {
+        return AnalisaBDitolak(
+          ticker: ticker,
+          alasan: AlasanDitolakAnalisaB.kuotaPenuh,
+          tanggalAcuan: tanggal,
+          terpakaiHariIni: terpakai,
+          batas: batasHarianAnalisaB,
+        );
+      }
+    }
 
     // ---- Tahap 4: simpan -----------------------------------------------
     _tahap(TahapAnalisaB.simpan);
