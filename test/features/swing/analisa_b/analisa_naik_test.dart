@@ -1,5 +1,6 @@
-/// Alur analisa saham naik tinggi (17 Des 2026): 5 kandidat dianalisa tanpa
-/// disimpan, pengguna memilih 0 sampai 5, hanya yang dipilih tersimpan.
+/// Alur analisa saham naik tinggi (17 Des 2026, revisi 18 Des 2026): 5
+/// kandidat ditampilkan dulu, pengguna memilih mana yang dianalisa (tanpa
+/// disimpan), lalu memilih 0 sampai 5 hasil; hanya yang dipilih tersimpan.
 library;
 
 import 'dart:async';
@@ -79,51 +80,150 @@ AnalisaNaikNotifier _n(ProviderContainer k) =>
 
 KeadaanAnalisaNaik _s(ProviderContainer k) => k.read(analisaNaikProvider);
 
+/// Memulai putaran, mencentang [kode] untuk dianalisa, lalu menjalankannya.
+/// [kode] null: semua kandidat.
+Future<void> _analisa(ProviderContainer k, [List<String>? kode]) async {
+  await _n(k).mulai();
+  final pilih = _s(k) as NaikPilih;
+  for (final c in kode ?? [for (final i in pilih.item) i.kode]) {
+    _n(k).alihAnalisa(c);
+  }
+  await _n(k).analisaTerpilih();
+}
+
 void main() {
-  test('5 teratas dianalisa tanpa menyimpan, lalu menunggu pilihan', () async {
+  test('5 teratas ditampilkan dulu: belum ada yang dianalisa', () async {
     final p = _p();
     final k = _k(p, _banyak());
     await _n(k).mulai();
 
     final s = _s(k);
-    expect(s, isA<NaikHasil>());
-    final h = s as NaikHasil;
+    expect(s, isA<NaikPilih>());
+    final h = s as NaikPilih;
     expect(
       [for (final i in h.item) i.kode],
       ['AAAA', 'BBBB', 'CCCC', 'DDDD', 'EEEE'],
     );
     expect(h.lolosSemua, 7);
     expect(h.sisaKuota, batasHarianAnalisaB);
-    expect(h.item.every((i) => i.status == StatusItemNaik.lolos), isTrue);
+    expect(h.batasPilih, 5);
     expect(h.dipilih, isEmpty);
-    expect(h.fase, FaseNaik.memilih);
-    // Lima kali Claude, nol insert.
-    expect(p.penjalan.permintaanDiterima, hasLength(5));
+    expect(h.item.every((i) => i.status == StatusItemNaik.menunggu), isTrue);
+    // Nol Claude, nol insert; kunci batch tetap terpasang (G4).
+    expect(p.penjalan.permintaanDiterima, isEmpty);
+    expect(p.toko.disimpan, isEmpty);
+    expect(k.read(kunciBatchAnalisaBProvider), isTrue);
+
+    // Tanpa centang, "analisa" tidak melakukan apa pun.
+    await _n(k).analisaTerpilih();
+    expect(_s(k), isA<NaikPilih>());
+    expect(p.penjalan.permintaanDiterima, isEmpty);
+  });
+
+  test('hanya yang dicentang dianalisa, urut peringkat', () async {
+    final p = _p();
+    final k = _k(p, _banyak());
+    await _analisa(k, ['DDDD', 'BBBB']);
+
+    final h = _s(k) as NaikHasil;
+    expect([for (final i in h.item) i.kode], ['BBBB', 'DDDD']);
+    expect(h.item.every((i) => i.status == StatusItemNaik.lolos), isTrue);
+    expect(h.lolosSemua, 7);
+    expect(p.penjalan.permintaanDiterima, hasLength(2));
     expect(p.toko.disimpan, isEmpty);
     expect(k.read(kunciBatchAnalisaBProvider), isFalse);
-    expect(k.read(analisaBProvider), isA<AnalisaBSiap>());
   });
+
+  test('tutup saat memilih: tidak ada yang dianalisa, kunci dilepas', () async {
+    final p = _p();
+    final k = _k(p, _banyak());
+    await _n(k).mulai();
+    _n(k).alihAnalisa('AAAA');
+    _n(k).tutup();
+
+    expect(_s(k), isA<NaikSiap>());
+    expect(p.penjalan.permintaanDiterima, isEmpty);
+    expect(p.toko.disimpan, isEmpty);
+    expect(k.read(kunciBatchAnalisaBProvider), isFalse);
+  });
+
+  test('batal saat memilih sama dengan tutup', () async {
+    final p = _p();
+    final k = _k(p, _banyak());
+    await _n(k).mulai();
+    _n(k).batal();
+
+    expect(_s(k), isA<NaikSiap>());
+    expect(k.read(kunciBatchAnalisaBProvider), isFalse);
+  });
+
+  test('centang untuk analisa dibatasi sisa kuota simpan', () async {
+    final p = _p(terpakai: batasHarianAnalisaB - 2);
+    final k = _k(p, _banyak());
+    await _n(k).mulai();
+
+    var h = _s(k) as NaikPilih;
+    expect(h.sisaKuota, 2);
+    expect(h.batasPilih, 2);
+    _n(k)
+      ..alihAnalisa('BBBB')
+      ..alihAnalisa('DDDD')
+      ..alihAnalisa('AAAA'); // lewat batas: diabaikan
+    expect((_s(k) as NaikPilih).dipilih, {'BBBB', 'DDDD'});
+    _n(k)
+      ..alihAnalisa('BBBB') // lepas centang
+      ..alihAnalisa('ZZZZ'); // bukan kandidat: diabaikan
+    h = _s(k) as NaikPilih;
+    expect(h.dipilih, {'DDDD'});
+  });
+
+  test(
+    'semua kelima dipilih: dianalisa tanpa menyimpan, menunggu pilihan',
+    () async {
+      final p = _p();
+      final k = _k(p, _banyak());
+      await _analisa(k);
+
+      final s = _s(k);
+      expect(s, isA<NaikHasil>());
+      final h = s as NaikHasil;
+      expect(
+        [for (final i in h.item) i.kode],
+        ['AAAA', 'BBBB', 'CCCC', 'DDDD', 'EEEE'],
+      );
+      expect(h.lolosSemua, 7);
+      expect(h.sisaKuota, batasHarianAnalisaB);
+      expect(h.item.every((i) => i.status == StatusItemNaik.lolos), isTrue);
+      expect(h.dipilih, isEmpty);
+      expect(h.fase, FaseNaik.memilih);
+      // Lima kali Claude, nol insert.
+      expect(p.penjalan.permintaanDiterima, hasLength(5));
+      expect(p.toko.disimpan, isEmpty);
+      expect(k.read(kunciBatchAnalisaBProvider), isFalse);
+      expect(k.read(analisaBProvider), isA<AnalisaBSiap>());
+    },
+  );
 
   test(
     'centang dibatasi sisa kuota; yang dicentang saja yang tersimpan',
     () async {
       final p = _p(terpakai: batasHarianAnalisaB - 2);
       final k = _k(p, _banyak());
-      await _n(k).mulai();
+      await _analisa(k, ['AAAA', 'DDDD']);
 
       var h = _s(k) as NaikHasil;
       expect(h.sisaKuota, 2);
       expect(h.batasPilih, 2);
       _n(k)
-        ..alih('BBBB')
         ..alih('DDDD')
-        ..alih('AAAA'); // lewat batas: diabaikan
+        ..alih('AAAA')
+        ..alih('BBBB'); // bukan hasil yang dianalisa: diabaikan
       h = _s(k) as NaikHasil;
-      expect(h.dipilih, {'BBBB', 'DDDD'});
-      _n(k).alih('BBBB'); // lepas centang
-      expect((_s(k) as NaikHasil).dipilih, {'DDDD'});
-      _n(k).alih('AAAA');
-      expect((_s(k) as NaikHasil).dipilih, {'DDDD', 'AAAA'});
+      expect(h.dipilih, {'DDDD', 'AAAA'});
+      _n(k).alih('DDDD'); // lepas centang
+      expect((_s(k) as NaikHasil).dipilih, {'AAAA'});
+      _n(k).alih('DDDD');
+      expect((_s(k) as NaikHasil).dipilih, {'AAAA', 'DDDD'});
 
       await _n(k).simpanTerpilih();
 
@@ -146,7 +246,7 @@ void main() {
     () async {
       final p = _p();
       final k = _k(p, _banyak());
-      await _n(k).mulai();
+      await _analisa(k);
 
       await _n(k).simpanTerpilih(); // tanpa centang: diabaikan
       expect(_s(k), isA<NaikHasil>());
@@ -196,7 +296,7 @@ void main() {
       final k = _k(p, _banyak());
       await _n(k).mulai();
 
-      final h = _s(k) as NaikHasil;
+      final h = _s(k) as NaikPilih;
       expect(
         [for (final i in h.item) i.kode],
         ['BBBB', 'CCCC', 'DDDD', 'EEEE', 'FFFF'],
@@ -217,7 +317,7 @@ void main() {
         ]),
       );
       final k = _k(p, _banyak());
-      await _n(k).mulai();
+      await _analisa(k);
 
       final h = _s(k) as NaikHasil;
       expect(h.item, hasLength(5));
@@ -240,7 +340,11 @@ void main() {
       ),
     );
     final k = _k(p, _banyak());
-    final f = _n(k).mulai();
+    await _n(k).mulai();
+    _n(k)
+      ..alihAnalisa('AAAA')
+      ..alihAnalisa('BBBB');
+    final f = _n(k).analisaTerpilih();
     for (var i = 0; i < 500 && _s(k) is! NaikBerjalan; i++) {
       await Future<void>.delayed(Duration.zero);
     }
@@ -265,7 +369,11 @@ void main() {
       ),
     );
     final k = _k(p, _banyak());
-    final f = _n(k).mulai();
+    await _n(k).mulai();
+    // Sudah terkunci sejak memilih kandidat.
+    expect(k.read(kunciBatchAnalisaBProvider), isTrue);
+    _n(k).alihAnalisa('AAAA');
+    final f = _n(k).analisaTerpilih();
     for (var i = 0; i < 500 && _s(k) is! NaikBerjalan; i++) {
       await Future<void>.delayed(Duration.zero);
     }

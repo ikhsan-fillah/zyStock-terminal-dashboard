@@ -7,8 +7,9 @@
 /// lolos, app mengambil paling banyak [jumlahKandidatNaik] teratas supaya
 /// daftar tidak membengkak saat pasar baru naik dan pilihan tidak bias.
 ///
-/// PUTUSAN Ikhsan 17 Des 2026: app (bukan pengguna) menyaring 5 terbaik; sesudah
-/// dianalisa, pengguna memilih 0 sampai 5 untuk disimpan.
+/// PUTUSAN Ikhsan 17 Des 2026: app (bukan pengguna) menyaring 5 peringkat
+/// teratas. Revisi Ikhsan 18 Des 2026: pengguna memilih dulu mana yang dianalisa;
+/// sesudah dianalisa, pengguna memilih 0 sampai 5 untuk disimpan.
 /// USULAN: definisi "sinyal naik" = sinyal Pemindai (skor 4o); urutan peringkat
 /// di [bandingkanKandidatNaik] (keduanya dulu, lalu NAIK saja, lalu Big akum.
 /// saja; tiap tingkat menurut rasio skor); saham yang datanya tertinggal dari

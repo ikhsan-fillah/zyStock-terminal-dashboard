@@ -1,9 +1,12 @@
 /// Keadaan (sealed) alur "analisa saham naik tinggi" (17 Des 2026).
 ///
-/// Kandidat disaring app (Big akum. atau sinyal NAIK, 5 teratas), semuanya
-/// dianalisa tanpa disimpan, lalu pengguna memilih 0 sampai 5 untuk disimpan.
-/// PUTUSAN Ikhsan 17 Des 2026 untuk alur ini; urutan peringkat adalah USULAN
-/// (lihat `kandidat_naik.dart`).
+/// Kandidat disaring app (Big akum. atau sinyal NAIK, 5 teratas) dan DITAMPILKAN
+/// dulu. Pengguna memilih mana yang dianalisa Claude (revisi Ikhsan 18 Des
+/// 2026: tidak semuanya langsung dianalisa). Yang dipilih dianalisa tanpa
+/// disimpan, lalu pengguna memilih 0 sampai 5 hasil untuk disimpan. PUTUSAN
+/// Ikhsan 17 Des 2026 untuk alur ini; urutan peringkat adalah USULAN (lihat
+/// `kandidat_naik.dart`). Langkah memilih sebelum analisa tidak menambah izin
+/// tulis: tulis ke database tetap hanya untuk hasil yang dipilih sesudahnya.
 library;
 
 import '../../../core/pemindai/kandidat_naik.dart';
@@ -123,7 +126,46 @@ final class NaikTidakJalan extends KeadaanAnalisaNaik {
   final int? terpakai;
 }
 
-/// Kandidat sedang dianalisa satu per satu.
+/// Kandidat sudah ditampilkan; pengguna memilih mana yang dianalisa Claude.
+/// Belum ada yang dianalisa dan belum ada yang disimpan. Kunci batch tetap
+/// terpasang supaya analisa tunggal tidak menyelip (G4).
+final class NaikPilih extends KeadaanAnalisaNaik {
+  /// Membuat keadaan memilih kandidat.
+  const NaikPilih({
+    required this.item,
+    required this.dipilih,
+    required this.sisaKuota,
+    required this.lolosSemua,
+  });
+
+  /// Kandidat (urut peringkat), semuanya berstatus menunggu.
+  final List<ItemNaik> item;
+
+  /// Kode yang dicentang untuk dianalisa. Awalnya kosong: tidak ada yang
+  /// dianalisa sebelum pengguna memilih (USULAN: bawaan tanpa centang).
+  final Set<String> dipilih;
+
+  /// Sisa kuota simpan hari ini.
+  final int sisaKuota;
+
+  /// Banyak saham yang memenuhi syarat sebelum dipotong 5.
+  final int lolosSemua;
+
+  /// Banyak centang maksimum: jumlah kandidat, tidak lebih dari sisa kuota
+  /// simpan (menganalisa lebih banyak dari yang bisa disimpan sia-sia).
+  /// USULAN: batas ini belum dikonfirmasi Ikhsan.
+  int get batasPilih => sisaKuota < item.length ? sisaKuota : item.length;
+
+  /// Salinan dengan centang diganti.
+  NaikPilih salin({Set<String>? dipilih}) => NaikPilih(
+    item: item,
+    dipilih: dipilih ?? this.dipilih,
+    sisaKuota: sisaKuota,
+    lolosSemua: lolosSemua,
+  );
+}
+
+/// Kandidat yang dipilih sedang dianalisa satu per satu.
 final class NaikBerjalan extends KeadaanAnalisaNaik {
   /// Membuat keadaan berjalan.
   const NaikBerjalan({
@@ -133,7 +175,8 @@ final class NaikBerjalan extends KeadaanAnalisaNaik {
     this.membatalkan = false,
   });
 
-  /// Semua kandidat (urut peringkat) dengan status masing-masing.
+  /// Kandidat yang dipilih untuk dianalisa (urut peringkat) dengan status
+  /// masing-masing.
   final List<ItemNaik> item;
 
   /// Sisa kuota simpan hari ini saat putaran dimulai.

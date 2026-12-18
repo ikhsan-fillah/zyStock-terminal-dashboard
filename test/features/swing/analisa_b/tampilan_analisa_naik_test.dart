@@ -121,16 +121,64 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('alur penuh: 5 hasil, pilih 1, simpan 1', (tester) async {
+      testWidgets('tombol hanya menampilkan 5 kandidat, belum menganalisa', (
+        tester,
+      ) async {
         final (k, p) = await _pasang(tester, _tujuh(), ukuran: ukuran);
         await _tekan(tester, _tombol);
+
+        expect(
+          find.text('Analisa naik tinggi · Pilih yang dianalisa'),
+          findsOneWidget,
+        );
+        for (final kode in ['AAAA', 'BBBB', 'CCCC', 'DDDD', 'EEEE']) {
+          expect(find.text(kode), findsOneWidget);
+        }
+        expect(find.text('FFFF'), findsNothing);
+        expect(find.text('☐'), findsNWidgets(5));
+        expect(find.text('☑'), findsNothing);
+        // Tidak ada tag status karena belum ada yang dianalisa.
+        expect(find.textContaining('ANTRE'), findsNothing);
+        expect(find.text('Analisa yang dipilih'), findsOneWidget);
+        expect(p.penjalan.permintaanDiterima, isEmpty);
+        expect(k.read(analisaNaikProvider), isA<NaikPilih>());
+
+        // Tombol analisa mati tanpa centang: mengetuk tidak menjalankan apa pun.
+        await _tekan(tester, find.text('Analisa yang dipilih'));
+        expect(p.penjalan.permintaanDiterima, isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('tutup tanpa menganalisa: tidak ada yang dijalankan', (
+        tester,
+      ) async {
+        final (k, p) = await _pasang(tester, _tujuh(), ukuran: ukuran);
+        await _tekan(tester, _tombol);
+        await _tekan(tester, find.text('BBBB'));
+        await _tekan(tester, find.text('Tutup tanpa menganalisa'));
+
+        expect(k.read(analisaNaikProvider), isA<NaikSiap>());
+        expect(p.penjalan.permintaanDiterima, isEmpty);
+        expect(p.toko.disimpan, isEmpty);
+      });
+
+      testWidgets('alur penuh: pilih 2 untuk dianalisa, pilih 1, simpan 1', (
+        tester,
+      ) async {
+        final (k, p) = await _pasang(tester, _tujuh(), ukuran: ukuran);
+        await _tekan(tester, _tombol);
+        await _tekan(tester, find.text('BBBB'));
+        await _tekan(tester, find.text('DDDD'));
+        expect(find.text('☑'), findsNWidgets(2));
+        await _tekan(tester, find.text('Analisa 2 terpilih'));
 
         expect(
           find.text('Analisa naik tinggi · Pilih yang disimpan'),
           findsOneWidget,
         );
-        expect(find.textContaining('LOLOS'), findsNWidgets(5));
-        expect(find.textContaining('Zona 5.650'), findsNWidgets(5));
+        expect(p.penjalan.permintaanDiterima, hasLength(2));
+        expect(find.textContaining('LOLOS'), findsNWidgets(2));
+        expect(find.textContaining('Zona 5.650'), findsNWidgets(2));
         expect(p.toko.disimpan, isEmpty);
         // Tombol simpan mati tanpa centang; tutup = 0 dipilih.
         expect(find.text('Simpan yang dipilih'), findsOneWidget);
@@ -160,6 +208,8 @@ void main() {
       ) async {
         final (k, p) = await _pasang(tester, _tujuh(), ukuran: ukuran);
         await _tekan(tester, _tombol);
+        await _tekan(tester, find.text('AAAA'));
+        await _tekan(tester, find.text('Analisa 1 terpilih'));
         await _tekan(tester, find.text('Tutup tanpa menyimpan (0)'));
 
         expect(k.read(analisaNaikProvider), isA<NaikSiap>());

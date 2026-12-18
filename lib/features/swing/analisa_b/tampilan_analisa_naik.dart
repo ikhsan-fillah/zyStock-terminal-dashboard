@@ -42,8 +42,9 @@ class KartuAnalisaNaik extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            'Saring 5 saham Big akum. atau bersinyal Orbit NAIK, analisa '
-            'semuanya dengan Claude, lalu pilih 0 sampai 5 untuk disimpan.',
+            'Tampilkan 5 saham Big akum. atau bersinyal Orbit NAIK, pilih '
+            'mana yang dianalisa Claude, lalu pilih 0 sampai 5 hasil untuk '
+            'disimpan.',
             style: ZyText.catatan,
           ),
         ),
@@ -70,8 +71,8 @@ class TombolAnalisaNaik extends ConsumerWidget {
       varian: ZyButtonVarian.claude,
       semanticLabel: mati
           ? 'Analisa naik tinggi mati: ada analisa lain yang berjalan'
-          : 'Analisa naik tinggi: saring lima saham Big akum atau sinyal '
-                'naik lalu analisa dengan Claude',
+          : 'Analisa naik tinggi: tampilkan lima saham Big akum atau sinyal '
+                'naik, lalu pilih mana yang dianalisa dengan Claude',
       onPressed: mati ? null : ref.read(analisaNaikProvider.notifier).mulai,
     );
   }
@@ -130,6 +131,20 @@ class _Dialog extends ConsumerWidget {
         ],
         [ZyButton(label: 'Batal', onPressed: n.batal)],
       ),
+      final NaikPilih s => (
+        'Pilih yang dianalisa',
+        [_IsiPilih(keadaan: s)],
+        [
+          ZyButton(label: 'Tutup tanpa menganalisa', onPressed: n.tutup),
+          ZyButton(
+            label: s.dipilih.isEmpty
+                ? 'Analisa yang dipilih'
+                : 'Analisa ${formatInt(s.dipilih.length)} terpilih',
+            varian: ZyButtonVarian.claude,
+            onPressed: s.dipilih.isEmpty ? null : n.analisaTerpilih,
+          ),
+        ],
+      ),
       final NaikTidakJalan s => (
         _judulTidakJalan(s.alasan),
         [_IsiTidakJalan(keadaan: s)],
@@ -161,6 +176,7 @@ class _Dialog extends ConsumerWidget {
     return CallbackShortcuts(
       bindings: {
         if (keadaan is NaikTidakJalan ||
+            keadaan is NaikPilih ||
             (keadaan is NaikHasil &&
                 (keadaan as NaikHasil).fase == FaseNaik.selesai))
           const SingleActivator(LogicalKeyboardKey.escape): n.tutup,
@@ -299,9 +315,9 @@ class _IsiBerjalan extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${formatInt(keadaan.item.length)} dari '
-          '${formatInt(keadaan.lolosSemua)} saham yang memenuhi syarat '
-          'dianalisa satu per satu (sekitar 30 sampai 60 detik tiap saham). '
+          '${formatInt(keadaan.item.length)} saham pilihanmu (dari '
+          '${formatInt(keadaan.lolosSemua)} yang memenuhi syarat) dianalisa '
+          'satu per satu (sekitar 30 sampai 60 detik tiap saham). '
           'Belum ada yang disimpan; kamu memilih sesudahnya.',
           style: ZyText.catatan,
         ),
@@ -314,6 +330,50 @@ class _IsiBerjalan extends ConsumerWidget {
                     tunggal is AnalisaBBerjalan
                 ? '${tunggal.tahap.label} · ${tunggal.detik} detik'
                 : null,
+          ),
+        const SizedBox(height: 6),
+        const Text(_catatanKandidat, style: ZyText.catatan),
+      ],
+    );
+  }
+}
+
+/// Daftar kandidat untuk dicentang sebelum dianalisa. Status dan rencana
+/// belum ada (belum dianalisa), jadi tidak ditampilkan.
+class _IsiPilih extends ConsumerWidget {
+  const _IsiPilih({required this.keadaan});
+
+  final NaikPilih keadaan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.read(analisaNaikProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${formatInt(keadaan.item.length)} saham teratas dari '
+          '${formatInt(keadaan.lolosSemua)} yang memenuhi syarat. Centang yang '
+          'mau dianalisa Claude (sekitar 30 sampai 60 detik tiap saham). '
+          'Dipilih ${formatInt(keadaan.dipilih.length)} dari paling banyak '
+          '${formatInt(keadaan.batasPilih)} (sisa batas simpan hari ini '
+          '${formatInt(keadaan.sisaKuota)} dari '
+          '${formatInt(batasHarianAnalisaB)}). Belum ada yang dianalisa dan '
+          'belum ada yang disimpan.',
+          style: ZyText.catatan,
+        ),
+        const SizedBox(height: 8),
+        for (final i in keadaan.item)
+          _BarisItem(
+            item: i,
+            tampilStatus: false,
+            tampilCentang: true,
+            dicentang: keadaan.dipilih.contains(i.kode),
+            bisaDicentang:
+                keadaan.dipilih.contains(i.kode) ||
+                keadaan.dipilih.length < keadaan.batasPilih,
+            aksiSemantik: 'Analisa',
+            onAlih: () => n.alihAnalisa(i.kode),
           ),
         const SizedBox(height: 6),
         const Text(_catatanKandidat, style: ZyText.catatan),
@@ -379,6 +439,8 @@ class _BarisItem extends StatelessWidget {
     this.dicentang = false,
     this.bisaDicentang = false,
     this.tampilCentang = false,
+    this.tampilStatus = true,
+    this.aksiSemantik = 'Simpan analisa',
     this.onAlih,
   });
 
@@ -388,6 +450,13 @@ class _BarisItem extends StatelessWidget {
   final bool dicentang;
   final bool bisaDicentang;
   final bool tampilCentang;
+
+  /// Tag status (ANTRE, LOLOS, ...); mati saat memilih kandidat, karena belum
+  /// ada yang dianalisa.
+  final bool tampilStatus;
+
+  /// Awal label pembaca layar baris yang bisa dicentang.
+  final String aksiSemantik;
   final VoidCallback? onAlih;
 
   @override
@@ -434,7 +503,7 @@ class _BarisItem extends StatelessWidget {
                       '${adaBigAkum(item.baris) ? 'Big akum. · ' : ''}$sinyal',
                       style: ZyText.catatan,
                     ),
-                    _tagStatus(item),
+                    if (tampilStatus) _tagStatus(item),
                     if (keterangan != null)
                       Text(keterangan!, style: ZyText.catatan),
                   ],
@@ -456,7 +525,8 @@ class _BarisItem extends StatelessWidget {
       container: true,
       checked: dicentang,
       enabled: bisaDicentang,
-      label: 'Simpan analisa $nama',
+      label:
+          '$aksiSemantik $nama, ${adaBigAkum(item.baris) ? 'Big akum., ' : ''}$sinyal',
       excludeSemantics: true,
       child: InkWell(onTap: bisaDicentang ? onAlih : null, child: bar),
     );

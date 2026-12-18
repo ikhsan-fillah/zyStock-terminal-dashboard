@@ -63,9 +63,11 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
     // antar saham), atau hasil putaran menunggu dipilih (akan terbuang).
     final naik = ref.read(analisaNaikProvider);
     final hasilMenunggu = naik is NaikHasil && naik.fase == FaseNaik.memilih;
+    // Memilih kandidat memegang kunci batch tetapi belum menjalankan apa pun
+    // dan tidak ada yang terbuang, jadi tidak dihitung berjalan.
     final berjalan =
         ref.read(analisaBProvider) is AnalisaBBerjalan ||
-        ref.read(kunciBatchAnalisaBProvider);
+        (ref.read(kunciBatchAnalisaBProvider) && naik is! NaikPilih);
     if (!berjalan && !hasilMenunggu) return AppExitResponse.exit;
     // Tombol tutup ditekan lagi selagi dialog terbuka: tetap menunggu.
     if (_menanya) return AppExitResponse.cancel;

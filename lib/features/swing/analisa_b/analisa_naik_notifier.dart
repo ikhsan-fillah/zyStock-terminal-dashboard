@@ -4,10 +4,13 @@
 ///
 /// 1. baca sisa kuota simpan hari ini (G5, batas 10) dan kandidat
 /// 2. pilih paling banyak 5 saham Big akum. atau sinyal NAIK
-///    (`kandidat_naik.dart`)
-/// 3. analisa satu per satu TANPA menyimpan (`analisaTahan`, G1-G4, G12-G14)
-/// 4. pengguna memilih 0 sampai 5 hasil; 0 berarti semuanya dibuang
-/// 5. yang dipilih disimpan satu per satu lewat jalan simpan analisa B
+///    (`kandidat_naik.dart`) dan TAMPILKAN (keadaan [NaikPilih])
+/// 3. pengguna memilih mana yang dianalisa Claude (revisi Ikhsan 18 Des 2026:
+///    tidak semuanya langsung dianalisa); tanpa pilihan, tidak ada analisa
+/// 4. yang dipilih dianalisa satu per satu TANPA menyimpan (`analisaTahan`,
+///    G1-G4, G12-G14)
+/// 5. pengguna memilih 0 sampai 5 hasil; 0 berarti semuanya dibuang
+/// 6. yang dipilih disimpan satu per satu lewat jalan simpan analisa B
 ///    (`simpanTahan`: sesi disegarkan, kuota diperiksa ulang, G15, G16)
 ///
 /// Izin tulis: sama dengan analisa otomatis versi B (CLAUDE.md aturan b,
@@ -16,7 +19,8 @@
 /// hilang bila app ditutup.
 ///
 /// Selama putaran, penanda [kunciBatchAnalisaBProvider] terpasang, termasuk
-/// pada jeda antar saham, sehingga analisa tunggal tidak menyelip (G4).
+/// pada jeda antar saham dan selama pengguna memilih kandidat, sehingga analisa
+/// tunggal tidak menyelip (G4).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,15 +74,56 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
     try {
       await _putaran(nomor);
     } finally {
+      // Selama memilih kandidat kunci tetap terpasang; dilepas oleh [tutup],
+      // [batal], atau akhir analisa.
+      if (ref.mounted && nomor == _nomor && state is! NaikPilih) {
+        _kunci(aktif: false);
+      }
+    }
+  }
+
+  /// Mencentang atau melepas centang [kode] untuk DIANALISA. Hanya pada
+  /// keadaan memilih dan paling banyak [NaikPilih.batasPilih].
+  void alihAnalisa(String kode) {
+    final s = state;
+    if (s is! NaikPilih || !s.item.any((i) => i.kode == kode)) return;
+    final baru = {...s.dipilih};
+    if (!baru.remove(kode)) {
+      if (baru.length >= s.batasPilih) return;
+      baru.add(kode);
+    }
+    state = s.salin(dipilih: baru);
+  }
+
+  /// Menganalisa kandidat yang dicentang (urut peringkat), tanpa menyimpan.
+  /// Tanpa centang: diabaikan (pakai [tutup] untuk tidak menganalisa apa pun).
+  Future<void> analisaTerpilih() async {
+    final s = state;
+    if (s is! NaikPilih || s.dipilih.isEmpty) return;
+    if (ref.read(analisaBProvider) is! AnalisaBSiap) return;
+    final nomor = ++_nomor;
+    _batal = false;
+    final terpilih = [
+      for (final i in s.item)
+        if (s.dipilih.contains(i.kode)) i,
+    ];
+    state = NaikBerjalan(
+      item: terpilih,
+      sisaKuota: s.sisaKuota,
+      lolosSemua: s.lolosSemua,
+    );
+    try {
+      await _analisa(nomor, terpilih, s.sisaKuota, s.lolosSemua);
+    } finally {
       if (ref.mounted && nomor == _nomor) _kunci(aktif: false);
     }
   }
 
-  /// Membatalkan putaran: sedang memuat atau sedang menganalisa. Tidak ada
+  /// Membatalkan putaran: sedang memuat, memilih, atau menganalisa. Tidak ada
   /// yang disimpan. Tidak berlaku saat menyimpan.
   void batal() {
     final s = state;
-    if (s is NaikMemuat) {
+    if (s is NaikMemuat || s is NaikPilih) {
       _nomor++;
       state = const NaikSiap();
       _kunci(aktif: false);
@@ -108,6 +153,9 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
   /// berarti membuang semua hasil (0 dipilih). Diabaikan saat sibuk.
   void tutup() {
     if (sibuk) return;
+    // Menutup saat memilih kandidat: tidak ada yang dianalisa. Kunci batch
+    // yang terpasang sejak memilih dilepas.
+    if (state is NaikPilih) _kunci(aktif: false);
     state = const NaikSiap();
   }
 
@@ -213,17 +261,32 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
       return;
     }
 
-    state = NaikBerjalan(
+    // Hanya tampilkan: tidak ada analisa sebelum pengguna memilih.
+    state = NaikPilih(
       item: [for (final b in pilihan.terpilih) ItemNaik(baris: b)],
+      dipilih: const {},
       sisaKuota: sisa,
       lolosSemua: pilihan.lolosSemua,
     );
-    for (final b in pilihan.terpilih) {
+  }
+
+  /// Menganalisa [daftar] satu per satu tanpa menyimpan, lalu menampilkan
+  /// hasil untuk dipilih.
+  Future<void> _analisa(
+    int nomor,
+    List<ItemNaik> daftar,
+    int sisa,
+    int lolosSemua,
+  ) async {
+    bool usang() => !ref.mounted || nomor != _nomor;
+    for (final dari in daftar) {
       if (_batal) break;
-      _ganti(b.kode, (i) => i.salin(status: StatusItemNaik.berjalan));
-      final h = await ref.read(analisaBProvider.notifier).analisaTahan(b.kode);
+      _ganti(dari.kode, (i) => i.salin(status: StatusItemNaik.berjalan));
+      final h = await ref
+          .read(analisaBProvider.notifier)
+          .analisaTahan(dari.kode);
       if (usang()) return;
-      _ganti(b.kode, (i) => _setelahAnalisa(i, h));
+      _ganti(dari.kode, (i) => _setelahAnalisa(i, h));
     }
     if (usang()) return;
     if (_batal) {
@@ -236,7 +299,7 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
         item: akhir.item,
         dipilih: const {},
         sisaKuota: sisa,
-        lolosSemua: pilihan.lolosSemua,
+        lolosSemua: lolosSemua,
       );
     }
   }
