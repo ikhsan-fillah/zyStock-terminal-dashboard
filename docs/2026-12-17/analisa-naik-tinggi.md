@@ -12,7 +12,7 @@ Permintaan Ikhsan 17 Des 2026: analisa khusus saham yang sedang naik kuat. App m
 ## Status keputusan
 - PUTUSAN (Ikhsan 17 Des 2026): app yang menyaring 5 terbaik; pengguna memilih 0 sampai 5 sesudah analisa.
 - PUTUSAN (Ikhsan 18 Des 2026): sebelum analisa, pengguna memilih dulu mana dari 5 kandidat yang dianalisa Claude; tidak semua langsung dianalisa. Tidak mengubah izin tulis: hanya hasil yang dipilih pengguna yang di-insert.
-- USULAN (dipakai bawaan, belum dikonfirmasi): jumlah centang untuk dianalisa dibatasi sisa kuota simpan hari itu (menganalisa lebih banyak dari yang bisa disimpan sia-sia); tidak ada yang tercentang di awal.
+- PUTUSAN (disetujui Ikhsan 18 Des 2026): jumlah centang untuk dianalisa dibatasi sisa kuota simpan hari itu (menganalisa lebih banyak dari yang bisa disimpan sia-sia); tidak ada yang tercentang di awal.
 - PUTUSAN (Ikhsan 17 Des 2026): "sinyal naik" = sinyal Orbit (aturan awal 4o, belum di-backtest).
 - PUTUSAN (Ikhsan 17 Des 2026, naik8): syaratnya Big akum. ATAU sinyal NAIK, bukan keduanya, karena Big akum. hanya terisi untuk saham yang brokernya di-collect sehingga saham yang naik jarang tersorot. Percobaan pertama dengan syarat "keduanya" menghasilkan 0 kandidat.
 - PUTUSAN (Ikhsan 17 Des 2026): batas analisa B tersimpan per hari WIB naik dari 5 menjadi 10. Isi satu putaran tetap 5 saham.

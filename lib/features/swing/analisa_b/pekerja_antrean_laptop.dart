@@ -12,7 +12,9 @@
 ///
 /// Pekerja tidak mengambil permintaan selagi laptop sibuk (analisa tunggal,
 /// putaran naik tinggi, atau dialog konfirmasi terbuka; G4). Permintaan yang
-/// tidak diambil dalam 12 jam disapu server. USULAN: selang periksa 10 detik.
+/// tidak diambil dalam 12 jam disapu server. Selang periksa 10 detik (disetujui
+/// Ikhsan 18 Des 2026). Pekerja hanya jalan bila saklar "Terima permintaan
+/// dari HP" menyala ([terimaDariHpProvider], mati bawaannya).
 library;
 
 import 'dart:async';
@@ -20,6 +22,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../bersama/auth_provider.dart';
+import '../../../data/analisa_b/pengaturan_claude.dart';
 import '../../../data/models/permintaan_laptop.dart';
 import '../../../data/repositories/permintaan_laptop_repository.dart';
 import '../../../data/repositories/providers_laptop.dart';
@@ -29,7 +32,7 @@ import 'keadaan_analisa_b.dart';
 import 'keadaan_analisa_naik.dart';
 import 'kunci_batch_analisa_b.dart';
 
-/// Selang memeriksa antrean (USULAN).
+/// Selang memeriksa antrean.
 const Duration selangPeriksaLaptop = Duration(seconds: 10);
 
 /// Berapa jauh ke belakang antrean dibaca; sama dengan kedaluwarsa antre.
@@ -84,14 +87,18 @@ class PekerjaAntreanLaptop {
     }
     final repo = _ref.read(permintaanLaptopRepositoryProvider);
     if (repo == null || _ref.read(authProvider) is! AuthMasuk) return;
-    // USULAN: laptop sibuk = permintaan dibiarkan antre sampai putaran berikut.
+    // Saklar "Terima permintaan dari HP" (PUTUSAN 18 Des 2026): mati bawaannya.
+    // Mati berarti permintaan dibiarkan antre (disapu server setelah 12 jam)
+    // dan Claude tidak pernah dijalankan atas permintaan HP.
+    if (!_ref.read(terimaDariHpProvider)) return;
+    // Laptop sibuk = permintaan dibiarkan antre sampai putaran berikut.
     if (_laptopSibuk()) return;
 
     _sibuk = true;
     try {
       final sejak = DateTime.now().subtract(jangkauanAntreLaptop);
       final daftar = await repo.terbaru(sejak);
-      // USULAN: yang tertua dikerjakan dulu, satu per putaran.
+      // Yang tertua dikerjakan dulu, satu per putaran.
       final antre = [
         for (final p in daftar.reversed)
           if (p.status == StatusLaptop.antre) p,
@@ -99,8 +106,11 @@ class PekerjaAntreanLaptop {
       for (final p in antre) {
         // `terbaru` memakan waktu: periksa lagi sebelum mengambil (G4).
         if (_laptopSibuk()) break;
+        // Saklar bisa dimatikan selagi membaca antrean.
+        if (!_ref.read(terimaDariHpProvider)) break;
         if (!await repo.ambil(p.id)) continue;
         _idAktif = p.id;
+        _tandaiAktif(p.id);
         // Pengguna bisa menekan analisa tepat saat `ambil`; jangan menimpanya.
         if (_laptopSibuk()) {
           await _tutupAman(
@@ -118,7 +128,17 @@ class PekerjaAntreanLaptop {
       // Jaringan atau server bermasalah: coba lagi pada putaran berikutnya.
     } finally {
       _idAktif = null;
+      _tandaiAktif(null);
       _sibuk = false;
+    }
+  }
+
+  /// Memberi tahu penanda di bar status bahwa permintaan HP sedang berjalan.
+  void _tandaiAktif(String? id) {
+    try {
+      _ref.read(permintaanHpAktifProvider.notifier).atur(id);
+    } on Object {
+      // Provider sudah dibuang (app ditutup): tidak ada yang perlu ditandai.
     }
   }
 
@@ -156,8 +176,11 @@ class PekerjaAntreanLaptop {
         lama is AnalisaBDitolak) {
       notifier.tutup();
     }
-    // USULAN (perlu putusan Ikhsan): versi B dari HP berjalan TANPA dialog
-    // konfirmasi di laptop; permintaan dari HP itulah persetujuannya.
+    // PUTUSAN Ikhsan 18 Des 2026: versi B dari HP berjalan tanpa dialog
+    // konfirmasi di laptop. Persetujuannya ada di dua tempat: saklar "Terima
+    // permintaan dari HP" yang dinyalakan pengguna di laptop ini, dan
+    // permintaan dari HP itu sendiri. Penanda di bar status terlihat selama
+    // Claude berjalan atas permintaan HP.
     await _laporAman(
       repo,
       p.id,

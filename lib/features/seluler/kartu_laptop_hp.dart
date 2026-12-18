@@ -17,7 +17,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_laptop_hp.dart';
 
-/// Berapa lama hasil akhir tetap tampil di kartu (USULAN).
+/// Berapa lama hasil akhir tetap tampil di kartu (disetujui Ikhsan 18 Des 2026).
 const Duration lamaTampilAkhirLaptop = Duration(days: 1);
 
 /// Label status untuk tag.

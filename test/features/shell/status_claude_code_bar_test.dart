@@ -165,4 +165,60 @@ void main() {
     expect(deteksi.path.last, isNull);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('saklar terima dari HP: mati bawaan, tersimpan, ada penanda', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferensi = await SharedPreferences.getInstance();
+    await _pasang(
+      tester,
+      _Deteksi(_ada),
+      tambahan: [
+        pengaturanClaudeSumberProvider.overrideWithValue(
+          PengaturanClaude(preferensi),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    // Mati bawaannya: tidak ada penanda HP.
+    expect(find.text('● HP AKTIF'), findsNothing);
+
+    await tester.tap(find.text('Claude Code'));
+    await tester.pumpAndSettle();
+    final saklar = find.byKey(const ValueKey('saklar-terima-hp'));
+    expect(tester.widget<CheckboxListTile>(saklar).value, isFalse);
+    expect(find.text('Terima permintaan analisa dari HP'), findsOneWidget);
+
+    await tester.tap(saklar);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckboxListTile>(saklar).value, isTrue);
+    expect(preferensi.getBool(kunciTerimaHp), isTrue);
+
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('● HP AKTIF'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('penanda DARI HP selama permintaan HP dikerjakan', (
+    tester,
+  ) async {
+    await _pasang(tester, _Deteksi(_ada));
+    await tester.pumpAndSettle();
+    final k = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    k.read(terimaDariHpProvider.notifier).atur(terima: true);
+    k.read(permintaanHpAktifProvider.notifier).atur('r1');
+    await tester.pumpAndSettle();
+    expect(find.text('▶ DARI HP'), findsOneWidget);
+    expect(find.text('● HP AKTIF'), findsNothing);
+
+    k.read(permintaanHpAktifProvider.notifier).atur(null);
+    await tester.pumpAndSettle();
+    expect(find.text('▶ DARI HP'), findsNothing);
+    expect(find.text('● HP AKTIF'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

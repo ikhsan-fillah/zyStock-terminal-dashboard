@@ -142,7 +142,7 @@ final class NaikPilih extends KeadaanAnalisaNaik {
   final List<ItemNaik> item;
 
   /// Kode yang dicentang untuk dianalisa. Awalnya kosong: tidak ada yang
-  /// dianalisa sebelum pengguna memilih (USULAN: bawaan tanpa centang).
+  /// dianalisa sebelum pengguna memilih (disetujui Ikhsan 18 Des 2026: bawaan tanpa centang).
   final Set<String> dipilih;
 
   /// Sisa kuota simpan hari ini.
@@ -153,7 +153,7 @@ final class NaikPilih extends KeadaanAnalisaNaik {
 
   /// Banyak centang maksimum: jumlah kandidat, tidak lebih dari sisa kuota
   /// simpan (menganalisa lebih banyak dari yang bisa disimpan sia-sia).
-  /// USULAN: batas ini belum dikonfirmasi Ikhsan.
+  /// Disetujui Ikhsan 18 Des 2026.
   int get batasPilih => sisaKuota < item.length ? sisaKuota : item.length;
 
   /// Salinan dengan centang diganti.

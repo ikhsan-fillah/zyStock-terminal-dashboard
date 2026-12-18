@@ -17,11 +17,11 @@ import '../../data/repositories/providers_laptop.dart';
 export '../../data/repositories/providers_laptop.dart'
     show permintaanLaptopRepositoryProvider;
 
-/// Selang pantau selama ada permintaan aktif (USULAN; bisa diganti Realtime,
+/// Selang pantau selama ada permintaan aktif (disetujui Ikhsan 18 Des 2026; bisa diganti Realtime,
 /// tabelnya masuk publikasi di SQL 020).
 const Duration selangPantauLaptop = Duration(seconds: 3);
 
-/// Daftar permintaan dibaca sejauh ini ke belakang (USULAN).
+/// Daftar permintaan dibaca sejauh ini ke belakang (disetujui Ikhsan 18 Des 2026).
 const Duration jangkauanDaftarLaptop = Duration(days: 2);
 
 /// Permintaan aktif atau terbaru untuk [jenis] (dan [kode] untuk versi B);

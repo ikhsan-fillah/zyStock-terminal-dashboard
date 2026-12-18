@@ -10,6 +10,7 @@ import 'package:zystock/core/broker/kategori_broker.dart';
 import 'package:zystock/core/broker/perhatian.dart';
 import 'package:zystock/core/pemindai/pemindai.dart';
 import 'package:zystock/core/pemindai/sinyal.dart';
+import 'package:zystock/data/analisa_b/pengaturan_claude.dart';
 import 'package:zystock/data/analisa_b/penjalan_claude_contoh.dart';
 import 'package:zystock/data/models/permintaan_laptop.dart';
 import 'package:zystock/data/repositories/permintaan_laptop_repository.dart';
@@ -118,13 +119,16 @@ BarisPemindai _b(String kode) => BarisPemindai(
 
 ({ProviderContainer k, PekerjaAntreanLaptop pekerja}) _siap(
   PerlengkapanUji p,
-  _Antrean? repo,
-) {
+  _Antrean? repo, {
+  bool terima = true,
+}) {
   final k = p.kontainer([
     permintaanLaptopRepositoryProvider.overrideWithValue(repo),
     barisPemindaiProvider.overrideWith((ref) async => [_b('AAAA'), _b('BBBB')]),
   ]);
   addTearDown(k.dispose);
+  // Saklar "Terima permintaan dari HP" mati bawaannya; tes menyalakannya.
+  k.read(terimaDariHpProvider.notifier).atur(terima: terima);
   final pekerja = PekerjaAntreanLaptop(k.read(_ref), mulaiPewaktu: false);
   return (k: k, pekerja: pekerja);
 }
@@ -152,6 +156,36 @@ void main() {
     expect(repo.ditutup.single.$2, StatusLaptop.selesai);
     expect(repo.laporan, contains('Claude menganalisa BBCA'));
     expect(s.pekerja.idAktif, isNull);
+  });
+
+  test('saklar terima dari HP mati: permintaan dibiarkan antre', () async {
+    final p = PerlengkapanUji();
+    final repo = _Antrean([_p('r1', JenisLaptop.b, ticker: 'BBCA')]);
+    final s = _siap(p, repo, terima: false);
+    await _tungguMasuk(s.k);
+
+    await s.pekerja.periksa();
+
+    expect(repo.diambil, isEmpty);
+    expect(p.penjalan.permintaanDiterima, isEmpty);
+    expect(repo.ambilBaris('r1').status, StatusLaptop.antre);
+  });
+
+  test('penanda aktif menyala selama permintaan HP dikerjakan', () async {
+    final p = PerlengkapanUji();
+    final repo = _Antrean([_p('r1', JenisLaptop.b, ticker: 'BBCA')]);
+    final s = _siap(p, repo);
+    await _tungguMasuk(s.k);
+    final riwayat = <String?>[];
+    s.k.listen<String?>(
+      permintaanHpAktifProvider,
+      (_, baru) => riwayat.add(baru),
+    );
+
+    await s.pekerja.periksa();
+
+    expect(riwayat, ['r1', null]);
+    expect(s.k.read(permintaanHpAktifProvider), isNull);
   });
 
   test('tanpa repositori (mode contoh): tidak melakukan apa pun', () async {

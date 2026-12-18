@@ -3,6 +3,8 @@
 /// USULAN (laporan B0 bagian 5 nomor 7): desktop belum punya layar Pengaturan,
 /// jadi path diisi lewat dialog ini dan disimpan di komputer ini. Tanpa paket
 /// pemilih berkas (tanpa paket baru), jadi path diketik atau ditempel.
+/// Dialog ini juga memuat saklar "Terima permintaan analisa dari HP" (antrean
+/// ke laptop, PUTUSAN Ikhsan 18 Des 2026), mati bawaannya.
 library;
 
 import 'package:flutter/material.dart';
@@ -126,6 +128,28 @@ class _DialogPathClaudeState extends ConsumerState<DialogPathClaude> {
                   style: ZyText.catatan.copyWith(color: ZyColors.tagNegFg),
                 ),
               ],
+              const SizedBox(height: 12),
+              CheckboxListTile(
+                key: const ValueKey('saklar-terima-hp'),
+                value: ref.watch(terimaDariHpProvider),
+                onChanged: (v) => ref
+                    .read(terimaDariHpProvider.notifier)
+                    .atur(terima: v ?? false),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                dense: true,
+                title: const Text(
+                  'Terima permintaan analisa dari HP',
+                  style: ZyText.isiTabelRapat,
+                ),
+                subtitle: const Text(
+                  'Menyala: selagi app ini terbuka dan Anda masuk, permintaan '
+                  'analisa versi B atau naik tinggi dari HP dikerjakan di '
+                  'laptop ini dan memakai langganan Claude Code Anda. Mati '
+                  '(bawaan): permintaan HP dibiarkan antre.',
+                  style: ZyText.catatan,
+                ),
+              ),
               const SizedBox(height: 16),
               Row(
                 children: [

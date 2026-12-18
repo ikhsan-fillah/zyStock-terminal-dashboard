@@ -16,6 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Kunci SharedPreferences untuk path `claude.exe`.
 const String kunciPathClaude = 'claude_exe_path';
 
+/// Kunci SharedPreferences untuk saklar "Terima permintaan dari HP".
+const String kunciTerimaHp = 'terima_permintaan_hp';
+
 /// Membaca dan menulis path `claude.exe` di SharedPreferences. Instance
 /// SharedPreferences null (gagal dibuka di `main`) berarti tidak ada yang
 /// tersimpan: membaca null, menulis tidak berefek.
@@ -32,6 +35,22 @@ class PengaturanClaude {
     } on Object {
       return null;
     }
+  }
+
+  /// Apakah laptop ini menerima permintaan analisa dari HP (antrean ke
+  /// laptop, PUTUSAN Ikhsan 18 Des 2026). Bawaan false: tidak ada permintaan
+  /// HP yang dikerjakan sebelum pengguna menyalakannya sendiri.
+  bool bacaTerimaHp() {
+    try {
+      return _preferensi?.getBool(kunciTerimaHp) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Menyimpan pilihan menerima permintaan dari HP.
+  Future<void> simpanTerimaHp({required bool terima}) async {
+    await _preferensi?.setBool(kunciTerimaHp, terima);
   }
 
   /// Menyimpan [path]; null atau kosong menghapus pengaturan.
@@ -132,4 +151,49 @@ class PengaturanClaudeNotifier extends Notifier<String?> {
 
   /// Menghapus pengaturan (kembali ke cari otomatis).
   void hapus() => atur(null);
+}
+
+/// Saklar "Terima permintaan dari HP" (PUTUSAN Ikhsan 18 Des 2026: usulan
+/// saklar disetujui). Mati bawaannya, jadi permintaan dari HP tidak pernah
+/// menjalankan `claude.exe` di laptop ini sebelum pengguna menyalakannya di
+/// dialog Claude Code. Disimpan di komputer ini.
+final terimaDariHpProvider = NotifierProvider<TerimaDariHpNotifier, bool>(
+  TerimaDariHpNotifier.new,
+);
+
+/// Notifier saklar terima permintaan dari HP.
+class TerimaDariHpNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(pengaturanClaudeSumberProvider).bacaTerimaHp();
+
+  /// Menyalakan atau mematikan; langsung berlaku dan disimpan.
+  void atur({required bool terima}) {
+    if (terima == state) return;
+    state = terima;
+    // Gagal menyimpan tidak membatalkan pilihan sesi ini.
+    unawaited(
+      ref
+          .read(pengaturanClaudeSumberProvider)
+          .simpanTerimaHp(terima: terima)
+          .catchError((Object _) {}),
+    );
+  }
+}
+
+/// Id permintaan HP yang sedang dikerjakan pekerja di laptop ini; null bila
+/// tidak ada. Dipakai penanda di bar status supaya pemakaian Claude atas
+/// permintaan HP selalu terlihat.
+final permintaanHpAktifProvider =
+    NotifierProvider<PermintaanHpAktifNotifier, String?>(
+      PermintaanHpAktifNotifier.new,
+    );
+
+/// Notifier id permintaan HP yang sedang berjalan.
+class PermintaanHpAktifNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  /// Mencatat permintaan yang sedang dikerjakan (null = selesai).
+  // ignore: use_setters_to_change_properties
+  void atur(String? id) => state = id;
 }
