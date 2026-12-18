@@ -86,6 +86,20 @@ class _Antrean implements PermintaanLaptopRepository {
   }
 }
 
+/// Mematikan saklar tepat saat `ambil` berjalan (balapan jaringan).
+class _MatiSaatAmbil extends _Antrean {
+  _MatiSaatAmbil(super.baris, this.matikan);
+
+  final void Function() matikan;
+
+  @override
+  Future<bool> ambil(String id) async {
+    final ok = await super.ambil(id);
+    matikan();
+    return ok;
+  }
+}
+
 class _Galat extends _Antrean {
   _Galat() : super([]);
 
@@ -169,6 +183,29 @@ void main() {
     expect(repo.diambil, isEmpty);
     expect(p.penjalan.permintaanDiterima, isEmpty);
     expect(repo.ambilBaris('r1').status, StatusLaptop.antre);
+  });
+
+  test('saklar dimatikan tepat saat ambil: Claude tidak dijalankan', () async {
+    final p = PerlengkapanUji();
+    late ProviderContainer k;
+    final repo = _MatiSaatAmbil([
+      _p('r1', JenisLaptop.b, ticker: 'BBCA'),
+    ], () => k.read(terimaDariHpProvider.notifier).atur(terima: false));
+    final s = _siap(p, repo);
+    k = s.k;
+    await _tungguMasuk(k);
+    final riwayat = <String?>[];
+    k.listen<String?>(
+      permintaanHpAktifProvider,
+      (_, baru) => riwayat.add(baru),
+    );
+
+    await s.pekerja.periksa();
+
+    expect(p.penjalan.permintaanDiterima, isEmpty);
+    expect(repo.ditutup.single.$2, StatusLaptop.gagal);
+    expect(repo.ditutup.single.$3, contains('tidak menerima'));
+    expect(riwayat, ['r1', null]);
   });
 
   test('penanda aktif menyala selama permintaan HP dikerjakan', () async {

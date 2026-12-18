@@ -146,7 +146,8 @@ class _DialogPathClaudeState extends ConsumerState<DialogPathClaude> {
                   'Menyala: selagi app ini terbuka dan Anda masuk, permintaan '
                   'analisa versi B atau naik tinggi dari HP dikerjakan di '
                   'laptop ini dan memakai langganan Claude Code Anda. Mati '
-                  '(bawaan): permintaan HP dibiarkan antre.',
+                  '(bawaan): permintaan HP dibiarkan antre. Berlaku langsung '
+                  'tanpa Simpan; yang sedang berjalan diselesaikan dulu.',
                   style: ZyText.catatan,
                 ),
               ),

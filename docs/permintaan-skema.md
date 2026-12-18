@@ -177,7 +177,7 @@ Berkas: `zyStock-machine-learning/sql/020_permintaan_laptop.sql`. Permintaan Ikh
 - Pengguna login: baca milik sendiri; tambah (kolom `jenis`, `ticker`); ubah `status`, `mulai`, `selesai`, `tahap`, `kemajuan`, `alasan`, `jumlah_lolos`, `jumlah_tersimpan` milik sendiri menurut peralihan yang diizinkan trigger. Tidak ada delete.
 - **Pengecualian aturan b (baru, perlu izin Ikhsan):** HP menambah dan membatalkan baris (dari antre atau menunggu_pilihan); desktop mengubah status baris yang sama. HP dan desktop memakai login yang sama, jadi database tidak bisa membedakan keduanya.
 - Angka (disetujui Ikhsan 18 Des 2026): 20 permintaan per hari WIB, antre kedaluwarsa 12 jam, berjalan terputus 15 menit, menunggu pilihan kedaluwarsa 12 jam. Batas 10 analisa tersimpan per hari tetap di app (G5).
-- Pengaman di desktop (PUTUSAN Ikhsan 18 Des 2026): pekerja antrean hanya jalan bila saklar "Terima permintaan analisa dari HP" menyala (mati bawaannya, disimpan per komputer), dan bar status menandai saat Claude berjalan atas permintaan HP.
+- Pengaman di desktop (PUTUSAN Ikhsan 18 Des 2026): pekerja antrean hanya jalan bila saklar "Terima permintaan analisa dari HP" menyala (mati bawaannya, disimpan per komputer), dan bar status menandai saat Claude berjalan atas permintaan HP. Saklar dimatikan di tengah jalan: permintaan yang belum diambil dibiarkan antre, yang baru diambil ditutup `gagal` tanpa menjalankan Claude, yang sudah berjalan diselesaikan dulu.
 - Hasil analisa tetap masuk lewat insert `swing_analisa` versi B yang sudah diizinkan (017 sampai 019). Pilihan 0 sampai 5 untuk analisa naik tinggi tetap dilakukan pengguna di laptop.
 
 ## Q. Batas harian versi A jadi 10 (17 Des 2026, USULAN, BELUM DITERAPKAN)

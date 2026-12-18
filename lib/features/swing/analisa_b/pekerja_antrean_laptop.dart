@@ -111,8 +111,16 @@ class PekerjaAntreanLaptop {
         if (!await repo.ambil(p.id)) continue;
         _idAktif = p.id;
         _tandaiAktif(p.id);
-        // Pengguna bisa menekan analisa tepat saat `ambil`; jangan menimpanya.
-        if (_laptopSibuk()) {
+        // Saklar bisa dimatikan tepat saat `ambil`: Claude tidak dijalankan.
+        if (!_ref.read(terimaDariHpProvider)) {
+          await _tutupAman(
+            repo,
+            p.id,
+            StatusLaptop.gagal,
+            alasan: 'laptop tidak menerima permintaan HP; kirim ulang dari HP',
+          );
+          // Pengguna bisa menekan analisa tepat saat `ambil`; jangan menimpanya.
+        } else if (_laptopSibuk()) {
           await _tutupAman(
             repo,
             p.id,

@@ -82,10 +82,18 @@ class ItemClaudeCode extends ConsumerWidget {
             isi,
             if (aktifDariHp) ...[
               const SizedBox(width: 5),
-              const ZyTag(ZyTagVarian.info, ikon: '▶', label: 'DARI HP'),
+              ZyTag(
+                ZyTagVarian.info,
+                ikon: '▶',
+                label: ringkas ? 'HP' : 'DARI HP',
+              ),
             ] else if (terimaHp) ...[
               const SizedBox(width: 5),
-              const ZyTag(ZyTagVarian.info, ikon: '●', label: 'HP AKTIF'),
+              ZyTag(
+                ZyTagVarian.info,
+                ikon: '●',
+                label: ringkas ? 'HP' : 'HP AKTIF',
+              ),
             ],
           ],
         ),
