@@ -12,6 +12,7 @@ import 'bootstrap.dart';
 import 'core/config/app_config.dart';
 import 'data/repositories/permintaan_analisa_repository.dart';
 import 'data/repositories/providers.dart' show appConfigProvider;
+import 'data/repositories/providers_laptop.dart';
 import 'data/seluler/pengaturan_seluler.dart';
 import 'data/seluler/pengirim_notifikasi.dart';
 import 'data/seluler/providers_seluler.dart';
@@ -52,6 +53,11 @@ Future<void> main() => jalankanZyStock(
         (ref) => ref.watch(appConfigProvider).mode == ModeData.live
             ? PermintaanAnalisaRepositoryLive(ref.watch(supabaseClientProvider))
             : null,
+      ),
+      // Antrean ke laptop: analisa versi B dan naik tinggi (PUTUSAN Ikhsan
+      // 18 Des 2026). Mode contoh tidak punya antrean.
+      permintaanLaptopRepositoryProvider.overrideWith(
+        permintaanLaptopUntukMode,
       ),
     ];
   },

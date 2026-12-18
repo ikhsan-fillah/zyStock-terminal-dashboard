@@ -4,6 +4,7 @@ import 'app.dart';
 import 'bootstrap.dart';
 import 'data/analisa_b/deteksi_claude.dart';
 import 'data/analisa_b/pengaturan_claude.dart';
+import 'data/repositories/providers_laptop.dart';
 import 'ui/tema/zy_zoom.dart';
 
 /// Titik masuk desktop. Bagian yang sama dengan HP ada di `bootstrap.dart`;
@@ -31,6 +32,10 @@ Future<void> main() => jalankanZyStock(
         PengaturanClaude(preferensi),
       ),
       deteksiClaudeNyataProvider.overrideWithValue(DeteksiClaudeLive()),
+      // Antrean ke laptop dari HP (PUTUSAN Ikhsan 18 Des 2026).
+      permintaanLaptopRepositoryProvider.overrideWith(
+        permintaanLaptopUntukMode,
+      ),
     ];
   },
 );

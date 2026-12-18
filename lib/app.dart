@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/repositories/providers.dart';
 import 'features/shell/layar_galat_env.dart';
 import 'features/shell/router.dart';
+import 'features/swing/analisa_b/pekerja_antrean_laptop.dart';
 import 'features/swing/analisa_b/penjaga_keluar_analisa_b.dart';
 import 'ui/tema/zy_scroll_behavior.dart';
 import 'ui/tema/zy_theme.dart';
@@ -47,6 +48,9 @@ class ZyStockApp extends ConsumerWidget {
       );
     }
 
+    // Antrean ke laptop dari HP (PUTUSAN Ikhsan 18 Des 2026): hidup selama app.
+    // Sesudah cek env dan bootstrap supaya layar galat tetap tampil.
+    ref.watch(pekerjaAntreanLaptopProvider);
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'zyStock',

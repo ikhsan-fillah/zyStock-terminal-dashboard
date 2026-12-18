@@ -167,14 +167,16 @@ create policy swing_analisa_tambah_sendiri_versi_b
   );
 ```
 
-## P. Antrean permintaan ke laptop (17 Des 2026, USULAN, BELUM DITERAPKAN)
+## P. Antrean permintaan ke laptop (17 Des 2026, DISETUJUI 18 Des 2026, BELUM DITERAPKAN)
+
+**Disetujui Ikhsan 18 Des 2026 apa adanya (SQL dan pengecualian aturan b; pilihan analisa naik tinggi dilakukan di laptop). BELUM DITERAPKAN ke Supabase: Ikhsan yang menjalankan `020_permintaan_laptop.sql`, lalu diverifikasi baca-saja.**
 
 Berkas: `zyStock-machine-learning/sql/020_permintaan_laptop.sql`. Permintaan Ikhsan 17 Des 2026: HP punya tombol analisa versi B (satu saham) dan analisa naik tinggi, karena versi A (server) sering galat di kunci API. Versi B butuh `claude.exe` di laptop, jadi HP hanya mengantrekan permintaan dan app desktop yang terbuka mengerjakannya.
 
 - Satu tabel baru `permintaan_laptop` (terpisah dari `permintaan_analisa` versi A), tiga fungsi, satu job pg_cron `sapu-permintaan-laptop`, dan masuk publikasi Realtime. Tidak mengubah apa pun yang lama.
 - Pengguna login: baca milik sendiri; tambah (kolom `jenis`, `ticker`); ubah `status`, `mulai`, `selesai`, `tahap`, `kemajuan`, `alasan`, `jumlah_lolos`, `jumlah_tersimpan` milik sendiri menurut peralihan yang diizinkan trigger. Tidak ada delete.
-- **Pengecualian aturan b (baru, perlu izin Ikhsan):** HP menambah dan membatalkan baris; desktop mengubah status baris yang sama. HP dan desktop memakai login yang sama, jadi database tidak bisa membedakan keduanya.
-- Angka USULAN: 20 permintaan per hari WIB, antre kedaluwarsa 12 jam, berjalan terputus 15 menit, menunggu pilihan kedaluwarsa 12 jam. Batas 10 analisa tersimpan per hari tetap di app (G5).
+- **Pengecualian aturan b (baru, perlu izin Ikhsan):** HP menambah dan membatalkan baris (dari antre atau menunggu_pilihan); desktop mengubah status baris yang sama. HP dan desktop memakai login yang sama, jadi database tidak bisa membedakan keduanya.
+- Angka (disetujui Ikhsan 18 Des 2026): 20 permintaan per hari WIB, antre kedaluwarsa 12 jam, berjalan terputus 15 menit, menunggu pilihan kedaluwarsa 12 jam. Batas 10 analisa tersimpan per hari tetap di app (G5).
 - Hasil analisa tetap masuk lewat insert `swing_analisa` versi B yang sudah diizinkan (017 sampai 019). Pilihan 0 sampai 5 untuk analisa naik tinggi tetap dilakukan pengguna di laptop.
 
 ## Q. Batas harian versi A jadi 10 (17 Des 2026, USULAN, BELUM DITERAPKAN)

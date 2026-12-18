@@ -30,6 +30,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// HANYA pada tabel `swing_analisa`. `.update(`, `.delete(`, `.upsert(`,
 /// `.rpc(`, dan tabel lain tetap dilarang di sana; berkas lain yang insert ke
 /// `swing_analisa` tetap tertangkap.
+///
+/// Pengecualian keempat (PUTUSAN Ikhsan 18 Des 2026, CLAUDE.md aturan b;
+/// antrean ke laptop): HANYA berkas persis
+/// `lib/data/repositories/permintaan_laptop_repository.dart` boleh `.insert(`
+/// dan `.update(` dan HANYA pada tabel `permintaan_laptop`. `.delete(`,
+/// `.upsert(`, `.rpc(`, tabel lain, dan Edge Function tetap dilarang.
 final RegExp _fromKlien = RegExp(r'(?:\b[a-z_]\w*|\))\s*\.from\(');
 
 /// Rantai tulis: `.from(<tabel>) ... .insert|update|upsert|delete(`.
@@ -54,6 +60,10 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
   // Pengecualian sempit analisa B: jalur berkas persis (bukan awalan).
   final analisaB = j.endsWith(
     'lib/data/repositories/analisa_b_repository_live.dart',
+  );
+  // Pengecualian sempit antrean ke laptop: jalur berkas persis.
+  final laptop = j.endsWith(
+    'lib/data/repositories/permintaan_laptop_repository.dart',
   );
 
   // Buang komentar baris agar contoh di dokumentasi tidak terhitung.
@@ -80,6 +90,11 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
       continue;
     }
     if (analisaB && tabel == "'swing_analisa'" && metode == 'insert') {
+      continue;
+    }
+    if (laptop &&
+        tabel == "'permintaan_laptop'" &&
+        (metode == 'insert' || metode == 'update')) {
       continue;
     }
     if (!boleh) {
@@ -272,6 +287,46 @@ await c.functions.invoke('analisa-swing', body: {'id': id});
           isNotEmpty,
           reason: s,
         );
+      }
+    });
+  });
+
+  group('pengecualian antrean ke laptop (permintaan_laptop)', () {
+    const berkas = 'lib/data/repositories/permintaan_laptop_repository.dart';
+
+    test('insert dan update permintaan_laptop di berkasnya: lolos', () {
+      for (final s in [
+        "await c.from('permintaan_laptop').insert({'jenis': 'naik'});",
+        "await c.from('permintaan_laptop').update({'status': 'batal'}).eq('id', i);",
+        "final b = await c.from('permintaan_laptop').select('id');",
+      ]) {
+        expect(temukanPelanggaran(berkas, s), isEmpty, reason: s);
+      }
+    });
+
+    test('delete, upsert, rpc, tabel lain, dan fungsi edge di berkas itu: ditolak', () {
+      for (final s in [
+        "await c.from('permintaan_laptop').delete().eq('id', i);",
+        "await c.from('permintaan_laptop').upsert({'a': 1});",
+        "await c.rpc('f');",
+        "await c.from('swing_analisa').insert({'a': 1});",
+        "await c.from('permintaan_analisa').insert({'a': 1});",
+        "await c.from('watchlist').update({'a': 1});",
+        "await c.functions.invoke('analisa-swing');",
+      ]) {
+        expect(temukanPelanggaran(berkas, s), isNotEmpty, reason: s);
+      }
+    });
+
+    test('berkas lain yang menulis permintaan_laptop tetap tertangkap', () {
+      const s = "await c.from('permintaan_laptop').insert({'jenis': 'naik'});";
+      for (final jalur in [
+        'lib/data/repositories/a.dart',
+        'lib/data/repositories/permintaan_laptop_repository.dart.bak',
+        'lib/data/repositories/x/permintaan_laptop_repository_lain.dart',
+        'lib/features/seluler/permintaan_laptop_repository.dart',
+      ]) {
+        expect(temukanPelanggaran(jalur, s), isNotEmpty, reason: jalur);
       }
     });
   });

@@ -29,7 +29,10 @@ import 'data_analisa_hp.dart';
 import 'data_detail.dart';
 import 'data_jurnal_hp.dart';
 import 'daftar_permintaan_hp.dart';
+import '../../data/models/permintaan_laptop.dart';
+import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
+import 'kartu_laptop_hp.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
 import 'komponen_analisa_hp.dart';
@@ -177,6 +180,9 @@ class _DaftarAnalisa extends ConsumerWidget {
 
     final bagian = <Widget>[
       const SegmenAnalisaHp(),
+      // Analisa naik tinggi dikerjakan di laptop (PUTUSAN Ikhsan 18 Des 2026).
+      if (ref.watch(permintaanLaptopRepositoryProvider) != null)
+        const KartuLaptopHp(jenis: JenisLaptop.naik),
       if (d == null && daftar.hasError)
         KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba)
       else if (d == null)

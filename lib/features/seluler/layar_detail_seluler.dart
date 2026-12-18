@@ -37,6 +37,8 @@ import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import 'data_detail.dart';
 import 'data_ihsg_seluler.dart';
+import '../../data/models/permintaan_laptop.dart';
+import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
 import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
 import 'data_teknikal_hp.dart';
@@ -54,6 +56,7 @@ import 'panel_berita_saham_hp.dart';
 import 'panel_big_ritel_hp.dart';
 import 'panel_broker_summary_hp.dart';
 import 'panel_flow_hp.dart';
+import 'kartu_laptop_hp.dart';
 import 'panel_minta_analisa_hp.dart';
 import 'panel_ml_hp.dart';
 import 'panel_net_harian_hp.dart';
@@ -429,6 +432,14 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
             key: ValueKey('minta-$kode'),
             kode: kode,
             swing: swing,
+          ),
+        // Analisa versi B dikerjakan di laptop (PUTUSAN Ikhsan 18 Des 2026).
+        if (!isIndeks(kode) &&
+            ref.watch(permintaanLaptopRepositoryProvider) != null)
+          KartuLaptopHp(
+            key: ValueKey('laptop-$kode'),
+            jenis: JenisLaptop.b,
+            kode: kode,
           ),
         if (!isIndeks(kode)) ...[
           KeyedSubtree(
