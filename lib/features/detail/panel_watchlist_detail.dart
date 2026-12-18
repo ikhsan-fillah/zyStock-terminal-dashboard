@@ -16,6 +16,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../../bersama/saham_terpilih.dart';
+import '../orbit/penanda_orbit.dart';
 import '../utama/data_utama.dart';
 import '../utama/ringkasan_harga.dart';
 import '../utama/teks_ubah.dart';
@@ -26,8 +27,11 @@ import '../watchlist/tambah_watchlist.dart';
 /// Lebar panel watchlist Detail (kanvas, revisi 4e).
 const double lebarWatchlistDetail = 256;
 
-const double _kKode = 42;
-const double _kSpark = 52;
+// Kolom penanda Orbit (_kTanda) diambil dari kode dan grafik mini, supaya
+// lebar panel (256) dan kolom Tutup tidak berubah.
+const double _kKode = 34;
+const double _kSpark = 38;
+const double _kTanda = 22;
 const double _kUbah = 66;
 const double _kB = 24;
 const double _kHapus = 20;
@@ -232,7 +236,18 @@ class _Header extends StatelessWidget {
           ),
           SizedBox(
             width: _kSpark,
-            child: Text('20 hari', style: gaya),
+            child: Text('20h', style: gaya),
+          ),
+          // Kolom penanda Orbit tanpa judul: terlalu sempit untuk teks. Isinya
+          // dijelaskan tooltip dan label pembaca layar di tiap sel.
+          Tooltip(
+            message:
+                'Tanda Orbit: ▲ Big akum., ▼ Big dist., ↗ sinyal naik, '
+                '↘ sinyal turun (sinyal: aturan awal, belum di-backtest)',
+            child: SizedBox(
+              width: _kTanda,
+              child: Text('', style: gaya),
+            ),
           ),
           Expanded(
             child: Text('Tutup', style: gaya, textAlign: TextAlign.right),
@@ -342,6 +357,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
                     )
                   : const Text(teksKosong, style: ZyText.isiTabelAngka),
             ),
+            PenandaOrbitRingkas(kode: kode, lebar: _kTanda),
             Expanded(
               child: Text(
                 ringkasan == null

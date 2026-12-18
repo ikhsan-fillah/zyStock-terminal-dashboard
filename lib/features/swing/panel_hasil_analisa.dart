@@ -17,6 +17,7 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../orbit/penanda_orbit.dart';
 import '../utama/data_utama.dart';
 import 'analisa_b/analisa_b_notifier.dart';
 import 'analisa_b/keadaan_analisa_b.dart';
@@ -155,6 +156,7 @@ class PanelAnalisa extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!tombolDiHeader) _BarisTombol(kode: kode),
+              _BarisPenandaOrbit(kode: kode),
               BannerAnalisaB(kode: kode),
               CatatanAnalisaB(kode: kode),
               ...isi,
@@ -162,6 +164,25 @@ class PanelAnalisa extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Label Orbit saham ini (Big akum./dist., sinyal naik/turun), sama dengan
+/// daftar tab Orbit. Tanpa label, baris tidak memakai ruang.
+class _BarisPenandaOrbit extends ConsumerWidget {
+  const _BarisPenandaOrbit({required this.kode});
+
+  final String kode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(penandaOrbitProvider(kode)).kosong) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: PenandaOrbitLabel(kode: kode),
     );
   }
 }
