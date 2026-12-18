@@ -138,6 +138,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Harus berkas .exe'), findsOneWidget);
 
+    await tester.enterText(find.byType(TextField), r'C:\alat\node.exe');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('✗ Nama berkasnya harus claude.exe.'), findsOneWidget);
+    expect(preferensi.containsKey(kunciPathClaude), isFalse);
+
     await tester.enterText(find.byType(TextField), r'C:\tidak\claude.exe');
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();

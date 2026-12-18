@@ -86,6 +86,10 @@ enum HasilPeriksaPathClaude {
   /// mengubah tanda kutip argumen JSON, jadi tidak dipakai).
   bukanExe,
 
+  /// Berkas `.exe` tetapi namanya bukan `claude.exe` (K-S15: path manual harus
+  /// menunjuk berkas bernama `claude.exe`).
+  bukanClaudeExe,
+
   /// Berkas tidak ada.
   tidakAda,
 
@@ -101,6 +105,9 @@ HasilPeriksaPathClaude periksaPathClaude(
   final p = normalkanPathClaude(path);
   if (p == null) return HasilPeriksaPathClaude.kosong;
   if (!p.toLowerCase().endsWith('.exe')) return HasilPeriksaPathClaude.bukanExe;
+  // Nama berkas = bagian setelah pemisah terakhir (Windows atau garis miring).
+  final nama = p.split(RegExp(r'[\\/]')).last.toLowerCase();
+  if (nama != 'claude.exe') return HasilPeriksaPathClaude.bukanClaudeExe;
   return adaBerkas(p)
       ? HasilPeriksaPathClaude.ada
       : HasilPeriksaPathClaude.tidakAda;

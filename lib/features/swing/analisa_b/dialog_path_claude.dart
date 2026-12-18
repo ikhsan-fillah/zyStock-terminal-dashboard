@@ -59,6 +59,8 @@ class _DialogPathClaudeState extends ConsumerState<DialogPathClaude> {
     final galat = switch (hasil) {
       HasilPeriksaPathClaude.bukanExe =>
         'Harus berkas .exe (claude.exe), bukan .cmd atau .bat.',
+      HasilPeriksaPathClaude.bukanClaudeExe =>
+        'Nama berkasnya harus claude.exe.',
       HasilPeriksaPathClaude.tidakAda => 'Berkas tidak ditemukan.',
       HasilPeriksaPathClaude.kosong || HasilPeriksaPathClaude.ada => null,
     };

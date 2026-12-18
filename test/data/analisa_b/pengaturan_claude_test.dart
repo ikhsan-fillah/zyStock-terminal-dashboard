@@ -73,6 +73,29 @@ void main() {
       periksaPathClaude(r'C:\alat\claude.cmd', ada),
       HasilPeriksaPathClaude.bukanExe,
     );
+    // K-S15: nama berkas harus claude.exe (huruf besar kecil tidak dibedakan,
+    // pemisah Windows atau garis miring sama saja, nama mirip ditolak).
+    for (final salah in [
+      r'C:\alat\node.exe',
+      r'C:\alat\claude-lama.exe',
+      r'C:\alat\xclaude.exe',
+      r'C:\claude.exe\evil.exe',
+      'claude.exe.exe',
+    ]) {
+      expect(
+        periksaPathClaude(salah, ada),
+        HasilPeriksaPathClaude.bukanClaudeExe,
+        reason: salah,
+      );
+    }
+    expect(
+      periksaPathClaude(r'C:\x\CLAUDE.EXE', ada),
+      HasilPeriksaPathClaude.tidakAda,
+    );
+    expect(
+      periksaPathClaude('C:/x/claude.exe', ada),
+      HasilPeriksaPathClaude.tidakAda,
+    );
     expect(
       periksaPathClaude(r'C:\x\claude.exe', ada),
       HasilPeriksaPathClaude.tidakAda,
