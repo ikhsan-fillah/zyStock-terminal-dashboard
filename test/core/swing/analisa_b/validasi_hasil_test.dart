@@ -110,24 +110,29 @@ void main() {
       expect(_cek(_ubah((m) => m['level_batal'] = null)), isA<ValidasiLolos>());
     });
 
-    test('tick salah: sl 5.510 (tick 25), zona 5.655, tp 6.002', () {
-      expect(
-        _gagal(_cek(_ubah((m) => m['sl'] = 5510))),
-        contains(KodeAlasanValidasi.levelBukanTick),
-      );
-      expect(
-        _gagal(_cek(_ubah((m) => m['zona_bawah'] = 5655))),
-        contains(KodeAlasanValidasi.levelBukanTick),
-      );
-      expect(
-        _gagal(_cek(_ubah((m) => m['tp1'] = 6002))),
-        contains(KodeAlasanValidasi.levelBukanTick),
-      );
-      // Pecahan juga bukan kelipatan tick.
-      expect(
-        _gagal(_cek(_ubah((m) => m['tp1'] = 6000.5))),
-        contains(KodeAlasanValidasi.levelBukanTick),
-      );
+    test('meleset kurang dari satu fraksi: dibulatkan ke terdekat dan dicatat',
+        () {
+      // sl 5.510 (tick 25) -> 5.500; tp1 6.002 -> 6.000; pecahan 6.000,5 -> 6.000.
+      final h = _cek(_ubah((m) => m['sl'] = 5510));
+      expect(h, isA<ValidasiLolos>());
+      final lolos = h as ValidasiLolos;
+      expect(lolos.rencana.sl, 5500);
+      expect(lolos.pembulatan.map((p) => (p.nama, p.asli, p.hasil)), [
+        ('sl', 5510.0, 5500),
+      ]);
+
+      final tp1 = _cek(_ubah((m) => m['tp1'] = 6002)) as ValidasiLolos;
+      expect(tp1.rencana.tp1, 6000);
+      expect(tp1.pembulatan.single.tick, 25);
+
+      final pecahan = _cek(_ubah((m) => m['tp1'] = 6000.5)) as ValidasiLolos;
+      expect(pecahan.rencana.tp1, 6000);
+    });
+
+    test('masukan tidak diubah: pembulatan memakai salinan', () {
+      final m = _ubah((m) => m['sl'] = 5510);
+      validasiHasilB(m, tutupAcuan: _tutup);
+      expect(m['sl'], 5510);
     });
 
     test('tick per harga masing-masing (saham harga rendah)', () {
@@ -142,10 +147,51 @@ void main() {
         'level_batal': 240,
       };
       expect(_cek(s, tutup: 258), isA<ValidasiLolos>());
+      // 251 (tick 2) dibulatkan ke 252, bukan ditolak.
+      final bulat = _cek({...s, 'zona_bawah': 251}, tutup: 258);
+      expect(bulat, isA<ValidasiLolos>());
+      expect((bulat as ValidasiLolos).rencana.zonaBawah, 252);
+    });
+
+    test('nilai di bawah Rp1 tidak dibulatkan dan tetap ditolak', () {
       expect(
-        _gagal(_cek({...s, 'zona_bawah': 251}, tutup: 258)),
+        _gagal(_cek(_ubah((m) => m['tp1'] = 0.5))),
         contains(KodeAlasanValidasi.levelBukanTick),
       );
+    });
+
+    test('urutan tetap diperiksa setelah pembulatan', () {
+      // tp2 349 (tick 2) -> 350; tp1 350 tidak lagi di bawah tp2 350.
+      final s = {
+        ..._sah(),
+        'zona_bawah': 290,
+        'zona_atas': 296,
+        'sl': 270,
+        'tp1': 350,
+        'tp2': 349,
+        'level_batal': 270,
+      };
+      final h = _cek(s, tutup: 300);
+      expect(_gagal(h), contains(KodeAlasanValidasi.urutanLevel));
+    });
+
+    test('CUAN-like: tp2 349 (fraksi 2) dibulatkan ke 350 dan lolos', () {
+      final s = {
+        ..._sah(),
+        'zona_bawah': 290,
+        'zona_atas': 296,
+        'sl': 270,
+        'tp1': 320,
+        'tp2': 349,
+        'level_batal': 270,
+      };
+      final h = _cek(s, tutup: 300);
+      expect(h, isA<ValidasiLolos>());
+      final lolos = h as ValidasiLolos;
+      expect(lolos.rencana.tp2, 350);
+      expect(teksPembulatanFraksi(lolos.pembulatan), [
+        'tp2 349,00 dibulatkan ke 350 (fraksi 2).',
+      ]);
     });
 
     test('urutan terbalik', () {
@@ -335,9 +381,12 @@ void main() {
         contains(KodeAlasanValidasi.levelBatalTakSah),
       );
       expect(
-        _gagal(_cek(_ubah((m) => m['level_batal'] = 5512))),
+        _gagal(_cek(_ubah((m) => m['level_batal'] = 0.5))),
         contains(KodeAlasanValidasi.levelBatalBukanTick),
       );
+      // 5.512 dibulatkan ke 5.500 (tick 25), bukan ditolak.
+      final bulat = _cek(_ubah((m) => m['level_batal'] = 5512));
+      expect((bulat as ValidasiLolos).rencana.levelBatal, 5500);
       expect(
         _gagal(_cek(_ubah((m) => m.remove('level_batal')))),
         contains(KodeAlasanValidasi.bentukSalah),
@@ -452,7 +501,7 @@ void main() {
       final h = _cek({
         'arah': 'turun',
         'bias': 'naik',
-        'zona_bawah': 5655,
+        'zona_bawah': 0.5, // di bawah Rp1: tidak dibulatkan, tetap bukan tick
         'zona_atas': 5650,
         'sl': 5700,
         'tp1': 6000,
