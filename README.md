@@ -36,6 +36,15 @@ Skrip memeriksa `env/app.json` (isinya tidak dicetak), menjalankan `flutter pub 
 
 Folder hasil build tidak menyertakan runtime Visual C++ (`vcruntime140.dll` dan sejenisnya). Apakah komputer lain membutuhkannya belum diuji; lihat `docs/fase1/checklist-akhir.md`.
 
+### Installer Windows
+Agar zyStock muncul di Win + S dan daftar Apps, pasang dengan installer. Prasyarat: Inno Setup 6 (`winget install --id JRSoftware.InnoSetup -e`). Dari akar repo:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
+```
+
+Skrip membangun build rilis (memakai `env/app.json`, tidak dicetak), lalu menghasilkan `dist/zyStock-Setup-<versi>.exe`. Pemasangan per pengguna, tanpa admin, ke `%LOCALAPPDATA%\Programs\zyStock`. Pakai `-LewatBuild` untuk memakai folder Release yang sudah ada. Skrip installer: `windows/installer/zystock.iss`. Installer tidak memuat `env/app.json`. Belum diuji di Windows bersih (lihat PR draft).
+
 ## Struktur folder
 - `lib/core/`: Dart murni (format angka, indikator, S/R dan Fibo, tick IDX, status, swing, perintah, kategori broker, Pemindai dan Sinyal, kalender hari bursa). Tanpa Flutter.
 - `lib/data/`: model, repositori, klien Supabase.
