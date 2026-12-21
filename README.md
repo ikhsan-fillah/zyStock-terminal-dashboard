@@ -37,7 +37,7 @@ Skrip memeriksa `env/app.json` (isinya tidak dicetak), menjalankan `flutter pub 
 Folder hasil build tidak menyertakan runtime Visual C++ (`vcruntime140.dll` dan sejenisnya). Apakah komputer lain membutuhkannya belum diuji; lihat `docs/fase1/checklist-akhir.md`.
 
 ### Installer Windows
-Agar zyStock muncul di Win + S dan daftar Apps, pasang dengan installer. Prasyarat: Inno Setup 6 (`winget install --id JRSoftware.InnoSetup -e`). Dari akar repo:
+Agar zyStock muncul di Win + S dan daftar Apps, pasang dengan installer. Prasyarat: Inno Setup 6, unduh dari https://jrsoftware.org/isdl.php (atau `winget install --id JRSoftware.InnoSetup -e` bila winget tersedia). Dari akar repo:
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1

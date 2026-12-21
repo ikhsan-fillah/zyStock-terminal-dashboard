@@ -4,8 +4,8 @@
 # Opsi -LewatBuild: pakai folder Release yang sudah ada, tanpa flutter build.
 #
 # Prasyarat di Windows: Flutter stable, Visual Studio (Desktop development with C++),
-# dan Inno Setup 6. Pasang Inno Setup dengan:
-#   winget install --id JRSoftware.InnoSetup -e
+# dan Inno Setup 6. Pasang Inno Setup dari https://jrsoftware.org/isdl.php (installer .exe biasa),
+# atau dengan winget bila terpasang: winget install --id JRSoftware.InnoSetup -e
 #
 # Isi env/app.json tidak pernah dicetak. env/app.json dan berkas env tidak ikut dipaket.
 
@@ -90,7 +90,7 @@ if (-not $iscc) {
     $iscc = $kandidat | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 if (-not $iscc) {
-    Gagal '(d) Inno Setup' 'ISCC.exe tidak ditemukan. Pasang dengan: winget install --id JRSoftware.InnoSetup -e'
+    Gagal '(d) Inno Setup' 'ISCC.exe tidak ditemukan. Pasang Inno Setup 6 dari https://jrsoftware.org/isdl.php, lalu jalankan skrip ini lagi. Atau pasang dengan winget bila ada: winget install --id JRSoftware.InnoSetup -e'
 }
 Write-Host "    $iscc"
 
