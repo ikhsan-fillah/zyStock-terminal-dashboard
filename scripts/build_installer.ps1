@@ -82,15 +82,20 @@ $iscc = $null
 $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
 if ($cmd) { $iscc = $cmd.Source }
 if (-not $iscc) {
-    $kandidat = @(
-        (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
-        (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'),
-        (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe')
-    )
-    $iscc = $kandidat | Where-Object { Test-Path $_ } | Select-Object -First 1
+    # Mencari 'Inno Setup *' agar versi 6, 7, dan yang lebih baru ikut terbaca.
+    $induk = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, (Join-Path $env:LOCALAPPDATA 'Programs')) |
+        Where-Object { $_ -and (Test-Path $_) }
+    foreach ($folder in $induk) {
+        $ditemukan = Get-ChildItem -Path $folder -Filter 'Inno Setup *' -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName 'ISCC.exe' } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+        if ($ditemukan) { $iscc = $ditemukan; break }
+    }
 }
 if (-not $iscc) {
-    Gagal '(d) Inno Setup' 'ISCC.exe tidak ditemukan. Pasang Inno Setup 6 dari https://jrsoftware.org/isdl.php, lalu jalankan skrip ini lagi. Atau pasang dengan winget bila ada: winget install --id JRSoftware.InnoSetup -e'
+    Gagal '(d) Inno Setup' 'ISCC.exe tidak ditemukan di folder Program Files atau %LOCALAPPDATA%\Programs. Pasang Inno Setup 6 atau yang lebih baru dari https://jrsoftware.org/isdl.php, lalu jalankan skrip ini lagi.'
 }
 Write-Host "    $iscc"
 
