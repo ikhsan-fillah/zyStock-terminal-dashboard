@@ -451,7 +451,7 @@ class PemeriksaMalam {
       diambilPada: waktu,
       generasi: generasi,
     );
-    tulis(KunciCache.swing(200), [for (final a in analisa) swingKeJson(a)]);
+    tulis(KunciCache.swing(SwingRepository.batasAnalisa), [for (final a in analisa) swingKeJson(a)]);
     tulis(KunciCache.statusSwing, [
       for (final x in status) statusSwingKeJson(x),
     ]);

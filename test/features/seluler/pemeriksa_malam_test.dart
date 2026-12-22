@@ -234,7 +234,7 @@ void main() {
     expect(r.notifikasi.terkirim, hasLength(1));
     expect(r.tersimpan.single.tanggal, _jumat);
     // Isi cache watchlist dan analisa (R9).
-    expect(r.cache.baca('u1', 'swing|200'), isNotNull);
+    expect(r.cache.baca('u1', 'swing|${SwingRepository.batasAnalisa}'), isNotNull);
     expect(r.cache.baca('u1', 'swing_status'), isNotNull);
     expect(r.cache.baca('u1', 'watchlist|aktif'), isNotNull);
     expect(r.pengaturan.pemeriksaanTerakhir, isNotNull);
@@ -404,7 +404,7 @@ void main() {
 
     expect(await r.jalankan(_wib(22, 0)), HasilPeriksa.tanpaSesi);
     expect(r.tersimpan, isEmpty);
-    expect(r.cache.baca('u1', 'swing|200'), isNull);
+    expect(r.cache.baca('u1', 'swing|${SwingRepository.batasAnalisa}'), isNull);
     expect(r.notifikasi.terkirim, isEmpty);
   });
 
@@ -419,7 +419,7 @@ void main() {
     expect(await r.jalankan(_wib(9, 0), uji: true), HasilPeriksa.terkirim);
     expect(r.tersimpan, isEmpty);
     expect(r.pengaturan.ringkasanTerakhir, isNull);
-    expect(r.cache.baca('u1', 'swing|200'), isNull);
+    expect(r.cache.baca('u1', 'swing|${SwingRepository.batasAnalisa}'), isNull);
   });
 
   test('hanya sesi akun yang sama dan lebih baru yang dipakai app', () {
