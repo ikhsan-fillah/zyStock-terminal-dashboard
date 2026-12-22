@@ -73,13 +73,15 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
       // Saham universe yang belum punya baris watchlist ditambahkan dulu.
       if (!baris.diWatchlist) await repo.tambah(baris.kode);
       await repo.ubahBroker(baris.kode, nilai: !baris.adaB);
-      if (!mounted) return;
-      ref.invalidate(watchlistProvider);
     } catch (e) {
       if (!mounted) return;
       setState(() => _galat = pesanGalatTulis(e));
     } finally {
-      if (mounted) setState(() => _sibukKode = null);
+      if (mounted) {
+        // Juga saat gagal: tambah mungkin sudah tersimpan sebelum galat.
+        ref.invalidate(watchlistProvider);
+        setState(() => _sibukKode = null);
+      }
     }
   }
 
