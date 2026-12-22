@@ -7,6 +7,7 @@ import 'package:zystock/data/models/market_signal.dart';
 import 'package:zystock/data/models/ml_cycle.dart';
 import 'package:zystock/data/models/ml_model_info.dart';
 import 'package:zystock/data/models/ml_prediction.dart';
+import 'package:zystock/data/repositories/backfill_repository_contoh.dart';
 import 'package:zystock/data/repositories/ml_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
@@ -143,6 +144,9 @@ Future<_RepoMl> _pasang(
     overrides: [
       mlRepositoryProvider.overrideWithValue(r),
       hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+      backfillRepositoryProvider.overrideWithValue(
+        const BackfillRepositoryContoh(),
+      ),
       sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
     ],
     child: const MaterialApp(
@@ -243,6 +247,10 @@ void main() {
       await _pasang(tester, repo: _RepoMl(prediksi_: (_) async => []));
       await tester.pumpAndSettle();
       expect(find.text('Belum ada prediksi untuk BBCA'), findsOneWidget);
+      expect(
+        _t('Prediksi muncul setelah proses harian pukul 20.00 WIB'),
+        findsOneWidget,
+      );
       expect(_t('Aplikasi tidak menebak angkanya'), findsOneWidget);
       expect(_t('vs base'), findsNothing);
       expect(_t('PREDIKSI KOSONG'), findsOneWidget);
@@ -311,11 +319,11 @@ void main() {
       expect(_t('Rekam jejak live tidak bisa dibaca'), findsOneWidget);
     });
 
-    testWidgets('saham berriwayat kurang (backfill): BELUM ADA RIWAYAT',
+    testWidgets('saham berriwayat kurang (backfill): RIWAYAT PENDEK',
         (tester) async {
       final repo = await _pasang(tester, kode: 'BARU');
       await tester.pumpAndSettle();
-      expect(find.text('BELUM ADA RIWAYAT · BARU'), findsOneWidget);
+      expect(find.text('RIWAYAT PENDEK'), findsOneWidget);
       expect(_t('vs base'), findsNothing);
       expect(repo.dipanggilPrediksi, isEmpty);
     });

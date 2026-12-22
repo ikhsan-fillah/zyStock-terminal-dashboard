@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/broker/keadaan_broker.dart';
 import '../../core/config/app_config.dart';
 import '../supabase/supabase_client_provider.dart';
+import 'backfill_repository.dart';
+import 'backfill_repository_contoh.dart';
+import 'backfill_repository_live.dart';
 import 'berita_repository.dart';
 import 'berita_repository_contoh.dart';
 import 'berita_repository_live.dart';
@@ -231,6 +234,16 @@ final beritaRepositoryProvider = Provider<BeritaRepository>((ref) {
     ModeData.sample => const BeritaRepositoryContoh(),
     ModeData.live ||
     null => BeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Status backfill riwayat saham baru sesuai mode (baca-saja).
+final backfillRepositoryProvider = Provider<BackfillRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const BackfillRepositoryContoh(),
+    ModeData.live ||
+    null => BackfillRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

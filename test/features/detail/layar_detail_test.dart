@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/idx/kode_saham.dart';
+import 'package:zystock/data/models/ml_prediction.dart';
+import 'package:zystock/data/repositories/ml_repository.dart';
+import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/detail/bar_cari_kode.dart';
 import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
@@ -42,12 +45,25 @@ class _Terpilih extends SahamTerpilihNotifier {
   String build() => kode;
 }
 
+/// Repositori ML contoh yang belum punya satu pun prediksi per saham.
+class _TanpaPrediksi extends MlRepositoryContoh {
+  const _TanpaPrediksi();
+
+  @override
+  Future<List<MlPrediction>> prediksi(
+    String ticker, {
+    int batas = 30,
+    String? modelVersion,
+  }) async => const [];
+}
+
 /// Membuka Detail. Bawaan memilih BBCA: IHSG indeks, bukan saham, jadi tidak
 /// punya Detail (21 Nov 2026). [kode] = IHSG dipakai untuk menguji penjelasannya.
 Future<void> _bukaDetail(
   WidgetTester tester, {
   Size ukuran = const Size(1440, 1500),
   String kode = 'BBCA',
+  MlRepository? ml,
 }) async {
   tester.view.physicalSize = ukuran;
   tester.view.devicePixelRatio = 1;
@@ -61,6 +77,7 @@ Future<void> _bukaDetail(
       )),
       hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
       sahamTerpilihProvider.overrideWith(() => _Terpilih(kode)),
+      if (ml != null) mlRepositoryProvider.overrideWithValue(ml),
     ],
     child: const ZyStockApp(),
   ));
@@ -446,7 +463,12 @@ void main() {
       );
       expect(wadah.read(sahamTerpilihProvider), 'ZZZZ');
       expect(find.textContaining('belum ada datanya'), findsNothing);
-      expect(tester.takeException(), isNull);
+      // 0 bar: semua tab dan panel tetap tampil tanpa galat.
+      for (final t in TabDetail.values) {
+        await _bukaTab(tester, t.label);
+        expect(tester.takeException(), isNull, reason: t.label);
+      }
+      expect(find.text('TIDAK ADA DATA DI YAHOO'), findsWidgets);
     });
   });
 
@@ -484,6 +506,21 @@ void main() {
   });
 
   group('ML riwayat prediksi (Detail)', () {
+    testWidgets('riwayat cukup tanpa prediksi: tunggu proses 20.00 WIB',
+        (tester) async {
+      await _bukaDetail(tester, ml: const _TanpaPrediksi());
+      await _bukaTab(tester, 'Analisa');
+      expect(
+        find.descendant(
+          of: find.byType(PanelMlRiwayat),
+          matching: find.textContaining(
+            'Prediksi muncul setelah proses harian pukul 20.00 WIB',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('BBCA: tabel 6 baris dengan skor, base rate, dan Hasil 10H',
         (tester) async {
       await _bukaDetail(tester);
