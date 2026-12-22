@@ -10,6 +10,7 @@ import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_focusable.dart';
+import '../../ui/komponen/zy_pas.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_sparkline.dart';
 import '../../ui/komponen/zy_tag.dart';
@@ -109,6 +110,10 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
     final judul = daftar == null
         ? 'Watchlist'
         : 'Watchlist · ${daftar.length} saham';
+    // Kolom × hanya disediakan bila ada baris yang bisa dibatalkan.
+    final ruangHapus =
+        daftar != null &&
+        saringUniverse(daftar, filter).any((b) => b.bolehDihapus);
     return ZyPanel(
       judul: judul,
       aksi: ZyButton(
@@ -166,7 +171,7 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
                 ),
               ),
             ),
-          const _Header(),
+          _Header(ruangHapus: ruangHapus),
           ...async.when(
             loading: () => const [
               Padding(
@@ -203,6 +208,7 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
                 for (final b in tampil)
                   BarisWatchlistDetail(
                     baris: b,
+                    ruangHapus: ruangHapus,
                     sibuk: _sibukKode == b.kode,
                     onB: () => _ubahB(b, semua),
                     onHapus: () => _hapus(b),
@@ -217,7 +223,9 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({required this.ruangHapus});
+
+  final bool ruangHapus;
 
   @override
   Widget build(BuildContext context) {
@@ -227,19 +235,19 @@ class _Header extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.line)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          SizedBox(
+          const SizedBox(
             width: _kKode,
             child: Text('Kode', style: gaya),
           ),
-          SizedBox(
+          const SizedBox(
             width: _kSpark,
             child: Text('20h', style: gaya),
           ),
           // Kolom penanda Orbit tanpa judul: terlalu sempit untuk teks. Isinya
           // dijelaskan tooltip dan label pembaca layar di tiap sel.
-          Tooltip(
+          const Tooltip(
             message:
                 'Tanda Orbit: ▲ Big akum., ▼ Big dist., ↗ sinyal naik, '
                 '↘ sinyal turun (sinyal: aturan awal, belum di-backtest)',
@@ -248,18 +256,18 @@ class _Header extends StatelessWidget {
               child: Text('', style: gaya),
             ),
           ),
-          Expanded(
+          const Expanded(
             child: Text('Tutup', style: gaya, textAlign: TextAlign.right),
           ),
-          SizedBox(
+          const SizedBox(
             width: _kUbah,
             child: Text('Ubah', style: gaya, textAlign: TextAlign.right),
           ),
-          SizedBox(
+          const SizedBox(
             width: _kB,
             child: Text('B', style: gaya, textAlign: TextAlign.center),
           ),
-          SizedBox(width: _kHapus),
+          if (ruangHapus) const SizedBox(width: _kHapus),
         ],
       ),
     );
@@ -275,6 +283,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
     required this.onB,
     required this.onHapus,
     this.sibuk = false,
+    this.ruangHapus = true,
     super.key,
   });
 
@@ -289,6 +298,10 @@ class BarisWatchlistDetail extends ConsumerWidget {
 
   /// Sedang menulis (tombol dinonaktifkan).
   final bool sibuk;
+
+  /// Sediakan kolom ×. Panel mematikannya bila tidak ada baris yang bisa
+  /// dibatalkan, supaya kolom Tutup cukup untuk harga lima dan enam digit.
+  final bool ruangHapus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -358,13 +371,16 @@ class BarisWatchlistDetail extends ConsumerWidget {
             ),
             PenandaOrbitRingkas(kode: kode, lebar: _kTanda),
             Expanded(
-              child: Text(
-                ringkasan == null
-                    ? teksKosong
-                    : formatHargaKode(kode, ringkasan.tutup),
-                textAlign: TextAlign.right,
-                maxLines: 1,
-                style: ZyText.isiTabelAngka,
+              child: ZyPas(
+                rata: Alignment.centerRight,
+                child: Text(
+                  ringkasan == null
+                      ? teksKosong
+                      : formatHargaKode(kode, ringkasan.tutup),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: ZyText.isiTabelAngka,
+                ),
               ),
             ),
             SizedBox(
@@ -384,25 +400,26 @@ class BarisWatchlistDetail extends ConsumerWidget {
                 ),
               ),
             ),
-            SizedBox(
-              width: _kHapus,
-              child: baris.bolehDihapus
-                  ? Semantics(
-                      button: true,
-                      label: 'Batalkan $nama dari watchlist',
-                      excludeSemantics: true,
-                      child: Tooltip(
-                        message: 'Batalkan (masih backfill)',
-                        child: InkWell(
-                          onTap: sibuk ? null : onHapus,
-                          child: const Center(
-                            child: Text('×', style: ZyText.isiTabelAngka),
+            if (ruangHapus || baris.bolehDihapus)
+              SizedBox(
+                width: _kHapus,
+                child: baris.bolehDihapus
+                    ? Semantics(
+                        button: true,
+                        label: 'Batalkan $nama dari watchlist',
+                        excludeSemantics: true,
+                        child: Tooltip(
+                          message: 'Batalkan (masih backfill)',
+                          child: InkWell(
+                            onTap: sibuk ? null : onHapus,
+                            child: const Center(
+                              child: Text('×', style: ZyText.isiTabelAngka),
+                            ),
                           ),
                         ),
-                      ),
-                    )
-                  : null,
-            ),
+                      )
+                    : null,
+              ),
           ],
         ),
       ),

@@ -11,6 +11,7 @@ import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
+import '../../ui/komponen/zy_pas.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../berita/data_berita.dart';
@@ -322,11 +323,14 @@ class _Tabel extends StatelessWidget {
     Widget sel(String t, int bobot, {TextStyle? gaya, bool kanan = false}) =>
         Expanded(
           flex: bobot,
-          child: Text(
-            t,
-            style: gaya ?? ZyText.isiTabelAngka,
-            maxLines: 1,
-            textAlign: kanan ? TextAlign.right : TextAlign.left,
+          child: ZyPas(
+            rata: kanan ? Alignment.centerRight : Alignment.centerLeft,
+            child: Text(
+              t,
+              style: gaya ?? ZyText.isiTabelAngka,
+              maxLines: 1,
+              softWrap: false,
+            ),
           ),
         );
     return Column(
@@ -335,10 +339,10 @@ class _Tabel extends StatelessWidget {
           children: [
             sel('Kode', 10, gaya: ZyText.catatan),
             sel('Arah', 16, gaya: ZyText.catatan),
-            sel('Zona entry', 22, gaya: ZyText.catatan),
+            sel('Zona entry', 20, gaya: ZyText.catatan),
             sel('R:R', 10, gaya: ZyText.catatan, kanan: true),
             sel('Yakin', 9, gaya: ZyText.catatan, kanan: true),
-            sel('Umur', 12, gaya: ZyText.catatan, kanan: true),
+            sel('Umur', 14, gaya: ZyText.catatan, kanan: true),
           ],
         ),
         for (final b in baris)
@@ -354,7 +358,7 @@ class _Tabel extends StatelessWidget {
                   sel(teksArahSingkat(b.analisa?.arah), 16),
                   sel(
                     b.analisa == null ? teksKosong : teksZona(b.analisa!),
-                    22,
+                    20,
                   ),
                   sel(
                     b.analisa == null ? teksKosong : teksRr(b.analisa!),
@@ -372,7 +376,7 @@ class _Tabel extends StatelessWidget {
                     b.analisa == null
                         ? teksKosong
                         : teksUmurAnalisa(b.analisa!.tanggal, acuan),
-                    12,
+                    14,
                     kanan: true,
                   ),
                 ],

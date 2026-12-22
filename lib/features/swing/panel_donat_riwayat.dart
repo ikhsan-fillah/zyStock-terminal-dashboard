@@ -183,7 +183,7 @@ class PanelRiwayatSwing extends ConsumerWidget {
   }
 }
 
-const double _lebarTanggal = 46;
+const double _lebarTanggal = 52;
 const double _lebarKode = 44;
 const double _lebarStatus = 120;
 
