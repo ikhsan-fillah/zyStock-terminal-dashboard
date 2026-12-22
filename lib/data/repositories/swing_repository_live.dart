@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/json_helper.dart';
 import '../models/swing_analisa.dart';
 import '../models/swing_status.dart';
+import '../supabase/ambil_berhalaman.dart';
 import 'swing_repository.dart';
 
 /// Implementasi live [SwingRepository]. Hanya membaca; RLS membatasi ke baris
@@ -21,10 +22,6 @@ class SwingRepositoryLive implements SwingRepository {
       'id, ticker, tanggal, bias, arah, zona_bawah, zona_atas, sl, tp1, tp2, '
       'keyakinan, argumen, syarat_batal, level_batal, menggantikan_id, hasil, '
       'rule_version';
-
-  /// Paling banyak baris `swing_status` yang dibaca; sama dengan batas bawaan
-  /// [semua], dan statusnya paling banyak satu per analisa.
-  static const int batasStatus = 200;
 
   /// Membuat repositori dari [_klien] yang sudah diinisialisasi.
   const SwingRepositoryLive(this._klien);
@@ -94,13 +91,20 @@ class SwingRepositoryLive implements SwingRepository {
   }
 
   @override
-  Future<List<SwingAnalisa>> semua({int batas = 200}) async {
-    final baris = await _klien
-        .from(tabelSwingAnalisa)
-        .select(kolomSwingAnalisa)
-        .order('tanggal', ascending: false)
-        .order('ticker', ascending: true)
-        .limit(batas);
+  Future<List<SwingAnalisa>> semua({
+    int batas = SwingRepository.batasAnalisa,
+  }) async {
+    // Berhalaman: satu permintaan dibatasi server. `id` membuat urutannya unik.
+    final baris = await ambilBerhalaman(
+      (dari, sampai) => _klien
+          .from(tabelSwingAnalisa)
+          .select(kolomSwingAnalisa)
+          .order('tanggal', ascending: false)
+          .order('ticker', ascending: true)
+          .order('id', ascending: true)
+          .range(dari, sampai),
+      maksBaris: batas,
+    );
     // Kunci dedupe memuat `rule_version` (USULAN laporan-b0 pertanyaan 4):
     // baris analisa B dan baris versi lain pada tanggal yang sama sama-sama
     // tampil.
@@ -118,12 +122,16 @@ class SwingRepositoryLive implements SwingRepository {
   /// database, bukan di aplikasi.
   @override
   Future<List<SwingStatus>> statusSemua() async {
-    final baris = await _klien
-        .from(SwingStatus.tabel)
-        .select(SwingStatus.kolomSelect)
-        .order('tanggal_acuan', ascending: false)
-        .order('ticker', ascending: true)
-        .limit(batasStatus);
+    final baris = await ambilBerhalaman(
+      (dari, sampai) => _klien
+          .from(SwingStatus.tabel)
+          .select(SwingStatus.kolomSelect)
+          .order('tanggal_acuan', ascending: false)
+          .order('ticker', ascending: true)
+          .order('swing_id', ascending: true)
+          .range(dari, sampai),
+      maksBaris: SwingRepository.batasAnalisa,
+    );
     return [for (final b in baris) SwingStatus.dariJson(b)];
   }
 }
