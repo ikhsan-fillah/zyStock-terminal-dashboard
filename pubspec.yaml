@@ -2,7 +2,7 @@ name: zystock
 description: "zyStock Terminal Dashboard: dasbor saham IDX (data akhir hari) untuk riset pribadi. Flutter desktop, Windows dulu."
 publish_to: 'none' # Aplikasi, bukan paket untuk pub.dev
 
-version: 0.1.0+1
+version: 0.9.0+3
 
 environment:
   sdk: ^3.13.4
@@ -16,6 +16,11 @@ dependencies:
   supabase_flutter: ^2.18.3 # STABLE seri 2.x. Seri 3.x baru prarilis (dev), jangan dipakai.
   url_launcher: ^6.3.3
   flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
+  path_provider: ^2.1.6 # app HP: folder cache JSON
+  flutter_local_notifications: 23.0.4
+  workmanager: 0.10.10
+  window_manager: ^0.6.0
 
 dev_dependencies:
   flutter_test:
@@ -23,12 +28,31 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
+  http: ^1.6.0 # klien tiruan (MockClient) untuk uji repositori live berita
+  shared_preferences_platform_interface: ^2.4.2 # penyimpanan memori di tes
 
 flutter:
   uses-material-design: true
 
   assets:
     - assets/fonts/LICENSE # SIL OFL 1.1, wajib ikut terkemas bersama fonta
+    - assets/fonts/seluler/OFL-BricolageGrotesque.txt # SIL OFL 1.1 (app HP)
+    - assets/fonts/seluler/OFL-PlusJakartaSans.txt # SIL OFL 1.1 (app HP)
+    # DATA CONTOH tab Teknikal (bukan harga pasar), lihat assets/teknikal/README.md.
+    - assets/teknikal/contoh_chart.json
+    - assets/teknikal/contoh_stoch_rsi.json
+    - assets/teknikal/contoh_macd.json
+    - assets/teknikal/contoh_candlestick.json
+    - assets/teknikal/contoh_ma.json
+    - assets/teknikal/contoh_bav.json
+    - assets/teknikal/contoh_sr_pivot.json
+    - assets/teknikal/contoh_fibo.json
+    - assets/teknikal/contoh_mtf.json
+    # Analisa swing otomatis versi B: prompt sistem dan skema keluaran, versi dikunci.
+    - assets/analisa_b/sistem_swing.v1.txt
+    - assets/analisa_b/sistem_swing.v2.txt
+    - assets/analisa_b/sistem_swing.v3.txt
+    - assets/analisa_b/skema_swing.v1.json
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).
   fonts:
@@ -46,3 +70,11 @@ flutter:
           weight: 500
         - asset: assets/fonts/IBMPlexMono-SemiBold.ttf
           weight: 600
+    # Fonta app HP (berkas variabel dari github.com/google/fonts). Flutter tidak
+    # punya aset per platform, jadi ikut terbundel di build desktop juga.
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/seluler/BricolageGrotesque-Variable.ttf
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/seluler/PlusJakartaSans-Variable.ttf

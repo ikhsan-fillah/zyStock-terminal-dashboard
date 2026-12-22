@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/indikator/gap_harga.dart';
 import '../../../core/indikator/indikator.dart';
 import '../../../data/models/price_bar.dart';
 import '../../../data/repositories/providers.dart';
@@ -30,6 +31,7 @@ class DataChart {
     required this.bollingerTengah,
     required this.bollingerAtas,
     required this.bollingerBawah,
+    required this.gap,
   });
 
   /// Menghitung dari [semua] bar (terlama dulu) milik [kode].
@@ -56,6 +58,13 @@ class DataChart {
       bollingerTengah: bb.tengah,
       bollingerAtas: bb.atas,
       bollingerBawah: bb.bawah,
+      gap: cariGapHarga(
+        tanggal: [for (final b in bar) b.tradeDate],
+        buka: [for (final b in bar) b.open!],
+        tinggi: [for (final b in bar) b.high!],
+        rendah: [for (final b in bar) b.low!],
+        tutup: tutup,
+      ),
     );
   }
 
@@ -98,6 +107,10 @@ class DataChart {
   /// Bollinger: pita bawah.
   final List<double?> bollingerBawah;
 
+  /// Gap harga yang belum tertutup di seluruh bar (v3b), terlama dulu. Dihitung
+  /// sekali bersama indikator lain.
+  final List<GapHarga> gap;
+
   /// Jumlah bar.
   int get jumlah => bar.length;
 
@@ -116,12 +129,12 @@ class DataChart {
 
 /// Semua bar satu saham (sampai [jumlahBarChart]) beserta indikatornya.
 /// Tanpa pengulangan otomatis: galat ditampilkan dengan tombol coba lagi.
-final dataChartProvider = FutureProvider.family<DataChart, String>(
-  (ref, kode) async {
-    final bar = await ref
-        .watch(hargaRepositoryProvider)
-        .bar(kode, jumlah: jumlahBarChart);
-    return DataChart.dari(kode, bar);
-  },
-  retry: (_, _) => null,
-);
+final dataChartProvider = FutureProvider.family<DataChart, String>((
+  ref,
+  kode,
+) async {
+  final bar = await ref
+      .watch(hargaRepositoryProvider)
+      .bar(kode, jumlah: jumlahBarChart);
+  return DataChart.dari(kode, bar);
+}, retry: (_, _) => null);

@@ -77,6 +77,17 @@ void main() {
     expect(find.textContaining('Tidak ada koneksi ke server'), findsOneWidget);
   });
 
+  testWidgets('server bermasalah: pesan tidak menyalahkan koneksi',
+      (tester) async {
+    await _tampilkan(
+        tester,
+        AuthTiruan(
+            hasilMasuk: const LoginGagal(GalatLogin.serverBermasalah)));
+    await _isiDanMasuk(tester);
+    expect(find.textContaining('Server sedang bermasalah'), findsOneWidget);
+    expect(find.textContaining('koneksi'), findsNothing);
+  });
+
   testWidgets('galat tak terduga: pesan Indonesia', (tester) async {
     await _tampilkan(tester,
         AuthTiruan(hasilMasuk: const LoginGagal(GalatLogin.tidakTerduga)));

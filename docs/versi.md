@@ -12,7 +12,29 @@ Dicatat 19 Nov 2026 (P0).
 | Claude Code | 2.1.328 | |
 | Git | 2.42.0.windows.2 | |
 
-`flutter doctor`: satu peringatan, lisensi Android SDK belum diterima. Tidak relevan (target hanya Windows).
+`flutter doctor`: satu peringatan, lisensi Android SDK belum diterima. Saat dicatat target hanya Windows; sejak A1 Android juga target (lihat di bawah).
+
+## Android (dicatat 7 Des 2026, A1)
+| Alat | Versi | Catatan |
+|---|---|---|
+| Android Gradle Plugin | 9.1.1 | Template Flutter menulis 9.1.0; dinaikkan sesuai A1. |
+| Gradle | 9.3.1 | Dari template. |
+| Kotlin | 2.4.0 | Dari template. |
+| Java | 17 | JBR bawaan Android Studio. |
+| compileSdk | 37 | Syarat `flutter_local_notifications` 23 (A3). **Platform 37 belum terpasang di laptop ini** dan sebagian lisensi SDK belum diterima, jadi `flutter build apk` dengan konfigurasi terkomit belum pernah dijalankan. |
+| minSdk | 24 | Bawaan Flutter 3.47.5. |
+| targetSdk | 36 | Bawaan Flutter 3.47.5. |
+| applicationId | `id.zystock.zystock` | PUTUSAN Ikhsan 7 Des 2026. |
+
+Build HP: `flutter build apk --debug -t lib/main_android.dart --dart-define-from-file=env/app.json`.
+
+### Fonta app HP
+Berkas variabel di `assets/fonts/seluler/` dari github.com/google/fonts (diunduh 7 Des 2026), lisensi SIL OFL 1.1 di `OFL-*.txt` dan ikut terkemas. Keduanya juga ikut terbundel di build desktop karena Flutter tidak punya aset per platform.
+
+| Keluarga | Berkas | Sumber |
+|---|---|---|
+| BricolageGrotesque | `BricolageGrotesque-Variable.ttf` | `ofl/bricolagegrotesque` |
+| PlusJakartaSans | `PlusJakartaSans-Variable.ttf` | `ofl/plusjakartasans` |
 
 ## Paket (diisi tiap tahap)
 Dicatat di P1 (19 Nov 2026). Dipasang dengan `flutter pub add`; versi di `pubspec.lock`.
@@ -32,7 +54,7 @@ Dicatat di P1 (19 Nov 2026). Dipasang dengan `flutter pub add`; versi di `pubspe
 ## Verifikasi P1
 - `flutter run --help` di Flutter 3.47.5 memuat `--dart-define-from-file=<.json|.env>`. Perintah `flutter run -d windows --dart-define-from-file=<json> --dart-define=DATA_MODE=sample` dijalankan dan membuka jendela "zyStock".
 - Jika `--dart-define` dan file memakai kunci sama, `--dart-define` menang (kata `flutter run --help`).
-- Ukuran jendela terukur: awal 1440x900, dipaksa mengecil berhenti di 1100x700 (skala DPI 100%).
+- Ukuran jendela terukur: awal 1440x900, dipaksa mengecil berhenti di 1100x700 (skala DPI 100%). Sejak 22 Nov 2026 (K9) minimum dinaikkan ke 1280x700 di `windows/runner/main.cpp`; belum diukur ulang di jendela sungguhan.
 
 ## Fonta (P2)
 Dibundel lokal di `assets/fonts/` (tanpa `google_fonts`), didaftarkan di `pubspec.yaml`. Lisensi SIL OFL 1.1 di `assets/fonts/LICENSE` dan ikut terkemas sebagai aset.

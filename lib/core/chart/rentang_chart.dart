@@ -43,6 +43,9 @@ class KonfigChart {
     this.rsi = true,
     this.macd = true,
     this.bollinger = false,
+    this.sr = false,
+    this.fibo = false,
+    this.gap = false,
   });
 
   /// Garis MA20.
@@ -63,6 +66,16 @@ class KonfigChart {
   /// Pita Bollinger (20, 2). Tidak ada tombolnya di Utama.
   final bool bollinger;
 
+  /// Garis support dan resist dari pivot (N3). Hanya di Detail.
+  final bool sr;
+
+  /// Fibonacci retracement otomatis (N3). Hanya di Detail.
+  final bool fibo;
+
+  /// Zona gap harga yang belum tertutup (v3b, PUTUSAN Ikhsan 17 Des 2026).
+  /// Hanya di Detail.
+  final bool gap;
+
   /// Salinan dengan nilai yang diubah.
   KonfigChart salin({
     bool? ma20,
@@ -71,15 +84,20 @@ class KonfigChart {
     bool? rsi,
     bool? macd,
     bool? bollinger,
-  }) =>
-      KonfigChart(
-        ma20: ma20 ?? this.ma20,
-        ma50: ma50 ?? this.ma50,
-        volume: volume ?? this.volume,
-        rsi: rsi ?? this.rsi,
-        macd: macd ?? this.macd,
-        bollinger: bollinger ?? this.bollinger,
-      );
+    bool? sr,
+    bool? fibo,
+    bool? gap,
+  }) => KonfigChart(
+    ma20: ma20 ?? this.ma20,
+    ma50: ma50 ?? this.ma50,
+    volume: volume ?? this.volume,
+    rsi: rsi ?? this.rsi,
+    macd: macd ?? this.macd,
+    bollinger: bollinger ?? this.bollinger,
+    sr: sr ?? this.sr,
+    fibo: fibo ?? this.fibo,
+    gap: gap ?? this.gap,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -89,8 +107,12 @@ class KonfigChart {
       other.volume == volume &&
       other.rsi == rsi &&
       other.macd == macd &&
-      other.bollinger == bollinger;
+      other.bollinger == bollinger &&
+      other.sr == sr &&
+      other.fibo == fibo &&
+      other.gap == gap;
 
   @override
-  int get hashCode => Object.hash(ma20, ma50, volume, rsi, macd, bollinger);
+  int get hashCode =>
+      Object.hash(ma20, ma50, volume, rsi, macd, bollinger, sr, fibo, gap);
 }

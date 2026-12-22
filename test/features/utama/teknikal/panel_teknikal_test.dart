@@ -9,7 +9,7 @@ import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/repositories/harga_repository.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/utama/teknikal/panel_teknikal.dart';
 
 class _Repo implements HargaRepository {

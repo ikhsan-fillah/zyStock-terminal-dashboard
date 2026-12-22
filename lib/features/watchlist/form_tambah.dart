@@ -6,7 +6,7 @@ import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import 'tambah_watchlist.dart';
 
@@ -39,7 +39,6 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
     if (_sibuk) return;
     // Semua yang butuh `ref` diambil sebelum await.
     final aktif = ref.read(watchlistProvider).value ?? const [];
-    final harga = ref.read(hargaRepositoryProvider);
     final watchlist = ref.read(watchlistRepositoryProvider);
     setState(() {
       _sibuk = true;
@@ -49,7 +48,6 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
       final hasil = await tambahKeWatchlist(
         _pengendali.text,
         aktif: aktif,
-        harga: harga,
         watchlist: watchlist,
       );
       if (!mounted) return;

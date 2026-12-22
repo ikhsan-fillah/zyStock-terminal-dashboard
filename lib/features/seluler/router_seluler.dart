@@ -1,0 +1,111 @@
+/// Router app HP: /login, /ihsg (awal) dengan /ihsg/ringkasan, /detail,
+/// /analisa, dan /pengaturan. Tanpa Orbit, bar perintah, dan zoom. Tidak memulihkan tab terakhir: app selalu dibuka di
+/// IHSG.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../bersama/auth_provider.dart';
+import 'kerangka_seluler.dart';
+import 'layar_analisa_seluler.dart';
+import 'layar_atur_ihsg.dart';
+import 'layar_berita_saham.dart';
+import 'layar_chart_penuh.dart';
+import 'layar_detail_seluler.dart';
+import 'layar_ihsg_seluler.dart';
+import 'layar_masuk.dart';
+import 'layar_pengaturan.dart';
+import 'layar_ringkasan.dart';
+import 'layar_peta_panas.dart';
+import 'layar_saring.dart';
+import 'rute_seluler.dart';
+
+/// Router app HP.
+final routerSelulerProvider = Provider<GoRouter>((ref) {
+  final segarkan = ValueNotifier<int>(0);
+  ref.listen(authProvider, (_, _) => segarkan.value++);
+  ref.onDispose(segarkan.dispose);
+
+  final router = GoRouter(
+    initialLocation: rutIhsgSeluler,
+    refreshListenable: segarkan,
+    redirect: (context, state) =>
+        pengalihanSeluler(ref.read(authProvider), state.matchedLocation),
+    routes: [
+      GoRoute(path: '/', redirect: (_, _) => rutIhsgSeluler),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => KerangkaSeluler(shell: shell),
+        // Urutan cabang = urutan tombol di dock.
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: rutIhsgSeluler,
+                builder: (_, _) => const LayarIhsgSeluler(),
+                routes: [
+                  GoRoute(
+                    path: 'ringkasan',
+                    builder: (_, _) => const LayarRingkasan(),
+                  ),
+                  GoRoute(
+                    path: 'saring',
+                    builder: (_, _) => const LayarSaring(),
+                  ),
+                  GoRoute(
+                    path: 'peta',
+                    builder: (_, _) => const LayarPetaPanas(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: rutDetailSeluler,
+                builder: (_, state) => LayarDetailSeluler(
+                  bukaCari: state.uri.queryParameters['cari'] == '1',
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'berita',
+                    builder: (_, _) => const LayarBeritaSaham(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: rutAnalisaSeluler,
+                builder: (_, state) => LayarAnalisaSeluler(
+                  kode: state.uri.queryParameters['kode'],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(path: rutMasukSeluler, builder: (_, _) => const LayarMasuk()),
+      GoRoute(
+        path: rutChartSeluler,
+        builder: (_, _) => const LayarChartPenuh(),
+      ),
+      GoRoute(
+        path: rutPengaturanSeluler,
+        builder: (_, _) => const LayarPengaturan(),
+        routes: [
+          GoRoute(
+            path: 'kartu-ihsg',
+            builder: (_, _) => const LayarAturIhsg(),
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

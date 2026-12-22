@@ -4,7 +4,7 @@ import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/shell/perintah_service.dart';
 import 'package:zystock/features/shell/rute.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 
 import 'fake_harga.dart';
 
@@ -21,12 +21,23 @@ void main() {
     expect(_wadah().read(sahamTerpilihProvider), kodeIhsgYahoo);
   });
 
-  test('KODE: memilih saham dan membuka Utama', () async {
+  test('KODE: memilih saham dan membuka Detail saham', () async {
     final w = _wadah();
     final hasil = await w.read(perintahServiceProvider).jalankan('bbca');
     expect(hasil, isA<PerintahBerhasil>());
-    expect((hasil as PerintahBerhasil).rute, rutUtama);
+    expect((hasil as PerintahBerhasil).rute, rutDetail);
     expect(w.read(sahamTerpilihProvider), 'BBCA');
+  });
+
+  test('TEKNIKAL membuka tab Teknikal tanpa mengubah saham terpilih', () async {
+    final w = _wadah();
+    final layanan = w.read(perintahServiceProvider);
+    await layanan.jalankan('BBCA');
+    final hasil = await layanan.jalankan('teknikal');
+    expect((hasil as PerintahBerhasil).rute, rutTeknikal);
+    expect(w.read(sahamTerpilihProvider), 'BBCA');
+    final salah = await layanan.jalankan('TEKNIKAL BBCA');
+    expect(salah, isA<PerintahGagal>());
   });
 
   test('DETAIL, SWING, NEWS membuka halaman terkait dengan saham itu', () async {
@@ -41,7 +52,7 @@ void main() {
     expect(w.read(sahamTerpilihProvider), 'ASII');
   });
 
-  test('DETAIL IHSG ditolak: IHSG indeks, hanya di Utama', () async {
+  test('DETAIL IHSG ditolak: IHSG indeks, hanya di tab IHSG', () async {
     final w = _wadah();
     final layanan = w.read(perintahServiceProvider);
     for (final m in ['DETAIL IHSG', 'detail ^JKSE']) {
@@ -51,14 +62,14 @@ void main() {
     }
     // Saham terpilih tidak berubah, dan IHSG biasa tetap bisa dipilih.
     expect(w.read(sahamTerpilihProvider), kodeIhsgYahoo);
-    expect(((await layanan.jalankan('IHSG')) as PerintahBerhasil).rute, rutUtama);
+    expect(((await layanan.jalankan('IHSG')) as PerintahBerhasil).rute, rutIhsg);
   });
 
   test('IHSG dipilih tanpa memeriksa data', () async {
     final w = _wadah();
     await w.read(perintahServiceProvider).jalankan('BBCA');
     final hasil = await w.read(perintahServiceProvider).jalankan('IHSG');
-    expect((hasil as PerintahBerhasil).rute, rutUtama);
+    expect((hasil as PerintahBerhasil).rute, rutIhsg);
     expect(w.read(sahamTerpilihProvider), kodeIhsgYahoo);
   });
 

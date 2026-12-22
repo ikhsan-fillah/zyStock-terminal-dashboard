@@ -39,6 +39,8 @@ Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
 Batasan penting: saham baru hanya di-ingest 1 bulan per hari. Sebelum prediksi muncul, riwayat harus diisi (kira-kira 2 tahun lebih
 aman) lewat mode `ingest` pada `market-ml` (`range: "5y"`). Aplikasi harus menangani keadaan "belum ada prediksi" untuk saham baru.
 
+Update 22 Des 2026: saham baru kini diisi riwayatnya otomatis (bagian 13), jadi app tidak lagi menolak kode yang belum punya bar.
+
 ## 3. `ml_prediction` (prediksi harian model produksi)
 
 Policy: pemilik saja. Kunci unik: `(user_id, ticker, trade_date, model_version)`. Diisi cron 13:00 UTC (20:00 WIB) hari kerja.
@@ -51,7 +53,7 @@ Policy: pemilik saja. Kunci unik: `(user_id, ticker, trade_date, model_version)`
 | `upper_pct`, `lower_pct` | Jarak batas atas/bawah dari `close_price` (pecahan). Lebar = 1 sigma harian 20 hari x akar(10). |
 | `horizon_days` | 10 |
 | `drivers` | JSON: 4 fitur dengan kontribusi terbesar `{feature, value, contribution}` (log-odds). |
-| `outcome_*` | Diisi setelah hari ke-10: `outcome_date`, `outcome_entry` (buka hari berikutnya), `outcome_exit` (penutupan hari ke-10), `outcome_ret_net` (sudah dikurangi biaya 0,4%), `outcome_win`, `outcome_hit_upper`. `NULL` selama belum selesai. |
+| `outcome_*` | Diisi setelah hari ke-10: `outcome_date`, `outcome_entry` (buka hari berikutnya), `outcome_exit` (penutupan hari ke-10), `outcome_ret_net` (sudah dikurangi biaya 0,4%), `outcome_win`, `outcome_hit_upper`. `NULL` selama belum selesai. `outcome_hit_upper` = batas atas tersentuh LEBIH DULU daripada batas bawah (sepadan dengan arti `prob_up`); `outcome_win` dihitung dari hasil bersih setelah biaya, jadi bukan padanannya. Definisi dari Ikhsan, 6 Des 2026 (lisan; panel Kalibrasi skor ML memakainya). |
 
 Kualitas model (jujur untuk ditampilkan): backtest AUC rata-rata 0,538; hasil bersih per transaksi di backtest negatif (-0,87% semua sinyal,
 -0,21% untuk 10% teratas). Hasil nyata: 15 prediksi selesai, menang 53,3%, rata-rata bersih -4,05% (terlalu sedikit untuk disimpulkan).
@@ -91,11 +93,100 @@ Dipakai juga oleh cron harian untuk menulis catatan teknikal otomatis (`rule_ver
 Analisa swing Claude (dijalankan manual) memakai `rule_version` lain; **jangan hapus**. `broker_note` bisa berisi data broker lama yang tidak
 lagi punya tabel pendukung (data broker dikosongkan 18 Nov).
 
-## 8. Tabel lain yang boleh dibaca app tetapi bukan milik ML
+## 8. `news_item` dan `news_ticker` (berita, pipeline baru)
+
+Sumber salinan: `sql/009_fase2_skema_broker_berita.sql` di repo `zyStock-machine-learning` (bagian 4 dan 5, dibaca 24 Nov 2026). Perubahan dokumen
+saja; tidak ada kolom yang ditambahkan dari sisi app. Menggantikan `market_news` (kosong, tidak dibaca lagi). Diisi Edge Function `news-ingest`
+dari lima RSS penerbit langsung: CNBC Indonesia, Bloomberg Technoz, IDX Channel, IDN Financials, Investor.id (cabang `fase2/berita-rss` di repo ML).
+
+`news_item`: `id` (bigint identity, PK), `url` (text, unik, wajib), `title` (text, wajib), `source` (text, boleh null), `published_at` (timestamptz, wajib),
+`snippet` (text, null), `fetched_at` (timestamptz, default `now()`), `sentiment_label` (text, null; hanya `positif`, `negatif`, `netral`),
+`sentiment_score` (numeric, null; -1 sampai 1), `summary_ai` (text, null), `model` (text, null), `prompt_version` (text, null), `scored_at` (timestamptz, null).
+Constraint: bila `sentiment_label` terisi maka `model`, `prompt_version`, dan `scored_at` juga terisi. Indeks pada `published_at` menurun.
+`sentiment_label` null berarti belum dinilai (bukan netral).
+
+`news_ticker`: `news_id` (bigint, FK ke `news_item.id`, `on delete cascade`), `ticker` (text; empat huruf besar atau `IHSG`), `match_method`
+(`kode_di_judul`, `nama_di_judul`, `kueri`, `pasar_umum`), `confidence` (numeric, null; 0 sampai 1). PK (`news_id`, `ticker`), jadi satu berita bisa
+punya lebih dari satu ticker. Berita pasar umum bertag `ticker = 'IHSG'` (bukan kode saham).
+
+`news_fetch_log`: `id`, `run_date` (date), `source` (text), `ticker` (text, null), `ok` (boolean), `n_items` (integer, null), `error` (text, null), `fetched_at`.
+Satu baris per sumber per run; `ticker` null setelah pindah ke RSS penerbit langsung.
+
+RLS: `news_item`, `news_ticker`, `news_fetch_log` (dan `emiten_alias`) hanya `SELECT` untuk role `authenticated`; `anon` tidak punya akses.
+Masa simpan: cron `news-hapus-lama` menghapus `news_item` yang lebih lama dari 5 hari bursa (`news_ticker` ikut terhapus); `news_fetch_log` 30 hari.
+Nilai nyata (SELECT baca-saja, 24 Nov 2026, setelah news-ingest v10 berjalan dan berita lama dihapus): `source` = `CNBC Indonesia`, `Bloomberg Technoz`,
+`IDN Financials` (IDX Channel dan Investor.id belum muncul karena belum ada judul yang cocok); `news_ticker.ticker` = `IHSG` (`pasar_umum`), `BRIS`, `BBCA` (`kode_di_judul`).
+Sebelum 24 Nov 2026 kolom `source` berisi 100+ nama media dari Google News; seluruhnya sudah dihapus.
+
+## 9. Tabel lain yang boleh dibaca app tetapi bukan milik ML
 
 `daily_snapshot`, `teknikal_terminal_daily` (masih dipakai, jangan dihapus), `broker_group`, `broker_master`, `run_log`, `ml_vol`
 (prakiraan volatilitas: `ticker, as_of, model_version, forecast_move`; belum diaudit). Kosong sekarang: `broker_daily`, `broker_range_snapshot`,
 `foreign_panel_daily`, `broker_flow_check`, `market_news` (cadangan di schema `backup_20261118`).
+
+## 10. `fundamental_*` (empat tabel, tab Fundamental)
+
+**USULAN. Sumber: migrasi 24-25 Nov 2026 sebagaimana dicatat di Lampiran A `docs/2026-11-25/prompt-claude-cli-detail-saham-2026-11-25-v2.md`. Belum dicek ke database dari sisi app.**
+Berkas migrasinya tidak ditemukan di salinan lokal repo `zyStock-machine-learning` (25 Nov 2026).
+
+RLS: satu policy `select` untuk role `authenticated`; tanpa hak tulis untuk `authenticated` dan `anon`. Penulisan oleh Edge Function
+`fundamental-ingest` (service role, Stockbit) dan `fundamental-yahoo-ingest` (service role, cron Senin-Jumat 20.25 WIB).
+Cakupan: saham `watchlist` aktif dengan `broker_collect = true` dari Stockbit; saham aktif lain dari Yahoo (PUTUSAN 22 Des 2026,
+hanya `fundamental_snapshot` dan `fundamental_kuartal`; kode dan catatannya `docs/2026-12-22/fundamental-yahoo.md`).
+
+Makna nilai: `null` = tidak ada data (ditulis "-"), bukan 0. Persentase berupa pecahan 0-1. Rupiah penuh. `numeric` dan `bigint`
+bisa datang dari API sebagai angka atau teks.
+
+`fundamental_snapshot`, kunci `(ticker, periode_kode)`: `ticker` (text, wajib), `periode_kode` (text, wajib, mis. `2026-Q3`), `periode_label` (text),
+`eps_ttm` (numeric), `nilai_buku_per_saham` (numeric), `dividen_ttm` (numeric), `saham_beredar` (numeric, lembar), `roe_ttm` (numeric),
+`free_float` (numeric), `der` (numeric), `dividen_ex_date` (date), `kualitas` (text: `lengkap` atau `sebagian`),
+`source` (text: `stockbit-keystats`, `yahoo-timeseries`, atau `yahoo-timeseries-kurs`), `captured_at` (timestamptz).
+Baris dengan `source` null disaring di kueri (PUTUSAN 25 Nov 2026). App memakai baris Stockbit periode terbaru; kalau tidak
+ada, baris Yahoo periode terbaru. Sumber berawalan `yahoo` ditandai "perkiraan". Yahoo tidak mengisi `periode_label` dan
+`free_float`; `yahoo-timeseries-kurs` (laporan USD) mengosongkan `eps_ttm` dan tidak punya baris kuartal.
+**Tidak dibaca app** (tidak diisi Stockbit maupun Yahoo): `per_ttm`, `pbv`, `market_cap`, `dividen_yield`, `harga_source`, `harga_captured_at`.
+
+`fundamental_kuartal`, kunci `(ticker, periode_kode)`: `ticker`, `periode_kode` (text, wajib), `laba_bersih` (numeric), `pendapatan` (numeric),
+`kualitas` (text, wajib), `source` (text, wajib), `captured_at` (timestamptz, wajib). Angka dari terminal sudah dibulatkan.
+
+`fundamental_kepemilikan`, kunci `(ticker, periode_bulan)`: `ticker` (wajib), `periode_bulan` (date, wajib, tanggal 1 bulan data), `persen_publik` (numeric),
+`jumlah_pemegang` (bigint), `jumlah_pemegang_perubahan` (bigint, jumlah orang), `tanggal_update` (date), `kualitas` (wajib),
+`source` (wajib: `stockbit-profile`), `captured_at` (wajib).
+
+`fundamental_pemegang`, kunci `(ticker, periode_bulan, nama_pemegang)`: `ticker`, `periode_bulan`, `nama_pemegang` (text, wajib), `persen` (numeric),
+`jumlah_saham` (bigint, lembar), `perubahan_mom` (numeric; **satuan belum dipastikan**), `kualitas` (wajib), `source` (wajib), `captured_at` (wajib).
+
+PER, PBV, yield dividen, dan kapitalisasi dihitung app dari `price_history.close_price` terbaru dan empat angka per saham di snapshot.
+
+## 11. `swing_analisa` (analisa swing Claude)
+
+Sumber: skema hidup, dicek baca-saja 3 Des 2026 setelah migrasi `sql/012_swing_status_dan_arah.sql` (repo ML). Ditulis dari sisi Claude/ML (service role); app hanya `select`. Aturan penulisan: `format-baris-swing_analisa.md` di repo ML.
+
+Kolom: `id` (uuid, PK), `user_id` (uuid, wajib, default `auth.uid()`), `ticker` (text, wajib), `tanggal` (date, wajib, penutupan acuan), `rule_version` (text, wajib; analisa Claude diawali `swing-claude`), `bias` (text; `naik`, `menunggu_konfirmasi`), `zona_bawah`, `zona_atas`, `sl`, `tp1`, `tp2` (numeric), `keyakinan` (smallint 1 sampai 5), `argumen` (jsonb, wajib, default `[]`), `syarat_batal` (text), `hasil` (text; `berjalan`, `tp1`, `tp2`, `cut_loss`, `sideways`), `created_at` (timestamptz), `arah` (text; `naik`, `sideways`, `turun`), `level_batal` (numeric > 0), `menggantikan_id` (uuid, FK ke `swing_analisa.id`, `on delete set null`). Unik: `(user_id, ticker, tanggal, rule_version)`.
+
+App membaca: `id, ticker, tanggal, bias, arah, zona_bawah, zona_atas, sl, tp1, tp2, keyakinan, argumen, syarat_batal, level_batal, menggantikan_id, hasil`. `arah` null ditulis "-"; `bias` tidak dipakai untuk tampilan halaman Analisa swing dan panel ringkas swing.
+
+RLS: satu policy `select` baris milik sendiri. Hak tulis tingkat tabel `anon` dan `authenticated` (temuan 3 Des 2026) sudah dicabut: `TRUNCATE` 4 Des (sql/013), sisanya 8 Des 2026 (sql/014, berlaku untuk semua tabel `public` kecuali `insert` dan `update` `watchlist`).
+
+## 12. `swing_status` (status sentuhan)
+
+Sumber: sama dengan bagian 11. Satu baris per analisa. Diisi fungsi `evaluasi_swing_status` yang dijadwalkan pg_cron `swing-status-harian` (14:30 UTC, Senin sampai Jumat); app tidak memanggilnya.
+
+Kolom: `swing_id` (uuid, PK, FK ke `swing_analisa.id`), `user_id` (uuid), `ticker` (text), `tanggal_acuan` (date), `status` (text, wajib; `menunggu_entry`, `entry_tersentuh`, `tp1_tersentuh`, `tp2_tersentuh`, `sl_tersentuh`, `terlewat`, `batal_sebelum_entry`, `ambigu`, `kedaluwarsa`), `entry_tanggal`, `tp1_tanggal`, `tp2_tanggal`, `sl_tanggal`, `batal_tanggal` (date), `mendekati_level` (boolean, wajib), `gap_tanggal` (date), `gap_keterangan` (text; `buka_di_bawah_sl`, `buka_di_atas_tp1`), `bar_terakhir` (date), `catatan` (text), `dievaluasi_pada` (timestamptz, wajib).
+
+App membaca semua kolom kecuali `user_id`. RLS: `authenticated` hanya `select` baris milik sendiri; `anon` tanpa akses.
+
+Batasan: dihitung dari bar harian, jadi urutan harga dalam satu hari tidak diketahui (`ambigu`). Status dihitung dari level tersimpan, bukan level yang disesuaikan di app. Analisa tanpa baris tampil "Belum dievaluasi".
+
+## 13. `backfill_saham` (antrean backfill otomatis, baca-saja)
+
+Sumber: `zyStock-machine-learning/sql/022_backfill_saham_baru.sql` (diterapkan Ikhsan 22 Des 2026). Job pg_cron `sapu-backfill-saham` (tiap 2 menit) mengambil riwayat 5 tahun untuk saham watchlist aktif yang barnya kurang dari 60 atau bar terakhirnya lebih tua dari 30 hari. Tiap saham dicoba paling banyak 3 kali, berjarak minimal 30 menit. Menonaktifkan lalu menambah lagi mengulang hitungan.
+
+Kolom: `ticker` (text, PK, 4 huruf besar), `percobaan` (integer, 0 sampai 3), `terakhir` (timestamptz, waktu percobaan terakhir).
+
+App membaca semua kolom. RLS: `authenticated` hanya `select`; tidak ada hak tulis, jadi app tidak menulis tabel ini (aturan b tidak berubah). Baris dibuang oleh fungsi sapu bila saham tidak aktif lagi atau riwayatnya sudah cukup, jadi saham tanpa baris berarti "belum pernah dicoba" atau "sudah selesai" (bedakan dengan jumlah bar).
+
+Tampilan (dari `percobaan` dan jumlah bar): `percobaan` < 3 atau belum ada baris dengan bar < 60 = menunggu data; `percobaan` = 3 dan bar = 0 = tidak ada data di Yahoo; `percobaan` = 3 dan bar 1 sampai 59 = riwayat pendek.
 
 ## Hal yang belum diputuskan
 

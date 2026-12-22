@@ -1,0 +1,233 @@
+/// Kerangka setelah masuk: isi tab, dock mengambang, tombol back, dan
+/// pembaruan data otomatis yang berhenti saat app di latar belakang.
+///
+/// Tombol back: dari Detail dan Analisa kembali ke IHSG; dari IHSG keluar app.
+/// Lembar atau dialog yang terbuka ditutup lebih dulu oleh Navigator.
+library;
+
+import '../../bersama/saham_terpilih.dart';
+import 'data_permintaan_hp.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../bersama/data_status.dart' show waktuSekarangProvider;
+import '../../bersama/pembaru_live.dart';
+import '../../core/berita/hari_bursa.dart' show perluUnduhUlang;
+import '../../data/seluler/pengirim_notifikasi.dart';
+import '../../data/seluler/providers_seluler.dart';
+import '../../ui/tema_seluler/bentuk_seluler.dart';
+import 'data_analisa_hp.dart' show lencanaAnalisaProvider;
+import 'dock_seluler.dart';
+import 'gulir_tab.dart';
+import 'keadaan_notifikasi.dart';
+import 'kontrol_cache.dart';
+import 'rute_seluler.dart';
+import '../utama/data_utama.dart' show tanggalAcuanProvider;
+
+/// Kerangka tiga tab.
+class KerangkaSeluler extends ConsumerStatefulWidget {
+  /// Membuat kerangka.
+  const KerangkaSeluler({required this.shell, super.key});
+
+  /// Cabang tab dari router.
+  final StatefulNavigationShell shell;
+
+  @override
+  ConsumerState<KerangkaSeluler> createState() => _KerangkaSelulerState();
+}
+
+class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
+    with WidgetsBindingObserver {
+  ProviderSubscription<void>? _pembaru;
+  StreamSubscription<String>? _cacheBaru;
+  late final ProviderContainer _wadah;
+  void Function()? _lepasLatar;
+
+  @override
+  void initState() {
+    super.initState();
+    _wadah = ProviderScope.containerOf(context, listen: false);
+    WidgetsBinding.instance.addObserver(this);
+    // Antrean analisa tetap dipantau walau pengguna pindah tab.
+    if (ref.read(permintaanAnalisaRepositoryProvider) != null) {
+      ref.listenManual(permintaanAnalisaProvider, (_, _) {});
+    }
+    // Dipasang sebelum isi tab dibangun, supaya hasil pertama tidak terlewat.
+    _cacheBaru = ref
+        .read(lapisanCacheProvider)
+        ?.kunciBaru
+        .listen((kunci) => bacaUlangKunci(ref, kunci));
+    _sambung();
+    // Isolate latar menyegarkan sesi atau menulis ringkasan selagi app hidup.
+    _lepasLatar = ref.read(dengarLatarProvider)?.call(() {
+      if (mounted) unawaited(_serapLatar());
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _mulaiNotifikasi());
+  }
+
+  Future<void> _serapLatar() async {
+    await ref.read(pakaiSesiLatarProvider)();
+    if (mounted) await ref.read(notifikasiProvider.notifier).muat();
+  }
+
+  /// Dibuka lagi: selain menyerap hasil latar, lupakan tanda sesi berakhir
+  /// (pengguna masih masuk) dan jadwalkan lagi.
+  Future<void> _lanjutkan() async {
+    await ref.read(pakaiSesiLatarProvider)();
+    if (mounted) await ref.read(notifikasiProvider.notifier).masukSesi();
+  }
+
+  Future<void> _mulaiNotifikasi() async {
+    if (!mounted) return;
+    await ref.read(notifikasiProvider.notifier).masukSesi();
+    if (!mounted) return;
+    try {
+      final awal = await ref
+          .read(pengirimNotifikasiProvider)
+          ?.dengarkan(_ikuti);
+      if (awal != null) _ikuti(awal);
+    } on Object {
+      // Tanpa notifikasi app tetap jalan.
+    }
+  }
+
+  /// Ketukan notifikasi: buka Ringkasan, dan bisukan bila diminta. Notifikasi
+  /// analisa membuka saham itu di Detail.
+  void _ikuti(TujuanNotifikasi tujuan) {
+    if (!mounted || tujuan is BukaMasuk) return;
+    if (tujuan is BukaAnalisa) {
+      ref.read(sahamTerpilihProvider.notifier).pilih(tujuan.kode);
+      GoRouter.of(context).go(rutDetailSeluler);
+      return;
+    }
+    if (tujuan is BisukanSaham) {
+      unawaited(
+        ref.read(notifikasiProvider.notifier).aturBisu(tujuan.kode, bisu: true),
+      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${tujuan.kode} dibisukan.')));
+    }
+    GoRouter.of(context).go(rutRingkasanSeluler);
+  }
+
+  void _sambung() =>
+      _pembaru ??= ref.listenManual<void>(pembaruLiveProvider, (_, _) {});
+
+  /// Menghentikan Realtime dan pemeriksaan berita berkala. `invalidate`
+  /// menjalankan pembersihan provider walau tidak ada frame di latar belakang.
+  void _putus() {
+    if (_pembaru == null) return;
+    _pembaru!.close();
+    _pembaru = null;
+    ref.invalidate(pembaruLiveProvider);
+  }
+
+  /// App dibuka lagi: unduh ulang hanya bila tanggal bursa dari server
+  /// menunjukkan ada yang baru (REV5). Di akhir pekan atau libur dengan
+  /// `ref_date` yang sudah sama dengan hari bursa terakhir tidak ada unduhan,
+  /// dan cache tidak disentuh.
+  void _segarkanBilaPerlu() {
+    final wadah = ProviderScope.containerOf(context, listen: false);
+    wadah.invalidate(waktuSekarangProvider);
+    final perlu = perluUnduhUlang(
+      sekarang: wadah.read(waktuSekarangProvider),
+      refDate: wadah.read(tanggalAcuanProvider),
+    );
+    if (perlu) unawaited(segarkanSemua(wadah));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.hidden ||
+          AppLifecycleState.paused ||
+          AppLifecycleState.detached:
+        _putus();
+      case AppLifecycleState.resumed:
+        unawaited(_lanjutkan());
+        if (_pembaru != null) return;
+        _sambung();
+        _segarkanBilaPerlu();
+      case AppLifecycleState.inactive:
+        // Mis. panel notifikasi ditarik: app masih terlihat.
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _lepasLatar?.call();
+    _pembaru?.close();
+    unawaited(_cacheBaru?.cancel());
+    // Kerangka hilang = sesi berakhir (keluar atau kedaluwarsa). Ditunda
+    // karena provider tidak boleh diubah selagi pohon widget dibongkar.
+    scheduleMicrotask(() => akhiriSesiData(_wadah));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = widget.shell;
+    final media = MediaQuery.of(context);
+    final bawahAman = media.viewPadding.bottom;
+    // Isi digulir di bawah dock; ruang bawahnya diberikan lewat padding media.
+    final ruangDock =
+        BentukSeluler.tinggiDock + BentukSeluler.bawahDock + bawahAman;
+
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (sudah, _) {
+        if (sudah) return;
+        // Dari Rincian analisa kembali ke daftarnya, bukan ke IHSG.
+        final rincian = shell.shellRouteContext.routerState.uri;
+        if (rincian.path == rutAnalisaSeluler &&
+            rincian.queryParameters.containsKey('kode')) {
+          shell.goBranch(shell.currentIndex, initialLocation: true);
+        } else {
+          shell.goBranch(0);
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: MediaQuery(
+                data: media.copyWith(
+                  padding: media.padding.copyWith(bottom: ruangDock),
+                ),
+                child: shell,
+              ),
+            ),
+            Positioned(
+              // Bilah sistem atau poni di sisi (mis. mode lanskap).
+              left: BentukSeluler.tepi + media.viewPadding.left,
+              right: BentukSeluler.tepi + media.viewPadding.right,
+              bottom: BentukSeluler.bawahDock + bawahAman,
+              child: DockSeluler(
+                aktif: shell.currentIndex,
+                perluKeputusanAnalisa: ref.watch(lencanaAnalisaProvider),
+                onPilih: (i) {
+                  final aktif = i == shell.currentIndex;
+                  // Ketuk tab aktif: kembali ke akar tab dan gulir ke atas.
+                  if (aktif) {
+                    unawaited(
+                      gulirKeAtas(
+                        ref.read(pengendaliGulirTabProvider(i)),
+                        animasi: !MediaQuery.disableAnimationsOf(context),
+                      ),
+                    );
+                  }
+                  shell.goBranch(i, initialLocation: aktif);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

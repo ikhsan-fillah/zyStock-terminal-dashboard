@@ -12,8 +12,8 @@ enum HasilTulisWatchlist {
   sudahAktif,
 }
 
-/// Repositori watchlist milik pengguna. Menulis hanya dua hal (CLAUDE.md
-/// aturan b): menambah baris dan menonaktifkan baris milik sendiri. Tidak ada
+/// Repositori watchlist milik pengguna. Menulis hanya tiga hal (CLAUDE.md
+/// aturan b): menambah baris, menonaktifkan baris, dan mengubah penanda B milik sendiri. Tidak ada
 /// penghapusan sungguhan.
 abstract interface class WatchlistRepository {
   /// Baris watchlist urut kode. Bawaan hanya yang aktif.
@@ -32,4 +32,11 @@ abstract interface class WatchlistRepository {
   /// Melempar `WatchlistGalat` bila gagal atau kode tidak ada di watchlist
   /// aktif.
   Future<void> nonaktifkan(String kode);
+
+  /// Mengubah penanda B (`broker_collect`) milik sendiri untuk [kode]. Ini
+  /// satu-satunya UPDATE selain `is_active` (izin Ikhsan 22 Nov 2026). Batas
+  /// [maksBrokerWatchlist] dicek pemanggil, bukan di sini.
+  ///
+  /// Melempar `WatchlistGalat` bila gagal atau [kode] tidak ada di watchlist.
+  Future<void> ubahBroker(String kode, {required bool nilai});
 }

@@ -11,7 +11,7 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_text.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import '../utama/ml/format_ml.dart';
@@ -106,8 +106,7 @@ class PanelMlRiwayat extends ConsumerWidget {
                 if (daftar.isEmpty)
                   ZyEmptyState(
                     judul: 'Belum ada prediksi untuk $nama',
-                    penjelasan: 'Belum ada baris ml_prediction dari model '
-                        'produksi untuk $nama. Aplikasi tidak menebak angkanya.',
+                    penjelasan: teksMenungguPrediksi,
                     status: FreshnessStatus.kosong,
                   )
                 else ...[

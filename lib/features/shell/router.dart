@@ -4,14 +4,23 @@ import 'package:go_router/go_router.dart';
 
 import '../berita/layar_berita.dart';
 import '../detail/layar_detail.dart';
+import '../fundamental/layar_fundamental.dart';
 import '../swing/layar_swing.dart';
-import '../utama/layar_utama.dart';
-import 'auth_provider.dart';
+import '../teknikal/layar_teknikal.dart';
+import '../orbit/layar_orbit.dart';
+import '../../bersama/auth_provider.dart';
 import 'layar_cek.dart';
 import 'login_page.dart';
 import 'pengalihan.dart';
+import '../ihsg/layar_ihsg.dart';
 import 'rute.dart';
 import 'shell_page.dart';
+
+/// Hanya untuk uji: rute awal router. Selalu [rutOrbit] di aplikasi; uji
+/// yang tidak menguji Orbit memulai dari tab lain (Orbit 3D tidak dirancang
+/// untuk lebar uji yang sempit).
+@visibleForTesting
+String rutAwalUji = rutOrbit;
 
 /// Router aplikasi. Belum masuk dialihkan ke /login, sudah masuk ke /.
 /// Halaman utama berada di dalam shell (bar perintah, tab, bar status);
@@ -22,6 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(segarkan.dispose);
 
   return GoRouter(
+    initialLocation: rutAwalUji,
     refreshListenable: segarkan,
     redirect: (context, state) =>
         tentukanPengalihan(ref.read(authProvider), state.matchedLocation),
@@ -31,8 +41,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             ShellPage(lokasi: state.matchedLocation, child: child),
         routes: [
           GoRoute(
-            path: rutUtama,
-            builder: (context, state) => const LayarUtama(),
+            path: rutOrbit,
+            builder: (context, state) =>
+                LayarOrbit(kodeAwal: state.uri.queryParameters['kode']),
+          ),
+          GoRoute(
+            path: rutIhsg,
+            builder: (context, state) => const LayarIhsg(),
           ),
           GoRoute(
             path: rutDetail,
@@ -48,6 +63,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               sahamAwal: state.uri.queryParameters['saham'],
               idAwal: state.uri.queryParameters['id'],
             ),
+          ),
+          GoRoute(
+            path: rutFundamental,
+            builder: (context, state) => const LayarFundamental(),
+          ),
+          GoRoute(
+            path: rutTeknikal,
+            builder: (context, state) => const LayarTeknikal(),
           ),
         ],
       ),

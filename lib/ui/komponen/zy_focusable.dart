@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,8 +17,16 @@ class ZyFocusable extends StatelessWidget {
     this.semanticLabel,
     this.selected,
     this.radius = 4,
+    this.peran,
+    this.focusNode,
     super.key,
   });
+
+  /// Peran Semantics selain tombol (mis. tab). Null = tombol biasa.
+  final SemanticsRole? peran;
+
+  /// Simpul fokus milik pemanggil, bila fokusnya perlu dipindah lewat kode.
+  final FocusNode? focusNode;
 
   /// Membangun isi; menerima status hover dan fokus.
   final Widget Function(BuildContext context, bool hover, bool fokus) builder;
@@ -39,8 +49,9 @@ class ZyFocusable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final aktif = onTap != null;
-    return Semantics(
-      button: true,
+    final simpul = Semantics(
+      role: peran,
+      button: peran == null ? true : null,
       enabled: aktif,
       selected: selected,
       label: semanticLabel,
@@ -50,8 +61,12 @@ class ZyFocusable extends StatelessWidget {
         builder: builder,
         onTap: onTap,
         radius: radius,
+        focusNode: focusNode,
       ),
     );
+    // Peran khusus (mis. tab) harus satu simpul dengan teks dan fokusnya;
+    // tanpa digabung, pembaca layar mendapat tab tanpa nama.
+    return peran == null ? simpul : MergeSemantics(child: simpul);
   }
 }
 
@@ -60,11 +75,13 @@ class _Isi extends StatefulWidget {
     required this.builder,
     required this.onTap,
     required this.radius,
+    this.focusNode,
   });
 
   final Widget Function(BuildContext, bool, bool) builder;
   final VoidCallback? onTap;
   final double radius;
+  final FocusNode? focusNode;
 
   @override
   State<_Isi> createState() => _IsiState();
@@ -78,6 +95,7 @@ class _IsiState extends State<_Isi> {
   Widget build(BuildContext context) {
     final aktif = widget.onTap != null;
     return FocusableActionDetector(
+      focusNode: widget.focusNode,
       enabled: aktif,
       mouseCursor:
           aktif ? SystemMouseCursors.click : SystemMouseCursors.basic,

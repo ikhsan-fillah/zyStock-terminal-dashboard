@@ -1,36 +1,42 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
-import 'core/config/app_config.dart';
-import 'data/repositories/providers.dart';
-import 'data/supabase/supabase_client_provider.dart';
+import 'bootstrap.dart';
+import 'data/analisa_b/deteksi_claude.dart';
+import 'data/analisa_b/pengaturan_claude.dart';
+import 'data/repositories/providers_laptop.dart';
+import 'ui/tema/zy_zoom.dart';
 
-/// Composition root: di mode live, siapkan Supabase sebelum aplikasi tampil
-/// dan pasang kliennya lewat override. Mode sample tidak menyentuh Supabase.
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  final config = AppConfig.dariLingkungan();
-  SupabaseClient? klien;
-  String? galat;
-
-  if (config.siap && config.mode == ModeData.live) {
+/// Titik masuk desktop. Bagian yang sama dengan HP ada di `bootstrap.dart`;
+/// zoom dan Claude Code (analisa versi B) hanya urusan desktop.
+Future<void> main() => jalankanZyStock(
+  // Bilah judul sendiri hanya di desktop (window_manager 0.6.0).
+  app: const ZyStockApp(bingkaiJendela: true),
+  overridePlatform: () async {
+    // Hanya pilihan zoom dan path claude.exe (bukan rahasia). Gagal dibaca:
+    // pakai bawaan.
+    const kunciZoom = 'zoom_tampilan';
+    SharedPreferences? preferensi;
     try {
-      klien = await inisialisasiSupabase(config);
+      preferensi = await SharedPreferences.getInstance();
     } catch (_) {
-      // Detail galat sengaja tidak dicatat atau ditampilkan: bisa memuat nilai
-      // konfigurasi. Pengguna diarahkan memeriksa env/app.json.
-      galat = 'Gagal menyiapkan koneksi ke Supabase';
+      preferensi = null;
     }
-  }
-
-  runApp(ProviderScope(
-    overrides: [
-      if (klien != null) supabaseClientProvider.overrideWithValue(klien),
-      if (galat != null) galatBootstrapProvider.overrideWithValue(galat),
-    ],
-    child: const ZyStockApp(),
-  ));
-}
+    return [
+      zoomAwalProvider.overrideWithValue(
+        preferensi?.getDouble(kunciZoom) ?? zoomBawaan,
+      ),
+      simpanZoomProvider.overrideWithValue(
+        (z) => preferensi?.setDouble(kunciZoom, z),
+      ),
+      pengaturanClaudeSumberProvider.overrideWithValue(
+        PengaturanClaude(preferensi),
+      ),
+      deteksiClaudeNyataProvider.overrideWithValue(DeteksiClaudeLive()),
+      // Antrean ke laptop dari HP (PUTUSAN Ikhsan 18 Des 2026).
+      permintaanLaptopRepositoryProvider.overrideWith(
+        permintaanLaptopUntukMode,
+      ),
+    ];
+  },
+);

@@ -7,7 +7,7 @@ import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../shell/perintah_service.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 
 /// Baris di atas chart Detail: kolom "Cari kode" + tombol "Buka", dan tab

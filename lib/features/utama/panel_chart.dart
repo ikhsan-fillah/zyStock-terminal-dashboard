@@ -16,9 +16,10 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../../core/watchlist/riwayat.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../watchlist/belum_ada_riwayat.dart';
 import '../watchlist/data_watchlist.dart';
+import '../../core/chart/zoom_chart.dart' show PengaturanZoom, zoomDetail;
 import 'chart/chart_harga.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
@@ -34,8 +35,33 @@ class PanelChart extends ConsumerWidget {
   const PanelChart({
     this.tinggiChart = tinggiChartUtama,
     this.denganBollinger = false,
+    this.denganZoom = false,
+    this.tombolAwalJudul,
+    this.selisihLebarPenuh = 0,
+    this.kodeTetap,
+    this.pengaturanZoom = zoomDetail,
+    this.denganSrFibo = true,
+    this.denganMacd = true,
     super.key,
   });
+
+  /// Kode tetap (tab IHSG: `^JKSE`). Null = saham terpilih.
+  final String? kodeTetap;
+
+  /// Chip dan batas zoom.
+  final PengaturanZoom pengaturanZoom;
+
+  /// Tombol S/R dan Fibo tersedia.
+  final bool denganSrFibo;
+
+  /// Tombol MACD tersedia.
+  final bool denganMacd;
+
+  /// Tombol di kiri judul saham (Detail: "< Watchlist").
+  final Widget? tombolAwalJudul;
+
+  /// Lebar plot yang hilang karena watchlist Detail terbuka (0 = tertutup).
+  final double selisihLebarPenuh;
 
   /// Tinggi area gambar chart.
   final double tinggiChart;
@@ -43,9 +69,13 @@ class PanelChart extends ConsumerWidget {
   /// Apakah Bollinger tersedia (Detail menyalakannya; Utama tidak).
   final bool denganBollinger;
 
+  /// Mode Detail (N3): chip 30H sampai 120H, zoom scroll, tombol S/R dan Fibo.
+  final bool denganZoom;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(sahamTerpilihProvider);
+    final terpilih = ref.watch(sahamTerpilihProvider);
+    final String kode = kodeTetap ?? terpilih;
     final bar = ref.watch(barUtamaProvider(kode));
     final segar = ref.watch(kesegaranProvider(kode));
     final nama = labelKode(kode);
@@ -57,10 +87,11 @@ class PanelChart extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (backfill)
-            _JudulSementara(nama: nama, teks: 'Riwayat harga belum cukup')
-          else
-            bar.when(
+          _BarisJudul(
+            tombolAwal: tombolAwalJudul,
+            judul: backfill
+            ? _JudulSementara(nama: nama, teks: 'Riwayat harga belum cukup')
+            : bar.when(
             loading: () => _JudulSementara(nama: nama, teks: 'Memuat harga…'),
             error: (_, _) => _JudulSementara(
               nama: nama,
@@ -73,6 +104,7 @@ class PanelChart extends ConsumerWidget {
               kesegaran: segar.value,
             ),
           ),
+          ),
           const SizedBox(height: 12),
           if (backfill)
             BelumAdaRiwayat(kode: kode)
@@ -81,9 +113,35 @@ class PanelChart extends ConsumerWidget {
               kode: kode,
               tinggi: tinggiChart,
               denganBollinger: denganBollinger,
+              denganZoom: denganZoom,
+              selisihLebarPenuh: selisihLebarPenuh,
+              pengaturanZoom: pengaturanZoom,
+              denganSrFibo: denganSrFibo,
+              denganMacd: denganMacd,
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Baris judul: [tombolAwal] (bila ada) di kiri, lalu [judul].
+class _BarisJudul extends StatelessWidget {
+  const _BarisJudul({required this.judul, this.tombolAwal});
+
+  final Widget judul;
+  final Widget? tombolAwal;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tombolAwal == null) return judul;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tombolAwal!,
+        const SizedBox(width: 10),
+        Expanded(child: judul),
+      ],
     );
   }
 }
@@ -157,43 +215,51 @@ class JudulHarga extends StatelessWidget {
       container: true,
       label: '$nama, harga $harga, ${arah.kata}${besaran == null ? '' : ' $besaran'}',
       excludeSemantics: true,
-      child: Column(
+      // Satu baris: judul dan harga di kiri, kesegaran dan sumber di sudut
+      // kanan atas (Ikhsan 23 Nov: jangan dua baris).
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 14,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(nama, style: ZyText.kodeBesar),
-              Text(harga, style: ZyText.hargaBesar),
-              ZyChangeText(
-                arah: arah,
-                besaran: besaran,
-                gaya: ZyText.angkaKunci,
-              ),
-              Text(infoOhlc, style: ZyText.catatan),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (status != null)
-                ZyStatusTag(
-                  status,
-                  label: labelTagHarga(
-                    status,
-                    hariTertinggal: kesegaran?.hariBursaTertinggal,
-                  ),
+          Expanded(
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(nama, style: ZyText.kodeBesar),
+                Text(harga, style: ZyText.hargaBesar),
+                ZyChangeText(
+                  arah: arah,
+                  besaran: besaran,
+                  gaya: ZyText.angkaKunci,
                 ),
-              Text(
-                '${_kapital(terakhir?.source)} · ${formatTanggal(terakhir?.tradeDate)} · EOD',
-                style: ZyText.catatan,
-              ),
-            ],
+                Text(infoOhlc, style: ZyText.catatan),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (status != null) ...[
+                  ZyStatusTag(
+                    status,
+                    label: labelTagHarga(
+                      status,
+                      hariTertinggal: kesegaran?.hariBursaTertinggal,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Text(
+                  '${_kapital(terakhir?.source)} · '
+                  '${formatTanggal(terakhir?.tradeDate)} · EOD',
+                  style: ZyText.catatan,
+                ),
+              ],
+            ),
           ),
         ],
       ),

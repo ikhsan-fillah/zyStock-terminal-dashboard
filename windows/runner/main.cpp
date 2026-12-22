@@ -26,9 +26,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
-  // zyStock: ukuran awal 1440x900, minimum 1100x700 (piksel logis, skala 100%).
+  // zyStock: ukuran awal 1440x900, minimum 1280x700 (piksel logis, skala 100%).
+  // Lebar minimum 1280 diputuskan Ikhsan 22 Nov 2026 (K9, ikut rekomendasi).
   Win32Window::Size size(1440, 900);
-  window.SetMinimumSize(Win32Window::Size(1100, 700));
+  window.SetMinimumSize(Win32Window::Size(1280, 700));
   if (!window.Create(L"zyStock", origin, size)) {
     return EXIT_FAILURE;
   }

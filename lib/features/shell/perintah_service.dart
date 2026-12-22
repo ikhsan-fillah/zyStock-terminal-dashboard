@@ -4,7 +4,7 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/perintah/perintah.dart';
 import '../../data/repositories/providers.dart';
 import 'rute.dart';
-import 'saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 
 /// Hasil menjalankan satu perintah dari bar perintah.
 sealed class HasilPerintah {
@@ -50,8 +50,13 @@ class PerintahService {
         return const PerintahBerhasil(null);
       case PerintahSalah(:final pesan):
         return PerintahGagal(pesan);
+      case BukaTeknikal():
+        // Teknikal berisi DATA CONTOH: saham terpilih tidak diubah.
+        return const PerintahBerhasil(rutTeknikal);
       case PilihSaham(:final kode):
-        return _buka(kode, rutUtama);
+        // Utama tidak lagi tujuan perintah (N11): saham ke Detail, IHSG ke
+        // tab IHSG.
+        return _buka(kode, kode == kodeIhsgYahoo ? rutIhsg : rutDetail);
       case BukaHalaman(:final halaman, :final kode):
         // IHSG indeks, bukan saham: tidak punya halaman Detail (21 Nov 2026).
         if (halaman == HalamanPerintah.detail && kode == kodeIhsgYahoo) {

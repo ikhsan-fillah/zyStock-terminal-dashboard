@@ -2,15 +2,17 @@ import 'dart:ui' show Color;
 
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/perubahan.dart';
-import '../../../core/ml/rekam_jejak.dart';
 import '../../../data/models/ml_prediction.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../chart/tooltip_chart.dart' show teksPerubahan;
 
-/// Peringatan wajib di panel ML (kontrak: sinyal selalu disertai base rate
-/// dan label ini).
-const String teksBukanSaran = 'Bukan saran investasi.';
+export '../../../core/ml/teks_ml.dart';
+
+/// Pengisi panel ML saat riwayat sudah cukup tetapi prediksi belum ada.
+const String teksMenungguPrediksi =
+    'Prediksi muncul setelah proses harian pukul 20.00 WIB. Hanya untuk saham '
+    'di watchlist aktif. Aplikasi tidak menebak angkanya.';
 
 /// Definisi "menang" untuk kolom "Hasil 10H". USULAN (Q9, belum dijawab
 /// Ikhsan): aplikasi tidak menghitung ulang, ia membaca kolom `outcome_win`
@@ -120,29 +122,4 @@ HasilSepuluhHari hasil10H(MlPrediction p) {
     arah,
     persen == null ? null : teksPerubahan(arah, persen),
   );
-}
-
-/// Kalimat rekam jejak untuk [ZyHonestWarning]. Jumlah dihitung dari data,
-/// tidak pernah ditulis tetap. N = 0: "-".
-String teksRekamJejak(RekamJejak r) {
-  if (r.kosong) {
-    return 'Rekam jejak live: $teksKosong. Belum ada prediksi yang selesai '
-        '(hasil nyata baru terisi setelah hari ke-10).';
-  }
-  final i = r.interval!;
-  final a = formatDesimal(i.bawah * 100, 0);
-  final b = formatDesimal(i.atas * 100, 0);
-  final dasar = 'Rekam jejak live: ${formatInt(r.menang)} dari '
-      '${formatInt(r.selesai)} (${formatDesimal(r.persen, 1)}%). '
-      'Interval 95% sekitar $a–$b%';
-  final sedikit = r.terlaluSedikit
-      ? ' Jumlahnya terlalu sedikit (kurang dari $ambangSampelKecil).'
-      : '';
-  if (r.intervalMencakup(0.5)) {
-    return '$dasar, jadi belum bisa disimpulkan model ini lebih baik dari '
-        'tebakan.$sedikit';
-  }
-  return '$dasar, tidak mencakup 50%. Itu belum cukup untuk menyimpulkan: '
-      'sampel kecil, antarprediksi tidak saling bebas, dan biaya ikut '
-      'menentukan.$sedikit';
 }
