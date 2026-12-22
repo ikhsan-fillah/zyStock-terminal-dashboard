@@ -138,6 +138,23 @@ final penjagaJamProvider = Provider<void>((ref) {
   ref.onDispose(pewaktu.cancel);
 });
 
+/// Mengingat apakah saluran Realtime sempat terputus: perubahan selama
+/// terputus tidak dikirim ulang, jadi sesudahnya data harus dibaca ulang.
+class PemantauSaluran {
+  bool _terputus = false;
+
+  /// True bila [status] berarti baru tersambung lagi sesudah terputus.
+  bool tersambungLagi(RealtimeSubscribeStatus status) {
+    if (status != RealtimeSubscribeStatus.subscribed) {
+      _terputus = true;
+      return false;
+    }
+    final ya = _terputus;
+    _terputus = false;
+    return ya;
+  }
+}
+
 /// Berlangganan perubahan database dan membaca ulang provider yang terkena.
 /// Mode sample tidak melakukan apa pun.
 final pembaruLiveProvider = Provider<void>((ref) {
@@ -169,7 +186,11 @@ final pembaruLiveProvider = Provider<void>((ref) {
       callback: (_) => jadwalkan(s),
     );
   }
-  saluran.subscribe();
+  final pemantau = PemantauSaluran();
+  saluran.subscribe((status, _) {
+    if (!ref.mounted || !pemantau.tersambungLagi(status)) return;
+    daftarSumberPembaruan.forEach(jadwalkan);
+  });
 
   // Cadangan berita: bandingkan waktu ambil terbaru; baca ulang hanya bila
   // berubah.
