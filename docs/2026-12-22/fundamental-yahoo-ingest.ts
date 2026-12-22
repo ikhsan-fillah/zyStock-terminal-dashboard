@@ -183,17 +183,31 @@ Deno.serve(async (req) => {
     lengkap: ok.filter((h) => h.snapshot.kualitas === 'lengkap').length,
     pbv_bisa: ok.filter((h) => h.snapshot.nilai_buku_per_saham != null).length,
   };
+  // PENGAMAN (22 Des 2026): baris bersumber Stockbit tidak pernah ditimpa. Yahoo hanya mengisi (ticker, periode) yang belum ada
+  // atau yang sumbernya sudah Yahoo. Baris Stockbit yang dilewati dihitung di laporan.
+  const tk = ok.map((h) => h.t);
+  const { data: sbSnap, error: e1 } = await db.from('fundamental_snapshot').select('ticker,periode_kode').eq('source', 'stockbit-keystats').in('ticker', tk);
+  if (e1) return json({ error: `cek snapshot stockbit: ${e1.message}`, ...ringkas }, 500);
+  const { data: sbKuar, error: e2 } = await db.from('fundamental_kuartal').select('ticker,periode_kode').eq('source', 'stockbit-keystats').in('ticker', tk);
+  if (e2) return json({ error: `cek kuartal stockbit: ${e2.message}`, ...ringkas }, 500);
+  const kunciSnap = new Set((sbSnap ?? []).map((r: any) => `${r.ticker}|${r.periode_kode}`));
+  const kunciKuar = new Set((sbKuar ?? []).map((r: any) => `${r.ticker}|${r.periode_kode}`));
+  const snapTulis = ok.map((h) => h.snapshot).filter((r: any) => !kunciSnap.has(`${r.ticker}|${r.periode_kode}`));
+  const kuartalSemua = ok.flatMap((h) => h.kuartal);
+  const kuartal = kuartalSemua.filter((r: any) => !kunciKuar.has(`${r.ticker}|${r.periode_kode}`));
+  const dilewati = {
+    snapshot_stockbit: ok.length - snapTulis.length, kuartal_stockbit: kuartalSemua.length - kuartal.length,
+  };
   if (b.dry_run === true) {
-    return json({ dry_run: true, ...ringkas, contoh: ok.slice(0, b.contoh ?? 5).map((h) => ({ ...h, kuartal: h.kuartal.slice(-2) })), semua: b.semua ? ok.map((h) => h.snapshot) : undefined });
+    return json({ dry_run: true, ...ringkas, dilewati, contoh: ok.slice(0, b.contoh ?? 5).map((h) => ({ ...h, kuartal: h.kuartal.slice(-2) })), semua: b.semua ? ok.map((h) => h.snapshot) : undefined });
   }
-  for (let i = 0; i < ok.length; i += 50) {
-    const { error } = await db.from('fundamental_snapshot').upsert(ok.slice(i, i + 50).map((h) => h.snapshot), { onConflict: 'ticker,periode_kode' });
+  for (let i = 0; i < snapTulis.length; i += 50) {
+    const { error } = await db.from('fundamental_snapshot').upsert(snapTulis.slice(i, i + 50), { onConflict: 'ticker,periode_kode' });
     if (error) return json({ error: `snapshot: ${error.message}`, ...ringkas }, 500);
   }
-  const kuartal = ok.flatMap((h) => h.kuartal);
   for (let i = 0; i < kuartal.length; i += 200) {
     const { error } = await db.from('fundamental_kuartal').upsert(kuartal.slice(i, i + 200), { onConflict: 'ticker,periode_kode' });
     if (error) return json({ error: `kuartal: ${error.message}`, ...ringkas }, 500);
   }
-  return json({ status: 'tertulis', ...ringkas, n_kuartal: kuartal.length });
+  return json({ status: 'tertulis', ...ringkas, dilewati, n_snapshot: snapTulis.length, n_kuartal: kuartal.length });
 });
