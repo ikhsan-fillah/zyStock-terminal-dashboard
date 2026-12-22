@@ -1,9 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:zystock/features/shell/bingkai_jendela.dart';
 import 'package:zystock/features/shell/logo_zystock.dart';
 
+class _JendelaTiruan extends Fake implements Window {
+  @override
+  bool isVisible = false;
+
+  @override
+  TitleBarStyle titleBarStyle = TitleBarStyle.normal;
+}
+
 void main() {
+  test('bilah bawaan: jendela yang belum tampil tidak diubah', () {
+    // Mengubah bilah sebelum runner menampilkan jendela membuat jendelanya
+    // tidak pernah tampil atau tinggal putih.
+    final jendela = _JendelaTiruan();
+    expect(sembunyikanBilah(jendela), isFalse);
+    expect(jendela.titleBarStyle, TitleBarStyle.normal);
+
+    jendela.isVisible = true;
+    expect(sembunyikanBilah(jendela), isTrue);
+    expect(jendela.titleBarStyle, TitleBarStyle.hidden);
+  });
+
+  test('bilah bawaan: jendela belum ditemukan, coba lagi', () {
+    expect(sembunyikanBilah(null), isFalse);
+  });
+
   testWidgets('tanpa bingkai, penanda tidak ada (tes dan HP)', (tester) async {
     BingkaiJendelaScope? ditemukan = BingkaiJendelaScope(
       barShellAda: ValueNotifier(false),

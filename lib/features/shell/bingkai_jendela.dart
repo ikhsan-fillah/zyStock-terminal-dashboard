@@ -24,6 +24,19 @@ Timer? ulangiSampaiBerhasil(bool Function() coba) {
   });
 }
 
+/// Menyembunyikan bilah judul bawaan [jendela]. Mengembalikan true bila sudah
+/// tersembunyi.
+///
+/// Jendela yang belum tampil tidak diubah. Runner menampilkan jendela setelah
+/// frame pertama tergambar (`flutter_window.cpp`); mengubah ukuran area klien
+/// sebelum itu membuat jendela tidak pernah tampil atau tinggal putih sampai
+/// di-minimize lalu dibuka lagi.
+bool sembunyikanBilah(Window? jendela) {
+  if (jendela == null || !jendela.isVisible) return false;
+  jendela.titleBarStyle = TitleBarStyle.hidden;
+  return jendela.titleBarStyle == TitleBarStyle.hidden;
+}
+
 /// Penanda bahwa app berjalan dalam [BingkaiJendelaZy] (bilah judul bawaan
 /// Windows dimatikan). Bar perintah memakainya untuk menggabungkan diri
 /// dengan bilah judul (opsi B, PUTUSAN Ikhsan 21 Des 2026) dan memberi tahu
@@ -74,21 +87,17 @@ class _BingkaiJendelaZyState extends State<BingkaiJendelaZy> {
   @override
   void initState() {
     super.initState();
-    // Bilah bawaan dimatikan setelah frame pertama supaya tidak ada dua bilah
-    // judul. Di Windows, getCurrent() hanya menemukan jendela yang sedang
-    // aktif (GetActiveWindow). Kalau app tidak aktif saat itu (mis. pengguna
-    // mengklik jendela lain selagi app dimuat), coba lagi sampai berhasil.
+    // Bilah bawaan dimatikan setelah jendela tampil, supaya tidak ada dua
+    // bilah judul. Di Windows, getCurrent() hanya menemukan jendela yang sedang
+    // aktif (GetActiveWindow). Kalau jendela belum tampil atau app tidak aktif
+    // (mis. pengguna mengklik jendela lain selagi app dimuat), coba lagi sampai
+    // berhasil.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _cobaBilah = ulangiSampaiBerhasil(_sembunyikanBilahBawaan);
+      _cobaBilah = ulangiSampaiBerhasil(
+        () => sembunyikanBilah(WindowManager.instance.getCurrent()),
+      );
     });
-  }
-
-  bool _sembunyikanBilahBawaan() {
-    final jendela = WindowManager.instance.getCurrent();
-    if (jendela == null) return false;
-    jendela.titleBarStyle = TitleBarStyle.hidden;
-    return jendela.titleBarStyle == TitleBarStyle.hidden;
   }
 
   @override
