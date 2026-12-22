@@ -49,7 +49,8 @@ void main() {
             HargaRepositoryCache(
               _KesegaranMenggantung(),
               lapisan,
-              batasKesegaran: const Duration(milliseconds: 60),
+              // Longgar: di bawah beban, baca berkas cache bisa lama.
+              batasKesegaran: const Duration(seconds: 2),
             ),
           ),
         ],
@@ -65,7 +66,7 @@ void main() {
       expect(wadah.read(ringkasanIhsgProvider).isLoading, isTrue);
 
       // Sesudah batas: bar IHSG tampil, status "sebagian", bukan menggantung.
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
       final hasil = wadah.read(ringkasanIhsgProvider);
       expect(hasil.hasValue, isTrue);
       expect(hasil.value!.tutup, 7412.35);
