@@ -39,6 +39,8 @@ Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
 Batasan penting: saham baru hanya di-ingest 1 bulan per hari. Sebelum prediksi muncul, riwayat harus diisi (kira-kira 2 tahun lebih
 aman) lewat mode `ingest` pada `market-ml` (`range: "5y"`). Aplikasi harus menangani keadaan "belum ada prediksi" untuk saham baru.
 
+Update 22 Des 2026: saham baru kini diisi riwayatnya otomatis (bagian 13), jadi app tidak lagi menolak kode yang belum punya bar.
+
 ## 3. `ml_prediction` (prediksi harian model produksi)
 
 Policy: pemilik saja. Kunci unik: `(user_id, ticker, trade_date, model_version)`. Diisi cron 13:00 UTC (20:00 WIB) hari kerja.
@@ -171,6 +173,16 @@ Kolom: `swing_id` (uuid, PK, FK ke `swing_analisa.id`), `user_id` (uuid), `ticke
 App membaca semua kolom kecuali `user_id`. RLS: `authenticated` hanya `select` baris milik sendiri; `anon` tanpa akses.
 
 Batasan: dihitung dari bar harian, jadi urutan harga dalam satu hari tidak diketahui (`ambigu`). Status dihitung dari level tersimpan, bukan level yang disesuaikan di app. Analisa tanpa baris tampil "Belum dievaluasi".
+
+## 13. `backfill_saham` (antrean backfill otomatis, baca-saja)
+
+Sumber: `zyStock-machine-learning/sql/022_backfill_saham_baru.sql` (diterapkan Ikhsan 22 Des 2026). Job pg_cron `sapu-backfill-saham` (tiap 2 menit) mengambil riwayat 5 tahun untuk saham watchlist aktif yang barnya kurang dari 60 atau bar terakhirnya lebih tua dari 30 hari. Tiap saham dicoba paling banyak 3 kali, berjarak minimal 30 menit. Menonaktifkan lalu menambah lagi mengulang hitungan.
+
+Kolom: `ticker` (text, PK, 4 huruf besar), `percobaan` (integer, 0 sampai 3), `terakhir` (timestamptz, waktu percobaan terakhir).
+
+App membaca semua kolom. RLS: `authenticated` hanya `select`; tidak ada hak tulis, jadi app tidak menulis tabel ini (aturan b tidak berubah). Baris dibuang oleh fungsi sapu bila saham tidak aktif lagi atau riwayatnya sudah cukup, jadi saham tanpa baris berarti "belum pernah dicoba" atau "sudah selesai" (bedakan dengan jumlah bar).
+
+Tampilan (dari `percobaan` dan jumlah bar): `percobaan` < 3 atau belum ada baris dengan bar < 60 = menunggu data; `percobaan` = 3 dan bar = 0 = tidak ada data di Yahoo; `percobaan` = 3 dan bar 1 sampai 59 = riwayat pendek.
 
 ## Hal yang belum diputuskan
 
