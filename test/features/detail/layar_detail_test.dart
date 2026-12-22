@@ -429,7 +429,7 @@ void main() {
       expect(buka, closeTo(90 * 764 / 1026, 8));
     });
 
-    testWidgets('tambah ditolak untuk kode tanpa data', (tester) async {
+    testWidgets('kode tanpa data diterima dan langsung dipilih', (tester) async {
       await _bukaDetail(tester);
       await tester.tap(find.text('+ Tambah'));
       await tester.pumpAndSettle();
@@ -441,7 +441,12 @@ void main() {
       );
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      expect(find.textContaining('ZZZZ belum ada datanya'), findsOneWidget);
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(LayarDetail)),
+      );
+      expect(wadah.read(sahamTerpilihProvider), 'ZZZZ');
+      expect(find.textContaining('belum ada datanya'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 
