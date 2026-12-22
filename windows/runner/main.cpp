@@ -3,10 +3,19 @@
 #include <windows.h>
 
 #include "flutter_window.h"
+#include "satu_aplikasi.h"
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+#ifndef _DEBUG
+  // zyStock: satu app saja. Build debug dilewati supaya `flutter run` tetap
+  // bisa dipakai selagi app harian terbuka.
+  if (satu_aplikasi::SudahBerjalan()) {
+    return EXIT_SUCCESS;
+  }
+#endif
+
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
