@@ -80,7 +80,7 @@ final statusBrokerProvider = Provider<StatusSumberAsync>((ref) {
       tanggal: info.data?.tanggal,
       hariTertinggal: info.hariTertinggal,
       kata: info.keadaan == KeadaanBroker.bukanWatchlist
-          ? (info.indeks ? 'tidak berlaku' : 'bukan watchlist')
+          ? (info.indeks ? 'tidak berlaku' : 'bukan watchlist broker')
           : null,
     );
   });

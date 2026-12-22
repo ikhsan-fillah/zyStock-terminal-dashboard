@@ -1,12 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/models/watchlist_item.dart';
 import 'package:zystock/data/repositories/watchlist_galat.dart';
 import 'package:zystock/data/repositories/watchlist_repository.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
 import 'package:zystock/features/watchlist/tambah_watchlist.dart';
-
-import '../shell/fake_harga.dart';
 
 /// Repositori tiruan yang mencatat penulisan dan bisa dipaksa gagal.
 class _WatchlistTiruan extends WatchlistRepositoryContoh {
@@ -29,7 +26,6 @@ Future<HasilTambah> _coba(
     tambahKeWatchlist(
       masukan,
       aktif: aktif ?? await wl.baca(),
-      harga: const HargaTiruan(),
       watchlist: wl,
     );
 
@@ -59,21 +55,12 @@ void main() {
       expect(wl.jumlahTambah, 0);
     });
 
-    test('d. tidak punya data harga: pesanTidakAdaData, tidak menulis',
-        () async {
+    test('kode tanpa bar harga DITERIMA (riwayat diambil otomatis)', () async {
       final wl = _WatchlistTiruan();
-      expect(
-        _pesan(await _coba('ZZZZ', wl)),
-        'ZZZZ belum ada datanya di zyStock (harus ada dari Yahoo).',
-      );
-      expect(wl.jumlahTambah, 0);
-    });
-
-    test('urutan: sudah ada didahulukan atas cek data harga', () async {
-      final wl = _WatchlistTiruan();
-      await wl.tambah('ZZZZ');
-      wl.jumlahTambah = 0;
-      expect(_pesan(await _coba('ZZZZ', wl)), 'ZZZZ sudah ada di watchlist.');
+      final hasil = await _coba('zzzz', wl);
+      expect((hasil as TambahBerhasil).kode, 'ZZZZ');
+      expect(wl.jumlahTambah, 1);
+      expect((await wl.baca()).map((e) => e.ticker), contains('ZZZZ'));
     });
 
     test('e. lolos: menulis sekali dan melapor berhasil', () async {
@@ -111,12 +98,6 @@ void main() {
       );
     });
 
-    test('galat harga (jaringan) dilempar, tidak menulis', () async {
-      final wl = _WatchlistTiruan();
-      await expectLater(_coba('ERRR', wl), throwsA(isA<StateError>()));
-      expect(wl.jumlahTambah, 0);
-    });
-
     test('pesanGalatTulis memberi pesan Indonesia untuk galat apa pun', () {
       expect(
         pesanGalatTulis(const WatchlistGalat('Pesan khusus.')),
@@ -141,47 +122,7 @@ void main() {
     });
   });
 
-  group('syaratRiwayatCukup (Detail, N4)', () {
-    test('kode backfill (BARU, 12 bar) ditolak dan tidak menulis', () async {
-      final wl = _WatchlistTiruan();
-      final h = await tambahKeWatchlist(
-        'BARU',
-        aktif: await wl.baca(),
-        harga: const HargaTiruan(),
-        watchlist: wl,
-        syaratRiwayatCukup: true,
-      );
-      expect(h, isA<TambahDitolak>());
-      expect(_pesan(h), pesanRiwayatBelumCukup('BARU'));
-      expect(wl.jumlahTambah, 0);
-    });
-
-    test('kode tanpa data ditolak dengan pesan tidak ada data', () async {
-      final wl = _WatchlistTiruan();
-      final h = await tambahKeWatchlist(
-        'ZZZZ',
-        aktif: await wl.baca(),
-        harga: const HargaTiruan(),
-        watchlist: wl,
-        syaratRiwayatCukup: true,
-      );
-      expect(_pesan(h), pesanTidakAdaData('ZZZZ'));
-      expect(wl.jumlahTambah, 0);
-    });
-
-    test('kode dengan riwayat cukup tetap ditambahkan', () async {
-      final wl = _WatchlistTiruan();
-      final h = await tambahKeWatchlist(
-        'TLKM',
-        aktif: await wl.baca(),
-        harga: const HargaTiruan(),
-        watchlist: wl,
-        syaratRiwayatCukup: true,
-      );
-      expect(h, isA<TambahBerhasil>());
-      expect(wl.jumlahTambah, 1);
-    });
-
+  group('ubahBroker (contoh)', () {
     test('ubahBroker mengubah penanda di repositori contoh', () async {
       final wl = _WatchlistTiruan();
       await wl.ubahBroker('BBCA', nilai: true);

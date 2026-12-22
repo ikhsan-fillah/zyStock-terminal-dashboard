@@ -126,7 +126,6 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: FormTambahWatchlist(
-                syaratRiwayatCukup: true,
                 onSelesai: () {
                   ref.invalidate(universeMentahProvider);
                   setState(() => _formTerbuka = false);
