@@ -130,17 +130,21 @@ Sebelum 24 Nov 2026 kolom `source` berisi 100+ nama media dari Google News; selu
 Berkas migrasinya tidak ditemukan di salinan lokal repo `zyStock-machine-learning` (25 Nov 2026).
 
 RLS: satu policy `select` untuk role `authenticated`; tanpa hak tulis untuk `authenticated` dan `anon`. Penulisan oleh Edge Function
-`fundamental-ingest` (service role). **Tabel masih kosong** sampai prosedur Stockbit berjalan. Cakupan: saham `watchlist` aktif dengan
-`broker_collect = true`; saham lain tidak punya baris.
+`fundamental-ingest` (service role, Stockbit) dan `fundamental-yahoo-ingest` (service role, cron Senin-Jumat 20.25 WIB).
+Cakupan: saham `watchlist` aktif dengan `broker_collect = true` dari Stockbit; saham aktif lain dari Yahoo (PUTUSAN 22 Des 2026,
+hanya `fundamental_snapshot` dan `fundamental_kuartal`; kode dan catatannya `docs/2026-12-22/fundamental-yahoo.md`).
 
 Makna nilai: `null` = tidak ada data (ditulis "-"), bukan 0. Persentase berupa pecahan 0-1. Rupiah penuh. `numeric` dan `bigint`
 bisa datang dari API sebagai angka atau teks.
 
 `fundamental_snapshot`, kunci `(ticker, periode_kode)`: `ticker` (text, wajib), `periode_kode` (text, wajib, mis. `2026-Q3`), `periode_label` (text),
 `eps_ttm` (numeric), `nilai_buku_per_saham` (numeric), `dividen_ttm` (numeric), `saham_beredar` (numeric, lembar), `roe_ttm` (numeric),
-`free_float` (numeric), `der` (numeric), `dividen_ex_date` (date), `kualitas` (text: `lengkap` atau `sebagian`), `source` (text: `stockbit-keystats`),
-`captured_at` (timestamptz). Baris dengan `source` null bukan baris Stockbit: app menyaringnya di kueri (PUTUSAN 25 Nov 2026).
-**Tidak dibaca app** (disediakan untuk lapisan Yahoo tahap 2): `per_ttm`, `pbv`, `market_cap`, `dividen_yield`, `harga_source`, `harga_captured_at`.
+`free_float` (numeric), `der` (numeric), `dividen_ex_date` (date), `kualitas` (text: `lengkap` atau `sebagian`),
+`source` (text: `stockbit-keystats`, `yahoo-timeseries`, atau `yahoo-timeseries-kurs`), `captured_at` (timestamptz).
+Baris dengan `source` null disaring di kueri (PUTUSAN 25 Nov 2026). App memakai baris Stockbit periode terbaru; kalau tidak
+ada, baris Yahoo periode terbaru. Sumber berawalan `yahoo` ditandai "perkiraan". Yahoo tidak mengisi `periode_label` dan
+`free_float`; `yahoo-timeseries-kurs` (laporan USD) mengosongkan `eps_ttm` dan tidak punya baris kuartal.
+**Tidak dibaca app** (tidak diisi Stockbit maupun Yahoo): `per_ttm`, `pbv`, `market_cap`, `dividen_yield`, `harga_source`, `harga_captured_at`.
 
 `fundamental_kuartal`, kunci `(ticker, periode_kode)`: `ticker`, `periode_kode` (text, wajib), `laba_bersih` (numeric), `pendapatan` (numeric),
 `kualitas` (text, wajib), `source` (text, wajib), `captured_at` (timestamptz, wajib). Angka dari terminal sudah dibulatkan.

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_button.dart';
@@ -41,9 +42,10 @@ abstract final class UkuranFundamental {
   static const double lebarKepemilikan = 440;
 }
 
-/// Halaman Fundamental. Chip berisi saham ber-B dan mengubah saham terpilih
-/// global (sama seperti Analisa swing). Bila saham terpilih bukan ber-B, yang
-/// ditampilkan chip pertama.
+/// Halaman Fundamental. Menampilkan saham terpilih global (PUTUSAN Ikhsan
+/// 22 Des 2026, menggantikan "hanya ber-B" 25 Nov). Chip berisi saham ber-B,
+/// ditambah saham terpilih bila bukan ber-B. Bila yang terpilih IHSG (bukan
+/// saham), yang ditampilkan chip pertama.
 class LayarFundamental extends ConsumerWidget {
   /// Membuat layar.
   const LayarFundamental({super.key});
@@ -55,9 +57,10 @@ class LayarFundamental extends ConsumerWidget {
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
     const j = UkuranFundamental.jarak;
 
-    final kode = daftar.value == null || daftar.value!.isEmpty
-        ? null
-        : (daftar.value!.contains(terpilih) ? terpilih : daftar.value!.first);
+    final berB = daftar.value ?? const <String>[];
+    final adaSaham = terpilih != kodeIhsgYahoo;
+    final chip = [...berB, if (adaSaham && !berB.contains(terpilih)) terpilih];
+    final kode = adaSaham ? terpilih : berB.firstOrNull;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(j),
@@ -72,7 +75,7 @@ class LayarFundamental extends ConsumerWidget {
                   spacing: 4,
                   runSpacing: 4,
                   children: [
-                    for (final k in daftar.value ?? const <String>[])
+                    for (final k in chip)
                       ZyButton(
                         key: ValueKey('chip-fund-$k'),
                         label: k,
@@ -98,8 +101,8 @@ class LayarFundamental extends ConsumerWidget {
                 ? const ZyEmptyState(
                     judul: 'Belum ada saham bertanda B',
                     penjelasan:
-                        'Tandai saham lewat tombol B di watchlist Detail '
-                        'saham. Tab ini hanya untuk saham yang ditandai B.',
+                        'Pilih saham di Detail saham lalu tekan "Lihat '
+                        'lengkap", atau tandai saham lewat tombol B.',
                     status: FreshnessStatus.kosong,
                   )
                 : _Isi(kode),

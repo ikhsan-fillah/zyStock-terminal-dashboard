@@ -109,13 +109,17 @@ class TampilanFundamental {
         aktif: aktif,
         adaBaris: s != null,
         kualitas: s?.kualitas,
-        kolomInti: [
-          s?.epsTtm,
-          s?.nilaiBukuPerSaham,
-          s?.sahamBeredar,
-          s?.freeFloat,
-          s?.roeTtm,
-        ],
+        // Yahoo tidak punya free float, dan EPS laporan USD sengaja kosong:
+        // kelengkapan baris Yahoo mengikuti `kualitas` dari server.
+        kolomInti: s?.perkiraan ?? false
+            ? const []
+            : [
+                s?.epsTtm,
+                s?.nilaiBukuPerSaham,
+                s?.sahamBeredar,
+                s?.freeFloat,
+                s?.roeTtm,
+              ],
         diambil: s?.capturedAt,
         sekarang: sekarang,
       ),
@@ -150,7 +154,5 @@ class TampilanFundamental {
 
   /// Tidak ada baris apa pun.
   bool get tanpaData =>
-      data.snapshot == null &&
-      data.kuartal.isEmpty &&
-      data.kepemilikan == null;
+      data.snapshot == null && data.kuartal.isEmpty && data.kepemilikan == null;
 }

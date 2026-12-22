@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/fundamental/fundamental_calc.dart';
 import '../../core/fundamental/fundamental_format.dart';
+import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/fundamental_models.dart';
 import '../../ui/komponen/zy_panel.dart';
@@ -12,51 +14,61 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'panel_status_fundamental.dart';
 
-/// Satu KPI: label, nilai, dan satu baris definisi.
-typedef Kpi = ({String label, String nilai, String ket});
+/// Satu KPI: label, nilai, satu baris definisi, dan apakah angkanya perkiraan.
+typedef Kpi = ({String label, String nilai, String ket, bool perkiraan});
 
 /// Enam KPI dari [snapshot] dan [harga]. Data tidak ada ditulis "-".
 List<Kpi> susunKpi(FundamentalSnapshot? snapshot, HargaAcuan? harga) {
   final s = snapshot;
   final close = harga?.close;
   final eps = s?.epsTtm;
+  final yahoo = s?.perkiraan ?? false;
+  final kurs = s?.source == sumberYahooKurs;
+  // Tag hanya untuk angka yang ada; "-" bukan perkiraan.
+  Kpi kpi(String label, String nilai, String ket) => (
+    label: label,
+    nilai: nilai,
+    ket: ket,
+    perkiraan: yahoo && nilai != teksKosong,
+  );
   return [
-    (
-      label: 'PER (TTM)',
-      nilai: teksRasio(hitungPer(close, eps)),
-      ket: eps != null && eps < 0
+    kpi(
+      'PER (TTM)',
+      teksRasio(hitungPer(close, eps)),
+      kurs && eps == null
+          ? 'laporan USD: EPS dikosongkan'
+          : eps != null && eps < 0
           ? 'laba 12 bulan negatif'
           : (eps == 0 ? 'EPS tidak positif' : 'harga ÷ EPS 12 bulan'),
     ),
-    (
-      label: 'PBV',
-      nilai: teksRasio(hitungPbv(close, s?.nilaiBukuPerSaham)),
-      ket: 'harga ÷ nilai buku',
+    kpi(
+      'PBV',
+      teksRasio(hitungPbv(close, s?.nilaiBukuPerSaham)),
+      kurs ? 'harga ÷ nilai buku · dikonversi kurs' : 'harga ÷ nilai buku',
     ),
-    (
-      label: 'ROE (TTM)',
-      nilai: teksPersenPecahan(s?.roeTtm),
-      ket: 'laba 12 bulan ÷ ekuitas',
+    kpi('ROE (TTM)', teksPersenPecahan(s?.roeTtm), 'laba 12 bulan ÷ ekuitas'),
+    kpi(
+      'Kapitalisasi',
+      teksKapitalisasi(hitungKapitalisasi(close, s?.sahamBeredar)),
+      'harga × saham beredar',
     ),
-    (
-      label: 'Kapitalisasi',
-      nilai: teksKapitalisasi(hitungKapitalisasi(close, s?.sahamBeredar)),
-      ket: 'harga × saham beredar',
+    kpi(
+      'Free float',
+      teksPersenPecahan(s?.freeFloat),
+      yahoo ? 'tidak tersedia dari Yahoo' : 'acuan Keystats',
     ),
-    (
-      label: 'Free float',
-      nilai: teksPersenPecahan(s?.freeFloat),
-      ket: 'acuan Keystats',
-    ),
-    (
-      label: 'Dividend yield',
-      nilai: teksPersenPecahan(hitungYield(close, s?.dividenTtm)),
-      ket: s?.dividenExDate == null
+    kpi(
+      'Dividend yield',
+      teksPersenPecahan(hitungYield(close, s?.dividenTtm)),
+      s?.dividenExDate == null
           ? 'dividen 12 bulan'
           : 'dividen 12 bulan · ex ${formatTanggal(s!.dividenExDate)}',
     ),
   ];
 }
+
+/// Tag "perkiraan" untuk angka dari Yahoo (teks, bukan warna saja).
+const Widget tagPerkiraan = ZyTag(ZyTagVarian.info, label: 'PERKIRAAN');
 
 /// Panel KPI. Saat kosong enam kotak tetap tampil berisi "-".
 class PanelKpi extends StatelessWidget {
@@ -80,8 +92,7 @@ class PanelKpi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tanpa =
-        status == FreshnessStatus.kosong ||
-        status == FreshnessStatus.dimatikan;
+        status == FreshnessStatus.kosong || status == FreshnessStatus.dimatikan;
     final acuan = tanpa
         ? '-'
         : harga == null
@@ -101,7 +112,8 @@ class PanelKpi extends StatelessWidget {
         children: [
           if (!tanpa && snapshot != null) ...[
             Text(
-              'TTM ${snapshot!.periodeLabel ?? snapshot!.periodeKode}',
+              'TTM · ${keteranganSumber(snapshot!.source, snapshot!.periodeKode, snapshot!.capturedAt)}',
+              key: const ValueKey('sumber-kpi'),
               style: ZyText.catatan,
             ),
             const SizedBox(width: 8),
@@ -140,7 +152,9 @@ class _Kotak extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: '${kpi.label}: ${kpi.nilai}. ${kpi.ket}',
+      label:
+          '${kpi.label}: ${kpi.nilai}${kpi.perkiraan ? ' perkiraan' : ''}. '
+          '${kpi.ket}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -156,11 +170,9 @@ class _Kotak extends StatelessWidget {
               softWrap: false,
               style: ZyText.hargaBesar.copyWith(fontSize: 20),
             ),
+            if (kpi.perkiraan) tagPerkiraan,
             const SizedBox(height: 2),
-            Text(
-              kpi.ket,
-              style: ZyText.catatan.copyWith(color: ZyColors.mute),
-            ),
+            Text(kpi.ket, style: ZyText.catatan.copyWith(color: ZyColors.mute)),
           ],
         ),
       ),

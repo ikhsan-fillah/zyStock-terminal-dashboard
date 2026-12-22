@@ -7,7 +7,7 @@ import '../../ui/komponen/zy_status_tag.dart';
 
 /// Teks bila saham tidak punya data fundamental sama sekali.
 const String pesanTanpaFundamental =
-    'Belum ada data fundamental. Tab ini hanya untuk saham yang ditandai B.';
+    'Belum ada data fundamental untuk saham ini. Ditulis -, bukan 0.';
 
 /// Panel Fundamental dengan lima status: dimatikan dan kosong mengganti isi
 /// (tanpa angka pengisi), basi diredupkan, sebagian dan segar tampil apa
@@ -59,8 +59,7 @@ class PanelStatusFundamental extends StatelessWidget {
           penjelasan: kosong,
         ),
         FreshnessStatus.basi => Opacity(opacity: 0.6, child: builder(context)),
-        FreshnessStatus.segar ||
-        FreshnessStatus.sebagian => builder(context),
+        FreshnessStatus.segar || FreshnessStatus.sebagian => builder(context),
       },
     );
   }

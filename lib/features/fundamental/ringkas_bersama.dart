@@ -19,8 +19,8 @@ import 'data_fundamental.dart';
 const double tinggiIsiRingkas = 374;
 
 /// Tombol "Lihat lengkap" ke tab atas Fundamental. Halaman itu memakai saham
-/// terpilih global, jadi sahamnya sama. Nonaktif untuk saham tanpa penanda B
-/// (PUTUSAN 25 Nov 2026).
+/// terpilih global, jadi sahamnya sama. Aktif untuk semua saham (PUTUSAN
+/// Ikhsan 22 Des 2026).
 class TombolLihatLengkap extends ConsumerWidget {
   /// Membuat tombol.
   const TombolLihatLengkap({super.key});
@@ -28,24 +28,11 @@ class TombolLihatLengkap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final kode = ref.watch(sahamTerpilihProvider);
-    final berB =
-        ref.watch(kodeFundamentalProvider).value?.contains(kode) ?? false;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (!berB) ...[
-          const Text('hanya saham ber-B', style: ZyText.catatan),
-          const SizedBox(width: 6),
-        ],
-        ZyButton(
-          label: 'Lihat lengkap ›',
-          kecil: true,
-          semanticLabel: berB
-              ? 'Lihat fundamental lengkap $kode'
-              : 'Lihat lengkap, hanya saham ber-B',
-          onPressed: berB ? () => context.go(rutFundamental) : null,
-        ),
-      ],
+    return ZyButton(
+      label: 'Lihat lengkap ›',
+      kecil: true,
+      semanticLabel: 'Lihat fundamental lengkap $kode',
+      onPressed: () => context.go(rutFundamental),
     );
   }
 }

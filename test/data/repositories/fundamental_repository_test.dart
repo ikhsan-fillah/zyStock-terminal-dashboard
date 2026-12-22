@@ -155,7 +155,7 @@ void main() {
       final snap = server.kueri('fundamental_snapshot');
       expect(snap['source'], 'not.is.null');
       expect(snap['order'], startsWith('periode_kode.desc'));
-      expect(snap['limit'], '1');
+      expect(snap['limit'], '12');
       final q = server.kueri('fundamental_kuartal');
       expect(q['order'], startsWith('periode_kode.desc'));
       expect(q['limit'], '8');

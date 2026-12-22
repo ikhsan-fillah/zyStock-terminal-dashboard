@@ -53,7 +53,10 @@ class StripFundamental extends StatelessWidget {
     final k = data.kepemilikan;
     final periode = s == null
         ? '-'
-        : '${s.periodeLabel ?? '-'} (${s.periodeKode})';
+        : s.periodeLabel == null
+        ? s.periodeKode
+        : '${s.periodeLabel} (${s.periodeKode})';
+    final asal = s?.perkiraan ?? false ? 'Yahoo' : 'Keystats';
     final bulan = k == null
         ? '-'
         : '${namaBulanSingkat(k.periodeBulan.month)} ${k.periodeBulan.year}';
@@ -63,12 +66,12 @@ class StripFundamental extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Periode Keystats: $periode · Profile: $bulan',
+            'Periode $asal: $periode · Profile: $bulan',
             key: const ValueKey('periode-fundamental'),
             style: ZyText.isiTabel,
           ),
           Text(
-            'Umur data: Keystats ${teksUmur(s?.capturedAt, sekarang)} · '
+            'Umur data: $asal ${teksUmur(s?.capturedAt, sekarang)} · '
             'Profile ${teksUmur(k?.capturedAt, sekarang)} · '
             'Profile diperbarui di sumber ${formatTanggal(k?.tanggalUpdate)}',
             key: const ValueKey('umur-fundamental'),

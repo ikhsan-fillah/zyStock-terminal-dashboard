@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
+import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/fundamental/fundamental_tampilan.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/fundamental_models.dart';
@@ -31,8 +32,16 @@ String teksYoy(List<KuartalLaba> kuartal) {
   final nilai = p == null
       ? teksKosong
       : '${p > 0 ? '▲' : (p < 0 ? '▼' : '◆')} ${formatPersen(p * 100, 2)}';
+  final perkiraan =
+      p != null &&
+      kuartal.any(
+        (q) =>
+            q.perkiraan &&
+            (q.periodeKode == y.terbaru || q.periodeKode == y.banding),
+      );
   return 'Laba ${labelKuartal(y.terbaru)} vs ${labelKuartal(y.banding)}: '
-      '$nilai${y.bandingRugi ? ' (pembanding rugi)' : ''}';
+      '$nilai${y.bandingRugi ? ' (pembanding rugi)' : ''}'
+      '${perkiraan ? ' (perkiraan)' : ''}';
 }
 
 /// Widget ringkas fundamental.
@@ -53,8 +62,7 @@ class RingkasFundamental extends StatelessWidget {
   Widget _isi(String kode, TampilanFundamental t, HargaAcuan? harga) {
     final status = t.keystats;
     final tanpa =
-        status == FreshnessStatus.kosong ||
-        status == FreshnessStatus.dimatikan;
+        status == FreshnessStatus.kosong || status == FreshnessStatus.dimatikan;
     final s = tanpa ? null : t.data.snapshot;
     final semua = tanpa ? const <KuartalLaba>[] : t.data.kuartal;
     final enam = semua.length > kuartalRingkas
@@ -66,7 +74,12 @@ class RingkasFundamental extends StatelessWidget {
         children: [
           SizedBox(
             width: batas.maxWidth < 800 ? 270 : 350,
-            child: _Kpi(susunKpi(s, harga), tanpa: tanpa, harga: harga),
+            child: _Kpi(
+              susunKpi(s, harga),
+              tanpa: tanpa,
+              harga: harga,
+              snapshot: s,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -121,9 +134,15 @@ class RingkasFundamental extends StatelessWidget {
 }
 
 class _Kpi extends StatelessWidget {
-  const _Kpi(this.kpi, {required this.tanpa, required this.harga});
+  const _Kpi(
+    this.kpi, {
+    required this.tanpa,
+    required this.harga,
+    required this.snapshot,
+  });
 
   final List<Kpi> kpi;
+  final FundamentalSnapshot? snapshot;
   final bool tanpa;
   final HargaAcuan? harga;
 
@@ -147,6 +166,16 @@ class _Kpi extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: ZyTag(ZyTagVarian.basi, label: 'HARGA BASI'),
           ),
+        if (snapshot != null)
+          Text(
+            keteranganSumber(
+              snapshot!.source,
+              snapshot!.periodeKode,
+              snapshot!.capturedAt,
+            ),
+            key: const ValueKey('sumber-ringkas'),
+            style: ZyText.catatan,
+          ),
         Text(
           tanpa || harga == null
               ? 'Rasio harga: $teksKosong'
@@ -159,7 +188,7 @@ class _Kpi extends StatelessWidget {
 
   Widget _kotak(Kpi k) => Semantics(
     container: true,
-    label: '${k.label}: ${k.nilai}. ${k.ket}',
+    label: '${k.label}: ${k.nilai}${k.perkiraan ? ' perkiraan' : ''}. ${k.ket}',
     excludeSemantics: true,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,6 +201,7 @@ class _Kpi extends StatelessWidget {
           softWrap: false,
           style: ZyText.hargaBesar.copyWith(fontSize: 18),
         ),
+        if (k.perkiraan) tagPerkiraan,
         Text(k.ket, maxLines: 2, style: ZyText.catatan),
       ],
     ),
@@ -207,6 +237,11 @@ class _Batang extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
+        Text(
+          keteranganSumberKuartal(enam),
+          key: const ValueKey('sumber-batang'),
+          style: ZyText.catatan,
+        ),
         Text(
           teksYoy(semua),
           key: const ValueKey('yoy-laba'),

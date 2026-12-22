@@ -178,14 +178,12 @@ void main() {
       expect(_teks(tester, 'kpi-Dividend yield'), '0,00%');
     });
 
-    testWidgets('tanpa penanda B: tombol nonaktif dengan keterangan', (
-      tester,
-    ) async {
+    testWidgets('tanpa penanda B: tetap bisa dibuka lengkap', (tester) async {
       await _buka(tester, berB: const ['CUAN']);
-      expect(find.text('hanya saham ber-B'), findsNWidgets(2));
       await tester.tap(_di(RingkasProfil, find.text('Lihat lengkap ›')));
       await tester.pumpAndSettle();
-      expect(find.byType(LayarFundamental), findsNothing);
+      expect(find.byType(LayarFundamental), findsOneWidget);
+      expect(find.byKey(const ValueKey('chip-fund-BBCA')), findsOneWidget);
     });
 
     testWidgets('EPS negatif: PER "-" dengan alasan', (tester) async {
