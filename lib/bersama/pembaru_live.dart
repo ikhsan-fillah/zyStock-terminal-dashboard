@@ -20,19 +20,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/berita/hari_bursa.dart';
 import '../core/config/app_config.dart';
+import '../core/status/sumber_status.dart';
 import '../data/models/news_item.dart';
 import '../data/repositories/providers.dart';
 import '../data/supabase/supabase_client_provider.dart';
 import '../features/berita/data_berita.dart';
 import '../features/detail/broker/data_broker.dart';
 import '../features/detail/broker_flow/data_broker_flow.dart';
+import '../features/fundamental/data_fundamental.dart';
 import '../features/ihsg/data_pasar.dart';
+import '../features/ihsg/data_pemindai.dart';
 import '../features/orbit/orbit_state.dart';
 import '../features/swing/data_swing.dart';
 import '../features/utama/chart/data_chart.dart';
 import '../features/utama/data_utama.dart';
 import '../features/utama/ml/data_ml.dart';
+import '../features/utama/teknikal/data_teknikal.dart';
+import '../features/watchlist/data_universe.dart';
+import 'jam.dart';
 
 /// Satu tabel yang diamati dan provider yang dibaca ulang bila isinya
 /// berubah.
@@ -86,6 +93,50 @@ const Duration jedaGabungPembaruan = Duration(seconds: 3);
 /// Selang pemeriksaan berkala berita (cadangan selama tabel belum terdaftar
 /// di Realtime).
 const Duration selangPeriksaBerita = Duration(seconds: 60);
+
+/// Selang pemeriksaan pergantian hari pada app yang dibiarkan terbuka.
+const Duration selangPeriksaJam = Duration(minutes: 1);
+
+/// Sumber yang tidak diamati Realtime, tetapi ikut dibaca ulang saat harinya
+/// berganti.
+final List<ProviderOrFamily> _sumberHarianSaja = [
+  kategoriBrokerProvider,
+  kelompokBrokerProvider,
+  fundamentalProvider,
+  pasarGlobalProvider,
+  barisPemindaiProvider,
+  barPemindaiProvider,
+  sinyalPasarProvider,
+  universeMentahProvider,
+  watchlistProvider,
+  swingStatusDasarProvider,
+];
+
+/// Penanda "hari": berubah saat tanggal WIB berganti dan saat data hari ini
+/// seharusnya sudah masuk.
+(DateTime, DateTime) _penandaHari(DateTime t) =>
+    (tanggalWib(t), hariBursaSeharusnya(t));
+
+/// Menjaga app yang dibiarkan terbuka tetap tahu hari ini: saat harinya
+/// berganti, [waktuSekarangProvider] diganti dan data dibaca ulang. Ini juga
+/// cadangan bila Realtime tidak mengirim apa pun.
+final penjagaJamProvider = Provider<void>((ref) {
+  final jam = ref.watch(sumberJamProvider);
+  var terakhir = _penandaHari(jam());
+  final pewaktu = Timer.periodic(selangPeriksaJam, (_) {
+    final kini = _penandaHari(jam());
+    if (kini == terakhir) return;
+    terakhir = kini;
+    ref.invalidate(waktuSekarangProvider);
+    for (final p in {
+      for (final s in daftarSumberPembaruan) ...s.provider,
+      ..._sumberHarianSaja,
+    }) {
+      ref.invalidate(p, asReload: true);
+    }
+  });
+  ref.onDispose(pewaktu.cancel);
+});
 
 /// Berlangganan perubahan database dan membaca ulang provider yang terkena.
 /// Mode sample tidak melakukan apa pun.
@@ -152,8 +203,8 @@ final pembaruLiveProvider = Provider<void>((ref) {
   });
 });
 
-/// Menyalakan [pembaruLiveProvider] selama [child] tampil (shell setelah
-/// login).
+/// Menyalakan [pembaruLiveProvider] dan [penjagaJamProvider] selama [child]
+/// tampil (shell setelah login).
 class PembaruData extends ConsumerWidget {
   /// Membuat pembungkus.
   const PembaruData({required this.child, super.key});
@@ -164,6 +215,7 @@ class PembaruData extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(pembaruLiveProvider);
+    ref.watch(penjagaJamProvider);
     return child;
   }
 }

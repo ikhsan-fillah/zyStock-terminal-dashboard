@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/jam.dart';
 import '../../core/berita/hari_bursa.dart';
 import '../../core/broker/info_data_hilang.dart';
 import '../../core/idx/kode_saham.dart';
@@ -193,7 +194,7 @@ typedef BarisStatusData = ({String sumber, SumberStatus status});
 final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
   ref,
 ) {
-  final sekarang = DateTime.now();
+  final sekarang = ref.watch(waktuSekarangProvider);
   final kesegaran = ref.watch(kesegaranProvider(kodeIhsgYahoo));
   return kesegaran.whenData((baris) {
     final acuan = baris?.refDate;

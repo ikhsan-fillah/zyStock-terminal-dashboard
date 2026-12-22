@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/jam.dart';
 import '../../core/config/app_config.dart';
 import '../../core/config/fitur.dart';
 import '../../core/data_contoh/bar_contoh.dart';
@@ -43,7 +44,7 @@ final hargaAcuanProvider = Provider.family<HargaAcuan?, String>(
 final sekarangFundamentalProvider = Provider<DateTime>(
   (ref) => ref.watch(appConfigProvider).mode == ModeData.sample
       ? tanggalAkhirContoh.add(const Duration(hours: 12))
-      : DateTime.now().toUtc(),
+      : ref.watch(waktuSekarangProvider).toUtc(),
 );
 
 /// Apakah fitur menyala ([fundamentalDinyalakan]).

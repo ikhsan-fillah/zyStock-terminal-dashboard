@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../bersama/jam.dart';
 import '../../core/berita/hari_bursa.dart';
 import '../../core/config/app_config.dart';
 import '../../core/config/fitur.dart';
@@ -58,7 +59,7 @@ final tanggalAcuanBeritaProvider = Provider<DateTime>((ref) {
       if (t != null) return t;
     }
   }
-  return hariKerjaTerakhir(tanggalWib(DateTime.now()));
+  return hariKerjaTerakhir(tanggalWib(ref.watch(waktuSekarangProvider)));
 });
 
 /// Status sumber berita untuk semua panel berita.
