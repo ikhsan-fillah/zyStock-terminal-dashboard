@@ -91,6 +91,14 @@ void bacaUlangKunci(WidgetRef ref, String kunci) {
   }
 }
 
+/// Membaca ulang analisa swing saja. Analisa disimpan dari laptop kapan saja,
+/// juga di akhir pekan, jadi tidak bergantung pada tanggal bursa.
+void bacaUlangAnalisa(ProviderContainer wadah) {
+  wadah.read(lapisanCacheProvider)?.buangHasilTunggu();
+  wadah.invalidate(swingDasarProvider);
+  wadah.invalidate(swingStatusDasarProvider);
+}
+
 /// Setelah sesi berakhir: hentikan pembaruan otomatis, dan buang data akun itu
 /// dari memori supaya masuk lagi selalu membaca ulang.
 void akhiriSesiData(ProviderContainer wadah) {
