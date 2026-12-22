@@ -53,6 +53,19 @@ void main() {
     );
   });
 
+  test('berkas ditulis ke folder Unduhan menurut sistem', () async {
+    // Unduhan bisa dipindah pengguna, mis. ke drive D.
+    final folder = await Directory.systemTemp.createTemp('zy_unduhan_');
+    addTearDown(() => folder.delete(recursive: true));
+    final jalur = await tulisCsvKeUnduhan(
+      'j.csv',
+      'satu',
+      cari: () async => folder,
+    );
+    expect(jalur, startsWith(folder.path));
+    expect(await File(jalur).readAsString(), 'satu');
+  });
+
   testWidgets('ekspor mengikuti saringan; data contoh diberi nama contoh', (
     tester,
   ) async {
