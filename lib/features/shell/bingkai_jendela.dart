@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -8,6 +10,19 @@ import 'tombol_jendela.dart';
 
 /// Tinggi bar jendela (piksel logis), sama dengan bar perintah.
 const double tinggiBarJendela = 40;
+
+/// Jeda antar percobaan menyembunyikan bilah judul bawaan.
+const Duration jedaCobaBilah = Duration(milliseconds: 100);
+
+/// Memanggil [coba] sekali sekarang, lalu tiap [jedaCobaBilah] sampai hasilnya
+/// true. Mengembalikan timer yang masih berjalan, atau null bila percobaan
+/// pertama sudah berhasil.
+Timer? ulangiSampaiBerhasil(bool Function() coba) {
+  if (coba()) return null;
+  return Timer.periodic(jedaCobaBilah, (timer) {
+    if (coba()) timer.cancel();
+  });
+}
 
 /// Penanda bahwa app berjalan dalam [BingkaiJendelaZy] (bilah judul bawaan
 /// Windows dimatikan). Bar perintah memakainya untuk menggabungkan diri
@@ -54,15 +69,33 @@ class BingkaiJendelaZy extends StatefulWidget {
 
 class _BingkaiJendelaZyState extends State<BingkaiJendelaZy> {
   final _barShellAda = ValueNotifier<bool>(false);
+  Timer? _cobaBilah;
 
   @override
   void initState() {
     super.initState();
-    // Jendela native sudah ada sebelum frame pertama. Bilah bawaan dimatikan
-    // setelah frame pertama supaya tidak ada dua bilah judul.
+    // Bilah bawaan dimatikan setelah frame pertama supaya tidak ada dua bilah
+    // judul. Di Windows, getCurrent() hanya menemukan jendela yang sedang
+    // aktif (GetActiveWindow). Kalau app tidak aktif saat itu (mis. pengguna
+    // mengklik jendela lain selagi app dimuat), coba lagi sampai berhasil.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      WindowManager.instance.getCurrent()?.titleBarStyle = TitleBarStyle.hidden;
+      if (!mounted) return;
+      _cobaBilah = ulangiSampaiBerhasil(_sembunyikanBilahBawaan);
     });
+  }
+
+  bool _sembunyikanBilahBawaan() {
+    final jendela = WindowManager.instance.getCurrent();
+    if (jendela == null) return false;
+    jendela.titleBarStyle = TitleBarStyle.hidden;
+    return jendela.titleBarStyle == TitleBarStyle.hidden;
+  }
+
+  @override
+  void dispose() {
+    _cobaBilah?.cancel();
+    _barShellAda.dispose();
+    super.dispose();
   }
 
   @override

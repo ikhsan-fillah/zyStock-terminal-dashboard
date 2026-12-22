@@ -39,7 +39,28 @@ void main() {
     expect(barShellAda.value, isTrue);
   });
 
-  testWidgets('logo zyStock tergambar dengan sisi yang diminta', (tester) async {
+  testWidgets('bilah bawaan: diulang sampai jendelanya ketemu', (tester) async {
+    var panggilan = 0;
+    // Jendela baru ketemu pada percobaan ketiga.
+    final timer = ulangiSampaiBerhasil(() => ++panggilan == 3);
+    expect(panggilan, 1);
+
+    await tester.pump(jedaCobaBilah);
+    await tester.pump(jedaCobaBilah);
+    expect(panggilan, 3);
+
+    await tester.pump(jedaCobaBilah * 5);
+    expect(panggilan, 3, reason: 'berhenti setelah berhasil');
+    expect(timer?.isActive, isFalse);
+  });
+
+  testWidgets('bilah bawaan: langsung berhasil, tanpa timer', (tester) async {
+    expect(ulangiSampaiBerhasil(() => true), isNull);
+  });
+
+  testWidgets('logo zyStock tergambar dengan sisi yang diminta', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
