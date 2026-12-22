@@ -86,6 +86,39 @@ Future<ProviderContainer> _buka(
 void main() {
   final acuan = DateTime.utc(2026, 11, 20);
 
+  group('panel kiri di jendela pendek', () {
+    testWidgets('catatan bawah tidak tertimpa kartu IHSG', (t) async {
+      await _buka(t, () async => dataOrbitUji(tanpaData: 2), acuan: acuan);
+      await t.tap(find.textContaining('Saham ('));
+      // Jendela terkecil kira-kira 1264 x 682; dikurangi bilah atas dan bawah.
+      for (final tinggi in [700.0, 590.0, 540.0]) {
+        t.view.physicalSize = Size(1264, tinggi);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 50));
+        final kaki = t.getRect(
+          find.byKey(const ValueKey('orbit-belum-ada-data')),
+        );
+        final kartu = t.getRect(find.byType(KartuPilihan));
+        expect(
+          kaki.bottom,
+          lessThanOrEqualTo(kartu.top),
+          reason: 'tinggi $tinggi',
+        );
+      }
+    });
+
+    testWidgets('jendela sangat pendek tidak meluap', (t) async {
+      await _buka(t, () async => dataOrbitUji(tanpaData: 2), acuan: acuan);
+      // Sekaligus melewati batas antara daftar menyusut dan panel digulir.
+      for (var tinggi = 640.0; tinggi >= 380; tinggi -= 20) {
+        t.view.physicalSize = Size(1264, tinggi);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 50));
+        expect(t.takeException(), isNull, reason: 'tinggi $tinggi');
+      }
+    });
+  });
+
   group('keadaan data', () {
     testWidgets('segar: bar atas, jumlah N / N, panel lengkap', (t) async {
       await _buka(t, () async => dataOrbitUji(), acuan: acuan);
