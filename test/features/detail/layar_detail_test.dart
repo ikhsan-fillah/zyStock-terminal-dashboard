@@ -399,23 +399,23 @@ void main() {
       await tester.tap(_semantik('Beri penanda broker UNVR'));
       await tester.pumpAndSettle();
       expect(find.text('B 1'), findsOneWidget);
-      expect(find.text('Broker 1/7'), findsOneWidget);
+      expect(find.text('Broker 1/10'), findsOneWidget);
       final unvr = tester.getTopLeft(find.text('UNVR').first).dy;
       final aali = tester.getTopLeft(find.text('AALI').first).dy;
       expect(unvr, lessThan(aali));
     });
 
-    testWidgets('B ke-8 ditolak dengan pesan batas 7', (tester) async {
+    testWidgets('B ke-11 ditolak dengan pesan batas 10', (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2400));
-      for (final k in ['AALI', 'ADRO', 'ANTM', 'ASII', 'BBCA', 'BBRI', 'BMRI']) {
+      for (final k in ['AALI', 'ADRO', 'ANTM', 'ASII', 'BBCA', 'BBRI', 'BMRI', 'CUAN', 'DOOH', 'GOTO']) {
         await tester.tap(_semantik('Beri penanda broker $k'));
         await tester.pumpAndSettle();
       }
-      expect(find.text('B 7'), findsOneWidget);
-      await tester.tap(_semantik('Beri penanda broker CUAN'));
+      expect(find.text('B 10'), findsOneWidget);
+      await tester.tap(_semantik('Beri penanda broker MMIX'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Batas B 7 sudah tercapai'), findsOneWidget);
-      expect(find.text('B 7'), findsOneWidget);
+      expect(find.textContaining('Batas B 10 sudah tercapai'), findsOneWidget);
+      expect(find.text('B 10'), findsOneWidget);
     });
 
     testWidgets('satu tombol "< Watchlist"; menutup melebarkan chart',

@@ -83,28 +83,28 @@ void main() {
     });
   });
 
-  group('chip dan batas B 7', () {
+  group('chip dan batas B 10', () {
     final daftar = [
       for (var i = 0; i < 10; i++)
         BarisUniverse(
           kode: 'K$i',
           nBars: 1240,
           diWatchlist: true,
-          brokerCollect: i < 7,
+          brokerCollect: i < 10,
         ),
     ];
     test('label chip', () {
       expect(labelChip(FilterUniverse.semua, daftar), 'Semua 10');
-      expect(labelChip(FilterUniverse.b, daftar), 'B 7');
+      expect(labelChip(FilterUniverse.b, daftar), 'B 10');
     });
     test('filter B', () {
-      expect(saringUniverse(daftar, FilterUniverse.b), hasLength(7));
+      expect(saringUniverse(daftar, FilterUniverse.b), hasLength(10));
       expect(saringUniverse(daftar, FilterUniverse.semua), hasLength(10));
     });
-    test('B ke-8 ditolak, B ke-7 masih boleh', () {
+    test('B penuh (10) ditolak, B ke-10 masih boleh', () {
       expect(bolehTambahB(daftar), isFalse);
-      expect(bolehTambahB(daftar.sublist(1, 7)), isTrue);
-      expect(maksBrokerWatchlist, 7);
+      expect(bolehTambahB(daftar.sublist(1, 10)), isTrue);
+      expect(maksBrokerWatchlist, 10);
     });
     test('brokerCollect null tidak dihitung B (kolom tak terbaca)', () {
       const b = BarisUniverse(kode: 'X', nBars: 1240, diWatchlist: true);

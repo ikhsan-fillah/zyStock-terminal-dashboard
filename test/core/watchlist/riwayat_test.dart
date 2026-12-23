@@ -39,11 +39,11 @@ void main() {
   });
 
   group('teksBrokerTerpakai', () {
-    test('kolom belum ada = "-/7", bukan 0', () {
+    test('kolom belum ada = "-/10", bukan 0', () {
       expect(teksBrokerTerpakai(null), '-/10');
     });
 
-    test('0 sungguhan tetap "0/7"', () {
+    test('0 sungguhan tetap "0/10"', () {
       expect(teksBrokerTerpakai(0), '0/10');
       expect(teksBrokerTerpakai(3), '3/10');
     });
