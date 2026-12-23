@@ -4,7 +4,9 @@ import 'app.dart';
 import 'bootstrap.dart';
 import 'data/analisa_b/deteksi_claude.dart';
 import 'data/analisa_b/pengaturan_claude.dart';
+import 'data/chat/letak_chat_tersimpan.dart';
 import 'data/repositories/providers_laptop.dart';
+import 'features/chat/tampilan/keadaan_tampilan_chat.dart';
 import 'ui/tema/zy_zoom.dart';
 
 /// Titik masuk desktop. Bagian yang sama dengan HP ada di `bootstrap.dart`;
@@ -13,8 +15,8 @@ Future<void> main() => jalankanZyStock(
   // Bilah judul sendiri hanya di desktop (window_manager 0.6.0).
   app: const ZyStockApp(bingkaiJendela: true),
   overridePlatform: () async {
-    // Hanya pilihan zoom dan path claude.exe (bukan rahasia). Gagal dibaca:
-    // pakai bawaan.
+    // Hanya pilihan zoom, path claude.exe, dan letak tombol chat (bukan
+    // rahasia). Gagal dibaca: pakai bawaan.
     const kunciZoom = 'zoom_tampilan';
     SharedPreferences? preferensi;
     try {
@@ -28,6 +30,11 @@ Future<void> main() => jalankanZyStock(
       ),
       simpanZoomProvider.overrideWithValue(
         (z) => preferensi?.setDouble(kunciZoom, z),
+      ),
+      // CH17: posisi dan ukuran terakhir tombol chat.
+      letakChatAwalProvider.overrideWithValue(bacaLetakChat(preferensi)),
+      simpanLetakChatProvider.overrideWithValue(
+        (l) => simpanLetakChat(preferensi, l),
       ),
       pengaturanClaudeSumberProvider.overrideWithValue(
         PengaturanClaude(preferensi),

@@ -214,4 +214,82 @@ abstract final class ZyColors {
 
   /// Goresan huruf Z dan panah pada logo zyStock.
   static const Color logoGaris = Color(0xFF0E1220);
+
+  // Chat Claude (CH18, artboard 8c).
+  /// Border gradasi kotak chat, dari kiri atas ke kanan bawah.
+  static const List<Color> chatBingkai = [
+    Color(0xFFF0A6FF),
+    Color(0xFFC26BFF),
+    Color(0xFF9A7BFF),
+  ];
+
+  /// Letak warna [chatBingkai].
+  static const List<double> chatBingkaiLetak = [0, 0.45, 1];
+
+  /// Cahaya kotak chat (#C26BFF 42%).
+  static const Color chatCahaya = Color(0x6BC26BFF);
+
+  /// Badan kotak chat.
+  static const Color chatBadan = Color(0xFF1C2636);
+
+  /// Kepala kotak chat, gradasi kiri ke kanan, dan garis bawahnya.
+  static const List<Color> chatKepala = [Color(0xFF46287A), Color(0xFF2E2458)];
+  static const Color chatKepalaGaris = Color(0xFF8A55D6);
+
+  /// Tombol bulat: siap, dan ikonnya.
+  static const Color chatTombol = Color(0xFFC27BFF);
+  static const Color chatTombolIkon = Color(0xFF120D24);
+
+  /// Latar baris data dan kolom tulis.
+  static const Color chatJalur = Color(0xFF161F2D);
+
+  /// Garis pemisah di dalam kotak.
+  static const Color chatGaris = Color(0xFF33415A);
+
+  /// Teks redup di dalam kotak.
+  static const Color chatTeksRedup = Color(0xFFB3BFCE);
+
+  /// Teks paling redup di dalam kotak.
+  static const Color chatTeksPudar = Color(0xFFA3B0C1);
+
+  /// Sorot tombol ikon dan baris riwayat.
+  static const Color chatSorotTombol = Color(0xFF34415A);
+  static const Color chatSorotBaris = Color(0xFF2C394E);
+
+  /// Gelembung pertanyaan pengguna.
+  static const Color chatPenggunaLatar = Color(0xFF3A3063);
+  static const Color chatPenggunaGaris = Color(0xFF6A59AB);
+
+  /// Teks ungu muda (menunggu jawaban, lencana "menjawab").
+  static const Color chatUngu = Color(0xFFCDBEFF);
+  static const Color chatUnguLatar = Color(0xFF2A2148);
+
+  /// Tombol saran pertanyaan.
+  static const Color chatSaranLatar = Color(0xFF253145);
+  static const Color chatSaranGaris = Color(0xFF43536B);
+
+  /// Garis kolom tulis; [chatTombol] dipakai saat siap kirim.
+  static const Color chatKolomGaris = Color(0xFF4A5B74);
+
+  /// Tombol kirim.
+  static const Color chatKirim = Color(0xFFC99BFF);
+  static const Color chatKirimIkon = Color(0xFF170A2B);
+
+  /// Garis tombol hentikan.
+  static const Color chatHentiGaris = Color(0xFF6A2A2E);
+
+  /// Garis pemisah "data diperbarui".
+  static const Color chatPemisahGaris = Color(0xFF24405C);
+
+  /// Kotak "Cek dulu".
+  static const Color chatCekLatar = Color(0xFF1D1709);
+  static const Color chatCekGaris = Color(0xFF4A3812);
+
+  /// Konfirmasi hapus.
+  static const Color chatHapusLatar = Color(0xFF2B1A20);
+  static const Color chatHapusGaris = Color(0xFF6B4048);
+  static const Color chatHapusTombolTeks = Color(0xFF2A0D10);
+
+  /// Lencana "1 jawaban".
+  static const Color chatLencanaTeks = Color(0xFF06121F);
 }

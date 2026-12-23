@@ -378,6 +378,9 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         }
       }
 
+      // Notifier sudah dibuang (app ditutup): tidak ada lagi yang menampung.
+      if (!ref.mounted) return;
+
       final terkirim = [...chat.dataTerkirim, if (dijalankan) ?kirim.teks];
       if (selesai != null) {
         chat = chat

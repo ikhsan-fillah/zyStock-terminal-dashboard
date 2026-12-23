@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../ui/tema/zy_colors.dart';
+import '../chat/tampilan/lapisan_chat.dart';
 import 'bar_perintah.dart';
 import 'bar_status.dart';
 import '../../bersama/pembaru_live.dart';
@@ -43,7 +44,8 @@ class _FokusPerintahAction extends Action<_FokusPerintahIntent> {
 }
 
 /// Kerangka aplikasi setelah login: bar perintah (40), tab halaman (30), isi
-/// halaman, dan bar status (26). Tombol "/" memfokuskan bar perintah.
+/// halaman, dan bar status (26). Tombol "/" memfokuskan bar perintah. Tombol
+/// chat melayang di atas isi (CH17).
 class ShellPage extends StatefulWidget {
   /// Membuat shell untuk halaman [child] pada rute [lokasi].
   const ShellPage({required this.lokasi, required this.child, super.key});
@@ -87,18 +89,26 @@ class _ShellPageState extends State<ShellPage> {
           actions: {_FokusPerintahIntent: _FokusPerintahAction(_fokusPerintah)},
           child: Scaffold(
             backgroundColor: ZyColors.bg0,
-            body: LayoutBuilder(
-              builder: (context, batas) {
-                if (batas.maxWidth >= lebarMinimumShell) return isi;
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(
-                    width: lebarMinimumShell,
-                    height: batas.maxHeight,
-                    child: isi,
+            body: Stack(
+              children: [
+                Positioned.fill(
+                  child: LayoutBuilder(
+                    builder: (context, batas) {
+                      if (batas.maxWidth >= lebarMinimumShell) return isi;
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: SizedBox(
+                          width: lebarMinimumShell,
+                          height: batas.maxHeight,
+                          child: isi,
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+                // CH17: di luar gulir horizontal, jadi ikut tepi jendela.
+                Positioned.fill(child: LapisanChat(lokasi: widget.lokasi)),
+              ],
             ),
           ),
         ),

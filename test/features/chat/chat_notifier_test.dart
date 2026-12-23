@@ -111,6 +111,14 @@ class _Rakitan {
 }
 
 void main() {
+  test('dibuang selagi menjawab: proses dihentikan tanpa galat', () async {
+    final r = _Rakitan();
+    final selesai = await r.kirim('harga?');
+    await r.penjalan.kirim(const ChatPotongan('separuh'));
+    r.wadah.dispose();
+    await expectLater(selesai, completes);
+  });
+
   test('kirim: data ikut di pesan pertama, sesi baru, jawaban bertahap lalu '
       'disimpan', () async {
     final r = _Rakitan();
