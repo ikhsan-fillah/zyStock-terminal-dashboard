@@ -7,9 +7,8 @@ typedef BarisTick = ({int batasBawah, int tick});
 
 /// Tabel fraksi harga, urut naik.
 ///
-/// PERLU DICEK ke sumber resmi BEI (Q11). Tabel ini diambil dari kode mockup
-/// di kanvas, bukan dari dokumen BEI. Jangan dipakai membulatkan SL dan TP
-/// sebagai nilai final sebelum diverifikasi.
+/// Sudah dicocokkan ke siaran pers resmi BEI No 028/BEI.KOM/4-2016 (29 Apr 2016),
+/// yang merujuk Kep-00023/BEI/04-2016 berlaku 2 Mei 2016 (Q11, 23 Des 2026).
 const List<BarisTick> tabelTick = [
   (batasBawah: 0, tick: 1), // di bawah 200
   (batasBawah: 200, tick: 2), // 200 sampai kurang dari 500
