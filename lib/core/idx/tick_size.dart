@@ -45,3 +45,56 @@ bool kelipatanTick(num? harga) {
   if (tick == null) return false;
   return harga! % tick == 0;
 }
+
+/// Satu level harga yang dibulatkan ke fraksi IDX terdekat.
+///
+/// Dicatat di hasil validasi supaya rincian bisa menyebut angka asli dan
+/// angka setelah pembulatan.
+final class PembulatanFraksi {
+  /// Membuat catatan pembulatan.
+  const PembulatanFraksi({
+    required this.nama,
+    required this.asli,
+    required this.hasil,
+    required this.tick,
+  });
+
+  /// Nama level, mis. `tp2` atau `sl`.
+  final String nama;
+
+  /// Harga dari jawaban model, sebelum dibulatkan.
+  final double asli;
+
+  /// Harga setelah dibulatkan; kelipatan [tick].
+  final int hasil;
+
+  /// Fraksi yang dipakai, ditentukan dari band harga asli.
+  final int tick;
+
+  /// Selisih mutlak antara [asli] dan [hasil] (kurang dari [tick]).
+  double get selisih => (hasil - asli).abs();
+}
+
+/// Membulatkan [nilai] ke kelipatan tick terdekat (pilihan Ikhsan, 20 Des 2026).
+/// Dengan pembulatan terdekat, selisihnya selalu tidak lebih dari setengah
+/// fraksi, jadi klausa "meleset satu fraksi atau lebih ditolak" tidak pernah
+/// terpicu dan sudah dihapus.
+///
+/// Mengembalikan null, dan nilai dibiarkan untuk diperiksa pemeriksa, bila:
+/// - [nilai] sudah kelipatan tick, null, atau tidak bermakna;
+/// - [nilai] kurang dari Rp1 (harga IDX terendah; tidak ada yang dibulatkan).
+///
+/// Tick ditentukan dari band harga asli, sama dengan [bulatkanKeTick].
+PembulatanFraksi? bulatkanSatuFraksi(String nama, num? nilai) {
+  if (nilai == null || !nilai.isFinite || nilai < 1) return null;
+  if (kelipatanTick(nilai)) return null;
+  final tick = tickSize(nilai);
+  final hasil = bulatkanKeTick(nilai);
+  if (tick == null || hasil == null) return null;
+  return PembulatanFraksi(
+    nama: nama,
+    asli: nilai.toDouble(),
+    hasil: hasil,
+    tick: tick,
+  );
+}

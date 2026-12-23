@@ -28,6 +28,17 @@ import '../../idx/tick_size.dart';
 /// Batas jarak zona entry dari harga tutup acuan (pecahan). USULAN G14.
 const double batasZonaDariTutup = 0.15;
 
+/// Level yang dibulatkan ke fraksi IDX sebelum pemeriksaan (pilihan Ikhsan,
+/// 20 Des 2026). Tidak termasuk `arah`, `keyakinan`, atau argumen.
+const List<String> namaLevelFraksi = [
+  'sl',
+  'zona_bawah',
+  'zona_atas',
+  'tp1',
+  'tp2',
+  'level_batal',
+];
+
 /// Nilai `arah` yang sah (CHECK database).
 const Set<String> nilaiArahSah = {'naik', 'sideways', 'turun'};
 
@@ -189,19 +200,26 @@ sealed class HasilValidasiB {
 /// Semua butir lolos.
 final class ValidasiLolos extends HasilValidasiB {
   /// Membuat hasil lolos.
-  const ValidasiLolos(this.rencana);
+  const ValidasiLolos(this.rencana, {this.pembulatan = const []});
 
   /// Rencana bertipe.
   final RencanaAnalisaB rencana;
+
+  /// Level yang dibulatkan ke fraksi IDX sebelum diperiksa (kosong bila tidak
+  /// ada). Dicatat di rincian hasil.
+  final List<PembulatanFraksi> pembulatan;
 }
 
 /// Ada butir yang gagal; [alasan] tidak pernah kosong.
 final class ValidasiGagal extends HasilValidasiB {
   /// Membuat hasil gagal.
-  const ValidasiGagal(this.alasan);
+  const ValidasiGagal(this.alasan, {this.pembulatan = const []});
 
   /// Semua alasan yang ditemukan.
   final List<AlasanValidasi> alasan;
+
+  /// Level yang sempat dibulatkan ke fraksi IDX sebelum pemeriksaan gagal.
+  final List<PembulatanFraksi> pembulatan;
 
   /// Kode alasan, untuk tes.
   Set<KodeAlasanValidasi> get kode => {for (final a in alasan) a.kode};
@@ -260,7 +278,19 @@ HasilValidasiB validasiHasilB(
       AlasanValidasi(KodeAlasanValidasi.bentukSalah, 'Hasil bukan objek JSON.'),
     ]);
   }
-  final s = structuredOutput;
+  // Pembulatan ke fraksi IDX (pilihan Ikhsan, 20 Des 2026): level yang meleset
+  // kurang dari satu fraksi dibulatkan ke terdekat SEBELUM pemeriksaan lain.
+  // Salinan, supaya masukan tidak berubah. Semua pemeriksaan di bawah
+  // berjalan seperti biasa pada angka yang sudah dibulatkan.
+  final s = Map<dynamic, dynamic>.of(structuredOutput);
+  final pembulatan = <PembulatanFraksi>[];
+  for (final k in namaLevelFraksi) {
+    final catatan = bulatkanSatuFraksi(k, s[k] is num ? s[k] as num : null);
+    if (catatan != null) {
+      s[k] = catatan.hasil;
+      pembulatan.add(catatan);
+    }
+  }
 
   // arah, bias.
   final arah = s['arah'];
@@ -460,7 +490,12 @@ HasilValidasiB validasiHasilB(
     }
   }
 
-  if (alasan.isNotEmpty) return ValidasiGagal(List.unmodifiable(alasan));
+  if (alasan.isNotEmpty) {
+    return ValidasiGagal(
+      List.unmodifiable(alasan),
+      pembulatan: List.unmodifiable(pembulatan),
+    );
+  }
   return ValidasiLolos(
     RencanaAnalisaB(
       arah: arah as String,
@@ -475,5 +510,14 @@ HasilValidasiB validasiHasilB(
       syaratBatal: syarat as String,
       levelBatal: levelBatal?.toInt(),
     ),
+    pembulatan: List.unmodifiable(pembulatan),
   );
 }
+
+/// Kalimat rincian untuk level yang dibulatkan ke fraksi, satu kalimat per
+/// level. Kosong bila tidak ada yang dibulatkan.
+List<String> teksPembulatanFraksi(List<PembulatanFraksi> daftar) => [
+  for (final p in daftar)
+    '${p.nama} ${formatDesimal(p.asli, 2)} dibulatkan ke '
+        '${formatHarga(p.hasil)} (fraksi ${p.tick}).',
+];
