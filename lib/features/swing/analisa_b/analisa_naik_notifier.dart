@@ -20,7 +20,7 @@
 ///
 /// "Keputusan Claude" (PUTUSAN Ikhsan 23 Des 2026) memakai urutan yang sama;
 /// bedanya hanya langkah 2: daftarnya semua saham "perlu keputusan"
-/// ([antreanSwingProvider]), tanpa saringan dan tanpa potongan 5. Hasil yang
+/// ([susunAntrean]), tanpa saringan dan tanpa potongan 5. Hasil yang
 /// disimpan menggantikan rencana lama lewat G15, jadi sahamnya keluar dari
 /// daftar itu. Bukan izin tulis baru.
 ///
@@ -303,10 +303,15 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
     int sisa,
     int terpakai,
   ) async {
+    // Antrean disusun dari hasil baca ini, bukan dari [antreanSwingProvider]
+    // sesudah menunggu Pemindai: baca ulang berkala yang gagal di tengahnya
+    // akan terbaca sebagai "tidak ada saham".
     final Map<String, SwingStatus> status;
+    final List<SwingAnalisa> antrean;
     try {
-      await ref.read(swingDasarProvider.future);
+      final daftar = await ref.read(swingDasarProvider.future);
       status = petaStatusPerId(await ref.read(swingStatusDasarProvider.future));
+      antrean = susunAntrean(urutkanSwing(daftar), status);
     } on Object {
       if (!usang()) {
         state = NaikTidakJalan(
@@ -329,7 +334,7 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
     if (usang()) return;
 
     final item = <String, ItemNaik>{};
-    for (final a in ref.read(antreanSwingProvider)) {
+    for (final a in antrean) {
       final kode = a.ticker;
       item.putIfAbsent(
         kode,

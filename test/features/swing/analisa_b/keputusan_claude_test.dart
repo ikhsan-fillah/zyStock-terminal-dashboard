@@ -3,6 +3,8 @@
 /// dan menggantikan rencana lama. Alurnya sama dengan analisa naik tinggi.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +22,7 @@ import 'package:zystock/features/ihsg/data_pemindai.dart';
 import 'package:zystock/features/swing/analisa_b/analisa_naik_notifier.dart';
 import 'package:zystock/features/swing/analisa_b/keadaan_analisa_naik.dart';
 import 'package:zystock/features/swing/analisa_b/kunci_batch_analisa_b.dart';
+import 'package:zystock/features/swing/analisa_b/penjaga_keluar_analisa_b.dart';
 import 'package:zystock/features/swing/analisa_b/tampilan_analisa_naik.dart';
 import 'package:zystock/features/swing/data_swing.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
@@ -216,6 +219,56 @@ void main() {
       AlasanNaikTidakJalan.dataGagal,
     );
     expect(galat.read(kunciBatchAnalisaBProvider), isFalse);
+  });
+
+  test('baca ulang berkala yang gagal saat menunggu Pemindai tidak terbaca '
+      'sebagai antrean kosong', () async {
+    final p = _p();
+    late final ProviderContainer k;
+    k = p.kontainer([
+      appConfigProvider.overrideWithValue(_sample),
+      barisPemindaiProvider.overrideWith((ref) async {
+        p.swing.galatBaca = true;
+        k.invalidate(swingDasarProvider);
+        await expectLater(k.read(swingDasarProvider.future), throwsException);
+        return const <BarisPemindai>[];
+      }),
+    ]);
+    addTearDown(k.dispose);
+    await k
+        .read(analisaNaikProvider.notifier)
+        .mulai(mode: ModePutaran.keputusan);
+    expect((_s(k) as NaikPilih).item, hasLength(8));
+  });
+
+  testWidgets('keluar app saat hasil Keputusan Claude belum disimpan: '
+      'dialognya menyebut Keputusan Claude', (tester) async {
+    final k = _k(_p());
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: k,
+        child: const MaterialApp(
+          home: PenjagaKeluarAnalisaB(child: Scaffold(body: Text('isi'))),
+        ),
+      ),
+    );
+    final n = k.read(analisaNaikProvider.notifier);
+    await tester.runAsync(() async {
+      await n.mulai(mode: ModePutaran.keputusan);
+      n.alihAnalisa('AAAA');
+      await n.analisaTerpilih();
+    });
+    expect(_s(k), isA<NaikHasil>());
+    unawaited(tester.binding.handleRequestAppExit());
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.textContaining('Hasil Keputusan Claude belum disimpan'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Tetap buka'));
+    await tester.pumpAndSettle();
+    expect(_s(k), isA<NaikHasil>());
   });
 
   for (final ukuran in const [Size(1440, 900), Size(1080, 700)]) {
