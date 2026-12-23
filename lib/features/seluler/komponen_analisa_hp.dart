@@ -13,6 +13,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../core/seluler/ringkasan_malam.dart';
 import '../../core/seluler/teks_ringkasan.dart';
+import '../../core/swing/keputusan_swing.dart';
 import '../../core/swing/rencana_level.dart';
 import '../../core/swing/teks_swing.dart';
 import '../../core/swing/umur_analisa.dart';
@@ -75,20 +76,24 @@ String teksTagStatus(LihatStatusSwing lihat, {double? levelBatal}) {
 }
 
 /// Kalimat rincian status sentuhan, sama dengan desktop. [lengkap] menyertakan
-/// gap dan catatan server di kalimat yang sama.
-String kalimatStatus(SwingStatus s, SwingAnalisa a, {bool lengkap = true}) =>
-    kalimatRincianStatus(
-      status: s.status,
-      entryTanggal: s.entryTanggal,
-      tp1Tanggal: s.tp1Tanggal,
-      tp2Tanggal: s.tp2Tanggal,
-      slTanggal: s.slTanggal,
-      batalTanggal: s.batalTanggal,
-      gapTanggal: lengkap ? s.gapTanggal : null,
-      gapKeterangan: lengkap ? s.gapKeterangan : null,
-      levelBatal: a.levelBatal,
-      catatan: lengkap ? s.catatan : null,
-    );
+/// gap, catatan server, dan keputusan sesudah TP2 atau SL.
+String kalimatStatus(SwingStatus s, SwingAnalisa a, {bool lengkap = true}) {
+  final rincian = kalimatRincianStatus(
+    status: s.status,
+    entryTanggal: s.entryTanggal,
+    tp1Tanggal: s.tp1Tanggal,
+    tp2Tanggal: s.tp2Tanggal,
+    slTanggal: s.slTanggal,
+    batalTanggal: s.batalTanggal,
+    gapTanggal: lengkap ? s.gapTanggal : null,
+    gapKeterangan: lengkap ? s.gapKeterangan : null,
+    levelBatal: a.levelBatal,
+    catatan: lengkap ? s.catatan : null,
+  );
+  final k = s.keputusan;
+  if (!lengkap || k == null) return rincian;
+  return '$rincian ${k.label.nama}: ${kalimatKeputusan(k)}';
+}
 
 /// Ikon arah analisa; null bila arahnya tidak tercatat.
 JenisIkon? ikonArah(ArahSwing? arah) => switch (arah) {

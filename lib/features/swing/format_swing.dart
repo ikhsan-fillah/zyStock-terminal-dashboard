@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/format/format_angka.dart';
 import '../../core/swing/istilah_swing.dart';
+import '../../core/swing/keputusan_swing.dart';
 import '../../core/swing/status_sentuh.dart';
 import '../../core/swing/teks_swing.dart';
 import '../../data/models/swing_status.dart';
@@ -164,6 +165,29 @@ class TagStatusSentuh extends StatelessWidget {
       child: ZyTag(varianStatusSentuh(status), label: s?.tag ?? status.tag),
     );
   }
+}
+
+/// Tag label keputusan sesudah TP2 atau SL. Teksnya selalu tampil; warna hanya
+/// penguat (aturan f).
+class TagKeputusanSwing extends StatelessWidget {
+  /// Membuat tag untuk [keputusan].
+  const TagKeputusanSwing(this.keputusan, {super.key});
+
+  /// Keputusannya.
+  final KeputusanSwing keputusan;
+
+  @override
+  Widget build(BuildContext context) => ZyTag(switch (keputusan.label) {
+    LabelKeputusan.targetTercapai => ZyTagVarian.segar,
+    LabelKeputusan.berisikoTurun ||
+    LabelKeputusan.rencanaGagal => ZyTagVarian.basi,
+    LabelKeputusan.koreksi ||
+    LabelKeputusan.belumJelas ||
+    LabelKeputusan.turunDiBawahTp1 ||
+    LabelKeputusan.pulihSementara => ZyTagVarian.sebagian,
+    LabelKeputusan.menungguKonfirmasi => ZyTagVarian.info,
+    LabelKeputusan.tidakDikenal => ZyTagVarian.kosong,
+  }, label: keputusan.label.nama.toUpperCase());
 }
 
 /// Tag status satu analisa untuk daftar saham dan Riwayat. Satu widget untuk

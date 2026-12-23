@@ -184,7 +184,7 @@ class _BarisLembar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final a = baris.analisa;
-    final perlu = baris.baris?.status.menuntutKeputusan ?? false;
+    final perlu = baris.baris?.perluKeputusan ?? false;
     final tag = TagSeluler(
       teksTagStatus(baris.status),
       latar: perlu ? WarnaSeluler.kunyit : WarnaSeluler.permukaan2,

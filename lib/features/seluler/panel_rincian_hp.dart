@@ -432,7 +432,7 @@ class HasilRiwayatHp extends ConsumerWidget {
             _BarisRiwayat(
               b,
               tampilkanKalimat:
-                  (b.baris?.status.menuntutKeputusan ?? false) &&
+                  (b.baris?.perluKeputusan ?? false) &&
                   !digantikan.contains(b.analisa.id),
             ),
         ],
@@ -479,10 +479,10 @@ class _BarisRiwayat extends StatelessWidget {
                 ),
                 TagSeluler(
                   teksTagStatus(baris.status, levelBatal: a.levelBatal),
-                  latar: s?.status.menuntutKeputusan ?? false
+                  latar: s?.perluKeputusan ?? false
                       ? WarnaSeluler.kunyit
                       : WarnaSeluler.permukaan2,
-                  warna: s?.status.menuntutKeputusan ?? false
+                  warna: s?.perluKeputusan ?? false
                       ? WarnaSeluler.dasar
                       : WarnaSeluler.teks2,
                 ),

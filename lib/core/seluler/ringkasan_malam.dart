@@ -58,6 +58,7 @@ class AnalisaPantau {
     this.tp1SudahTersentuh = false,
     this.barSetelahAcuan,
     this.digantikan = false,
+    this.selesai = false,
   });
 
   /// `swing_analisa.id`.
@@ -86,6 +87,12 @@ class AnalisaPantau {
 
   /// Sudah digantikan analisa lain: tidak ikut dipantau.
   final bool digantikan;
+
+  /// Sudah ditutup server sesudah TP2 atau SL: tidak lagi perlu keputusan.
+  final bool selesai;
+
+  /// Masih menuntut keputusan.
+  bool get perluKeputusan => (status?.menuntutKeputusan ?? false) && !selesai;
 }
 
 /// Arah konsisten kelompok broker menurut server.
@@ -558,7 +565,7 @@ class RingkasanMalam {
     if (belumPernah) baru.add(ButirRingkasan(kode: a.kode));
     if (!statusDinilai || status == null || teks == null) continue;
 
-    if (status.menuntutKeputusan) perluKeputusan++;
+    if (a.perluKeputusan) perluKeputusan++;
     if (sebelum != null) {
       // Analisa yang belum tercatat dianggap berangkat dari menunggu.
       final dari = lama == null
@@ -570,7 +577,7 @@ class RingkasanMalam {
             kode: a.kode,
             dari: dari,
             ke: status,
-            perluKeputusan: status.menuntutKeputusan,
+            perluKeputusan: a.perluKeputusan,
           ),
         );
       }

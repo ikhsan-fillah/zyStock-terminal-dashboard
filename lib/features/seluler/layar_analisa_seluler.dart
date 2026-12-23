@@ -605,7 +605,7 @@ class _Baris extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final a = baris.analisa;
     final s = baris.baris;
-    final perlu = s?.status.menuntutKeputusan ?? false;
+    final perlu = s?.perluKeputusan ?? false;
     final kalimat = s != null && perlu
         ? kalimatStatus(s, a)
         : 'Analisa ${tanggalPendek(a.tanggal)}.';

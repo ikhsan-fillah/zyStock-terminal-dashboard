@@ -172,6 +172,17 @@ App membaca semua kolom kecuali `user_id`. RLS: `authenticated` hanya `select` b
 
 Batasan: dihitung dari bar harian, jadi urutan harga dalam satu hari tidak diketahui (`ambigu`). Status dihitung dari level tersimpan, bukan level yang disesuaikan di app. Analisa tanpa baris tampil "Belum dievaluasi".
 
+## 13. `swing_keputusan` (label "Keputusan" sesudah TP2 atau SL)
+
+**BELUM DITERAPKAN.** Berkas: `zyStock-machine-learning/sql/024_swing_keputusan.sql`, menunggu persetujuan Ikhsan. Selama tabelnya belum ada, app berjalan seperti sebelumnya.
+
+- Kolom: `swing_id` (PK, ke `swing_analisa.id`), `user_id`, `ticker`, `keputusan`, `level` (`tp2` atau `sl`), `tanggal`, `closing`, `persen`, `rasio_volume`, `selesai_tanggal`, `dievaluasi_pada`.
+- Satu baris per analisa yang `swing_status.status`-nya `tp2_tersentuh` atau `sl_tersentuh`. Diisi fungsi `evaluasi_swing_keputusan` tiap hari kerja 21.32 WIB. App hanya membaca.
+- `keputusan`: `menunggu_konfirmasi`, `target_tercapai`, `berisiko_turun`, `koreksi`, `belum_jelas`, `turun_di_bawah_tp1`, `pulih_sementara`, `rencana_gagal`. Aturan lengkapnya di komentar berkas SQL.
+- `selesai_tanggal` null = analisa masih lanjut; terisi = analisa keluar dari "Perlu keputusan".
+- `persen` dibanding closing hari level tersentuh. `rasio_volume` dibanding rata-rata 20 bar sebelum hari itu; null = tidak bisa dihitung, tampil "-".
+- `swing_status.status` tidak berubah, jadi angka jurnal tetap memakai level yang tersentuh lebih dulu.
+
 ## Hal yang belum diputuskan
 
 - Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.
