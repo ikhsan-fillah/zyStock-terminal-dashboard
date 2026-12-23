@@ -140,6 +140,7 @@ class TampilanChatNotifier extends Notifier<TampilanChat> {
   }
 
   /// Membuka kotak dari tombol "Tanya": chat baru dengan chip [panel].
+  /// USULAN: memulai chat baru, supaya saran pertanyaan panel itu tampil.
   void bukaPanel(String kode, PanelChat panel) {
     ref.read(chatProvider.notifier).chatBaru(kode);
     state = state.dengan(
