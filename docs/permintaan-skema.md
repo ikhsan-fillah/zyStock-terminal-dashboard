@@ -184,7 +184,7 @@ Berkas: `zyStock-machine-learning/sql/020_permintaan_laptop.sql`. Permintaan Ikh
 
 Berkas: `zyStock-machine-learning/sql/021_batas_harian_permintaan_analisa_10.sql`. Mengganti isi fungsi `batasi_permintaan_analisa` (016) dari batas 5 menjadi 10, sama dengan analisa B tersimpan di desktop. Setelah diterapkan, `batasHarianAnalisa` di app HP diubah jadi 10.
 
-## R. Label keputusan sesudah TP2 atau SL (23 Des 2026, label DISETUJUI, SQL BELUM DISETUJUI, BELUM DITERAPKAN)
+## R. Label keputusan sesudah TP2 atau SL (23 Des 2026, DISETUJUI dan DITERAPKAN)
 
 Berkas: `zyStock-machine-learning/sql/024_swing_keputusan.sql`. Permintaan Ikhsan 23 Des 2026: sesudah TP2 atau SL tersentuh, tunggu satu closing berikutnya, baca harga dan volumenya, lalu tampilkan label beserta alasannya. Analisa yang selesai keluar dari "Perlu keputusan".
 

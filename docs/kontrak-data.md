@@ -174,7 +174,7 @@ Batasan: dihitung dari bar harian, jadi urutan harga dalam satu hari tidak diket
 
 ## 13. `swing_keputusan` (label "Keputusan" sesudah TP2 atau SL)
 
-**BELUM DITERAPKAN.** Berkas: `zyStock-machine-learning/sql/024_swing_keputusan.sql`, menunggu persetujuan Ikhsan. Selama tabelnya belum ada, app berjalan seperti sebelumnya.
+Diterapkan 23 Des 2026 dengan izin Ikhsan. Berkas: `zyStock-machine-learning/sql/024_swing_keputusan.sql`. Bila tabelnya tidak ada, app berjalan tanpa label.
 
 - Kolom: `swing_id` (PK, ke `swing_analisa.id`), `user_id`, `ticker`, `keputusan`, `level` (`tp2` atau `sl`), `tanggal`, `closing`, `persen`, `rasio_volume`, `selesai_tanggal`, `dievaluasi_pada`.
 - Satu baris per analisa yang `swing_status.status`-nya `tp2_tersentuh` atau `sl_tersentuh`. Diisi fungsi `evaluasi_swing_keputusan` tiap hari kerja 21.32 WIB. App hanya membaca.
