@@ -7,12 +7,30 @@
 /// Ikhsan 17 Des 2026 untuk alur ini; urutan peringkat adalah USULAN (lihat
 /// `kandidat_naik.dart`). Langkah memilih sebelum analisa tidak menambah izin
 /// tulis: tulis ke database tetap hanya untuk hasil yang dipilih sesudahnya.
+///
+/// Alur yang sama dipakai "Keputusan Claude" (PUTUSAN Ikhsan 23 Des 2026):
+/// daftarnya saham "perlu keputusan", bukan hasil saringan. Lihat [ModePutaran].
 library;
 
 import '../../../core/pemindai/kandidat_naik.dart';
 import '../../../core/pemindai/pemindai.dart';
 import 'hasil_tahan_b.dart';
 import 'keadaan_analisa_b.dart';
+
+/// Asal daftar saham satu putaran.
+enum ModePutaran {
+  /// Saringan Big akum. atau sinyal NAIK, 5 teratas.
+  naik('Analisa naik tinggi'),
+
+  /// Saham "perlu keputusan": Claude membuat analisa baru, dan yang disimpan
+  /// menggantikan rencana lamanya (`menggantikan_id`).
+  keputusan('Keputusan Claude');
+
+  const ModePutaran(this.judul);
+
+  /// Judul dialog dan tombol.
+  final String judul;
+}
 
 /// Status satu saham dalam putaran.
 enum StatusItemNaik {
@@ -40,6 +58,7 @@ final class ItemNaik {
   /// Membuat item.
   const ItemNaik({
     required this.baris,
+    this.sebab,
     this.status = StatusItemNaik.menunggu,
     this.hasil,
     this.alasan,
@@ -48,6 +67,10 @@ final class ItemNaik {
 
   /// Baris Pemindai asal (kode, sinyal, harga).
   final BarisPemindai baris;
+
+  /// Kenapa saham ini perlu keputusan, mis. "Analisa 16 Des · SL tersentuh ·
+  /// Menunggu konfirmasi". Null pada [ModePutaran.naik].
+  final String? sebab;
 
   /// Status analisa.
   final StatusItemNaik status;
@@ -72,6 +95,7 @@ final class ItemNaik {
     KeadaanAnalisaB? simpan,
   }) => ItemNaik(
     baris: baris,
+    sebab: sebab,
     status: status ?? this.status,
     hasil: hasil ?? this.hasil,
     alasan: alasan ?? this.alasan,
@@ -81,7 +105,10 @@ final class ItemNaik {
 
 /// Keadaan alur.
 sealed class KeadaanAnalisaNaik {
-  const KeadaanAnalisaNaik();
+  const KeadaanAnalisaNaik({this.mode = ModePutaran.naik});
+
+  /// Asal daftar sahamnya.
+  final ModePutaran mode;
 }
 
 /// Belum ada putaran.
@@ -93,7 +120,7 @@ final class NaikSiap extends KeadaanAnalisaNaik {
 /// Membaca kandidat dan jumlah yang sudah terpakai hari ini.
 final class NaikMemuat extends KeadaanAnalisaNaik {
   /// Membuat keadaan memuat.
-  const NaikMemuat();
+  const NaikMemuat({super.mode});
 }
 
 /// Alasan putaran tidak bisa dimulai.
@@ -114,7 +141,7 @@ enum AlasanNaikTidakJalan {
 /// Putaran tidak dijalankan.
 final class NaikTidakJalan extends KeadaanAnalisaNaik {
   /// Membuat keadaan tidak jalan.
-  const NaikTidakJalan(this.alasan, {this.pilihan, this.terpakai});
+  const NaikTidakJalan(this.alasan, {this.pilihan, this.terpakai, super.mode});
 
   /// Sebabnya.
   final AlasanNaikTidakJalan alasan;
@@ -136,6 +163,7 @@ final class NaikPilih extends KeadaanAnalisaNaik {
     required this.dipilih,
     required this.sisaKuota,
     required this.lolosSemua,
+    super.mode,
   });
 
   /// Kandidat (urut peringkat), semuanya berstatus menunggu.
@@ -148,7 +176,7 @@ final class NaikPilih extends KeadaanAnalisaNaik {
   /// Sisa kuota simpan hari ini.
   final int sisaKuota;
 
-  /// Banyak saham yang memenuhi syarat sebelum dipotong 5.
+  /// Banyak saham yang memenuhi syarat (mode naik: sebelum dipotong 5).
   final int lolosSemua;
 
   /// Banyak centang maksimum: jumlah kandidat, tidak lebih dari sisa kuota
@@ -162,6 +190,7 @@ final class NaikPilih extends KeadaanAnalisaNaik {
     dipilih: dipilih ?? this.dipilih,
     sisaKuota: sisaKuota,
     lolosSemua: lolosSemua,
+    mode: mode,
   );
 }
 
@@ -173,6 +202,7 @@ final class NaikBerjalan extends KeadaanAnalisaNaik {
     required this.sisaKuota,
     required this.lolosSemua,
     this.membatalkan = false,
+    super.mode,
   });
 
   /// Kandidat yang dipilih untuk dianalisa (urut peringkat) dengan status
@@ -182,7 +212,7 @@ final class NaikBerjalan extends KeadaanAnalisaNaik {
   /// Sisa kuota simpan hari ini saat putaran dimulai.
   final int sisaKuota;
 
-  /// Banyak saham yang memenuhi syarat sebelum dipotong 5.
+  /// Banyak saham yang memenuhi syarat (mode naik: sebelum dipotong 5).
   final int lolosSemua;
 
   /// Benar setelah pengguna menekan batal dan alur sedang berhenti.
@@ -202,6 +232,7 @@ final class NaikBerjalan extends KeadaanAnalisaNaik {
     item: item ?? this.item,
     sisaKuota: sisaKuota,
     lolosSemua: lolosSemua,
+    mode: mode,
     membatalkan: membatalkan ?? this.membatalkan,
   );
 }
@@ -227,6 +258,7 @@ final class NaikHasil extends KeadaanAnalisaNaik {
     required this.sisaKuota,
     required this.lolosSemua,
     this.fase = FaseNaik.memilih,
+    super.mode,
   });
 
   /// Semua kandidat dengan hasilnya.
@@ -238,7 +270,7 @@ final class NaikHasil extends KeadaanAnalisaNaik {
   /// Sisa kuota simpan hari ini; batas jumlah centang.
   final int sisaKuota;
 
-  /// Banyak saham yang memenuhi syarat sebelum dipotong 5.
+  /// Banyak saham yang memenuhi syarat (mode naik: sebelum dipotong 5).
   final int lolosSemua;
 
   /// Fase layar.
@@ -260,6 +292,7 @@ final class NaikHasil extends KeadaanAnalisaNaik {
     dipilih: dipilih ?? this.dipilih,
     sisaKuota: sisaKuota,
     lolosSemua: lolosSemua,
+    mode: mode,
     fase: fase ?? this.fase,
   );
 }

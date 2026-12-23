@@ -5,6 +5,8 @@
 /// menampilkan; tidak ada perhitungan status dari harga di sini.
 library;
 
+import '../../core/berita/hari_bursa.dart';
+import '../../core/swing/keputusan_swing.dart';
 import '../../core/swing/status_sentuh.dart';
 import 'json_helper.dart';
 
@@ -27,9 +29,12 @@ class SwingStatus {
     this.barTerakhir,
     this.catatan,
     this.dievaluasiPada,
+    this.keputusan,
   });
 
-  /// Membaca baris `swing_status`. Wajib: `swing_id`, `ticker`,
+  /// Membaca baris `swing_status`. Kunci [kunciKeputusan] tidak ada di tabel;
+  /// ditempelkan repositori live dari `swing_keputusan` dan ikut tersimpan di
+  /// cache HP (null atau tidak ada = belum ada keputusan). Wajib: `swing_id`, `ticker`,
   /// `tanggal_acuan`. Teks `status` yang tidak dikenal menjadi
   /// [StatusSentuh.tidakDikenal] (tercatat di log), bukan galat.
   factory SwingStatus.dariJson(Map<String, dynamic> json) {
@@ -50,8 +55,37 @@ class SwingStatus {
       barTerakhir: p.tanggalOpsional('bar_terakhir'),
       catatan: p.teksOpsional('catatan'),
       dievaluasiPada: p.waktuOpsional('dievaluasi_pada'),
+      keputusan: switch (p.petaOpsional(kunciKeputusan)) {
+        null => null,
+        final k => keputusanDariJson(k),
+      },
     );
   }
+
+  /// Membaca baris `swing_keputusan`.
+  static KeputusanSwing keputusanDariJson(Map<String, dynamic> json) {
+    final p = PembacaJson(tabelKeputusan, json);
+    return KeputusanSwing(
+      label: LabelKeputusan.dariTeks(p.teksOpsional('keputusan')),
+      level: p.teksOpsional('level'),
+      tanggal: p.tanggalOpsional('tanggal'),
+      closing: p.desimalOpsional('closing'),
+      persen: p.desimalOpsional('persen'),
+      rasioVolume: p.desimalOpsional('rasio_volume'),
+      selesaiTanggal: p.tanggalOpsional('selesai_tanggal'),
+    );
+  }
+
+  /// Tabel label keputusan (repo ML `sql/024_swing_keputusan.sql`).
+  static const String tabelKeputusan = 'swing_keputusan';
+
+  /// Kolom `swing_keputusan` untuk `select(...)`.
+  static const String kolomKeputusan =
+      'swing_id, keputusan, level, tanggal, closing, persen, rasio_volume, '
+      'selesai_tanggal';
+
+  /// Kunci keputusan di JSON gabungan (bukan kolom tabel).
+  static const String kunciKeputusan = 'keputusan_swing';
 
   /// Nama tabel (cocok dengan skema hidup, 3 Des 2026).
   static const String tabel = 'swing_status';
@@ -113,4 +147,49 @@ class SwingStatus {
 
   /// Waktu evaluasi terakhir (instan).
   final DateTime? dievaluasiPada;
+
+  /// Keputusan sesudah TP2 atau SL; null bila tidak berlaku atau belum
+  /// dihitung server.
+  final KeputusanSwing? keputusan;
+
+  /// Analisa sudah ditutup server sesudah TP2 atau SL: keluar dari "Perlu
+  /// keputusan", tetap ada di riwayat dan jurnal.
+  bool get selesai => keputusan?.selesai ?? false;
+
+  /// Hari bursa sebuah analisa boleh tinggal di "Perlu keputusan" tanpa
+  /// analisa baru (PUTUSAN Ikhsan 23 Des 2026: 3 hari berturut-turut lalu
+  /// keluar, karena harganya sudah terlanjur naik tinggi atau masih turun).
+  static const int batasHariKeputusan = 3;
+
+  /// Tanggal bar yang membuat analisa ini perlu keputusan. Sentuhan atau label
+  /// baru (mis. TP1 lalu SL) memulai hitungan dari awal. Null = tidak
+  /// diketahui, jadi tidak pernah dianggap lewat batas.
+  DateTime? get mulaiKeputusan {
+    if (!status.menuntutKeputusan) return null;
+    final label = keputusan?.tanggal;
+    if (label != null) return label;
+    // Sesudah TP1 evaluasi terus berjalan, jadi bar_terakhir ikut maju; status
+    // lain berhenti di bar yang menentukannya.
+    return status == StatusSentuh.tp1Tersentuh ? tp1Tanggal : barTerakhir;
+  }
+
+  /// Hari bursa yang sudah lewat sejak [mulaiKeputusan] sampai evaluasi
+  /// terakhir di server (bukan jam perangkat); null bila tidak diketahui.
+  int? get hariMenungguKeputusan {
+    final mulai = mulaiKeputusan;
+    final dinilai = dievaluasiPada;
+    if (mulai == null || dinilai == null) return null;
+    return selisihHariBursa(mulai, tanggalWib(dinilai));
+  }
+
+  /// Sudah [batasHariKeputusan] hari bursa tanpa analisa baru. Analisanya
+  /// tidak dihapus: hanya keluar dari "Perlu keputusan".
+  bool get lewatBatasKeputusan =>
+      (hariMenungguKeputusan ?? 0) >= batasHariKeputusan;
+
+  /// Tidak lagi di "Perlu keputusan": ditutup server atau lewat batas hari.
+  bool get keluarAntrean => selesai || lewatBatasKeputusan;
+
+  /// Masih menuntut keputusan: statusnya menuntut dan belum [keluarAntrean].
+  bool get perluKeputusan => status.menuntutKeputusan && !keluarAntrean;
 }

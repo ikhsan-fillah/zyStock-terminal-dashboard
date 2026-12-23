@@ -6,6 +6,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/swing/keputusan_swing.dart';
 import '../../core/swing/permintaan.dart';
 import '../../core/swing/status_sentuh.dart';
 import '../../core/swing/teks_swing.dart';
@@ -387,6 +388,7 @@ List<Widget> _banner(
       _BarisStatus(
         tag: TagStatusSentuh(status.status),
         status: status.status,
+        perlu: status.perluKeputusan,
         teks: [
           kalimatRincianStatus(
             status: status.status,
@@ -403,6 +405,16 @@ List<Widget> _banner(
           ?kalimatHargaSejakAnalisa(umur),
         ].join(' '),
       ),
+      if (status.keputusan case final k?) ...[
+        const SizedBox(height: 6),
+        _BarisStatus(
+          tag: TagKeputusanSwing(k),
+          status: status.status,
+          perlu: status.perluKeputusan,
+          judul: 'Keputusan ${k.label.nama}',
+          teks: kalimatKeputusan(k),
+        ),
+      ],
     ],
     StatusSwingGalat() => [
       celah,
@@ -426,20 +438,28 @@ class _BarisStatus extends StatelessWidget {
     required this.tag,
     required this.status,
     required this.teks,
+    this.perlu = false,
+    this.judul,
   });
 
   final Widget tag;
   final StatusSentuh? status;
+
+  /// Masih menuntut keputusan (kotak kuning).
+  final bool perlu;
+
+  /// Pengganti "Status ..." untuk pembaca layar.
+  final String? judul;
   final String teks;
 
   @override
   Widget build(BuildContext context) {
-    final kuning = status?.menuntutKeputusan ?? false;
+    final kuning = perlu;
     return Semantics(
       container: true,
       label:
           '${kuning ? 'Perlu keputusan. ' : ''}'
-          '${status == null ? 'Status gagal dibaca' : 'Status ${status!.nama}'}'
+          '${judul ?? (status == null ? 'Status gagal dibaca' : 'Status ${status!.nama}')}'
           '. $teks',
       excludeSemantics: true,
       child: Container(

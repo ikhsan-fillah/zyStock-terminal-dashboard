@@ -383,6 +383,7 @@ class PemeriksaMalam {
           tp1SudahTersentuh: st?.tp1Tanggal != null,
           barSetelahAcuan: bar,
           digantikan: lama,
+          keluarAntrean: st?.keluarAntrean ?? false,
         ),
       );
     }

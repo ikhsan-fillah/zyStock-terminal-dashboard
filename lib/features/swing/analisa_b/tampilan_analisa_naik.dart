@@ -1,4 +1,5 @@
-/// Tampilan "analisa saham naik tinggi" (17 Des 2026): tombol di header panel
+/// Tampilan "analisa saham naik tinggi" (17 Des 2026) dan "Keputusan Claude"
+/// (23 Des 2026): tombol di header panel
 /// Analisa dan lapisan dialog di atas kolom tengah halaman Analisa swing,
 /// digerakkan oleh [KeadaanAnalisaNaik] (bukan rute).
 ///
@@ -21,6 +22,7 @@ import '../../../ui/komponen/zy_panel.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
+import '../data_swing.dart';
 import 'analisa_b_notifier.dart';
 import 'analisa_naik_notifier.dart';
 import 'format_analisa_b.dart';
@@ -37,22 +39,75 @@ class KartuAnalisaNaik extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ZyPanel(
-    judul: 'ANALISA NAIK TINGGI',
-    child: Row(
+    judul: 'ANALISA NAIK TINGGI DAN KEPUTUSAN',
+    child: Column(
       children: [
-        Expanded(
-          child: Text(
-            'Tampilkan 5 saham Big akum. atau bersinyal Orbit NAIK, pilih '
-            'mana yang dianalisa Claude, lalu pilih 0 sampai 5 hasil untuk '
-            'disimpan.',
-            style: ZyText.catatan,
-          ),
+        _BarisAksi(
+          teks:
+              'Tampilkan 5 saham Big akum. atau bersinyal Orbit NAIK, pilih '
+              'mana yang dianalisa Claude, lalu pilih 0 sampai 5 hasil untuk '
+              'disimpan.',
+          tombol: TombolAnalisaNaik(),
         ),
-        SizedBox(width: 12),
-        TombolAnalisaNaik(),
+        SizedBox(height: 8),
+        _BarisAksi(
+          teks:
+              'Tampilkan saham yang perlu keputusan, pilih mana yang dibuatkan '
+              'analisa baru oleh Claude, lalu pilih hasil yang menggantikan '
+              'rencana lama.',
+          tombol: TombolKeputusanClaude(),
+        ),
       ],
     ),
   );
+}
+
+class _BarisAksi extends StatelessWidget {
+  const _BarisAksi({required this.teks, required this.tombol});
+
+  final String teks;
+  final Widget tombol;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Text(teks, style: ZyText.catatan)),
+      const SizedBox(width: 12),
+      tombol,
+    ],
+  );
+}
+
+/// Tombol "Keputusan Claude" dengan jumlah saham yang perlu keputusan. Mati
+/// bila tidak ada (atau statusnya belum terbaca) dan selama ada analisa lain
+/// yang berjalan (G4).
+class TombolKeputusanClaude extends ConsumerWidget {
+  /// Membuat tombol.
+  const TombolKeputusanClaude({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = {for (final a in ref.watch(antreanSwingProvider)) a.ticker}
+        .length;
+    final sibuk =
+        ref.watch(analisaBProvider) is! AnalisaBSiap ||
+        ref.watch(kunciBatchAnalisaBProvider);
+    return ZyButton(
+      label: n == 0 ? 'Keputusan Claude' : 'Keputusan Claude (${formatInt(n)})',
+      varian: ZyButtonVarian.claude,
+      semanticLabel: sibuk
+          ? 'Keputusan Claude mati: ada analisa lain yang berjalan'
+          : n == 0
+          ? 'Keputusan Claude mati: tidak ada saham yang perlu keputusan'
+          : 'Keputusan Claude: tampilkan ${formatInt(n)} saham yang perlu '
+                'keputusan, lalu pilih mana yang dibuatkan analisa baru',
+      onPressed: sibuk || n == 0
+          ? null
+          : () => ref
+                .read(analisaNaikProvider.notifier)
+                .mulai(mode: ModePutaran.keputusan),
+    );
+  }
 }
 
 /// Tombol "Analisa naik tinggi". Mati selama ada analisa lain yang berjalan
@@ -120,12 +175,17 @@ class _Dialog extends ConsumerWidget {
     final n = ref.read(analisaNaikProvider.notifier);
     final (judul, isi, tombol) = switch (keadaan) {
       NaikSiap() => ('', const <Widget>[], const <Widget>[]),
-      NaikMemuat() => (
-        'Menyaring kandidat…',
-        const [
+      NaikMemuat(:final mode) => (
+        mode == ModePutaran.keputusan
+            ? 'Membaca daftar…'
+            : 'Menyaring kandidat…',
+        [
           Text(
-            'Membaca saham yang Big akum. atau bersinyal NAIK, serta sisa '
-            'batas simpan hari ini.',
+            mode == ModePutaran.keputusan
+                ? 'Membaca saham yang perlu keputusan, serta sisa batas simpan '
+                      'hari ini.'
+                : 'Membaca saham yang Big akum. atau bersinyal NAIK, serta sisa '
+                      'batas simpan hari ini.',
             style: ZyText.catatan,
           ),
         ],
@@ -135,6 +195,14 @@ class _Dialog extends ConsumerWidget {
         'Pilih yang dianalisa',
         [_IsiPilih(keadaan: s)],
         [
+          ZyButton(
+            label: s.dipilih.length >= s.batasPilih
+                ? 'Lepas semua'
+                : s.batasPilih < s.item.length
+                ? 'Pilih ${formatInt(s.batasPilih)} teratas'
+                : 'Pilih semua',
+            onPressed: n.alihSemua,
+          ),
           ZyButton(label: 'Tutup tanpa menganalisa', onPressed: n.tutup),
           ZyButton(
             label: s.dipilih.isEmpty
@@ -146,7 +214,7 @@ class _Dialog extends ConsumerWidget {
         ],
       ),
       final NaikTidakJalan s => (
-        _judulTidakJalan(s.alasan),
+        _judulTidakJalan(s),
         [_IsiTidakJalan(keadaan: s)],
         [ZyButton(label: 'Tutup', onPressed: n.tutup)],
       ),
@@ -188,7 +256,9 @@ class _Dialog extends ConsumerWidget {
           scopesRoute: true,
           namesRoute: true,
           explicitChildNodes: true,
-          label: 'Analisa saham naik tinggi',
+          label: keadaan.mode == ModePutaran.keputusan
+              ? 'Keputusan Claude'
+              : 'Analisa saham naik tinggi',
           child: Container(
             constraints: const BoxConstraints(maxWidth: 700),
             decoration: BoxDecoration(
@@ -203,7 +273,7 @@ class _Dialog extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Text(
-                    'Analisa naik tinggi · $judul',
+                    '${keadaan.mode.judul} · $judul',
                     style: ZyText.isiTabel.copyWith(
                       color: ZyColors.textBright,
                       fontSize: 15,
@@ -239,8 +309,11 @@ class _Dialog extends ConsumerWidget {
     );
   }
 
-  static String _judulTidakJalan(AlasanNaikTidakJalan a) => switch (a) {
-    AlasanNaikTidakJalan.tidakAdaKandidat => 'Tidak ada kandidat',
+  static String _judulTidakJalan(NaikTidakJalan s) => switch (s.alasan) {
+    AlasanNaikTidakJalan.tidakAdaKandidat =>
+      s.mode == ModePutaran.keputusan
+          ? 'Tidak ada saham'
+          : 'Tidak ada kandidat',
     AlasanNaikTidakJalan.kuotaPenuh => 'Batas harian penuh',
     AlasanNaikTidakJalan.dataGagal => 'Data tidak terbaca',
     AlasanNaikTidakJalan.adaAnalisaLain => 'Ada analisa lain',
@@ -271,6 +344,15 @@ const String _catatanKandidat =
     'Sinyal Orbit memakai aturan awal yang belum di-backtest. Hasil analisa '
     'adalah skenario untuk riset pribadi, bukan saran investasi.';
 
+const String _catatanKeputusan =
+    'Yang disimpan menggantikan rencana lama, jadi sahamnya keluar dari daftar '
+    'perlu keputusan. Yang 3 hari bursa berturut-turut tidak dianalisa keluar '
+    'sendiri dari daftar itu; riwayatnya tetap ada. Hasil analisa '
+    'adalah skenario untuk riset pribadi, bukan saran investasi.';
+
+String _catatan(ModePutaran mode) =>
+    mode == ModePutaran.keputusan ? _catatanKeputusan : _catatanKandidat;
+
 class _IsiTidakJalan extends StatelessWidget {
   const _IsiTidakJalan({required this.keadaan});
 
@@ -281,6 +363,9 @@ class _IsiTidakJalan extends StatelessWidget {
     final p = keadaan.pilihan;
     final tanggal = p?.tanggalData;
     final teks = switch (keadaan.alasan) {
+      AlasanNaikTidakJalan.tidakAdaKandidat
+          when keadaan.mode == ModePutaran.keputusan =>
+        'Tidak ada saham yang perlu keputusan saat ini.',
       AlasanNaikTidakJalan.tidakAdaKandidat =>
         tanggal == null
             ? 'Data harian belum punya tanggal, jadi kandidat tidak bisa '
@@ -316,7 +401,8 @@ class _IsiBerjalan extends ConsumerWidget {
       children: [
         Text(
           '${formatInt(keadaan.item.length)} saham pilihanmu (dari '
-          '${formatInt(keadaan.lolosSemua)} yang memenuhi syarat) dianalisa '
+          '${formatInt(keadaan.lolosSemua)} yang '
+          '${keadaan.mode == ModePutaran.keputusan ? 'perlu keputusan' : 'memenuhi syarat'}) dianalisa '
           'satu per satu (sekitar 30 sampai 60 detik tiap saham). '
           'Belum ada yang disimpan; kamu memilih sesudahnya.',
           style: ZyText.catatan,
@@ -332,7 +418,7 @@ class _IsiBerjalan extends ConsumerWidget {
                 : null,
           ),
         const SizedBox(height: 6),
-        const Text(_catatanKandidat, style: ZyText.catatan),
+        Text(_catatan(keadaan.mode), style: ZyText.catatan),
       ],
     );
   }
@@ -352,8 +438,7 @@ class _IsiPilih extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${formatInt(keadaan.item.length)} saham teratas dari '
-          '${formatInt(keadaan.lolosSemua)} yang memenuhi syarat. Centang yang '
+          '${keadaan.mode == ModePutaran.keputusan ? '${formatInt(keadaan.item.length)} saham perlu keputusan' : '${formatInt(keadaan.item.length)} saham teratas dari ${formatInt(keadaan.lolosSemua)} yang memenuhi syarat'}. Centang yang '
           'mau dianalisa Claude (sekitar 30 sampai 60 detik tiap saham). '
           'Dipilih ${formatInt(keadaan.dipilih.length)} dari paling banyak '
           '${formatInt(keadaan.batasPilih)} (sisa batas simpan hari ini '
@@ -376,7 +461,7 @@ class _IsiPilih extends ConsumerWidget {
             onAlih: () => n.alihAnalisa(i.kode),
           ),
         const SizedBox(height: 6),
-        const Text(_catatanKandidat, style: ZyText.catatan),
+        Text(_catatan(keadaan.mode), style: ZyText.catatan),
       ],
     );
   }
@@ -424,7 +509,7 @@ class _IsiHasil extends ConsumerWidget {
             onAlih: () => n.alih(i.kode),
           ),
         const SizedBox(height: 6),
-        const Text(_catatanKandidat, style: ZyText.catatan),
+        Text(_catatan(keadaan.mode), style: ZyText.catatan),
       ],
     );
   }
@@ -465,6 +550,10 @@ class _BarisItem extends StatelessWidget {
     final sinyal = s == null || !s.terhitung
         ? 'sinyal -'
         : 'sinyal ${s.label?.kata ?? '-'} ${formatTanda(s.skor, 0)}/${formatInt(s.maks)}';
+    // Mode keputusan: sebabnya dulu, baru sinyal.
+    final info = item.sebab == null
+        ? '${adaBigAkum(item.baris) ? 'Big akum. · ' : ''}$sinyal'
+        : '${item.sebab} · $sinyal';
     final nama = labelKode(item.kode);
     final h = item.hasil;
     final kotak = Text(
@@ -499,10 +588,7 @@ class _BarisItem extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(
-                      '${adaBigAkum(item.baris) ? 'Big akum. · ' : ''}$sinyal',
-                      style: ZyText.catatan,
-                    ),
+                    Text(info, style: ZyText.catatan),
                     if (tampilStatus) _tagStatus(item),
                     if (keterangan != null)
                       Text(keterangan!, style: ZyText.catatan),
@@ -525,8 +611,7 @@ class _BarisItem extends StatelessWidget {
       container: true,
       checked: dicentang,
       enabled: bisaDicentang,
-      label:
-          '$aksiSemantik $nama, ${adaBigAkum(item.baris) ? 'Big akum., ' : ''}$sinyal',
+      label: '$aksiSemantik $nama, ${info.replaceAll(' · ', ', ')}',
       excludeSemantics: true,
       child: InkWell(onTap: bisaDicentang ? onAlih : null, child: bar),
     );

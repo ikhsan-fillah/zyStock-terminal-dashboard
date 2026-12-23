@@ -39,10 +39,22 @@ class _Server {
             'mendekati_level': false,
             'dievaluasi_pada': '2026-12-01T13:00:00Z',
           },
+      ],
+      _keputusan = [
+        for (var i = 0; i < jumlah; i++)
+          {
+            'swing_id': 'id-${i.toString().padLeft(5, '0')}',
+            'keputusan': 'target_tercapai',
+            'level': 'tp2',
+            'tanggal': '2026-12-01',
+            'selesai_tanggal': '2026-12-01',
+          },
       ];
 
   final List<Map<String, dynamic>> _analisa;
   final List<Map<String, dynamic>> _status;
+  final List<Map<String, dynamic>> _keputusan;
+  bool adaTabelKeputusan = true;
   final urutan = <String>[];
 
   late final SupabaseClient klien = SupabaseClient(
@@ -54,10 +66,18 @@ class _Server {
   Future<http.Response> _tangani(http.Request r) async {
     expect(r.method, 'GET', reason: 'hanya membaca');
     final q = r.url.queryParameters;
+    if (!adaTabelKeputusan && r.url.pathSegments.last == 'swing_keputusan') {
+      return http.Response(
+        jsonEncode({'code': 'PGRST205', 'message': 'tabel tidak ditemukan'}),
+        404,
+        request: r,
+      );
+    }
     final baris = [
       ...switch (r.url.pathSegments.last) {
         'swing_analisa' => _analisa,
         'swing_status' => _status,
+        'swing_keputusan' => _keputusan,
         final t => throw StateError('tabel tak terduga: $t'),
       },
     ];
@@ -109,5 +129,14 @@ void main() {
     final hasil = await SwingRepositoryLive(s.klien).statusSemua();
     expect(hasil, hasLength(450));
     expect(s.urutan.first, contains('swing_id.asc'));
+    // Semua halaman keputusan ikut terbaca dan tertempel.
+    expect(hasil.where((h) => h.selesai), hasLength(450));
+  });
+
+  test('statusSemua(): tabel keputusan tidak ada = tanpa label', () async {
+    final s = _Server(3)..adaTabelKeputusan = false;
+    final hasil = await SwingRepositoryLive(s.klien).statusSemua();
+    expect(hasil, hasLength(3));
+    expect(hasil.where((h) => h.keputusan != null), isEmpty);
   });
 }

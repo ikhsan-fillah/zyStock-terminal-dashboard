@@ -6,7 +6,6 @@ import '../../core/config/app_config.dart';
 import '../../core/data_contoh/bar_contoh.dart';
 import '../../core/swing/ringkasan_hasil.dart';
 import '../../core/swing/rencana_level.dart';
-import '../../core/swing/status_sentuh.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/models/swing_status.dart';
 import '../../data/repositories/providers.dart';
@@ -113,7 +112,8 @@ final statusAnalisaSwingProvider = Provider.family<LihatStatusSwing, String?>((
 });
 
 /// Menyusun antrean "perlu keputusan": analisa yang statusnya
-/// [StatusSentuh.menuntutKeputusan] dan tidak ada analisa lain yang
+/// [SwingStatus.perluKeputusan] (menuntut keputusan dan belum ditutup server
+/// sesudah TP2 atau SL) dan tidak ada analisa lain yang
 /// `menggantikanId`-nya menunjuk `id`-nya. Analisa tanpa `id` atau tanpa baris
 /// status tidak masuk (tidak diketahui, bukan keputusan). Urutan mengikuti
 /// [semua].
@@ -127,7 +127,7 @@ List<SwingAnalisa> susunAntrean(
     for (final a in daftar)
       if (a.id != null &&
           !digantikan.contains(a.id) &&
-          (statusPerId[a.id]?.status.menuntutKeputusan ?? false))
+          (statusPerId[a.id]?.perluKeputusan ?? false))
         a,
   ];
 }

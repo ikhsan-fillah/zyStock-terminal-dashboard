@@ -175,6 +175,6 @@ String keteranganStripSwing(AnalisaPantau a) {
     return 'Tinggal ${formatDesimal(level.persen, 1)}% lagi ke '
         '${level.nama} ${teksHarga(level.nilai)}';
   }
-  if (a.status?.menuntutKeputusan ?? false) return 'Perlu keputusan';
+  if (a.perluKeputusan) return 'Perlu keputusan';
   return teksKosong;
 }

@@ -4,6 +4,7 @@ import '../models/json_helper.dart';
 import '../models/swing_analisa.dart';
 import '../models/swing_status.dart';
 import '../supabase/ambil_berhalaman.dart';
+import 'harian_saham_repository_live.dart';
 import 'swing_repository.dart';
 
 /// Implementasi live [SwingRepository]. Hanya membaca; RLS membatasi ke baris
@@ -132,6 +133,41 @@ class SwingRepositoryLive implements SwingRepository {
           .range(dari, sampai),
       maksBaris: SwingRepository.batasAnalisa,
     );
-    return [for (final b in baris) SwingStatus.dariJson(b)];
+    return gabungKeputusan(baris, await _keputusan());
+  }
+
+  /// Baris `swing_keputusan`. Kosong bila tabelnya tidak ada, supaya
+  /// aplikasi tetap berjalan seperti sebelumnya; galat lain diteruskan (tidak
+  /// disamarkan sebagai "belum ada keputusan").
+  Future<List<Map<String, dynamic>>> _keputusan() async {
+    try {
+      return await ambilBerhalaman(
+        (dari, sampai) => _klien
+            .from(SwingStatus.tabelKeputusan)
+            .select(SwingStatus.kolomKeputusan)
+            .order('tanggal', ascending: false)
+            .order('swing_id', ascending: true)
+            .range(dari, sampai),
+        maksBaris: SwingRepository.batasAnalisa,
+      );
+    } on PostgrestException catch (e) {
+      if (HarianSahamRepositoryLive.tabelBelumAda(e)) return const [];
+      rethrow;
+    }
+  }
+
+  /// Menempelkan baris [keputusan] ke baris [status] dengan `swing_id` sama.
+  static List<SwingStatus> gabungKeputusan(
+    List<Map<String, dynamic>> status,
+    List<Map<String, dynamic>> keputusan,
+  ) {
+    final peta = {for (final k in keputusan) k['swing_id']: k};
+    return [
+      for (final b in status)
+        SwingStatus.dariJson({
+          ...b,
+          SwingStatus.kunciKeputusan: peta[b['swing_id']],
+        }),
+    ];
   }
 }

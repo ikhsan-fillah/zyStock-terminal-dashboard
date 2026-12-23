@@ -82,7 +82,8 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
       final keluar = await showDialog<bool>(
         context: konteks,
         barrierDismissible: false,
-        builder: (_) => _DialogKeluar(hanyaHasilMenunggu: !berjalan),
+        builder: (_) =>
+            _DialogKeluar(hasilMenunggu: berjalan ? null : naik.mode),
       );
       if (keluar != true) return AppExitResponse.cancel;
       try {
@@ -103,11 +104,11 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
 }
 
 class _DialogKeluar extends StatelessWidget {
-  const _DialogKeluar({this.hanyaHasilMenunggu = false});
+  const _DialogKeluar({this.hasilMenunggu});
 
-  /// Tidak ada analisa berjalan, hanya hasil analisa naik tinggi yang belum
+  /// Terisi bila tidak ada analisa berjalan, hanya hasil putaran ini yang belum
   /// dipilih dan akan terbuang.
-  final bool hanyaHasilMenunggu;
+  final ModePutaran? hasilMenunggu;
 
   @override
   Widget build(BuildContext context) => Dialog(
@@ -126,13 +127,15 @@ class _DialogKeluar extends StatelessWidget {
           children: [
             const Text('Keluar dari zyStock?', style: ZyText.judulIsi),
             const SizedBox(height: 8),
-            Text(
-              hanyaHasilMenunggu
-                  ? 'Hasil analisa naik tinggi belum disimpan; keluar akan '
-                        'membuangnya.'
-                  : 'Analisa sedang berjalan; keluar akan membatalkannya.',
-              style: ZyText.isiTabel,
-            ),
+            Text(switch (hasilMenunggu) {
+              ModePutaran.naik =>
+                'Hasil analisa naik tinggi belum disimpan; keluar akan '
+                    'membuangnya.',
+              ModePutaran.keputusan =>
+                'Hasil Keputusan Claude belum disimpan; keluar akan '
+                    'membuangnya.',
+              null => 'Analisa sedang berjalan; keluar akan membatalkannya.',
+            }, style: ZyText.isiTabel),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,

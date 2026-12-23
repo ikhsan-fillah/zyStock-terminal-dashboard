@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/core/status/sumber_status.dart';
-import 'package:zystock/core/swing/kalimat_permintaan.dart';
 import 'package:zystock/core/swing/status_sentuh.dart';
 import 'package:zystock/core/swing/umur_analisa.dart';
 import 'package:zystock/data/models/swing_analisa.dart';
@@ -323,25 +322,6 @@ void main() {
       ]);
       final antrean = susunAntrean(semua, status);
       expect([for (final a in antrean) a.ticker], ['CCCC']);
-    });
-  });
-
-  group('kalimat antrean', () {
-    final tanggal = DateTime.utc(2026, 12, 2);
-
-    test('memuat semua kode (urut, tanpa kembar) dan tanggal baru', () {
-      final t = bangunKalimatAntrean(['mmix', 'BBCA', 'MMIX', 'cuan'], tanggal);
-      expect(t, contains('untuk BBCA, CUAN, MMIX dari data zyStock'));
-      expect(t, contains('per penutupan 2 Des 2026'));
-      expect(t, contains('tanggal baru, jangan menimpa yang lama'));
-      expect(t, contains('arah (naik, sideways, atau turun)'));
-      expect(t, contains('syarat batal'));
-      expect(t, contains('Simpan hasilnya ke $targetSimpanSwing'));
-      expect(t, contains(rincianSimpanSwing));
-    });
-
-    test('antrean kosong menghasilkan teks kosong', () {
-      expect(bangunKalimatAntrean(const [], tanggal), '');
     });
   });
 

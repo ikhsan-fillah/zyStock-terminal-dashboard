@@ -336,6 +336,12 @@ class SwingUji implements SwingRepository {
   int panggilanSemua = 0;
   int panggilanStatus = 0;
 
+  /// Baris `swing_status` yang dibaca.
+  List<SwingStatus> status = const [];
+
+  /// Bila true, pembacaan status melempar.
+  bool galatStatus = false;
+
   /// Bila true, pembacaan daftar analisa melempar.
   bool galatBaca = false;
 
@@ -354,7 +360,8 @@ class SwingUji implements SwingRepository {
   @override
   Future<List<SwingStatus>> statusSemua() async {
     panggilanStatus++;
-    return const [];
+    if (galatStatus) throw Exception('status tidak terbaca');
+    return status;
   }
 }
 

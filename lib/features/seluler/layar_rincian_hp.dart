@@ -13,6 +13,7 @@ import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../core/swing/istilah_swing.dart';
+import '../../core/swing/keputusan_swing.dart';
 import '../../core/swing/permintaan.dart' show pesanIndeksBukanSaham;
 import '../../core/swing/teks_swing.dart';
 import '../../core/swing/umur_analisa.dart';
@@ -392,7 +393,7 @@ class _KartuStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = lihat;
     final s = l is StatusSwingAda ? l.status : null;
-    final kuning = s?.status.menuntutKeputusan ?? false;
+    final kuning = s?.perluKeputusan ?? false;
     final warna = kuning ? WarnaSeluler.kunyit : WarnaSeluler.teks;
     final gaya = HurufSeluler.isi(15, berat: FontWeight.w600, warna: warna);
     final kecil = HurufSeluler.isi(13, warna: WarnaSeluler.teks2);
@@ -429,6 +430,14 @@ class _KartuStatus extends StatelessWidget {
                 ),
               ),
             Text(utama, style: gaya),
+            if (s?.keputusan case final k?)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  'Keputusan: ${k.label.nama}. ${kalimatKeputusan(k)}',
+                  style: gaya,
+                ),
+              ),
             if (harga != null) Text(harga, style: gaya),
             if (s != null && teksGap(s) != null)
               Padding(

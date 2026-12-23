@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -79,26 +78,6 @@ Future<void> _pasang(
     ),
   );
   await tester.pumpAndSettle();
-}
-
-String? Function() _clipboardTiruan(WidgetTester tester) {
-  String? disalin;
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-    SystemChannels.platform,
-    (call) async {
-      if (call.method == 'Clipboard.setData') {
-        disalin = (call.arguments as Map)['text'] as String?;
-      }
-      return null;
-    },
-  );
-  addTearDown(
-    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      null,
-    ),
-  );
-  return () => disalin;
 }
 
 Finder _dalamPanel(String judul, Finder cari) => find.descendant(
@@ -387,30 +366,25 @@ void main() {
   });
 
   group('antrean perlu keputusan', () {
-    testWidgets(
-      'baris antrean, tombol menyalin satu kalimat berisi semua kode',
-      (tester) async {
-        final disalin = _clipboardTiruan(tester);
-        await _pasang(tester);
-        expect(find.textContaining('Perlu keputusan:'), findsOneWidget);
-        expect(find.textContaining(' saham'), findsWidgets);
-        // Header panel Analisa juga punya tombol "Salin permintaan".
-        await tester.tap(
-          find.descendant(
-            of: find.byType(DaftarSahamSwing),
-            matching: find.text('Salin permintaan'),
+    testWidgets('baris antrean hanya jumlah, tanpa Salin permintaan', (
+      tester,
+    ) async {
+      await _pasang(tester);
+      final daftar = find.byType(DaftarSahamSwing);
+      expect(
+        find.descendant(
+          of: daftar,
+          matching: find.textContaining(
+            RegExp(r'^Perlu keputusan: \d+ saham$'),
           ),
-        );
-        await tester.pumpAndSettle();
-        final t = disalin()!;
-        for (final k in ['BBCA', 'CUAN', 'DOOH', 'MMIX']) {
-          expect(t, contains(k), reason: k);
-        }
-        expect(t, contains('per penutupan 17 Nov 2026'));
-        expect(t, contains('tanggal baru, jangan menimpa yang lama'));
-        expect(find.textContaining('tersalin ✓'), findsOneWidget);
-      },
-    );
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: daftar, matching: find.text('Salin permintaan')),
+        findsNothing,
+      );
+    });
 
     test(
       'analisa yang sudah punya pengganti tidak masuk antrean contoh',

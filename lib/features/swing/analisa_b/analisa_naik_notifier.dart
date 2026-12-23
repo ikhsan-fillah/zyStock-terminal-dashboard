@@ -18,6 +18,12 @@
 /// tidak dipilih tidak pernah dikirim. Hasil ditahan hanya di memori app dan
 /// hilang bila app ditutup.
 ///
+/// "Keputusan Claude" (PUTUSAN Ikhsan 23 Des 2026) memakai urutan yang sama;
+/// bedanya hanya langkah 2: daftarnya semua saham "perlu keputusan"
+/// ([susunAntrean]), tanpa saringan dan tanpa potongan 5. Hasil yang
+/// disimpan menggantikan rencana lama lewat G15, jadi sahamnya keluar dari
+/// daftar itu. Bukan izin tulis baru.
+///
 /// Selama putaran, penanda [kunciBatchAnalisaBProvider] terpasang, termasuk
 /// pada jeda antar saham dan selama pengguna memilih kandidat, sehingga analisa
 /// tunggal tidak menyelip (G4).
@@ -29,6 +35,9 @@ import '../../../core/pemindai/kandidat_naik.dart';
 import '../../../core/pemindai/pemindai.dart';
 import '../../../core/swing/analisa_b/konstanta_analisa_b.dart';
 import '../../../core/swing/analisa_b/penyebab_gagal.dart';
+import '../../../core/swing/teks_swing.dart';
+import '../../../data/models/swing_analisa.dart';
+import '../../../data/models/swing_status.dart';
 import '../../../data/repositories/providers_analisa_b.dart';
 import '../../ihsg/data_pemindai.dart';
 import '../data_swing.dart';
@@ -59,20 +68,20 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
 
   /// Memulai satu putaran. Hanya dari siap atau tidak-jalan; selain itu
   /// diabaikan.
-  Future<void> mulai() async {
+  Future<void> mulai({ModePutaran mode = ModePutaran.naik}) async {
     final s = state;
     if (s is! NaikSiap && s is! NaikTidakJalan) return;
     // G4: analisa tunggal yang sedang berjalan atau menunggu konfirmasi.
     if (ref.read(analisaBProvider) is! AnalisaBSiap) {
-      state = const NaikTidakJalan(AlasanNaikTidakJalan.adaAnalisaLain);
+      state = NaikTidakJalan(AlasanNaikTidakJalan.adaAnalisaLain, mode: mode);
       return;
     }
     final nomor = ++_nomor;
     _batal = false;
-    state = const NaikMemuat();
+    state = NaikMemuat(mode: mode);
     _kunci(aktif: true);
     try {
-      await _putaran(nomor);
+      await _putaran(nomor, mode);
     } finally {
       // Selama memilih kandidat kunci tetap terpasang; dilepas oleh [tutup],
       // [batal], atau akhir analisa.
@@ -95,6 +104,18 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
     state = s.salin(dipilih: baru);
   }
 
+  /// Mencentang semua untuk DIANALISA, atau sebanyak [NaikPilih.batasPilih]
+  /// dari atas bila sisa kuota kurang. Bila sudah penuh: melepas semuanya.
+  void alihSemua() {
+    final s = state;
+    if (s is! NaikPilih) return;
+    state = s.salin(
+      dipilih: s.dipilih.length >= s.batasPilih
+          ? const {}
+          : {for (final i in s.item.take(s.batasPilih)) i.kode},
+    );
+  }
+
   /// Menganalisa kandidat yang dicentang (urut peringkat), tanpa menyimpan.
   /// Tanpa centang: diabaikan (pakai [tutup] untuk tidak menganalisa apa pun).
   Future<void> analisaTerpilih() async {
@@ -111,9 +132,10 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
       item: terpilih,
       sisaKuota: s.sisaKuota,
       lolosSemua: s.lolosSemua,
+      mode: s.mode,
     );
     try {
-      await _analisa(nomor, terpilih, s.sisaKuota, s.lolosSemua);
+      await _analisa(nomor, terpilih, s);
     } finally {
       if (ref.mounted && nomor == _nomor) _kunci(aktif: false);
     }
@@ -191,7 +213,7 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
 
   // ---------------------------------------------------------------------
 
-  Future<void> _putaran(int nomor) async {
+  Future<void> _putaran(int nomor, ModePutaran mode) async {
     bool usang() => !ref.mounted || nomor != _nomor;
 
     final int terpakai;
@@ -201,7 +223,7 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
           .jumlahAnalisaBHariIni();
     } on Object {
       if (!usang()) {
-        state = const NaikTidakJalan(AlasanNaikTidakJalan.dataGagal);
+        state = NaikTidakJalan(AlasanNaikTidakJalan.dataGagal, mode: mode);
       }
       return;
     }
@@ -210,10 +232,15 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
       state = NaikTidakJalan(
         AlasanNaikTidakJalan.kuotaPenuh,
         terpakai: terpakai,
+        mode: mode,
       );
       return;
     }
     final sisa = batasHarianAnalisaB - terpakai;
+    if (mode == ModePutaran.keputusan) {
+      await _muatKeputusan(usang, sisa, terpakai);
+      return;
+    }
 
     ref.invalidate(barisPemindaiProvider);
     final List<BarisPemindai> semua;
@@ -270,13 +297,85 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
     );
   }
 
+  /// Menampilkan semua saham "perlu keputusan" untuk dipilih.
+  Future<void> _muatKeputusan(
+    bool Function() usang,
+    int sisa,
+    int terpakai,
+  ) async {
+    // Antrean disusun dari hasil baca ini, bukan dari [antreanSwingProvider]
+    // sesudah menunggu Pemindai: baca ulang berkala yang gagal di tengahnya
+    // akan terbaca sebagai "tidak ada saham".
+    final Map<String, SwingStatus> status;
+    final List<SwingAnalisa> antrean;
+    try {
+      final daftar = await ref.read(swingDasarProvider.future);
+      status = petaStatusPerId(await ref.read(swingStatusDasarProvider.future));
+      antrean = susunAntrean(urutkanSwing(daftar), status);
+    } on Object {
+      if (!usang()) {
+        state = NaikTidakJalan(
+          AlasanNaikTidakJalan.dataGagal,
+          terpakai: terpakai,
+          mode: ModePutaran.keputusan,
+        );
+      }
+      return;
+    }
+    // Sinyal hanya keterangan tambahan: gagal dibaca berarti "sinyal -".
+    var pemindai = const <String, BarisPemindai>{};
+    try {
+      pemindai = {
+        for (final b in await ref.read(barisPemindaiProvider.future)) b.kode: b,
+      };
+    } on Object {
+      pemindai = const {};
+    }
+    if (usang()) return;
+
+    final item = <String, ItemNaik>{};
+    for (final a in antrean) {
+      final kode = a.ticker;
+      item.putIfAbsent(
+        kode,
+        () => ItemNaik(
+          baris: pemindai[kode] ?? BarisPemindai(kode: kode),
+          sebab: _sebab(a, status[a.id]),
+        ),
+      );
+    }
+    if (item.isEmpty) {
+      state = NaikTidakJalan(
+        AlasanNaikTidakJalan.tidakAdaKandidat,
+        terpakai: terpakai,
+        mode: ModePutaran.keputusan,
+      );
+      return;
+    }
+    final urut = item.keys.toList()..sort();
+    state = NaikPilih(
+      item: [for (final k in urut) item[k]!],
+      dipilih: const {},
+      sisaKuota: sisa,
+      lolosSemua: urut.length,
+      mode: ModePutaran.keputusan,
+    );
+  }
+
+  static String _sebab(SwingAnalisa a, SwingStatus? s) => [
+    'Analisa ${tanggalPendek(a.tanggal)}',
+    ?s?.status.nama,
+    ?s?.keputusan?.label.nama,
+    if (s?.hariMenungguKeputusan case final h?)
+      'sisa ${SwingStatus.batasHariKeputusan - h} hari bursa',
+  ].join(' · ');
+
   /// Menganalisa [daftar] satu per satu tanpa menyimpan, lalu menampilkan
   /// hasil untuk dipilih.
   Future<void> _analisa(
     int nomor,
     List<ItemNaik> daftar,
-    int sisa,
-    int lolosSemua,
+    NaikPilih asal,
   ) async {
     bool usang() => !ref.mounted || nomor != _nomor;
     for (final dari in daftar) {
@@ -298,8 +397,9 @@ class AnalisaNaikNotifier extends Notifier<KeadaanAnalisaNaik> {
       state = NaikHasil(
         item: akhir.item,
         dipilih: const {},
-        sisaKuota: sisa,
-        lolosSemua: lolosSemua,
+        sisaKuota: asal.sisaKuota,
+        lolosSemua: asal.lolosSemua,
+        mode: asal.mode,
       );
     }
   }

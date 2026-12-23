@@ -123,4 +123,16 @@ Map<String, Object?> statusSwingKeJson(SwingStatus s) => {
   'bar_terakhir': _tanggal(s.barTerakhir),
   'catatan': s.catatan,
   'dievaluasi_pada': _waktu(s.dievaluasiPada),
+  SwingStatus.kunciKeputusan: switch (s.keputusan) {
+    null => null,
+    final k => {
+      'keputusan': k.label.teksDb,
+      'level': k.level,
+      'tanggal': _tanggal(k.tanggal),
+      'closing': k.closing,
+      'persen': k.persen,
+      'rasio_volume': k.rasioVolume,
+      'selesai_tanggal': _tanggal(k.selesaiTanggal),
+    },
+  },
 };
