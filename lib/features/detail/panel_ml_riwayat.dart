@@ -106,8 +106,7 @@ class PanelMlRiwayat extends ConsumerWidget {
                 if (daftar.isEmpty)
                   ZyEmptyState(
                     judul: 'Belum ada prediksi untuk $nama',
-                    penjelasan: 'Belum ada baris ml_prediction dari model '
-                        'produksi untuk $nama. Aplikasi tidak menebak angkanya.',
+                    penjelasan: teksMenungguPrediksi,
                     status: FreshnessStatus.kosong,
                   )
                 else ...[

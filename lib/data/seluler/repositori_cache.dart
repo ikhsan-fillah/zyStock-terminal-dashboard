@@ -249,13 +249,14 @@ class SwingRepositoryCache implements SwingRepository {
   final LapisanCache lapisan;
 
   @override
-  Future<List<SwingAnalisa>> semua({int batas = 200}) =>
-      lapisan.baca<List<SwingAnalisa>>(
-        kunci: KunciCache.swing(batas),
-        dariServer: () => asal.semua(batas: batas),
-        keJson: (d) => [for (final a in d) swingKeJson(a)],
-        dariJson: (j) => daftarDariJson(j, swingDariJson),
-      );
+  Future<List<SwingAnalisa>> semua({
+    int batas = SwingRepository.batasAnalisa,
+  }) => lapisan.baca<List<SwingAnalisa>>(
+    kunci: KunciCache.swing(batas),
+    dariServer: () => asal.semua(batas: batas),
+    keJson: (d) => [for (final a in d) swingKeJson(a)],
+    dariJson: (j) => daftarDariJson(j, swingDariJson),
+  );
 
   @override
   Future<List<SwingStatus>> statusSemua() => lapisan.baca<List<SwingStatus>>(

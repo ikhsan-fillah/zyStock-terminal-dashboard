@@ -9,6 +9,11 @@ import '../chart/tooltip_chart.dart' show teksPerubahan;
 
 export '../../../core/ml/teks_ml.dart';
 
+/// Pengisi panel ML saat riwayat sudah cukup tetapi prediksi belum ada.
+const String teksMenungguPrediksi =
+    'Prediksi muncul setelah proses harian pukul 20.00 WIB. Hanya untuk saham '
+    'di watchlist aktif. Aplikasi tidak menebak angkanya.';
+
 /// Definisi "menang" untuk kolom "Hasil 10H". USULAN (Q9, belum dijawab
 /// Ikhsan): aplikasi tidak menghitung ulang, ia membaca kolom `outcome_win`
 /// dari ML.

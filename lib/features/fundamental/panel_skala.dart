@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/fundamental/fundamental_calc.dart';
 import '../../core/fundamental/fundamental_format.dart';
+import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/fundamental/fundamental_tampilan.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/fundamental_models.dart';
@@ -39,17 +40,40 @@ class PanelSkala extends StatelessWidget {
         final per = hitungPer(harga?.close, snapshot?.epsTtm);
         final pbv = hitungPbv(harga?.close, snapshot?.nilaiBukuPerSaham);
         final r = rentangSkala;
+        final s = snapshot;
+        final yahoo = s?.perkiraan ?? false;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Skala('PER (TTM)', per, teksRasio(per), r.per, teksRasio),
-            _Skala('PBV', pbv, teksRasio(pbv), r.pbv, teksRasio),
+            if (s != null)
+              Text(
+                keteranganSumber(s.source, s.periodeKode, s.capturedAt),
+                key: const ValueKey('sumber-skala'),
+                style: ZyText.catatan,
+              ),
+            _Skala(
+              'PER (TTM)',
+              per,
+              teksRasio(per),
+              r.per,
+              teksRasio,
+              perkiraan: yahoo,
+            ),
+            _Skala(
+              'PBV',
+              pbv,
+              teksRasio(pbv),
+              r.pbv,
+              teksRasio,
+              perkiraan: yahoo,
+            ),
             _Skala(
               'ROE (TTM)',
               snapshot?.roeTtm,
               teksPersenPecahan(snapshot?.roeTtm),
               r.roe,
               (v) => v == null ? teksKosong : '${formatInt(v * 100)}%',
+              perkiraan: yahoo,
             ),
             _Skala(
               'DER',
@@ -57,6 +81,7 @@ class PanelSkala extends StatelessWidget {
               teksRasio(snapshot?.der),
               r.der,
               teksRasio,
+              perkiraan: yahoo,
             ),
             const SizedBox(height: 4),
             const Text(
@@ -76,9 +101,11 @@ class _Skala extends StatelessWidget {
     this.nilai,
     this.teks,
     this.rentang,
-    this.teksUjung,
-  );
+    this.teksUjung, {
+    this.perkiraan = false,
+  });
 
+  final bool perkiraan;
   final String label;
   final double? nilai;
   final String teks;
@@ -93,18 +120,24 @@ class _Skala extends StatelessWidget {
       1 => ' · di atas rentang',
       _ => '',
     };
+    // Tanda hanya untuk angka yang ada; "-" bukan perkiraan.
+    final tandai = perkiraan && nilai != null;
     return Semantics(
       container: true,
-      label: '$label: $teks$luar',
+      label: '$label: $teks$luar${tandai ? ' perkiraan' : ''}',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Text(label, style: ZyText.isiTabel),
+                if (tandai) ...[
+                  const SizedBox(width: 6),
+                  const Text('perkiraan', style: ZyText.catatan),
+                ],
                 const Spacer(),
                 Text('$teks$luar', style: ZyText.isiTabelAngka),
               ],

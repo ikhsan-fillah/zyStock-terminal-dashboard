@@ -15,14 +15,7 @@ import 'tambah_watchlist.dart';
 /// berhasil, daftar dimuat ulang, saham baru dipilih, dan [onSelesai] dipanggil.
 class FormTambahWatchlist extends ConsumerStatefulWidget {
   /// Membuat form. [onSelesai] menutup form (berhasil atau dibatalkan).
-  const FormTambahWatchlist({
-    required this.onSelesai,
-    this.syaratRiwayatCukup = false,
-    super.key,
-  });
-
-  /// Detail (N4): kode yang masih backfill ditolak.
-  final bool syaratRiwayatCukup;
+  const FormTambahWatchlist({required this.onSelesai, super.key});
 
   /// Dipanggil saat form harus ditutup.
   final VoidCallback onSelesai;
@@ -46,7 +39,6 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
     if (_sibuk) return;
     // Semua yang butuh `ref` diambil sebelum await.
     final aktif = ref.read(watchlistProvider).value ?? const [];
-    final harga = ref.read(hargaRepositoryProvider);
     final watchlist = ref.read(watchlistRepositoryProvider);
     setState(() {
       _sibuk = true;
@@ -56,9 +48,7 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
       final hasil = await tambahKeWatchlist(
         _pengendali.text,
         aktif: aktif,
-        harga: harga,
         watchlist: watchlist,
-        syaratRiwayatCukup: widget.syaratRiwayatCukup,
       );
       if (!mounted) return;
       switch (hasil) {

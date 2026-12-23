@@ -43,7 +43,9 @@ class SwingRepositoryContoh implements SwingRepository {
   const SwingRepositoryContoh();
 
   @override
-  Future<List<SwingAnalisa>> semua({int batas = 200}) async {
+  Future<List<SwingAnalisa>> semua({
+    int batas = SwingRepository.batasAnalisa,
+  }) async {
     final hasil = <SwingAnalisa>[for (final k in sahamSwingContoh) ...buat(k)]
       ..sort((a, b) {
         final t = b.tanggal.compareTo(a.tanggal);

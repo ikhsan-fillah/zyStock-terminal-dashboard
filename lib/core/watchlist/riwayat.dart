@@ -5,8 +5,8 @@ library;
 /// model butuh sekitar 60 bar; 2 tahun lebih aman untuk prediksi.
 const int minimumBarRiwayat = 60;
 
-/// Batas saham watchlist yang boleh ikut koleksi broker (PUTUSAN).
-const int maksBrokerWatchlist = 7;
+/// Batas saham watchlist yang boleh ikut koleksi broker (PUTUSAN; dinaikkan dari 7 ke 10 oleh Ikhsan 22 Des 2026).
+const int maksBrokerWatchlist = 10;
 
 /// Status riwayat harga sebuah saham.
 enum StatusRiwayat {

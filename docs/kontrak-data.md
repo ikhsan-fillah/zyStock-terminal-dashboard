@@ -39,6 +39,8 @@ Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
 Batasan penting: saham baru hanya di-ingest 1 bulan per hari. Sebelum prediksi muncul, riwayat harus diisi (kira-kira 2 tahun lebih
 aman) lewat mode `ingest` pada `market-ml` (`range: "5y"`). Aplikasi harus menangani keadaan "belum ada prediksi" untuk saham baru.
 
+Update 22 Des 2026: saham baru kini diisi riwayatnya otomatis (bagian 13), jadi app tidak lagi menolak kode yang belum punya bar.
+
 ## 3. `ml_prediction` (prediksi harian model produksi)
 
 Policy: pemilik saja. Kunci unik: `(user_id, ticker, trade_date, model_version)`. Diisi cron 13:00 UTC (20:00 WIB) hari kerja.
@@ -128,17 +130,21 @@ Sebelum 24 Nov 2026 kolom `source` berisi 100+ nama media dari Google News; selu
 Berkas migrasinya tidak ditemukan di salinan lokal repo `zyStock-machine-learning` (25 Nov 2026).
 
 RLS: satu policy `select` untuk role `authenticated`; tanpa hak tulis untuk `authenticated` dan `anon`. Penulisan oleh Edge Function
-`fundamental-ingest` (service role). **Tabel masih kosong** sampai prosedur Stockbit berjalan. Cakupan: saham `watchlist` aktif dengan
-`broker_collect = true`; saham lain tidak punya baris.
+`fundamental-ingest` (service role, Stockbit) dan `fundamental-yahoo-ingest` (service role, cron Senin-Jumat 20.25 WIB).
+Cakupan: saham `watchlist` aktif dengan `broker_collect = true` dari Stockbit; saham aktif lain dari Yahoo (PUTUSAN 22 Des 2026,
+hanya `fundamental_snapshot` dan `fundamental_kuartal`; kode dan catatannya `docs/2026-12-22/fundamental-yahoo.md`).
 
 Makna nilai: `null` = tidak ada data (ditulis "-"), bukan 0. Persentase berupa pecahan 0-1. Rupiah penuh. `numeric` dan `bigint`
 bisa datang dari API sebagai angka atau teks.
 
 `fundamental_snapshot`, kunci `(ticker, periode_kode)`: `ticker` (text, wajib), `periode_kode` (text, wajib, mis. `2026-Q3`), `periode_label` (text),
 `eps_ttm` (numeric), `nilai_buku_per_saham` (numeric), `dividen_ttm` (numeric), `saham_beredar` (numeric, lembar), `roe_ttm` (numeric),
-`free_float` (numeric), `der` (numeric), `dividen_ex_date` (date), `kualitas` (text: `lengkap` atau `sebagian`), `source` (text: `stockbit-keystats`),
-`captured_at` (timestamptz). Baris dengan `source` null bukan baris Stockbit: app menyaringnya di kueri (PUTUSAN 25 Nov 2026).
-**Tidak dibaca app** (disediakan untuk lapisan Yahoo tahap 2): `per_ttm`, `pbv`, `market_cap`, `dividen_yield`, `harga_source`, `harga_captured_at`.
+`free_float` (numeric), `der` (numeric), `dividen_ex_date` (date), `kualitas` (text: `lengkap` atau `sebagian`),
+`source` (text: `stockbit-keystats`, `yahoo-timeseries`, atau `yahoo-timeseries-kurs`), `captured_at` (timestamptz).
+Baris dengan `source` null disaring di kueri (PUTUSAN 25 Nov 2026). App memakai baris Stockbit periode terbaru; kalau tidak
+ada, baris Yahoo periode terbaru. Sumber berawalan `yahoo` ditandai "perkiraan". Yahoo tidak mengisi `periode_label` dan
+`free_float`; `yahoo-timeseries-kurs` (laporan USD) mengosongkan `eps_ttm` dan tidak punya baris kuartal.
+**Tidak dibaca app** (tidak diisi Stockbit maupun Yahoo): `per_ttm`, `pbv`, `market_cap`, `dividen_yield`, `harga_source`, `harga_captured_at`.
 
 `fundamental_kuartal`, kunci `(ticker, periode_kode)`: `ticker`, `periode_kode` (text, wajib), `laba_bersih` (numeric), `pendapatan` (numeric),
 `kualitas` (text, wajib), `source` (text, wajib), `captured_at` (timestamptz, wajib). Angka dari terminal sudah dibulatkan.
@@ -172,7 +178,17 @@ App membaca semua kolom kecuali `user_id`. RLS: `authenticated` hanya `select` b
 
 Batasan: dihitung dari bar harian, jadi urutan harga dalam satu hari tidak diketahui (`ambigu`). Status dihitung dari level tersimpan, bukan level yang disesuaikan di app. Analisa tanpa baris tampil "Belum dievaluasi".
 
-## 13. `swing_keputusan` (label "Keputusan" sesudah TP2 atau SL)
+## 13. `backfill_saham` (antrean backfill otomatis, baca-saja)
+
+Sumber: `zyStock-machine-learning/sql/022_backfill_saham_baru.sql` (diterapkan Ikhsan 22 Des 2026). Job pg_cron `sapu-backfill-saham` (tiap 2 menit) mengambil riwayat 5 tahun untuk saham watchlist aktif yang barnya kurang dari 60 atau bar terakhirnya lebih tua dari 30 hari. Tiap saham dicoba paling banyak 3 kali, berjarak minimal 30 menit. Menonaktifkan lalu menambah lagi mengulang hitungan.
+
+Kolom: `ticker` (text, PK, 4 huruf besar), `percobaan` (integer, 0 sampai 3), `terakhir` (timestamptz, waktu percobaan terakhir).
+
+App membaca semua kolom. RLS: `authenticated` hanya `select`; tidak ada hak tulis, jadi app tidak menulis tabel ini (aturan b tidak berubah). Baris dibuang oleh fungsi sapu bila saham tidak aktif lagi atau riwayatnya sudah cukup, jadi saham tanpa baris berarti "belum pernah dicoba" atau "sudah selesai" (bedakan dengan jumlah bar).
+
+Tampilan (dari `percobaan` dan jumlah bar): `percobaan` < 3 atau belum ada baris dengan bar < 60 = menunggu data; `percobaan` = 3 dan bar = 0 = tidak ada data di Yahoo; `percobaan` = 3 dan bar 1 sampai 59 = riwayat pendek.
+
+## 14. `swing_keputusan` (label "Keputusan" sesudah TP2 atau SL)
 
 Diterapkan 23 Des 2026 dengan izin Ikhsan. Berkas: `zyStock-machine-learning/sql/024_swing_keputusan.sql`. Bila tabelnya tidak ada, app berjalan tanpa label.
 

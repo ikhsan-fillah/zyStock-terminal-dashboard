@@ -10,12 +10,17 @@ DateTime wib(int tgl, int jam, [int menit = 0]) =>
     DateTime.utc(2026, 11, tgl, jam - 7, menit);
 
 void main() {
-  group('hariBursaSeharusnya (batas 20:00 WIB, tanpa libur BEI)', () {
-    test('Selasa sebelum 20:00: Senin', () {
+  group('hariBursaSeharusnya (batas 21:00 WIB, tanpa libur BEI)', () {
+    test('Selasa sebelum 21:00: Senin', () {
       expect(hariBursaSeharusnya(wib(17, 19, 59)), t(16));
     });
-    test('Selasa mulai 20:00: Selasa', () {
-      expect(hariBursaSeharusnya(wib(17, 20)), t(17));
+    test('pengambilan harga masih berjalan (20:00 sampai 20:25): Senin', () {
+      // cron market-ml 20:00, ingest-50 20:20, fundamental 20:25 WIB.
+      expect(hariBursaSeharusnya(wib(17, 20)), t(16));
+      expect(hariBursaSeharusnya(wib(17, 20, 30)), t(16));
+    });
+    test('Selasa mulai 21:00: Selasa', () {
+      expect(hariBursaSeharusnya(wib(17, 21)), t(17));
     });
     test('Senin pagi: Jumat sebelumnya', () {
       expect(hariBursaSeharusnya(wib(16, 9)), t(13));
@@ -24,9 +29,9 @@ void main() {
       expect(hariBursaSeharusnya(wib(21, 22)), t(20));
       expect(hariBursaSeharusnya(wib(22, 12)), t(20));
     });
-    test('zona komputer tidak berpengaruh: UTC 13:00 = WIB 20:00', () {
-      expect(hariBursaSeharusnya(DateTime.utc(2026, 11, 17, 13)), t(17));
-      expect(hariBursaSeharusnya(DateTime.utc(2026, 11, 17, 12, 59)), t(16));
+    test('zona komputer tidak berpengaruh: UTC 14:00 = WIB 21:00', () {
+      expect(hariBursaSeharusnya(DateTime.utc(2026, 11, 17, 14)), t(17));
+      expect(hariBursaSeharusnya(DateTime.utc(2026, 11, 17, 13, 59)), t(16));
     });
   });
 

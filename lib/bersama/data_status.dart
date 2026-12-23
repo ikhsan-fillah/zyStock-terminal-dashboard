@@ -10,11 +10,10 @@ import '../features/detail/broker/data_broker.dart';
 import '../features/swing/data_swing.dart';
 import '../features/utama/data_utama.dart';
 import '../features/utama/ml/data_ml.dart';
+import 'jam.dart';
 import 'saham_terpilih.dart';
 
-/// Jam sekarang (instan). Uji menimpanya agar "hari bursa yang seharusnya"
-/// tidak bergantung jam komputer.
-final waktuSekarangProvider = Provider<DateTime>((ref) => DateTime.now());
+export 'jam.dart';
 
 /// Status sumber sebagai nilai yang bisa dimuat: loading dan galat tetap
 /// terlihat di bar (bukan disembunyikan atau dianggap segar).
@@ -48,7 +47,8 @@ final statusHargaProvider = Provider<StatusSumberAsync>((ref) {
 /// (tidak punya prediksi per saham).
 final statusMlProvider = Provider<StatusSumberAsync>((ref) {
   final kode = ref.watch(sahamTerpilihProvider);
-  final acuan = ref.watch(tanggalAcuanProvider) ??
+  final acuan =
+      ref.watch(tanggalAcuanProvider) ??
       ref.watch(kesegaranProvider(kode)).value?.refDate;
   if (isIndeks(kode)) {
     return ref.watch(sinyalPasarProvider).whenData((daftar) {
@@ -80,7 +80,7 @@ final statusBrokerProvider = Provider<StatusSumberAsync>((ref) {
       tanggal: info.data?.tanggal,
       hariTertinggal: info.hariTertinggal,
       kata: info.keadaan == KeadaanBroker.bukanWatchlist
-          ? (info.indeks ? 'tidak berlaku' : 'bukan watchlist')
+          ? (info.indeks ? 'tidak berlaku' : 'bukan watchlist broker')
           : null,
     );
   });
@@ -103,9 +103,12 @@ final statusSumberBeritaProvider = Provider<StatusSumberAsync>((ref) {
 /// sampai skemanya ada, Q6).
 final statusAnalisaProvider = Provider<StatusSumberAsync>((ref) {
   final kode = ref.watch(sahamTerpilihProvider);
-  final acuan = ref.watch(tanggalAcuanProvider) ??
+  final acuan =
+      ref.watch(tanggalAcuanProvider) ??
       ref.watch(kesegaranProvider(kode)).value?.refDate;
-  return ref.watch(swingSemuaProvider).whenData(
+  return ref
+      .watch(swingSemuaProvider)
+      .whenData(
         (semua) => statusAnalisa(
           terakhir: semua.isEmpty ? null : semua.first.tanggal,
           acuan: acuan,
@@ -117,7 +120,8 @@ final statusAnalisaProvider = Provider<StatusSumberAsync>((ref) {
 /// (diisi tiap hari bursa oleh fungsi di database).
 final statusSwingProvider = Provider<StatusSumberAsync>((ref) {
   final kode = ref.watch(sahamTerpilihProvider);
-  final acuan = ref.watch(tanggalAcuanProvider) ??
+  final acuan =
+      ref.watch(tanggalAcuanProvider) ??
       ref.watch(kesegaranProvider(kode)).value?.refDate;
   return ref.watch(swingStatusDasarProvider).whenData((daftar) {
     DateTime? terbaru;

@@ -7,6 +7,7 @@
 library;
 
 import '../../core/fundamental/fundamental_calc.dart';
+import '../../core/fundamental/fundamental_sumber.dart';
 import 'freshness_row.dart';
 import 'json_helper.dart';
 import 'price_bar.dart';
@@ -99,11 +100,14 @@ class FundamentalSnapshot {
   /// `lengkap` atau `sebagian`.
   final String? kualitas;
 
-  /// Asal data; null = bukan baris Stockbit.
+  /// Asal data; null = baris tanpa sumber, diabaikan.
   final String? source;
 
   /// Waktu pengambilan.
   final DateTime? capturedAt;
+
+  /// Angka berasal dari Yahoo (perkiraan).
+  bool get perkiraan => sumberPerkiraan(source);
 }
 
 /// Satu baris `fundamental_kuartal`. Angka terminal sudah dibulatkan.
@@ -115,6 +119,7 @@ class KuartalLaba {
     this.pendapatan,
     this.kualitas,
     this.capturedAt,
+    this.source,
   });
 
   /// Membaca baris database.
@@ -126,6 +131,7 @@ class KuartalLaba {
       pendapatan: p.desimalOpsional('pendapatan'),
       kualitas: p.teksOpsional('kualitas'),
       capturedAt: p.waktuOpsional('captured_at'),
+      source: p.teksOpsional('source'),
     );
   }
 
@@ -140,6 +146,9 @@ class KuartalLaba {
   /// Periode, mis. `2026-Q3`.
   final String periodeKode;
 
+  /// Asal data.
+  final String? source;
+
   /// Laba bersih (rupiah).
   final double? labaBersih;
 
@@ -151,6 +160,9 @@ class KuartalLaba {
 
   /// `lengkap` atau `sebagian`.
   final String? kualitas;
+
+  /// Angka berasal dari Yahoo (perkiraan).
+  bool get perkiraan => sumberPerkiraan(source);
 
   /// Margin laba bersih (pecahan), hasil hitungan app.
   double? get margin => hitungMargin(labaBersih, pendapatan);

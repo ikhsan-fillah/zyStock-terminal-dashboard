@@ -10,7 +10,8 @@ import 'ui/tema/zy_zoom.dart';
 /// Titik masuk desktop. Bagian yang sama dengan HP ada di `bootstrap.dart`;
 /// zoom dan Claude Code (analisa versi B) hanya urusan desktop.
 Future<void> main() => jalankanZyStock(
-  app: const ZyStockApp(),
+  // Bilah judul sendiri hanya di desktop (window_manager 0.6.0).
+  app: const ZyStockApp(bingkaiJendela: true),
   overridePlatform: () async {
     // Hanya pilihan zoom dan path claude.exe (bukan rahasia). Gagal dibaca:
     // pakai bawaan.

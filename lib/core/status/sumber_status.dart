@@ -11,8 +11,10 @@ import '../format/format_tanggal.dart';
 import 'freshness_status.dart';
 
 /// Batas jam (WIB) setelah itu hari bursa hari ini dianggap SUDAH seharusnya
-/// punya data: cron harian berjalan pukul 20:00 WIB (USULAN).
-const int jamBatasCronWib = 20;
+/// punya data. Cron harian mulai 20:00 WIB dan baru selesai sekitar 20:25 WIB,
+/// jadi batasnya 21:00 supaya data tidak disebut basi selagi masih diambil
+/// (USULAN).
+const int jamBatasCronWib = 21;
 
 /// Satu sumber di bar status: status tunggal, tanggal data terbaru, dan
 /// keterangan singkat Indonesia ("Yahoo · 17 Nov", "dimatikan").

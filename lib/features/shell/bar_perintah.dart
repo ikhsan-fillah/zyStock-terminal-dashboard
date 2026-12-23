@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:window_manager/window_manager.dart' show DragToMoveArea;
 
 import '../../core/config/app_config.dart';
 import '../../core/format/format_tanggal.dart';
@@ -12,10 +13,17 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
 import '../../bersama/auth_provider.dart';
+import 'bingkai_jendela.dart';
+import 'logo_zystock.dart';
 import 'perintah_service.dart';
+import 'tombol_jendela.dart';
 
 /// Bar perintah 40 px: nama, kolom perintah, tag data akhir hari, tanggal
 /// penutupan (dari `ref_date`, bukan jam komputer), dan Keluar.
+///
+/// Di app desktop dengan bingkai jendela sendiri (opsi B, PUTUSAN Ikhsan
+/// 21 Des 2026) bar ini juga menjadi bilah judul: logo di kiri, ruang kosong
+/// di dalamnya menggeser jendela, tombol jendela di kanan.
 ///
 /// Tata bahasa perintah USULAN (belum diputuskan); lihat `uraiPerintah`.
 class BarPerintah extends ConsumerStatefulWidget {
@@ -37,9 +45,29 @@ class _BarPerintahState extends ConsumerState<BarPerintah> {
   final _teks = TextEditingController();
   String? _galat;
   bool _sibuk = false;
+  BingkaiJendelaScope? _bingkai;
+
+  @override
+  void initState() {
+    super.initState();
+    _bingkai = BingkaiJendelaScope.maybeOf(context);
+    final bingkai = _bingkai;
+    if (bingkai != null) {
+      // Bar tipis cadangan disembunyikan setelah frame ini.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        bingkai.barShellAda.value = true;
+      });
+    }
+  }
 
   @override
   void dispose() {
+    final bingkai = _bingkai;
+    if (bingkai != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        bingkai.barShellAda.value = false;
+      });
+    }
     _teks.dispose();
     super.dispose();
   }
@@ -71,15 +99,21 @@ class _BarPerintahState extends ConsumerState<BarPerintah> {
   Widget build(BuildContext context) {
     final mode = ref.watch(appConfigProvider).mode;
     final tanggal = ref.watch(tanggalAcuanProvider);
+    final bingkai = _bingkai != null;
     return Container(
       height: BarPerintah.tinggi,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: EdgeInsets.only(left: 12, right: bingkai ? 0 : 12),
       decoration: const BoxDecoration(
         color: ZyColors.bg1,
         border: Border(bottom: BorderSide(color: ZyColors.line)),
       ),
-      child: Row(
+      // Ruang kosong di bar menggeser jendela; kolom dan tombol di atasnya
+      // tetap menerima ketukan sendiri.
+      child: _AreaGeserJendela(
+        aktif: bingkai,
+        child: Row(
         children: [
+          if (bingkai) ...[const LogoZyStock(), const SizedBox(width: 8)],
           const Text('zyStock', style: ZyText.judulIsi),
           const SizedBox(width: 6),
           Text('IDX', style: ZyText.isiTabel.copyWith(color: ZyColors.dim)),
@@ -125,8 +159,48 @@ class _BarPerintahState extends ConsumerState<BarPerintah> {
               kecil: true,
               onPressed: () => ref.read(authProvider.notifier).keluar(),
             ),
+          if (bingkai) ...[
+            const SizedBox(width: 12),
+            const SizedBox(
+              height: 18,
+              child: VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: ZyColors.line,
+              ),
+            ),
+            const TombolJendelaZy(),
+          ],
         ],
       ),
+      ),
+    );
+  }
+}
+
+/// Bila [aktif], membentangkan area geser jendela di belakang [child]. Bagian
+/// bar yang kosong (tanpa widget) meneruskan sentuhan ke area ini.
+class _AreaGeserJendela extends StatelessWidget {
+  const _AreaGeserJendela({required this.aktif, required this.child});
+
+  final bool aktif;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!aktif) return child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Tanpa const: kompilator menolak DragToMoveArea di konteks const,
+        // walau penganalisis menganjurkannya.
+        // ignore: prefer_const_constructors
+        Positioned.fill(
+          // ignore: prefer_const_constructors
+          child: DragToMoveArea(child: SizedBox.expand()),
+        ),
+        child,
+      ],
     );
   }
 }

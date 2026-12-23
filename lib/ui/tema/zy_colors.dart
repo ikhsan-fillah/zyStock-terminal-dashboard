@@ -207,4 +207,11 @@ abstract final class ZyColors {
     Color(0xFFC77DFF),
     Color(0xFF93A1B3),
   ];
+
+  // Logo (konsep K13 "Z yang naik", PUTUSAN Ikhsan 6 Des 2026).
+  /// Latar logo zyStock (lavender).
+  static const Color logoLatar = Color(0xFFB8B2FF);
+
+  /// Goresan huruf Z dan panah pada logo zyStock.
+  static const Color logoGaris = Color(0xFF0E1220);
 }

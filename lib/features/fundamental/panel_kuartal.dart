@@ -6,8 +6,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
+import '../../core/format/format_angka.dart';
 import '../../core/format/format_ringkas.dart';
 import '../../core/fundamental/fundamental_format.dart';
+import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/fundamental_models.dart';
 import '../../ui/tema/zy_colors.dart';
@@ -25,7 +27,23 @@ String labelKuartal(String periodeKode) {
 String ringkasanKuartal(KuartalLaba q) =>
     '${labelKuartal(q.periodeKode)}: pendapatan ${teksRingkas(q.pendapatan)}, '
     'laba bersih ${teksRingkas(q.labaBersih)}, '
-    'margin ${teksPersenPecahan(q.margin)}';
+    'margin ${teksPersenPecahan(q.margin)}'
+    '${q.perkiraan ? ', perkiraan' : ''}';
+
+/// Keterangan sumber untuk beberapa kuartal (urut naik). Sumber atau tanggal
+/// ambil yang berbeda disebut dua-duanya.
+String keteranganSumberKuartal(List<KuartalLaba> kuartal) {
+  if (kuartal.isEmpty) return '-';
+  String rentang(String a, String b) => a == b ? a : '$a sampai $b';
+  final nama = {for (final q in kuartal) namaSumber(q.source)}.join(' dan ');
+  final waktu = [for (final q in kuartal) ?q.capturedAt]..sort();
+  final diambil = waktu.isEmpty
+      ? teksKosong
+      : rentang(tanggalAmbil(waktu.first), tanggalAmbil(waktu.last));
+  return '$nama · '
+      '${rentang(kuartal.first.periodeKode, kuartal.last.periodeKode)} · '
+      'diambil $diambil';
+}
 
 /// Panel grafik kuartal.
 class PanelKuartal extends StatelessWidget {
@@ -52,7 +70,9 @@ class PanelKuartal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PanelStatusFundamental(
-      judul: 'Pendapatan dan laba bersih · 8 kuartal',
+      judul:
+          'Pendapatan dan laba bersih · '
+          '${kuartal.isEmpty ? 8 : kuartal.length} kuartal',
       status: status,
       kosong:
           'Belum ada laporan kuartalan untuk $kode. Tidak ada batang yang '
@@ -81,9 +101,11 @@ class PanelKuartal extends StatelessWidget {
               ),
             ),
           ),
-          const Text(
-            'Perkiraan: angka terminal dibulatkan. Kuartal tanpa laporan tidak '
-            'digambar.',
+          Text(
+            '${keteranganSumberKuartal(kuartal)}. '
+            '${kuartal.any((q) => !q.perkiraan) ? 'Angka terminal dibulatkan. ' : ''}'
+            'Kuartal tanpa laporan tidak digambar.',
+            key: const ValueKey('sumber-kuartal'),
             style: ZyText.catatan,
           ),
         ],
@@ -123,6 +145,7 @@ class PainterKuartal extends CustomPainter {
   static const double _tinggiMargin = 52;
   static const double _ruangLabel = 14;
   static const double _tinggiPeriode = 16;
+  static const double _tinggiTanda = 12;
 
   static final TextStyle _gaya = ZyText.isiTabelAngka.copyWith(
     fontSize: 10,
@@ -147,10 +170,10 @@ class PainterKuartal extends CustomPainter {
       }
     }
     final atas = (denganMargin ? _tinggiMargin : 0) + _ruangLabel;
-    final bawah =
-        size.height -
-        _tinggiPeriode -
-        (maksNegatif > 0 ? _ruangLabel : 0);
+    // Ruang baris "perkiraan" di bawah nama kuartal, bila ada kuartal Yahoo.
+    final tanda = kuartal.any((q) => q.perkiraan) ? _tinggiTanda : 0.0;
+    final kaki = _tinggiPeriode + tanda;
+    final bawah = size.height - kaki - (maksNegatif > 0 ? _ruangLabel : 0);
     final rentang = maksPositif + maksNegatif;
     final skala = rentang <= 0 ? 0.0 : (bawah - atas) / rentang;
     final nol = atas + maksPositif * skala;
@@ -190,10 +213,20 @@ class PainterKuartal extends CustomPainter {
         canvas,
         labelKuartal(q.periodeKode),
         tengah(i),
-        size.height - _tinggiPeriode / 2,
+        size.height - kaki + _tinggiPeriode / 2,
         _gaya,
         rata: 0,
       );
+      if (q.perkiraan) {
+        gambarTeks(
+          canvas,
+          'perkiraan',
+          tengah(i),
+          size.height - _tinggiTanda / 2,
+          _gaya,
+          rata: 0,
+        );
+      }
     }
   }
 

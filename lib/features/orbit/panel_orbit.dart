@@ -216,11 +216,15 @@ class _PanelOrbitPasarState extends ConsumerState<PanelOrbitPasar> {
             ],
           ),
           const SizedBox(height: 6),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 300),
-            child: s.tab == TabOrbit.sektor
-                ? _DaftarSektor(data: d, k: k)
-                : _DaftarSaham(data: d, aktif: aktif, k: k),
+          // Daftar yang menyusut di jendela pendek, supaya catatan di bawahnya
+          // tetap terlihat.
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 300),
+              child: s.tab == TabOrbit.sektor
+                  ? _DaftarSektor(data: d, k: k)
+                  : _DaftarSaham(data: d, aktif: aktif, k: k),
+            ),
           ),
           if (belum > 0)
             Padding(

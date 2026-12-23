@@ -136,19 +136,20 @@ void main() {
       expect(wadah.read(sahamTerpilihProvider), 'CUAN');
     });
 
-    testWidgets('saham terpilih bukan ber-B: chip pertama ditampilkan', (
+    testWidgets('saham terpilih bukan ber-B: ditampilkan, chip ditambah', (
       tester,
     ) async {
       final wadah = await _buka(tester, berB: ['CUAN'], terpilih: 'TLKM');
-      expect(
-        find.bySemanticsLabel(RegExp('^Dividend yield: 0,00%')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('chip-fund-CUAN')), findsOneWidget);
+      expect(find.byKey(const ValueKey('chip-fund-TLKM')), findsOneWidget);
+      expect(_kpi(tester, 'Dividend yield'), '-');
       expect(wadah.read(sahamTerpilihProvider), 'TLKM');
     });
 
-    testWidgets('belum ada saham ber-B: ajakan menandai', (tester) async {
-      await _buka(tester, berB: const []);
+    testWidgets('IHSG terpilih tanpa saham ber-B: ajakan memilih', (
+      tester,
+    ) async {
+      await _buka(tester, berB: const [], terpilih: '^JKSE');
       expect(
         find.bySemanticsLabel(RegExp('Belum ada saham bertanda B')),
         findsOneWidget,

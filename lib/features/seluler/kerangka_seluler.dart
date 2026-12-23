@@ -7,6 +7,7 @@ library;
 
 import '../../bersama/saham_terpilih.dart';
 import 'data_permintaan_hp.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -125,10 +126,11 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     ref.invalidate(pembaruLiveProvider);
   }
 
-  /// App dibuka lagi: unduh ulang hanya bila tanggal bursa dari server
-  /// menunjukkan ada yang baru (REV5). Di akhir pekan atau libur dengan
-  /// `ref_date` yang sudah sama dengan hari bursa terakhir tidak ada unduhan,
-  /// dan cache tidak disentuh.
+  /// App dibuka lagi: unduh ulang data pasar hanya bila tanggal bursa dari
+  /// server menunjukkan ada yang baru (REV5). Di akhir pekan atau libur dengan
+  /// `ref_date` yang sudah sama dengan hari bursa terakhir data pasar tidak
+  /// diunduh; hanya analisa swing yang dibaca ulang, karena bisa disimpan dari
+  /// laptop kapan saja.
   void _segarkanBilaPerlu() {
     final wadah = ProviderScope.containerOf(context, listen: false);
     wadah.invalidate(waktuSekarangProvider);
@@ -136,7 +138,11 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
       sekarang: wadah.read(waktuSekarangProvider),
       refDate: wadah.read(tanggalAcuanProvider),
     );
-    if (perlu) unawaited(segarkanSemua(wadah));
+    if (perlu) {
+      unawaited(segarkanSemua(wadah));
+    } else {
+      bacaUlangAnalisa(wadah);
+    }
   }
 
   @override

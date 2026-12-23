@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/repositories/providers.dart';
+import 'features/shell/bingkai_jendela.dart';
 import 'features/shell/layar_galat_env.dart';
 import 'features/shell/router.dart';
 import 'features/swing/analisa_b/pekerja_antrean_laptop.dart';
@@ -13,8 +14,17 @@ import 'ui/tema/zy_zoom.dart';
 /// Akar aplikasi. Bila konfigurasi env tidak siap atau koneksi gagal disiapkan,
 /// tampilkan layar galat yang jelas, bukan crash.
 class ZyStockApp extends ConsumerWidget {
-  /// Membuat akar aplikasi.
-  const ZyStockApp({super.key});
+  /// Membuat akar aplikasi. [bingkaiJendela] true hanya di app desktop, untuk
+  /// memasang bilah judul sendiri.
+  const ZyStockApp({super.key, this.bingkaiJendela = false});
+
+  /// Pasang [BingkaiJendelaZy] di atas semua layar. Bawaan mati supaya tes
+  /// dan HP tidak memanggil jendela native.
+  final bool bingkaiJendela;
+
+  /// Membungkus [child] dengan bilah judul bila [bingkaiJendela] menyala.
+  Widget _bungkus(Widget child) =>
+      bingkaiJendela ? BingkaiJendelaZy(child: child) : child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,6 +39,7 @@ class ZyStockApp extends ConsumerWidget {
         theme: tema,
         scrollBehavior: const ZyScrollBehavior(),
         home: LayarGalatEnv(masalah: config.masalah),
+        builder: (context, child) => _bungkus(child ?? const SizedBox.shrink()),
       );
     }
 
@@ -45,6 +56,7 @@ class ZyStockApp extends ConsumerWidget {
               'Periksa SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di '
               'env/app.json, lalu jalankan ulang aplikasi.',
         ),
+        builder: (context, child) => _bungkus(child ?? const SizedBox.shrink()),
       );
     }
 
@@ -59,9 +71,12 @@ class ZyStockApp extends ConsumerWidget {
       scrollBehavior: const ZyScrollBehavior(),
       routerConfig: router,
       // G12: menutup jendela saat analisa berjalan minta persetujuan dulu.
-      builder: (context, child) => PenjagaKeluarAnalisaB(
-        konteksDialog: () => router.routerDelegate.navigatorKey.currentContext,
-        child: ZyZoom(child: child!),
+      builder: (context, child) => _bungkus(
+        PenjagaKeluarAnalisaB(
+          konteksDialog: () =>
+              router.routerDelegate.navigatorKey.currentContext,
+          child: ZyZoom(child: child!),
+        ),
       ),
     );
   }

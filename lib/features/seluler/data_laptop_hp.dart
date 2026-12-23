@@ -13,6 +13,7 @@ import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../data/models/permintaan_laptop.dart';
 import '../../data/repositories/permintaan_laptop_repository.dart';
 import '../../data/repositories/providers_laptop.dart';
+import 'kontrol_cache.dart' show bacaUlangAnalisa;
 
 export '../../data/repositories/providers_laptop.dart'
     show permintaanLaptopRepositoryProvider;
@@ -46,18 +47,37 @@ PermintaanLaptop? permintaanLaptopTerbaru(
 class PermintaanLaptopNotifier extends AsyncNotifier<List<PermintaanLaptop>> {
   Timer? _pewaktu;
 
+  /// Permintaan yang sudah diketahui selesai.
+  final _selesai = <String>{};
+
   @override
   Future<List<PermintaanLaptop>> build() async {
     ref.onDispose(() => _pewaktu?.cancel());
     final repo = ref.watch(permintaanLaptopRepositoryProvider);
     if (repo == null) return const [];
     final daftar = await repo.terbaru(_sejak());
-    if (ref.mounted) _jadwalkan(daftar);
+    if (ref.mounted) {
+      _serapSelesai(daftar);
+      _jadwalkan(daftar);
+    }
     return daftar;
   }
 
   DateTime _sejak() =>
       ref.read(waktuSekarangProvider).subtract(jangkauanDaftarLaptop);
+
+  /// Laptop menyimpan analisa SEBELUM menandai permintaan selesai, jadi saat
+  /// ada yang selesai, analisa di HP dibaca ulang. Di HP tidak ada pembacaan
+  /// berkala, sehingga tanpa ini analisanya tidak muncul.
+  void _serapSelesai(List<PermintaanLaptop> daftar) {
+    var adaBaru = false;
+    for (final p in daftar) {
+      if (p.status == StatusLaptop.selesai && _selesai.add(p.id)) {
+        adaBaru = true;
+      }
+    }
+    if (adaBaru) bacaUlangAnalisa(ref.container);
+  }
 
   void _jadwalkan(List<PermintaanLaptop> daftar) {
     _pewaktu?.cancel();
@@ -84,6 +104,7 @@ class PermintaanLaptopNotifier extends AsyncNotifier<List<PermintaanLaptop>> {
       return;
     }
     if (!ref.mounted) return;
+    _serapSelesai(daftar);
     state = AsyncData(daftar);
     _jadwalkan(daftar);
   }

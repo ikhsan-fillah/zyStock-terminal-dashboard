@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../core/format/format_angka.dart';
 import '../../../core/swing/jurnal/baris_jurnal.dart';
@@ -37,21 +38,33 @@ Future<String> tulisCsvKeFolder(Directory folder, String nama, String isi) async
   return tujuan.path;
 }
 
-/// Folder Unduhan pengguna (`Downloads` di bawah folder pengguna).
-Future<String> _tulisKeUnduhan(String nama, String isi) {
-  final rumah = Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
-  if (rumah == null || rumah.isEmpty) {
-    throw const FileSystemException('Folder pengguna tidak diketahui');
+/// Menulis ke folder Unduhan menurut sistem ([cari]; pengguna bisa
+/// memindahkannya). Bila sistem tidak menjawab: `Downloads` di bawah folder
+/// pengguna.
+Future<String> tulisCsvKeUnduhan(
+  String nama,
+  String isi, {
+  Future<Directory?> Function() cari = getDownloadsDirectory,
+}) async {
+  Directory? folder;
+  try {
+    folder = await cari();
+  } on Object {
+    folder = null;
   }
-  return tulisCsvKeFolder(
-    Directory('$rumah${Platform.pathSeparator}Downloads'),
-    nama,
-    isi,
-  );
+  if (folder == null) {
+    final rumah =
+        Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
+    if (rumah == null || rumah.isEmpty) {
+      throw const FileSystemException('Folder pengguna tidak diketahui');
+    }
+    folder = Directory('$rumah${Platform.pathSeparator}Downloads');
+  }
+  return tulisCsvKeFolder(folder, nama, isi);
 }
 
 /// Penulis berkas CSV (uji menimpanya).
-final penulisCsvProvider = Provider<PenulisCsv>((ref) => _tulisKeUnduhan);
+final penulisCsvProvider = Provider<PenulisCsv>((ref) => tulisCsvKeUnduhan);
 
 /// Hasil ekspor, siap ditampilkan.
 class HasilEkspor {

@@ -15,6 +15,9 @@ import 'orbit_state.dart';
 import 'orbit_view.dart';
 import 'panel_orbit.dart';
 
+/// Di bawah tinggi ini kepala panel dan catatannya tidak muat bersama daftar.
+const double _tinggiMinPanelPasar = 300;
+
 /// Tab Orbit (tab pertama, T4 sampai T12): IHSG sebagai matahari, saham
 /// sebagai planet 3D per sektor. Panel kaca melayang di atas kanvas (acuan
 /// 1440 x 900; lebar minimum jendela 1280, K9).
@@ -114,8 +117,14 @@ class _IsiOrbit extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Flexible(
-                    child: SingleChildScrollView(
-                      child: PanelOrbitPasar(data: data),
+                    child: LayoutBuilder(
+                      builder: (context, ruang) {
+                        final panel = PanelOrbitPasar(data: data);
+                        // Terlalu pendek untuk dibagi: seluruh panel digulir.
+                        return ruang.maxHeight < _tinggiMinPanelPasar
+                            ? SingleChildScrollView(child: panel)
+                            : panel;
+                      },
                     ),
                   ),
                   const SizedBox(height: 6),
