@@ -165,6 +165,8 @@ sertakan data, lepas chip panel, kepala panel sempit tidak overflow.
       Claude Code lain tetap ada.
    h. Tutup app saat menjawab; tidak ada claude.exe dari chat yang tertinggal.
    i. Analisa swing B masih berjalan normal, juga saat chat sedang menjawab.
+   j. Tempel gambar di chat (argumen memakai --safe-mode): gambar terbaca, dan CLAUDE.md
+      serta teks hook tidak ada di berkas sesinya.
 3. Tulis docs/2026-12-23/chat-desktop/hasil-uji.md. Yang belum bisa diuji ditulis BELUM DIUJI.
 4. Commit "d6: hasil uji chat". Tanya Ikhsan sebelum push dan PR draft.
 ```

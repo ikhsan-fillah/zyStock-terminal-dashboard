@@ -12,6 +12,11 @@ Dibuat 23 Des 2026. Desain: [kanvas desktop](https://claude.ai/artifact/5eusEmVV
 - Border ungu cerah.
 - **U1 dan U2 di bawah DISETUJUI** (kartu keputusan, 23 Des 2026 15.33 WIB).
 
+Putusan sesudah D0 (Ikhsan, 23 Des 2026; dasar: `laporan-d0.md`):
+- `claude` dijalankan dengan `--safe-mode`, supaya `CLAUDE.md`, hook, dan skill di laptop tidak ikut ke chat.
+- Di tab IHSG chat membahas IHSG. Di halaman lain chat mengikuti saham terpilih.
+- Level S/R yang dikirim sampai 5 per sisi (`maksLevelSrChart`), sudah dibulatkan `bulatkanKeTick`.
+
 ## 2. Usulan: U1 dan U2 sudah disetujui, U3 dan U4 masih USULAN
 | No | Usulan | Alasan |
 |---|---|---|
@@ -21,12 +26,14 @@ Dibuat 23 Des 2026. Desain: [kanvas desktop](https://claude.ai/artifact/5eusEmVV
 | U4 | "Hapus semua" menghapus chat saham yang sedang dibuka saja | Sesuai isi daftar Riwayat, jadi tidak ada yang terhapus tanpa terlihat. |
 
 ## 3. Teks pengecualian aturan c (PUTUSAN Ikhsan 23 Des 2026 15.33 WIB)
-> Pengecualian chat Claude: app desktop boleh menjalankan `claude.exe` di laptop pengguna, dengan login langganan pengguna sendiri, untuk fitur chat. Yang boleh dikirim hanya pesan pengguna, gambar yang ditempel pengguna, dan data saham atau panel yang sedang dibuka. Semua tool dan MCP dimatikan. Riwayat disimpan di laptop. Chat tidak menulis apa pun ke Supabase. Memanggil API Anthropic langsung dan menyimpan kunci atau token tetap dilarang.
+> Pengecualian chat Claude: app desktop boleh menjalankan `claude.exe` di laptop pengguna, dengan login langganan pengguna sendiri, untuk fitur chat. Yang boleh dikirim hanya pesan pengguna, gambar yang ditempel pengguna, dan data saham atau panel yang sedang dibuka. Semua tool dan MCP dimatikan. Riwayat disimpan di laptop. Chat tidak menulis apa pun ke Supabase. Memanggil API Anthropic langsung dan menyimpan kunci atau token tetap dilarang. Email akun Claude ikut terkirim ke Anthropic karena ditambahkan Claude Code sendiri; app tidak menambahkannya.
+
+Kalimat terakhir ditambahkan atas PUTUSAN Ikhsan sesudah D0 (23 Des 2026).
 
 ## 4. Alur satu pesan
 1. Pengguna menekan Enter. App memeriksa: `claude.exe` ada, tidak ada variabel kunci API, dan tidak ada jawaban chat lain yang masih berjalan.
 2. App menyusun teks data saham dari Supabase (yang sudah dibaca app) dan level chart. Data hanya dikirim di pesan pertama, atau lagi bila berubah.
-3. App menjalankan `claude`: `--session-id` untuk chat baru, `--resume` untuk lanjutan. Pesan masuk lewat stdin.
+3. App menjalankan `claude` dengan `--safe-mode`: `--session-id` untuk chat baru, `--resume` untuk lanjutan. Pesan masuk lewat stdin.
 4. Potongan teks ditampilkan saat datang. Tombol kirim menjadi tombol berhenti.
 5. Setelah selesai: cek angka, simpan ke berkas lokal, tampilkan keterangan tanggal data.
 
@@ -50,7 +57,9 @@ Yang ditemukan dan sudah dimasukkan ke dokumen ini:
 - Claude sekali memakai "Anda". Prompt sistem sekarang meminta "kamu". **Versi prompt ini belum diuji ulang di laptop**; ujinya ada di tahap D6.
 - Level S/R mentah tidak sesuai fraksi (5.962). Kirim angka yang sama dengan label chart (`bulatkanKeTick`).
 
-Belum pernah diuji: menghentikan jawaban pertama lalu melanjutkan, melanjutkan sesi yang sudah terhapus, dan pesan saat kuota langganan habis.
+Diuji di D0 (`laporan-d0.md`): menghentikan jawaban pertama lalu `--resume` berhasil; `--resume` sesi yang tidak ada keluar dengan kode 1 dan `resume_target_not_found`.
+
+Belum pernah diuji: pesan saat kuota langganan habis, sesi yang dihapus Claude Code setelah 30 hari, dan `--safe-mode` dengan gambar (diuji di D6).
 
 ## 7. Keterbatasan
 - Cek angka hanya menangkap angka yang tidak ada di data, dan angka yang salah dipasangkan dengan S1 sampai R3, MA20, MA50, atau RSI. Salah tafsir tidak tertangkap.

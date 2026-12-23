@@ -9,10 +9,13 @@ Wajib dibaca di setiap tahap. Beri komentar `// CH<n>` di kode yang mengerjakann
 --input-format stream-json --output-format stream-json --verbose --include-partial-messages
 --system-prompt-file <berkas> --permission-prompts none
 --strict-mcp-config --disallowedTools mcp__* --tools ""
+--safe-mode
 --session-id <uuid baru>     (pesan pertama)   ATAU
 --resume <id sesi>           (lanjutan)
 ```
 Jangan memakai `--no-session-persistence`, `--json-schema`, `--bare`, atau `--continue`.
+
+`--safe-mode` (PUTUSAN Ikhsan 23 Des 2026) membuat `CLAUDE.md`, hook, skill, dan plugin pengguna di laptop tidak ikut ke chat. Login langganan tetap dipakai.
 
 **CH2. Lingkungan.** Pakai `saringLingkunganClaude` dan `includeParentEnvironment: false`. Bila `peringatanEnvTerlarangProvider` benar, tolak dengan `PenyebabGagal.kunci`, sama dengan analisa B.
 
@@ -20,22 +23,24 @@ Jangan memakai `--no-session-persistence`, `--json-schema`, `--bare`, atau `--co
 
 **CH4. Satu jawaban chat dalam satu waktu.** Kunci ada di penjalan dan di notifier. Selama ada jawaban berjalan, kirim di chat saham lain nonaktif dengan teks "Masih menjawab chat BBCA". Boleh bersamaan dengan satu analisa B (U3). Batas waktu 3 menit (U).
 
-**CH5. Berhenti dan tutup app.** Berhenti memakai `taskkill /T /F /PID`, teks yang sudah datang disimpan dengan tanda dihentikan. Keluar app saat menjawab: hentikan proses dan simpan potongannya, tanpa dialog (U). Dialog keluar analisa B tidak berubah.
+**CH5. Berhenti dan tutup app.** Berhenti memakai `taskkill /T /F /PID`, teks yang sudah datang disimpan dengan tanda dihentikan. Keluar app saat menjawab: hentikan proses dan simpan potongannya, tanpa dialog (U). Dialog keluar analisa B tidak berubah. Chat baru dihentikan setelah keluar app dipastikan, bukan saat dialog masih terbuka: bila pengguna memilih batal keluar, jawaban chat tetap berjalan.
 
 **CH6. Nomor sesi.**
 - Pesan pertama yang gagal atau dihentikan sebelum ada baris `result`: percobaan berikutnya memakai uuid BARU, bukan uuid yang sama.
 - `--resume` gagal karena sesinya tidak ada: buat sesi baru satu kali, kirim data terbaru dan paling banyak 10 pesan terakhir (U) sebagai teks "PERCAKAPAN SEBELUMNYA", lalu simpan id sesi barunya. Jangan berulang.
 - Kegagalan lain (kuota, login, waktu) tidak memicu sesi baru.
+- "Sesi tidak ada" dikenali dari baris `result` dengan `startup_failure_reason` = `resume_target_not_found`; cadangannya teks `No conversation found with session ID` (di `errors` atau stderr).
 
 **CH7. Membaca keluaran.** Baris JSON satu per satu. Ambil teks hanya dari `stream_event` dengan `content_block_delta` dan `text_delta`. Teks akhir dari `result.result`. Baris yang tidak dikenal atau rusak dilewati, tidak membuat app gagal. Berhasil hanya bila kode keluar 0, ada baris `result`, dan `is_error` bukan true.
 
 ## Isi pesan
 **CH8. Data yang dikirim.**
+- Di tab IHSG chat membahas IHSG. Di halaman lain chat mengikuti saham terpilih.
 - Saham: ringkasan teknikal, level yang tampil di chart, 60 bar indikator, 120 bar harga, skor ML, ringkasan broker 7D, dan 10 broker teratas tiap sisi. Berita tidak ikut.
 - IHSG: teknikal, 60 bar indikator, 120 bar harga, jumlah saham naik, turun, tetap beserta jumlah saham yang dipantau.
-- Level memakai jendela chart yang sedang tampil dan angka setelah `bulatkanKeTick`, sama dengan label di chart. Bila chart saham itu tidak sedang terbuka, pakai jendela terakhir; bila belum pernah, 90 bar terakhir (U). Tulis jumlah bar jendelanya di teks data.
+- Level memakai jendela chart yang sedang tampil, sampai 5 per sisi (`maksLevelSrChart`), dan angka setelah `bulatkanKeTick`, sama dengan label di chart. Bila chart saham itu tidak sedang terbuka, pakai jendela terakhir; bila belum pernah, 90 bar terakhir (U). Tulis jumlah bar jendelanya di teks data.
 - Data tidak ada ditulis "-". Tanggal acuan selalu ditulis. Data basi tetap boleh ditanya, tetapi teks data dan baris di atas chat menyebut BASI (berbeda dari analisa B yang menolak).
-- Tidak pernah dikirim: email, id pengguna, sesi login, kunci, isi `env/app.json`, atau data saham lain.
+- App tidak pernah mengirim: email, id pengguna, sesi login, kunci, isi `env/app.json`, atau data saham lain. Email akun Claude ikut terkirim ke Anthropic karena ditambahkan Claude Code sendiri; app tidak menambahkannya.
 
 **CH8a. Kapan data dikirim ulang.** Pesan pertama selalu membawa data. Lanjutan hanya membawa data bila isinya berubah sejak pengiriman terakhir di chat itu, dengan awalan "DATA DIPERBARUI". Garis pemisah di layar muncul hanya bila tanggal acuan berubah. Bila hanya level chart yang berubah, kirim bagian level saja.
 
@@ -54,6 +59,7 @@ Jangan memakai `--no-session-persistence`, `--json-schema`, `--bare`, atau `--co
 **CH13. Bentuk simpan.** Satu berkas JSON per chat (`riwayat\<uuid>.json`) dengan `versi: 1`, kode, id sesi, waktu, pesan, tanggal acuan, dan sidik data terakhir. Tulis ke berkas sementara lalu ganti nama. Berkas rusak dilewati, tidak dihapus otomatis, dan tidak menggagalkan daftar. Akses lewat interface `RiwayatChat`, supaya bisa dipindah ke tempat lain nanti.
 
 **CH14. Menghapus.**
+- Setiap UUID sesi dicatat di riwayat SEBELUM proses `claude` dijalankan, termasuk percobaan yang kemudian gagal atau dihentikan, karena berkas sesinya sudah terlanjur dibuat.
 - Selalu lewat konfirmasi. Yang dihapus: berkas riwayat, gambar milik chat itu, dan sesi claude.
 - Sesi dicari dengan nama persis `<id sesi>.jsonl` di bawah `projects` pada folder konfigurasi claude (`CLAUDE_CONFIG_DIR` bila ada, selain itu `%USERPROFILE%\.claude`). Id WAJIB lolos pola UUID dulu. Jangan memakai wildcard, jangan menghapus folder, jangan menyentuh sesi yang id-nya tidak tercatat di riwayat chat app ini.
 - Chat yang sedang menjawab dihentikan dulu, baru dihapus. Bila sebagian gagal dihapus, katakan apa yang tersisa.
