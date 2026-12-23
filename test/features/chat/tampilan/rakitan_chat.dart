@@ -1,0 +1,167 @@
+// Rangka bersama uji tampilan chat: penjalan tiruan, rakitan, dan pencari.
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/bersama/jam.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/core/chat/letak_chat.dart';
+import 'package:zystock/core/chat/pembaca_stream.dart';
+import 'package:zystock/core/chat/penjalan_chat.dart';
+import 'package:zystock/core/chat/penyusun_data_chat.dart';
+import 'package:zystock/core/status/freshness_status.dart';
+import 'package:zystock/data/analisa_b/deteksi_claude.dart';
+import 'package:zystock/data/analisa_b/providers_penjalan_claude.dart';
+import 'package:zystock/data/chat/providers_chat.dart';
+import 'package:zystock/data/chat/riwayat_chat.dart';
+import 'package:zystock/data/chat/riwayat_chat_memori.dart';
+import 'package:zystock/features/chat/chat_notifier.dart';
+import 'package:zystock/features/chat/konteks_chat.dart';
+import 'package:zystock/features/chat/tampilan/keadaan_tampilan_chat.dart';
+import 'package:zystock/features/chat/tampilan/lapisan_chat.dart';
+import 'package:zystock/features/shell/rute.dart';
+import 'package:zystock/ui/tema/zy_theme.dart';
+
+/// Penjalan yang kejadiannya dikirim dari tes.
+class PenjalanTiruan implements PenjalanChat {
+  final List<PermintaanChat> permintaan = [];
+  StreamController<KejadianChat>? aktif;
+
+  @override
+  Stream<KejadianChat> jalankan(PermintaanChat p, {TokenBatalClaude? batal}) {
+    final keluar = aktif = StreamController<KejadianChat>();
+    permintaan.add(p);
+    unawaited(batal?.saatBatal.then((_) => keluar.close()));
+    return keluar.stream;
+  }
+
+  @override
+  Future<void> hentikanSemua() async => unawaited(aktif?.close());
+}
+
+/// Riwayat yang sebagian berkasnya tidak bisa dihapus.
+class RiwayatTerkunci extends RiwayatChatMemori {
+  @override
+  Future<HasilHapus> hapus(String id) async =>
+      const HasilHapus(tersisa: ['sesi abc']);
+}
+
+class RakitanChat {
+  RakitanChat({
+    this.letak = const LetakChat(),
+    this.claudeAda = true,
+    RiwayatChatMemori? riwayat,
+  }) : riwayat = riwayat ?? RiwayatChatMemori();
+
+  final LetakChat letak;
+  final bool claudeAda;
+  final penjalan = PenjalanTiruan();
+  final RiwayatChatMemori riwayat;
+  final List<LetakChat> tersimpan = [];
+  var status = FreshnessStatus.segar;
+  var basi = false;
+  late ProviderContainer wadah;
+
+  KonteksChat susun(String kode) => KonteksChat(
+    kode: kode,
+    basi: basi,
+    data: DataChatTersusun(
+      awal: 'data $kode',
+      akhir: 'tabel',
+      tanggalAcuan: '2026-11-17',
+      tutup: 8000,
+    ),
+    sumber: [
+      SumberDataChat('Harga', basi ? FreshnessStatus.basi : status),
+      const SumberDataChat(
+        'Berita',
+        FreshnessStatus.dimatikan,
+        keterangan: 'tidak ikut ke chat',
+      ),
+    ],
+  );
+
+  Future<void> pasang(
+    WidgetTester tester, {
+    String lokasi = rutDetail,
+    String kode = 'BBCA',
+    Size ukuran = const Size(1440, 900),
+    bool tanpaGerak = false,
+  }) async {
+    tester.view.physicalSize = ukuran;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var nomor = 0;
+    wadah = ProviderContainer(
+      overrides: [
+        penjalanChatProvider.overrideWithValue(penjalan),
+        riwayatChatProvider.overrideWithValue(riwayat),
+        teksSistemChatProvider.overrideWith((ref) async => 'sistem'),
+        penyusunKonteksChatProvider.overrideWithValue((k) async => susun(k)),
+        peringatanEnvTerlarangProvider.overrideWithValue(false),
+        infoClaudeProvider.overrideWith(
+          (ref) async => claudeAda
+              ? const InfoClaude(path: r'C:\claude.exe', versi: '2.1.0')
+              : InfoClaude.tidakAda,
+        ),
+        sumberJamProvider.overrideWithValue(() => DateTime(2026, 11, 17, 20)),
+        uuidChatProvider.overrideWithValue(
+          () => '00000000-0000-4000-8000-${'${++nomor}'.padLeft(12, '0')}',
+        ),
+        letakChatAwalProvider.overrideWithValue(letak),
+        simpanLetakChatProvider.overrideWithValue(tersimpan.add),
+      ],
+    );
+    addTearDown(wadah.dispose);
+    wadah.read(sahamTerpilihProvider.notifier).pilih(kode);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: wadah,
+        child: MaterialApp(
+          theme: buatTemaZy(),
+          debugShowCheckedModeBanner: false,
+          home: MediaQuery(
+            data: MediaQueryData(size: ukuran, disableAnimations: tanpaGerak),
+            child: Scaffold(body: LapisanChat(lokasi: lokasi)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> buka(WidgetTester tester) async {
+    await tester.tap(tombolChat);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tulis(WidgetTester tester, String teks) async {
+    await tester.enterText(isianChat, teks);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> kirim(WidgetTester tester, KejadianChat k) async {
+    final aliran = penjalan.aktif!;
+    aliran.add(k);
+    if (k is ChatSelesai || k is ChatGagal) unawaited(aliran.close());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> jawab(WidgetTester tester, String teks) =>
+      kirim(tester, ChatSelesai(teks, idSesi: penjalan.permintaan.last.idSesi));
+}
+
+final wadahChat = find.byKey(const Key('wadah-chat'));
+final tombolChat = find.byKey(const Key('tombol-chat'));
+final isianChat = find.byKey(const Key('isian-chat'));
+final gulirChat = find.byKey(const Key('gulir-pesan-chat'));
+
+Finder aksiChat(String label) => find.byTooltip(label);
+
+String? get fokusChat => FocusManager.instance.primaryFocus?.debugLabel;
+
+/// Teks di mana pun, termasuk yang dirangkai dari beberapa potongan.
+Finder memuat(String teks) => find.textContaining(teks, findRichText: true);
