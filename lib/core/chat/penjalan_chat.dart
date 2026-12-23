@@ -1,0 +1,59 @@
+/// Port penjalan claude untuk chat. Implementasi nyata ada di luar lib/core.
+/// Murni Dart.
+library;
+
+import '../swing/analisa_b/penjalan_claude.dart' show TokenBatalClaude;
+import 'konstanta_chat.dart';
+import 'pembaca_stream.dart';
+
+export '../swing/analisa_b/penjalan_claude.dart' show TokenBatalClaude;
+
+/// Satu permintaan jawaban.
+class PermintaanChat {
+  /// Membuat permintaan.
+  const PermintaanChat({
+    required this.teks,
+    required this.teksSistem,
+    required this.idSesi,
+    required this.lanjutkan,
+    this.gambarPng,
+    this.batasWaktu = batasWaktuChat,
+  });
+
+  /// Pesan untuk stdin (lihat `susunPesanChat`).
+  final String teks;
+
+  /// Isi prompt sistem; penjalan menulisnya ke berkas untuk
+  /// `--system-prompt-file`.
+  final String teksSistem;
+
+  /// Nomor sesi.
+  final String idSesi;
+
+  /// Memakai `--resume`.
+  final bool lanjutkan;
+
+  /// Gambar PNG yang dilampirkan (CH12).
+  final List<int>? gambarPng;
+
+  /// CH4: batas waktu.
+  final Duration batasWaktu;
+
+  /// CH1: argumen proses.
+  List<String> argumen(String berkasSistem) => argumenClaudeChat(
+    berkasSistem: berkasSistem,
+    idSesi: idSesi,
+    lanjutkan: lanjutkan,
+  );
+}
+
+/// Menjalankan satu jawaban.
+abstract class PenjalanChat {
+  /// Kejadian satu jawaban. Stream selalu berakhir dengan [ChatSelesai] atau
+  /// [ChatGagal], kecuali dibatalkan lewat [batal] (CH5). CH4: hanya satu
+  /// jawaban boleh berjalan.
+  Stream<KejadianChat> jalankan(
+    PermintaanChat permintaan, {
+    TokenBatalClaude? batal,
+  });
+}

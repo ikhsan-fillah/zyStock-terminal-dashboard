@@ -23,6 +23,12 @@ const int riwayatSrBawaan = 150;
 /// PUTUSAN (K10): pivot dalam jarak ini (pecahan) digabung jadi satu level.
 const double jarakGabungBawaan = 0.01;
 
+/// Banyak level S/R per sisi di chart Detail (PUTUSAN Ikhsan, 23 Nov 2026).
+/// Tiga terdekat selalu ada; dua lagi ikut bila jendela zoom out memuatnya.
+/// Detail dan Orbit tetap memakai bawaan 3. Dipakai juga oleh data chat (CH8),
+/// supaya level yang dikirim sama dengan yang tampil.
+const int maksLevelSrChart = 5;
+
 /// PUTUSAN (K10): gerakan Fibo minimal (pecahan dari harga terendah pasangan pivot).
 const double gerakanMinimalFiboBawaan = 0.04;
 

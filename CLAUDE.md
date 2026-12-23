@@ -25,6 +25,7 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 **c. Rahasia dan panggilan luar.**
 - Dilarang ada di repo atau kode: `service_role`, kunci Gemini, kunci Claude atau Anthropic, kata sandi, token.
 - Dilarang memanggil Yahoo, Google News, CNBC, Gemini, atau Anthropic dari kode aplikasi. Semua lewat Supabase.
+- (PUTUSAN Ikhsan 23 Des 2026 15.33 WIB) Pengecualian chat Claude: app desktop boleh menjalankan `claude.exe` di laptop pengguna, dengan login langganan pengguna sendiri, untuk fitur chat. Yang boleh dikirim hanya pesan pengguna, gambar yang ditempel pengguna, dan data saham atau panel yang sedang dibuka. Semua tool dan MCP dimatikan. Riwayat disimpan di laptop. Chat tidak menulis apa pun ke Supabase. Memanggil API Anthropic langsung dan menyimpan kunci atau token tetap dilarang. Email akun Claude ikut terkirim ke Anthropic karena ditambahkan Claude Code sendiri; app tidak menambahkannya.
 - `env/app.json` tidak boleh masuk git. Hanya `env/app.example.json` (nilai kosong) yang dikomit.
 
 **d. Nol sungguhan vs tidak ada data.** Dibedakan dengan tegas (revisi Ikhsan 21 Nov 2026):

@@ -8,16 +8,13 @@ import '../../../core/indikator/gap_harga.dart';
 import '../../../core/indikator/sr_fibo.dart';
 import 'data_chart.dart';
 
+export '../../../core/indikator/sr_fibo.dart' show maksLevelSrChart;
+
 /// Lebar kolom label harga di kanan plot (artboard: 64 px).
 const double lebarSumbuHarga = 64;
 
 /// Jumlah garis grid harga.
 const int barisGridHarga = 6;
-
-/// Banyak level S/R per sisi di chart (PUTUSAN Ikhsan, 23 Nov 2026). Tiga
-/// terdekat selalu ada; dua lagi ikut bila jendela zoom out memuatnya. Detail
-/// dan Orbit tetap memakai bawaan 3.
-const int maksLevelSrChart = 5;
 
 /// Banyak gap per sisi harga yang digambar di chart (USULAN v3b: lebih longgar
 /// daripada prompt, yang hanya memakai 3 di bawah dan 2 di atas).

@@ -288,88 +288,20 @@ String susunPromptB(DataPromptB data) {
   final b = StringBuffer();
 
   b.writeln('# Data analisa swing $kode (IDX), tanggal acuan $iso');
-  b.writeln(
-    'Hari bursa terakhir di data: $iso. Data akhir hari dari Yahoo lewat '
-    'zyStock. Volume dalam LOT (1 lot = 100 lembar). Format angka Indonesia: '
-    'titik ribuan, koma desimal, minus ditulis $tandaMinus.',
-  );
+  tulisKeteranganDataB(b, iso);
   b.writeln();
 
   // Ringkasan teknikal.
-  b.writeln('## Ringkasan teknikal pada tanggal acuan (dihitung app)');
-  b.writeln(
-    '- Tutup ${formatInt(acuan.tutup)}. MA20 ${_d2(acuan.ma20)} '
-    '(5 bar sebelumnya ${_d2(acuan.ma20LimaBarSebelumnya)}). '
-    'MA50 ${_d2(acuan.ma50)}.',
-  );
-  b.writeln(
-    '- MACD 12·26·9: garis ${_d2(acuan.macd)}, signal ${_d2(acuan.sinyal)}, '
-    'histogram ${_d2(acuan.histogram)}.',
-  );
-  b.writeln(
-    '- RSI 14: ${_d1(acuan.rsi14)}. Stoch RSI 14·14·3·3: '
-    'K ${_d1(acuan.stochK)}, D ${_d1(acuan.stochD)}.',
-  );
-  b.writeln(
-    '- Volume ${formatLot(acuan.volumeLembar)} lot; rata-rata 20 hari '
-    '${_lotBulat(acuan.vma20Lot)} lot.',
-  );
-  b.writeln(
-    '- Tertinggi/terendah 20 bar: ${_rentang(acuan.rentang20)}. '
-    '60 bar: ${_rentang(acuan.rentang60)}. '
-    '120 bar: ${_rentang(acuan.rentang120)}.',
-  );
+  tulisRingkasanTeknikalB(b, acuan);
   b.writeln();
 
   // Indikator 15 bar.
-  b.writeln('## Indikator $jumlahBarIndikatorPrompt bar terakhir');
-  b.writeln(
-    'tanggal | tutup | MA20 | MA50 | MACD | signal | hist | RSI14 | StochK | '
-    'StochD | vol_lot | VMA20_lot',
-  );
-  final awal15 = hasil.deret.length > jumlahBarIndikatorPrompt
-      ? hasil.deret.length - jumlahBarIndikatorPrompt
-      : 0;
-  for (final r in hasil.deret.sublist(awal15)) {
-    b.writeln(
-      [
-        isoTanggalB(r.tanggal),
-        formatInt(r.tutup),
-        _d2(r.ma20),
-        _d2(r.ma50),
-        _d2(r.macd),
-        _d2(r.sinyal),
-        _d2(r.histogram),
-        _d1(r.rsi14),
-        _d1(r.stochK),
-        _d1(r.stochD),
-        formatLot(r.volumeLembar),
-        _lotBulat(r.vma20Lot),
-      ].join(' | '),
-    );
-  }
+  tulisTabelIndikatorB(b, hasil.deret, jumlah: jumlahBarIndikatorPrompt);
   b.writeln();
 
   // Harga harian.
   final urut = urutkanBarB(data.bar);
-  final awal120 = urut.length > jumlahBarHargaPrompt
-      ? urut.length - jumlahBarHargaPrompt
-      : 0;
-  final bar120 = urut.sublist(awal120);
-  b.writeln('## Harga harian ${bar120.length} bar terakhir');
-  b.writeln('tanggal | open | high | low | close | vol_lot');
-  for (final r in bar120) {
-    b.writeln(
-      [
-        isoTanggalB(r.tanggal),
-        formatInt(r.buka),
-        formatInt(r.tinggi),
-        formatInt(r.rendah),
-        formatInt(r.tutup),
-        formatLot(r.volumeLembar),
-      ].join(' | '),
-    );
-  }
+  tulisHargaHarianB(b, urut, jumlah: jumlahBarHargaPrompt);
   b.writeln();
 
   final teknikal = data.teknikal;
@@ -400,9 +332,9 @@ String susunPromptB(DataPromptB data) {
     b.writeln();
   }
 
-  _tulisMl(b, data.ml, acuan);
+  tulisSkorMlB(b, data.ml, acuan);
   b.writeln();
-  _tulisBroker(b, data.broker, acuan);
+  tulisRingkasanBrokerB(b, data.broker, acuan);
   b.writeln();
 
   final berita = data.berita;
@@ -425,7 +357,117 @@ String susunPromptB(DataPromptB data) {
   return b.toString();
 }
 
-void _tulisMl(StringBuffer b, PrediksiMlB? ml, RingkasanAcuanB acuan) {
+// ---- Blok teks bersama --------------------------------------------------
+// Dipakai [susunPromptB] dan penyusun data chat (lib/core/chat). Keluaran
+// untuk analisa B dijaga persis oleh `penyusun_prompt_tetap_test.dart`.
+// [desimalHarga] 0 untuk saham, 2 untuk IHSG.
+
+/// Baris keterangan sumber, satuan, dan format angka di bawah judul.
+void tulisKeteranganDataB(StringBuffer b, String iso) {
+  b.writeln(
+    'Hari bursa terakhir di data: $iso. Data akhir hari dari Yahoo lewat '
+    'zyStock. Volume dalam LOT (1 lot = 100 lembar). Format angka Indonesia: '
+    'titik ribuan, koma desimal, minus ditulis $tandaMinus.',
+  );
+}
+
+/// Bagian "Ringkasan teknikal pada tanggal acuan".
+void tulisRingkasanTeknikalB(
+  StringBuffer b,
+  RingkasanAcuanB acuan, {
+  int desimalHarga = 0,
+}) {
+  String rentang(RentangHargaB r) =>
+      '${formatDesimal(r.tertinggi, desimalHarga)} / '
+      '${formatDesimal(r.terendah, desimalHarga)}';
+  b.writeln('## Ringkasan teknikal pada tanggal acuan (dihitung app)');
+  b.writeln(
+    '- Tutup ${formatDesimal(acuan.tutup, desimalHarga)}. '
+    'MA20 ${_d2(acuan.ma20)} '
+    '(5 bar sebelumnya ${_d2(acuan.ma20LimaBarSebelumnya)}). '
+    'MA50 ${_d2(acuan.ma50)}.',
+  );
+  b.writeln(
+    '- MACD 12·26·9: garis ${_d2(acuan.macd)}, signal ${_d2(acuan.sinyal)}, '
+    'histogram ${_d2(acuan.histogram)}.',
+  );
+  b.writeln(
+    '- RSI 14: ${_d1(acuan.rsi14)}. Stoch RSI 14·14·3·3: '
+    'K ${_d1(acuan.stochK)}, D ${_d1(acuan.stochD)}.',
+  );
+  b.writeln(
+    '- Volume ${formatLot(acuan.volumeLembar)} lot; rata-rata 20 hari '
+    '${_lotBulat(acuan.vma20Lot)} lot.',
+  );
+  b.writeln(
+    '- Tertinggi/terendah 20 bar: ${rentang(acuan.rentang20)}. '
+    '60 bar: ${rentang(acuan.rentang60)}. '
+    '120 bar: ${rentang(acuan.rentang120)}.',
+  );
+}
+
+/// Tabel indikator: [jumlah] baris terakhir [deret] (judulnya menyebut
+/// [jumlah], walau barisnya lebih sedikit).
+void tulisTabelIndikatorB(
+  StringBuffer b,
+  List<BarisIndikatorB> deret, {
+  required int jumlah,
+  int desimalHarga = 0,
+}) {
+  b.writeln('## Indikator $jumlah bar terakhir');
+  b.writeln(
+    'tanggal | tutup | MA20 | MA50 | MACD | signal | hist | RSI14 | StochK | '
+    'StochD | vol_lot | VMA20_lot',
+  );
+  final awal = deret.length > jumlah ? deret.length - jumlah : 0;
+  for (final r in deret.sublist(awal)) {
+    b.writeln(
+      [
+        isoTanggalB(r.tanggal),
+        formatDesimal(r.tutup, desimalHarga),
+        _d2(r.ma20),
+        _d2(r.ma50),
+        _d2(r.macd),
+        _d2(r.sinyal),
+        _d2(r.histogram),
+        _d1(r.rsi14),
+        _d1(r.stochK),
+        _d1(r.stochD),
+        formatLot(r.volumeLembar),
+        _lotBulat(r.vma20Lot),
+      ].join(' | '),
+    );
+  }
+}
+
+/// Tabel harga harian: paling banyak [jumlah] bar terakhir. [urut] sudah urut
+/// tanggal naik (lihat [urutkanBarB]).
+void tulisHargaHarianB(
+  StringBuffer b,
+  List<BarHargaB> urut, {
+  required int jumlah,
+  int desimalHarga = 0,
+}) {
+  final awal = urut.length > jumlah ? urut.length - jumlah : 0;
+  final tampil = urut.sublist(awal);
+  b.writeln('## Harga harian ${tampil.length} bar terakhir');
+  b.writeln('tanggal | open | high | low | close | vol_lot');
+  for (final r in tampil) {
+    b.writeln(
+      [
+        isoTanggalB(r.tanggal),
+        formatDesimal(r.buka, desimalHarga),
+        formatDesimal(r.tinggi, desimalHarga),
+        formatDesimal(r.rendah, desimalHarga),
+        formatDesimal(r.tutup, desimalHarga),
+        formatLot(r.volumeLembar),
+      ].join(' | '),
+    );
+  }
+}
+
+/// Bagian "Skor ML". Skor yang tanggalnya bukan tanggal acuan ditulis "-".
+void tulisSkorMlB(StringBuffer b, PrediksiMlB? ml, RingkasanAcuanB acuan) {
   b.writeln('## Skor ML (pendukung minor)');
   final ada = ml != null && _sama(ml.tanggal, acuan.tanggal);
   if (!ada) {
@@ -460,7 +502,13 @@ void _tulisMl(StringBuffer b, PrediksiMlB? ml, RingkasanAcuanB acuan) {
 String _levelMl(double tutup, double? jarak, int arah) =>
     jarak == null ? teksKosong : formatInt(tutup * (1 + arah * jarak));
 
-void _tulisBroker(StringBuffer b, RingkasanBrokerB? r, RingkasanAcuanB acuan) {
+/// Bagian "Broker summary". Batch yang tidak berakhir di tanggal acuan
+/// ditulis "-".
+void tulisRingkasanBrokerB(
+  StringBuffer b,
+  RingkasanBrokerB? r,
+  RingkasanAcuanB acuan,
+) {
   // USULAN (jawaban 8): batch yang tidak berakhir di tanggal acuan ditulis "-".
   final ada = r != null && _sama(r.tanggalAkhir, acuan.tanggal);
   if (!ada) {
@@ -519,9 +567,6 @@ String _rentangTanggal(DateTime a, DateTime z) {
   }
   return '${a.day} $bulanA ${a.year}–${z.day} $bulanZ ${z.year}';
 }
-
-String _rentang(RentangHargaB r) =>
-    '${formatInt(r.tertinggi)} / ${formatInt(r.terendah)}';
 
 String _d1(double? x) => formatDesimal(x, 1);
 
