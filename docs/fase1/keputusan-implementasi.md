@@ -33,7 +33,7 @@ Label tiap butir:
 - **[PUTUSAN]** Chart, Ringkasan teknikal, ML, panel analisa swing, dan Berita semua mengikuti saham yang diklik.
 - **[PUTUSAN]** Tata letak Utama: baris 1 = watchlist (setinggi chart dan panel analisa Claude), chart, panel analisa swing. Baris 2 (tinggi sama) = Ringkasan teknikal (kiri), ML (kanan, lebih sempit), Berita (lebar). Baris 3 = tabel Pemindai watchlist (dipertahankan).
 - **[PUTUSAN]** Utama memakai MACD, bukan Bollinger (Detail masih punya tombol Bollinger).
-- **[PUTUSAN]** Watchlist broker maksimal 7 saham. Saham baru butuh backfill riwayat 5 tahun sebelum chart dan ML jalan. Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
+- **[PUTUSAN]** Watchlist broker maksimal 10 saham (dinaikkan dari 7 oleh Ikhsan 22 Des 2026). Saham baru butuh backfill riwayat 5 tahun sebelum chart dan ML jalan. Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
 - **[USULAN]** Indikator ditulis sebagai fungsi murni dengan uji unit terhadap nilai yang diketahui: SMA, EMA, RSI Wilder 14, MACD 12/26/9, ATR 14. Dan generator data contoh deterministik per kode untuk mode pengembangan tanpa Supabase.
 
 ## 5. Detail saham dan broker summary
