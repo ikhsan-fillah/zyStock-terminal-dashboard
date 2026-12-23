@@ -107,6 +107,69 @@ void main() {
     expect(balik.keputusan!.rasioVolume, 6.42);
   });
 
+  group('batas 3 hari bursa (PUTUSAN 23 Des 2026)', () {
+    SwingStatus s(String status, String dinilai, Map<String, dynamic> lain) =>
+        SwingStatus.dariJson({
+          ..._baris('x', 'XXXX', status),
+          'dievaluasi_pada': '${dinilai}T14:30:00Z',
+          ...lain,
+        });
+
+    test('24 dan 25 Des libur bursa: hari ketiga adalah 29 Des', () {
+      for (final (tgl, hari, perlu) in [
+        ('2026-12-22', 0, true),
+        ('2026-12-23', 1, true),
+        ('2026-12-25', 1, true),
+        ('2026-12-28', 2, true),
+        ('2026-12-29', 3, false),
+        ('2026-12-30', 4, false),
+      ]) {
+        final x = s('tp1_tersentuh', tgl, {
+          'tp1_tanggal': '2026-12-22',
+          // Sesudah TP1 bar_terakhir ikut maju; tidak boleh dipakai.
+          'bar_terakhir': tgl,
+        });
+        expect(x.hariMenungguKeputusan, hari, reason: tgl);
+        expect(x.perluKeputusan, perlu, reason: tgl);
+        expect(x.selesai, isFalse);
+      }
+    });
+
+    test('status yang berhenti memakai bar terakhirnya', () {
+      final x = s('batal_sebelum_entry', '2026-12-22', {
+        'bar_terakhir': '2026-11-30',
+      });
+      expect(x.lewatBatasKeputusan, isTrue);
+      expect(x.perluKeputusan, isFalse);
+    });
+
+    test('label baru memulai hitungan dari awal', () {
+      final x = s('sl_tersentuh', '2026-12-23', {
+        'bar_terakhir': '2026-12-15',
+        SwingStatus.kunciKeputusan: {
+          'keputusan': 'pulih_sementara',
+          'level': 'sl',
+          'tanggal': '2026-12-22',
+        },
+      });
+      expect(x.hariMenungguKeputusan, 1);
+      expect(x.perluKeputusan, isTrue);
+    });
+
+    test('tanggal tidak diketahui: tidak pernah dikeluarkan', () {
+      expect(s('kedaluwarsa', '2026-12-22', const {}).perluKeputusan, isTrue);
+      expect(status[2].hariMenungguKeputusan, isNull);
+      expect(status[2].perluKeputusan, isTrue);
+    });
+
+    test('masih berjalan: tidak ada hitungan', () {
+      final x = s('entry_tersentuh', '2026-12-22', {
+        'bar_terakhir': '2026-12-01',
+      });
+      expect(x.hariMenungguKeputusan, isNull);
+    });
+  });
+
   group('kalimatKeputusan', () {
     test('memakai angka sebenarnya', () {
       expect(
@@ -145,14 +208,14 @@ void main() {
     });
   });
 
-  test('strip Detail dan ringkasan malam ikut tanda selesai', () {
-    AnalisaPantau a({required bool selesai}) => AnalisaPantau(
+  test('strip Detail dan ringkasan malam ikut tanda keluar', () {
+    AnalisaPantau a({required bool keluar}) => AnalisaPantau(
       id: 'coco',
       kode: 'COCO',
       status: StatusSentuh.tp2Tersentuh,
-      selesai: selesai,
+      keluarAntrean: keluar,
     );
-    expect(keteranganStripSwing(a(selesai: false)), 'Perlu keputusan');
-    expect(keteranganStripSwing(a(selesai: true)), '-');
+    expect(keteranganStripSwing(a(keluar: false)), 'Perlu keputusan');
+    expect(keteranganStripSwing(a(keluar: true)), '-');
   });
 }

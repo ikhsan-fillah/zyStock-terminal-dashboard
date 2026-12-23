@@ -164,77 +164,34 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
   }
 }
 
-/// Satu baris antrean "perlu keputusan" di bawah kotak cari: jumlah saham dan
-/// tombol "Salin permintaan" yang menyalin SATU kalimat berisi semua kodenya.
-/// Antrean kosong tertulis "Tidak ada" (USULAN; artboard 3b belum dicocokkan).
-/// Status yang belum terbaca atau gagal dibaca tidak ditulis "Tidak ada".
-class _BarisAntrean extends ConsumerStatefulWidget {
+/// Satu baris antrean "perlu keputusan" di bawah kotak cari: jumlah sahamnya.
+/// Tindakannya ada di tombol "Keputusan Claude" di kartu kolom tengah (PUTUSAN
+/// Ikhsan 23 Des 2026, menggantikan "Salin permintaan"). Antrean kosong
+/// tertulis "Tidak ada" (USULAN; artboard 3b belum dicocokkan). Status yang
+/// belum terbaca atau gagal dibaca tidak ditulis "Tidak ada".
+class _BarisAntrean extends ConsumerWidget {
   const _BarisAntrean();
 
   @override
-  ConsumerState<_BarisAntrean> createState() => _BarisAntreanState();
-}
-
-class _BarisAntreanState extends ConsumerState<_BarisAntrean> {
-  /// Hasil penyalinan terakhir; null sebelum pernah menyalin.
-  bool? _tersalin;
-
-  Future<void> _salin(List<String> kode, DateTime tanggal) async {
-    final ok = await salinAntrean(kode, tanggal);
-    if (!mounted) return;
-    setState(() => _tersalin = ok);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final dasar = ref.watch(swingStatusDasarProvider);
-    final antrean = ref.watch(antreanSwingProvider);
-    final tanggal = ref.watch(tanggalAcuanProvider);
-    final kode = {for (final a in antrean) a.ticker}.toList()..sort();
-
-    final String teks;
-    final Color warna;
-    if (dasar.hasError) {
-      teks = 'Status swing gagal dibaca';
-      warna = ZyColors.tagNegFg;
-    } else if (!dasar.hasValue) {
-      teks = 'Perlu keputusan: $teksKosong';
-      warna = ZyColors.dim;
-    } else if (kode.isEmpty) {
-      teks = 'Perlu keputusan: Tidak ada';
-      warna = ZyColors.dim;
-    } else {
-      teks = 'Perlu keputusan: ${formatInt(kode.length)} saham';
-      warna = ZyColors.warn;
-    }
-    final adaTombol = kode.isNotEmpty;
-    return Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              _tersalin == null || !adaTombol
-                  ? teks
-                  : (_tersalin! ? '$teks · tersalin ✓' : '$teks · gagal salin'),
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: ZyText.isiTabelRapat.copyWith(color: warna),
-            ),
-          ),
-        ),
-        if (adaTombol) ...[
-          const SizedBox(width: 6),
-          ZyButton(
-            label: 'Salin permintaan',
-            kecil: true,
-            semanticLabel:
-                'Salin permintaan analisa baru untuk ${kode.join(', ')}',
-            onPressed: tanggal == null ? null : () => _salin(kode, tanggal),
-          ),
-        ],
-      ],
+    final jumlah = {for (final a in ref.watch(antreanSwingProvider)) a.ticker}
+        .length;
+    final (teks, warna) = switch (dasar) {
+      _ when dasar.hasError => ('Status swing gagal dibaca', ZyColors.tagNegFg),
+      _ when !dasar.hasValue => ('Perlu keputusan: $teksKosong', ZyColors.dim),
+      _ when jumlah == 0 => ('Perlu keputusan: Tidak ada', ZyColors.dim),
+      _ => ('Perlu keputusan: ${formatInt(jumlah)} saham', ZyColors.warn),
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        teks,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: ZyText.isiTabelRapat.copyWith(color: warna),
+      ),
     );
   }
 }

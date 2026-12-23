@@ -660,7 +660,14 @@ void main() {
       );
       expect(find.text('Belum ada riwayat'), findsOneWidget);
       expect(find.textContaining('Simulasikan hasil masuk'), findsNothing);
-      expect(find.text('Keputusan Claude'), findsNothing);
+      // Hanya tombol di kartu; panel analisa tidak punya judul keputusan.
+      expect(
+        find.descendant(
+          of: find.byType(PanelAnalisa),
+          matching: find.text('Keputusan Claude'),
+        ),
+        findsNothing,
+      );
       expect(find.text('BELUM'), findsWidgets);
       // Tombol salin tetap hidup: permintaan bisa dibawa ke Claude Code.
       final disalin = _clipboardTiruan(tester);

@@ -16,15 +16,6 @@ Future<bool> salinKeClipboard(String teks) async {
   }
 }
 
-/// Menyalin kalimat antrean "perlu keputusan" untuk [kode] ke clipboard.
-/// Mengembalikan false bila [kode] kosong atau penyalinan gagal. Tidak ada
-/// panggilan jaringan dan tidak ada yang ditulis ke database.
-Future<bool> salinAntrean(Iterable<String> kode, DateTime tanggalPenutupan) {
-  final kalimat = bangunKalimatAntrean(kode, tanggalPenutupan);
-  if (kalimat.isEmpty) return Future.value(false);
-  return salinKeClipboard(kalimat);
-}
-
 /// Satu permintaan analisa yang sudah disalin (atau gagal disalin).
 class PermintaanSwing {
   /// Membuat permintaan.

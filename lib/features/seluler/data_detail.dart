@@ -131,6 +131,6 @@ AnalisaPantau pantauDetail(SwingDetail s, double? tutup) {
     tp1: a.tp1,
     tp2: a.tp2,
     tp1SudahTersentuh: baris?.tp1Tanggal != null,
-    selesai: baris?.selesai ?? false,
+    keluarAntrean: baris?.keluarAntrean ?? false,
   );
 }

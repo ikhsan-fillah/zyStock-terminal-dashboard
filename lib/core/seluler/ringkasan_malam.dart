@@ -58,7 +58,7 @@ class AnalisaPantau {
     this.tp1SudahTersentuh = false,
     this.barSetelahAcuan,
     this.digantikan = false,
-    this.selesai = false,
+    this.keluarAntrean = false,
   });
 
   /// `swing_analisa.id`.
@@ -88,11 +88,13 @@ class AnalisaPantau {
   /// Sudah digantikan analisa lain: tidak ikut dipantau.
   final bool digantikan;
 
-  /// Sudah ditutup server sesudah TP2 atau SL: tidak lagi perlu keputusan.
-  final bool selesai;
+  /// Tidak lagi di "Perlu keputusan": ditutup server sesudah TP2 atau SL, atau
+  /// 3 hari bursa tanpa analisa baru.
+  final bool keluarAntrean;
 
   /// Masih menuntut keputusan.
-  bool get perluKeputusan => (status?.menuntutKeputusan ?? false) && !selesai;
+  bool get perluKeputusan =>
+      (status?.menuntutKeputusan ?? false) && !keluarAntrean;
 }
 
 /// Arah konsisten kelompok broker menurut server.
