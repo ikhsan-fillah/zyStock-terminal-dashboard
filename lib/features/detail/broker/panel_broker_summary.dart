@@ -17,6 +17,8 @@ import 'data_broker.dart';
 import 'format_broker.dart';
 import 'info_data_hilang_widget.dart';
 import 'rentang_broker.dart';
+import '../../../core/chat/panel_chat.dart';
+import '../../chat/tampilan/tombol_tanya.dart';
 
 /// Jumlah baris tabel per sisi yang disiapkan saat belum ada data.
 const int barisKosongBroker = 10;
@@ -48,9 +50,11 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
     final nilai = info.value;
     return ZyPanel(
       judul: 'Broker summary',
-      aksi: nilai == null
-          ? null
-          : Wrap(
+      aksi: AksiDenganTanya(
+        PanelChat.broker,
+        aksi: nilai == null
+            ? null
+            : Wrap(
               spacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -61,6 +65,7 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
                 ZyStatusTag(nilai.keadaan.status, label: nilai.keadaan.label),
               ],
             ),
+      ),
       child: info.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(4),

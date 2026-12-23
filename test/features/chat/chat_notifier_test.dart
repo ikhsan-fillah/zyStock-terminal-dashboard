@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/bersama/jam.dart';
+import 'package:zystock/core/chat/gambar_chat.dart';
 import 'package:zystock/core/chat/model_chat.dart';
+import 'package:zystock/core/chat/panel_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
 import 'package:zystock/core/chat/penjalan_chat.dart';
 import 'package:zystock/core/chat/penyusun_data_chat.dart';
@@ -111,6 +114,101 @@ class _Rakitan {
 }
 
 void main() {
+  final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+
+  group('gambar (CH12)', () {
+    test(
+      'tanpa dicentang data saham tidak ikut, jawaban tidak dicek',
+      () async {
+        final r = _Rakitan();
+        final selesai = r.notifier.kirim(
+          'BBCA',
+          '',
+          gambar: LampiranKirim(png: png),
+        );
+        await pumpEventQueue();
+        final p = r.penjalan.permintaan.single;
+        expect(p.gambarPng, png);
+        expect(p.teks, 'Pertanyaan:\n$pertanyaanBawaanGambar');
+        await r.penjalan.kirim(ChatSelesai('Harga 9.999.', idSesi: p.idSesi));
+        expect(await selesai, isTrue);
+
+        final pesan = r.chat('BBCA').pesan;
+        expect(pesan.first.denganData, isFalse);
+        expect(await r.riwayat.bacaGambar(pesan.first.gambar!), png);
+        expect(pesan.last.perluDicek, isNull);
+        expect(pesan.last.tanggalAcuan, isNull);
+      },
+    );
+
+    test('pertanyaan sesudahnya tetap membawa data penuh', () async {
+      final r = _Rakitan();
+      final selesai = r.notifier.kirim(
+        'BBCA',
+        'ini?',
+        gambar: LampiranKirim(png: png),
+      );
+      await pumpEventQueue();
+      final sesi = r.penjalan.permintaan.single.idSesi;
+      await r.penjalan.kirim(ChatSelesai('ok', idSesi: sesi));
+      await selesai;
+      await r.tanya('lalu?', 'ya');
+      expect(r.penjalan.permintaan.last.teks, contains('BBCA harga 8.000'));
+      expect(r.penjalan.permintaan.last.gambarPng, isNull);
+    });
+
+    test('dicentang: data ikut, jawaban tetap tidak dicek', () async {
+      final r = _Rakitan();
+      final selesai = r.notifier.kirim(
+        'BBCA',
+        'ini?',
+        gambar: LampiranKirim(png: png, sertakanData: true),
+      );
+      await pumpEventQueue();
+      final p = r.penjalan.permintaan.single;
+      expect(p.teks, contains('BBCA harga 8.000'));
+      await r.penjalan.kirim(ChatSelesai('Harga 9.999.', idSesi: p.idSesi));
+      await selesai;
+      expect(r.chat('BBCA').pesan.last.perluDicek, isNull);
+    });
+
+    test('kirim ulang membawa gambar yang sama, tanpa berkas baru', () async {
+      final r = _Rakitan();
+      final selesai = r.notifier.kirim(
+        'BBCA',
+        'ini?',
+        gambar: LampiranKirim(png: png),
+      );
+      await pumpEventQueue();
+      await r.penjalan.kirim(const ChatGagal(rincian: 'x'));
+      await selesai;
+      final nama = r.chat('BBCA').pesan.first.gambar;
+
+      final ulang = r.notifier.kirimUlang('BBCA');
+      await pumpEventQueue();
+      final p = r.penjalan.permintaan.last;
+      expect(p.gambarPng, png);
+      expect(p.teks, isNot(contains('harga 8.000')));
+      await r.penjalan.kirim(ChatSelesai('ok', idSesi: p.idSesi));
+      expect(await ulang, isTrue);
+      expect(r.chat('BBCA').pesan.first.gambar, nama);
+    });
+  });
+
+  test('dari tombol Tanya: nama panel ikut di pesan dan tersimpan', () async {
+    final r = _Rakitan();
+    final selesai = r.notifier.kirim('BBCA', 'apa?', panel: PanelChat.broker);
+    await pumpEventQueue();
+    final p = r.penjalan.permintaan.single;
+    expect(
+      p.teks,
+      endsWith('Pertanyaan tentang panel: Broker summary\n\nPertanyaan:\napa?'),
+    );
+    await r.penjalan.kirim(ChatSelesai('ok', idSesi: p.idSesi));
+    await selesai;
+    expect(r.chat('BBCA').pesan.first.panel, 'Broker summary');
+  });
+
   test('dibuang selagi menjawab: proses dihentikan tanpa galat', () async {
     final r = _Rakitan();
     final selesai = await r.kirim('harga?');

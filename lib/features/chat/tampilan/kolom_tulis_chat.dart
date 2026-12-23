@@ -14,6 +14,7 @@ import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import '../chat_notifier.dart';
 import 'keadaan_tampilan_chat.dart';
+import 'lampiran_chat.dart';
 
 /// Kolom tulis untuk saham [kode].
 class KolomTulisChat extends ConsumerStatefulWidget {
@@ -75,16 +76,24 @@ class _KolomTulisChatState extends ConsumerState<KolomTulisChat> {
 
   void _kirim() {
     final teks = _isian.text;
+    final tampilan = ref.read(tampilanChatProvider);
+    final gambar = tampilan.gambar[widget.kode];
     // CH4: satu jawaban dalam satu waktu; tulisannya tidak dibuang.
     if (widget.claudeMati ||
-        teks.trim().isEmpty ||
+        (teks.trim().isEmpty && gambar == null) ||
         ref.read(chatProvider).kodeMenjawab != null) {
       return;
     }
     _isian.clear();
     _tampilan.simpanDraf(widget.kode, '');
     _tampilan.lihatPercakapan();
-    unawaited(ref.read(chatProvider.notifier).kirim(widget.kode, teks));
+    final panel = tampilan.panel[widget.kode];
+    _tampilan.terpakai(widget.kode);
+    unawaited(
+      ref
+          .read(chatProvider.notifier)
+          .kirim(widget.kode, teks, gambar: gambar, panel: panel),
+    );
   }
 
   @override
@@ -96,6 +105,9 @@ class _KolomTulisChatState extends ConsumerState<KolomTulisChat> {
         (keadaan.idMenjawab == null ||
             keadaan.chatUntuk(widget.kode)?.id == keadaan.idMenjawab);
     final mati = widget.claudeMati;
+    final adaGambar = ref.watch(
+      tampilanChatProvider.select((t) => t.gambar.containsKey(widget.kode)),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: const BoxDecoration(
@@ -111,11 +123,14 @@ class _KolomTulisChatState extends ConsumerState<KolomTulisChat> {
               'Masih menjawab chat ${labelKodeChat(dijawab)}',
               style: ZyText.catatan.copyWith(color: ZyColors.chatUngu),
             ),
+          LampiranChat(kode: widget.kode),
           ValueListenableBuilder(
             valueListenable: _isian,
             builder: (context, nilai, isian) {
               final bisa =
-                  !mati && dijawab == null && nilai.text.trim().isNotEmpty;
+                  !mati &&
+                  dijawab == null &&
+                  (adaGambar || nilai.text.trim().isNotEmpty);
               return Container(
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
@@ -128,6 +143,7 @@ class _KolomTulisChatState extends ConsumerState<KolomTulisChat> {
                 child: Row(
                   spacing: 6,
                   children: [
+                    TombolLampirkan(kode: widget.kode, mati: mati),
                     Expanded(child: isian!),
                     if (sibuk)
                       _TombolKirim.henti(
@@ -139,26 +155,29 @@ class _KolomTulisChatState extends ConsumerState<KolomTulisChat> {
                 ),
               );
             },
-            child: TextField(
-              key: const Key('isian-chat'),
-              controller: _isian,
-              focusNode: _fokus,
-              enabled: !mati,
-              minLines: 2,
-              maxLines: 2,
-              style: ZyText.isiTabel.copyWith(height: 1.5),
-              cursorColor: ZyColors.text,
-              inputFormatters: [
-                // CH8b (USULAN): batas panjang pertanyaan.
-                LengthLimitingTextInputFormatter(batasHurufPertanyaan),
-              ],
-              onChanged: (t) => _tampilan.simpanDraf(widget.kode, t),
-              decoration: InputDecoration.collapsed(
-                hintText: mati
-                    ? 'Chat dimatikan sampai Claude Code ditemukan'
-                    : 'Tanya tentang ${labelKodeChat(widget.kode)}',
-                hintStyle: ZyText.isiTabel.copyWith(
-                  color: ZyColors.chatTeksPudar,
+            child: TempelGambar(
+              kode: widget.kode,
+              child: TextField(
+                key: const Key('isian-chat'),
+                controller: _isian,
+                focusNode: _fokus,
+                enabled: !mati,
+                minLines: 2,
+                maxLines: 2,
+                style: ZyText.isiTabel.copyWith(height: 1.5),
+                cursorColor: ZyColors.text,
+                inputFormatters: [
+                  // CH8b (USULAN): batas panjang pertanyaan.
+                  LengthLimitingTextInputFormatter(batasHurufPertanyaan),
+                ],
+                onChanged: (t) => _tampilan.simpanDraf(widget.kode, t),
+                decoration: InputDecoration.collapsed(
+                  hintText: mati
+                      ? 'Chat dimatikan sampai Claude Code ditemukan'
+                      : 'Tanya tentang ${labelKodeChat(widget.kode)}',
+                  hintStyle: ZyText.isiTabel.copyWith(
+                    color: ZyColors.chatTeksPudar,
+                  ),
                 ),
               ),
             ),

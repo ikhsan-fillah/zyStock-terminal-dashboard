@@ -51,6 +51,8 @@ class PesanChat {
     this.perluDicek,
     this.penyebab,
     this.gambar,
+    this.panel,
+    this.denganData,
   });
 
   /// Membaca dari JSON. Melempar [FormatException] bila bentuknya salah.
@@ -68,6 +70,8 @@ class PesanChat {
           ? null
           : _nilaiEnum(PenyebabGagal.values, json, 'penyebab'),
       gambar: _opsional<String>(json, 'gambar'),
+      panel: _opsional<String>(json, 'panel'),
+      denganData: _opsional<bool>(json, 'dengan_data'),
     );
   }
 
@@ -96,6 +100,12 @@ class PesanChat {
   /// Nama berkas gambar lampiran (CH12), tanpa folder.
   final String? gambar;
 
+  /// Nama panel bila ditanyakan lewat tombol "Tanya".
+  final String? panel;
+
+  /// CH12: data saham ikut bersama gambar. Null di pesan tanpa gambar.
+  final bool? denganData;
+
   /// Bentuk JSON.
   Map<String, dynamic> toJson() => {
     'jenis': jenis.name,
@@ -106,6 +116,8 @@ class PesanChat {
     'perlu_dicek': ?perluDicek,
     'penyebab': ?penyebab?.name,
     'gambar': ?gambar,
+    'panel': ?panel,
+    'dengan_data': ?denganData,
   };
 }
 

@@ -20,6 +20,8 @@ import '../berita/tanda_sentimen.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import 'data_pasar.dart';
+import '../../core/chat/panel_chat.dart';
+import '../chat/tampilan/tombol_tanya.dart';
 
 const _galat = ZyEmptyState(
   judul: 'Panel gagal dibaca',
@@ -44,6 +46,7 @@ class PanelStatusData extends ConsumerWidget {
     final data = ref.watch(statusDataIhsgProvider);
     return ZyPanel(
       judul: 'Status data hari ini',
+      aksi: const AksiDenganTanya(PanelChat.statusData),
       child: data.when(
         loading: () => _memuat,
         error: (_, _) => _galat,

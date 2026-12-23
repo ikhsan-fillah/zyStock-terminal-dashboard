@@ -134,12 +134,15 @@ bool pertanyaanSah(String pertanyaan) {
 }
 
 /// CH8b: data, lalu percakapan sebelumnya, lalu pertanyaan di bagian akhir
-/// setelah baris "Pertanyaan:". Melempar [ArgumentError] bila pertanyaan tidak
+/// setelah baris "Pertanyaan:". Dari tombol "Tanya", nama [panel] (dan
+/// [isiPanel] yang belum ada di data) disebut sebelum pertanyaan. Melempar [ArgumentError] bila pertanyaan tidak
 /// sah.
 String susunPesanChat({
   required String pertanyaan,
   KeputusanData? data,
   String? riwayat,
+  String? panel,
+  String? isiPanel,
 }) {
   if (!pertanyaanSah(pertanyaan)) {
     // Isi pertanyaan sengaja tidak dimasukkan ke galat (CH16).
@@ -148,6 +151,8 @@ String susunPesanChat({
   return [
     ?data?.teks,
     ?riwayat,
+    ?isiPanel,
+    if (panel != null) 'Pertanyaan tentang panel: $panel',
     'Pertanyaan:\n${pertanyaan.trim()}',
   ].join('\n\n');
 }

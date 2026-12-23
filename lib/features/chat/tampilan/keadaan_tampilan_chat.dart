@@ -4,10 +4,16 @@
 /// Semuanya hidup di provider, jadi menutup kotak tidak menghilangkannya.
 library;
 
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/chat/gambar_chat.dart';
 import '../../../core/chat/letak_chat.dart';
+import '../../../core/chat/panel_chat.dart';
+import '../../../data/chat/olah_gambar_chat.dart';
 import '../../../data/chat/providers_chat.dart';
+import '../../../data/chat/sumber_gambar_chat.dart';
 import '../chat_notifier.dart';
 import '../konteks_chat.dart';
 
@@ -47,7 +53,19 @@ class TampilanChat {
     this.terbuka = false,
     this.riwayat = false,
     this.jawabanBaru = false,
+    this.gambar = const {},
+    this.galatGambar = const {},
+    this.panel = const {},
   });
+
+  /// Lampiran yang belum dikirim, per saham (CH12).
+  final Map<String, LampiranKirim> gambar;
+
+  /// Sebab gambar terakhir ditolak, per saham.
+  final Map<String, String> galatGambar;
+
+  /// Chip panel dari tombol "Tanya", per saham.
+  final Map<String, PanelChat> panel;
 
   /// Kotak terbuka.
   final bool terbuka;
@@ -59,12 +77,21 @@ class TampilanChat {
   final bool jawabanBaru;
 
   /// Salinan dengan nilai baru.
-  TampilanChat dengan({bool? terbuka, bool? riwayat, bool? jawabanBaru}) =>
-      TampilanChat(
-        terbuka: terbuka ?? this.terbuka,
-        riwayat: riwayat ?? this.riwayat,
-        jawabanBaru: jawabanBaru ?? this.jawabanBaru,
-      );
+  TampilanChat dengan({
+    bool? terbuka,
+    bool? riwayat,
+    bool? jawabanBaru,
+    Map<String, LampiranKirim>? gambar,
+    Map<String, String>? galatGambar,
+    Map<String, PanelChat>? panel,
+  }) => TampilanChat(
+    terbuka: terbuka ?? this.terbuka,
+    riwayat: riwayat ?? this.riwayat,
+    jawabanBaru: jawabanBaru ?? this.jawabanBaru,
+    gambar: gambar ?? this.gambar,
+    galatGambar: galatGambar ?? this.galatGambar,
+    panel: panel ?? this.panel,
+  );
 }
 
 /// Keadaan tampilan chat.
@@ -101,6 +128,120 @@ class TampilanChatNotifier extends Notifier<TampilanChat> {
 
   /// Menyimpan tulisan yang belum dikirim.
   void simpanDraf(String kode, String teks) => _draf[kode] = teks;
+
+  static Map<String, T> _isi<T>(Map<String, T> peta, String kode, T? nilai) {
+    final hasil = {...peta};
+    if (nilai == null) {
+      hasil.remove(kode);
+    } else {
+      hasil[kode] = nilai;
+    }
+    return hasil;
+  }
+
+  /// Membuka kotak dari tombol "Tanya": chat baru dengan chip [panel].
+  void bukaPanel(String kode, PanelChat panel) {
+    ref.read(chatProvider.notifier).chatBaru(kode);
+    state = state.dengan(
+      terbuka: true,
+      riwayat: false,
+      jawabanBaru: false,
+      panel: _isi(state.panel, kode, panel),
+    );
+  }
+
+  /// Melepas chip panel.
+  void lepasPanel(String kode) =>
+      state = state.dengan(panel: _isi(state.panel, kode, null));
+
+  /// Melepas lampiran.
+  void lepasGambar(String kode) => state = state.dengan(
+    gambar: _isi(state.gambar, kode, null),
+    galatGambar: _isi(state.galatGambar, kode, null),
+  );
+
+  /// CH12: "Sertakan data".
+  void alihSertakanData(String kode) {
+    final g = state.gambar[kode];
+    if (g == null) return;
+    state = state.dengan(
+      gambar: _isi(
+        state.gambar,
+        kode,
+        LampiranKirim(png: g.png, sertakanData: !g.sertakanData),
+      ),
+    );
+  }
+
+  /// Melepas lampiran dan chip sesudah dipakai mengirim.
+  void terpakai(String kode) => state = state.dengan(
+    gambar: _isi(state.gambar, kode, null),
+    galatGambar: _isi(state.galatGambar, kode, null),
+    panel: _isi(state.panel, kode, null),
+  );
+
+  void _galat(String kode, String pesan) =>
+      state = state.dengan(galatGambar: _isi(state.galatGambar, kode, pesan));
+
+  Future<void> _lampirkan(String kode, Uint8List byte) async {
+    final hasil = await ref.read(pengolahGambarChatProvider)(byte);
+    if (!ref.mounted) return;
+    switch (hasil) {
+      case GambarSiap(:final png):
+        state = state.dengan(
+          gambar: _isi(state.gambar, kode, LampiranKirim(png: png)),
+          galatGambar: _isi(state.galatGambar, kode, null),
+        );
+      case GambarDitolak(:final pesan):
+        _galat(kode, pesan);
+    }
+  }
+
+  Future<void> _dariBerkas(String kode, String path) async {
+    final Uint8List byte;
+    try {
+      byte = await ref.read(sumberGambarChatProvider).baca(path);
+    } on Object {
+      if (ref.mounted) _galat(kode, pesanBukanGambar);
+      return;
+    }
+    if (!ref.mounted) return;
+    if (!berkasGambarDidukung(byte)) return _galat(kode, pesanBukanGambar);
+    await _lampirkan(kode, byte);
+  }
+
+  /// CH12: gambar di papan klip. Salah berarti tidak ada gambar, jadi teksnya
+  /// ditempel seperti biasa.
+  Future<bool> tempelGambar(String kode) async {
+    final sumber = ref.read(sumberGambarChatProvider);
+    try {
+      final byte = await sumber.gambarPapanKlip();
+      if (byte != null) {
+        await _lampirkan(kode, byte);
+        return true;
+      }
+      final berkas = await sumber.berkasPapanKlip();
+      if (berkas.isNotEmpty) {
+        await _dariBerkas(kode, berkas.first);
+        return true;
+      }
+    } on Object {
+      // Papan klip tidak terbaca: biarkan tempel teks biasa.
+    }
+    return false;
+  }
+
+  /// CH12: tombol lampirkan.
+  Future<void> pilihGambar(String kode) async {
+    final String? path;
+    try {
+      path = await ref.read(sumberGambarChatProvider).pilihBerkas();
+    } on Object {
+      if (ref.mounted) _galat(kode, 'Dialog pilih berkas tidak bisa dibuka.');
+      return;
+    }
+    if (path != null && ref.mounted) await _dariBerkas(kode, path);
+  }
 }
 
 /// Data [kode] untuk baris di atas chat. Dibaca ulang tiap kotak dibuka dan

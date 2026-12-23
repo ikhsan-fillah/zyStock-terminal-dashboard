@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../../core/chat/konstanta_chat.dart';
 import '../../core/chat/model_chat.dart';
@@ -143,6 +144,28 @@ class RiwayatChatBerkas implements RiwayatChat {
       await sementara.writeAsString(isi, flush: true);
       await sementara.rename(_berkas(chat.id).path);
     });
+  }
+
+  @override
+  Future<void> simpanGambar(String nama, List<int> byte) {
+    if (!_namaGambar.hasMatch(nama)) {
+      throw ArgumentError('Nama gambar tidak sah.');
+    }
+    return _antre(() async {
+      final f = _gambar(nama);
+      await f.parent.create(recursive: true);
+      await f.writeAsBytes(byte, flush: true);
+    });
+  }
+
+  @override
+  Future<Uint8List?> bacaGambar(String nama) async {
+    if (!_namaGambar.hasMatch(nama)) return null;
+    try {
+      return await _gambar(nama).readAsBytes();
+    } on FileSystemException {
+      return null;
+    }
   }
 
   @override

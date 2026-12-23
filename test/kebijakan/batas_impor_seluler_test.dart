@@ -84,4 +84,23 @@ void main() {
     ];
     expect(pelanggaran, isEmpty);
   });
+
+  test('paket gambar desktop tidak sampai ke rantai impor app HP', () {
+    final dilihat = <String>{};
+    final antre = ['lib/main_android.dart'];
+    final pelanggaran = <String>[];
+    while (antre.isNotEmpty) {
+      final jalur = antre.removeLast();
+      final f = File(jalur);
+      if (!dilihat.add(jalur) || !f.existsSync()) continue;
+      final teks = f.readAsStringSync();
+      if (teks.contains('package:pasteboard/') ||
+          teks.contains('package:file_selector/')) {
+        pelanggaran.add(jalur);
+      }
+      antre.addAll(_impor(f).where((i) => i.startsWith('lib/')));
+    }
+    expect(dilihat.length, greaterThan(20));
+    expect(pelanggaran, isEmpty);
+  });
 }

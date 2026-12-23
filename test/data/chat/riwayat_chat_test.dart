@@ -78,6 +78,41 @@ void main() {
     return f;
   }
 
+  test(
+    'CH12: gambar disimpan di folder gambar, dibaca, dan ikut terhapus',
+    () async {
+      final r = buat();
+      await r.simpan(_chat(_c1, gambar: 'satu.png'));
+      await r.simpanGambar('satu.png', [1, 2, 3]);
+      expect(await gambar('satu.png').readAsBytes(), [1, 2, 3]);
+      expect(await r.bacaGambar('satu.png'), [1, 2, 3]);
+      await r.hapus(_c1);
+      expect(await gambar('satu.png').exists(), isFalse);
+      expect(await r.bacaGambar('satu.png'), isNull);
+    },
+  );
+
+  test('nama gambar yang keluar folder ditolak', () async {
+    final r = buat();
+    for (final nama in ['..\\a.png', 'x/a.png', 'a.exe', '']) {
+      expect(
+        () => r.simpanGambar(nama, [1]),
+        throwsArgumentError,
+        reason: nama,
+      );
+      expect(await r.bacaGambar(nama), isNull, reason: nama);
+    }
+  });
+
+  test('riwayat memori menyimpan dan menghapus gambar', () async {
+    final r = RiwayatChatMemori();
+    await r.simpan(_chat(_c1, gambar: 'satu.png'));
+    await r.simpanGambar('satu.png', [9]);
+    expect(await r.bacaGambar('satu.png'), [9]);
+    await r.hapus(_c1);
+    expect(await r.bacaGambar('satu.png'), isNull);
+  });
+
   test('simpan, baca, dan daftar per saham, terbaru dulu (CH13)', () async {
     final r = buat();
     await r.simpan(_chat(_c1, menit: 1));

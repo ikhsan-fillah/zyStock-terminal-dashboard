@@ -25,7 +25,7 @@ class TombolIkonChat extends StatelessWidget {
 
   final IconData ikon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final double ukuran;
   final bool? terpilih;
 

@@ -7,13 +7,16 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/jam.dart';
 import '../../core/chat/cek_angka.dart';
 import '../../core/chat/lanjut_sesi.dart';
+import '../../core/chat/gambar_chat.dart';
 import '../../core/chat/model_chat.dart';
+import '../../core/chat/panel_chat.dart';
 import '../../core/chat/pembaca_stream.dart';
 import '../../core/chat/penjalan_chat.dart';
 import '../../core/chat/penyusun_data_chat.dart';
@@ -23,6 +26,7 @@ import '../../core/swing/analisa_b/penyebab_gagal.dart';
 import '../../data/analisa_b/providers_penjalan_claude.dart';
 import '../../data/chat/providers_chat.dart';
 import '../../data/chat/riwayat_chat.dart';
+import 'isi_panel_chat.dart';
 import 'konteks_chat.dart';
 
 /// Pembuat UUID; tes menimpanya.
@@ -61,6 +65,26 @@ class KeadaanChat {
 
   /// Chat yang dibuka untuk [kode].
   Chat? chatUntuk(String kode) => chat[dipilih[kode]];
+}
+
+/// Gambar yang menyertai satu pertanyaan (CH12).
+class LampiranKirim {
+  /// Membuat lampiran. [nama] diisi saat kirim ulang, supaya berkas yang sama
+  /// dipakai lagi dan tetap ikut terhapus bersama chatnya.
+  const LampiranKirim({
+    required this.png,
+    this.sertakanData = false,
+    this.nama,
+  });
+
+  /// Isi PNG.
+  final Uint8List png;
+
+  /// Data saham ikut dikirim.
+  final bool sertakanData;
+
+  /// Nama berkas yang sudah ada.
+  final String? nama;
 }
 
 /// Daftar chat tersimpan satu saham, terbaru dulu.
@@ -116,15 +140,24 @@ class ChatNotifier extends Notifier<KeadaanChat> {
   }
 
   /// Mengirim [pertanyaan] di chat [kode]. Salah bila pertanyaan tidak sah atau
-  /// masih ada jawaban berjalan; benar setelah alurnya selesai.
-  Future<bool> kirim(String kode, String pertanyaan) {
-    if (!pertanyaanSah(pertanyaan) || state.kodeMenjawab != null) {
+  /// masih ada jawaban berjalan; benar setelah alurnya selesai. Dengan
+  /// [gambar], tulisan boleh kosong.
+  Future<bool> kirim(
+    String kode,
+    String pertanyaan, {
+    LampiranKirim? gambar,
+    PanelChat? panel,
+  }) {
+    final tanya = gambar != null && pertanyaan.trim().isEmpty
+        ? pertanyaanBawaanGambar
+        : pertanyaan.trim();
+    if (!pertanyaanSah(tanya) || state.kodeMenjawab != null) {
       return Future.value(false);
     }
     // CH4: dikunci sebelum await pertama.
     final token = _token = TokenBatalClaude();
     _ubah(kodeMenjawab: () => kode);
-    final jalan = _kirim(kode, pertanyaan.trim(), token);
+    final jalan = _kirim(kode, tanya, token, gambar, panel);
     _jalan = jalan;
     return jalan.then((_) => true);
   }
@@ -150,11 +183,33 @@ class ChatNotifier extends Notifier<KeadaanChat> {
       (p) => p.jenis == JenisPesanChat.pengguna,
     );
     if (i < 0) return Future.value(false);
-    final tanya = chat.pesan[i].teks;
+    final asal = chat.pesan[i];
+    final tanya = asal.teks;
     // Garis "data diperbarui" di atasnya akan dibuat lagi oleh kiriman ulang.
     if (i > 0 && chat.pesan[i - 1].jenis == JenisPesanChat.pemisah) i--;
-    _terbit(chat.dengan(pesan: chat.pesan.sublist(0, i)));
-    return kirim(kode, tanya);
+    final panel = PanelChat.values
+        .where((p) => p.nama == asal.panel)
+        .firstOrNull;
+    Future<bool> ulang(LampiranKirim? gambar) {
+      _terbit(chat.dengan(pesan: chat.pesan.sublist(0, i)));
+      return kirim(kode, tanya, gambar: gambar, panel: panel);
+    }
+
+    final nama = asal.gambar;
+    if (nama == null) return ulang(null);
+    return _riwayat.bacaGambar(nama).then((png) {
+      // Tanpa berkasnya, pertanyaan tentang gambar tidak dikirim.
+      if (png == null || !ref.mounted || state.kodeMenjawab != null) {
+        return Future.value(false);
+      }
+      return ulang(
+        LampiranKirim(
+          png: png,
+          sertakanData: asal.denganData ?? false,
+          nama: nama,
+        ),
+      );
+    });
   }
 
   /// CH14: menghapus satu chat. Yang sedang menjawab dihentikan dulu.
@@ -238,6 +293,9 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     String? tanggalAcuan,
     List<String>? perluDicek,
     PenyebabGagal? penyebab,
+    String? gambar,
+    String? panel,
+    bool? denganData,
   }) => PesanChat(
     jenis: jenis,
     status: status,
@@ -246,6 +304,9 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     tanggalAcuan: tanggalAcuan,
     perluDicek: perluDicek,
     penyebab: penyebab,
+    gambar: gambar,
+    panel: panel,
+    denganData: denganData,
   );
 
   Chat _tambah(Chat chat, PesanChat p) =>
@@ -264,20 +325,46 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         ),
       );
 
-  Future<void> _kirim(String kode, String tanya, TokenBatalClaude token) async {
+  Future<void> _kirim(
+    String kode,
+    String tanya,
+    TokenBatalClaude token,
+    LampiranKirim? gambar,
+    PanelChat? panel,
+  ) async {
     try {
       await pindah(kode);
       if (!ref.mounted) return;
       var chat =
           state.chatUntuk(kode) ??
           Chat.baru(id: _uuid(), kode: kode, waktu: _kini());
-      chat = _tambah(chat, _pesan(JenisPesanChat.pengguna, tanya));
+      final namaGambar = gambar == null
+          ? null
+          : gambar.nama ?? '${_uuid()}.png';
+      chat = _tambah(
+        chat,
+        _pesan(
+          JenisPesanChat.pengguna,
+          tanya,
+          gambar: namaGambar,
+          panel: panel?.nama,
+          denganData: gambar?.sertakanData,
+        ),
+      );
       _ubah(
         chat: {...state.chat, chat.id: chat},
         dipilih: {...state.dipilih, kode: chat.id},
         idMenjawab: () => chat.id,
       );
-      await _jawab(chat, tanya, token);
+      // Riwayat dulu, baru berkasnya: gambar tanpa catatan tidak bisa dihapus.
+      if (gambar != null && await _simpan(chat)) {
+        try {
+          await _riwayat.simpanGambar(namaGambar!, gambar.png);
+        } on Object {
+          _ubah(galatSimpan: true);
+        }
+      }
+      await _jawab(chat, tanya, token, gambar, panel);
     } finally {
       _token = null;
       _ubah(idMenjawab: () => null, kodeMenjawab: () => null);
@@ -285,7 +372,13 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     }
   }
 
-  Future<void> _jawab(Chat awal, String tanya, TokenBatalClaude token) async {
+  Future<void> _jawab(
+    Chat awal,
+    String tanya,
+    TokenBatalClaude token,
+    LampiranKirim? gambar,
+    PanelChat? panel,
+  ) async {
     var chat = awal;
     // CH2: sama dengan analisa B.
     if (ref.read(peringatanEnvTerlarangProvider)) {
@@ -293,22 +386,31 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     }
     final KonteksChat konteks;
     final String sistem;
+    String? isiPanel;
     try {
       konteks = await ref.read(penyusunKonteksChatProvider)(chat.kode);
       sistem = await ref.read(teksSistemChatProvider.future);
+      if (panel != null) {
+        isiPanel = await ref.read(isiPanelChatProvider)(panel);
+      }
     } on Object {
       return _gagalkan(chat, null);
     }
     if (!ref.mounted) return;
     final data = konteks.data;
     var sesi = tentukanSesi(chat, idBaru: _uuid());
-    var kirim = tentukanKirimData(
-      data: data,
-      terakhir: chat.sidik,
-      sesiBaru: sesi is! SesiLanjut,
-    );
+    // CH12: bersama gambar, data saham hanya ikut bila dicentang.
+    final tanpaData = gambar != null && !gambar.sertakanData;
+    var kirim = tanpaData
+        ? null
+        : tentukanKirimData(
+            data: data,
+            terakhir: chat.sidik,
+            sesiBaru: sesi is! SesiLanjut,
+          );
+    final tanggalData = tanpaData ? null : data.tanggalAcuan;
     // CH8a: garisnya di atas pertanyaan yang membawa data baru.
-    if (kirim.pemisah) {
+    if (kirim != null && kirim.pemisah) {
       final pesan = [...chat.pesan];
       pesan.insert(
         pesan.length - 1,
@@ -334,7 +436,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
               JenisPesanChat.claude,
               berjalan,
               status: StatusPesanChat.berjalan,
-              tanggalAcuan: data.tanggalAcuan,
+              tanggalAcuan: tanggalData,
             ),
           ],
         ),
@@ -351,10 +453,13 @@ class ChatNotifier extends Notifier<KeadaanChat> {
             pertanyaan: tanya,
             data: kirim,
             riwayat: sesi.riwayat,
+            panel: panel?.nama,
+            isiPanel: isiPanel,
           ),
           teksSistem: sistem,
           idSesi: sesi.idSesi,
           lanjutkan: sesi.lanjutkan,
+          gambarPng: gambar?.png,
         );
         try {
           await for (final k
@@ -381,18 +486,24 @@ class ChatNotifier extends Notifier<KeadaanChat> {
       // Notifier sudah dibuang (app ditutup): tidak ada lagi yang menampung.
       if (!ref.mounted) return;
 
-      final terkirim = [...chat.dataTerkirim, if (dijalankan) ?kirim.teks];
+      final terkirim = [
+        ...chat.dataTerkirim,
+        if (dijalankan) ...[?kirim?.teks, ?isiPanel],
+      ];
       if (selesai != null) {
         chat = chat
             .sahkanSesi(selesai.idSesi ?? sesi.idSesi)
-            .dengan(sidik: kirim.sidik, dataTerkirim: terkirim);
+            .dengan(sidik: kirim?.sidik, dataTerkirim: terkirim);
         chat = _tambah(
           chat,
           _pesan(
             JenisPesanChat.claude,
             selesai.teks,
-            tanggalAcuan: data.tanggalAcuan,
-            perluDicek: _cek(selesai.teks, dasar, data, terkirim),
+            tanggalAcuan: tanggalData,
+            // CH12: angka dari gambar tidak bisa dicek dengan data app.
+            perluDicek: gambar == null
+                ? _cek(selesai.teks, dasar, data, terkirim)
+                : null,
           ),
         );
         await _simpan(chat);
@@ -410,11 +521,13 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         if (pulih == null) return _gagalkan(chat, gagal.penyebab);
         sesi = pulih;
         chat = chat.lupakanSesi();
-        kirim = tentukanKirimData(
-          data: data,
-          terakhir: chat.sidik,
-          sesiBaru: true,
-        );
+        if (!tanpaData) {
+          kirim = tentukanKirimData(
+            data: data,
+            terakhir: chat.sidik,
+            sesiBaru: true,
+          );
+        }
         continue;
       }
 
@@ -427,8 +540,10 @@ class ChatNotifier extends Notifier<KeadaanChat> {
             JenisPesanChat.claude,
             berjalan,
             status: StatusPesanChat.dihentikan,
-            tanggalAcuan: data.tanggalAcuan,
-            perluDicek: _cek(berjalan, dasar, data, terkirim),
+            tanggalAcuan: tanggalData,
+            perluDicek: gambar == null
+                ? _cek(berjalan, dasar, data, terkirim)
+                : null,
           ),
         ),
       );

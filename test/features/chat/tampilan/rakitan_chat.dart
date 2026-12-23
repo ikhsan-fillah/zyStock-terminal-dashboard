@@ -1,5 +1,6 @@
 // Rangka bersama uji tampilan chat: penjalan tiruan, rakitan, dan pencari.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +18,10 @@ import 'package:zystock/data/analisa_b/providers_penjalan_claude.dart';
 import 'package:zystock/data/chat/providers_chat.dart';
 import 'package:zystock/data/chat/riwayat_chat.dart';
 import 'package:zystock/data/chat/riwayat_chat_memori.dart';
+import 'package:zystock/data/chat/olah_gambar_chat.dart';
+import 'package:zystock/data/chat/sumber_gambar_chat.dart';
 import 'package:zystock/features/chat/chat_notifier.dart';
+import 'package:zystock/features/chat/isi_panel_chat.dart';
 import 'package:zystock/features/chat/konteks_chat.dart';
 import 'package:zystock/features/chat/tampilan/keadaan_tampilan_chat.dart';
 import 'package:zystock/features/chat/tampilan/lapisan_chat.dart';
@@ -48,6 +52,32 @@ class RiwayatTerkunci extends RiwayatChatMemori {
       const HasilHapus(tersisa: ['sesi abc']);
 }
 
+/// PNG 1 x 1 yang sah, supaya gambar bisa benar-benar digambar.
+final pngUji = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA'
+  'WjR9awAAAABJRU5ErkJggg==',
+);
+
+/// Papan klip dan pilih berkas yang isinya diatur tes.
+class SumberGambarTiruan implements SumberGambarChat {
+  Uint8List? diPapanKlip;
+  List<String> berkasDiPapanKlip = const [];
+  String? pilihan;
+  final Map<String, Uint8List> isi = {};
+
+  @override
+  Future<Uint8List?> gambarPapanKlip() async => diPapanKlip;
+
+  @override
+  Future<List<String>> berkasPapanKlip() async => berkasDiPapanKlip;
+
+  @override
+  Future<String?> pilihBerkas() async => pilihan;
+
+  @override
+  Future<Uint8List> baca(String path) async => isi[path]!;
+}
+
 class RakitanChat {
   RakitanChat({
     this.letak = const LetakChat(),
@@ -58,6 +88,10 @@ class RakitanChat {
   final LetakChat letak;
   final bool claudeAda;
   final penjalan = PenjalanTiruan();
+  final sumberGambar = SumberGambarTiruan();
+
+  /// Hasil pengolah tiruan; null berarti gambar diterima apa adanya.
+  String? tolakGambar;
   final RiwayatChatMemori riwayat;
   final List<LetakChat> tersimpan = [];
   var status = FreshnessStatus.segar;
@@ -97,6 +131,12 @@ class RakitanChat {
     wadah = ProviderContainer(
       overrides: [
         penjalanChatProvider.overrideWithValue(penjalan),
+        sumberGambarChatProvider.overrideWithValue(sumberGambar),
+        pengolahGambarChatProvider.overrideWithValue((byte) async {
+          final tolak = tolakGambar;
+          return tolak == null ? GambarSiap(byte) : GambarDitolak(tolak);
+        }),
+        isiPanelChatProvider.overrideWithValue((p) async => null),
         riwayatChatProvider.overrideWithValue(riwayat),
         teksSistemChatProvider.overrideWith((ref) async => 'sistem'),
         penyusunKonteksChatProvider.overrideWithValue((k) async => susun(k)),

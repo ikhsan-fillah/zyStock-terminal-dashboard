@@ -48,6 +48,8 @@ Dicatat di P1 (19 Nov 2026). Dipasang dengan `flutter pub add`; versi di `pubspe
 | flutter_secure_storage | 11.2.0 | P1 | |
 | flutter_lints (dev) | 6.0.0 | P1 | |
 | mocktail (dev) | 1.0.5 | P1 | |
+| pasteboard | 0.6.2 | chat D5 | Gambar dan berkas dari papan klip (U2, 23 Des 2026). Di Windows gambar diberikan sebagai BMP lewat berkas sementara yang langsung dihapus plugin. Hanya diimpor `lib/data/chat/sumber_gambar_chat.dart`. |
+| file_selector | 1.1.0 | chat D5 | Dialog "Lampirkan gambar". Diimpor di berkas yang sama. |
 
 `cupertino_icons` dihapus dari pubspec (tidak dipakai).
 

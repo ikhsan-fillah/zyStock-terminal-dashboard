@@ -22,6 +22,8 @@ import '../utama/teknikal/data_teknikal.dart';
 import '../utama/teknikal/format_teknikal.dart';
 import '../utama/teknikal/panel_teknikal.dart';
 import '../../ui/komponen/zy_change_text.dart';
+import '../../core/chat/panel_chat.dart';
+import '../chat/tampilan/tombol_tanya.dart';
 
 /// Baris "Sinyal (belum di-backtest)": teks skor dan tooltip berisi tiap
 /// komponen serta keterangan broker (di baris tidak muat). Belum ada sinyal: "-".
@@ -62,6 +64,10 @@ class PanelTeknikalDetail extends ConsumerWidget {
   /// Kode tetap (tab IHSG: `^JKSE`, dengan baris IHSG). Null = saham terpilih.
   final String? kodeTetap;
 
+  // "Tanya" hanya di Detail; panel yang sama di tab IHSG tidak.
+  static Widget? _denganTanya(bool ihsg, Widget? aksi) =>
+      ihsg ? aksi : AksiDenganTanya(PanelChat.teknikal, aksi: aksi);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider);
@@ -74,12 +80,18 @@ class PanelTeknikalDetail extends ConsumerWidget {
 
     return ZyPanel(
       judul: ihsg ? 'Teknikal IHSG' : 'Teknikal · $nama',
-      aksi: status == null || hasil.value == null
-          ? null
-          : ZyStatusTag(
-              status,
-              label: labelTagHarga(status, hariTertinggal: baris?.hariBursaTertinggal),
-            ),
+      aksi: _denganTanya(
+        ihsg,
+        status == null || hasil.value == null
+            ? null
+            : ZyStatusTag(
+                status,
+                label: labelTagHarga(
+                  status,
+                  hariTertinggal: baris?.hariBursaTertinggal,
+                ),
+              ),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: hasil.when(
         loading: () => const Padding(

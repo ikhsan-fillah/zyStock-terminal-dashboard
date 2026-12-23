@@ -2,6 +2,8 @@
 /// simpannya bisa diganti nanti.
 library;
 
+import 'dart:typed_data';
+
 import '../../core/chat/model_chat.dart';
 
 /// Hasil menghapus.
@@ -26,6 +28,12 @@ abstract class RiwayatChat {
 
   /// Menyimpan atau menimpa.
   Future<void> simpan(Chat chat);
+
+  /// CH12: menyimpan lampiran PNG. [nama] tanpa folder.
+  Future<void> simpanGambar(String nama, List<int> byte);
+
+  /// Lampiran [nama]; null bila tidak ada.
+  Future<Uint8List?> bacaGambar(String nama);
 
   /// CH14: menghapus riwayat, gambar, dan sesi claude milik chat [id].
   Future<HasilHapus> hapus(String id);

@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/chat/format_jawaban.dart';
 import '../../../core/chat/model_chat.dart';
+import '../../../core/chat/panel_chat.dart';
 import '../../../core/chat/teks_tampilan_chat.dart';
 import '../../../core/format/format_tanggal.dart';
 import '../../../core/swing/analisa_b/penyebab_gagal.dart';
@@ -24,6 +25,7 @@ import '../../swing/analisa_b/dialog_path_claude.dart';
 import '../chat_notifier.dart';
 import 'kepala_chat.dart';
 import 'keadaan_tampilan_chat.dart';
+import 'lampiran_chat.dart';
 
 final TextStyle _isi = ZyText.isiTabel.copyWith(height: 1.55);
 final TextStyle _kecil = ZyText.catatan.copyWith(
@@ -90,6 +92,16 @@ class _DaftarPesanChatState extends ConsumerState<DaftarPesanChat> {
     });
   }
 
+  /// Pertanyaan yang dijawab pesan ke-[i] membawa gambar.
+  static bool _dariGambar(List<PesanChat> pesan, int i) {
+    for (var j = i - 1; j >= 0; j--) {
+      if (pesan[j].jenis == JenisPesanChat.pengguna) {
+        return pesan[j].gambar != null;
+      }
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final keadaan = ref.watch(chatProvider);
@@ -114,7 +126,11 @@ class _DaftarPesanChatState extends ConsumerState<DaftarPesanChat> {
             pesan[i],
             lebar: besar ? 460 : 300,
           ),
-          JenisPesanChat.claude => _Jawaban(pesan[i], kode: widget.kode),
+          JenisPesanChat.claude => _Jawaban(
+            pesan[i],
+            kode: widget.kode,
+            dariGambar: _dariGambar(pesan, i),
+          ),
           JenisPesanChat.pemisah => _Pemisah(pesan[i]),
           JenisPesanChat.gagal => _KotakGagal(
             judul: pesan[i].penyebab?.judul ?? 'Gagal',
@@ -179,12 +195,25 @@ class _ChatKosong extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final label = labelKodeChat(kode);
     final sibuk = ref.watch(chatProvider.select((k) => k.kodeMenjawab != null));
+    final PanelChat? panel = ref.watch(
+      tampilanChatProvider.select((t) => t.panel[kode]),
+    );
+    void kirim(String saran) {
+      final gambar = ref.read(tampilanChatProvider).gambar[kode];
+      ref.read(tampilanChatProvider.notifier).terpakai(kode);
+      unawaited(
+        ref
+            .read(chatProvider.notifier)
+            .kirim(kode, saran, gambar: gambar, panel: panel),
+      );
+    }
+
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Mau tanya apa soal $label?',
+          'Mau tanya apa soal ${panel == null ? label : 'panel ini'}?',
           style: ZyText.judulIsi.copyWith(
             fontSize: 16,
             fontWeight: FontWeight.w500,
@@ -198,15 +227,11 @@ class _ChatKosong extends ConsumerWidget {
           style: _kecil,
         ),
         const SizedBox(height: 6),
-        for (final saran in saranChat(kode))
+        for (final saran in panel?.saran(kode) ?? saranChat(kode))
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: ZyFocusable(
-              onTap: sibuk
-                  ? null
-                  : () => unawaited(
-                      ref.read(chatProvider.notifier).kirim(kode, saran),
-                    ),
+              onTap: sibuk ? null : () => kirim(saran),
               builder: (context, hover, fokus) => Container(
                 constraints: const BoxConstraints(minHeight: 34),
                 alignment: Alignment.centerLeft,
@@ -230,14 +255,14 @@ class _ChatKosong extends ConsumerWidget {
   }
 }
 
-class _Pertanyaan extends StatelessWidget {
+class _Pertanyaan extends ConsumerWidget {
   const _Pertanyaan(this.pesan, {required this.lebar});
 
   final PesanChat pesan;
   final double lebar;
 
   @override
-  Widget build(BuildContext context) => Align(
+  Widget build(BuildContext context, WidgetRef ref) => Align(
     alignment: Alignment.centerRight,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: lebar),
@@ -253,7 +278,22 @@ class _Pertanyaan extends StatelessWidget {
             bottomRight: Radius.circular(2),
           ),
         ),
-        child: Text(pesan.teks, style: _isi),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (pesan.gambar case final nama?) GambarPesan(nama),
+            if (pesan.panel case final panel?)
+              Text(
+                'Panel $panel',
+                style: _kecil.copyWith(
+                  fontSize: 10.5,
+                  color: ZyColors.chatUngu,
+                ),
+              ),
+            Text(pesan.teks, style: _isi),
+          ],
+        ),
       ),
     ),
   );
@@ -296,10 +336,13 @@ class _Menunggu extends StatelessWidget {
 }
 
 class _Jawaban extends StatelessWidget {
-  const _Jawaban(this.pesan, {required this.kode});
+  const _Jawaban(this.pesan, {required this.kode, required this.dariGambar});
 
   final PesanChat pesan;
   final String kode;
+
+  /// CH12: diberi tag dan tidak dicek dengan data app.
+  final bool dariGambar;
 
   /// CH9: angka yang perlu dicek diberi "?" berwarna warn (bukan ▲).
   List<InlineSpan> _spans(List<PotonganJawaban> potongan) => [
@@ -353,6 +396,8 @@ class _Jawaban extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 7,
       children: [
+        if (dariGambar)
+          const Align(alignment: Alignment.centerLeft, child: TagDariGambar()),
         for (final blok in uraiJawaban(pesan.teks, masihBerjalan: berjalan))
           _blok(blok),
         if (berjalan)
@@ -379,12 +424,29 @@ class _Jawaban extends StatelessWidget {
               style: _kecil.copyWith(color: ZyColors.warn),
             ),
           ),
+        if (dariGambar && !berjalan)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: ZyColors.chatCekLatar,
+              border: Border.all(color: ZyColors.chatCekGaris),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Text(
+              'Angka dari gambar bisa meleset. Cek chart aslinya.',
+              style: _kecil.copyWith(color: ZyColors.warn),
+            ),
+          ),
         if (!berjalan)
           Row(
             children: [
               Expanded(
                 child: Text(
-                  metaJawaban(pesan.tanggalAcuan, pesan.perluDicek),
+                  metaJawaban(
+                    pesan.tanggalAcuan,
+                    pesan.perluDicek,
+                    dariGambar: dariGambar,
+                  ),
                   style: _kecil.copyWith(
                     fontSize: 10.5,
                     color: ZyColors.chatTeksPudar,

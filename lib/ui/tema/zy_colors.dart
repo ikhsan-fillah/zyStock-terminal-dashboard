@@ -264,6 +264,10 @@ abstract final class ZyColors {
   static const Color chatUngu = Color(0xFFCDBEFF);
   static const Color chatUnguLatar = Color(0xFF2A2148);
 
+  /// Tombol "Tanya" di kepala panel (artboard 8).
+  static const Color chatTanyaLatar = Color(0xFF1E1A33);
+  static const Color chatTanyaGaris = Color(0xFF5B4B94);
+
   /// Tombol saran pertanyaan.
   static const Color chatSaranLatar = Color(0xFF253145);
   static const Color chatSaranGaris = Color(0xFF43536B);

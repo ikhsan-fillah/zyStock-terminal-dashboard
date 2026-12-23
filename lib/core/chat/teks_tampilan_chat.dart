@@ -46,10 +46,16 @@ String teksStatusDataChat(
 
 /// Baris di bawah jawaban. CH9: hanya "angka ada di data", tidak pernah
 /// "benar" atau "terverifikasi"; [perluDicek] null berarti tidak dicek.
-String metaJawaban(String? tanggal, List<String>? perluDicek) => [
-  'Data penutupan ${_tanggal(tanggal)}',
-  if (perluDicek != null && perluDicek.isEmpty) 'angka ada di data',
-].join(' · ');
+String metaJawaban(
+  String? tanggal,
+  List<String>? perluDicek, {
+  bool dariGambar = false,
+}) => dariGambar
+    ? 'Tidak dicek dengan data app'
+    : [
+        'Data penutupan ${_tanggal(tanggal)}',
+        if (perluDicek != null && perluDicek.isEmpty) 'angka ada di data',
+      ].join(' · ');
 
 String _rangkai(List<String> a) => a.length < 2
     ? a.join()

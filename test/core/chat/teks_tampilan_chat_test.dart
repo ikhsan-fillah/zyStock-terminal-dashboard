@@ -19,6 +19,13 @@ Chat _chat(List<PesanChat> pesan) => Chat(
 );
 
 void main() {
+  test('jawaban dari gambar: tidak dicek dengan data app', () {
+    expect(
+      metaJawaban('2026-11-17', null, dariGambar: true),
+      'Tidak dicek dengan data app',
+    );
+  });
+
   test('label kode: indeks ditulis IHSG', () {
     expect(labelKodeChat('^JKSE'), 'IHSG');
     expect(labelKodeChat('BBCA'), 'BBCA');

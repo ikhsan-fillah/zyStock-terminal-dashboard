@@ -21,6 +21,8 @@ dependencies:
   flutter_local_notifications: 23.0.4
   workmanager: 0.10.10
   window_manager: ^0.6.0
+  pasteboard: 0.6.2
+  file_selector: 1.1.0
 
 dev_dependencies:
   flutter_test:
