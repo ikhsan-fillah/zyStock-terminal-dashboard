@@ -56,4 +56,8 @@ abstract class PenjalanChat {
     PermintaanChat permintaan, {
     TokenBatalClaude? batal,
   });
+
+  /// CH5: menghentikan jawaban yang berjalan dan menunggu prosesnya mati
+  /// (dipakai saat app benar-benar keluar).
+  Future<void> hentikanSemua();
 }

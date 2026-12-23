@@ -28,9 +28,9 @@ import '../../core/swing/analisa_b/lingkungan_claude.dart';
 import '../../core/swing/analisa_b/penjalan_claude.dart';
 import 'cari_claude.dart';
 import 'log_analisa_b.dart';
+import 'proses_claude.dart';
 
-/// Pembunuh pohon proses; bisa diganti untuk tes.
-typedef PembunuhProses = Future<void> Function(Process proses);
+export 'proses_claude.dart' show PembunuhProses;
 
 /// Menjalankan `claude` sungguhan sebagai proses anak.
 class PenjalanClaudeLive implements PenjalanClaude {
@@ -49,9 +49,9 @@ class PenjalanClaudeLive implements PenjalanClaude {
     DateTime Function()? sekarang,
   }) : _lingkunganInduk = lingkunganInduk ?? Platform.environment,
        _sekarang = sekarang ?? DateTime.now,
-       _pembunuh = pembunuh ?? _bunuhPohon {
+       _pembunuh = pembunuh ?? bunuhPohonProses {
     final induk = _lingkunganInduk;
-    _akar = akarData ?? _akarDataBawaan(induk);
+    _akar = akarData ?? akarDataClaude(induk);
     _cari =
         cariClaude ??
         () async => cariClaudeExe(
@@ -59,7 +59,7 @@ class PenjalanClaudeLive implements PenjalanClaude {
           env: induk,
         );
     _log = PenulisLogAnalisaB(
-      folder: Directory(_gabung(_akar.path, folderLogAnalisaB)),
+      folder: Directory(gabungJalur(_akar.path, folderLogAnalisaB)),
       sekarang: _sekarang,
     );
   }
@@ -78,7 +78,7 @@ class PenjalanClaudeLive implements PenjalanClaude {
 
   /// Folder kerja yang dipakai (di bawah akar data).
   Directory get folderKerja =>
-      Directory(_gabung(_akar.path, folderKerjaAnalisaB));
+      Directory(gabungJalur(_akar.path, folderKerjaAnalisaB));
 
   /// Folder log yang dipakai.
   Directory get folderLog => _log.folder;
@@ -300,30 +300,12 @@ class PenjalanClaudeLive implements PenjalanClaude {
       }
     }
     await kerja.create(recursive: true);
-    final sistem = File(_gabung(kerja.path, namaBerkasSistemAnalisaB));
-    final skema = File(_gabung(kerja.path, namaBerkasSkemaAnalisaB));
+    final sistem = File(gabungJalur(kerja.path, namaBerkasSistemAnalisaB));
+    final skema = File(gabungJalur(kerja.path, namaBerkasSkemaAnalisaB));
     await sistem.writeAsString(p.teksSistem, encoding: utf8);
     await skema.writeAsString(p.teksSkema, encoding: utf8);
     return sistem.path;
   }
-}
-
-/// Membunuh pohon proses. Windows: `taskkill /T /F /PID`; lalu `kill` sebagai
-/// cadangan bila taskkill gagal atau tidak ada.
-Future<void> _bunuhPohon(Process proses) async {
-  if (Platform.isWindows) {
-    try {
-      await Process.run('taskkill', [
-        '/T',
-        '/F',
-        '/PID',
-        '${proses.pid}',
-      ]).timeout(const Duration(seconds: 10));
-    } on Object {
-      // Cadangan di bawah.
-    }
-  }
-  proses.kill(ProcessSignal.sigkill);
 }
 
 /// Skema dipadatkan ke satu baris supaya aman sebagai argumen baris perintah.
@@ -334,23 +316,6 @@ String _padatkan(String skema) {
   } on FormatException {
     return skema;
   }
-}
-
-Directory _akarDataBawaan(Map<String, String> env) {
-  for (final e in env.entries) {
-    if (e.key.toUpperCase() == 'LOCALAPPDATA' && e.value.isNotEmpty) {
-      return Directory(e.value);
-    }
-  }
-  return Directory.systemTemp;
-}
-
-String _gabung(String dasar, String relatif) {
-  final sep = Platform.pathSeparator;
-  final b = dasar.endsWith('\\') || dasar.endsWith('/')
-      ? dasar.substring(0, dasar.length - 1)
-      : dasar;
-  return '$b$sep${relatif.replaceAll(RegExp(r'[\\/]'), sep)}';
 }
 
 String _ringkas(Object e) {

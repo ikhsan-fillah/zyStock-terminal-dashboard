@@ -51,6 +51,12 @@ const String folderRiwayatChat = r'zystock\chat\riwayat';
 /// Folder gambar lampiran (CH12).
 const String folderGambarChat = r'zystock\chat\gambar';
 
+/// Aset prompt sistem chat.
+const String pathAsetSistemChat = 'assets/chat/sistem_chat.v1.txt';
+
+/// Salinan prompt sistem di folder kerja, untuk `--system-prompt-file`.
+const String namaBerkasSistemChat = 'sistem_chat.txt';
+
 /// CH4 (USULAN): batas waktu satu jawaban.
 const Duration batasWaktuChat = Duration(minutes: 3);
 

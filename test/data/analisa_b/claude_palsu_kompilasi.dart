@@ -1,15 +1,19 @@
 import 'dart:io';
 
 /// Mengompilasi `claude_palsu.dart` menjadi .exe di [folder] sekali per proses
-/// tes. Mengembalikan path berkasnya.
-Future<String> kompilasiClaudePalsu(Directory folder) async {
+/// tes. Mengembalikan path berkasnya. [sumber] menunjuk program palsu lain
+/// (mis. untuk chat).
+Future<String> kompilasiClaudePalsu(
+  Directory folder, {
+  String sumber = 'test/data/analisa_b/claude_palsu.dart',
+}) async {
   await folder.create(recursive: true);
   final exe =
       '${folder.path}${Platform.pathSeparator}claude${Platform.isWindows ? '.exe' : ''}';
   final r = await Process.run('dart', [
     'compile',
     'exe',
-    'test/data/analisa_b/claude_palsu.dart',
+    sumber,
     '-o',
     exe,
   ], runInShell: Platform.isWindows);
