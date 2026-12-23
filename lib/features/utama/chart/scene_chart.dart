@@ -23,6 +23,24 @@ const int maksGapDibawahChart = 5;
 /// Lihat [maksGapDibawahChart]; sisi atas harga.
 const int maksGapDiatasChart = 3;
 
+/// S/R satu jendela chart: [jumlah] bar mulai [awal]. Acuan = close bar
+/// terakhir jendela. Dipakai gambar dan data chat (CH8), jadi aturannya satu.
+HasilSr srJendelaChart(
+  DataChart data, {
+  required int awal,
+  required int jumlah,
+}) {
+  final bar = data.bar.sublist(awal, awal + jumlah);
+  return hitungSupportResist(
+    [for (final b in bar) b.high!],
+    [for (final b in bar) b.low!],
+    bar.isEmpty ? null : bar.last.close,
+    riwayat: jumlah,
+    maksLevel: maksLevelSrChart,
+    sertakanRentang: true,
+  );
+}
+
 /// Satu jendela chart yang siap digambar: data, potongan bar, tata letak, dan
 /// semua objek peta koordinat. Painter DAN hit-test hover memakai objek ini
 /// yang sama, jadi gambar dan penunjuk tidak pernah berbeda.
@@ -139,15 +157,7 @@ class SceneChart {
       final tinggiBar = [for (final b in data.bar) b.high!];
       final rendahBar = [for (final b in data.bar) b.low!];
       if (konfig.sr) {
-        final akhir = j.awal + j.jumlah;
-        sr = hitungSupportResist(
-          tinggiBar.sublist(j.awal, akhir),
-          rendahBar.sublist(j.awal, akhir),
-          data.bar[akhir - 1].close,
-          riwayat: j.jumlah,
-          maksLevel: maksLevelSrChart,
-          sertakanRentang: true,
-        );
+        sr = srJendelaChart(data, awal: j.awal, jumlah: j.jumlah);
       }
       if (konfig.fibo) {
         fibo = hitungFibo(

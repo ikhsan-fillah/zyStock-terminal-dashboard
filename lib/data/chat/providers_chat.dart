@@ -47,4 +47,6 @@ final penyediaAsetChatProvider = Provider<Future<String> Function(String)>(
 /// Prompt sistem chat.
 final teksSistemChatProvider = FutureProvider<String>(
   (ref) => ref.watch(penyediaAsetChatProvider)(pathAsetSistemChat),
+  // Tanpa pengulangan: kiriman chat tidak boleh tertahan puluhan detik.
+  retry: (_, _) => null,
 );

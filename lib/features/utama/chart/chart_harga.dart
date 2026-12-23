@@ -18,6 +18,7 @@ import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import 'data_chart.dart';
 import 'layer_crosshair.dart';
+import 'level_tampil.dart';
 import 'painter_chart.dart';
 import 'scene_chart.dart';
 
@@ -103,6 +104,8 @@ class ChartHarga extends ConsumerWidget {
                   pengaturanZoom: pengaturanZoom,
                   denganSrFibo: denganSrFibo,
                   denganMacd: denganMacd,
+                  onLevelTampil: (level) =>
+                      ref.read(levelTampilProvider.notifier).lapor(kode, level),
                 ),
         );
   }
@@ -203,8 +206,13 @@ class IsiChart extends StatefulWidget {
     this.pengaturanZoom = zoomDetail,
     this.denganSrFibo = true,
     this.denganMacd = true,
+    this.onLevelTampil,
     super.key,
   });
+
+  /// CH8: dipanggil setelah frame dengan level S/R jendela yang tampil, hanya
+  /// pada chart yang punya S/R.
+  final ValueChanged<LevelTampil>? onLevelTampil;
 
   /// Chip dan batas zoom.
   final PengaturanZoom pengaturanZoom;
@@ -270,6 +278,23 @@ class _IsiChartState extends State<IsiChart> {
     });
   }
 
+  /// S/R dimatikan: tetap dihitung dari jendela yang sama.
+  void _laporkanLevel(SceneChart s) {
+    final lapor = widget.onLevelTampil;
+    if (lapor == null || !widget.denganZoom || !widget.denganSrFibo) return;
+    if (s.jumlah == 0) return;
+    final level = LevelTampil(
+      jumlahBar: s.jumlah,
+      tanggalAkhir: s.data.bar[s.awal + s.jumlah - 1].tradeDate,
+      sr: s.sr ?? srJendelaChart(s.data, awal: s.awal, jumlah: s.jumlah),
+      disembunyikan: !s.konfig.sr,
+    );
+    // Provider tidak boleh diubah saat membangun.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) lapor(level);
+    });
+  }
+
   void _hover(PointerEvent e, SceneChart s) {
     _posisi.value = e.localPosition;
     _indeks.value = s.petaX.indeksDariX(e.localPosition.dx);
@@ -319,6 +344,7 @@ class _IsiChartState extends State<IsiChart> {
                     )
                   : null,
             );
+            _laporkanLevel(scene);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

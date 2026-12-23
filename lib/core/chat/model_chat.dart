@@ -205,6 +205,24 @@ class Chat {
   /// CH6: sesi yang dipakai tidak ada lagi; tetap tercatat di [semuaSesi].
   Chat lupakanSesi() => _salin(semuaSesi: semuaSesi, idSesi: null);
 
+  /// Salinan dengan isi percakapan yang berubah.
+  Chat dengan({
+    List<PesanChat>? pesan,
+    SidikData? sidik,
+    List<String>? dataTerkirim,
+    DateTime? diubah,
+  }) => Chat(
+    id: id,
+    kode: kode,
+    dibuat: dibuat,
+    diubah: diubah ?? this.diubah,
+    idSesi: idSesi,
+    semuaSesi: semuaSesi,
+    pesan: pesan ?? this.pesan,
+    sidik: sidik ?? this.sidik,
+    dataTerkirim: dataTerkirim ?? this.dataTerkirim,
+  );
+
   Chat _salin({required List<String> semuaSesi, required String? idSesi}) =>
       Chat(
         id: id,
