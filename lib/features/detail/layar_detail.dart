@@ -16,6 +16,7 @@ import '../watchlist/data_universe.dart';
 import 'bar_cari_kode.dart';
 import 'panel_watchlist_detail.dart';
 import 'broker/panel_broker_summary.dart';
+import 'jenuh_bawah/tag_jenuh_harga.dart';
 import 'panel_teknikal_detail.dart';
 import 'pemilih_keadaan_broker.dart';
 import 'tab_detail.dart';
@@ -140,6 +141,7 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
                     denganBollinger: true,
                     denganZoom: true,
                     aksi: const TombolTanyaSaham(),
+                    tagHarga: tagJenuhHarga, // JB15
                     // Watchlist terbuka tidak mengecilkan candle: plot
                     // menyempit, jadi hari yang terlihat berkurang (4d).
                     selisihLebarPenuh:

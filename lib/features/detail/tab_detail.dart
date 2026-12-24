@@ -1,5 +1,6 @@
 /// Bilah tab dan isi tab di bawah chart Detail (revisi 25 Nov 2026, D1):
-/// Broker, Analisa, Fundamental, dan Teknikal saham (1 Des 2026). Hanya satu isi tab yang dibangun pada satu
+/// Broker, Analisa, Fundamental, Teknikal saham (1 Des 2026), dan Jenuh bawah
+/// (JB12). Hanya satu isi tab yang dibangun pada satu
 /// waktu, dan pergantian tab tidak membangun ulang baris chart di atasnya.
 library;
 
@@ -9,6 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/saham_terpilih.dart';
+import '../../core/pemindai/jenuh_bawah.dart';
+import '../../ui/komponen/penanda_jenuh.dart';
 import 'baris_sama_tinggi.dart';
 import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/tema/zy_colors.dart';
@@ -21,6 +25,8 @@ import '../teknikal_saham/tampilan/halaman_teknikal_saham.dart';
 import 'broker/panel_big_ritel.dart';
 import 'broker/panel_net_per_hari.dart';
 import 'broker_flow/panel_broker_flow.dart';
+import 'jenuh_bawah/data_jenuh_bawah.dart';
+import 'jenuh_bawah/tab_jenuh_bawah.dart';
 import 'panel_ml_riwayat.dart';
 import '../ml_kalibrasi/panel_kalibrasi.dart';
 
@@ -42,7 +48,10 @@ enum TabDetail {
   teknikalSaham(
     'Teknikal saham',
     'Kondisi teknikal otomatis dari harga harian, edukatif',
-  );
+  ),
+
+  /// JB12. Kondisi jenuh bawah. Labelnya diberi simbol bila ada kondisi.
+  jenuhBawah('Jenuh bawah', 'StochRSI dan MACD jenuh bawah di dekat support');
 
   const TabDetail(this.label, this.petunjuk);
 
@@ -66,6 +75,21 @@ class TabDetailNotifier extends Notifier<TabDetail> {
 /// Tab Detail terpilih.
 final tabDetailProvider = NotifierProvider<TabDetailNotifier, TabDetail>(
   TabDetailNotifier.new,
+);
+
+/// JB15. Naik tiap kali tab diminta tampil (tag di samping harga), supaya
+/// bilah tab digulirkan ke layar.
+class MintaTampilTabNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Meminta bilah tab ditampilkan.
+  void minta() => state++;
+}
+
+/// Permintaan menampilkan bilah tab.
+final mintaTampilTabProvider = NotifierProvider<MintaTampilTabNotifier, int>(
+  MintaTampilTabNotifier.new,
 );
 
 /// Ukuran area tab (kanvas 25 Nov 2026), piksel logis.
@@ -100,7 +124,7 @@ abstract final class UkuranTabDetail {
   static const double lebarProfil = 560;
 }
 
-/// Bilah tiga tab dengan petunjuk di kanan. Panah kiri/kanan berpindah tab bila
+/// Bilah tab dengan petunjuk di kanan. Panah kiri/kanan berpindah tab bila
 /// fokus ada di bilah (pola tablist, USULAN).
 class BilahTabDetail extends ConsumerStatefulWidget {
   /// Membuat bilah tab.
@@ -135,6 +159,19 @@ class _BilahTabDetailState extends ConsumerState<BilahTabDetail> {
   @override
   Widget build(BuildContext context) {
     final aktif = ref.watch(tabDetailProvider);
+    // JB12. Simbol di label tab bila ada kondisi.
+    final kode = ref.watch(sahamTerpilihProvider);
+    final kondisi = ref
+        .watch(hasilJenuhBawahProvider(kode))
+        .value
+        ?.terakhir
+        ?.kondisi;
+    ref.listen(mintaTampilTabProvider, (_, _) {
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
     return Container(
       height: UkuranTabDetail.tinggiBilah,
       decoration: const BoxDecoration(
@@ -160,6 +197,7 @@ class _BilahTabDetailState extends ConsumerState<BilahTabDetail> {
                   for (final t in TabDetail.values)
                     _TombolTab(
                       tab: t,
+                      kondisi: t == TabDetail.jenuhBawah ? kondisi : null,
                       aktif: t == aktif,
                       fokus: _fokus[t.index],
                       onTap: () {
@@ -196,6 +234,7 @@ class _TombolTab extends StatelessWidget {
     required this.aktif,
     required this.fokus,
     required this.onTap,
+    this.kondisi,
   });
 
   final TabDetail tab;
@@ -203,8 +242,12 @@ class _TombolTab extends StatelessWidget {
   final FocusNode fokus;
   final VoidCallback onTap;
 
+  /// JB12. Kondisi jenuh bawah (hanya tab itu).
+  final KondisiJenuh? kondisi;
+
   @override
   Widget build(BuildContext context) {
+    final k = kondisi;
     return ZyFocusable(
       selected: aktif,
       peran: SemanticsRole.tab,
@@ -224,15 +267,25 @@ class _TombolTab extends StatelessWidget {
             ),
           ),
         ),
-        child: Text(
-          tab.label,
-          style: ZyText.isiTabel.copyWith(
-            color: aktif ? ZyColors.text : ZyColors.dim,
-            fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
+        child: _label(k),
       ),
     );
+  }
+
+  Widget _label(KondisiJenuh? k) {
+    final teks = Text(
+      k == null ? tab.label : '${k.simbol} ${tab.label}',
+      // JB10. Simbol selalu berkata bagi pembaca layar.
+      semanticsLabel: k == null ? null : '${tab.label}, ${k.kata}',
+      style: ZyText.isiTabel.copyWith(
+        color: aktif ? ZyColors.text : ZyColors.dim,
+        fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
+      ),
+    );
+    // Tooltip di dalam tombol: anak TabBar harus berperan tab.
+    return k == null
+        ? teks
+        : Tooltip(message: k.kata, excludeFromSemantics: true, child: teks);
   }
 }
 
@@ -252,6 +305,7 @@ class AreaTabDetail extends ConsumerWidget {
       TabDetail.analisa => const _TabAnalisa(),
       TabDetail.fundamental => const _TabFundamental(),
       TabDetail.teknikalSaham => const HalamanTeknikalSaham(),
+      TabDetail.jenuhBawah => const TabJenuhBawah(),
     };
   }
 }
