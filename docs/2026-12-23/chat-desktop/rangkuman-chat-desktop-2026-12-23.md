@@ -14,7 +14,7 @@ Dibuat 23 Des 2026. Desain: [kanvas desktop](https://claude.ai/artifact/5eusEmVV
 
 Putusan sesudah D0 (Ikhsan, 23 Des 2026; dasar: `laporan-d0.md`):
 - `claude` dijalankan dengan `--safe-mode`, supaya `CLAUDE.md`, hook, dan skill di laptop tidak ikut ke chat.
-- (diganti PUTUSAN Ikhsan 24 Des 2026) Tombol mengambang membuka chat umum yang tidak terikat saham; saham dipilih dengan klik di chat atau lewat tombol "Tanya".
+- (diganti PUTUSAN Ikhsan 24 Des 2026) Tombol mengambang membuka chat umum yang tidak terikat saham; kode saham diketik sendiri atau dibawa tombol "Tanya".
 - Level S/R yang dikirim sampai 5 per sisi (`maksLevelSrChart`), sudah dibulatkan `bulatkanKeTick`.
 
 ## 2. Usulan: U1 dan U2 sudah disetujui, U3 dan U4 masih USULAN

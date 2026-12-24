@@ -31,7 +31,7 @@ void main() {
   });
 
   testWidgets('golden chat umum', (tester) async {
-    final r = RakitanChat()..watchlist = const ['BBCA', 'BBRI', 'MMIX'];
+    final r = RakitanChat();
     await r.pasang(tester, ukuran: _ukuran);
     await r.ketukTombol(tester);
     await _cocokkan('umum');

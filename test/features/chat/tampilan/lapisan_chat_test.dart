@@ -63,39 +63,23 @@ void main() {
     expect(find.text('Tanya apa saja soal saham'), findsOneWidget);
     expect(find.text('Data BBCA'), findsNothing);
     expect(aksiChat('Kembali ke chat umum'), findsNothing);
+    // Tanpa tombol pilihan saham: kodenya diketik sendiri.
+    expect(find.text('BBCA'), findsNothing);
+    expect(find.text('IHSG'), findsNothing);
     await r.tulis(tester, 'Apa itu RSI?');
     expect(r.penjalan.permintaan.single.teks, isNot(contains('data BBCA')));
     await r.jawab(tester, 'Indikator.');
   });
 
-  testWidgets('pilih saham dengan klik, lalu kembali ke chat umum', (
-    tester,
-  ) async {
+  testWidgets('chip saham di judul mengembalikan ke chat umum', (tester) async {
     final r = RakitanChat();
     await r.pasang(tester);
-    await r.ketukTombol(tester);
-    await tester.tap(find.byKey(const Key('pilih-BBCA')));
-    await tester.pumpAndSettle();
-    expect(find.text('Mau tanya apa soal BBCA?'), findsOneWidget);
+    await r.buka(tester);
     expect(find.text('Data BBCA'), findsOneWidget);
     await tester.tap(aksiChat('Kembali ke chat umum'));
     await tester.pumpAndSettle();
     expect(find.text('Mau tanya apa soal saham?'), findsOneWidget);
     expect(find.text('Data BBCA'), findsNothing);
-  });
-
-  testWidgets('pilihan saham: IHSG, saham di layar, lalu watchlist', (
-    tester,
-  ) async {
-    final r = RakitanChat()..watchlist = const ['BBCA', 'MMIX'];
-    await r.pasang(tester);
-    await r.ketukTombol(tester);
-    for (final kode in ['^JKSE', 'BBCA', 'MMIX']) {
-      expect(find.byKey(Key('pilih-$kode')), findsOneWidget);
-    }
-    await tester.tap(find.byKey(const Key('pilih-^JKSE')));
-    await tester.pumpAndSettle();
-    expect(find.text('Mau tanya apa soal IHSG?'), findsOneWidget);
   });
 
   testWidgets('ditutup di chat saham, dibuka lagi: kembali ke chat umum', (
