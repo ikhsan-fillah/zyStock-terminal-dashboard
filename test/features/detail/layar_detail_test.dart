@@ -216,6 +216,15 @@ void main() {
           expect(flow.height, big.height, reason: alasan);
           expect(net.width, area.width, reason: alasan);
           expect(net.top - big.bottom, 6, reason: alasan);
+          // TB2: tidak ada area gulir di dalam panel net per hari.
+          expect(
+            find.descendant(
+              of: _panel('BROKER · NET PER HARI'),
+              matching: find.byType(Scrollable),
+            ),
+            findsNothing,
+            reason: alasan,
+          );
           expect(tester.takeException(), isNull, reason: alasan);
         }
         await tester.tap(find.text('> Watchlist'));
@@ -690,7 +699,7 @@ void _n5() {
       expect(find.byKey(const ValueKey('baris-ritel')), findsOneWidget);
       // N6: panel net per hari dan bar top 5 sudah ada (mode contoh).
       expect(find.text('Menunggu definisi net (Q5)'), findsNothing);
-      expect(find.text('NET SEMUA BROKER (LOT)'), findsOneWidget);
+      expect(find.text('Net semua broker'), findsOneWidget);
       expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
       await tester.tap(find.text('7D').first);
       await tester.pumpAndSettle();

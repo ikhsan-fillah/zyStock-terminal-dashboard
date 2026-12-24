@@ -92,8 +92,13 @@ class PanelBigRitel extends ConsumerWidget {
     );
     return ZyPanel(
       judul: 'Big player vs ritel',
+      // Broker terbaca belum semua: sebagian (Putusan Ikhsan 24 Des 2026).
       aksi: adaData
-          ? const ZyStatusTag(FreshnessStatus.segar)
+          ? ZyStatusTag(
+              _sebagian(data.kualitas)
+                  ? FreshnessStatus.sebagian
+                  : FreshnessStatus.segar,
+            )
           : const ZyTag(ZyTagVarian.kosong, label: 'BELUM ADA DATA'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

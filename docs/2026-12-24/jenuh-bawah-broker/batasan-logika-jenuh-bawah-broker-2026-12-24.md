@@ -16,7 +16,7 @@ Beri komentar `// JB<n>` atau `// TB<n>` di kode yang mengerjakan batasan itu. T
 
 **TB6. Net asing kosong** menulis alasan yang sudah ada sekarang di tempat grafiknya. Grafik lain tidak bergeser.
 
-**TB7. Big player vs ritel tanpa angka ganda.** Baris kesimpulan BIG dan RITEL diganti tabel Kelompok, Arah, Broker beli, Broker jual. Angka lot hanya di atas batangnya. Arah memakai aturan `kesimpulanKelompok` yang ada (▲ AKUM, ▼ DIST, ◆ 0, "-"). Rentang, status, dan keadaan kosong tetap seperti sekarang. Peringatan data sebagian (`peringatanSebagian`) ditampilkan juga di desktop (Putusan Ikhsan 24 Des 2026; sebelumnya dihitung tetapi tidak tampil).
+**TB7. Big player vs ritel tanpa angka ganda.** Baris kesimpulan BIG dan RITEL diganti tabel Kelompok, Arah, Broker beli, Broker jual. Angka lot hanya di atas batangnya. Arah memakai aturan `kesimpulanKelompok` yang ada (▲ AKUM, ▼ DIST, ◆ 0, "-"). Rentang dan keadaan kosong tetap seperti sekarang. Tag status panel menjadi SEBAGIAN bila broker yang terbaca belum semua (Putusan Ikhsan 24 Des 2026), selain itu tetap. Peringatan data sebagian (`peringatanSebagian`) ditampilkan juga di desktop (Putusan Ikhsan 24 Des 2026; sebelumnya dihitung tetapi tidak tampil).
 
 **TB8.** Broker flow hanya pindah tempat. Isi, state, dan popup-nya tidak diubah.
 
