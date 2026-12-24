@@ -27,39 +27,35 @@ String teksNetLot(double lot) {
   return '${bulat > 0 ? '▲' : '▼'} ${formatTanda(bulat, 0)} lot';
 }
 
-/// Keterangan satu kelompok di bawah bar: net, lalu broker yang masuk top 5,
-/// atau pesan bila tidak ada.
-String keteranganKelompok(HasilTop5 h, KelompokBroker k) {
-  final beli = h.beliPerKelompok[k]!;
-  final jual = h.jualPerKelompok[k]!;
-  if (beli.isEmpty && jual.isEmpty) {
-    return 'tidak ada broker kelompok ini di top 5';
-  }
-  final b = beli.isEmpty ? '-' : beli.join(', ');
-  final j = jual.isEmpty ? '-' : jual.join(', ');
-  return '${teksNetLot(h.netPerKelompok[k]!)} · Beli: $b | Jual: $j';
-}
-
-/// Kesimpulan satu kelompok dari net top 5 rentang terpilih (PUTUSAN Ikhsan
-/// 26 Nov 2026): ▲ AKUM bila net beli, ▼ DIST bila net jual, "◆ 0 lot" bila
-/// tepat nol, "-" bila belum ada data atau kelompoknya tidak ada di top 5.
-String kesimpulanKelompok(HasilTop5? h, KelompokBroker k) {
+/// Arah satu kelompok dari net top 5 rentang terpilih (PUTUSAN Ikhsan
+/// 26 Nov 2026): ▲ AKUM bila net beli, ▼ DIST bila net jual, "◆ 0" bila tepat
+/// nol, "-" bila belum ada data atau kelompoknya tidak ada di top 5.
+String arahKelompok(HasilTop5? h, KelompokBroker k) {
   if (h == null ||
       (h.beliPerKelompok[k]!.isEmpty && h.jualPerKelompok[k]!.isEmpty)) {
     return teksKosong;
   }
-  final net = h.netPerKelompok[k]!.roundToDouble();
-  final arah = ArahKategori.dariNet(net);
-  if (arah == ArahKategori.kosong) return teksNetLot(0);
-  return '${arah.panah} ${arah.singkatan} · ${formatTanda(net, 0)} lot';
+  final arah = ArahKategori.dariNet(h.netPerKelompok[k]!.roundToDouble());
+  if (arah == ArahKategori.kosong) return '◆ 0';
+  return '${arah.panah} ${arah.singkatan}';
+}
+
+/// [arahKelompok] beserta net-nya, mis. "▲ AKUM · +9 lot". Nol "◆ 0 lot".
+String kesimpulanKelompok(HasilTop5? h, KelompokBroker k) {
+  final arah = arahKelompok(h, k);
+  if (arah == teksKosong) return teksKosong;
+  final net = h!.netPerKelompok[k]!.roundToDouble();
+  if (net == 0) return teksNetLot(0);
+  return '$arah · ${formatTanda(net, 0)} lot';
 }
 
 /// Panel "Big player vs ritel" (Detail). Pemilih rentang memakai state bersama
 /// dengan Broker summary dan membaca batch yang sama (investor semua). Rentang
 /// tanpa batch menampilkan keadaan kosong. Bar chart tiga batang memakai net
 /// top 5 (N6, K2: dijumlahkan app dari `broker_summary_row`).
-/// Baris kesimpulan BIG dan RITEL memakai angka yang sama
-/// ([kesimpulanKelompok]).
+///
+/// TB7: angka net hanya di batangnya; tabel di bawahnya berisi arah
+/// ([arahKelompok]) dan broker per sisi.
 class PanelBigRitel extends ConsumerWidget {
   /// Membuat panel.
   const PanelBigRitel({super.key});
@@ -116,17 +112,6 @@ class PanelBigRitel extends ConsumerWidget {
               child: Text(ket, style: ZyText.catatan),
             ),
           const SizedBox(height: 10),
-          Text(
-            'Kesimpulan dari net top 5 broker · ${rentang.label}',
-            style: ZyText.catatan,
-          ),
-          for (final g in const [KelompokBroker.big, KelompokBroker.ritel])
-            _BarisKelompok(
-              nama: g.label,
-              teks: kesimpulanKelompok(hasil, g),
-              warna: _warnaKesimpulan(hasil, g),
-            ),
-          const SizedBox(height: 10),
           if (ringkasan.hasError)
             const ZyEmptyState(
               judul: 'Data broker gagal dibaca',
@@ -150,12 +135,6 @@ class PanelBigRitel extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  static Color? _warnaKesimpulan(HasilTop5? h, KelompokBroker k) {
-    if (kesimpulanKelompok(h, k) == teksKosong) return null;
-    final net = h!.netPerKelompok[k]!.roundToDouble();
-    return net == 0 ? null : (net > 0 ? ZyColors.up : ZyColors.down);
   }
 
   static List<BarisNet> _baris(List<BrokerRow> r) => [
@@ -183,68 +162,56 @@ class _IsiTop5 extends StatelessWidget {
         status: FreshnessStatus.kosong,
       );
     }
-    final nilai = hasil.netPerKelompok;
-    final maks = nilai.values.fold<double>(
+    final maks = hasil.netPerKelompok.values.fold<double>(
       0,
       (a, b) => b.abs() > a ? b.abs() : a,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Top 5 beli: ${formatInt(hasil.totalBeli)} lot · '
-          'Top 5 jual: ${formatInt(hasil.totalJual)} lot',
-          key: const ValueKey('total-top5'),
-          style: ZyText.catatan,
-        ),
-        const SizedBox(height: 6),
-        // Dibatasi supaya tiga batang tidak berjauhan di panel lebar.
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: SizedBox(
-              height: 96,
-              child: Row(
-                children: [
-                  for (final k in KelompokBroker.values)
-                    Expanded(
-                      child: _Batang(
-                        kelompok: k,
-                        nilai: nilai[k]!,
-                        skala: maks == 0 ? 0 : nilai[k]!.abs() / maks,
-                      ),
-                    ),
-                ],
-              ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          children: [
+            const Text(
+              'Net dari top 5 beli dan top 5 jual, lot',
+              style: ZyText.catatan,
             ),
+            Text(
+              'beli ${formatInt(hasil.totalBeli)} / '
+              'jual ${formatInt(hasil.totalJual)}',
+              key: const ValueKey('total-top5'),
+              style: ZyText.catatan,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 138,
+          child: Row(
+            children: [
+              for (final k in KelompokBroker.values)
+                Expanded(
+                  child: _Batang(
+                    kelompok: k,
+                    // Tidak ada di top 5: tidak ada nilainya, bukan 0.
+                    nilai: arahKelompok(hasil, k) == teksKosong
+                        ? null
+                        : hasil.netPerKelompok[k]!,
+                    maks: maks,
+                  ),
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        for (final k in KelompokBroker.values)
-          Semantics(
-            container: true,
-            label: '${k.label}: ${keteranganKelompok(hasil, k)}',
-            excludeSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 56,
-                    child: Text(
-                      k.label,
-                      style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      keteranganKelompok(hasil, k),
-                      style: ZyText.isiTabelRapat,
-                    ),
-                  ),
-                ],
-              ),
+        const SizedBox(height: 8),
+        _TabelKelompok(hasil: hasil),
+        if (sebagian)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              peringatanSebagian,
+              style: ZyText.catatan.copyWith(color: ZyColors.warn),
             ),
           ),
       ],
@@ -252,62 +219,136 @@ class _IsiTop5 extends StatelessWidget {
   }
 }
 
+/// TB7. Tabel Kelompok, Arah, Broker beli, Broker jual. Tanpa angka lot.
+class _TabelKelompok extends StatelessWidget {
+  const _TabelKelompok({required this.hasil});
+
+  final HasilTop5 hasil;
+
+  static const double _kKelompok = 64;
+  static const double _kArah = 76;
+
+  @override
+  Widget build(BuildContext context) {
+    final judul = ZyText.catatan.copyWith(color: ZyColors.dim);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _baris([for (final t in _namaKolom) Text(t, style: judul)]),
+        for (final k in KelompokBroker.values) _barisKelompok(k),
+      ],
+    );
+  }
+
+  static const List<String> _namaKolom = [
+    'Kelompok',
+    'Arah',
+    'Broker beli',
+    'Broker jual',
+  ];
+
+  Widget _barisKelompok(KelompokBroker k) {
+    String daftar(List<String> kode) =>
+        kode.isEmpty ? teksKosong : kode.join(' ');
+    final arah = arahKelompok(hasil, k);
+    final beli = daftar(hasil.beliPerKelompok[k]!);
+    final jual = daftar(hasil.jualPerKelompok[k]!);
+    final net = hasil.netPerKelompok[k]!.roundToDouble();
+    final warna = arah == teksKosong || net == 0
+        ? ZyColors.dim
+        : (net > 0 ? ZyColors.up : ZyColors.down);
+    return Semantics(
+      key: ValueKey('baris-${k.name}'),
+      container: true,
+      label: '${k.label}: arah $arah, beli $beli, jual $jual',
+      excludeSemantics: true,
+      child: _baris([
+        Text(k.label, style: ZyText.isiTabel),
+        Text(arah, style: ZyText.isiTabelAngka.copyWith(color: warna)),
+        Text(beli, style: ZyText.isiTabelRapat),
+        Text(jual, style: ZyText.isiTabelRapat),
+      ]),
+    );
+  }
+
+  Widget _baris(List<Widget> sel) => Container(
+    constraints: const BoxConstraints(minHeight: 26),
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+    ),
+    child: Row(
+      children: [
+        SizedBox(width: _kKelompok, child: sel[0]),
+        SizedBox(width: _kArah, child: sel[1]),
+        Expanded(child: sel[2]),
+        const SizedBox(width: 6),
+        Expanded(child: sel[3]),
+      ],
+    ),
+  );
+}
+
 /// Satu batang: di atas garis nol bila net positif, di bawah bila negatif.
-/// Belum diklasifikasi digambar bergaris putus. Nilainya selalu ditulis
-/// dengan simbol arah dan tanda, bukan hanya warna.
+/// Belum diklasifikasi digambar bergaris putus. Nilainya ditulis di ujung
+/// batang dengan simbol arah dan tanda, bukan hanya warna.
 class _Batang extends StatelessWidget {
   const _Batang({
     required this.kelompok,
     required this.nilai,
-    required this.skala,
+    required this.maks,
   });
 
   final KelompokBroker kelompok;
-  final double nilai;
 
-  /// 0..1 terhadap batang terbesar.
-  final double skala;
+  /// Net lot; null bila kelompoknya tidak ada di top 5.
+  final double? nilai;
+
+  /// |net| terbesar di antara tiga kelompok.
+  final double maks;
 
   @override
   Widget build(BuildContext context) {
-    final naik = nilai > 0;
-    final warna = nilai == 0
-        ? ZyColors.mute
-        : (naik ? ZyColors.up : ZyColors.down);
+    final n = nilai;
+    final naik = n != null && n > 0;
+    final turun = n != null && n < 0;
+    final warna = naik ? ZyColors.up : (turun ? ZyColors.down : ZyColors.mute);
+    final teks = n == null ? teksKosong : teksNetLot(n);
+    final angka = Text(
+      teks,
+      maxLines: 1,
+      style: ZyText.isiTabelAngka.copyWith(color: warna),
+    );
     final putus = kelompok == KelompokBroker.belum;
     return Semantics(
       container: true,
-      label: '${kelompok.label}: ${teksNetLot(nilai)}',
+      label: '${kelompok.label}: $teks',
       excludeSemantics: true,
       child: Column(
         children: [
           Expanded(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: naik ? _kotak(warna, putus) : const SizedBox.shrink(),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [if (!turun) angka, if (naik) _kotak(warna, putus)],
             ),
           ),
           Container(height: 1, color: ZyColors.line),
           Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: nilai < 0 ? _kotak(warna, putus) : const SizedBox.shrink(),
+            child: Column(
+              children: [if (turun) _kotak(warna, putus), if (turun) angka],
             ),
           ),
           Text(kelompok.label, style: ZyText.catatan),
-          Text(
-            teksNetLot(nilai),
-            style: ZyText.isiTabelRapat.copyWith(color: warna),
-          ),
         ],
       ),
     );
   }
 
   Widget _kotak(Color warna, bool putus) {
-    final tinggi = (skala * 44).clamp(2.0, 44.0);
+    final skala = maks == 0 ? 0.0 : nilai!.abs() / maks;
+    final tinggi = (skala * 40).clamp(2.0, 40.0);
     return SizedBox(
-      width: 36,
+      width: 72,
       height: tinggi,
       child: putus
           ? CustomPaint(painter: _GarisPutus(warna))
@@ -351,44 +392,4 @@ class _GarisPutus extends CustomPainter {
 
   @override
   bool shouldRepaint(_GarisPutus old) => old.warna != warna;
-}
-
-class _BarisKelompok extends StatelessWidget {
-  const _BarisKelompok({required this.nama, required this.teks, this.warna});
-
-  final String nama;
-  final String teks;
-  final Color? warna;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label: '$nama: $teks',
-      excludeSemantics: true,
-      child: Container(
-        height: 26,
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 56,
-              child: Text(
-                nama,
-                style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                teks,
-                style: ZyText.isiTabelAngka.copyWith(color: warna),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -29,6 +29,7 @@ Future<void> _buka(
   WidgetTester tester,
   Widget panel, {
   List<Override> tambahan = const [],
+  double lebar = 520,
 }) async {
   tester.view.physicalSize = const Size(1000, 900);
   tester.view.devicePixelRatio = 1;
@@ -48,22 +49,152 @@ Future<void> _buka(
         ...tambahan,
       ],
       child: MaterialApp(
-        home: Scaffold(body: SizedBox(width: 520, height: 700, child: panel)),
+        home: Scaffold(
+          body: SizedBox(width: lebar, height: 700, child: panel),
+        ),
       ),
     ),
   );
   await tester.pumpAndSettle();
 }
 
+/// Ringkasan broker tiruan: baris (kode, lot) sisi beli dan jual.
+List<Override> _ringkasan({
+  List<(String, double)> beli = const [],
+  List<(String, double)> jual = const [],
+  int? terbaca,
+  int? total,
+}) {
+  final tanggal = DateTime.utc(2026, 11, 20);
+  List<BrokerRow> baris(List<(String, double)> isi, SisiBroker sisi) => [
+    for (final (kode, lot) in isi)
+      BrokerRow(kodeBroker: kode, sisi: sisi, tanggal: tanggal, lot: lot),
+  ];
+  return [
+    brokerRingkasanProvider.overrideWith(
+      (ref, kode) async => BrokerRingkasan(
+        ticker: kode,
+        tanggal: tanggal,
+        beli: baris(beli, SisiBroker.beli),
+        jual: baris(jual, SisiBroker.jual),
+        kualitas: KualitasBroker(brokerTerbaca: terbaca, brokerTotal: total),
+      ),
+    ),
+    kelompokBrokerProvider.overrideWith(
+      (ref) async => const {
+        'AA': KelompokBroker.big,
+        'RR': KelompokBroker.ritel,
+      },
+    ),
+  ];
+}
+
+/// Teks sel tabel kelompok pada baris [k].
+List<String> _selBaris(WidgetTester t, KelompokBroker k) => [
+  for (final w in t.widgetList<Text>(
+    find.descendant(
+      of: find.byKey(ValueKey('baris-${k.name}')),
+      matching: find.byType(Text),
+    ),
+  ))
+    w.data!,
+];
+
 void main() {
   group('Big player vs ritel (N6)', () {
-    testWidgets('Latest: tiga batang, total top 5, tiga baris info', (t) async {
+    testWidgets('Latest: tiga batang, total top 5, tabel tiga kelompok', (
+      t,
+    ) async {
       await _buka(t, const PanelBigRitel());
       expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
       for (final k in ['BIG', 'RITEL', 'BELUM']) {
         expect(find.bySemanticsLabel(RegExp('^$k: ')), findsWidgets, reason: k);
       }
-      expect(find.textContaining('Beli:'), findsWidgets);
+      for (final judul in ['Kelompok', 'Arah', 'Broker beli', 'Broker jual']) {
+        expect(find.text(judul), findsOneWidget, reason: judul);
+      }
+      expect(find.textContaining('Kesimpulan'), findsNothing);
+    });
+
+    testWidgets('TB7: angka lot tiap kelompok hanya sekali, di batangnya', (
+      t,
+    ) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('AA', 9), ('RR', 4)], jual: [('RR', 10)]),
+      );
+      expect(find.textContaining('+9 '), findsOneWidget);
+      expect(find.text('▲ +9 lot'), findsOneWidget);
+      expect(find.textContaining('−6'), findsOneWidget);
+      expect(find.text('▼ −6 lot'), findsOneWidget);
+      expect(_selBaris(t, KelompokBroker.big), ['BIG', '▲ AKUM', 'AA', '-']);
+      expect(_selBaris(t, KelompokBroker.ritel), [
+        'RITEL',
+        '▼ DIST',
+        'RR',
+        'RR',
+      ]);
+      // Tidak ada di top 5: "-" di tabel dan di batang, bukan 0.
+      expect(_selBaris(t, KelompokBroker.belum), ['BELUM', '-', '-', '-']);
+      expect(find.bySemanticsLabel('BELUM: -'), findsOneWidget);
+      expect(find.textContaining('0 lot'), findsNothing);
+    });
+
+    testWidgets('nol sungguhan ditulis 0, bukan "-"', (t) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('RR', 5)], jual: [('RR', 5)]),
+      );
+      expect(find.text('◆ 0 lot'), findsOneWidget);
+      expect(_selBaris(t, KelompokBroker.ritel)[1], '◆ 0');
+    });
+
+    testWidgets('data sebagian: peringatan tampil; lengkap: tidak', (t) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('AA', 9)], terbaca: 7, total: 90),
+      );
+      expect(find.text(peringatanSebagian), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('AA', 9)], terbaca: 90, total: 90),
+      );
+      expect(find.text(peringatanSebagian), findsNothing);
+    });
+
+    testWidgets('gagal dibaca: tag gagal, tanpa batang dan tabel', (t) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: [
+          brokerRingkasanProvider.overrideWith(
+            (ref, kode) async => throw Exception('putus'),
+          ),
+        ],
+      );
+      expect(find.text('Data broker gagal dibaca'), findsOneWidget);
+      expect(find.byKey(const ValueKey('total-top5')), findsNothing);
+      expect(find.text('Broker beli'), findsNothing);
+    });
+
+    testWidgets('lebar 392 dan lima broker per sisi: tanpa overflow', (
+      t,
+    ) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        lebar: 392,
+        tambahan: _ringkasan(
+          beli: [for (var i = 0; i < 5; i++) ('B$i', 1234567)],
+          jual: [for (var i = 0; i < 5; i++) ('J$i', 1234567)],
+        ),
+      );
+      expect(t.takeException(), isNull);
     });
 
     testWidgets('rentang tanpa batch: keadaan kosong, tidak ada bar', (
@@ -107,10 +238,7 @@ void main() {
         await t.pumpAndSettle();
         expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
         expect(find.textContaining('$r · 14'), findsOneWidget);
-        expect(
-          find.text('Kesimpulan dari net top 5 broker · $r'),
-          findsOneWidget,
-        );
+        expect(_selBaris(t, KelompokBroker.belum)[2], 'AA');
       }
       expect(diminta, ['7D/all', '1M/all', '3M/all']);
     });
@@ -122,40 +250,17 @@ void main() {
       expect(lebarBarNet(60, 30), 3);
     });
 
-    test('lebar tab Broker: net dibatasi, sisanya ke flow dan big', () {
-      // Area pada jendela 1280, 1440, dan 1920.
-      for (final (total, big, net, flow) in [
-        (1268.0, 392.0, 264.0, 600.0),
-        (1428.0, 392.0, 424.0, 600.0),
-        (1908.0, 614.0, 460.0, 822.0),
-      ]) {
-        final l = lebarTabBroker(total);
-        expect(l.bigRitel, closeTo(big, 1e-6), reason: '$total big');
-        expect(l.net, closeTo(net, 1e-6), reason: '$total net');
-        expect(l.flow, closeTo(flow, 1e-6), reason: '$total flow');
-      }
+    test('TB1: Big player 500, menyempit hanya bila Broker flow sudah 600', () {
+      // Area pada jendela 1080 (shell terkecil), 1280, dan 1920.
+      expect(lebarBigRitelTabBroker(1060), 454);
+      expect(lebarBigRitelTabBroker(1260), 500);
+      expect(lebarBigRitelTabBroker(1908), 500);
     });
 
     test('teks net: simbol arah dan tanda, nol sungguhan "0"', () {
       expect(teksNetLot(1234), '▲ +1.234 lot');
       expect(teksNetLot(-50), '▼ −50 lot');
       expect(teksNetLot(0), '◆ 0 lot');
-    });
-
-    test('keterangan: kelompok tanpa broker di top 5', () {
-      final h = hitungTop5(
-        beli: [(kode: 'AA', lot: 5)],
-        jual: const [],
-        grup: {'AA': KelompokBroker.big},
-      );
-      expect(
-        keteranganKelompok(h, KelompokBroker.ritel),
-        'tidak ada broker kelompok ini di top 5',
-      );
-      expect(
-        keteranganKelompok(h, KelompokBroker.big),
-        contains('Beli: AA | Jual: -'),
-      );
     });
 
     test('kesimpulan dari net top 5: AKUM, DIST, nol, tidak ada', () {

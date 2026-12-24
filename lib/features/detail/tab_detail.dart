@@ -80,16 +80,12 @@ abstract final class UkuranTabDetail {
   /// Jarak antarpanel dan antara bilah dengan isi.
   static const double jarak = 6;
 
-  /// Lebar terkecil panel Big player vs ritel (tab Broker).
-  static const double lebarBigRitel = 392;
+  /// TB1. Lebar panel Big player vs ritel (tab Broker). USULAN.
+  static const double lebarBigRitel = 500;
 
-  /// Lebar terbesar panel Big player vs ritel. USULAN (26 Nov 2026).
-  static const double lebarBigRitelMaks = 620;
-
-  /// Lebar terbesar panel Net per hari, supaya bar harian tidak berjauhan
-  /// (permintaan Ikhsan 26 Nov 2026; angkanya USULAN). Pada 1280 panel ini
-  /// tetap sekitar 264 px (diterima Ikhsan 25 Nov 2026).
-  static const double lebarNetMaks = 460;
+  /// TB1. Batas bawah bila Broker flow butuh tempat. Pada lebar terkecil shell
+  /// (1.080 px) panel ini masih sekitar 454 px, jadi tidak tercapai di app.
+  static const double lebarBigRitelMin = 392;
 
   /// Lebar terkecil panel Broker flow.
   static const double lebarFlow = 600;
@@ -260,46 +256,36 @@ class AreaTabDetail extends ConsumerWidget {
   }
 }
 
-/// Lebar tiga panel tab Broker untuk area selebar [total]. Net per hari dibatasi
-/// [UkuranTabDetail.lebarNetMaks]; kelebihannya dibagi ke Big player vs ritel
-/// (separuh, sampai batasnya) dan Broker flow (sisanya).
-({double bigRitel, double net, double flow}) lebarTabBroker(double total) {
-  const bigMin = UkuranTabDetail.lebarBigRitel;
-  const flowMin = UkuranTabDetail.lebarFlow;
-  const netMaks = UkuranTabDetail.lebarNetMaks;
-  final isi = total - 2 * UkuranTabDetail.jarak;
-  final sisaNet = isi - bigMin - flowMin;
-  if (sisaNet <= netMaks) {
-    return (bigRitel: bigMin, net: sisaNet < 0 ? 0 : sisaNet, flow: flowMin);
-  }
-  final big = (bigMin + (sisaNet - netMaks) * 0.5).clamp(
-    bigMin,
-    UkuranTabDetail.lebarBigRitelMaks,
-  );
-  return (bigRitel: big, net: netMaks, flow: isi - big - netMaks);
-}
+/// TB1. Lebar panel Big player vs ritel untuk area selebar [total]:
+/// [UkuranTabDetail.lebarBigRitel], menyempit hanya bila Broker flow tidak lagi
+/// mendapat [UkuranTabDetail.lebarFlow].
+double lebarBigRitelTabBroker(double total) =>
+    (total - UkuranTabDetail.jarak - UkuranTabDetail.lebarFlow).clamp(
+      UkuranTabDetail.lebarBigRitelMin,
+      UkuranTabDetail.lebarBigRitel,
+    );
 
+/// TB1. Baris atas: Big player vs ritel dan Broker flow (TB8: isinya tidak
+/// berubah). Baris bawah: Net per hari selebar area.
 class _TabBroker extends StatelessWidget {
   const _TabBroker();
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, batas) {
-        final lebar = lebarTabBroker(batas.maxWidth);
-        // Net per hari mengisi sisa lebar supaya jendela sempit tidak overflow.
-        // Keempat grafiknya ditampilkan penuh (tinggi mengikuti isi).
-        return BarisSamaTinggi(
-          jarak: UkuranTabDetail.jarak,
-          tinggiMinimum: UkuranTabDetail.tinggiArea,
-          lebar: [lebar.bigRitel, null, lebar.flow],
-          children: const [
-            PanelBigRitel(),
-            PanelNetPerHari(),
-            PanelBrokerFlow(),
-          ],
-        );
-      },
+      builder: (context, batas) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BarisSamaTinggi(
+            jarak: UkuranTabDetail.jarak,
+            tinggiMinimum: UkuranTabDetail.tinggiArea,
+            lebar: [lebarBigRitelTabBroker(batas.maxWidth), null],
+            children: const [PanelBigRitel(), PanelBrokerFlow()],
+          ),
+          const SizedBox(height: UkuranTabDetail.jarak),
+          const PanelNetPerHari(),
+        ],
+      ),
     );
   }
 }

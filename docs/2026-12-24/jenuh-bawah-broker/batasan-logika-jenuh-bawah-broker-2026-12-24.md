@@ -4,7 +4,7 @@ Beri komentar `// JB<n>` atau `// TB<n>` di kode yang mengerjakan batasan itu. T
 
 ## Tab Broker
 
-**TB1. Susunan.** Baris atas: Big player vs ritel 500 px (U) dan Broker flow mengisi sisa, paling sempit `UkuranTabDetail.lebarFlow`. Baris bawah: Net per hari selebar area. Jarak 6 px. Pada lebar 1280 tidak boleh ada overflow; bila 500 px tidak muat, yang mengecil Big player vs ritel, paling kecil 392 px.
+**TB1. Susunan.** Baris atas: Big player vs ritel 500 px (U) dan Broker flow mengisi sisa, paling sempit `UkuranTabDetail.lebarFlow`. Baris bawah: Net per hari selebar area. Jarak 6 px. Pada lebar 1280 tidak boleh ada overflow; bila 500 px tidak muat, yang mengecil Big player vs ritel. Lebar terkecil shell 1.080 px, jadi paling kecil sekitar 454 px; pada 1280 ke atas tetap 500. (Putusan Ikhsan 24 Des 2026, menggantikan "paling kecil 392 px".)
 
 **TB2. Empat grafik 2x2, tanpa gulir di dalam panel.** Kiri atas net semua (lot), kanan atas net asing (lot), kiri bawah net Big (%), kanan bawah net ritel (%). Tinggi area gambar sekitar 160 px ditambah label tanggal.
 
@@ -16,7 +16,7 @@ Beri komentar `// JB<n>` atau `// TB<n>` di kode yang mengerjakan batasan itu. T
 
 **TB6. Net asing kosong** menulis alasan yang sudah ada sekarang di tempat grafiknya. Grafik lain tidak bergeser.
 
-**TB7. Big player vs ritel tanpa angka ganda.** Baris kesimpulan BIG dan RITEL diganti tabel Kelompok, Arah, Broker beli, Broker jual. Angka lot hanya di atas batangnya. Arah memakai aturan `kesimpulanKelompok` yang ada (▲ AKUM, ▼ DIST, ◆ 0, "-"). Rentang, status, peringatan data sebagian, dan keadaan kosong tetap seperti sekarang.
+**TB7. Big player vs ritel tanpa angka ganda.** Baris kesimpulan BIG dan RITEL diganti tabel Kelompok, Arah, Broker beli, Broker jual. Angka lot hanya di atas batangnya. Arah memakai aturan `kesimpulanKelompok` yang ada (▲ AKUM, ▼ DIST, ◆ 0, "-"). Rentang, status, dan keadaan kosong tetap seperti sekarang. Peringatan data sebagian (`peringatanSebagian`) ditampilkan juga di desktop (Putusan Ikhsan 24 Des 2026; sebelumnya dihitung tetapi tidak tampil).
 
 **TB8.** Broker flow hanya pindah tempat. Isi, state, dan popup-nya tidak diubah.
 
@@ -26,7 +26,7 @@ Fungsi murni di `lib/core/pemindai/jenuh_bawah.dart`. Masukan: bar terlama dulu.
 
 **JB1. Bar yang dipakai.** Ambil 1.300 bar terbaru, buang yang OHLC-nya tidak lengkap. Bila chart memuat riwayat lebih panjang, tetap potong ke 1.300 supaya hasilnya sama dengan server.
 
-**JB2. Belum bisa dihitung** bila bar kurang dari 286, atau ada perubahan tutup harian lebih dari 36% pada 25 bar terakhir (U; batas naik harian BEI 35%, jadi kemungkinan aksi korporasi). Hasilnya "belum dihitung" beserta alasannya, bukan "tidak ada kondisi".
+**JB2. Belum bisa dihitung** bila bar kurang dari 286, atau ada perubahan tutup harian lebih dari 36% pada 25 bar terakhir (U; batas naik harian BEI 35%, jadi kemungkinan aksi korporasi), atau ada tutup 0 atau kurang di jendela itu, termasuk tutup pembanding bar pertamanya (sama dengan SQL 025; Putusan Ikhsan 24 Des 2026). Hasilnya "belum dihitung" beserta alasannya, bukan "tidak ada kondisi".
 
 **JB3. Angka dasar**, semua dari fungsi yang ada di `lib/core/indikator/indikator.dart`:
 - `%K` = Stoch RSI 14, 14, 3 (`stochRsi`).
@@ -72,7 +72,7 @@ Kalimat arti: Pantau "Harga jenuh bawah dan dekat support. Belum ada tanda berba
 
 **JB15. Tag di samping harga** hanya bila ada kondisi. Klik membuka tab Jenuh bawah.
 
-**JB16. Watchlist Detail.** Simbol di samping kode, dari data server, dan tidak boleh memotong kode empat huruf atau menggeser kolom lain. Tanpa kondisi atau tanpa data: kosong (penanda, bukan nilai; sama dengan `PenandaOrbitRingkas`).
+**JB16. Watchlist Detail.** Simbol di samping kode, dari data server, dan tidak boleh memotong kode empat huruf atau menggeser kolom lain. Tanpa kondisi atau tanpa data: kosong (penanda, bukan nilai; sama dengan `PenandaOrbitRingkas`). Kolom kode 42 px (dari 34) dan grafik mini 30 px (dari 38); kolom lain tidak bergeser (Putusan Ikhsan 24 Des 2026).
 
 **JB17. Data server hanya dipakai bila tanggalnya sama** dengan tanggal saham itu di `v_orbit_harian`. Berbeda, `terhitung = false`, atau barisnya tidak ada = "belum dihitung", bukan "tidak ada kondisi". Tabel belum ada (`tabelBelumAda`) = daftar kosong. Galat baca kondisi tidak boleh menggagalkan Pemindai.
 
@@ -84,6 +84,6 @@ Kalimat arti: Pantau "Harga jenuh bawah dan dekat support. Belum ada tanda berba
 - Kosong: "0 saham dalam kondisi jenuh bawah." Pencarian tanpa hasil: "Tidak ada <kode> di daftar jenuh bawah."
 - Pada filter lain, simbol tampil di samping kode.
 
-**JB19. Strip "Hari ini":** "Jenuh bawah" dengan jumlah ◆, ◇, ✕. Klik mengaktifkan filter dan mengosongkan pencarian. Tanpa data "-". Tidak boleh overflow pada 1280 px.
+**JB19. Strip "Hari ini":** "Jenuh bawah" dengan jumlah yang selalu berkata: "◆ n berbalik", "◇ n pantau", "✕ n batal" (Putusan Ikhsan 24 Des 2026, karena "◆ n" di strip itu juga berarti "tetap"). Klik mengaktifkan filter dan mengosongkan pencarian. Tanpa data "-". Tidak boleh overflow pada 1280 px.
 
 **JB20. Lima status** (aturan e) berlaku di tab baru dan tabel baru. "Basi" tetap menampilkan hasil dengan tanggalnya. "Kosong" menyebut alasannya, misalnya "Butuh 286 hari data, baru ada 120."
