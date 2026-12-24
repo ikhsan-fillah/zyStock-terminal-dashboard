@@ -30,6 +30,7 @@ import '../../data/chat/providers_chat.dart';
 import '../../data/chat/riwayat_chat.dart';
 import 'isi_panel_chat.dart';
 import 'konteks_chat.dart';
+import 'pilihan_model.dart';
 import 'tambahan_chat.dart';
 
 /// Pembuat UUID; tes menimpanya.
@@ -481,6 +482,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
           idSesi: sesi.idSesi,
           lanjutkan: sesi.lanjutkan,
           gambarPng: gambar?.png,
+          model: ref.read(modelChatProvider),
         );
         try {
           await for (final k

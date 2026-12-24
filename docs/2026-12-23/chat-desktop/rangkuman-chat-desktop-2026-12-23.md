@@ -4,7 +4,7 @@ Dibuat 23 Des 2026. Desain: [kanvas desktop](https://claude.ai/artifact/5eusEmVV
 
 ## 1. Putusan Ikhsan (23 Des 2026)
 - Tombol bulat 56 px di kanan bawah, ada di semua halaman, berubah jadi kotak chat 380 × 560. Bisa diperbesar ke 640 × 720.
-- Jawaban dari `claude -p` di laptop, Sonnet, effort medium, tanpa tool, muncul bertahap, bisa dihentikan, dan bisa dilanjutkan.
+- Jawaban dari `claude -p` di laptop, Sonnet atau Haiku (dipilih pengguna, PUTUSAN Ikhsan 24 Des 2026), effort medium, tanpa tool, muncul bertahap, bisa dihentikan, dan bisa dilanjutkan.
 - Chat mengikuti saham yang sedang dipilih. Riwayat per saham.
 - Tambahan yang disetujui: tombol bisa digeser, tombol "Tanya" di panel, cek angka, garis "Data diperbarui", lampiran gambar untuk saham yang datanya tidak ada di app.
 - Indikator 60 bar, dan level S/R mengikuti yang sedang tampil di chart.

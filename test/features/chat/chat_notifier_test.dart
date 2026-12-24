@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/bersama/jam.dart';
 import 'package:zystock/core/chat/gambar_chat.dart';
+import 'package:zystock/core/chat/konstanta_chat.dart';
 import 'package:zystock/core/chat/model_chat.dart';
 import 'package:zystock/core/chat/panel_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
@@ -18,6 +19,7 @@ import 'package:zystock/data/chat/riwayat_chat_memori.dart';
 import 'package:zystock/features/chat/chat_notifier.dart';
 import 'package:zystock/features/chat/isi_panel_chat.dart';
 import 'package:zystock/features/chat/konteks_chat.dart';
+import 'package:zystock/features/chat/pilihan_model.dart';
 import 'package:zystock/features/chat/tambahan_chat.dart';
 
 /// Penjalan yang kejadiannya dikirim dari tes.
@@ -127,6 +129,16 @@ class _Rakitan {
 
 void main() {
   final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+
+  test('kiriman memakai model yang dipilih, sesi tetap dilanjutkan', () async {
+    final r = _Rakitan();
+    await r.tanya('satu', 'ok');
+    expect(r.penjalan.permintaan.last.model, ModelClaudeChat.sonnet);
+    r.wadah.read(modelChatProvider.notifier).pilih(ModelClaudeChat.haiku);
+    await r.tanya('dua', 'ok');
+    expect(r.penjalan.permintaan.last.model, ModelClaudeChat.haiku);
+    expect(r.penjalan.permintaan.last.lanjutkan, isTrue);
+  });
 
   group('chat umum (CH8c)', () {
     test('tidak membawa data saham mana pun, hanya data tambahan', () async {

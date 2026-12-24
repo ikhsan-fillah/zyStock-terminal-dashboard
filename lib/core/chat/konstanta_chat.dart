@@ -4,6 +4,24 @@
 /// dan belum final.
 library;
 
+/// Model yang bisa dipilih untuk chat (PUTUSAN Ikhsan 24 Des 2026). Analisa B
+/// tidak ikut pilihan ini.
+enum ModelClaudeChat {
+  /// Bawaan.
+  sonnet('sonnet', 'Sonnet'),
+
+  /// Lebih ringan.
+  haiku('haiku', 'Haiku');
+
+  const ModelClaudeChat(this.argumen, this.label);
+
+  /// Nilai `--model` (alias `claude`).
+  final String argumen;
+
+  /// Nama tampilan.
+  final String label;
+}
+
 // CH1: argumen claude, satu tempat saja.
 /// Argumen `claude` untuk satu jawaban chat. [lanjutkan] benar berarti
 /// `--resume` sesi [idSesi]; salah berarti sesi baru dengan nomor itu.
@@ -14,10 +32,11 @@ List<String> argumenClaudeChat({
   required String berkasSistem,
   required String idSesi,
   required bool lanjutkan,
+  ModelClaudeChat model = ModelClaudeChat.sonnet,
 }) => [
   '-p',
   '--model',
-  'sonnet',
+  model.argumen,
   '--effort',
   'medium',
   '--input-format',

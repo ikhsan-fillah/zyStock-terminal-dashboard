@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/bersama/jam.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/core/chat/konstanta_chat.dart';
 import 'package:zystock/core/chat/letak_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
 import 'package:zystock/core/chat/penjalan_chat.dart';
@@ -23,6 +24,7 @@ import 'package:zystock/data/chat/sumber_gambar_chat.dart';
 import 'package:zystock/features/chat/chat_notifier.dart';
 import 'package:zystock/features/chat/isi_panel_chat.dart';
 import 'package:zystock/features/chat/konteks_chat.dart';
+import 'package:zystock/features/chat/pilihan_model.dart';
 import 'package:zystock/features/chat/tambahan_chat.dart';
 import 'package:zystock/features/chat/tampilan/keadaan_tampilan_chat.dart';
 import 'package:zystock/features/chat/tampilan/lapisan_chat.dart';
@@ -97,6 +99,7 @@ class RakitanChat {
   List<TambahanChat> tambahan = const [];
   final RiwayatChatMemori riwayat;
   final List<LetakChat> tersimpan = [];
+  final List<ModelClaudeChat> modelTersimpan = [];
   var status = FreshnessStatus.segar;
   var basi = false;
   late ProviderContainer wadah;
@@ -157,6 +160,7 @@ class RakitanChat {
         ),
         letakChatAwalProvider.overrideWithValue(letak),
         simpanLetakChatProvider.overrideWithValue(tersimpan.add),
+        simpanModelChatProvider.overrideWithValue(modelTersimpan.add),
       ],
     );
     addTearDown(wadah.dispose);

@@ -17,6 +17,7 @@ class PermintaanChat {
     required this.idSesi,
     required this.lanjutkan,
     this.gambarPng,
+    this.model = ModelClaudeChat.sonnet,
     this.batasWaktu = batasWaktuChat,
   });
 
@@ -36,6 +37,9 @@ class PermintaanChat {
   /// Gambar PNG yang dilampirkan (CH12).
   final List<int>? gambarPng;
 
+  /// Model yang dipilih pengguna.
+  final ModelClaudeChat model;
+
   /// CH4: batas waktu.
   final Duration batasWaktu;
 
@@ -44,6 +48,7 @@ class PermintaanChat {
     berkasSistem: berkasSistem,
     idSesi: idSesi,
     lanjutkan: lanjutkan,
+    model: model,
   );
 }
 

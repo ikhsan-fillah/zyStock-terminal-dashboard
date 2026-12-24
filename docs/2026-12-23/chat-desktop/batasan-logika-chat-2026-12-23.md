@@ -5,7 +5,7 @@ Wajib dibaca di setiap tahap. Beri komentar `// CH<n>` di kode yang mengerjakann
 ## Proses claude
 **CH1. Argumen.** Persis seperti ini, satu tempat saja (`konstanta_chat.dart`):
 ```
--p --model sonnet --effort medium
+-p --model <sonnet|haiku> --effort medium
 --input-format stream-json --output-format stream-json --verbose --include-partial-messages
 --system-prompt-file <berkas> --permission-prompts none
 --strict-mcp-config --disallowedTools mcp__* --tools ""
@@ -13,6 +13,8 @@ Wajib dibaca di setiap tahap. Beri komentar `// CH<n>` di kode yang mengerjakann
 --session-id <uuid baru>     (pesan pertama)   ATAU
 --resume <id sesi>           (lanjutan)
 ```
+(PUTUSAN Ikhsan 24 Des 2026) Model dipilih pengguna di bawah kolom tulis: Sonnet (bawaan) atau Haiku, berlaku untuk pertanyaan berikutnya, juga pada sesi yang dilanjutkan. Pilihannya diingat (U). Analisa B tetap Sonnet.
+
 Jangan memakai `--no-session-persistence`, `--json-schema`, `--bare`, atau `--continue`.
 
 `--safe-mode` (PUTUSAN Ikhsan 23 Des 2026) membuat `CLAUDE.md`, hook, skill, dan plugin pengguna di laptop tidak ikut ke chat. Login langganan tetap dipakai.

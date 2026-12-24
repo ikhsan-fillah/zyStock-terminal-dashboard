@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../pilihan_model.dart';
 import '../../../core/chat/konstanta_chat.dart';
 import '../../../core/chat/teks_tampilan_chat.dart';
 import '../../../ui/komponen/zy_focusable.dart';
@@ -185,16 +186,21 @@ class _KolomTulisChatState extends ConsumerState<KolomTulisChat> {
             ),
           ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 6,
             children: [
-              for (final teks in const [
-                'Sonnet · effort medium',
-                'Bukan saran investasi',
-              ])
-                Text(
-                  teks,
+              for (final m in ModelClaudeChat.values) _PilihanModel(m),
+              Expanded(
+                child: Text(
+                  '· effort medium',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: ZyText.catatan.copyWith(color: ZyColors.chatTeksPudar),
                 ),
+              ),
+              Text(
+                'Bukan saran investasi',
+                style: ZyText.catatan.copyWith(color: ZyColors.chatTeksPudar),
+              ),
             ],
           ),
         ],
@@ -238,6 +244,54 @@ class _TombolKirim extends StatelessWidget {
             color: henti
                 ? ZyColors.tagNegFg
                 : (aktif ? ZyColors.chatKirimIkon : ZyColors.chatTeksPudar),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol pilih model. Yang dipakai bertanda centang, bukan hanya warna
+/// (aturan f).
+class _PilihanModel extends ConsumerWidget {
+  const _PilihanModel(this.model);
+
+  final ModelClaudeChat model;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dipakai = ref.watch(modelChatProvider) == model;
+    final petunjuk = dipakai
+        ? 'Model ${model.label}, sedang dipakai'
+        : 'Pakai model ${model.label}';
+    return ZyFocusable(
+      semanticLabel: petunjuk,
+      onTap: () => ref.read(modelChatProvider.notifier).pilih(model),
+      builder: (context, hover, fokus) => Tooltip(
+        message: petunjuk,
+        waitDuration: const Duration(milliseconds: 600),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: hover
+                ? ZyColors.chatSorotBaris
+                : (dipakai ? ZyColors.chatSaranLatar : null),
+            border: Border.all(color: ZyColors.chatSaranGaris),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 3,
+            children: [
+              if (dipakai)
+                const Icon(Icons.check, size: 11, color: ZyColors.accent),
+              Text(
+                model.label,
+                style: ZyText.catatan.copyWith(
+                  color: dipakai ? ZyColors.accent : ZyColors.chatTeksPudar,
+                ),
+              ),
+            ],
           ),
         ),
       ),

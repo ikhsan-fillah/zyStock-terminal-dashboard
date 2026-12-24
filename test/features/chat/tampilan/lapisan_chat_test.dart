@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/chat/konstanta_chat.dart';
 import 'package:zystock/core/chat/letak_chat.dart';
 import 'package:zystock/core/chat/model_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
@@ -109,6 +110,22 @@ void main() {
       expect(find.text('Data BBCA'), findsOneWidget);
     },
   );
+
+  testWidgets('model dipilih di bawah kolom tulis, disimpan, dan dipakai', (
+    tester,
+  ) async {
+    final r = RakitanChat();
+    await r.pasang(tester);
+    await r.ketukTombol(tester);
+    expect(aksiChat('Model Sonnet, sedang dipakai'), findsOneWidget);
+    await tester.tap(aksiChat('Pakai model Haiku'));
+    await tester.pumpAndSettle();
+    expect(aksiChat('Model Haiku, sedang dipakai'), findsOneWidget);
+    expect(r.modelTersimpan, [ModelClaudeChat.haiku]);
+    await r.tulis(tester, 'Apa itu RSI?');
+    expect(r.penjalan.permintaan.single.model, ModelClaudeChat.haiku);
+    await r.jawab(tester, 'Indikator.');
+  });
 
   testWidgets('Esc menutup dan fokus kembali ke tombol', (tester) async {
     final r = RakitanChat();

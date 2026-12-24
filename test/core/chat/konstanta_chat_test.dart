@@ -70,4 +70,22 @@ void main() {
       expect(terlarang.hasMatch(f.readAsStringSync()), isFalse, reason: f.path);
     }
   });
+
+  test('model mengikuti pilihan; bawaannya Sonnet', () {
+    List<String> argumen(ModelClaudeChat? model) => model == null
+        ? argumenClaudeChat(
+            berkasSistem: 's.txt',
+            idSesi: 'abc',
+            lanjutkan: false,
+          )
+        : argumenClaudeChat(
+            berkasSistem: 's.txt',
+            idSesi: 'abc',
+            lanjutkan: false,
+            model: model,
+          );
+    String dipakai(List<String> a) => a[a.indexOf('--model') + 1];
+    expect(dipakai(argumen(null)), 'sonnet');
+    expect(dipakai(argumen(ModelClaudeChat.haiku)), 'haiku');
+  });
 }
