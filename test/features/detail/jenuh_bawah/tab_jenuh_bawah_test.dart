@@ -426,7 +426,14 @@ void main() {
       expect(data.role, SemanticsRole.tab);
       expect(data.label, 'Jenuh bawah, Pantau');
       expect(data.flagsCollection.isSelected, Tristate.isFalse);
-      expect(find.byTooltip('Pantau'), findsOneWidget);
+      // Watchlist di layar yang sama juga bertooltip "Pantau" (JB16).
+      expect(
+        find.descendant(
+          of: find.byType(BilahTabDetail),
+          matching: find.byTooltip('Pantau'),
+        ),
+        findsOneWidget,
+      );
       pegangan.dispose();
     });
 

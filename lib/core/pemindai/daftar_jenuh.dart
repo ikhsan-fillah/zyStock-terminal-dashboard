@@ -205,6 +205,8 @@ DateTime? tanggalJenuh(Iterable<BarisPemindai> semua) =>
 /// - basi: tanggal kondisi terbaru tertinggal dari [acuan] (acuan IHSG).
 /// - sebagian: ada saham yang belum dihitung.
 /// - segar: selain itu.
+///
+/// USULAN: batas basi dan sebagian di atas.
 FreshnessStatus statusJenuh(Iterable<BarisPemindai> semua, {DateTime? acuan}) {
   final r = ringkasJenuh(semua);
   if (!r.ada) return FreshnessStatus.kosong;

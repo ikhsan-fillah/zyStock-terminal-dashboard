@@ -84,6 +84,21 @@ void main() {
       ]);
     });
 
+    test('bar tidak lengkap dilewati, sama dengan chart', () {
+      final bolong = PriceBar(
+        ticker: '^JKSE',
+        tradeDate: DateTime.utc(2026, 3),
+        close: 6000,
+      );
+      expect(
+        barisIhsgJenuh([
+          ..._ihsg([...dasar, 7000]),
+          bolong,
+        ]),
+        [(teks: 'IHSG 7.000, di atas MA20 (7.000).', lemah: false)],
+      );
+    });
+
     test('belum terbaca atau kurang dari 21 bar', () {
       expect(barisIhsgJenuh(null), [(teks: '-', lemah: false)]);
       expect(barisIhsgJenuh(_ihsg(dasar.sublist(1))), [
@@ -92,13 +107,16 @@ void main() {
     });
   });
 
-  test('memo: kunci sama tidak menghitung ulang', () {
+  test('memo: data yang sama tidak dihitung ulang', () {
     final memo = MemoJenuhBawah();
     final bar = _ihsg(List<double>.filled(30, 100));
-    final a = memo.ambil('AAAA', bar);
-    expect(memo.ambil('AAAA', bar), same(a));
-    expect(memo.ambil('BBBB', bar), isNot(same(a)));
-    expect(memo.ambil('AAAA', bar.sublist(1)), isNot(same(a)));
-    expect(memo.jumlah, 3);
+    final a = memo.ambil(bar);
+    expect(memo.ambil(bar), same(a));
+    expect(memo.jumlah, 1);
+    // Dimuat ulang dengan harga hari itu dikoreksi: tanggal dan jumlah bar
+    // sama, tetapi harus dihitung lagi.
+    final koreksi = [...bar.sublist(0, 29), _ihsg(List.filled(30, 90.0))[29]];
+    expect(memo.ambil(koreksi), isNot(same(a)));
+    expect(memo.jumlah, 2);
   });
 }

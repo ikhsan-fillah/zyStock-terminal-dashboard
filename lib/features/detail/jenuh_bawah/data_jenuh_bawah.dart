@@ -8,21 +8,21 @@ import '../../../core/pemindai/jenuh_bawah.dart';
 import '../../../data/models/price_bar.dart';
 import '../../utama/chart/data_chart.dart';
 
-/// Memo hasil per (kode, tanggal bar terakhir, jumlah bar).
+/// Memo per daftar bar. Data yang dimuat ulang dihitung lagi, juga bila
+/// tanggal dan jumlah barnya sama (harga hari itu bisa dikoreksi).
 class MemoJenuhBawah {
-  final Map<(String, DateTime?, int), HasilJenuh> _isi = {};
+  final Expando<HasilJenuh> _isi = Expando();
+  int _jumlah = 0;
 
-  /// Banyak hasil tersimpan (untuk tes).
-  int get jumlah => _isi.length;
+  /// Banyak hitungan yang dijalankan (untuk tes).
+  int get jumlah => _jumlah;
 
-  /// Hasil untuk [kode]; dihitung hanya bila kuncinya belum ada.
-  HasilJenuh ambil(String kode, List<PriceBar> bar) {
-    final tanggal = bar.isEmpty ? null : bar.last.tradeDate;
-    return _isi.putIfAbsent((
-      kode,
-      tanggal,
-      bar.length,
-    ), () => hitungJenuhBawah(bar));
+  /// Hasil untuk [bar]; dihitung hanya bila daftar itu belum pernah dihitung.
+  HasilJenuh ambil(List<PriceBar> bar) => _isi[bar] ??= _hitung(bar);
+
+  HasilJenuh _hitung(List<PriceBar> bar) {
+    _jumlah++;
+    return hitungJenuhBawah(bar);
   }
 }
 
@@ -37,5 +37,5 @@ final hasilJenuhBawahProvider = FutureProvider.family<HasilJenuh, String>((
   kode,
 ) async {
   final data = await ref.watch(dataChartProvider(kode).future);
-  return ref.read(memoJenuhBawahProvider).ambil(kode, data.bar);
+  return ref.read(memoJenuhBawahProvider).ambil(data.bar);
 }, retry: (_, _) => null);

@@ -114,7 +114,8 @@ typedef BarisIhsgJenuh = ({String teks, bool lemah});
 List<BarisIhsgJenuh> barisIhsgJenuh(List<PriceBar>? ihsg) {
   final tutup = [
     for (final b in ihsg ?? const <PriceBar>[])
-      if (b.close != null) b.close!,
+      // Sama dengan chart: bar OHLC tidak lengkap dilewati.
+      if (b.lengkap) b.close!,
   ];
   final n = tutup.length;
   if (n < 21) return const [(teks: teksKosong, lemah: false)];
