@@ -112,6 +112,9 @@ abstract final class ZyColors {
   /// Tag teknikal: teks.
   static const Color tagTeknikalFg = Color(0xFF5AAEFF);
 
+  /// JB10. Latar tag "Berbalik" (jenuh bawah).
+  static const Color jenuhBerbalikBg = Color(0xFF10263D);
+
   // Kotak "Batal bila".
   /// Latar kotak "Batal bila" (merah gelap).
   static const Color batalBg = Color(0xFF160D0F);
