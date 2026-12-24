@@ -90,7 +90,8 @@ List<String> angkaPerluDicek(String jawaban, DataCek d) {
       final k = m[1]!, s = m[2]!, a = _nilai(s), n = _desimal(s);
       // "RSI 14" adalah nama indikator, bukan nilainya.
       if (k == 'RSI' && s == '14') continue;
-      final calon = d.level.containsKey(k) ? [d.level[k]!] : d.kolom[k]!;
+      // Label yang sama bisa milik saham lain yang ikut dikirim (CH8c).
+      final calon = [?d.level[k], ...?d.kolom[k]];
       if (!calon.any(
         (x) => x.abs().toStringAsFixed(n) == a.toStringAsFixed(n),
       )) {

@@ -143,6 +143,7 @@ String susunPesanChat({
   String? riwayat,
   String? panel,
   String? isiPanel,
+  List<String> tambahan = const [],
 }) {
   if (!pertanyaanSah(pertanyaan)) {
     // Isi pertanyaan sengaja tidak dimasukkan ke galat (CH16).
@@ -151,6 +152,7 @@ String susunPesanChat({
   return [
     ?data?.teks,
     ?riwayat,
+    ...tambahan,
     ?isiPanel,
     if (panel != null) 'Pertanyaan tentang panel: $panel',
     'Pertanyaan:\n${pertanyaan.trim()}',

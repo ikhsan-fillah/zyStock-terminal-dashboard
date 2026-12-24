@@ -222,8 +222,9 @@ class _ChatKosong extends ConsumerWidget {
         const SizedBox(height: 12),
         Text(
           'Pertanyaanmu dan data $label di atas dikirim ke Claude memakai '
-          'langgananmu. Claude hanya bisa menjawab, tidak bisa mengubah apa '
-          'pun.',
+          'langgananmu. Sebut kode saham lain, atau tanya soal watchlist dan '
+          'fundamental, datanya ikut dikirim. Claude hanya bisa menjawab, '
+          'tidak bisa mengubah apa pun.',
           style: _kecil,
         ),
         const SizedBox(height: 6),
@@ -292,6 +293,14 @@ class _Pertanyaan extends ConsumerWidget {
                 ),
               ),
             Text(pesan.teks, style: _isi),
+            if (pesan.dataIkut case final nama? when nama.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Data ikut: ${nama.join(', ')}',
+                  style: _kecil.copyWith(fontSize: 10.5),
+                ),
+              ),
           ],
         ),
       ),

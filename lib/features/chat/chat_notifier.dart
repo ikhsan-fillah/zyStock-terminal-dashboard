@@ -7,6 +7,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,7 @@ import '../../data/chat/providers_chat.dart';
 import '../../data/chat/riwayat_chat.dart';
 import 'isi_panel_chat.dart';
 import 'konteks_chat.dart';
+import 'tambahan_chat.dart';
 
 /// Pembuat UUID; tes menimpanya.
 final uuidChatProvider = Provider<String Function()>((ref) => uuidV4);
@@ -384,23 +386,32 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     if (ref.read(peringatanEnvTerlarangProvider)) {
       return _gagalkan(chat, PenyebabGagal.kunci);
     }
+    // CH12: bersama gambar, data saham hanya ikut bila dicentang.
+    final tanpaData = gambar != null && !gambar.sertakanData;
     final KonteksChat konteks;
     final String sistem;
     String? isiPanel;
+    var tambahan = const <TambahanChat>[];
     try {
       konteks = await ref.read(penyusunKonteksChatProvider)(chat.kode);
       sistem = await ref.read(teksSistemChatProvider.future);
       if (panel != null) {
         isiPanel = await ref.read(isiPanelChatProvider)(panel);
       }
+      // CH8c: saham yang disebut, watchlist, dan fundamental.
+      if (!tanpaData) {
+        tambahan = await ref.read(penyusunTambahanChatProvider)(
+          tanya,
+          chat.kode,
+        );
+      }
     } on Object {
       return _gagalkan(chat, null);
     }
     if (!ref.mounted) return;
+    if (tambahan.isNotEmpty) chat = _catatTambahan(chat, tambahan);
     final data = konteks.data;
     var sesi = tentukanSesi(chat, idBaru: _uuid());
-    // CH12: bersama gambar, data saham hanya ikut bila dicentang.
-    final tanpaData = gambar != null && !gambar.sertakanData;
     var kirim = tanpaData
         ? null
         : tentukanKirimData(
@@ -427,6 +438,11 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         return _gagalkan(chat, null, teks: _gagalSimpan);
       }
 
+      // Yang sama persis sudah ada di sesi yang dilanjutkan.
+      final teksTambahan = [
+        for (final t in tambahan)
+          if (!sesi.lanjutkan || !chat.dataTerkirim.contains(t.teks)) t.teks,
+      ];
       var berjalan = '';
       void tampil() => _terbit(
         chat.dengan(
@@ -455,6 +471,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
             riwayat: sesi.riwayat,
             panel: panel?.nama,
             isiPanel: isiPanel,
+            tambahan: teksTambahan,
           ),
           teksSistem: sistem,
           idSesi: sesi.idSesi,
@@ -488,7 +505,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
 
       final terkirim = [
         ...chat.dataTerkirim,
-        if (dijalankan) ...[?kirim?.teks, ?isiPanel],
+        if (dijalankan) ...[?kirim?.teks, ...teksTambahan, ?isiPanel],
       ];
       if (selesai != null) {
         chat = chat
@@ -502,7 +519,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
             tanggalAcuan: tanggalData,
             // CH12: angka dari gambar tidak bisa dicek dengan data app.
             perluDicek: gambar == null
-                ? _cek(selesai.teks, dasar, data, terkirim)
+                ? _cek(selesai.teks, dasar, data, terkirim, chat.angkaLain)
                 : null,
           ),
         );
@@ -542,13 +559,33 @@ class ChatNotifier extends Notifier<KeadaanChat> {
             status: StatusPesanChat.dihentikan,
             tanggalAcuan: tanggalData,
             perluDicek: gambar == null
-                ? _cek(berjalan, dasar, data, terkirim)
+                ? _cek(berjalan, dasar, data, terkirim, chat.angkaLain)
                 : null,
           ),
         ),
       );
       return;
     }
+  }
+
+  /// Mencatat nama data tambahan pada pertanyaan terakhir, dan nilai
+  /// berlabelnya pada chat untuk cek angka.
+  Chat _catatTambahan(Chat chat, List<TambahanChat> tambahan) {
+    final i = chat.pesan.lastIndexWhere(
+      (p) => p.jenis == JenisPesanChat.pengguna,
+    );
+    final angka = {...chat.angkaLain};
+    for (final t in tambahan) {
+      for (final e in t.angka.entries) {
+        angka[e.key] = {...?angka[e.key], ...e.value}.toList();
+      }
+    }
+    return chat.dengan(
+      angkaLain: angka,
+      pesan: [
+        ...chat.pesan,
+      ]..[i] = chat.pesan[i].denganDataIkut([for (final t in tambahan) t.nama]),
+    );
   }
 
   /// CH9: angka yang tidak ada di data maupun di pertanyaan pengguna. Null bila
@@ -558,9 +595,16 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     List<PesanChat> pesan,
     DataChatTersusun data,
     List<String> terkirim,
+    Map<String, List<double>> angkaLain,
   ) {
-    final tutup = data.tutup;
-    if (tutup == null || jawaban.isEmpty) return null;
+    final semuaTutup = [?data.tutup, ...?angkaLain['tutup']];
+    if (semuaTutup.isEmpty || jawaban.isEmpty) return null;
+    // Harga terkecil menentukan apakah bilangan bulat kecil dianggap harga.
+    final tutup = semuaTutup.reduce(math.min);
+    final kolom = {...data.kolom};
+    for (final e in angkaLain.entries) {
+      if (e.key != 'tutup') kolom[e.key] = [...?kolom[e.key], ...e.value];
+    }
     return angkaPerluDicek(
       jawaban,
       DataCek(
@@ -571,7 +615,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         ].join('\n'),
         tutup: tutup,
         level: data.angkaLevel,
-        kolom: data.kolom,
+        kolom: kolom,
       ),
     );
   }

@@ -43,7 +43,7 @@ void main() {
 
   test('prompt sistem terdaftar sebagai aset dan sama dengan paket', () async {
     final teks = await wadah('sample').read(teksSistemChatProvider.future);
-    final paket = File('docs/2026-12-23/chat-desktop/aset/sistem_chat.v1.txt')
+    final paket = File('docs/2026-12-23/chat-desktop/aset/sistem_chat.v2.txt')
         .readAsStringSync();
     String rata(String s) => s.replaceAll('\r\n', '\n').trim();
     expect(rata(teks), rata(paket));

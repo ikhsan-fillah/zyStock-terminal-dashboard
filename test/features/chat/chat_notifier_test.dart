@@ -16,6 +16,7 @@ import 'package:zystock/data/chat/providers_chat.dart';
 import 'package:zystock/data/chat/riwayat_chat_memori.dart';
 import 'package:zystock/features/chat/chat_notifier.dart';
 import 'package:zystock/features/chat/konteks_chat.dart';
+import 'package:zystock/features/chat/tambahan_chat.dart';
 
 /// Penjalan yang kejadiannya dikirim dari tes.
 class _Penjalan implements PenjalanChat {
@@ -68,6 +69,10 @@ class _Data {
 }
 
 class _Rakitan {
+  /// Data tambahan yang dikembalikan penyusun tiruan.
+  List<TambahanChat> tambahan = const [];
+  final List<(String, String)> dimintaTambahan = [];
+
   _Rakitan({bool kunci = false}) {
     var nomor = 0;
     wadah = ProviderContainer(
@@ -78,6 +83,10 @@ class _Rakitan {
         penyusunKonteksChatProvider.overrideWithValue(
           (kode) async => data.susun(kode),
         ),
+        penyusunTambahanChatProvider.overrideWithValue((tanya, kode) async {
+          dimintaTambahan.add((tanya, kode));
+          return tambahan;
+        }),
         peringatanEnvTerlarangProvider.overrideWithValue(kunci),
         sumberJamProvider.overrideWithValue(() => DateTime.utc(2026, 12, 23)),
         uuidChatProvider.overrideWithValue(
@@ -115,6 +124,52 @@ class _Rakitan {
 
 void main() {
   final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+
+  group('data tambahan (CH8c)', () {
+    const mmix = TambahanChat(
+      'MMIX',
+      '# Data saham MMIX\ntutup 660, S1 600',
+      angka: {
+        'tutup': [660],
+        'S1': [600],
+      },
+    );
+
+    test('ikut ke pesan, tercatat di pertanyaan, tidak diulang', () async {
+      final r = _Rakitan()..tambahan = const [mmix];
+      await r.tanya('MMIX gimana?', 'S1 600.');
+      final p = r.penjalan.permintaan.single;
+      expect(p.teks, contains(mmix.teks));
+      expect(p.teks.indexOf(mmix.teks), greaterThan(p.teks.indexOf('BBCA')));
+      expect(r.dimintaTambahan.single, ('MMIX gimana?', 'BBCA'));
+      final tanya = r
+          .chat('BBCA')
+          .pesan
+          .lastWhere((x) => x.jenis == JenisPesanChat.pengguna);
+      expect(tanya.dataIkut, ['MMIX']);
+      // S1 milik MMIX tidak ditandai walau S1 BBCA lain.
+      expect(r.chat('BBCA').pesan.last.perluDicek, isEmpty);
+
+      await r.tanya('MMIX lagi?', 'S1 600.');
+      expect(r.penjalan.permintaan.last.teks, isNot(contains(mmix.teks)));
+      expect(r.chat('BBCA').pesan.last.perluDicek, isEmpty);
+    });
+
+    test('bersama gambar tanpa dicentang tidak diminta', () async {
+      final r = _Rakitan()..tambahan = const [mmix];
+      final selesai = r.notifier.kirim(
+        'BBCA',
+        'MMIX?',
+        gambar: LampiranKirim(png: png),
+      );
+      await pumpEventQueue();
+      expect(r.dimintaTambahan, isEmpty);
+      expect(r.penjalan.permintaan.single.teks, isNot(contains('MMIX\n')));
+      final id = r.penjalan.permintaan.single.idSesi;
+      await r.penjalan.kirim(ChatSelesai('ok', idSesi: id));
+      await selesai;
+    });
+  });
 
   group('gambar (CH12)', () {
     test(

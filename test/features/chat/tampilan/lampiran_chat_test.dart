@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/chat/gambar_chat.dart';
 import 'package:zystock/core/chat/panel_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
+import 'package:zystock/features/chat/tambahan_chat.dart';
 import 'package:zystock/features/chat/tampilan/keadaan_tampilan_chat.dart';
 
 import 'rakitan_chat.dart';
@@ -194,5 +195,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Panel Teknikal'), findsNothing);
     expect(find.text('Mau tanya apa soal BBCA?'), findsOneWidget);
+  });
+
+  testWidgets('pertanyaan menulis data apa yang ikut dikirim', (tester) async {
+    final r = RakitanChat()
+      ..tambahan = const [
+        TambahanChat('MMIX', 'data mmix'),
+        TambahanChat('Watchlist', 'ringkasan'),
+      ];
+    await r.pasang(tester);
+    await r.buka(tester);
+    expect(find.textContaining('Sebut kode saham lain'), findsOneWidget);
+    await r.tulis(tester, 'MMIX gimana?');
+    await r.jawab(tester, 'ok');
+    expect(find.text('Data ikut: MMIX, Watchlist'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

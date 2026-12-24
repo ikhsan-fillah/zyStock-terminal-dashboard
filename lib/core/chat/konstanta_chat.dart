@@ -52,7 +52,7 @@ const String folderRiwayatChat = r'zystock\chat\riwayat';
 const String folderGambarChat = r'zystock\chat\gambar';
 
 /// Aset prompt sistem chat.
-const String pathAsetSistemChat = 'assets/chat/sistem_chat.v1.txt';
+const String pathAsetSistemChat = 'assets/chat/sistem_chat.v2.txt';
 
 /// Salinan prompt sistem di folder kerja, untuk `--system-prompt-file`.
 const String namaBerkasSistemChat = 'sistem_chat.txt';
@@ -83,3 +83,6 @@ const int sisiTerpanjangGambarChat = 1568;
 
 /// CH12 (USULAN): ukuran gambar paling besar setelah disimpan ulang.
 const int batasByteGambarChat = 4 * 1024 * 1024;
+
+/// CH8c: saham yang disebut di pertanyaan dan ikut dikirim, paling banyak.
+const int maksSahamDisebut = 3;

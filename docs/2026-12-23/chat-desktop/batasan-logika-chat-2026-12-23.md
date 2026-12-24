@@ -40,7 +40,16 @@ Jangan memakai `--no-session-persistence`, `--json-schema`, `--bare`, atau `--co
 - IHSG: teknikal, 60 bar indikator, 120 bar harga, jumlah saham naik, turun, tetap beserta jumlah saham yang dipantau.
 - Level memakai jendela chart yang sedang tampil, sampai 5 per sisi (`maksLevelSrChart`), dan angka setelah `bulatkanKeTick`, sama dengan label di chart. Bila chart saham itu tidak sedang terbuka, pakai jendela terakhir; bila belum pernah, 90 bar terakhir (U). Tulis jumlah bar jendelanya di teks data.
 - Data tidak ada ditulis "-". Tanggal acuan selalu ditulis. Data basi tetap boleh ditanya, tetapi teks data dan baris di atas chat menyebut BASI (berbeda dari analisa B yang menolak).
-- App tidak pernah mengirim: email, id pengguna, sesi login, kunci, isi `env/app.json`, atau data saham lain. Email akun Claude ikut terkirim ke Anthropic karena ditambahkan Claude Code sendiri; app tidak menambahkannya.
+- App tidak pernah mengirim: email, id pengguna, sesi login, kunci, isi `env/app.json`, atau data saham di luar CH8c. Email akun Claude ikut terkirim ke Anthropic karena ditambahkan Claude Code sendiri; app tidak menambahkannya.
+
+**CH8c. Chat umum (PUTUSAN Ikhsan 24 Des 2026).** Chat membahas apa pun seputar saham, seluas-luasnya; di luar saham ditolak dengan sopan (prompt sistem v2). App yang memilih data dari kata di pertanyaan, hanya membaca; Claude tetap tanpa tool.
+- Kode saham yang disebut: data lengkapnya ikut, paling banyak 3. Kode di watchlist dikenali dengan huruf apa pun kecuali yang juga kata sehari-hari (mis. CUAN, DATA); kode lain harus huruf besar.
+- "IHSG", "market", atau "pasar": data IHSG ikut.
+- "watchlist", "saham apa", "saham mana", "market", "pasar", "rekomendasi": ringkasan watchlist ikut (angka harian dari server, satu baris per saham).
+- Soal fundamental atau valuasi (PER, PBV, laba, dividen, murah, mahal, dan seterusnya): fundamental saham yang dibuka dan yang disebut ikut.
+- Data yang sama persis tidak diulang di sesi yang sama. Bersama gambar tanpa "Sertakan data", tidak ada yang ikut (CH12).
+- Pertanyaan yang membawa data tambahan menulis "Data ikut: ..." di layar.
+- Berita tidak ikut.
 
 **CH8a. Kapan data dikirim ulang.** Pesan pertama selalu membawa data. Lanjutan hanya membawa data bila isinya berubah sejak pengiriman terakhir di chat itu, dengan awalan "DATA DIPERBARUI". Garis pemisah di layar muncul hanya bila tanggal acuan berubah. Bila hanya level chart yang berubah, kirim bagian level saja.
 

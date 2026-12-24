@@ -53,6 +53,7 @@ class PesanChat {
     this.gambar,
     this.panel,
     this.denganData,
+    this.dataIkut,
   });
 
   /// Membaca dari JSON. Melempar [FormatException] bila bentuknya salah.
@@ -72,6 +73,10 @@ class PesanChat {
       gambar: _opsional<String>(json, 'gambar'),
       panel: _opsional<String>(json, 'panel'),
       denganData: _opsional<bool>(json, 'dengan_data'),
+      dataIkut: switch (_opsional<List<dynamic>>(json, 'data_ikut')) {
+        final l? => _daftarTeks(l, 'data_ikut'),
+        null => null,
+      },
     );
   }
 
@@ -106,6 +111,24 @@ class PesanChat {
   /// CH12: data saham ikut bersama gambar. Null di pesan tanpa gambar.
   final bool? denganData;
 
+  /// CH8c: nama data tambahan yang ikut bersama pertanyaan ini.
+  final List<String>? dataIkut;
+
+  /// Salinan dengan [dataIkut].
+  PesanChat denganDataIkut(List<String> nama) => PesanChat(
+    jenis: jenis,
+    status: status,
+    teks: teks,
+    waktu: waktu,
+    tanggalAcuan: tanggalAcuan,
+    perluDicek: perluDicek,
+    penyebab: penyebab,
+    gambar: gambar,
+    panel: panel,
+    denganData: denganData,
+    dataIkut: nama,
+  );
+
   /// Bentuk JSON.
   Map<String, dynamic> toJson() => {
     'jenis': jenis.name,
@@ -118,6 +141,7 @@ class PesanChat {
     'gambar': ?gambar,
     'panel': ?panel,
     'dengan_data': ?denganData,
+    'data_ikut': ?dataIkut,
   };
 }
 
@@ -134,6 +158,7 @@ class Chat {
     this.pesan = const [],
     this.sidik,
     this.dataTerkirim = const [],
+    this.angkaLain = const {},
   });
 
   /// Chat baru yang masih kosong.
@@ -172,6 +197,15 @@ class Chat {
         _wajib<List<dynamic>>(json, 'data_terkirim'),
         'data_terkirim',
       ),
+      angkaLain: {
+        for (final e
+            in (_opsional<Map<String, dynamic>>(json, 'angka_lain') ??
+                    const <String, dynamic>{})
+                .entries)
+          e.key: [
+            for (final n in e.value as List<dynamic>) (n as num).toDouble(),
+          ],
+      },
     );
   }
 
@@ -203,6 +237,9 @@ class Chat {
   /// Teks data yang pernah dikirim di chat ini, untuk cek angka (CH9).
   final List<String> dataTerkirim;
 
+  /// CH9: nilai berlabel saham lain yang pernah ikut dikirim (CH8c).
+  final Map<String, List<double>> angkaLain;
+
   /// CH14: catat [id] SEBELUM proses claude dijalankan.
   Chat catatSesi(String id) => semuaSesi.contains(id)
       ? this
@@ -222,6 +259,7 @@ class Chat {
     List<PesanChat>? pesan,
     SidikData? sidik,
     List<String>? dataTerkirim,
+    Map<String, List<double>>? angkaLain,
     DateTime? diubah,
   }) => Chat(
     id: id,
@@ -233,6 +271,7 @@ class Chat {
     pesan: pesan ?? this.pesan,
     sidik: sidik ?? this.sidik,
     dataTerkirim: dataTerkirim ?? this.dataTerkirim,
+    angkaLain: angkaLain ?? this.angkaLain,
   );
 
   Chat _salin({required List<String> semuaSesi, required String? idSesi}) =>
@@ -246,6 +285,7 @@ class Chat {
         pesan: pesan,
         sidik: sidik,
         dataTerkirim: dataTerkirim,
+        angkaLain: angkaLain,
       );
 
   /// Bentuk JSON (CH13).
@@ -260,6 +300,7 @@ class Chat {
     'pesan': [for (final p in pesan) p.toJson()],
     'sidik': ?sidik?.toJson(),
     'data_terkirim': dataTerkirim,
+    if (angkaLain.isNotEmpty) 'angka_lain': angkaLain,
   };
 }
 

@@ -23,6 +23,7 @@ import 'package:zystock/data/chat/sumber_gambar_chat.dart';
 import 'package:zystock/features/chat/chat_notifier.dart';
 import 'package:zystock/features/chat/isi_panel_chat.dart';
 import 'package:zystock/features/chat/konteks_chat.dart';
+import 'package:zystock/features/chat/tambahan_chat.dart';
 import 'package:zystock/features/chat/tampilan/keadaan_tampilan_chat.dart';
 import 'package:zystock/features/chat/tampilan/lapisan_chat.dart';
 import 'package:zystock/features/shell/rute.dart';
@@ -92,6 +93,9 @@ class RakitanChat {
 
   /// Hasil pengolah tiruan; null berarti gambar diterima apa adanya.
   String? tolakGambar;
+
+  /// Data tambahan (CH8c) yang dikembalikan penyusun tiruan.
+  List<TambahanChat> tambahan = const [];
   final RiwayatChatMemori riwayat;
   final List<LetakChat> tersimpan = [];
   var status = FreshnessStatus.segar;
@@ -137,6 +141,9 @@ class RakitanChat {
           return tolak == null ? GambarSiap(byte) : GambarDitolak(tolak);
         }),
         isiPanelChatProvider.overrideWithValue((p) async => null),
+        penyusunTambahanChatProvider.overrideWithValue(
+          (t, k) async => tambahan,
+        ),
         riwayatChatProvider.overrideWithValue(riwayat),
         teksSistemChatProvider.overrideWith((ref) async => 'sistem'),
         penyusunKonteksChatProvider.overrideWithValue((k) async => susun(k)),
