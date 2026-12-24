@@ -140,6 +140,7 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
                     tinggiChart: UkuranDetail.tinggiChart,
                     denganBollinger: true,
                     denganZoom: true,
+                    denganJenuh: true, // JB14
                     aksi: const TombolTanyaSaham(),
                     tagHarga: tagJenuhHarga, // JB15
                     // Watchlist terbuka tidak mengecilkan candle: plot

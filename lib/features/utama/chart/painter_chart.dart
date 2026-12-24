@@ -71,9 +71,15 @@ Size gambarTeks(
   return ukuran;
 }
 
-void _garisPutus(Canvas c, Offset a, Offset b, Paint p) {
-  const panjang = 3.0;
-  const jeda = 3.0;
+/// Garis putus-putus dari [a] ke [b].
+void garisPutus(
+  Canvas c,
+  Offset a,
+  Offset b,
+  Paint p, {
+  double panjang = 3,
+  double jeda = 3,
+}) {
   final total = (b - a).distance;
   if (total <= 0) return;
   final arah = (b - a) / total;
@@ -212,14 +218,13 @@ class PainterHarga extends CustomPainter {
 
   void _tagHargaTerakhir(Canvas canvas) {
     final s = scene;
-    final area = s.tata.harga;
     final terakhir = s.global(s.jumlah - 1);
     final tutup = s.data.bar[terakhir].close!;
     final sebelumnya = terakhir > 0 ? s.data.bar[terakhir - 1].close : null;
     final arah = ZyArah.dari(sebelumnya == null ? null : tutup - sebelumnya);
     final y = s.petaHarga.y(tutup);
 
-    _garisPutus(
+    garisPutus(
       canvas,
       Offset(0, y),
       Offset(s.lebarPlot, y),
@@ -230,7 +235,7 @@ class PainterHarga extends CustomPainter {
 
     const lebar = 60.0;
     const tinggi = 16.0;
-    final yTag = y.clamp(area.atas + tinggi / 2, area.bawah - tinggi / 2);
+    final yTag = s.yTagHargaTerakhir;
     final kotak = Rect.fromLTWH(
       s.lebarPlot + 2,
       yTag - tinggi / 2,
@@ -351,8 +356,8 @@ class PainterRsi extends CustomPainter {
     final putus = Paint()
       ..color = ZyColors.ml.withValues(alpha: 0.4)
       ..strokeWidth = 1;
-    _garisPutus(canvas, Offset(0, y70), Offset(s.lebarPlot, y70), putus);
-    _garisPutus(canvas, Offset(0, y30), Offset(s.lebarPlot, y30), putus);
+    garisPutus(canvas, Offset(0, y70), Offset(s.lebarPlot, y70), putus);
+    garisPutus(canvas, Offset(0, y30), Offset(s.lebarPlot, y30), putus);
     gambarTeks(canvas, '80', s.lebarPlot + 6, y70, gayaSumbu);
     gambarTeks(canvas, '20', s.lebarPlot + 6, y30, gayaSumbu);
 
@@ -541,7 +546,7 @@ class PainterOverlaySr extends CustomPainter {
           final harga = level[i].harga as double;
           if (!terlihat(harga)) continue;
           final y = peta.y(harga);
-          _garisPutus(
+          garisPutus(
             canvas,
             Offset(0, y),
             Offset(s.lebarPlot, y),
@@ -603,11 +608,31 @@ class PainterOverlaySr extends CustomPainter {
     // Kotak harga di sumbu kanan: urut dari atas, jarak minimal 13,5 px, dan
     // bergeser dari tag harga terakhir bila bertabrakan.
     final yTutup = peta.y(s.data.bar.last.close!);
+    // JB14. Label support jenuh bawah (digambar `PainterJenuh`) menang: kotak
+    // lain dengan angka yang sama dibuang, yang berdekatan digeser.
+    final jenuh = s.tagJenuh;
+    if (jenuh != null) {
+      final sama = teksSumbuHarga(s.data.kode, jenuh.harga);
+      tag.removeWhere((t) => teksSumbuHarga(s.data.kode, t.harga) == sama);
+    }
     tag.sort((a, b) => a.y.compareTo(b.y));
     var sebelumnya = -99.0;
     for (final t in tag) {
       var y = math.max(t.y, sebelumnya + 13.5);
       if ((y - yTutup).abs() < 14) y = yTutup + 15;
+      if (jenuh != null && (y - jenuh.y).abs() < 13) {
+        // Level di atas support tetap di atas kotaknya bila muat, supaya
+        // urutan harga di sumbu tidak terbalik.
+        final diAtas = jenuh.y - 13;
+        if (t.y < jenuh.yGaris &&
+            diAtas >= sebelumnya + 13 &&
+            (diAtas - yTutup).abs() >= 14) {
+          y = diAtas;
+        } else {
+          y = jenuh.y + 13;
+          if ((y - yTutup).abs() < 14) y = yTutup + 15;
+        }
+      }
       y = y.clamp(area.atas + 7, area.bawah - 7);
       sebelumnya = y;
       final kotak = Rect.fromLTWH(s.lebarPlot + 2, y - 6.5, 60, 13);

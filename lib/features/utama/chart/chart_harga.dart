@@ -3,12 +3,15 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/chart/garis_jenuh.dart';
 import '../../../core/chart/rentang_chart.dart';
 import '../../../core/chart/zoom_chart.dart' hide rentangBawaan;
 import '../../../core/format/format_angka.dart';
+import '../../../core/format/format_tanggal.dart';
 import '../../../core/format/perubahan.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/status/freshness_status.dart';
+import '../../../ui/komponen/penanda_jenuh.dart';
 import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/komponen/zy_empty_state.dart';
@@ -16,10 +19,12 @@ import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/komponen/zy_toggle_group.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
+import '../../detail/jenuh_bawah/data_jenuh_bawah.dart';
 import 'data_chart.dart';
 import 'layer_crosshair.dart';
 import 'level_tampil.dart';
 import 'painter_chart.dart';
+import 'painter_jenuh.dart';
 import 'scene_chart.dart';
 
 /// Tinggi tetap area gambar chart. Panel chart menggulir, jadi tinggi ini
@@ -46,8 +51,12 @@ class ChartHarga extends ConsumerWidget {
     this.pengaturanZoom = zoomDetail,
     this.denganSrFibo = true,
     this.denganMacd = true,
+    this.denganJenuh = false,
     super.key,
   });
+
+  /// JB14. Garis support dan penanda jenuh bawah. Hanya chart Detail.
+  final bool denganJenuh;
 
   /// Chip dan batas zoom (Detail: [zoomDetail]; IHSG: [zoomIhsg]).
   final PengaturanZoom pengaturanZoom;
@@ -78,6 +87,10 @@ class ChartHarga extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nama = labelKode(kode);
+    // JB14. Gagal atau belum dihitung = tanpa garis, chart tetap tampil.
+    final jenuh = denganJenuh
+        ? ref.watch(hasilJenuhBawahProvider(kode)).value
+        : null;
     return ref
         .watch(dataChartProvider(kode))
         .when(
@@ -104,6 +117,11 @@ class ChartHarga extends ConsumerWidget {
                   pengaturanZoom: pengaturanZoom,
                   denganSrFibo: denganSrFibo,
                   denganMacd: denganMacd,
+                  jenuh: jenuh == null
+                      ? null
+                      : JenuhChart.susun(jenuh.hari, [
+                          for (final b in data.bar) b.tradeDate,
+                        ]),
                   onLevelTampil: (level) =>
                       ref.read(levelTampilProvider.notifier).lapor(kode, level),
                 ),
@@ -207,8 +225,12 @@ class IsiChart extends StatefulWidget {
     this.denganSrFibo = true,
     this.denganMacd = true,
     this.onLevelTampil,
+    this.jenuh,
     super.key,
   });
+
+  /// JB14. Garis dan penanda jenuh bawah; null = tidak ditampilkan.
+  final JenuhChart? jenuh;
 
   /// CH8: dipanggil setelah frame dengan level S/R jendela yang tampil, hanya
   /// pada chart yang punya S/R.
@@ -333,6 +355,7 @@ class _IsiChartState extends State<IsiChart> {
               rentang: _rentang,
               konfig: _konfig,
               ukuran: Size(batas.maxWidth, widget.tinggi),
+              jenuh: widget.jenuh,
               jumlahBar: widget.denganZoom
                   ? candleTerlihat(
                       rentangPenuh: _rentangPenuh,
@@ -617,7 +640,29 @@ class _AreaGambar extends StatelessWidget {
         ? ''
         : ', ${arah.kata} ${formatDesimal(persen.abs(), 2)} persen';
     return 'Chart harga $nama, ${s.jumlah} hari bursa terakhir, '
-        'penutupan ${formatHargaKode(d.kode, d.bar[g].close)}$ubah';
+        'penutupan ${formatHargaKode(d.kode, d.bar[g].close)}$ubah'
+        '$_ringkasanJenuh';
+  }
+
+  /// JB10, JB14. Kata untuk garis dan simbol jenuh bawah di kanvas.
+  String get _ringkasanJenuh {
+    final s = scene;
+    final j = s.jenuh;
+    if (j == null) return '';
+    final kini = j.kondisi[s.data.jumlah - 1];
+    final garis = j.garis.isNotEmpty && j.garis.last.berlaku
+        ? ', garis support '
+              '${formatHargaKode(s.data.kode, j.garis.last.support)}'
+        : '';
+    final tanda = [
+      for (final t in j.tanda)
+        if (t.indeks >= s.awal && t.indeks < s.awal + s.jumlah)
+          '${t.kondisi.kata} ${formatTanggal(s.data.bar[t.indeks].tradeDate)}',
+    ];
+    return [
+      if (kini != null) '. Jenuh bawah: ${kini.kata}$garis',
+      if (tanda.isNotEmpty) '. Penanda jenuh bawah: ${tanda.join(', ')}',
+    ].join();
   }
 
   @override
@@ -655,6 +700,7 @@ class _AreaGambar extends StatelessWidget {
                       for (final painter in <CustomPainter>[
                         PainterHarga(scene),
                         PainterOverlaySr(scene),
+                        PainterJenuh(scene),
                         PainterVolume(scene),
                         PainterRsi(scene),
                         PainterMacd(scene),

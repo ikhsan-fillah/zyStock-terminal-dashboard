@@ -44,11 +44,15 @@ class PanelChart extends ConsumerWidget {
     this.denganMacd = true,
     this.aksi,
     this.tagHarga,
+    this.denganJenuh = false,
     super.key,
   });
 
   /// JB15. Tag di samping harga (hanya Detail); hasil null = tanpa tag.
   final Widget? Function(WidgetRef ref, String kode)? tagHarga;
+
+  /// JB14. Garis support dan penanda jenuh bawah di chart (Detail saja).
+  final bool denganJenuh;
 
   /// Tombol di kanan kepala panel (Detail: "Tanya").
   final Widget? aksi;
@@ -133,6 +137,7 @@ class PanelChart extends ConsumerWidget {
               pengaturanZoom: pengaturanZoom,
               denganSrFibo: denganSrFibo,
               denganMacd: denganMacd,
+              denganJenuh: denganJenuh,
             ),
         ],
       ),
