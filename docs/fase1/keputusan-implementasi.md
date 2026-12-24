@@ -26,7 +26,7 @@ Label tiap butir:
 - **[USULAN]** Satu enum status yang dipakai semua panel: `segar`, `sebagian`, `basi`, `kosong`, `dimatikan`. Panel baru tidak boleh dibuat tanpa status kosong, sebagian, dan basi.
 - **[PUTUSAN]** Warna bukan satu-satunya penanda: naik/turun selalu disertai ▲▼ dan kata; status dengan tag teks.
 - **[PUTUSAN]** Format angka Indonesia: titik untuk ribuan, koma untuk desimal, minus sebenarnya "−". Satuan harga mengikuti tick size IDX (ada fungsi pembulatan).
-- **[PUTUSAN]** Scrollbar disembunyikan di semua halaman, tetapi area tetap bisa digulir.
+- **[PUTUSAN]** (diubah Ikhsan 24 Des 2026) App desktop: area gulir tegak menampilkan bilah gulir hanya bila isinya melebihi tinggi, dengan ruang tersendiri di kanan; gulir mendatar dan app HP tanpa bilah. Sebelumnya: disembunyikan di semua halaman.
 
 ## 4. Layar utama dan watchlist
 - **[PUTUSAN]** Aplikasi dibuka di **IHSG**. IHSG disematkan paling atas watchlist, **hanya di aplikasi**; tidak masuk tabel watchlist Supabase.

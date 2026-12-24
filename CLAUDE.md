@@ -42,7 +42,7 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 
 **g. Format angka Indonesia.** Titik untuk ribuan, koma untuk desimal, minus sebenarnya "−" (U+2212). Harga saham mengikuti tick IDX.
 
-**h. Scrollbar.** Disembunyikan di semua halaman, area tetap bisa digulir.
+**h. Scrollbar.** (diubah PUTUSAN Ikhsan 24 Des 2026) App desktop: area yang bisa digulir tegak menampilkan bilah gulir hanya bila isinya melebihi tinggi; bila muat, tidak ada bilah. Bilah tidak boleh menimpa isi (ruang disisihkan di kanan; judul kolom di luar daftar ikut digeser). Gulir mendatar tanpa bilah. App HP tetap tanpa bilah.
 
 **i. Jangan mengarang nama tabel atau kolom.** Rujukan hanya `docs/kontrak-data.md` dan Lampiran B di `docs/fase1/prompt-fase1-build.md`. Kalau tidak ada di sana: tandai PERLU DICEK, berhenti, dan tanyakan.
 

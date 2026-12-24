@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/ui/tema/zy_scroll_behavior.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/format/format_angka.dart';
@@ -158,7 +159,12 @@ void main() {
       final tepi = tester
           .getRect(find.byKey(ValueKey('gulir-teknikal-${s.kode}')))
           .right;
-      expect(tepi - kanan, closeTo(24, 1), reason: s.label);
+      // Halaman yang cukup panjang untuk digulir juga menyisihkan ruang bilah.
+      expect(
+        tepi - kanan,
+        anyOf(closeTo(24, 1), closeTo(24 + ZyScrollBehavior.ruang, 1)),
+        reason: s.label,
+      );
     }
     expect(tester.takeException(), isNull);
   });

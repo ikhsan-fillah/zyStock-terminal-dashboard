@@ -13,6 +13,7 @@ import '../../core/status/freshness_status.dart';
 import '../../data/models/fundamental_models.dart';
 import '../../ui/komponen/zy_kv_row.dart';
 import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import 'panel_status_fundamental.dart';
 
@@ -259,13 +260,17 @@ class PanelPemegang extends StatelessWidget {
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _baris(
+          // Lurus dengan daftar, yang selalu menyisihkan ruang bilah.
+          Padding(
+            padding: const EdgeInsets.only(right: ZyScrollBehavior.ruang),
+            child: _baris(
             warna: null,
             nama: 'Pemegang >1% · ${tampil.length}',
             persen: '%',
             saham: 'Jumlah saham (lembar)',
             mom: 'Δ MoM',
             gaya: ZyText.catatan,
+          ),
           ),
           SizedBox(
             height: tinggiDaftar,
@@ -276,7 +281,7 @@ class PanelPemegang extends StatelessWidget {
                       style: ZyText.catatan,
                     ),
                   )
-                : ListView.builder(
+                : RuangGulirTetap(child: ListView.builder(
                     key: const ValueKey('daftar-pemegang'),
                     itemCount: tampil.length,
                     itemExtent: 26,
@@ -291,7 +296,7 @@ class PanelPemegang extends StatelessWidget {
                         gaya: ZyText.isiTabelAngka,
                       );
                     },
-                  ),
+                  ),),
           ),
           const Text(
             'Δ MoM ditulis apa adanya dari sumber: satuan belum dipastikan.',

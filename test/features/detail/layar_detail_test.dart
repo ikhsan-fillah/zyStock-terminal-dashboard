@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/ui/tema/zy_scroll_behavior.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/idx/kode_saham.dart';
@@ -223,7 +224,9 @@ void main() {
       expect(_ukuran(tester, find.byType(PanelSwingRingkas)), Size(480, t));
       expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
           Size(420, t));
-      expect(_ukuran(tester, _panel('BERITA · BBCA')), Size(516, t));
+      // Kolom fleksibel: 516 dikurangi ruang bilah gulir halaman.
+      expect(_ukuran(tester, _panel('BERITA · BBCA')),
+          Size(516 - ZyScrollBehavior.ruang, t));
     });
 
     testWidgets('panel kalibrasi ML: di bawah riwayat prediksi, selebar kolom ML',
@@ -258,7 +261,8 @@ void main() {
         expect(tester.takeException(), isNull, reason: t);
       }
       // Kolom tengah tab Broker pada lebar minimum (diterima Ikhsan).
-      expect(_ukuran(tester, _panel('BROKER · NET PER HARI')).width, 264);
+      expect(_ukuran(tester, _panel('BROKER · NET PER HARI')).width,
+          264 - ZyScrollBehavior.ruang);
     });
 
     testWidgets('Bollinger tersedia di Detail, tidak di Orbit (Utama sementara)', (tester) async {
