@@ -7,6 +7,7 @@ import '../../core/status/freshness_status.dart';
 import '../../core/watchlist/riwayat.dart';
 import '../../core/watchlist/universe.dart';
 import '../../data/repositories/providers.dart';
+import '../../ui/komponen/penanda_jenuh.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_focusable.dart';
@@ -17,6 +18,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../../bersama/saham_terpilih.dart';
+import '../ihsg/data_pemindai.dart' show kondisiSahamProvider;
 import '../orbit/penanda_orbit.dart';
 import '../utama/data_utama.dart';
 import '../utama/ringkasan_harga.dart';
@@ -30,8 +32,10 @@ const double lebarWatchlistDetail = 256;
 
 // Kolom penanda Orbit (_kTanda) diambil dari kode dan grafik mini, supaya
 // lebar panel (256) dan kolom Tutup tidak berubah.
-const double _kKode = 34;
-const double _kSpark = 38;
+// JB16: kolom kode 42 (dari 34) untuk simbol jenuh bawah, grafik mini 30
+// (dari 38); kolom lain tidak bergeser.
+const double _kKode = 42;
+const double _kSpark = 30;
 const double _kTanda = 22;
 const double _kUbah = 66;
 const double _kB = 24;
@@ -319,6 +323,9 @@ class BarisWatchlistDetail extends ConsumerWidget {
         ? semua.sublist(semua.length - 20)
         : semua;
     final nama = labelKode(kode);
+    // JB16: dari data server; tanpa kondisi atau tanpa data dibiarkan kosong
+    // (penanda, bukan nilai).
+    final kondisi = ref.watch(kondisiSahamProvider(kode));
     final harga = backfill
         ? 'riwayat belum cukup, backfill'
         : ringkasan == null
@@ -330,6 +337,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
       radius: 3,
       semanticLabel:
           '$nama, $harga${baris.adaB ? ', ikut koleksi broker' : ''}'
+          '${kondisi == null ? '' : ', jenuh bawah ${kondisi.kata}'}'
           '${terpilih ? ', terpilih' : ''}',
       onTap: () => ref.read(sahamTerpilihProvider.notifier).pilih(kode),
       builder: (context, hover, fokus) => Container(
@@ -343,24 +351,39 @@ class BarisWatchlistDetail extends ConsumerWidget {
         child: Row(
           children: [
             SizedBox(
+              key: ValueKey('kode-$kode'),
               width: _kKode,
-              child: Text(
-                nama,
-                maxLines: 1,
-                style: ZyText.isiTabelAngka.copyWith(
-                  fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
-                ),
+              child: Row(
+                children: [
+                  Text(
+                    nama,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: ZyText.isiTabelAngka.copyWith(
+                      fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                  if (kondisi != null) ...[
+                    const SizedBox(width: 2),
+                    // Kode tidak boleh terpotong: simbol yang mengecil.
+                    Flexible(child: ZyPas(child: PenandaJenuh(kondisi))),
+                  ],
+                ],
               ),
             ),
             SizedBox(
+              key: ValueKey('grafik-$kode'),
               width: _kSpark,
               child: backfill
-                  ? Text(
-                      'backfill',
-                      maxLines: 1,
-                      style: ZyText.catatan.copyWith(
-                        color: ZyColors.warn,
-                        fontWeight: FontWeight.w600,
+                  ? ZyPas(
+                      child: Text(
+                        'backfill',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: ZyText.catatan.copyWith(
+                          color: ZyColors.warn,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     )
                   : penutupan.length >= 2
@@ -373,6 +396,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
             ),
             PenandaOrbitRingkas(kode: kode, lebar: _kTanda),
             Expanded(
+              key: ValueKey('tutup-$kode'),
               child: ZyPas(
                 rata: Alignment.centerRight,
                 child: Text(

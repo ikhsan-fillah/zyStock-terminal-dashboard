@@ -4,6 +4,7 @@
 /// mengurutkan, dan menampilkan.
 library;
 
+import '../../data/models/kondisi_jenuh_harian.dart';
 import '../broker/kategori_broker.dart';
 import '../broker/perhatian.dart';
 import 'sinyal.dart';
@@ -24,6 +25,7 @@ class BarisPemindai {
     this.kategori,
     this.sinyal,
     this.alasanServer,
+    this.jenuh,
   });
 
   /// Kode saham.
@@ -84,6 +86,11 @@ class BarisPemindai {
 
   /// Apakah masuk Perhatian.
   bool get perhatian => alasan.isNotEmpty;
+
+  /// Kondisi jenuh bawah dari server, hanya bila tanggalnya sama dengan
+  /// [tanggal] dan terhitung (JB17). Null = belum dihitung, ditulis "-";
+  /// ada tetapi tanpa kondisi = tidak ada kondisi.
+  final KondisiJenuhHarian? jenuh;
 }
 
 /// Filter Pemindai (chip).
@@ -93,6 +100,9 @@ enum FilterPemindai {
 
   /// Ber-B.
   b('B'),
+
+  /// JB18. Dalam kondisi jenuh bawah (Pantau, Berbalik, atau Batal).
+  jenuh('Jenuh bawah'),
 
   /// Masuk Perhatian.
   perhatian('Perhatian'),
@@ -121,6 +131,7 @@ enum FilterPemindai {
     return switch (this) {
       FilterPemindai.semua => true,
       FilterPemindai.b => b.adaB,
+      FilterPemindai.jenuh => b.jenuh?.kondisi != null,
       FilterPemindai.perhatian => b.perhatian,
       FilterPemindai.bigAkum => ada(JenisAlasan.big, ArahKategori.akumulasi),
       FilterPemindai.bigDist => ada(JenisAlasan.big, ArahKategori.distribusi),

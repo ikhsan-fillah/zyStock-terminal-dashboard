@@ -4,7 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/chart/zoom_chart.dart' show zoomIhsg;
 import '../../core/idx/kode_saham.dart';
 import '../../core/format/format_angka.dart';
+import '../../core/pemindai/daftar_jenuh.dart';
+import '../../core/pemindai/jenuh_bawah.dart';
+import '../../core/pemindai/pemindai.dart';
 import '../../core/teknikal/tren_pasar.dart';
+import '../../ui/komponen/penanda_jenuh.dart';
+import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
@@ -98,11 +103,7 @@ class LayarIhsg extends ConsumerWidget {
           _Baris(
             tinggi: UkuranIhsg.tinggiBarisB,
             bobot: UkuranIhsg.bobotBarisB,
-            anak: [
-              PanelPetaPanas(),
-              PanelKondisiPasar(),
-              PanelStatusData(),
-            ],
+            anak: [PanelPetaPanas(), PanelKondisiPasar(), PanelStatusData()],
           ),
           SizedBox(height: UkuranIhsg.jarak),
           _Baris(
@@ -184,25 +185,95 @@ class StripHariIni extends ConsumerWidget {
             padding: EdgeInsets.only(right: 16),
             child: Text('HARI INI', style: ZyText.panelJudul),
           ),
-          _Butir(
-            judul: 'Tren IHSG',
-            nilai: tren == null ? teksKosong : '${tren.simbol} ${tren.label}',
+          // JB19: strip tidak boleh overflow; bila sempit, isinya mengecil.
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Butir(
+                    judul: 'Tren IHSG',
+                    nilai: tren == null
+                        ? teksKosong
+                        : '${tren.simbol} ${tren.label}',
+                  ),
+                  _Butir(
+                    judul: 'Stoch RSI %K',
+                    nilai: k == null
+                        ? teksKosong
+                        : '${formatDesimal(k, 1)} · ${zona!.kata}',
+                  ),
+                  _Butir(judul: 'Naik / turun / tetap', nilai: teksArah),
+                  _Butir(judul: 'Perlu perhatian', nilai: teksPerhatian),
+                  _ButirJenuh(ringkas: ringkasJenuh(daftar ?? const [])),
+                ],
+              ),
+            ),
           ),
-          _Butir(
-            judul: 'Stoch RSI %K',
-            nilai: k == null
-                ? teksKosong
-                : '${formatDesimal(k, 1)} · ${zona!.kata}',
-          ),
-          _Butir(judul: 'Naik / turun / tetap', nilai: teksArah),
-          _Butir(judul: 'Perlu perhatian', nilai: teksPerhatian),
-          const Spacer(),
           if (daftar == null || daftar.isEmpty)
             const ZyTag(
               ZyTagVarian.info,
               label: 'DAFTAR SAHAM MENUNGGU DATA HARIAN (K3)',
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// JB19. "Jenuh bawah" dengan jumlah yang selalu berkata (di strip ini "◆ n"
+/// juga berarti "tetap"). Klik mengaktifkan filter Pemindai dan mengosongkan
+/// pencarian. Tanpa data: "-".
+class _ButirJenuh extends ConsumerWidget {
+  const _ButirJenuh({required this.ringkas});
+
+  final RingkasJenuh ringkas;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final butir = [
+      (KondisiJenuh.berbalik, ringkas.berbalik),
+      (KondisiJenuh.pantau, ringkas.pantau),
+      (KondisiJenuh.batal, ringkas.batal),
+    ];
+    final ucap = ringkas.ada
+        ? [for (final (k, n) in butir) '$n ${k.kata.toLowerCase()}'].join(', ')
+        : teksKosong;
+    return ZyFocusable(
+      key: const ValueKey('strip-jenuh'),
+      radius: 3,
+      semanticLabel: 'Jenuh bawah: $ucap. Buka daftarnya di Pemindai saham',
+      onTap: () {
+        ref.read(filterPemindaiProvider.notifier).pilih(FilterPemindai.jenuh);
+        ref.read(cariKodeProvider.notifier).isi('');
+      },
+      builder: (context, hover, fokus) => Container(
+        height: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        decoration: BoxDecoration(
+          color: hover ? ZyColors.rowSel : null,
+          border: Border.all(color: ZyColors.lineControl),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Jenuh bawah', style: ZyText.catatan),
+            if (!ringkas.ada) ...const [
+              SizedBox(width: 9),
+              Text(teksKosong, style: ZyText.isiTabelAngka),
+            ] else
+              for (final (k, n) in butir) ...[
+                const SizedBox(width: 9),
+                Text(
+                  '${k.simbol} ${formatInt(n)} ${k.kata.toLowerCase()}',
+                  style: ZyText.isiTabelAngka.copyWith(color: k.warna),
+                ),
+              ],
+          ],
+        ),
       ),
     );
   }

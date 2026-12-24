@@ -199,6 +199,28 @@ Diterapkan 23 Des 2026 dengan izin Ikhsan. Berkas: `zyStock-machine-learning/sql
 - `persen` dibanding closing hari level tersentuh. `rasio_volume` dibanding rata-rata 20 bar sebelum hari itu; null = tidak bisa dihitung, tampil "-".
 - `swing_status.status` tidak berubah, jadi angka jurnal tetap memakai level yang tersentuh lebih dulu.
 
+## 15. `kondisi_jenuh_harian` (kondisi jenuh bawah, baca-saja) - USULAN, BELUM DITERAPKAN
+
+Sumber: `025_kondisi_jenuh_harian.sql` (draf di `docs/2026-12-24/jenuh-bawah-broker/sql/`). Tabelnya belum ada di Supabase. Bukan sinyal beli.
+
+Satu baris per saham watchlist aktif, ditimpa tiap hari kerja. Kolom yang dibaca app:
+
+| Kolom | Tipe | Catatan |
+|---|---|---|
+| `kode` | text, PK | 4 huruf besar. |
+| `tanggal` | date | Tanggal bar terakhir yang dihitung. |
+| `terhitung` | boolean | `false` = riwayat kurang dari 286 bar atau ada lonjakan harga tidak wajar. |
+| `kondisi` | text | `pantau`, `berbalik`, `batal`, atau null (tidak ada kondisi). |
+| `mulai` | date | Tanggal Pantau terakhir, Berbalik, atau Batal. |
+| `umur_bar` | smallint | Bar sejak `mulai`; 0 = bar terakhir. |
+| `support` | numeric | Support terkunci. |
+| `s_momentum`, `s_harga`, `s_volume` | boolean | Tiga syarat berbalik; dibekukan pada hari berbalik. |
+| `nilai_rata20` | numeric | Rata-rata tutup x volume (rupiah) 20 bar. |
+
+Kolom `jumlah_bar` dan `dihitung_pada` tidak dibaca. RLS: `authenticated` hanya `select`.
+
+Aturan pakai (JB17): baris dipakai hanya bila `terhitung` dan `tanggal` sama dengan tanggal saham itu di `v_orbit_harian`; selain itu "belum dihitung" ("-"), bukan "tidak ada kondisi". Tabel belum ada = daftar kosong. Galat baca tidak menggagalkan Pemindai.
+
 ## Hal yang belum diputuskan
 
 - Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.

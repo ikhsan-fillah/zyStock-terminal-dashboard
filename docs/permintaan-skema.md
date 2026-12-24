@@ -191,3 +191,12 @@ Berkas: `zyStock-machine-learning/sql/024_swing_keputusan.sql`. Permintaan Ikhsa
 - Satu tabel baru `swing_keputusan` (baca milik sendiri), satu fungsi `evaluasi_swing_keputusan`, satu job pg_cron `swing-keputusan-harian` (21.32 WIB). Tidak mengubah `swing_status`, fungsinya, atau jadwalnya.
 - App menggabungkan label ke status lewat `swing_id`. Tabel belum ada = tanpa label, bukan galat.
 - Uji lokal: `zyStock-machine-learning/sql/uji/024_uji.sql` (23 kasus sintetis).
+
+## S. Kondisi jenuh bawah harian (24 Des 2026, USULAN, BELUM DITERAPKAN)
+
+Berkas: `docs/2026-12-24/jenuh-bawah-broker/sql/025_kondisi_jenuh_harian.sql` (draf; belum disalin ke `zyStock-machine-learning/sql/`, belum disetujui, jangan dijalankan).
+
+- Kebutuhan: chip dan tabel "Jenuh bawah" di Pemindai, strip "Hari ini", dan simbol di watchlist Detail (JB16 sampai JB19). App tidak menghitung seluruh saham sendiri (K3).
+- Satu tabel baru `kondisi_jenuh_harian` (RLS, `authenticated` hanya `select`), dua fungsi (`hitung_kondisi_jenuh`, `isi_kondisi_jenuh_harian`), satu job pg_cron `kondisi-jenuh-harian` (21.35 WIB hari kerja). Aditif; tidak mengubah tabel lama.
+- App hanya membaca. Selama tabel belum ada, jumlahnya tampil "-" tanpa pesan galat.
+- PERLU DICEK sebelum diterapkan: ingest harga hari itu selesai sebelum 21.35 WIB.

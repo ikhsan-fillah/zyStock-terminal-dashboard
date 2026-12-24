@@ -105,6 +105,7 @@ final List<ProviderOrFamily> _sumberHarianSaja = [
   fundamentalProvider,
   pasarGlobalProvider,
   barisPemindaiProvider,
+  kondisiJenuhProvider,
   barPemindaiProvider,
   sinyalPasarProvider,
   universeMentahProvider,

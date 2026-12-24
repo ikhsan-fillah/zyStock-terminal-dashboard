@@ -34,6 +34,9 @@ import 'harian_saham_repository.dart';
 import 'harian_saham_repository_contoh.dart';
 import 'harian_saham_repository_live.dart';
 import 'kategori_broker_repository.dart';
+import 'kondisi_jenuh_repository.dart';
+import 'kondisi_jenuh_repository_contoh.dart';
+import 'kondisi_jenuh_repository_live.dart';
 import 'orbit_repository.dart';
 import 'orbit_repository_contoh.dart';
 import 'orbit_repository_live.dart';
@@ -130,6 +133,17 @@ final harianSahamRepositoryProvider = Provider<HarianSahamRepository>((ref) {
     ModeData.sample => const HarianSahamRepositoryContoh(),
     ModeData.live ||
     null => HarianSahamRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori kondisi jenuh bawah semua saham (JB17) sesuai mode. Sample
+/// menghitungnya dari bar contoh.
+final kondisiJenuhRepositoryProvider = Provider<KondisiJenuhRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const KondisiJenuhRepositoryContoh(),
+    ModeData.live ||
+    null => KondisiJenuhRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
