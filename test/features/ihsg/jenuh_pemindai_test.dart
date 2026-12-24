@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/bersama/jam.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/pemindai/jenuh_bawah.dart';
 import 'package:zystock/core/pemindai/pemindai.dart';
@@ -97,6 +98,7 @@ Future<ProviderContainer> _buka(
   List<BarisPemindai>? harian,
   KondisiJenuhRepository? kondisi,
   Size ukuran = const Size(1440, 900),
+  DateTime? sekarang,
 }) async {
   tester.view.physicalSize = ukuran;
   tester.view.devicePixelRatio = 1;
@@ -112,6 +114,10 @@ Future<ProviderContainer> _buka(
           ),
         ),
         hargaRepositoryProvider.overrideWithValue(const HargaTiruan()),
+        // Rabu 23 Des 2026 22.00 WIB, supaya basi tidak bergantung jam laptop.
+        sumberJamProvider.overrideWithValue(
+          () => sekarang ?? DateTime.utc(2026, 12, 23, 15),
+        ),
         harianSahamRepositoryProvider.overrideWithValue(
           _Harian(harian ?? _harian),
         ),
@@ -359,6 +365,17 @@ void main() {
     expect(_dalamPanel(find.text('◔ BASI')), findsOneWidget);
     expect(find.textContaining('Data per 2 Jan'), findsWidgets);
     expect(_urutan(tester), ['AAAA']);
+  });
+
+  testWidgets('ingest tertinggal: BASI dan "Sejak" menulis tanggalnya', (
+    tester,
+  ) async {
+    // Senin 28 Des 22.00 WIB, data masih 23 Des. (24 dan 25 Des libur bursa.)
+    await _buka(tester, sekarang: DateTime.utc(2026, 12, 28, 15));
+    await _klikChip(tester);
+    expect(_dalamPanel(find.text('◔ BASI')), findsOneWidget);
+    expect(_dalamPanel(find.text('Hari ini')), findsNothing);
+    expect(_dalamPanel(find.text('23 Des')), findsWidgets);
   });
 
   testWidgets('pada filter lain simbol tampil di samping kode', (tester) async {

@@ -69,16 +69,33 @@ String artiKondisiJenuh(KondisiJenuh? k) => switch (k) {
 
 /// JB12. "mulai hari ini" / "hari ke-n dari 5" / "sejak n hari bursa lalu".
 /// Saat [basi], "hari ini" diganti tanggalnya. Kosong bila tanpa kondisi.
-String teksSejakJenuh(HariJenuh h, {required bool basi}) {
+/// [diperbarui]: Pantau yang syaratnya terpenuhi lagi (JB6), supaya tidak
+/// terbaca seolah baru mulai, karena chart dan riwayat menunjuk hari
+/// pertamanya. USULAN.
+String teksSejakJenuh(
+  HariJenuh h, {
+  required bool basi,
+  bool diperbarui = false,
+}) {
   final k = h.kondisi;
   if (k == null) return '';
   final umur = h.umurBar ?? 0;
   if (umur == 0) {
-    return basi ? 'mulai ${formatTanggal(h.mulai)}' : 'mulai hari ini';
+    final awalan = diperbarui ? 'diperbarui' : 'mulai';
+    return '$awalan ${basi ? formatTanggal(h.mulai) : 'hari ini'}';
   }
   return k == KondisiJenuh.pantau
       ? 'hari ke-$umur dari $masaPantau'
       : 'sejak $umur hari bursa lalu';
+}
+
+/// Apakah Pantau pada bar terakhir adalah pembaruan Pantau yang sudah ada.
+bool pantauDiperbarui(HasilJenuh hasil) {
+  final hari = hasil.hari;
+  return hari.length > 1 &&
+      hari.last.kondisi == KondisiJenuh.pantau &&
+      hari.last.umurBar == 0 &&
+      hari[hari.length - 2].kondisi == KondisiJenuh.pantau;
 }
 
 /// Satu baris syarat.

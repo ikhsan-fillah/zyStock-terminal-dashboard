@@ -68,6 +68,20 @@ void main() {
       expect(s(KondisiJenuh.pantau, 5), 'hari ke-5 dari 5');
     });
 
+    test('Pantau diperbarui', () {
+      final h = _hari(10, KondisiJenuh.pantau, umur: 0);
+      expect(
+        teksSejakJenuh(h, basi: false, diperbarui: true),
+        'diperbarui hari ini',
+      );
+      final dulu = _hari(9, KondisiJenuh.pantau, umur: 0);
+      expect(pantauDiperbarui(_hasil([dulu, h])), isTrue);
+      expect(pantauDiperbarui(_hasil([_hari(9, null), h])), isFalse);
+      expect(pantauDiperbarui(_hasil([h])), isFalse);
+      final lama = _hari(10, KondisiJenuh.pantau, umur: 2);
+      expect(pantauDiperbarui(_hasil([dulu, lama])), isFalse);
+    });
+
     test('Berbalik dan Batal', () {
       expect(s(KondisiJenuh.berbalik, 0), 'mulai hari ini');
       expect(s(KondisiJenuh.berbalik, 3), 'sejak 3 hari bursa lalu');

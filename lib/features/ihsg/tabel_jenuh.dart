@@ -6,8 +6,11 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/daftar_jenuh.dart';
 import '../../core/pemindai/jenuh_bawah.dart';
 import '../../core/pemindai/pemindai.dart';
+import '../../bersama/jam.dart';
+import '../../core/berita/hari_bursa.dart';
 import '../../core/status/freshness_status.dart';
-import '../../core/status/sumber_status.dart' show tanggalSingkat;
+import '../../core/status/sumber_status.dart'
+    show hariBursaSeharusnya, tanggalSingkat;
 import '../../ui/komponen/penanda_jenuh.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../ui/komponen/zy_focusable.dart';
@@ -17,7 +20,6 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/data_chart.dart';
-import '../utama/data_utama.dart' show tanggalAcuanProvider;
 import 'data_pemindai.dart';
 import 'panel_pemindai.dart';
 
@@ -70,6 +72,7 @@ class TabelJenuh extends ConsumerWidget {
     final urutan = ref.watch(urutanJenuhProvider);
     final ringkas = ringkasJenuh(semua);
     final tampil = urutJenuh(semua, cari: cari, urutan: urutan);
+    final acuan = hariBursaSeharusnya(ref.watch(waktuSekarangProvider));
     const tinggi = PanelPemindai.barisTerlihat * PanelPemindai.tinggiBaris;
 
     final Widget isi;
@@ -112,7 +115,8 @@ class TabelJenuh extends ConsumerWidget {
                     child: ListView.builder(
                       itemCount: tampil.length,
                       itemExtent: PanelPemindai.tinggiBaris,
-                      itemBuilder: (_, i) => _BarisJenuh(baris: tampil[i]),
+                      itemBuilder: (_, i) =>
+                          _BarisJenuh(baris: tampil[i], acuan: acuan),
                     ),
                   ),
           ),
@@ -147,7 +151,9 @@ class _Keterangan extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ihsg = ref.watch(dataChartProvider(kodeIhsgYahoo)).value?.bar;
-    final acuan = ref.watch(tanggalAcuanProvider);
+    // Acuan yang sama dengan tab Detail: hari bursa yang seharusnya, bukan
+    // tanggal IHSG, supaya ingest yang gagal tetap terbaca basi. USULAN.
+    final acuan = hariBursaSeharusnya(ref.watch(waktuSekarangProvider));
     final status = statusJenuh(semua, acuan: acuan);
     final tanggal = tanggalJenuh(semua);
     // Kosong dan gagal sudah bertag di keadaan kosongnya.
@@ -265,9 +271,12 @@ class _Judul extends StatelessWidget {
 }
 
 class _BarisJenuh extends StatelessWidget {
-  const _BarisJenuh({required this.baris});
+  const _BarisJenuh({required this.baris, required this.acuan});
 
   final BarisPemindai baris;
+
+  /// Hari bursa yang seharusnya sudah ada datanya.
+  final DateTime acuan;
 
   static Widget _teks(String teks, {Color? warna, bool kanan = false}) => Text(
     teks,
@@ -294,6 +303,9 @@ class _BarisJenuh extends StatelessWidget {
       case KolomJenuh.sejak:
         return _teks(switch (j.umurBar) {
           null => teksKosong,
+          // Data basi: tanggalnya, bukan "Hari ini". USULAN.
+          0 when j.tanggal != null && selisihHariBursa(j.tanggal!, acuan) > 0 =>
+            tanggalSingkat(j.tanggal!),
           0 => 'Hari ini',
           final n => '${formatInt(n)} hari lalu',
         });

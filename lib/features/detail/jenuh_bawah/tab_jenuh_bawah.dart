@@ -158,6 +158,7 @@ class _IsiTab extends ConsumerWidget {
           kode: kode,
           hari: h,
           basi: basi,
+          diperbarui: pantauDiperbarui(hasil),
           ihsg: ihsg,
           aksi: Row(
             mainAxisSize: MainAxisSize.min,
@@ -186,6 +187,7 @@ class _PanelKondisi extends StatelessWidget {
     required this.kode,
     required this.hari,
     required this.basi,
+    required this.diperbarui,
     required this.ihsg,
     required this.aksi,
   });
@@ -193,6 +195,7 @@ class _PanelKondisi extends StatelessWidget {
   final String kode;
   final HariJenuh hari;
   final bool basi;
+  final bool diperbarui;
   final List<BarisIhsgJenuh> ihsg;
   final Widget aksi;
 
@@ -233,7 +236,11 @@ class _PanelKondisi extends StatelessWidget {
                     ),
                     if (k != null)
                       Text(
-                        teksSejakJenuh(hari, basi: basi),
+                        teksSejakJenuh(
+                          hari,
+                          basi: basi,
+                          diperbarui: diperbarui,
+                        ),
                         style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
                       ),
                   ],
