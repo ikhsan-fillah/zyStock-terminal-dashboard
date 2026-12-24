@@ -42,8 +42,12 @@ class PanelChart extends ConsumerWidget {
     this.pengaturanZoom = zoomDetail,
     this.denganSrFibo = true,
     this.denganMacd = true,
+    this.aksi,
     super.key,
   });
+
+  /// Tombol di kanan kepala panel (Detail: "Tanya").
+  final Widget? aksi;
 
   /// Kode tetap (tab IHSG: `^JKSE`). Null = saham terpilih.
   final String? kodeTetap;
@@ -84,6 +88,7 @@ class PanelChart extends ConsumerWidget {
 
     return ZyPanel(
       judul: 'Chart · $nama',
+      aksi: aksi,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

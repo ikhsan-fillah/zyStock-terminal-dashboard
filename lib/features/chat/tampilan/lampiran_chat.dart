@@ -205,7 +205,9 @@ class LampiranChat extends ConsumerWidget {
                         ),
                       ),
                       _Centang(
-                        label: 'Sertakan data ${labelKodeChat(kode)}',
+                        label: kode == kodeChatUmum
+                            ? 'Sertakan data zyStock'
+                            : 'Sertakan data ${labelKodeChat(kode)}',
                         dicentang: gambar.sertakanData,
                         onTap: () => notifier.alihSertakanData(kode),
                       ),

@@ -1,4 +1,4 @@
-// Tombol "Tanya" di kepala panel (tahap D5), di app utuh mode sample.
+// Tombol "Tanya" di kepala panel (tahap D5, dipindah 24 Des), app mode sample.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,17 +8,19 @@ import 'package:zystock/core/chat/panel_chat.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/chat/providers_chat.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/detail/panel_teknikal_detail.dart';
 import 'package:zystock/features/detail/tab_detail.dart';
 import 'package:zystock/features/shell/router.dart';
 import 'package:zystock/features/shell/rute.dart';
 import 'package:zystock/features/chat/tampilan/tombol_tanya.dart';
+import 'package:zystock/features/utama/panel_chart.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
 
 import '../../shell/fake_harga.dart';
 
 Finder _tanya(PanelChat panel) =>
     find.byKey(Key('tanya-${panel.name}'), skipOffstage: false);
+
+final _tanyaSaham = find.byKey(const Key('tanya-saham'), skipOffstage: false);
 
 Future<ProviderContainer> _buka(
   WidgetTester tester,
@@ -88,33 +90,45 @@ void main() {
   });
 
   for (final ukuran in const [Size(1440, 900), Size(1280, 720)]) {
-    testWidgets('Detail ${ukuran.width.toInt()}: Teknikal, Broker summary, dan '
-        'Skor ML punya "Tanya" tanpa overflow', (tester) async {
+    testWidgets('Detail ${ukuran.width.toInt()}: satu "Tanya" di kepala panel '
+        'Chart, tanpa overflow', (tester) async {
       final wadah = await _buka(tester, rutDetail, ukuran: ukuran);
-      expect(_tanya(PanelChat.teknikal), findsOneWidget);
-      expect(_tanya(PanelChat.broker), findsOneWidget);
+      expect(_tanyaSaham, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(PanelChart), matching: _tanyaSaham),
+        findsOneWidget,
+      );
+      for (final p in PanelChat.values) {
+        expect(_tanya(p), findsNothing);
+      }
       wadah.read(tabDetailProvider.notifier).pilih(TabDetail.analisa);
       await tester.pumpAndSettle();
-      expect(_tanya(PanelChat.skorMl), findsOneWidget);
+      expect(_tanya(PanelChat.statusData), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('"Tanya" membuka chat saham itu dengan chip panel', (
-    tester,
-  ) async {
+  testWidgets('"Tanya" di Chart membuka chat saham itu', (tester) async {
     await _buka(tester, rutDetail);
-    await _ketuk(tester, PanelChat.broker);
-    expect(find.text('Panel Broker summary'), findsOneWidget);
-    expect(find.text('Mau tanya apa soal panel ini?'), findsOneWidget);
+    await tester.tap(_tanyaSaham);
+    await tester.pumpAndSettle();
+    expect(find.text('Mau tanya apa soal BBCA?'), findsOneWidget);
     expect(find.text('Tanya tentang BBCA'), findsOneWidget);
+    expect(find.text('Data BBCA'), findsOneWidget);
+  });
+
+  testWidgets('tombol mengambang di Detail: chat umum', (tester) async {
+    await _buka(tester, rutDetail);
+    await tester.tap(find.byKey(const Key('tombol-chat')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tanya apa saja soal saham'), findsOneWidget);
+    expect(find.text('Data BBCA'), findsNothing);
   });
 
   testWidgets('IHSG: hanya Status data yang punya "Tanya"', (tester) async {
     await _buka(tester, rutIhsg);
     expect(_tanya(PanelChat.statusData), findsOneWidget);
-    expect(find.byType(PanelTeknikalDetail), findsOneWidget);
-    expect(_tanya(PanelChat.teknikal), findsNothing);
+    expect(_tanyaSaham, findsNothing);
     await _ketuk(tester, PanelChat.statusData);
     expect(find.text('Panel Status data hari ini'), findsOneWidget);
     expect(find.text('Tanya tentang IHSG'), findsOneWidget);

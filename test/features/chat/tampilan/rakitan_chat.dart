@@ -20,13 +20,14 @@ import 'package:zystock/data/chat/riwayat_chat.dart';
 import 'package:zystock/data/chat/riwayat_chat_memori.dart';
 import 'package:zystock/data/chat/olah_gambar_chat.dart';
 import 'package:zystock/data/chat/sumber_gambar_chat.dart';
+import 'package:zystock/data/models/watchlist_item.dart';
 import 'package:zystock/features/chat/chat_notifier.dart';
 import 'package:zystock/features/chat/isi_panel_chat.dart';
 import 'package:zystock/features/chat/konteks_chat.dart';
 import 'package:zystock/features/chat/tambahan_chat.dart';
 import 'package:zystock/features/chat/tampilan/keadaan_tampilan_chat.dart';
 import 'package:zystock/features/chat/tampilan/lapisan_chat.dart';
-import 'package:zystock/features/shell/rute.dart';
+import 'package:zystock/features/utama/data_utama.dart';
 import 'package:zystock/ui/tema/zy_theme.dart';
 
 /// Penjalan yang kejadiannya dikirim dari tes.
@@ -96,6 +97,9 @@ class RakitanChat {
 
   /// Data tambahan (CH8c) yang dikembalikan penyusun tiruan.
   List<TambahanChat> tambahan = const [];
+
+  /// Saham watchlist untuk pilihan di chat umum.
+  List<String> watchlist = const [];
   final RiwayatChatMemori riwayat;
   final List<LetakChat> tersimpan = [];
   var status = FreshnessStatus.segar;
@@ -123,7 +127,6 @@ class RakitanChat {
 
   Future<void> pasang(
     WidgetTester tester, {
-    String lokasi = rutDetail,
     String kode = 'BBCA',
     Size ukuran = const Size(1440, 900),
     bool tanpaGerak = false,
@@ -145,6 +148,12 @@ class RakitanChat {
           (t, k) async => tambahan,
         ),
         riwayatChatProvider.overrideWithValue(riwayat),
+        watchlistProvider.overrideWith(
+          (ref) async => [
+            for (var i = 0; i < watchlist.length; i++)
+              WatchlistItem(id: '$i', ticker: watchlist[i], isActive: true),
+          ],
+        ),
         teksSistemChatProvider.overrideWith((ref) async => 'sistem'),
         penyusunKonteksChatProvider.overrideWithValue((k) async => susun(k)),
         peringatanEnvTerlarangProvider.overrideWithValue(false),
@@ -171,7 +180,7 @@ class RakitanChat {
           debugShowCheckedModeBanner: false,
           home: MediaQuery(
             data: MediaQueryData(size: ukuran, disableAnimations: tanpaGerak),
-            child: Scaffold(body: LapisanChat(lokasi: lokasi)),
+            child: const Scaffold(body: LapisanChat()),
           ),
         ),
       ),
@@ -179,8 +188,18 @@ class RakitanChat {
     await tester.pumpAndSettle();
   }
 
-  Future<void> buka(WidgetTester tester) async {
+  /// Menekan tombol mengambang saja: chat umum (CH8).
+  Future<void> ketukTombol(WidgetTester tester) async {
     await tester.tap(tombolChat);
+    await tester.pumpAndSettle();
+  }
+
+  /// Membuka chat saham terpilih, seperti lewat tombol "Tanya".
+  Future<void> buka(WidgetTester tester) async {
+    await ketukTombol(tester);
+    wadah
+        .read(tampilanChatProvider.notifier)
+        .bahas(wadah.read(sahamTerpilihProvider));
     await tester.pumpAndSettle();
   }
 

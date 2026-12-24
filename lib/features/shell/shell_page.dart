@@ -107,7 +107,7 @@ class _ShellPageState extends State<ShellPage> {
                   ),
                 ),
                 // CH17: di luar gulir horizontal, jadi ikut tepi jendela.
-                Positioned.fill(child: LapisanChat(lokasi: widget.lokasi)),
+                const Positioned.fill(child: LapisanChat()),
               ],
             ),
           ),

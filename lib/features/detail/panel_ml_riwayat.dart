@@ -19,8 +19,6 @@ import '../utama/ml/panel_ml.dart';
 import '../utama/ml/tabel_riwayat.dart';
 import '../watchlist/belum_ada_riwayat.dart';
 import '../watchlist/data_watchlist.dart';
-import '../../core/chat/panel_chat.dart';
-import '../chat/tampilan/tombol_tanya.dart';
 
 /// Panel "ML · riwayat prediksi" (Detail, lebar 420): skor terbaru bersama
 /// base rate, tabel 6 baris terakhir (Tanggal, Skor / base, Arah, Hasil 10H;
@@ -84,12 +82,9 @@ class PanelMlRiwayat extends ConsumerWidget {
 
     return ZyPanel(
       judul: judul,
-      aksi: AksiDenganTanya(
-        PanelChat.skorMl,
-        aksi: status == null
-            ? null
-            : ZyStatusTag(status, label: 'PREDIKSI ${status.label}'),
-      ),
+      aksi: status == null
+          ? null
+          : ZyStatusTag(status, label: 'PREDIKSI ${status.label}'),
       child: kelompok.when(
         loading: () => const _Teks('Memuat model dan prediksi…'),
         error: (_, _) => const _Galat('Data ML gagal dibaca'),

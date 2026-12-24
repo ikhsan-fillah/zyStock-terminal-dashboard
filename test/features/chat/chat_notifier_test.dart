@@ -10,11 +10,13 @@ import 'package:zystock/core/chat/panel_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
 import 'package:zystock/core/chat/penjalan_chat.dart';
 import 'package:zystock/core/chat/penyusun_data_chat.dart';
+import 'package:zystock/core/chat/teks_tampilan_chat.dart';
 import 'package:zystock/core/swing/analisa_b/penyebab_gagal.dart';
 import 'package:zystock/data/analisa_b/providers_penjalan_claude.dart';
 import 'package:zystock/data/chat/providers_chat.dart';
 import 'package:zystock/data/chat/riwayat_chat_memori.dart';
 import 'package:zystock/features/chat/chat_notifier.dart';
+import 'package:zystock/features/chat/isi_panel_chat.dart';
 import 'package:zystock/features/chat/konteks_chat.dart';
 import 'package:zystock/features/chat/tambahan_chat.dart';
 
@@ -80,6 +82,7 @@ class _Rakitan {
         penjalanChatProvider.overrideWithValue(penjalan),
         riwayatChatProvider.overrideWithValue(riwayat),
         teksSistemChatProvider.overrideWith((ref) async => 'sistem'),
+        isiPanelChatProvider.overrideWithValue((p) async => null),
         penyusunKonteksChatProvider.overrideWithValue(
           (kode) async => data.susun(kode),
         ),
@@ -124,6 +127,23 @@ class _Rakitan {
 
 void main() {
   final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+
+  group('chat umum (CH8c)', () {
+    test('tidak membawa data saham mana pun, hanya data tambahan', () async {
+      final r = _Rakitan();
+      await r.tanya('Apa itu RSI?', 'Indikator 7.', kode: kodeChatUmum);
+      final p = r.penjalan.permintaan.single;
+      expect(p.teks, isNot(contains('harga 8.000')));
+      expect(p.teks, endsWith('Apa itu RSI?'));
+      final chat = r.chat(kodeChatUmum);
+      expect(chat.pesan.map((m) => m.jenis), [
+        JenisPesanChat.pengguna,
+        JenisPesanChat.claude,
+      ]);
+      expect(chat.pesan.last.tanggalAcuan, isNull);
+      expect(r.dimintaTambahan.single, ('Apa itu RSI?', kodeChatUmum));
+    });
+  });
 
   group('data tambahan (CH8c)', () {
     const mmix = TambahanChat(
@@ -252,16 +272,22 @@ void main() {
 
   test('dari tombol Tanya: nama panel ikut di pesan dan tersimpan', () async {
     final r = _Rakitan();
-    final selesai = r.notifier.kirim('BBCA', 'apa?', panel: PanelChat.broker);
+    final selesai = r.notifier.kirim(
+      'BBCA',
+      'apa?',
+      panel: PanelChat.statusData,
+    );
     await pumpEventQueue();
     final p = r.penjalan.permintaan.single;
     expect(
       p.teks,
-      endsWith('Pertanyaan tentang panel: Broker summary\n\nPertanyaan:\napa?'),
+      endsWith(
+        'Pertanyaan tentang panel: Status data hari ini\n\nPertanyaan:\napa?',
+      ),
     );
     await r.penjalan.kirim(ChatSelesai('ok', idSesi: p.idSesi));
     await selesai;
-    expect(r.chat('BBCA').pesan.first.panel, 'Broker summary');
+    expect(r.chat('BBCA').pesan.first.panel, 'Status data hari ini');
   });
 
   test('dibuang selagi menjawab: proses dihentikan tanpa galat', () async {

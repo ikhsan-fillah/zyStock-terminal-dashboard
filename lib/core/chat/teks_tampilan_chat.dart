@@ -7,8 +7,13 @@ import '../idx/kode_saham.dart';
 import '../status/freshness_status.dart';
 import 'model_chat.dart';
 
+/// CH8 (PUTUSAN Ikhsan 24 Des 2026): subjek chat yang tidak terikat saham,
+/// dibuka tombol mengambang. Bukan kode saham, jadi tidak bisa bertabrakan.
+const String kodeChatUmum = '*';
+
 /// Kode yang ditulis di layar; indeks ditulis "IHSG".
-String labelKodeChat(String kode) => isIndeks(kode) ? 'IHSG' : kode;
+String labelKodeChat(String kode) =>
+    kode == kodeChatUmum ? 'Umum' : (isIndeks(kode) ? 'IHSG' : kode);
 
 /// Status baris "Data BBCA" (aturan e). Sumber yang sengaja dimatikan
 /// (berita) tidak menurunkan status. Urutan prioritasnya USULAN.
@@ -133,7 +138,13 @@ String rincianRiwayat(Chat chat) {
 
 /// Tiga pertanyaan contoh di chat yang masih kosong (artboard 8). USULAN:
 /// pertanyaan IHSG kedua tidak mengandaikan arahnya turun seperti di artboard.
-List<String> saranChat(String kode) => isIndeks(kode)
+List<String> saranChat(String kode) => kode == kodeChatUmum
+    ? const [
+        'IHSG hari ini gimana?',
+        'Saham apa di watchlist yang menarik?',
+        'Apa itu RSI?',
+      ]
+    : isIndeks(kode)
     ? const [
         'Ringkas kondisi pasar hari ini',
         'Apa yang menggerakkan IHSG hari ini?',

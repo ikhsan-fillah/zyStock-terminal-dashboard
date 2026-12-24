@@ -10,6 +10,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../utama/data_utama.dart';
+
+import '../../../data/models/watchlist_item.dart';
+
+import '../../../core/idx/kode_saham.dart';
+
+import '../../../bersama/saham_terpilih.dart';
+
 import '../../../core/chat/format_jawaban.dart';
 import '../../../core/chat/model_chat.dart';
 import '../../../core/chat/panel_chat.dart';
@@ -143,7 +151,7 @@ class _DaftarPesanChatState extends ConsumerState<DaftarPesanChat> {
                 : null,
           ),
         },
-      if (menunggu) _Menunggu('Membaca data ${labelKodeChat(widget.kode)}…'),
+      if (menunggu) _Menunggu(_teksMenunggu(widget.kode)),
       if (mati)
         _KotakGagal(
           judul: PenyebabGagal.tidakada.judul,
@@ -193,6 +201,7 @@ class _ChatKosong extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final umum = kode == kodeChatUmum;
     final label = labelKodeChat(kode);
     final sibuk = ref.watch(chatProvider.select((k) => k.kodeMenjawab != null));
     final PanelChat? panel = ref.watch(
@@ -213,7 +222,8 @@ class _ChatKosong extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Mau tanya apa soal ${panel == null ? label : 'panel ini'}?',
+          'Mau tanya apa soal '
+          '${umum ? 'saham' : (panel == null ? label : 'panel ini')}?',
           style: ZyText.judulIsi.copyWith(
             fontSize: 16,
             fontWeight: FontWeight.w500,
@@ -221,12 +231,18 @@ class _ChatKosong extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'Pertanyaanmu dan data $label di atas dikirim ke Claude memakai '
-          'langgananmu. Sebut kode saham lain, atau tanya soal watchlist dan '
-          'fundamental, datanya ikut dikirim. Claude hanya bisa menjawab, '
-          'tidak bisa mengubah apa pun.',
+          umum
+              ? 'Chat ini tidak terikat ke saham mana pun. Sebut kodenya, '
+                    'atau pilih di bawah. Pertanyaanmu dan data yang cocok '
+                    'dengannya dikirim ke Claude memakai langgananmu. Claude '
+                    'hanya bisa menjawab, tidak bisa mengubah apa pun.'
+              : 'Pertanyaanmu dan data $label di atas dikirim ke Claude '
+                    'memakai langgananmu. Sebut kode saham lain, atau tanya '
+                    'soal watchlist dan fundamental, datanya ikut dikirim. '
+                    'Claude hanya bisa menjawab, tidak bisa mengubah apa pun.',
           style: _kecil,
         ),
+        if (umum) const _PilihSaham(),
         const SizedBox(height: 6),
         for (final saran in panel?.saran(kode) ?? saranChat(kode))
           Padding(
@@ -252,6 +268,59 @@ class _ChatKosong extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+String _teksMenunggu(String kode) => kode == kodeChatUmum
+    ? 'Menyiapkan jawaban…'
+    : 'Membaca data ${labelKodeChat(kode)}…';
+
+/// USULAN: paling banyak pilihan saham di chat umum.
+const int _maksPilihan = 8;
+
+/// CH8: pilihan saham di chat umum: IHSG, saham di layar, lalu watchlist.
+class _PilihSaham extends ConsumerWidget {
+  const _PilihSaham();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terpilih = ref.watch(sahamTerpilihProvider);
+    final watchlist = ref.watch(watchlistProvider).value;
+    final pilihan = <String>{
+      kodeIhsgYahoo,
+      terpilih,
+      for (final w in watchlist ?? const <WatchlistItem>[])
+        if (w.aktif) w.ticker,
+    }.take(_maksPilihan);
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final kode in pilihan)
+            ZyFocusable(
+              key: Key('pilih-$kode'),
+              semanticLabel: 'Bahas ${labelKodeChat(kode)}',
+              onTap: () => ref.read(tampilanChatProvider.notifier).bahas(kode),
+              builder: (context, hover, fokus) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: hover
+                      ? ZyColors.chatSorotBaris
+                      : ZyColors.chatSaranLatar,
+                  border: Border.all(color: ZyColors.chatSaranGaris),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: Text(
+                  labelKodeChat(kode),
+                  style: ZyText.isiTabelAngka.copyWith(color: ZyColors.accent),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -411,9 +480,7 @@ class _Jawaban extends StatelessWidget {
           _blok(blok),
         if (berjalan)
           _Menunggu(
-            pesan.teks.isEmpty
-                ? 'Membaca data ${labelKodeChat(kode)}…'
-                : 'Menulis jawaban…',
+            pesan.teks.isEmpty ? _teksMenunggu(kode) : 'Menulis jawaban…',
           ),
         if (pesan.status == StatusPesanChat.dihentikan)
           Text(

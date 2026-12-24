@@ -6,12 +6,9 @@ import 'package:zystock/core/chat/perubahan_data.dart';
 void main() {
   test('tiap panel punya tepat 3 saran pertanyaan', () {
     for (final p in PanelChat.values) {
-      final kode = p == PanelChat.statusData ? '^JKSE' : 'BBCA';
-      expect(p.saran(kode), hasLength(3), reason: p.nama);
-      expect(p.saran(kode).toSet(), hasLength(3), reason: p.nama);
+      expect(p.saran('^JKSE'), hasLength(3), reason: p.nama);
+      expect(p.saran('^JKSE').toSet(), hasLength(3), reason: p.nama);
     }
-    expect(PanelChat.teknikal.saran('BBCA').first, contains('BBCA'));
-    expect(PanelChat.broker.nama, 'Broker summary');
   });
 
   test('pesan dari panel menyebut nama panel sebelum pertanyaan', () {

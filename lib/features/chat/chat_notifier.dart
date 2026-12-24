@@ -22,6 +22,7 @@ import '../../core/chat/pembaca_stream.dart';
 import '../../core/chat/penjalan_chat.dart';
 import '../../core/chat/penyusun_data_chat.dart';
 import '../../core/chat/perubahan_data.dart';
+import '../../core/chat/teks_tampilan_chat.dart';
 import '../../core/chat/uuid.dart';
 import '../../core/swing/analisa_b/penyebab_gagal.dart';
 import '../../data/analisa_b/providers_penjalan_claude.dart';
@@ -388,12 +389,15 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     }
     // CH12: bersama gambar, data saham hanya ikut bila dicentang.
     final tanpaData = gambar != null && !gambar.sertakanData;
-    final KonteksChat konteks;
+    // CH8c: chat umum tidak punya saham sendiri, hanya data tambahan.
+    final KonteksChat? konteks;
     final String sistem;
     String? isiPanel;
     var tambahan = const <TambahanChat>[];
     try {
-      konteks = await ref.read(penyusunKonteksChatProvider)(chat.kode);
+      konteks = chat.kode == kodeChatUmum
+          ? null
+          : await ref.read(penyusunKonteksChatProvider)(chat.kode);
       sistem = await ref.read(teksSistemChatProvider.future);
       if (panel != null) {
         isiPanel = await ref.read(isiPanelChatProvider)(panel);
@@ -410,22 +414,22 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     }
     if (!ref.mounted) return;
     if (tambahan.isNotEmpty) chat = _catatTambahan(chat, tambahan);
-    final data = konteks.data;
+    final data = konteks?.data;
     var sesi = tentukanSesi(chat, idBaru: _uuid());
-    var kirim = tanpaData
+    var kirim = tanpaData || data == null
         ? null
         : tentukanKirimData(
             data: data,
             terakhir: chat.sidik,
             sesiBaru: sesi is! SesiLanjut,
           );
-    final tanggalData = tanpaData ? null : data.tanggalAcuan;
+    final tanggalData = tanpaData ? null : data?.tanggalAcuan;
     // CH8a: garisnya di atas pertanyaan yang membawa data baru.
     if (kirim != null && kirim.pemisah) {
       final pesan = [...chat.pesan];
       pesan.insert(
         pesan.length - 1,
-        _pesan(JenisPesanChat.pemisah, data.tanggalAcuan),
+        _pesan(JenisPesanChat.pemisah, data!.tanggalAcuan),
       );
       chat = chat.dengan(pesan: pesan);
     }
@@ -538,7 +542,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         if (pulih == null) return _gagalkan(chat, gagal.penyebab);
         sesi = pulih;
         chat = chat.lupakanSesi();
-        if (!tanpaData) {
+        if (!tanpaData && data != null) {
           kirim = tentukanKirimData(
             data: data,
             terakhir: chat.sidik,
@@ -593,15 +597,15 @@ class ChatNotifier extends Notifier<KeadaanChat> {
   List<String>? _cek(
     String jawaban,
     List<PesanChat> pesan,
-    DataChatTersusun data,
+    DataChatTersusun? data,
     List<String> terkirim,
     Map<String, List<double>> angkaLain,
   ) {
-    final semuaTutup = [?data.tutup, ...?angkaLain['tutup']];
+    final semuaTutup = [?data?.tutup, ...?angkaLain['tutup']];
     if (semuaTutup.isEmpty || jawaban.isEmpty) return null;
     // Harga terkecil menentukan apakah bilangan bulat kecil dianggap harga.
     final tutup = semuaTutup.reduce(math.min);
-    final kolom = {...data.kolom};
+    final kolom = {...?data?.kolom};
     for (final e in angkaLain.entries) {
       if (e.key != 'tutup') kolom[e.key] = [...?kolom[e.key], ...e.value];
     }
@@ -614,7 +618,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
             if (p.jenis == JenisPesanChat.pengguna) p.teks,
         ].join('\n'),
         tutup: tutup,
-        level: data.angkaLevel,
+        level: data?.angkaLevel ?? const {},
         kolom: kolom,
       ),
     );

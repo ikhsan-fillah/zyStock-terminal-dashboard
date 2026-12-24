@@ -78,7 +78,10 @@ class _RiwayatTampilChatState extends ConsumerState<RiwayatTampilChat> {
 
   @override
   Widget build(BuildContext context) {
-    final label = labelKodeChat(widget.kode);
+    final label = widget.kode == kodeChatUmum
+        ? null
+        : labelKodeChat(widget.kode);
+    final tentang = label == null ? 'umum' : 'tentang $label';
     final daftar = ref.watch(daftarChatProvider(widget.kode));
     final chat = daftar.asData?.value ?? const <Chat>[];
     final ukuran = ref.watch(ukuranChatProvider(widget.kode)).asData?.value;
@@ -125,7 +128,7 @@ class _RiwayatTampilChatState extends ConsumerState<RiwayatTampilChat> {
         if (sasaran != null)
           KonfirmasiHapusChat(
             judul: sasaran.chat == null
-                ? 'Hapus semua chat $label?'
+                ? 'Hapus semua chat ${label ?? 'umum'}?'
                 : 'Hapus "${judulRiwayat(sasaran.chat!)}"?',
             onHapus: () => _hapus(sasaran),
             onBatal: () => setState(() => _sasaran = null),
@@ -148,7 +151,7 @@ class _RiwayatTampilChatState extends ConsumerState<RiwayatTampilChat> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
                   child: Text(
-                    'Belum ada chat tentang $label.',
+                    'Belum ada chat $tentang.',
                     style: ZyText.isiTabel,
                   ),
                 ),
@@ -164,7 +167,7 @@ class _RiwayatTampilChatState extends ConsumerState<RiwayatTampilChat> {
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  'Hanya chat tentang $label. Riwayatnya disimpan di laptop '
+                  'Hanya chat $tentang. Riwayatnya disimpan di laptop '
                   'ini.',
                   style: _kecil.copyWith(color: ZyColors.chatTeksPudar),
                 ),

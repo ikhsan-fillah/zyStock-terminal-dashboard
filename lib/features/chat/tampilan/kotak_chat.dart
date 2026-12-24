@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/chat/teks_tampilan_chat.dart';
 import '../../../core/chat/letak_chat.dart';
 import '../../../ui/tema/zy_colors.dart';
 import 'baris_data_chat.dart';
@@ -169,7 +170,8 @@ class IsiKotakChat extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               KepalaChat(kode: kode),
-              BarisDataChat(key: ValueKey('data-$kode'), kode: kode),
+              if (kode != kodeChatUmum)
+                BarisDataChat(key: ValueKey('data-$kode'), kode: kode),
               Expanded(
                 child: riwayat
                     ? RiwayatTampilChat(kode: kode)

@@ -35,7 +35,8 @@ Jangan memakai `--no-session-persistence`, `--json-schema`, `--bare`, atau `--co
 
 ## Isi pesan
 **CH8. Data yang dikirim.**
-- Di tab IHSG chat membahas IHSG. Di halaman lain chat mengikuti saham terpilih.
+- (PUTUSAN Ikhsan 24 Des 2026, menggantikan keputusan 23 Des) Tombol mengambang membuka chat umum yang tidak terikat saham mana pun: tanpa data saham, kecuali yang cocok dengan pertanyaan (CH8c). Saham masuk lewat klik pilihan di chat (IHSG, saham di layar, watchlist, paling banyak 8 (U)) atau tombol "Tanya"; saham yang dipilih begitu dihitung sebagai saham yang sedang dibuka. Bila ada jawaban yang sedang ditulis atau belum dilihat, tombol mengambang membuka chat itu.
+- Tombol "Tanya" hanya ada di kepala panel Chart (Detail) dan panel Status data hari ini (IHSG). Yang di Chart membuka chat terakhir saham itu (U).
 - Saham: ringkasan teknikal, level yang tampil di chart, 60 bar indikator, 120 bar harga, skor ML, ringkasan broker 7D, dan 10 broker teratas tiap sisi. Berita tidak ikut.
 - IHSG: teknikal, 60 bar indikator, 120 bar harga, jumlah saham naik, turun, tetap beserta jumlah saham yang dipantau.
 - Level memakai jendela chart yang sedang tampil, sampai 5 per sisi (`maksLevelSrChart`), dan angka setelah `bulatkanKeTick`, sama dengan label di chart. Bila chart saham itu tidak sedang terbuka, pakai jendela terakhir; bila belum pernah, 90 bar terakhir (U). Tulis jumlah bar jendelanya di teks data.

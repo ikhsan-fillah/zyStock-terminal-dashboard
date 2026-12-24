@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../chat/tampilan/tombol_tanya.dart';
 import '../../core/config/app_config.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
@@ -138,6 +139,7 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
                     tinggiChart: UkuranDetail.tinggiChart,
                     denganBollinger: true,
                     denganZoom: true,
+                    aksi: const TombolTanyaSaham(),
                     // Watchlist terbuka tidak mengecilkan candle: plot
                     // menyempit, jadi hari yang terlihat berkurang (4d).
                     selisihLebarPenuh:

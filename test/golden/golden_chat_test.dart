@@ -30,6 +30,13 @@ void main() {
     await _cocokkan('baru');
   });
 
+  testWidgets('golden chat umum', (tester) async {
+    final r = RakitanChat()..watchlist = const ['BBCA', 'BBRI', 'MMIX'];
+    await r.pasang(tester, ukuran: _ukuran);
+    await r.ketukTombol(tester);
+    await _cocokkan('umum');
+  });
+
   testWidgets('golden chat menjawab', (tester) async {
     final r = await buka(tester);
     await r.tulis(tester, 'Ringkas kondisi teknikal BBCA');

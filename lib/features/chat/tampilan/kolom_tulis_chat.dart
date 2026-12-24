@@ -174,6 +174,8 @@ class _KolomTulisChatState extends ConsumerState<KolomTulisChat> {
                 decoration: InputDecoration.collapsed(
                   hintText: mati
                       ? 'Chat dimatikan sampai Claude Code ditemukan'
+                      : widget.kode == kodeChatUmum
+                      ? 'Tanya apa saja soal saham'
                       : 'Tanya tentang ${labelKodeChat(widget.kode)}',
                   hintStyle: ZyText.isiTabel.copyWith(
                     color: ZyColors.chatTeksPudar,

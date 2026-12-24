@@ -77,23 +77,29 @@ class KepalaChat extends ConsumerWidget {
         children: [
           const Icon(Icons.chat_outlined, size: 16, color: ZyColors.ml),
           const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              riwayat ? 'Riwayat chat' : 'Tanya Claude',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ZyText.judulIsi,
+          // Satu Expanded, supaya judul tidak berbagi ruang kosong lalu
+          // terpotong selagi masih muat.
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    riwayat ? 'Riwayat chat' : 'Tanya Claude',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZyText.judulIsi,
+                  ),
+                ),
+                if (kode != kodeChatUmum) ...[
+                  const SizedBox(width: 8),
+                  _ChipSaham(
+                    label: labelKodeChat(kode),
+                    onLepas: () => tampilan.bahas(kodeChatUmum),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            labelKodeChat(kode),
-            style: ZyText.isiTabelAngka.copyWith(
-              color: ZyColors.accent,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Spacer(),
           TombolIkonChat(
             ikon: Icons.history,
             label: 'Riwayat chat',
@@ -124,4 +130,47 @@ class KepalaChat extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Saham yang sedang dibahas; diketuk untuk kembali ke chat umum (CH8).
+class _ChipSaham extends StatelessWidget {
+  const _ChipSaham({required this.label, required this.onLepas});
+
+  final String label;
+  final VoidCallback onLepas;
+
+  static const String _petunjuk = 'Kembali ke chat umum';
+
+  @override
+  Widget build(BuildContext context) => ZyFocusable(
+    semanticLabel: _petunjuk,
+    onTap: onLepas,
+    builder: (context, hover, fokus) => Tooltip(
+      message: _petunjuk,
+      waitDuration: const Duration(milliseconds: 600),
+      child: Container(
+        height: 22,
+        padding: const EdgeInsets.only(left: 7, right: 4),
+        decoration: BoxDecoration(
+          color: hover ? ZyColors.chatSorotBaris : ZyColors.chatSaranLatar,
+          border: Border.all(color: ZyColors.chatSaranGaris),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Text(
+              label,
+              style: ZyText.isiTabelAngka.copyWith(
+                color: ZyColors.accent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Icon(Icons.close, size: 12, color: ZyColors.chatTeksRedup),
+          ],
+        ),
+      ),
+    ),
+  );
 }

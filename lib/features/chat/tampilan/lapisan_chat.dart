@@ -10,12 +10,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../bersama/saham_terpilih.dart';
 import '../../../core/chat/letak_chat.dart';
-import '../../../core/idx/kode_saham.dart';
 import '../../../data/analisa_b/deteksi_claude.dart';
 import '../../shell/bar_status.dart';
-import '../../shell/rute.dart';
 import '../chat_notifier.dart';
 import 'keadaan_tampilan_chat.dart';
 import 'kotak_chat.dart';
@@ -25,10 +22,8 @@ const Curve _kurva = Cubic(.2, 0, 0, 1);
 
 /// Lapisan selebar halaman; di luar tombol dan kotak, klik tetap tembus.
 class LapisanChat extends ConsumerStatefulWidget {
-  /// Membuat lapisan untuk rute [lokasi].
-  const LapisanChat({required this.lokasi, super.key});
-
-  final String lokasi;
+  /// Membuat lapisan.
+  const LapisanChat({super.key});
 
   @override
   ConsumerState<LapisanChat> createState() => _LapisanChatState();
@@ -150,7 +145,7 @@ class _LapisanChatState extends ConsumerState<LapisanChat>
       if (lama != null &&
           baru == null &&
           !ref.read(tampilanChatProvider).terbuka) {
-        ref.read(tampilanChatProvider.notifier).tandaiSelesai();
+        ref.read(tampilanChatProvider.notifier).tandaiSelesai(lama);
       }
       // Jawaban baru: data di baris atas dibaca ulang.
       if (lama != null && baru == null) {
@@ -163,10 +158,8 @@ class _LapisanChatState extends ConsumerState<LapisanChat>
     final menjawab = ref.watch(
       chatProvider.select((k) => k.kodeMenjawab != null),
     );
-    // CH8: di tab IHSG membahas IHSG, di halaman lain saham terpilih.
-    final kode = widget.lokasi == rutIhsg
-        ? kodeIhsgYahoo
-        : ref.watch(sahamTerpilihProvider);
+    // CH8: subjeknya dipilih di chat, tidak mengikuti halaman.
+    final kode = tampilan.kode;
     final mati = ref.watch(infoClaudeProvider).asData?.value.ada == false;
 
     // Buka chat terakhir saham yang sedang dibahas.

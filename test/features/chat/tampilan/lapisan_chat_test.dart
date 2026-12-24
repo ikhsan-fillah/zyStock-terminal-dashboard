@@ -2,14 +2,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/chat/letak_chat.dart';
 import 'package:zystock/core/chat/model_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
 import 'package:zystock/core/swing/analisa_b/penyebab_gagal.dart';
-import 'package:zystock/features/shell/rute.dart';
 import 'package:zystock/features/swing/analisa_b/dialog_path_claude.dart';
 import 'package:zystock/ui/tema/zy_zoom.dart';
+import 'package:zystock/features/chat/tampilan/keadaan_tampilan_chat.dart';
 
 import 'rakitan_chat.dart';
 
@@ -42,8 +41,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(wadahChat), const Size(380, 560));
     expect(find.text('Tanya Claude'), findsOneWidget);
-    expect(find.text('BBCA'), findsOneWidget);
-    expect(find.text('Mau tanya apa soal BBCA?'), findsOneWidget);
+    expect(find.text('Mau tanya apa soal saham?'), findsOneWidget);
     expect(fokusChat, 'isian chat');
   });
 
@@ -55,14 +53,78 @@ void main() {
     expect(tester.getSize(wadahChat), const Size(380, 560));
   });
 
-  testWidgets('di tab IHSG chat membahas IHSG; di halaman lain mengikuti '
-      'saham terpilih', (tester) async {
+  testWidgets('tombol mengambang membuka chat umum, tidak terikat saham', (
+    tester,
+  ) async {
     final r = RakitanChat();
-    await r.pasang(tester, lokasi: rutIhsg);
-    await r.buka(tester);
-    expect(find.text('Mau tanya apa soal IHSG?'), findsOneWidget);
-    expect(find.text('Data IHSG'), findsOneWidget);
+    await r.pasang(tester);
+    await r.ketukTombol(tester);
+    expect(find.text('Mau tanya apa soal saham?'), findsOneWidget);
+    expect(find.text('Tanya apa saja soal saham'), findsOneWidget);
+    expect(find.text('Data BBCA'), findsNothing);
+    expect(aksiChat('Kembali ke chat umum'), findsNothing);
+    await r.tulis(tester, 'Apa itu RSI?');
+    expect(r.penjalan.permintaan.single.teks, isNot(contains('data BBCA')));
+    await r.jawab(tester, 'Indikator.');
   });
+
+  testWidgets('pilih saham dengan klik, lalu kembali ke chat umum', (
+    tester,
+  ) async {
+    final r = RakitanChat();
+    await r.pasang(tester);
+    await r.ketukTombol(tester);
+    await tester.tap(find.byKey(const Key('pilih-BBCA')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mau tanya apa soal BBCA?'), findsOneWidget);
+    expect(find.text('Data BBCA'), findsOneWidget);
+    await tester.tap(aksiChat('Kembali ke chat umum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mau tanya apa soal saham?'), findsOneWidget);
+    expect(find.text('Data BBCA'), findsNothing);
+  });
+
+  testWidgets('pilihan saham: IHSG, saham di layar, lalu watchlist', (
+    tester,
+  ) async {
+    final r = RakitanChat()..watchlist = const ['BBCA', 'MMIX'];
+    await r.pasang(tester);
+    await r.ketukTombol(tester);
+    for (final kode in ['^JKSE', 'BBCA', 'MMIX']) {
+      expect(find.byKey(Key('pilih-$kode')), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const Key('pilih-^JKSE')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mau tanya apa soal IHSG?'), findsOneWidget);
+  });
+
+  testWidgets('ditutup di chat saham, dibuka lagi: kembali ke chat umum', (
+    tester,
+  ) async {
+    final r = RakitanChat();
+    await r.pasang(tester);
+    await r.buka(tester);
+    await tester.tap(aksiChat('Tutup (Esc)'));
+    await tester.pumpAndSettle();
+    await r.ketukTombol(tester);
+    expect(find.text('Mau tanya apa soal saham?'), findsOneWidget);
+  });
+
+  testWidgets(
+    'jawaban saham selesai selagi tertutup: tombol membuka chat itu',
+    (tester) async {
+      final r = RakitanChat();
+      await r.pasang(tester);
+      await r.buka(tester);
+      await r.tulis(tester, 'harga?');
+      await tester.tap(aksiChat('Tutup (Esc)'));
+      await tester.pumpAndSettle();
+      await r.jawab(tester, 'Selesai.');
+      await r.ketukTombol(tester);
+      expect(memuat('Selesai.'), findsOneWidget);
+      expect(find.text('Data BBCA'), findsOneWidget);
+    },
+  );
 
   testWidgets('Esc menutup dan fokus kembali ke tombol', (tester) async {
     final r = RakitanChat();
@@ -209,7 +271,7 @@ void main() {
     await r.pasang(tester);
     await r.buka(tester);
     await r.tulis(tester, 'harga?');
-    r.wadah.read(sahamTerpilihProvider.notifier).pilih('BBRI');
+    r.wadah.read(tampilanChatProvider.notifier).bahas('BBRI');
     await tester.pumpAndSettle();
     expect(find.text('Mau tanya apa soal BBRI?'), findsOneWidget);
     expect(find.text('Masih menjawab chat BBCA'), findsOneWidget);
@@ -217,7 +279,7 @@ void main() {
     expect(r.penjalan.permintaan, hasLength(1));
     expect(tester.widget<TextField>(isianChat).controller!.text, 'kalau ini?');
     // Draf tiap saham terpisah.
-    r.wadah.read(sahamTerpilihProvider.notifier).pilih('BBCA');
+    r.wadah.read(tampilanChatProvider.notifier).bahas('BBCA');
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(isianChat).controller!.text, isEmpty);
     expect(memuat('harga?'), findsOneWidget);

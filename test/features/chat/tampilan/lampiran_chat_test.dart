@@ -165,22 +165,22 @@ void main() {
     await r.pasang(tester);
     r.wadah
         .read(tampilanChatProvider.notifier)
-        .bukaPanel('BBCA', PanelChat.broker);
+        .bukaPanel('^JKSE', PanelChat.statusData);
     await tester.pumpAndSettle();
-    expect(find.text('Panel Broker summary'), findsOneWidget);
+    expect(find.text('Panel Status data hari ini'), findsOneWidget);
     expect(find.text('Mau tanya apa soal panel ini?'), findsOneWidget);
-    for (final s in PanelChat.broker.saran('BBCA')) {
+    for (final s in PanelChat.statusData.saran('^JKSE')) {
       expect(find.text(s), findsOneWidget);
     }
-    await tester.tap(find.text(PanelChat.broker.saran('BBCA').first));
+    await tester.tap(find.text(PanelChat.statusData.saran('^JKSE').first));
     await tester.pumpAndSettle();
     expect(
       r.penjalan.permintaan.single.teks,
-      contains('Pertanyaan tentang panel: Broker summary'),
+      contains('Pertanyaan tentang panel: Status data hari ini'),
     );
     // Chip habis dipakai; namanya tampil di atas pertanyaan.
     expect(aksiChat('Lepas panel'), findsNothing);
-    expect(find.text('Panel Broker summary'), findsOneWidget);
+    expect(find.text('Panel Status data hari ini'), findsOneWidget);
     await r.jawab(tester, 'ok');
   });
 
@@ -189,12 +189,12 @@ void main() {
     await r.pasang(tester);
     r.wadah
         .read(tampilanChatProvider.notifier)
-        .bukaPanel('BBCA', PanelChat.teknikal);
+        .bukaPanel('^JKSE', PanelChat.statusData);
     await tester.pumpAndSettle();
     await tester.tap(aksiChat('Lepas panel'));
     await tester.pumpAndSettle();
-    expect(find.text('Panel Teknikal'), findsNothing);
-    expect(find.text('Mau tanya apa soal BBCA?'), findsOneWidget);
+    expect(find.text('Panel Status data hari ini'), findsNothing);
+    expect(find.text('Mau tanya apa soal IHSG?'), findsOneWidget);
   });
 
   testWidgets('pertanyaan menulis data apa yang ikut dikirim', (tester) async {

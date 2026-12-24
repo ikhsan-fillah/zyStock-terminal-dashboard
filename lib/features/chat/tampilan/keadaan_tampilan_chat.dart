@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/chat/gambar_chat.dart';
 import '../../../core/chat/letak_chat.dart';
 import '../../../core/chat/panel_chat.dart';
+import '../../../core/chat/teks_tampilan_chat.dart';
 import '../../../data/chat/olah_gambar_chat.dart';
 import '../../../data/chat/providers_chat.dart';
 import '../../../data/chat/sumber_gambar_chat.dart';
@@ -50,6 +51,7 @@ class LetakChatNotifier extends Notifier<LetakChat> {
 class TampilanChat {
   /// Membuat keadaan.
   const TampilanChat({
+    this.kode = kodeChatUmum,
     this.terbuka = false,
     this.riwayat = false,
     this.jawabanBaru = false,
@@ -57,6 +59,9 @@ class TampilanChat {
     this.galatGambar = const {},
     this.panel = const {},
   });
+
+  /// CH8: subjek chat yang tampil: [kodeChatUmum] atau kode saham.
+  final String kode;
 
   /// Lampiran yang belum dikirim, per saham (CH12).
   final Map<String, LampiranKirim> gambar;
@@ -78,6 +83,7 @@ class TampilanChat {
 
   /// Salinan dengan nilai baru.
   TampilanChat dengan({
+    String? kode,
     bool? terbuka,
     bool? riwayat,
     bool? jawabanBaru,
@@ -85,6 +91,7 @@ class TampilanChat {
     Map<String, String>? galatGambar,
     Map<String, PanelChat>? panel,
   }) => TampilanChat(
+    kode: kode ?? this.kode,
     terbuka: terbuka ?? this.terbuka,
     riwayat: riwayat ?? this.riwayat,
     jawabanBaru: jawabanBaru ?? this.jawabanBaru,
@@ -108,8 +115,27 @@ class TampilanChatNotifier extends Notifier<TampilanChat> {
   @override
   TampilanChat build() => const TampilanChat();
 
-  /// Membuka kotak.
-  void buka() => state = state.dengan(terbuka: true, jawabanBaru: false);
+  /// Membuka kotak dari tombol mengambang: chat umum (CH8). Kecuali ada
+  /// jawaban yang sedang ditulis atau belum dilihat; chat itu yang dibuka.
+  void buka() {
+    final menjawab = ref.read(chatProvider).kodeMenjawab;
+    state = state.dengan(
+      terbuka: true,
+      jawabanBaru: false,
+      kode: menjawab ?? (state.jawabanBaru ? state.kode : kodeChatUmum),
+    );
+  }
+
+  /// Membahas [kode] di kotak yang sedang terbuka.
+  void bahas(String kode) => state = state.dengan(kode: kode, riwayat: false);
+
+  /// Tombol "Tanya" di kepala panel Chart: chat terakhir saham itu.
+  void bukaSaham(String kode) => state = state.dengan(
+    kode: kode,
+    terbuka: true,
+    riwayat: false,
+    jawabanBaru: false,
+  );
 
   /// CH17: menutup tidak menghentikan jawaban.
   void tutup() => state = state.dengan(terbuka: false, riwayat: false);
@@ -120,8 +146,9 @@ class TampilanChatNotifier extends Notifier<TampilanChat> {
   /// Kembali ke percakapan.
   void lihatPercakapan() => state = state.dengan(riwayat: false);
 
-  /// Jawaban selesai selagi tertutup.
-  void tandaiSelesai() => state = state.dengan(jawabanBaru: true);
+  /// Jawaban chat [kode] selesai selagi tertutup.
+  void tandaiSelesai(String kode) =>
+      state = state.dengan(jawabanBaru: true, kode: kode);
 
   /// Tulisan yang belum dikirim di saham [kode].
   String draf(String kode) => _draf[kode] ?? '';
@@ -144,6 +171,7 @@ class TampilanChatNotifier extends Notifier<TampilanChat> {
   void bukaPanel(String kode, PanelChat panel) {
     ref.read(chatProvider.notifier).chatBaru(kode);
     state = state.dengan(
+      kode: kode,
       terbuka: true,
       riwayat: false,
       jawabanBaru: false,

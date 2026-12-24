@@ -113,7 +113,7 @@ Future<List<TambahanChat>> susunTambahanChat(
   if (tanyaFundamental(tanya) && ref.read(fundamentalAktifProvider)) {
     final saham = [
       for (final kode in [kodeChat, ...disebut])
-        if (!isIndeks(kode)) kode,
+        if (!isIndeks(kode) && kode != kodeChatUmum) kode,
     ].take(maksSahamDisebut);
     for (final kode in saham) {
       final data = await _coba(
