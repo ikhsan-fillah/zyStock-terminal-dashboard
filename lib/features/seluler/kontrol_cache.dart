@@ -17,8 +17,10 @@ import '../detail/broker_flow/data_broker_flow.dart';
 import 'data_flow_hp.dart';
 import 'data_permintaan_hp.dart';
 import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider;
+import '../ihsg/data_pemindai.dart' show kondisiJenuhProvider;
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import '../swing/data_swing.dart';
+import '../utama/chart/data_chart.dart' show dataChartProvider;
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import '../watchlist/data_universe.dart' show universeMentahProvider;
@@ -77,6 +79,7 @@ void bacaUlangKunci(WidgetRef ref, String kunci) {
       ref.invalidate(barUtamaProvider(kode));
       if (kode == kodeIhsgYahoo) ref.invalidate(barIhsgProvider);
       ref.invalidate(dataDetailProvider(kode));
+      ref.invalidate(dataChartProvider(kode));
       for (final s in daftarPasarGlobal) {
         if (s.simbol == kode) ref.invalidate(barisGlobalProvider(s));
       }
@@ -111,6 +114,8 @@ void akhiriSesiData(ProviderContainer wadah) {
     wadah.invalidate(swingDasarProvider);
     wadah.invalidate(swingStatusDasarProvider);
     wadah.invalidate(dataDetailProvider);
+    wadah.invalidate(dataChartProvider);
+    wadah.invalidate(kondisiJenuhProvider);
     wadah.invalidate(memoTeknikalSahamProvider);
     wadah.invalidate(hasilTeknikalHpProvider);
     _buangDataBrokerDanMl(wadah);
@@ -163,6 +168,9 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(swingStatusDasarProvider);
   wadah.invalidate(permintaanAnalisaProvider);
   wadah.invalidate(dataDetailProvider);
+  // Jenuh bawah memakai 1.300 bar dan hitungan server.
+  wadah.invalidate(dataChartProvider);
+  wadah.invalidate(kondisiJenuhProvider);
   _buangDataBrokerDanMl(wadah);
   _buangDataTabIhsg(wadah);
   // Tunggu data IHSG supaya indikator tarik tidak hilang terlalu cepat.

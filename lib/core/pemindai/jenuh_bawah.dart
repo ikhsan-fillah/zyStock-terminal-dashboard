@@ -70,7 +70,14 @@ enum KondisiJenuh {
   berbalik,
 
   /// Tutup menembus support yang terkunci.
-  batal,
+  batal;
+
+  /// JB10 dan HJ1. Kata yang sama di desktop dan HP.
+  String get kata => switch (this) {
+    pantau => 'Pantau',
+    berbalik => 'Berbalik',
+    batal => 'Batal',
+  };
 }
 
 /// JB2. Mengapa kondisi belum dihitung.

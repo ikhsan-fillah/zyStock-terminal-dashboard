@@ -258,7 +258,8 @@ void main() {
     await _buka(tester);
     await _tampilkan(tester, find.text('Lebih dalam'));
     // Segmen kedua ada, tetapi Broker yang terpilih.
-    expect(find.text('Teknikal saham'), findsOneWidget);
+    // HJ2: segmen "Lebih dalam".
+    expect(find.bySemanticsLabel('Jenuh bawah'), findsOneWidget);
 
     await _tampilkan(tester, find.byType(BrokerSummaryHp));
     expect(find.textContaining('Latest, data '), findsOneWidget);

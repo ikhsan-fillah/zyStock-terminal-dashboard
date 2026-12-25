@@ -58,6 +58,18 @@ abstract final class WarnaSeluler {
   /// Latar tag "sebagian" (16%).
   static const Color kunyitTipis = Color(0x29F5C451);
 
+  /// HU1. Jenuh bawah "Berbalik" dan latar tipisnya.
+  static const Color berbalik = Color(0xFF7CC0FF);
+
+  /// Latar tipis "Berbalik" (16%).
+  static const Color berbalikTipis = Color(0x297CC0FF);
+
+  /// HU1. Jenuh bawah "Batal" dan latar tipisnya.
+  static const Color batal = Color(0xFFC3C9DB);
+
+  /// Latar tipis "Batal" (16%).
+  static const Color batalTipis = Color(0x29C3C9DB);
+
   /// Latar dock mengambang (96%).
   static const Color dock = Color(0xF520273F);
 

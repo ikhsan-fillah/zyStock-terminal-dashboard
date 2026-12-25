@@ -11,7 +11,6 @@ import '../../../core/format/format_tanggal.dart';
 import '../../../core/format/perubahan.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/status/freshness_status.dart';
-import '../../../ui/komponen/penanda_jenuh.dart';
 import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/komponen/zy_empty_state.dart';

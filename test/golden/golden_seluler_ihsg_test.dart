@@ -30,6 +30,10 @@ import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
 import 'package:zystock/features/seluler/panel_big_ritel_hp.dart';
 import 'package:zystock/features/seluler/panel_broker_summary_hp.dart';
 
+import 'package:zystock/core/pemindai/jenuh_bawah.dart';
+import 'package:zystock/features/seluler/panel_jenuh_hp.dart';
+
+import '../features/detail/jenuh_bawah/bantu_jenuh.dart';
 import '../features/seluler/pasang_seluler.dart';
 
 /// Mode contoh mengosongkan view kategori dan tidak menandai B, jadi golden
@@ -330,6 +334,42 @@ void main() {
             .height;
         expect(tinggi('Latest'), tinggi('7D'), reason: '$panel');
       }
+    });
+  }
+
+  // H3: bagian Jenuh bawah dengan bar contoh ADRO (harga nyata).
+  for (final (nama, kondisi) in const [
+    ('pantau', KondisiJenuh.pantau),
+    ('berbalik', KondisiJenuh.berbalik),
+    ('batal', KondisiJenuh.batal),
+  ]) {
+    testWidgets('golden Jenuh bawah $nama', (tester) async {
+      final bar = barBerakhir('ADRO', kondisi);
+      await pasangSeluler(
+        tester,
+        ukuran: const Size(390, 4000),
+        overrides: [
+          hargaRepositoryProvider.overrideWithValue(
+            HargaJenuh({'ADRO': bar, '^JKSE': barIhsg()}),
+          ),
+          waktuSekarangProvider.overrideWith(
+            (ref) => bar.last.tradeDate.add(const Duration(hours: 14)),
+          ),
+        ],
+      );
+      await tester.tap(tombolTab('Detail'));
+      await tester.pumpAndSettle();
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(LayarDetailSeluler)),
+      );
+      wadah.read(sahamTerpilihProvider.notifier).pilih('ADRO');
+      wadah.read(bagianDetailProvider.notifier).pilih(BagianDetail.jenuh);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byType(JenuhBawahHp),
+        matchesGoldenFile('goldens/seluler_jenuh_${nama}_390.png'),
+      );
     });
   }
 }

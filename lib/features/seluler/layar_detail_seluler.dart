@@ -59,6 +59,7 @@ import 'panel_flow_hp.dart';
 import 'kartu_laptop_hp.dart';
 import 'panel_minta_analisa_hp.dart';
 import 'panel_ml_hp.dart';
+import 'panel_jenuh_hp.dart';
 import 'panel_net_harian_hp.dart';
 import 'panel_teknikal_ringkas_hp.dart';
 import 'panel_teknikal_saham_hp.dart';
@@ -196,6 +197,13 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
       ref.read(bagianDetailProvider.notifier).pilih(BagianDetail.broker);
     }
     final asal = _aktif.value;
+    // HJ2: bagiannya baru terbangun sesudah dipilih.
+    if (tujuan == BagianLompat.jenuh &&
+        ref.read(bagianDetailProvider) != BagianDetail.jenuh) {
+      ref.read(bagianDetailProvider.notifier).pilih(BagianDetail.jenuh);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || token != _tokenLompat) return;
+    }
     _aktif.value = tujuan;
     _sedangLompat = true;
     bool batal() => !mounted || token != _tokenLompat || !c.hasClients;
@@ -454,6 +462,13 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           // Kunci per saham: keadaan panel tidak terbawa ke saham lain.
           if (bagian == BagianDetail.teknikal)
             TeknikalSahamHp(key: ValueKey('teknikal-$kode'), kode: kode)
+          else if (bagian == BagianDetail.jenuh)
+            // HJ3: hanya dibangun saat dipilih, jadi 1.300 bar tidak selalu
+            // diunduh (USULAN).
+            KeyedSubtree(
+              key: _kunciBagian[BagianLompat.jenuh],
+              child: JenuhBawahHp(key: ValueKey('jenuh-$kode'), kode: kode),
+            )
           else ...[
             BrokerSummaryHp(key: ValueKey('summary-$kode'), kode: kode),
             if (!brokerMati) ...[
@@ -528,12 +543,29 @@ class _LebihDalam extends ConsumerWidget {
     children: [
       const JudulBroker('Lebih dalam', kanan: TagSeluler('pilih satu')),
       const SizedBox(height: 12),
-      SegmenSeluler<BagianDetail>(
-        pilihan: BagianDetail.values,
-        nilai: ref.watch(bagianDetailProvider),
-        label: (b) => b.label,
-        onPilih: ref.read(bagianDetailProvider.notifier).pilih,
-      ),
+      // HU2: pada teks besar tiga segmen tidak muat, jadi chip yang turun
+      // baris.
+      if (teksBesar(context))
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final b in BagianDetail.values)
+              ChipPil(
+                label: b.label,
+                semantik: b.label,
+                terpilih: b == ref.watch(bagianDetailProvider),
+                onTekan: () => ref.read(bagianDetailProvider.notifier).pilih(b),
+              ),
+          ],
+        )
+      else
+        SegmenSeluler<BagianDetail>(
+          pilihan: BagianDetail.values,
+          nilai: ref.watch(bagianDetailProvider),
+          label: (b) => b.label,
+          onPilih: ref.read(bagianDetailProvider.notifier).pilih,
+        ),
     ],
   );
 }

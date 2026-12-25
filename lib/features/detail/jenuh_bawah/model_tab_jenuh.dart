@@ -113,6 +113,11 @@ typedef KelompokSyarat = ({
   List<BarisSyarat> baris,
 });
 
+/// Angka yang dipakai kelompok Pantau: hari terpenuhinya bila sudah, selain
+/// itu bar terakhir.
+NilaiJenuh nilaiPantauDipakai(HariJenuh h) =>
+    h.tanggalPantau != null && h.nilaiPantau != null ? h.nilaiPantau! : h.nilai;
+
 /// JB12. Dua kelompok syarat untuk hari [h] saham [kode]. Kelompok yang sudah
 /// terpenuhi memakai angka hari terpenuhinya; selain itu angka bar terakhir.
 List<KelompokSyarat> kelompokSyaratJenuh(
@@ -128,7 +133,7 @@ List<KelompokSyarat> kelompokSyaratJenuh(
 
   // Pantau.
   final pantauDipenuhi = h.tanggalPantau != null && h.nilaiPantau != null;
-  final p = pantauDipenuhi ? h.nilaiPantau! : h.nilai;
+  final p = nilaiPantauDipakai(h);
   final sp = h.syaratPantau;
   final jarak = p.supportCalon == null || p.supportCalon == 0
       ? null

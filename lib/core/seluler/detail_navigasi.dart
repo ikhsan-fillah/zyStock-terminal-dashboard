@@ -17,6 +17,9 @@ enum BagianLompat {
   /// "Lebih dalam": panel broker.
   broker('Broker'),
 
+  /// HJ2. "Lebih dalam": bagian Jenuh bawah.
+  jenuh('Jenuh bawah'),
+
   /// Berita saham.
   berita('Berita'),
 
@@ -43,6 +46,7 @@ List<BagianLompat> bagianTersedia({
     if (!indeks) ...[
       BagianLompat.teknikal,
       BagianLompat.broker,
+      BagianLompat.jenuh,
       BagianLompat.berita,
       BagianLompat.ml,
     ],
