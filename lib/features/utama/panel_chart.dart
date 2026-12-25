@@ -212,6 +212,9 @@ class JudulHarga extends StatelessWidget {
   /// Baris `v_price_freshness`, null bila tidak ada.
   final FreshnessRow? kesegaran;
 
+  /// Lebar terkecil untuk susunan satu baris. USULAN.
+  static const double _lebarSatuBaris = 440;
+
   static String _kapital(String? s) => (s == null || s.isEmpty)
       ? teksKosong
       : '${s[0].toUpperCase()}${s.substring(1)}';
@@ -246,57 +249,79 @@ class JudulHarga extends StatelessWidget {
       excludeSemantics: tag == null,
       explicitChildNodes: tag != null,
       // Satu baris: judul dan harga di kiri, kesegaran dan sumber di sudut
-      // kanan atas (Ikhsan 23 Nov: jangan dua baris).
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
+      // kanan atas (Ikhsan 23 Nov: jangan dua baris). Kecuali saat sempit.
+      child: LayoutBuilder(
+        builder: (context, batas) {
+          final kiri = Wrap(
+            spacing: 14,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              diam(Text(nama, style: ZyText.kodeBesar)),
+              diam(Text(harga, style: ZyText.hargaBesar)),
+              diam(
+                ZyChangeText(
+                  arah: arah,
+                  besaran: besaran,
+                  gaya: ZyText.angkaKunci,
+                ),
+              ),
+              ?tag,
+              diam(Text(infoOhlc, style: ZyText.catatan)),
+            ],
+          );
+          final sumber = <Widget>[
+            if (status != null)
+              ZyStatusTag(
+                status,
+                label: labelTagHarga(
+                  status,
+                  hariTertinggal: kesegaran?.hariBursaTertinggal,
+                ),
+              ),
+            Text(
+              '${_kapital(terakhir?.source)} · '
+              '${formatTanggal(terakhir?.tradeDate)} · EOD',
+              style: ZyText.catatan,
+            ),
+          ];
+          // Bagian kanan tidak bisa mengecil: di panel sempit ia turun ke
+          // bawah, supaya harga tidak pecah huruf per huruf.
+          if (batas.maxWidth < _lebarSatuBaris) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                diam(Text(nama, style: ZyText.kodeBesar)),
-                diam(Text(harga, style: ZyText.hargaBesar)),
+                kiri,
+                const SizedBox(height: 4),
                 diam(
-                  ZyChangeText(
-                    arah: arah,
-                    besaran: besaran,
-                    gaya: ZyText.angkaKunci,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: sumber,
                   ),
                 ),
-                ?tag,
-                diam(Text(infoOhlc, style: ZyText.catatan)),
               ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          diam(
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (status != null) ...[
-                    ZyStatusTag(
-                      status,
-                      label: labelTagHarga(
-                        status,
-                        hariTertinggal: kesegaran?.hariBursaTertinggal,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(
-                    '${_kapital(terakhir?.source)} · '
-                    '${formatTanggal(terakhir?.tradeDate)} · EOD',
-                    style: ZyText.catatan,
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: kiri),
+              const SizedBox(width: 12),
+              diam(
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: sumber,
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
