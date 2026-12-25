@@ -36,6 +36,7 @@ import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import 'data_detail.dart';
+import 'data_jenuh_hp.dart';
 import 'data_ihsg_seluler.dart';
 import '../../data/models/permintaan_laptop.dart';
 import 'data_laptop_hp.dart';
@@ -295,6 +296,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     final swing = ref.watch(swingDetailProvider(kode));
     final swingGagal = ref.watch(swingTerbaruProvider(kode)).hasError;
     final bagian = ref.watch(bagianDetailProvider);
+    final jenuh = ref.watch(ringkasJenuhHpProvider(kode));
     final kesegaranDitutup = ref.watch(kesegaranDitutupProvider).contains(kode);
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
@@ -361,6 +363,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
             hasil: nilai,
             label: labelChart(nilai.data),
             swing: swing,
+            jenuh: jenuh,
             memuatLagi:
                 hasil.isLoading &&
                 jumlahBarDetail(ref.watch(jumlahBarDetailProvider), kode) !=
@@ -405,6 +408,13 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           // satu saham.
           onGeser: posisi != null && posisi.total > 1 ? geser : null,
         ),
+        if (jenuh?.kondisi case final k?)
+          PilJenuhHp(
+            key: const ValueKey('jenuh-pil'),
+            kondisi: k,
+            teks: jenuh!.teks,
+            onTekan: () => _lompat(BagianLompat.jenuh),
+          ),
         if (tersedia.isNotEmpty)
           ValueListenableBuilder<BagianLompat>(
             key: _kunciBaris,

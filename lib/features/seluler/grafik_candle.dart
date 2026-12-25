@@ -8,8 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/saham_terpilih.dart';
+import '../../core/chart/garis_jenuh.dart';
 import '../../core/chart/rentang_chart.dart';
 import '../../core/seluler/detail_saham.dart';
+import '../../data/models/swing_analisa.dart';
+import '../utama/chart/data_chart.dart';
 import '../utama/chart/scene_chart.dart';
 import 'data_detail.dart';
 import 'pelukis_candle.dart';
@@ -31,6 +34,27 @@ final silangDetailProvider = NotifierProvider<SilangDetailNotifier, int?>(
   SilangDetailNotifier.new,
 );
 
+/// Scene chart HP. Dipakai chart dan legendanya (untuk tahu apakah support
+/// masuk sumbu), jadi keduanya tidak bisa berbeda.
+SceneChart sceneCandle({
+  required DataChart data,
+  required KonfigChart konfig,
+  required JendelaChart jendela,
+  required Size ukuran,
+  SwingAnalisa? analisa,
+  JenuhChart? jenuh,
+}) => SceneChart.buat(
+  data: data,
+  rentang: RentangChart.h60,
+  konfig: konfig,
+  ukuran: ukuran,
+  jumlahBar: jendela.lebar,
+  geser: jendela.geser,
+  // Level swing ikut rentang hanya saat bar terbaru terlihat.
+  ikutRentang: jendela.geser == 0 ? levelSwing(analisa) : const [],
+  jenuh: jenuh,
+);
+
 /// Chart candle satu saham, selebar dan setinggi induknya.
 class GrafikCandle extends ConsumerStatefulWidget {
   /// Membuat chart.
@@ -38,8 +62,12 @@ class GrafikCandle extends ConsumerStatefulWidget {
     required this.hasil,
     required this.label,
     this.swing,
+    this.jenuh,
     super.key,
   });
+
+  /// HJ3. Garis support jenuh bawah; hanya chart kartu Detail.
+  final JenuhChart? jenuh;
 
   /// Bar dan indikator.
   final DataDetail hasil;
@@ -144,15 +172,13 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
         child: LayoutBuilder(
           builder: (context, batas) {
             final analisa = widget.swing?.analisa;
-            final scene = SceneChart.buat(
+            final scene = sceneCandle(
               data: data,
-              rentang: RentangChart.h60,
               konfig: konfig,
+              jendela: jendela,
               ukuran: batas.biggest,
-              jumlahBar: jendela.lebar,
-              geser: jendela.geser,
-              // Level swing ikut rentang hanya saat bar terbaru terlihat.
-              ikutRentang: jendela.geser == 0 ? levelSwing(analisa) : const [],
+              analisa: analisa,
+              jenuh: widget.jenuh,
             );
             _scene = scene;
             final i = silang == null ? null : silang - scene.awal;

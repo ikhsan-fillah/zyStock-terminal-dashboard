@@ -248,6 +248,16 @@ class PelukisCandle extends CustomPainter {
       );
     }
 
+    // HJ3: support jenuh bawah, hanya sepanjang hari kondisinya berlaku. Di
+    // luar sumbu tidak digambar (sudah disaring `garisJenuh`).
+    for (final g in s.garisJenuh) {
+      canvas.drawLine(
+        Offset(g.x1, g.y),
+        Offset(g.x2, g.y),
+        _garis(WarnaSeluler.teks, 2),
+      );
+    }
+
     final sr = s.sr;
     if (s.konfig.sr && sr != null) {
       for (final (awalan, daftar) in [('R', sr.resist), ('S', sr.support)]) {

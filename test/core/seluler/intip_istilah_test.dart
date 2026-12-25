@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/broker/kategori_broker.dart';
 import 'package:zystock/core/seluler/intip.dart';
+import 'package:zystock/core/pemindai/jenuh_bawah.dart';
+import 'package:zystock/core/pemindai/teks_jenuh.dart';
 import 'package:zystock/core/seluler/istilah.dart';
 
 void main() {
@@ -64,8 +66,8 @@ void main() {
   });
 
   group('Penjelasan istilah', () {
-    test('tujuh istilah, semuanya berjudul dan berpenjelasan', () {
-      expect(Istilah.values, hasLength(7));
+    test('delapan istilah, semuanya berjudul dan berpenjelasan', () {
+      expect(Istilah.values, hasLength(8));
       for (final i in Istilah.values) {
         expect(i.judul, isNotEmpty);
         expect(i.penjelasan, isNotEmpty);
@@ -84,6 +86,17 @@ void main() {
       for (final i in Istilah.values.where((i) => i != Istilah.stochRsi)) {
         expect(i.zona, isEmpty);
       }
+    });
+
+    test('Jenuh bawah: tiga kondisi, support, dan kalimat wajib', () {
+      const i = Istilah.jenuhBawah;
+      expect(i.kondisiJenuh.map((e) => e.kondisi), KondisiJenuh.values);
+      expect(i.kondisiJenuh.first.arti, contains('sampai 5 hari bursa'));
+      expect(i.kondisiJenuh[1].arti, contains('sampai 4 hari bursa'));
+      expect(i.kotak?.isi, contains('20 hari sebelum Pantau'));
+      expect(i.peringatan, kalimatKondisiJenuh);
+      expect(i.catatan, contains('286 hari'));
+      expect(i.catatan, contains('usulan'));
     });
 
     test('teks statis Saham B tidak memuat angka yang bisa berubah', () {

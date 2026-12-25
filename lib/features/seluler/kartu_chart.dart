@@ -18,6 +18,7 @@ import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/chart/data_chart.dart';
 import 'data_detail.dart';
+import 'data_jenuh_hp.dart';
 import 'grafik_candle.dart';
 import 'komponen_ihsg.dart';
 
@@ -182,6 +183,7 @@ class KartuChart extends ConsumerWidget {
     required this.label,
     required this.onPenuh,
     this.swing,
+    this.jenuh,
     this.gagalMuatLagi = false,
     this.memuatLagi = false,
     this.onCoba,
@@ -200,6 +202,9 @@ class KartuChart extends ConsumerWidget {
   /// Analisa swing untuk garis level.
   final SwingDetail? swing;
 
+  /// HJ3. Kondisi jenuh bawah untuk garis support.
+  final RingkasJenuhHp? jenuh;
+
   /// Bar lama gagal dimuat (data lama tetap tampil).
   final bool gagalMuatLagi;
 
@@ -213,7 +218,22 @@ class KartuChart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = hasil.data;
     final konfig = ref.watch(konfigDetailProvider);
-    final lebar = ref.watch(jendelaDetailProvider).jepit(data.jumlah).lebar;
+    final jendela = ref.watch(jendelaDetailProvider).jepit(data.jumlah);
+    final lebar = jendela.lebar;
+    final garis = jenuhChartHp(jenuh, [for (final b in data.bar) b.tradeDate]);
+    final support = jenuh?.kondisi == null ? null : jenuh?.support;
+    var supportKeluar = false;
+    if (support != null && !data.kosong) {
+      // Rentang sumbu tidak bergantung ukuran kanvas.
+      final sumbu = sceneCandle(
+        data: data,
+        konfig: konfig,
+        jendela: jendela,
+        ukuran: const Size(320, 262),
+        analisa: swing?.analisa,
+      ).petaHarga;
+      supportKeluar = support < sumbu.terendah || support > sumbu.tertinggi;
+    }
     void atur(KonfigChart k) => ref.read(konfigDetailProvider.notifier).atur(k);
     final tombol = [
       ('MA20', konfig.ma20, konfig.salin(ma20: !konfig.ma20)),
@@ -262,7 +282,12 @@ class KartuChart extends ConsumerWidget {
           const SizedBox(height: 8),
           SizedBox(
             height: tinggiChartKartu(konfig),
-            child: GrafikCandle(hasil: hasil, label: label, swing: swing),
+            child: GrafikCandle(
+              hasil: hasil,
+              label: label,
+              swing: swing,
+              jenuh: garis,
+            ),
           ),
           if (memuatLagi) Text('Memuat bar lebih lama…', style: catatan),
           if (gagalMuatLagi) ...[
@@ -274,7 +299,10 @@ class KartuChart extends ConsumerWidget {
                 onTekan: onCoba,
               ),
           ],
-          if (konfig.ma20 || konfig.ma50 || zona != null) ...[
+          if (konfig.ma20 ||
+              konfig.ma50 ||
+              zona != null ||
+              support != null) ...[
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,
@@ -292,6 +320,13 @@ class KartuChart extends ConsumerWidget {
                         'MA50 ${formatHargaKode(data.kode, ujung(data.ma50))}',
                     warna: WarnaSeluler.kunyit,
                     putus: true,
+                  ),
+                if (support != null)
+                  _Legenda(
+                    teks:
+                        'Support ${formatHargaKode(data.kode, support)}'
+                        '${supportKeluar ? ' (di luar chart)' : ''}',
+                    warna: WarnaSeluler.teks,
                   ),
                 if (zona != null)
                   Text(

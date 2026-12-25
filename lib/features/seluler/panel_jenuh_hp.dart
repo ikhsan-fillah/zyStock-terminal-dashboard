@@ -13,12 +13,14 @@ import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/jenuh_bawah.dart';
 import '../../core/pemindai/teks_jenuh.dart';
+import '../../core/seluler/istilah.dart';
 import '../../core/seluler/jenuh_hp.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../data/seluler/repositori_cache.dart' show KunciCache;
+import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -30,6 +32,7 @@ import '../utama/chart/data_chart.dart';
 import '../utama/data_utama.dart';
 import 'grafik_jenuh_hp.dart';
 import 'komponen_ihsg.dart';
+import 'lembar_istilah.dart';
 import 'panel_broker_summary_hp.dart';
 
 /// Hari bursa pada garis harga di kartu kondisi (USULAN, sama dengan acuan).
@@ -50,6 +53,85 @@ final riwayatGagalJenuhProvider = Provider.family<JenisGagal?, String>((
 
 TextStyle get _catatan =>
     HurufSeluler.isi(13, warna: WarnaSeluler.teks3, tinggi: 1.4);
+
+/// HJ3: pil kondisi di bawah harga; ketuk untuk membuka bagiannya.
+class PilJenuhHp extends StatelessWidget {
+  /// Membuat pil. [kondisi] tidak boleh null.
+  const PilJenuhHp({
+    required this.kondisi,
+    required this.teks,
+    required this.onTekan,
+    super.key,
+  });
+
+  /// Kondisi.
+  final KondisiJenuh kondisi;
+
+  /// Umur kondisi.
+  final String teks;
+
+  /// Membuka bagian Jenuh bawah.
+  final VoidCallback onTekan;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    label: '${kondisi.kata}, $teks. Buka Jenuh bawah',
+    excludeSemantics: true,
+    onTap: onTekan,
+    child: Material(
+      color: kondisi.latarHp,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTekan,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: BentukSeluler.sentuhMinimum,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Row(
+              children: [
+                IkonJenuh(kondisi, ukuran: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Wrap(
+                    spacing: 10,
+                    children: [
+                      Text(
+                        kondisi.kata,
+                        style: HurufSeluler.isi(
+                          15,
+                          berat: FontWeight.w800,
+                          warna: kondisi.warnaHp,
+                        ),
+                      ),
+                      Text(
+                        teks,
+                        style: HurufSeluler.isi(15, berat: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                RotatedBox(
+                  quarterTurns: 2,
+                  child: IkonSeluler(
+                    JenisIkon.kembali,
+                    ukuran: 18,
+                    warna: kondisi.warnaHp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 /// Isi bagian Jenuh bawah satu saham. Dibangun hanya saat dipilih, jadi 1.300
 /// bar tidak diunduh sebelum itu (HJ3).
@@ -288,17 +370,28 @@ class _KartuKondisi extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  runSpacing: 6,
+                Row(
                   children: [
-                    Text(
-                      'Kondisi sekarang',
-                      style: HurufSeluler.isi(15, berat: FontWeight.w800),
+                    Expanded(
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 6,
+                        children: [
+                          Text(
+                            'Kondisi sekarang',
+                            style: HurufSeluler.isi(15, berat: FontWeight.w800),
+                          ),
+                          TagStatus(status, keterangan: keteranganStatus),
+                        ],
+                      ),
                     ),
-                    TagStatus(status, keterangan: keteranganStatus),
+                    // HJ14.
+                    const TombolInfoIstilah(
+                      Istilah.jenuhBawah,
+                      ikon: JenisIkon.tanya,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),

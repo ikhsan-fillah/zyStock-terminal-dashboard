@@ -96,6 +96,31 @@ class JenuhChart {
     return JenuhChart._(garis, tanda, kondisi);
   }
 
+  /// HJ3. Satu garis dari hitungan server (tanpa riwayat per hari): bar dari
+  /// [mulai] sampai [sampai]. Tanpa penanda.
+  factory JenuhChart.satu({
+    required DateTime mulai,
+    required DateTime sampai,
+    required double support,
+    required List<DateTime> tanggalBar,
+  }) {
+    final awal = tanggalBar.indexWhere((t) => !t.isBefore(mulai));
+    final akhir = tanggalBar.lastIndexWhere((t) => !t.isAfter(sampai));
+    return JenuhChart._(
+      [
+        if (awal >= 0 && akhir >= awal)
+          GarisSupportJenuh(
+            awal: awal,
+            akhir: akhir,
+            support: support,
+            berlaku: akhir == tanggalBar.length - 1,
+          ),
+      ],
+      const [],
+      const {},
+    );
+  }
+
   /// Potongan garis, terlama dulu.
   final List<GarisSupportJenuh> garis;
 

@@ -84,10 +84,13 @@ String teksSejakJenuh(
     final awalan = diperbarui ? 'diperbarui' : 'mulai';
     return '$awalan ${basi ? formatTanggal(h.mulai) : 'hari ini'}';
   }
-  return k == KondisiJenuh.pantau
-      ? 'hari ke-$umur dari $masaPantau'
-      : 'sejak $umur hari bursa lalu';
+  return teksUmurJenuh(k, umur);
 }
+
+/// Umur kondisi yang sudah lewat hari mulainya.
+String teksUmurJenuh(KondisiJenuh k, int umur) => k == KondisiJenuh.pantau
+    ? 'hari ke-$umur dari $masaPantau'
+    : 'sejak $umur hari bursa lalu';
 
 /// Apakah Pantau pada bar terakhir adalah pembaruan Pantau yang sudah ada.
 bool pantauDiperbarui(HasilJenuh hasil) {

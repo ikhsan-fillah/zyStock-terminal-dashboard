@@ -81,6 +81,9 @@ enum JenisIkon {
 
   /// Centang: baris terpilih.
   centang,
+
+  /// Tanda tanya: arti istilah.
+  tanya,
 
   /// Lingkaran berhuruf "i": penjelasan istilah (UX4b).
   info,
@@ -409,6 +412,16 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(5, 12.5)
         ..lineTo(9.5, 17)
         ..lineTo(19, 7.5),
+    ],
+    JenisIkon.tanya => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),
+      Path()
+        ..moveTo(9.4, 9.6)
+        ..cubicTo(9.6, 6.4, 14.6, 6.4, 14.6, 9.6)
+        ..cubicTo(14.6, 11.8, 12, 11.6, 12, 13.6),
+      Path()
+        ..moveTo(12, 16.8)
+        ..lineTo(12.01, 16.8),
     ],
     JenisIkon.info => [
       Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),

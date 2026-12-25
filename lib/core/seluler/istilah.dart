@@ -3,6 +3,9 @@
 /// penyesuaian yang dicatat di komentar masing-masing.
 library;
 
+import '../pemindai/jenuh_bawah.dart';
+import '../pemindai/teks_jenuh.dart';
+
 /// Istilah yang punya penjelasan.
 enum Istilah {
   /// Stoch RSI.
@@ -24,7 +27,10 @@ enum Istilah {
   rr('R : R'),
 
   /// Saham yang data brokernya dikumpulkan.
-  sahamB('Saham B');
+  sahamB('Saham B'),
+
+  /// HJ14. Kondisi jenuh bawah.
+  jenuhBawah('Jenuh bawah');
 
   const Istilah(this.judul);
 
@@ -59,6 +65,9 @@ enum Istilah {
     Istilah.sahamB =>
       'Saham yang data broker hariannya dikumpulkan, yaitu saham watchlist '
           'yang ikut koleksi broker.',
+    Istilah.jenuhBawah =>
+      'Harga turun dalam, StochRSI dan MACD sama-sama lemah, dan harga '
+          'berada dekat support. Garis datar di ikon adalah support.',
   };
 
   /// Catatan kecil di bawah penjelasan, atau null.
@@ -66,6 +75,52 @@ enum Istilah {
     Istilah.stochRsi =>
       'Pengaturan 14, 14, 3, 3. Jenuh beli bukan berarti pasti turun; harga '
           'bisa bertahan lama di sana saat tren kuat.',
+    Istilah.jenuhBawah =>
+      'Saham dengan data kurang dari $minimalBarJenuh hari ditulis "belum '
+          'dihitung". Semua ambang masih usulan.',
+    _ => null,
+  };
+
+  /// HJ14. Arti tiap kondisi jenuh bawah, atau kosong.
+  List<({KondisiJenuh kondisi, String arti})> get kondisiJenuh =>
+      switch (this) {
+        Istilah.jenuhBawah => const [
+          (
+            kondisi: KondisiJenuh.pantau,
+            arti:
+                'Tiga syarat jenuh bawah terpenuhi. Berlaku sampai '
+                '$masaPantau hari bursa.',
+          ),
+          (
+            kondisi: KondisiJenuh.berbalik,
+            arti:
+                'Dalam masa Pantau, momentum, harga, dan volume membaik di '
+                'hari yang sama. Tampil sampai ${masaBerbalik - 1} hari bursa '
+                'sesudahnya.',
+          ),
+          (
+            kondisi: KondisiJenuh.batal,
+            arti:
+                'Harga menutup di bawah support. Tampil di hari itu saja.',
+          ),
+        ],
+        _ => const [],
+      };
+
+  /// Penjelasan tambahan berjudul, atau null.
+  ({String judul, String isi})? get kotak => switch (this) {
+    Istilah.jenuhBawah => const (
+      judul: 'Support',
+      isi:
+          'Harga terendah $jendelaSupport hari sebelum Pantau, lalu dikunci '
+          'sampai kondisinya selesai.',
+    ),
+    _ => null,
+  };
+
+  /// HJ8. Kalimat wajib yang ditonjolkan, atau null.
+  String? get peringatan => switch (this) {
+    Istilah.jenuhBawah => kalimatKondisiJenuh,
     _ => null,
   };
 
