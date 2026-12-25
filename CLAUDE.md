@@ -54,12 +54,13 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 
 **m. PUTUSAN vs USULAN.** USULAN yang belum disetujui Ikhsan jangan dianggap final. Kalau dipakai di kode, tulis catatan "USULAN" di komentar.
 
-## Status berjalan (diperbarui 21 Nov 2026)
+## Status berjalan (diperbarui 26 Des 2026)
 - Fase 1 (P1 sampai P16) selesai, ditambah P17 (Stoch RSI mengganti RSI di chart Utama). PR #1 (`fase1/build` ke `main`) di-merge ke `main` atas izin Ikhsan 21 Nov 2026 supaya revisi bisa dikerjakan dari titik yang stabil. Revisi dari Ikhsan menyusul Minggu 22 Nov 2026 (ada yang di luar keputusan yang tercatat); kerjakan di cabang baru dari `main`. Checklist jujur: `docs/fase1/checklist-akhir.md`; hasil tes: `docs/hasil-tes-fase1.md`.
 - P15 tugas 3 selesai: MACD BBCA cocok dengan Stockbit pada 9 tanggal (selisih <= 0,005). Izin kueri baca-saja ke `price_history` sudah dipakai dan HABIS.
 - Sudah dicek Ikhsan (21 Nov 2026): `.exe` dan login aman, lancar di jendela sungguhan, `.exe` aman tanpa Visual C++ Redistributable (laporan, tanpa rincian), Stoch RSI cocok dengan TradingView, panel ML aman, kalimat "Salin permintaan" aman, tag basi saham lama (mis. AALI) benar.
 - Q2 (RLS baca-saja) SELESAI: SQL dijalankan Ikhsan 21 Nov 2026, diperiksa ulang dengan kueri baca-saja 8 Des 2026.
 - Masih terbuka: skema Q3 sampai Q9 menunggu thread ML; tabel tick IDX (Q11) dan split/dividen (Q12) belum diverifikasi; revisi Ikhsan Minggu 22 Nov 2026.
+- (26 Des 2026) Jenuh bawah dan Broker di app HP (H1 sampai H5) selesai di cabang `fitur/jenuh-bawah-broker-hp-20261225`, belum di-push atau digabung. `flutter analyze` bersih, 3.986 tes lulus, APK arm64 `e61060d` jadi. **Belum diuji di HP sungguhan dengan data live** (uji a sampai f di `docs/2026-12-25/jenuh-bawah-broker-hp/hasil-uji.md`).
 
 ## Hak akses Supabase (diperbarui 8 Des 2026)
 - Izin sempit untuk Q2 (21 Nov 2026) SUDAH DIPAKAI DAN HABIS. Perubahan Supabase apa pun tetap tunduk pada aturan b dan k: tampilkan SQL lengkap, terapkan hanya setelah Ikhsan setuju untuk SQL itu, lalu verifikasi baca-saja.
