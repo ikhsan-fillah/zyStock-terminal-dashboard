@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/broker/top5_kelompok.dart';
+import 'package:zystock/core/broker/sel_net.dart';
 import 'package:zystock/core/seluler/broker_hp.dart';
+import 'package:zystock/data/models/broker_models.dart';
 
 HasilTop5 _hasil(Map<String, double> beli, Map<String, double> jual) =>
     hitungTop5(
@@ -96,5 +98,98 @@ void main() {
     expect(kalimatBrokerSebagian(10, 10), isNull);
     expect(kalimatBrokerSebagian(null, 10), isNull);
     expect(kalimatBrokerSebagian(7, null), isNull);
+  });
+
+  group('Net per hari (HB5 sampai HB9)', () {
+    final t = DateTime.utc(2026, 12, 23);
+    SelNet sel({
+      double? semua,
+      double? asing,
+      double? big,
+      bool lengkap = true,
+      bool janggal = false,
+      bool bolong = false,
+    }) => (
+      tanggal: t,
+      data: bolong
+          ? null
+          : NetHarianBroker(
+              tanggal: t,
+              netSemuaLot: semua,
+              netAsingLot: asing,
+              netBigPct: big,
+              lengkap: lengkap,
+              janggal: janggal,
+            ),
+    );
+
+    test('pilihan rentang dan empat seri', () {
+      expect(pilihanHariNetHp, [5, 15, 30]);
+      expect(hariNetHpBawaan, 15);
+      expect(
+        [for (final g in SeriNetHp.values) '${g.judul} ${g.satuan}'],
+        [
+          'Semua broker lot',
+          'Asing lot',
+          'Big player % transaksi',
+          'Ritel % transaksi',
+        ],
+      );
+    });
+
+    test('nilai hari terpilih: tanda dan angka bertanda', () {
+      String teks(SelNet? s, [SeriNetHp g = SeriNetHp.semua]) =>
+          teksNilaiNetHp(s, g);
+      expect(teks(sel(semua: -831)), '−831');
+      expect(teks(sel(semua: 3794)), '+3.794');
+      expect(teks(sel(semua: 0)), '0');
+      expect(teks(sel(semua: null)), '-');
+      expect(teks(sel(bolong: true)), 'bolong');
+      expect(teks(sel(semua: 5, janggal: true)), 'janggal');
+      expect(teks(null), '-');
+      expect(teks(sel(big: -13.6), SeriNetHp.big), '−13,6%');
+      expect(teks(sel(big: 2), SeriNetHp.big), '+2,0%');
+      expect(teks(sel(big: 0.01), SeriNetHp.big), '0%');
+      // Kolom persen tidak ikut janggal, sama dengan desktop.
+      expect(teks(sel(big: 1.5, janggal: true), SeriNetHp.big), '+1,5%');
+    });
+
+    test('penanda hari', () {
+      TandaNetHp? tanda(SelNet s) => tandaNetHp(s, SeriNetHp.semua);
+      expect(tanda(sel(bolong: true)), TandaNetHp.bolong);
+      expect(tanda(sel(semua: 1, janggal: true)), TandaNetHp.janggal);
+      expect(tanda(sel(semua: 1, lengkap: false)), TandaNetHp.perluCek);
+      expect(tanda(sel(semua: null, lengkap: false)), isNull);
+      expect(tanda(sel(semua: 1)), isNull);
+    });
+
+    test('keterangan skala; tanpa angka "-"', () {
+      expect(
+        teksSkalaNetHp(20000, 20),
+        'Skala lot sama untuk dua grafik pertama (±20.000), skala persen sama '
+        'untuk dua berikutnya (±20%).',
+      );
+      expect(teksSkalaNetHp(0, 2.5), contains('(-)'));
+      expect(teksSkalaNetHp(0, 2.5), contains('(±2,5%)'));
+    });
+
+    test('label pembaca layar memuat tanggal, nilai, dan penanda', () {
+      expect(
+        labelGrafikNetHp(sel(semua: -831, lengkap: false), SeriNetHp.semua),
+        'Grafik Semua broker, Rabu, 23 Des 2026: −831 lot, perlu cek',
+      );
+      expect(
+        labelGrafikNetHp(sel(bolong: true), SeriNetHp.asing),
+        'Grafik Asing, Rabu, 23 Des 2026: bolong',
+      );
+      expect(
+        labelGrafikNetHp(sel(semua: 1, janggal: true), SeriNetHp.semua),
+        'Grafik Semua broker, Rabu, 23 Des 2026: janggal, tidak dihitung',
+      );
+      expect(
+        labelGrafikNetHp(sel(), SeriNetHp.big),
+        'Grafik Big player, Rabu, 23 Des 2026: tidak ada data',
+      );
+    });
   });
 }

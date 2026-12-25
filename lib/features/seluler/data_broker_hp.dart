@@ -9,6 +9,8 @@ import '../../core/idx/kode_saham.dart';
 import '../detail/broker/data_broker.dart';
 import '../detail/broker/rentang_broker.dart';
 import '../utama/data_utama.dart' show barUtamaProvider;
+import '../../core/seluler/broker_hp.dart';
+import '../../bersama/saham_terpilih.dart';
 
 /// Semua broker atau Asing.
 class ModeBrokerHpNotifier extends Notifier<ModeBroker> {
@@ -39,6 +41,39 @@ final rentangBigHpProvider =
     NotifierProvider<RentangBigHpNotifier, RentangBroker>(
       RentangBigHpNotifier.new,
     );
+
+/// HB5. Rentang Net per hari, bertahan selama app terbuka.
+class RentangNetHpNotifier extends Notifier<int> {
+  @override
+  int build() => hariNetHpBawaan;
+
+  /// Mengganti rentang.
+  void pilih(int hari) => state = hari;
+}
+
+/// Jumlah hari Net per hari.
+final rentangNetHpProvider = NotifierProvider<RentangNetHpNotifier, int>(
+  RentangNetHpNotifier.new,
+);
+
+/// HB6. Hari terpilih keempat grafik; null = hari terakhir. Kembali null saat
+/// saham atau rentang berganti.
+class SorotNetHpNotifier extends Notifier<DateTime?> {
+  @override
+  DateTime? build() {
+    ref.watch(sahamTerpilihProvider);
+    ref.watch(rentangNetHpProvider);
+    return null;
+  }
+
+  /// Memilih hari.
+  void pilih(DateTime tanggal) => state = tanggal;
+}
+
+/// Hari terpilih Net per hari.
+final sorotNetHpProvider = NotifierProvider<SorotNetHpNotifier, DateTime?>(
+  SorotNetHpNotifier.new,
+);
 
 /// Saham dan rentang Broker summary.
 typedef KunciInfoRentang = ({String kode, RentangBroker rentang});

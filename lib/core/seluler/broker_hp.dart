@@ -4,6 +4,7 @@ library;
 
 import '../../data/models/broker_models.dart';
 import '../broker/mode_broker.dart';
+import '../broker/grafik_net.dart';
 import '../broker/sel_net.dart';
 import '../broker/top5_kelompok.dart';
 import '../format/format_angka.dart';
@@ -13,8 +14,11 @@ import 'tab_ihsg.dart' show teksRingkasHp;
 /// Baris teratas per sisi di Broker summary HP.
 const int barisTeratasHp = 5;
 
-/// Hari bursa pada grafik net per hari (artboard 3).
-const int hariNetHp = 5;
+/// HB5. Pilihan rentang Net per hari dan bawaannya (USULAN).
+const List<int> pilihanHariNetHp = [5, 15, 30];
+
+/// HB5. Rentang bawaan (USULAN).
+const int hariNetHpBawaan = 15;
 
 /// Lima baris pertama tiap sisi untuk [mode], dalam urutan sumber
 /// (`rank_in_side`), sama dengan baris teratas tabel desktop.
@@ -104,32 +108,115 @@ String? kalimatBrokerSebagian(int? terbaca, int? total) =>
     ? null
     : 'Baru $terbaca dari $total broker terbaca, angkanya bisa berubah.';
 
-const List<String> _hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+const List<String> _hariPenuh = [
+  'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu', //
+];
 
-/// "Sel 17".
-String labelHariNet(DateTime t) => '${_hari[t.weekday - 1]} ${t.day}';
+/// "Rabu, 23 Des 2026".
+String tanggalPanjangHp(DateTime t) =>
+    '${_hariPenuh[t.weekday - 1]}, ${formatTanggal(t)}';
 
-/// Ringkasan grafik untuk pembaca layar. Hari bolong dan janggal disebut,
-/// tidak diisi 0.
-String ringkasanNetHarian(
-  List<SelNet> sel, {
-  required String judul,
-  required double? Function(NetHarianBroker) nilai,
-  required bool Function(NetHarianBroker) janggal,
-}) {
-  final bagian = [
-    for (final s in sel)
-      () {
-        final tanggal = '${s.tanggal.day} ${namaBulanSingkat(s.tanggal.month)}';
-        final d = s.data;
-        if (d == null) return '$tanggal bolong';
-        if (janggal(d)) return '$tanggal janggal, tidak dihitung';
-        final v = nilai(d);
-        final cek = d.lengkap ? '' : ', perlu cek';
-        return v == null
-            ? '$tanggal tidak ada data'
-            : '$tanggal ${teksNetHp(v)} lot$cek';
-      }(),
-  ];
-  return '$judul: ${bagian.join('; ')}';
+/// HB5. Empat grafik net per hari, urut dari atas. Kolom yang dibaca sama
+/// dengan desktop; persen kelompok tidak ikut janggal (USULAN, angka server
+/// belum divalidasi).
+enum SeriNetHp {
+  /// Net semua broker, lot.
+  semua('Semua broker', persen: false),
+
+  /// Net broker asing, lot.
+  asing('Asing', persen: false),
+
+  /// Net kelompok BIG, persen dari transaksi.
+  big('Big player', persen: true),
+
+  /// Net kelompok RITEL, persen dari transaksi.
+  ritel('Ritel', persen: true);
+
+  const SeriNetHp(this.judul, {required this.persen});
+
+  /// Judul grafik.
+  final String judul;
+
+  /// Apakah nilainya persen.
+  final bool persen;
+
+  /// Satuan di samping judul.
+  String get satuan => persen ? '% transaksi' : 'lot';
+
+  /// Kolom yang dibaca dan kapan harinya janggal.
+  GrafikNet get grafik => switch (this) {
+    semua => (nilai: (d) => d.netSemuaLot, janggal: (d) => d.janggal),
+    asing => (nilai: (d) => d.netAsingLot, janggal: (d) => d.asingJanggal),
+    big => (nilai: (d) => d.netBigPct, janggal: (_) => false),
+    ritel => (nilai: (d) => d.netRitelPct, janggal: (_) => false),
+  };
+}
+
+/// HB8. Penanda satu hari pada satu grafik.
+enum TandaNetHp {
+  /// Tidak ada data hari itu.
+  bolong,
+
+  /// Tidak dihitung.
+  janggal,
+
+  /// Tetap dihitung, tetapi perlu dicek.
+  perluCek,
+}
+
+/// HB8. Penanda hari [s] pada [seri]; null bila tidak ada.
+TandaNetHp? tandaNetHp(SelNet s, SeriNetHp seri) {
+  final d = s.data;
+  if (d == null) return TandaNetHp.bolong;
+  if (selJanggal(s, seri.grafik.janggal)) return TandaNetHp.janggal;
+  return !d.lengkap && seri.grafik.nilai(d) != null
+      ? TandaNetHp.perluCek
+      : null;
+}
+
+/// HB8. Nilai hari terpilih. Bolong dan janggal ditulis katanya, tidak pernah
+/// 0; kolom kosong "-".
+String teksNilaiNetHp(SelNet? s, SeriNetHp seri) {
+  if (s == null) return teksKosong;
+  switch (tandaNetHp(s, seri)) {
+    case TandaNetHp.bolong:
+      return 'bolong';
+    case TandaNetHp.janggal:
+      return 'janggal';
+    case TandaNetHp.perluCek || null:
+      final v = nilaiSelNet(s, seri.grafik);
+      if (v == null) return teksKosong;
+      if (!seri.persen) return formatTanda(v, 0);
+      final bulat = (v * 10).round() / 10;
+      return bulat == 0 ? '0%' : '${formatTanda(bulat, 1)}%';
+  }
+}
+
+/// HB9. Kalimat pembaca layar grafik [seri] pada hari terpilih [s].
+String labelGrafikNetHp(SelNet s, SeriNetHp seri) {
+  final tanda = tandaNetHp(s, seri);
+  final isi = switch (tanda) {
+    TandaNetHp.bolong => 'bolong',
+    TandaNetHp.janggal => 'janggal, tidak dihitung',
+    _ when nilaiSelNet(s, seri.grafik) == null => 'tidak ada data',
+    _ =>
+      '${teksNilaiNetHp(s, seri)}${seri.persen ? '' : ' lot'}'
+          '${tanda == TandaNetHp.perluCek ? ', perlu cek' : ''}',
+  };
+  return 'Grafik ${seri.judul}, ${tanggalPanjangHp(s.tanggal)}: $isi';
+}
+
+/// HB7. Kalimat skala di bawah grafik. Skala 0 (tidak ada angka selain nol)
+/// ditulis "-".
+String teksSkalaNetHp(double lot, double persen) {
+  String angka(double v, String akhiran) {
+    if (v <= 0) return teksKosong;
+    final digit = v == v.roundToDouble()
+        ? 0
+        : (v * 10 == (v * 10).roundToDouble() ? 1 : 2);
+    return '±${formatDesimal(v, digit)}$akhiran';
+  }
+
+  return 'Skala lot sama untuk dua grafik pertama (${angka(lot, '')}), skala '
+      'persen sama untuk dua berikutnya (${angka(persen, '%')}).';
 }

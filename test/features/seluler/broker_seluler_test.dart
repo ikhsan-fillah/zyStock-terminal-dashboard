@@ -5,7 +5,6 @@ import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/broker/kategori_broker.dart';
 import 'package:zystock/core/broker/keadaan_broker.dart';
 import 'package:zystock/core/broker/mode_broker.dart';
-import 'package:zystock/core/broker/sel_net.dart';
 import 'package:zystock/core/broker/top5_kelompok.dart';
 import 'package:zystock/core/seluler/broker_hp.dart';
 import 'package:zystock/core/status/freshness_status.dart';
@@ -146,6 +145,8 @@ Future<void> _tampilkan(WidgetTester tester, Finder f) async {
     f,
     200,
     scrollable: find.byType(Scrollable).first,
+    // Halaman Detail panjang pada teks 2,0 (Net per hari empat grafik).
+    maxScrolls: 100,
   );
   await Scrollable.ensureVisible(tester.element(f), alignment: 0.4);
   await tester.pumpAndSettle();
@@ -285,7 +286,7 @@ void main() {
     expect(find.text('Belum diklasifikasi'), findsNWidgets(2));
 
     await _tampilkan(tester, find.byType(NetHarianHp));
-    expect(find.text(keteranganPenandaNet), findsOneWidget);
+    expect(find.text('hari bolong'), findsOneWidget);
 
     await _tampilkan(tester, find.byType(SinyalMlHp));
     expect(find.textContaining('banding base rate'), findsOneWidget);
@@ -437,61 +438,5 @@ void main() {
         }
       }
     }
-  });
-
-  testWidgets('net harian: bolong, perlu cek, janggal tidak jadi 0', (
-    tester,
-  ) async {
-    final hari = [for (var d = 10; d <= 13; d++) DateTime.utc(2026, 11, d)];
-    final sel = <SelNet>[
-      (
-        tanggal: hari[0],
-        data: NetHarianBroker(tanggal: hari[0], netSemuaLot: 1200),
-      ),
-      (tanggal: hari[1], data: null),
-      (
-        tanggal: hari[2],
-        data: NetHarianBroker(
-          tanggal: hari[2],
-          netSemuaLot: -300,
-          lengkap: false,
-        ),
-      ),
-      (
-        tanggal: hari[3],
-        data: NetHarianBroker(
-          tanggal: hari[3],
-          netSemuaLot: null,
-          janggal: true,
-        ),
-      ),
-    ];
-    for (final skala in const [1.0, 2.0]) {
-      tester.platformDispatcher.textScaleFactorTestValue = skala;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              width: 320,
-              child: GrafikNetHp(
-                sel: sel,
-                judul: 'Net semua broker',
-                nilai: (d) => d.netSemuaLot,
-                janggal: (d) => d.janggal,
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(find.text('○'), findsOneWidget);
-      expect(find.text('×'), findsOneWidget);
-      expect(find.textContaining('Kam 12 !'), findsOneWidget);
-      expect(find.textContaining('+1,2 rb'), findsOneWidget);
-      expect(find.textContaining('−300'), findsOneWidget);
-      expect(find.text('0'), findsNothing);
-      expect(find.bySemanticsLabel(RegExp('11 Nov bolong')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    }
-    tester.platformDispatcher.clearTextScaleFactorTestValue();
   });
 }
