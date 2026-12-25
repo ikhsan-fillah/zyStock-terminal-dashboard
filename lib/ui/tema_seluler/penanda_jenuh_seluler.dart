@@ -31,7 +31,10 @@ extension TampilanJenuhSeluler on KondisiJenuh {
 /// atas lantai, Batal garis menembus lantai. Selalu didampingi katanya.
 class IkonJenuh extends StatelessWidget {
   /// Membuat ikon.
-  const IkonJenuh(this.kondisi, {this.ukuran = 18, super.key});
+  const IkonJenuh(this.kondisi, {this.ukuran = 18, this.warna, super.key});
+
+  /// Pengganti warna kondisi, mis. di atas blok berwarna.
+  final Color? warna;
 
   /// Kondisi.
   final KondisiJenuh kondisi;
@@ -42,20 +45,21 @@ class IkonJenuh extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(ukuran),
-    painter: _PainterIkonJenuh(kondisi),
+    painter: _PainterIkonJenuh(kondisi, warna ?? kondisi.warnaHp),
   );
 }
 
 class _PainterIkonJenuh extends CustomPainter {
-  const _PainterIkonJenuh(this.kondisi);
+  const _PainterIkonJenuh(this.kondisi, this.warna);
 
   final KondisiJenuh kondisi;
+  final Color warna;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 24;
     final garis = Paint()
-      ..color = kondisi.warnaHp
+      ..color = warna
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4 * s
       ..strokeCap = StrokeCap.round
@@ -81,5 +85,6 @@ class _PainterIkonJenuh extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PainterIkonJenuh lama) => lama.kondisi != kondisi;
+  bool shouldRepaint(_PainterIkonJenuh lama) =>
+      lama.kondisi != kondisi || lama.warna != warna;
 }

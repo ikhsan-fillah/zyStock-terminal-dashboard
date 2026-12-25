@@ -66,27 +66,57 @@ final ringkasJenuhHpProvider = Provider.family<RingkasJenuhHp?, String>((
   final k = j?.kondisi;
   final tanggal = j?.tanggal;
   if (j == null || k == null || tanggal == null) return null;
-  final umur = j.umurBar ?? 0;
-  final mulai = j.mulai;
-  final String teks;
-  if (umur > 0) {
-    teks = teksUmurJenuh(k, umur);
-  } else if (selisihHariBursa(tanggal, hariBursa) < 1) {
-    // Server tidak menyimpan apakah ini pembaruan Pantau, jadi tanpa
-    // kata "mulai".
-    teks = 'hari ini';
-  } else {
-    teks = mulai == null ? teksKosong : formatTanggal(mulai);
-  }
   return (
     kondisi: k,
-    teks: teks,
+    teks: teksUmurServer(
+      k,
+      umur: j.umurBar,
+      mulai: j.mulai,
+      tanggal: tanggal,
+      hariBursa: hariBursa,
+    ),
     support: j.support,
     hari: null,
-    mulai: mulai,
+    mulai: j.mulai,
     tanggal: tanggal,
   );
 });
+
+/// Kondisi satu saham untuk kartu watchlist.
+typedef KondisiKartuHp = ({KondisiJenuh kondisi, int? umur});
+
+/// HJ13. Null = tanpa kondisi, belum dihitung, atau dimatikan.
+final kondisiKartuHpProvider = Provider.family<KondisiKartuHp?, String>((
+  ref,
+  kode,
+) {
+  if (ref.watch(jenuhBawahDimatikanProvider)) return null;
+  final j = ref
+      .watch(barisPemindaiProvider)
+      .value
+      ?.where((b) => b.kode == kode)
+      .firstOrNull
+      ?.jenuh;
+  final k = j?.kondisi;
+  return k == null ? null : (kondisi: k, umur: j?.umurBar);
+});
+
+/// Umur kondisi dari angka server. Server tidak menyimpan apakah Pantau umur 0
+/// itu pembaruan, jadi kata "mulai" tidak dipakai untuknya; [sebutMulai]
+/// menambahkannya untuk Berbalik dan Batal (dipakai di daftar).
+String teksUmurServer(
+  KondisiJenuh k, {
+  required int? umur,
+  required DateTime? mulai,
+  required DateTime tanggal,
+  required DateTime hariBursa,
+  bool sebutMulai = false,
+}) {
+  if (umur != null && umur > 0) return teksUmurJenuh(k, umur);
+  final awalan = sebutMulai && k != KondisiJenuh.pantau ? 'mulai ' : '';
+  if (selisihHariBursa(tanggal, hariBursa) < 1) return '${awalan}hari ini';
+  return mulai == null ? teksKosong : '$awalan${formatTanggal(mulai)}';
+}
 
 /// Garis support untuk chart dengan bar [tanggalBar] (terlama dulu).
 JenuhChart? jenuhChartHp(RingkasJenuhHp? r, List<DateTime> tanggalBar) {

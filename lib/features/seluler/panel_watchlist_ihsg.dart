@@ -17,9 +17,12 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/penanda_arah.dart';
+import '../../core/seluler/jenuh_hp.dart';
+import '../../ui/tema_seluler/penanda_jenuh_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
+import 'data_jenuh_hp.dart';
 import 'data_tab_ihsg.dart';
 import 'grafik_ihsg.dart' show PelukisGaris;
 import 'halaman_tab.dart' show BagianBerbutir;
@@ -322,6 +325,8 @@ class KartuSahamView extends ConsumerWidget {
       ),
     );
 
+    // HJ13: hanya saham yang punya kondisi.
+    final jenuh = ref.watch(kondisiKartuHpProvider(kode));
     final label = [
       kode,
       tanpaAngka ? sebab : 'harga $harga',
@@ -331,7 +336,16 @@ class KartuSahamView extends ConsumerWidget {
       if (perlu) 'Perlu keputusan',
       big,
       ritel,
+      if (jenuh != null) '${jenuh.kondisi.kata} ${teksHariJenuh(jenuh.umur)}',
     ].nonNulls.join(', ');
+
+    final isiKartu = jenuh == null
+        ? isi
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [isi, _StripJenuh(kode, jenuh, gelap: perlu)],
+          );
 
     const radius = BorderRadius.all(Radius.circular(BentukSeluler.radiusKartu));
     final kartu = Material(
@@ -342,7 +356,7 @@ class KartuSahamView extends ConsumerWidget {
           : WarnaSeluler.permukaan,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: buka, onLongPress: intip, child: isi),
+      child: InkWell(onTap: buka, onLongPress: intip, child: isiKartu),
     );
     return Semantics(
       container: true,
@@ -354,6 +368,54 @@ class KartuSahamView extends ConsumerWidget {
       child: kosong && !perlu
           ? CustomPaint(foregroundPainter: const GarisPutus(), child: kartu)
           : kartu,
+    );
+  }
+}
+
+/// HJ13. Baris kondisi di dasar kartu. [gelap] dipakai di kartu kuning
+/// "Perlu keputusan" supaya blok Pantau tidak melebur.
+class _StripJenuh extends StatelessWidget {
+  const _StripJenuh(this.kode, this.jenuh, {required this.gelap});
+
+  final String kode;
+  final KondisiKartuHp jenuh;
+  final bool gelap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = jenuh.kondisi;
+    final latar = gelap ? WarnaSeluler.dasar : k.warnaHp;
+    final tinta = gelap ? k.warnaHp : k.teksDiBlok;
+    return Container(
+      key: ValueKey('jenuh-strip-$kode'),
+      color: latar,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IkonJenuh(k, warna: tinta),
+              const SizedBox(width: 8),
+              Text(
+                k.kata,
+                style: HurufSeluler.isi(
+                  14,
+                  berat: FontWeight.w800,
+                  warna: tinta,
+                ),
+              ),
+            ],
+          ),
+          Text(
+            teksHariJenuh(jenuh.umur),
+            style: HurufSeluler.isi(13, berat: FontWeight.w800, warna: tinta),
+          ),
+        ],
+      ),
     );
   }
 }

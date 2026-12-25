@@ -4,6 +4,8 @@ library;
 
 import 'dart:math' as math;
 
+import '../format/format_angka.dart';
+import '../pemindai/daftar_jenuh.dart';
 import '../pemindai/jenuh_bawah.dart';
 
 /// Alat ukur batas: [dari] sampai [sampai] adalah daerah yang memenuhi syarat,
@@ -78,4 +80,90 @@ List<double> skalaGarisJenuh(List<double> tutup, double? support) {
   final dasar = support ?? terendah;
   final rentang = math.max(tutup.reduce(math.max) - dasar, dasar - terendah);
   return [for (final c in tutup) rentang <= 0 ? 0 : (c - dasar) / rentang];
+}
+
+/// HJ10. Lebar tiga blok jumlah: mengikuti jumlah, tidak lebih sempit dari
+/// [minimal] supaya katanya muat. Semua nol berarti semua selebar [minimal].
+List<double> lebarBlok(List<int> jumlah, double total, double minimal) {
+  final n = jumlah.length;
+  if (total <= n * minimal) return List.filled(n, total / n);
+  final tetap = <int>{};
+  while (true) {
+    var sisa = total - minimal * tetap.length;
+    var bobot = 0;
+    for (var i = 0; i < n; i++) {
+      if (!tetap.contains(i)) bobot += jumlah[i];
+    }
+    final hasil = [
+      for (var i = 0; i < n; i++)
+        tetap.contains(i) || bobot == 0 ? minimal : sisa * jumlah[i] / bobot,
+    ];
+    final sempit = [
+      for (var i = 0; i < n; i++)
+        if (!tetap.contains(i) && hasil[i] < minimal) i,
+    ];
+    if (sempit.isEmpty) return hasil;
+    tetap.addAll(sempit);
+  }
+}
+
+/// HJ10. Syarat berbalik yang kurang; "-" bila server tidak mengisinya.
+String teksKurangBerbalik(SyaratBerbalik? s) {
+  if (s == null) return teksKosong;
+  final kurang = [
+    if (!s.momentum) 'momentum',
+    if (!s.harga) 'harga',
+    if (!s.volume) 'volume',
+  ];
+  return switch (kurang.length) {
+    0 => 'syarat lengkap',
+    3 => 'belum ada syarat',
+    _ => 'kurang ${kurang.join(', ')}',
+  };
+}
+
+/// HJ13. Umur singkat di kartu watchlist.
+String teksHariJenuh(int? umur) => switch (umur) {
+  null => teksKosong,
+  0 => 'hari ini',
+  _ => 'hari $umur',
+};
+
+/// Letak garis support di lintasan dan jarak per 1%. USULAN.
+const double _xSupport = 16;
+const double _pxPerPersen = 24;
+
+/// HJ11. Letak garis support dan titik harga di lintasan selebar [lebar].
+/// Skala sama untuk semua baris; yang terlalu jauh dipotong di ujung dengan
+/// [ruangAngka] disisihkan untuk angkanya.
+({double support, double titik}) lintasanJarak(
+  double jarak,
+  double lebar, {
+  required double ruangAngka,
+}) => (
+  support: _xSupport,
+  titik: math.max(
+    7,
+    math.min(_xSupport + jarak * _pxPerPersen, lebar - ruangAngka),
+  ),
+);
+
+/// HJ10. Urutan daftar di HP; hitungannya dari `urutJenuh` (JB18).
+enum UrutanJenuhHp {
+  /// Bawaan desktop.
+  terbaru('Terbaru', UrutanJenuh.bawaan),
+
+  /// Jarak ke support, terkecil dulu.
+  dekat('Dekat support', UrutanJenuh(KolomJenuh.jarak, naik: true)),
+
+  /// Abjad.
+  kode('Kode', UrutanJenuh(KolomJenuh.kode, naik: true));
+
+  const UrutanJenuhHp(this.label, this.urutan);
+
+  /// Label pilihan.
+  final String label;
+
+  /// Urutan untuk `urutJenuh`.
+  final UrutanJenuh urutan;
 }

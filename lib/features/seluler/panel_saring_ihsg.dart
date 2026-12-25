@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/orbit/orbit_model.dart';
+import '../../core/pemindai/daftar_jenuh.dart';
+import '../../core/pemindai/jenuh_bawah.dart';
 import '../../core/seluler/saring.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
@@ -16,12 +18,14 @@ import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/penanda_arah.dart';
+import '../../ui/tema_seluler/penanda_jenuh_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider, statusOrbit;
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
 import 'data_saring.dart';
 import 'komponen_ihsg.dart';
 import 'lembar_intip.dart';
+import 'panel_jenuh_saring.dart';
 import 'rute_seluler.dart';
 import '../../core/seluler/istilah.dart';
 import 'lembar_istilah.dart';
@@ -53,7 +57,11 @@ class BagianSaring extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(orbitSnapshotProvider);
     final pilihan = ref.watch(pilihanSaringProvider);
+    final jenuh = ref.watch(saringJenuhProvider);
+    final keadaanJenuh = ref.watch(keadaanJenuhHpProvider);
     final d = data.value;
+    // HJ9: chip jenuh bawah tidak bergantung pada snapshot Orbit.
+    if (jenuh) return BagianJenuhIhsg(orbit: d);
     if (d == null) {
       return BagianIhsg(
         judul: 'Saring saham',
@@ -70,6 +78,8 @@ class BagianSaring extends ConsumerWidget {
       pilihan: pilihan,
       status: statusOrbit(d, ref.watch(tanggalAcuanProvider)),
       onPilih: ref.read(pilihanSaringProvider.notifier).pilih,
+      jumlahJenuh: keadaanJenuh.ringkas?.jumlah,
+      onJenuh: () => ref.read(saringJenuhProvider.notifier).atur(true),
       onBuka: (kode) => bukaDetail(context, ref, kode),
       onSemua: () => context.go(rutSaringSeluler),
     );
@@ -86,8 +96,16 @@ class IsiSaring extends StatelessWidget {
     required this.onPilih,
     required this.onBuka,
     required this.onSemua,
+    this.jumlahJenuh,
+    this.onJenuh,
     super.key,
   });
+
+  /// Jumlah chip jenuh bawah.
+  final int? jumlahJenuh;
+
+  /// Memilih chip jenuh bawah; null = chipnya tidak ada.
+  final VoidCallback? onJenuh;
 
   /// Snapshot Orbit.
   final OrbitSnapshot data;
@@ -145,6 +163,8 @@ class IsiSaring extends StatelessWidget {
             jumlah: tanpaAngka ? null : hitungSaring(data),
             pilihan: pilihan,
             onPilih: onPilih,
+            jumlahJenuh: jumlahJenuh,
+            onJenuh: onJenuh,
           ),
           const SizedBox(height: BentukSeluler.antarKartu),
           isi,
@@ -173,8 +193,20 @@ class BarisChipSaring extends StatelessWidget {
     required this.jumlah,
     required this.pilihan,
     required this.onPilih,
+    this.jenuhAktif = false,
+    this.jumlahJenuh,
+    this.onJenuh,
     super.key,
   });
+
+  /// HJ9. Chip jenuh bawah aktif.
+  final bool jenuhAktif;
+
+  /// Jumlahnya; null ditulis "-".
+  final int? jumlahJenuh;
+
+  /// Memilihnya; null = chipnya tidak ditampilkan.
+  final VoidCallback? onJenuh;
 
   /// Jumlah saham per chip.
   final Map<PilihanSaring, int>? jumlah;
@@ -193,39 +225,87 @@ class BarisChipSaring extends StatelessWidget {
         for (final p in PilihanSaring.values) ...[
           if (p.index > 0) const SizedBox(width: 8),
           _Chip(
-            p,
+            label: p.label,
+            ikon: (tinta) => IkonSeluler(
+              _ikonPilihan(p),
+              ukuran: 18,
+              tebal: 2.6,
+              warna: tinta,
+            ),
             jumlah: jumlah?[p],
-            aktif: p == pilihan,
+            aktif: !jenuhAktif && p == pilihan,
             onTekan: () => onPilih(p),
           ),
+          // HJ9: sesudah "Sinyal turun".
+          if (p == PilihanSaring.sinyalTurun && onJenuh != null) ...[
+            const SizedBox(width: 8),
+            _Chip(
+              label: 'Jenuh bawah',
+              ikon: (tinta) => IkonJenuh(KondisiJenuh.pantau, warna: tinta),
+              jumlah: jumlahJenuh,
+              aktif: jenuhAktif,
+              onTekan: onJenuh!,
+              gulirKeSini: jenuhAktif,
+            ),
+          ],
         ],
       ],
     ),
   );
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip(
-    this.pilihan, {
+class _Chip extends StatefulWidget {
+  const _Chip({
+    required this.label,
+    required this.ikon,
     required this.jumlah,
     required this.aktif,
     required this.onTekan,
+    this.gulirKeSini = false,
   });
 
-  final PilihanSaring pilihan;
+  final String label;
+  final Widget Function(Color tinta) ikon;
   final int? jumlah;
   final bool aktif;
   final VoidCallback onTekan;
 
+  /// Baris chip digulir supaya chip ini terlihat saat pertama dibangun.
+  final bool gulirKeSini;
+
+  @override
+  State<_Chip> createState() => _ChipState();
+}
+
+class _ChipState extends State<_Chip> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.gulirKeSini) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final kotak = context.findRenderObject();
+      if (kotak == null) return;
+      // Hanya baris chip yang digeser, bukan halaman di atasnya.
+      Scrollable.maybeOf(context)?.position.ensureVisible(
+        kotak,
+        alignment: 0.5,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final aktif = widget.aktif;
+    final jumlah = widget.jumlah;
+    final onTekan = widget.onTekan;
     final tinta = aktif ? WarnaSeluler.dasar : WarnaSeluler.teks2;
     final angka = jumlah == null ? teksKosong : formatInt(jumlah);
     return Semantics(
       container: true,
       button: true,
       selected: aktif,
-      label: '${pilihan.label}, $angka saham',
+      label: '${widget.label}, $angka saham',
       excludeSemantics: true,
       onTap: onTekan,
       child: Material(
@@ -243,15 +323,10 @@ class _Chip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IkonSeluler(
-                    _ikonPilihan(pilihan),
-                    ukuran: 18,
-                    tebal: 2.6,
-                    warna: tinta,
-                  ),
+                  widget.ikon(tinta),
                   const SizedBox(width: 8),
                   Text(
-                    pilihan.label,
+                    widget.label,
                     style: HurufSeluler.isi(
                       14,
                       berat: FontWeight.w700,
