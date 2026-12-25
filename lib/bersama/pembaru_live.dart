@@ -97,7 +97,7 @@ const Duration selangPeriksaBerita = Duration(seconds: 60);
 /// Selang pemeriksaan pergantian hari pada app yang dibiarkan terbuka.
 const Duration selangPeriksaJam = Duration(minutes: 1);
 
-/// Menit WIB sesudahnya job `kondisi-jenuh-harian` (draf sql/025, 21.35) sudah
+/// Menit WIB sesudahnya job `kondisi-jenuh-harian` (sql/025, 21.35) sudah
 /// selesai. USULAN: ikut diubah bila jadwal job berubah.
 const int menitKondisiJenuhWib = 21 * 60 + 40;
 

@@ -1,6 +1,6 @@
 -- 025_kondisi_jenuh_harian.sql
--- STATUS: DRAF 24 Des 2026. BELUM DISETUJUI, BELUM DITERAPKAN. Jangan dijalankan
--- sebelum Ikhsan membalas setuju untuk berkas ini.
+-- STATUS: disetujui Ikhsan 25 Des 2026, termasuk perbaikan pembagian dengan tutup 0
+-- di perhitungan MACD. Diterapkan sebagai migrasi 025_kondisi_jenuh_harian.
 --
 -- Kondisi "Jenuh bawah" per saham untuk daftar di tab IHSG dan penanda di watchlist Detail.
 -- App tidak menghitung angka seluruh saham sendiri (keputusan K3), dan kondisi ini butuh
@@ -104,7 +104,10 @@ begin
       elsif i = 34 then s9 := (jml + m) / 9;
       else s9 := m * 0.2 + s9 * 0.8;
       end if;
-      if i >= 34 then hist[i] := m - s9; hn[i] := (m - s9) / c[i] * 100; end if;
+      if i >= 34 then
+        hist[i] := m - s9;
+        if c[i] > 0 then hn[i] := (m - s9) / c[i] * 100; end if;
+      end if;
     end if;
   end loop;
 
