@@ -13,7 +13,7 @@ Cabang `fitur/jenuh-bawah-broker-20261224`. Belum di-push.
 
 ## Uji sungguhan bersama Ikhsan
 
-Semua BELUM DIUJI: perlu dilihat di aplikasi dengan data live.
+Ikhsan melapor 25 Des 2026 sudah mencoba di aplikasi dan "aman", tanpa rincian per butir. Karena itu butir di bawah tidak ditandai lulus satu per satu.
 
 | Butir | Yang dicek | Hasil |
 |---|---|---|
