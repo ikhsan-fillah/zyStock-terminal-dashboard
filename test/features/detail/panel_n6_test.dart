@@ -1,10 +1,13 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/broker/cakupan_hari.dart';
 import 'package:zystock/core/broker/top5_kelompok.dart';
 import 'package:zystock/core/config/app_config.dart';
+import 'package:zystock/core/format/format_tanggal.dart';
 import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/data/models/broker_models.dart';
 import 'package:zystock/data/repositories/broker_lanjutan_repository_live.dart';
@@ -15,6 +18,7 @@ import 'package:zystock/features/detail/broker/info_data_hilang_widget.dart';
 import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/detail/broker/rentang_broker.dart';
 import 'package:zystock/features/detail/tab_detail.dart';
+import 'package:zystock/ui/komponen/zy_status_tag.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/ui/tema/zy_colors.dart';
 
@@ -29,6 +33,7 @@ Future<void> _buka(
   WidgetTester tester,
   Widget panel, {
   List<Override> tambahan = const [],
+  double lebar = 520,
 }) async {
   tester.view.physicalSize = const Size(1000, 900);
   tester.view.devicePixelRatio = 1;
@@ -48,22 +53,158 @@ Future<void> _buka(
         ...tambahan,
       ],
       child: MaterialApp(
-        home: Scaffold(body: SizedBox(width: 520, height: 700, child: panel)),
+        home: Scaffold(
+          body: SizedBox(width: lebar, height: 700, child: panel),
+        ),
       ),
     ),
   );
   await tester.pumpAndSettle();
 }
 
+/// Ringkasan broker tiruan: baris (kode, lot) sisi beli dan jual.
+List<Override> _ringkasan({
+  List<(String, double)> beli = const [],
+  List<(String, double)> jual = const [],
+  int? terbaca,
+  int? total,
+}) {
+  final tanggal = DateTime.utc(2026, 11, 20);
+  List<BrokerRow> baris(List<(String, double)> isi, SisiBroker sisi) => [
+    for (final (kode, lot) in isi)
+      BrokerRow(kodeBroker: kode, sisi: sisi, tanggal: tanggal, lot: lot),
+  ];
+  return [
+    brokerRingkasanProvider.overrideWith(
+      (ref, kode) async => BrokerRingkasan(
+        ticker: kode,
+        tanggal: tanggal,
+        beli: baris(beli, SisiBroker.beli),
+        jual: baris(jual, SisiBroker.jual),
+        kualitas: KualitasBroker(brokerTerbaca: terbaca, brokerTotal: total),
+      ),
+    ),
+    kelompokBrokerProvider.overrideWith(
+      (ref) async => const {
+        'AA': KelompokBroker.big,
+        'RR': KelompokBroker.ritel,
+      },
+    ),
+  ];
+}
+
+/// Teks sel tabel kelompok pada baris [k].
+List<String> _selBaris(WidgetTester t, KelompokBroker k) => [
+  for (final w in t.widgetList<Text>(
+    find.descendant(
+      of: find.byKey(ValueKey('baris-${k.name}')),
+      matching: find.byType(Text),
+    ),
+  ))
+    w.data!,
+];
+
 void main() {
   group('Big player vs ritel (N6)', () {
-    testWidgets('Latest: tiga batang, total top 5, tiga baris info', (t) async {
+    testWidgets('Latest: tiga batang, total top 5, tabel tiga kelompok', (
+      t,
+    ) async {
       await _buka(t, const PanelBigRitel());
       expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
       for (final k in ['BIG', 'RITEL', 'BELUM']) {
         expect(find.bySemanticsLabel(RegExp('^$k: ')), findsWidgets, reason: k);
       }
-      expect(find.textContaining('Beli:'), findsWidgets);
+      for (final judul in ['Kelompok', 'Arah', 'Broker beli', 'Broker jual']) {
+        expect(find.text(judul), findsOneWidget, reason: judul);
+      }
+      expect(find.textContaining('Kesimpulan'), findsNothing);
+    });
+
+    testWidgets('TB7: angka lot tiap kelompok hanya sekali, di batangnya', (
+      t,
+    ) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('AA', 9), ('RR', 4)], jual: [('RR', 10)]),
+      );
+      expect(find.textContaining('+9 '), findsOneWidget);
+      expect(find.text('▲ +9 lot'), findsOneWidget);
+      expect(find.textContaining('−6'), findsOneWidget);
+      expect(find.text('▼ −6 lot'), findsOneWidget);
+      expect(_selBaris(t, KelompokBroker.big), ['BIG', '▲ AKUM', 'AA', '-']);
+      expect(_selBaris(t, KelompokBroker.ritel), [
+        'RITEL',
+        '▼ DIST',
+        'RR',
+        'RR',
+      ]);
+      // Tidak ada di top 5: "-" di tabel dan di batang, bukan 0.
+      expect(_selBaris(t, KelompokBroker.belum), ['BELUM', '-', '-', '-']);
+      expect(find.bySemanticsLabel('BELUM: -'), findsOneWidget);
+      expect(find.textContaining('0 lot'), findsNothing);
+    });
+
+    testWidgets('nol sungguhan ditulis 0, bukan "-"', (t) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('RR', 5)], jual: [('RR', 5)]),
+      );
+      expect(find.text('◆ 0 lot'), findsOneWidget);
+      expect(_selBaris(t, KelompokBroker.ritel)[1], '◆ 0');
+    });
+
+    testWidgets('data sebagian: tag SEBAGIAN dan peringatan; lengkap: SEGAR', (
+      t,
+    ) async {
+      FreshnessStatus tag() =>
+          t.widget<ZyStatusTag>(find.byType(ZyStatusTag)).status;
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('AA', 9)], terbaca: 7, total: 90),
+      );
+      expect(find.text(peringatanSebagian), findsOneWidget);
+      expect(tag(), FreshnessStatus.sebagian);
+      await t.pumpWidget(const SizedBox());
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: _ringkasan(beli: [('AA', 9)], terbaca: 90, total: 90),
+      );
+      expect(find.text(peringatanSebagian), findsNothing);
+      expect(tag(), FreshnessStatus.segar);
+    });
+
+    testWidgets('gagal dibaca: tag gagal, tanpa batang dan tabel', (t) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        tambahan: [
+          brokerRingkasanProvider.overrideWith(
+            (ref, kode) async => throw Exception('putus'),
+          ),
+        ],
+      );
+      expect(find.text('Data broker gagal dibaca'), findsOneWidget);
+      expect(find.byKey(const ValueKey('total-top5')), findsNothing);
+      expect(find.text('Broker beli'), findsNothing);
+    });
+
+    testWidgets('lebar 392 dan lima broker per sisi: tanpa overflow', (
+      t,
+    ) async {
+      await _buka(
+        t,
+        const PanelBigRitel(),
+        lebar: 392,
+        tambahan: _ringkasan(
+          beli: [for (var i = 0; i < 5; i++) ('B$i', 1234567)],
+          jual: [for (var i = 0; i < 5; i++) ('J$i', 1234567)],
+        ),
+      );
+      expect(t.takeException(), isNull);
     });
 
     testWidgets('rentang tanpa batch: keadaan kosong, tidak ada bar', (
@@ -107,10 +248,7 @@ void main() {
         await t.pumpAndSettle();
         expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
         expect(find.textContaining('$r · 14'), findsOneWidget);
-        expect(
-          find.text('Kesimpulan dari net top 5 broker · $r'),
-          findsOneWidget,
-        );
+        expect(_selBaris(t, KelompokBroker.belum)[2], 'AA');
       }
       expect(diminta, ['7D/all', '1M/all', '3M/all']);
     });
@@ -122,40 +260,17 @@ void main() {
       expect(lebarBarNet(60, 30), 3);
     });
 
-    test('lebar tab Broker: net dibatasi, sisanya ke flow dan big', () {
-      // Area pada jendela 1280, 1440, dan 1920.
-      for (final (total, big, net, flow) in [
-        (1268.0, 392.0, 264.0, 600.0),
-        (1428.0, 392.0, 424.0, 600.0),
-        (1908.0, 614.0, 460.0, 822.0),
-      ]) {
-        final l = lebarTabBroker(total);
-        expect(l.bigRitel, closeTo(big, 1e-6), reason: '$total big');
-        expect(l.net, closeTo(net, 1e-6), reason: '$total net');
-        expect(l.flow, closeTo(flow, 1e-6), reason: '$total flow');
-      }
+    test('TB1: Big player 500, menyempit hanya bila Broker flow sudah 600', () {
+      // Area pada jendela 1080 (shell terkecil), 1280, dan 1920.
+      expect(lebarBigRitelTabBroker(1060), 454);
+      expect(lebarBigRitelTabBroker(1260), 500);
+      expect(lebarBigRitelTabBroker(1908), 500);
     });
 
     test('teks net: simbol arah dan tanda, nol sungguhan "0"', () {
       expect(teksNetLot(1234), '▲ +1.234 lot');
       expect(teksNetLot(-50), '▼ −50 lot');
       expect(teksNetLot(0), '◆ 0 lot');
-    });
-
-    test('keterangan: kelompok tanpa broker di top 5', () {
-      final h = hitungTop5(
-        beli: [(kode: 'AA', lot: 5)],
-        jual: const [],
-        grup: {'AA': KelompokBroker.big},
-      );
-      expect(
-        keteranganKelompok(h, KelompokBroker.ritel),
-        'tidak ada broker kelompok ini di top 5',
-      );
-      expect(
-        keteranganKelompok(h, KelompokBroker.big),
-        contains('Beli: AA | Jual: -'),
-      );
     });
 
     test('kesimpulan dari net top 5: AKUM, DIST, nol, tidak ada', () {
@@ -231,9 +346,9 @@ void main() {
 
     testWidgets('sample: grafik net semua dan asing, cakupan', (t) async {
       await _buka(t, const PanelNetPerHari());
-      expect(find.text('NET SEMUA BROKER (LOT)'), findsOneWidget);
+      expect(find.text('Net semua broker'), findsOneWidget);
       // Contoh punya net asing, jadi grafiknya tampil (bukan "-").
-      expect(find.text('NET ASING (LOT)'), findsOneWidget);
+      expect(find.text('Net broker asing'), findsOneWidget);
       expect(find.byKey(const ValueKey('net-asing-kosong')), findsNothing);
       expect(find.byKey(const ValueKey('cakupan-net')), findsOneWidget);
       // 10 hari contoh dari 15: hari sebelum data dimulai tidak digambar.
@@ -276,11 +391,9 @@ void main() {
       t,
     ) async {
       await _buka(t, const PanelNetPerHari());
-      expect(find.text('NET BIG (% DARI TRANSAKSI) · USULAN'), findsOneWidget);
-      expect(
-        find.text('NET RITEL (% DARI TRANSAKSI) · USULAN'),
-        findsOneWidget,
-      );
+      expect(find.text('Net big player'), findsOneWidget);
+      expect(find.text('Net ritel'), findsOneWidget);
+      expect(find.text('% dari transaksi · USULAN'), findsNWidgets(2));
       expect(find.byKey(const ValueKey('net-big-pct')), findsOneWidget);
       expect(find.byKey(const ValueKey('net-ritel-pct')), findsOneWidget);
       // Keterangan panjang dihapus (Ikhsan 23 Nov): judul memuat USULAN.
@@ -297,6 +410,195 @@ void main() {
         (t.widget<Text>(find.byKey(const ValueKey('cakupan-net')))).data,
         startsWith('30H · '),
       );
+    });
+
+    group('2x2 (B2)', () {
+      NetHarianBroker hari(
+        int tgl, {
+        double? semua,
+        double? asing,
+        double? big,
+        double? ritel,
+        bool janggal = false,
+      }) => NetHarianBroker(
+        tanggal: DateTime.utc(2026, 11, tgl),
+        netSemuaLot: semua,
+        netAsingLot: asing,
+        netBigPct: big,
+        netRitelPct: ritel,
+        janggal: janggal,
+      );
+
+      final biasa = [
+        hari(10, semua: 100, asing: 9000, big: 12, ritel: -3),
+        hari(13, semua: 0, asing: 0, big: 0, ritel: 0),
+        hari(17, semua: -50, asing: -200, big: -4, ritel: 2),
+      ];
+
+      Future<void> buka(
+        WidgetTester t, [
+        List<NetHarianBroker>? data,
+        double lebar = 1000,
+      ]) => _buka(
+        t,
+        const PanelNetPerHari(),
+        lebar: lebar,
+        tambahan: [
+          netHarianProvider.overrideWith((ref, kode) async => data ?? biasa),
+        ],
+      );
+
+      String teks(WidgetTester t, String kunci) =>
+          t.widget<Text>(find.byKey(ValueKey(kunci))).data!;
+
+      String tgl(int d) => formatTanggalHari(DateTime.utc(2026, 11, d));
+
+      /// Pusat kolom hari [d] pada grafik pertama (net semua).
+      Offset kolom(WidgetTester t, int d) =>
+          t.getCenter(find.bySemanticsLabel(RegExp('^$d/11: ')).first);
+
+      Future<TestGesture> tetikus(WidgetTester t) async {
+        final g = await t.createGesture(kind: PointerDeviceKind.mouse);
+        await g.addPointer(location: const Offset(990, 890));
+        addTearDown(g.removePointer);
+        return g;
+      }
+
+      testWidgets('TB2: empat grafik 2x2, sekitar 160 px', (t) async {
+        await buka(t);
+        Rect r(String id) => t.getRect(find.byKey(ValueKey('grafik-net-$id')));
+        expect(r('asing').top, r('semua').top);
+        expect(r('asing').left, greaterThan(r('semua').right));
+        expect(r('big').top, greaterThan(r('semua').bottom));
+        expect(r('big').left, r('semua').left);
+        expect(r('ritel').top, r('big').top);
+        expect(r('ritel').left, r('asing').left);
+        expect(r('semua').height, inInclusiveRange(190, 215));
+      });
+
+      testWidgets('TB3: skala sama per baris dan terbaca di sumbu', (t) async {
+        await buka(t);
+        expect(teks(t, 'sumbu-atas-semua'), '+10 rb');
+        expect(teks(t, 'sumbu-atas-asing'), '+10 rb');
+        expect(teks(t, 'sumbu-bawah-semua'), '−10 rb');
+        expect(teks(t, 'sumbu-atas-big'), '+20%');
+        expect(teks(t, 'sumbu-atas-ritel'), '+20%');
+        // 100 lot kecil sekali di skala 10 rb; 9.000 lot hampir penuh.
+        double tinggi(int kolomKe) => t
+            .getSize(
+              find.descendant(
+                of: find.bySemanticsLabel(RegExp('^10/11: ')).at(kolomKe),
+                matching: find.byKey(const ValueKey('batang-net')),
+              ),
+            )
+            .height;
+        expect(tinggi(0), 2);
+        expect(tinggi(1), greaterThan(60));
+      });
+
+      testWidgets('TB4: kursor menyorot hari yang sama di empat grafik', (
+        t,
+      ) async {
+        await buka(t);
+        // Bawaan: hari terakhir.
+        expect(teks(t, 'tanggal-sorot'), tgl(17));
+        expect(teks(t, 'nilai-net-semua'), '▼ −50 lot');
+        final g = await tetikus(t);
+        await g.moveTo(kolom(t, 10));
+        await t.pump();
+        expect(teks(t, 'tanggal-sorot'), tgl(10));
+        expect(find.byKey(const ValueKey('sorot')), findsNWidgets(4));
+        expect(teks(t, 'nilai-net-semua'), '▲ +100 lot');
+        expect(teks(t, 'nilai-net-asing'), '▲ +9.000 lot');
+        expect(teks(t, 'nilai-net-big'), '▲ +12,0%');
+        expect(teks(t, 'nilai-net-ritel'), '▼ −3,0%');
+        // Keluar panel: kembali ke hari terakhir.
+        await g.moveTo(const Offset(500, 880));
+        await t.pump();
+        expect(teks(t, 'tanggal-sorot'), tgl(17));
+      });
+
+      testWidgets('TB4: ganti rentang dan saham kembali ke hari terakhir', (
+        t,
+      ) async {
+        await buka(t);
+        await t.tapAt(kolom(t, 13));
+        await t.pump();
+        expect(teks(t, 'tanggal-sorot'), tgl(13));
+        await t.tap(find.text('30H'));
+        await t.pumpAndSettle();
+        expect(teks(t, 'tanggal-sorot'), tgl(17));
+        await t.tapAt(kolom(t, 13));
+        await t.pump();
+        ProviderScope.containerOf(t.element(find.byType(PanelNetPerHari)))
+            .read(sahamTerpilihProvider.notifier)
+            .pilih('BBRI');
+        await t.pumpAndSettle();
+        expect(teks(t, 'tanggal-sorot'), tgl(17));
+      });
+
+      testWidgets('TB4: panah kiri dan kanan saat panel berfokus', (t) async {
+        await buka(t);
+        await t.tapAt(kolom(t, 13));
+        await t.pump();
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await t.pump();
+        expect(teks(t, 'tanggal-sorot'), tgl(12));
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await t.pump();
+        expect(teks(t, 'tanggal-sorot'), tgl(13));
+      });
+
+      testWidgets('TB5: bolong dan janggal "-", nol sungguhan "0"', (t) async {
+        await buka(t, [
+          hari(13, semua: 0),
+          hari(16, semua: 7, janggal: true),
+          hari(17, semua: 5),
+        ]);
+        await t.tapAt(kolom(t, 13));
+        await t.pump();
+        expect(teks(t, 'nilai-net-semua'), '◆ 0 lot');
+        await t.tapAt(kolom(t, 16));
+        await t.pump();
+        expect(teks(t, 'nilai-net-semua'), '-');
+        expect(teks(t, 'tanda-net-semua'), '✕ janggal');
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await t.pump();
+        expect(teks(t, 'tanggal-sorot'), tgl(13));
+      });
+
+      testWidgets('TB5: hari bolong ditulis "-"', (t) async {
+        await buka(t, [hari(13, semua: 4), hari(17, semua: 5)]);
+        await t.tapAt(kolom(t, 16));
+        await t.pump();
+        expect(teks(t, 'nilai-net-semua'), '-');
+        expect(teks(t, 'tanda-net-semua'), '○ bolong');
+      });
+
+      testWidgets('TB6: net asing kosong tidak menggeser grafik lain', (
+        t,
+      ) async {
+        await buka(t, [hari(17, semua: 5, big: 1, ritel: -1)]);
+        expect(find.byKey(const ValueKey('net-asing-kosong')), findsOneWidget);
+        expect(teks(t, 'nilai-net-asing'), '-');
+        Size uk(String id) => t.getSize(find.byKey(ValueKey('grafik-net-$id')));
+        expect(uk('asing'), uk('semua'));
+        expect(find.byKey(const ValueKey('sumbu-atas-asing')), findsNothing);
+        // Skala baris memakai grafik yang ada.
+        expect(teks(t, 'sumbu-atas-semua'), '+5');
+      });
+
+      testWidgets('data baru dua hari: dua kolom per grafik, tanpa overflow', (
+        t,
+      ) async {
+        await buka(t, [
+          hari(16, semua: 1, asing: 1, big: 1, ritel: 1),
+          hari(17, semua: 2, asing: 2, big: 2, ritel: 2),
+        ], 520);
+        expect(find.bySemanticsLabel(RegExp(r'^\d+/11: ')), findsNWidgets(8));
+        expect(t.takeException(), isNull);
+      });
     });
 
     test('selTampil: membuang kolom sebelum data dimulai', () {

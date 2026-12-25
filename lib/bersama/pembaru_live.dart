@@ -97,6 +97,22 @@ const Duration selangPeriksaBerita = Duration(seconds: 60);
 /// Selang pemeriksaan pergantian hari pada app yang dibiarkan terbuka.
 const Duration selangPeriksaJam = Duration(minutes: 1);
 
+/// Menit WIB sesudahnya job `kondisi-jenuh-harian` (draf sql/025, 21.35) sudah
+/// selesai. USULAN: ikut diubah bila jadwal job berubah.
+const int menitKondisiJenuhWib = 21 * 60 + 40;
+
+bool _sesudahJobKondisi(DateTime t) {
+  final w = t.toUtc().add(const Duration(hours: 7));
+  return w.hour * 60 + w.minute >= menitKondisiJenuhWib;
+}
+
+/// Dibaca ulang lagi sesudah job kondisi: saat pergantian penanda hari (21.00)
+/// tabelnya belum terisi.
+final List<ProviderOrFamily> _sumberSesudahJobKondisi = [
+  kondisiJenuhProvider,
+  barisPemindaiProvider,
+];
+
 /// Sumber yang tidak diamati Realtime, tetapi ikut dibaca ulang saat harinya
 /// berganti.
 final List<ProviderOrFamily> _sumberHarianSaja = [
@@ -105,6 +121,7 @@ final List<ProviderOrFamily> _sumberHarianSaja = [
   fundamentalProvider,
   pasarGlobalProvider,
   barisPemindaiProvider,
+  kondisiJenuhProvider,
   barPemindaiProvider,
   sinyalPasarProvider,
   universeMentahProvider,
@@ -123,9 +140,21 @@ final List<ProviderOrFamily> _sumberHarianSaja = [
 final penjagaJamProvider = Provider<void>((ref) {
   final jam = ref.watch(sumberJamProvider);
   var terakhir = _penandaHari(jam());
+  var sudahSesudahJob = _sesudahJobKondisi(jam());
   final pewaktu = Timer.periodic(selangPeriksaJam, (_) {
-    final kini = _penandaHari(jam());
-    if (kini == terakhir) return;
+    final sekarang = jam();
+    final kini = _penandaHari(sekarang);
+    final sesudahJob = _sesudahJobKondisi(sekarang);
+    final jobBaruLewat = sesudahJob && !sudahSesudahJob;
+    sudahSesudahJob = sesudahJob;
+    if (kini == terakhir) {
+      if (jobBaruLewat) {
+        for (final p in _sumberSesudahJobKondisi) {
+          ref.invalidate(p, asReload: true);
+        }
+      }
+      return;
+    }
     terakhir = kini;
     ref.invalidate(waktuSekarangProvider);
     for (final p in {

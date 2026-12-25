@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/broker/top5_kelompok.dart' show KelompokBroker;
 import '../../../core/swing/analisa_b/penyusun_prompt.dart';
 import '../../../core/swing/analisa_b/tanggal_acuan.dart';
+import '../../../data/models/broker_models.dart';
 import '../../../data/models/ml_prediction.dart';
 import '../../../data/repositories/providers.dart';
 import '../../utama/data_utama.dart';
@@ -47,10 +48,15 @@ Future<RingkasanBrokerB?> bacaBrokerAnalisaB(
   Ref ref,
   String ticker,
   DateTime tanggal,
-) async {
+) async => (await bacaBrokerDanBatchB(ref, ticker, tanggal)).ringkasan;
+
+/// Sama dengan [bacaBrokerAnalisaB], ditambah batch semua investor yang
+/// dipakai (untuk daftar broker teratas di chat).
+Future<({RingkasanBrokerB? ringkasan, BrokerRingkasan? batch})>
+bacaBrokerDanBatchB(Ref ref, String ticker, DateTime tanggal) async {
   final repo = ref.read(brokerRepositoryProvider);
   final semua = await repo.ringkasan(ticker, rentang: '7D', investor: 'all');
-  if (semua == null) return null;
+  if (semua == null) return (ringkasan: null, batch: null);
   final asing = await repo.ringkasan(
     ticker,
     rentang: '7D',
@@ -63,11 +69,14 @@ Future<RingkasanBrokerB?> bacaBrokerAnalisaB(
     // Tanpa peta kelompok semua broker "belum diklasifikasi".
     kelompok = const {};
   }
-  return petaBrokerKeRingkasanB(
-    semua: semua,
-    asing: asing,
-    kelompok: kelompok,
-    tanggalAcuan: tanggal,
+  return (
+    ringkasan: petaBrokerKeRingkasanB(
+      semua: semua,
+      asing: asing,
+      kelompok: kelompok,
+      tanggalAcuan: tanggal,
+    ),
+    batch: semua,
   );
 }
 

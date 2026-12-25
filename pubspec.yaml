@@ -21,6 +21,8 @@ dependencies:
   flutter_local_notifications: 23.0.4
   workmanager: 0.10.10
   window_manager: ^0.6.0
+  pasteboard: 0.6.2
+  file_selector: 1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -53,6 +55,7 @@ flutter:
     - assets/analisa_b/sistem_swing.v2.txt
     - assets/analisa_b/sistem_swing.v3.txt
     - assets/analisa_b/skema_swing.v1.json
+    - assets/chat/sistem_chat.v2.txt
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).
   fonts:

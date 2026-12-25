@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/chat/providers_chat.dart';
 import 'data/repositories/providers.dart';
+import 'features/chat/chat_notifier.dart';
 import 'features/shell/bingkai_jendela.dart';
 import 'features/shell/layar_galat_env.dart';
 import 'features/shell/router.dart';
@@ -75,6 +77,12 @@ class ZyStockApp extends ConsumerWidget {
         PenjagaKeluarAnalisaB(
           konteksDialog: () =>
               router.routerDelegate.navigatorKey.currentContext,
+          // CH5: chat baru dihentikan sesudah keluar dipastikan; potongan
+          // jawabannya disimpan, tanpa dialog (USULAN).
+          sebelumKeluar: () async {
+            await ref.read(chatProvider.notifier).berhentiDanTunggu();
+            await ref.read(penjalanChatProvider).hentikanSemua();
+          },
           child: ZyZoom(child: child!),
         ),
       ),

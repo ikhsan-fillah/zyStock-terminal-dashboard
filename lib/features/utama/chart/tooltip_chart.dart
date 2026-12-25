@@ -1,6 +1,8 @@
 import '../../../core/format/format_angka.dart';
 import '../../../core/format/format_tanggal.dart';
 import '../../../core/format/perubahan.dart';
+import '../../../core/pemindai/jenuh_bawah.dart' show KondisiJenuh;
+import '../../../ui/komponen/penanda_jenuh.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import 'data_chart.dart';
 
@@ -14,10 +16,11 @@ class IsiTooltip {
     required this.volume,
     required this.arah,
     required this.perubahan,
+    this.jenuh,
   });
 
   /// Menyusun isi untuk bar ke-[indeks] pada [data]. Nilai kosong ditulis "-".
-  factory IsiTooltip.dari(DataChart data, int indeks) {
+  factory IsiTooltip.dari(DataChart data, int indeks, {KondisiJenuh? kondisi}) {
     final b = data.bar[indeks];
     String h(double? v) => formatHargaKode(data.kode, v);
     final persen = bulatkanUntukTampil(data.perubahanPersen(indeks), 2);
@@ -31,6 +34,7 @@ class IsiTooltip {
       volume: 'Vol ${formatVolumeLot(data.kode, b.volume)} lot',
       arah: arah,
       perubahan: teksPerubahan(arah, persen),
+      jenuh: kondisi == null ? null : '${kondisi.simbol} ${kondisi.kata}',
     );
   }
 
@@ -49,8 +53,17 @@ class IsiTooltip {
   /// "▲ +0,25%", "▼ −0,80%", "◆ 0,00%", atau "-".
   final String perubahan;
 
-  /// Semua baris berurutan.
-  List<String> get semuaBaris => [tanggal, ...barisHarga, volume, perubahan];
+  /// JB10. "◇ Pantau" pada bar berkondisi (chart Detail), selain itu null.
+  final String? jenuh;
+
+  /// Semua baris berurutan; perubahan selalu paling bawah.
+  List<String> get semuaBaris => [
+    tanggal,
+    ...barisHarga,
+    volume,
+    ?jenuh,
+    perubahan,
+  ];
 }
 
 /// Teks perubahan persen: simbol arah, tanda, lalu besaran. "-" bila kosong.

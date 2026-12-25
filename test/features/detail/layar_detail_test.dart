@@ -5,6 +5,8 @@ import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/ui/komponen/zy_button.dart';
+import 'package:zystock/ui/tema/zy_scroll_behavior.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/idx/kode_saham.dart';
@@ -169,7 +171,8 @@ void main() {
 
     testWidgets('tata letak kanvas 1440: baris 1 830, bilah tab 30, area selebar isi',
         (tester) async {
-      await _bukaDetail(tester, ukuran: const Size(1440, 2000));
+      // Cukup tinggi supaya halaman tidak bergulir (tanpa ruang bilah).
+      await _bukaDetail(tester, ukuran: const Size(1440, 2600));
       expect(_ukuran(tester, _panel('CHART · BBCA')).height, 830);
       final teknikal = _ukuran(tester, _panel('TEKNIKAL · BBCA'));
       expect(teknikal.width, 396);
@@ -189,27 +192,65 @@ void main() {
       expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
     });
 
-    testWidgets('lebar tab Broker: net per hari dibatasi 460', (tester) async {
-      for (final (lebar, big, net, flow) in [
-        (1440.0, 392.0, 424.0, 600.0),
-        (1920.0, 614.0, 460.0, 822.0),
-      ]) {
-        await _bukaDetail(tester, ukuran: Size(lebar, 2000));
-        for (final (judul, harap) in [
-          ('BIG PLAYER VS RITEL', big),
-          ('BROKER · NET PER HARI', net),
-          ('BROKER FLOW · NET KUMULATIF', flow),
-        ]) {
-          final ukuran = _ukuran(tester, _panel(judul));
-          expect(ukuran.width, closeTo(harap, 0.01), reason: '$lebar $judul');
+    testWidgets('TB1: dua baris; 1280, 1440, 1920, watchlist buka dan tutup', (
+      tester,
+    ) async {
+      for (final lebar in [1280.0, 1440.0, 1920.0]) {
+        await tester.pumpWidget(const SizedBox());
+        await _bukaDetail(tester, ukuran: Size(lebar, 900));
+        for (final watchlist in [true, false]) {
+          final alasan = '$lebar watchlist $watchlist';
+          if (!watchlist) {
+            await tester.tap(find.text('< Watchlist'));
+            await tester.pumpAndSettle();
+          }
+          final area = tester.getRect(find.byType(AreaTabDetail));
+          final big = tester.getRect(_panel('BIG PLAYER VS RITEL'));
+          final flow = tester.getRect(_panel('BROKER FLOW · NET KUMULATIF'));
+          final net = tester.getRect(_panel('BROKER · NET PER HARI'));
+          expect(big.width, 500, reason: alasan);
+          expect(big.left, area.left, reason: alasan);
+          expect(flow.left - big.right, 6, reason: alasan);
+          expect(flow.right, area.right, reason: alasan);
+          expect(flow.top, big.top, reason: alasan);
+          expect(flow.height, big.height, reason: alasan);
+          expect(net.width, area.width, reason: alasan);
+          expect(net.top - big.bottom, 6, reason: alasan);
+          // TB2: tidak ada area gulir di dalam panel net per hari.
           expect(
-            ukuran.height,
-            _ukuran(tester, find.byType(AreaTabDetail)).height,
-            reason: '$lebar $judul',
+            find.descendant(
+              of: _panel('BROKER · NET PER HARI'),
+              matching: find.byType(Scrollable),
+            ),
+            findsNothing,
+            reason: alasan,
           );
+          expect(tester.takeException(), isNull, reason: alasan);
         }
-        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('> Watchlist'));
+        await tester.pumpAndSettle();
       }
+    });
+
+    testWidgets('TB8: pilihan Broker flow bertahan saat lebar berubah', (
+      tester,
+    ) async {
+      await _bukaDetail(tester, ukuran: const Size(1440, 2000));
+      final flow = _panel('BROKER FLOW · NET KUMULATIF');
+      Finder harga() => find.descendant(
+        of: flow,
+        matching: find.widgetWithText(ZyButton, 'Harga'),
+      );
+      final awal = tester.widget<ZyButton>(harga()).selected;
+      await tester.ensureVisible(harga());
+      await tester.tap(harga());
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1920, 2000);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('7D').first);
+      await tester.pumpAndSettle();
+      expect(awal, isNotNull);
+      expect(tester.widget<ZyButton>(harga()).selected, isNot(awal));
     });
 
     testWidgets('lebar kolom tab Analisa 480 / 420 / fleksibel',
@@ -223,7 +264,9 @@ void main() {
       expect(_ukuran(tester, find.byType(PanelSwingRingkas)), Size(480, t));
       expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
           Size(420, t));
-      expect(_ukuran(tester, _panel('BERITA · BBCA')), Size(516, t));
+      // Kolom fleksibel: 516 dikurangi ruang bilah gulir halaman.
+      expect(_ukuran(tester, _panel('BERITA · BBCA')),
+          Size(516 - ZyScrollBehavior.ruang, t));
     });
 
     testWidgets('panel kalibrasi ML: di bawah riwayat prediksi, selebar kolom ML',
@@ -257,8 +300,12 @@ void main() {
         await _bukaTab(tester, t);
         expect(tester.takeException(), isNull, reason: t);
       }
-      // Kolom tengah tab Broker pada lebar minimum (diterima Ikhsan).
-      expect(_ukuran(tester, _panel('BROKER · NET PER HARI')).width, 264);
+      // TB1: pada 1280 Big player tetap 500 dan Net per hari selebar area.
+      expect(_ukuran(tester, _panel('BIG PLAYER VS RITEL')).width, 500);
+      expect(
+        _ukuran(tester, _panel('BROKER · NET PER HARI')).width,
+        _ukuran(tester, find.byType(AreaTabDetail)).width,
+      );
     });
 
     testWidgets('Bollinger tersedia di Detail, tidak di Orbit (Utama sementara)', (tester) async {
@@ -420,7 +467,7 @@ void main() {
 
     testWidgets('satu tombol "< Watchlist"; menutup melebarkan chart',
         (tester) async {
-      await _bukaDetail(tester);
+      await _bukaDetail(tester, ukuran: const Size(1440, 2600));
       expect(find.text('< Watchlist'), findsOneWidget);
       expect(find.text('> Watchlist'), findsNothing);
       expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
@@ -550,7 +597,7 @@ void main() {
 
 void _tabBawah() {
   group('bilah tab Detail (D1)', () {
-    testWidgets('empat tab, bawaan Broker, petunjuk ikut berubah',
+    testWidgets('lima tab, bawaan Broker, petunjuk ikut berubah',
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       expect(_tabAktif(tester), TabDetail.broker);
@@ -600,9 +647,11 @@ void _tabBawah() {
       await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.teknikalSaham);
       await tekan(LogicalKeyboardKey.arrowRight);
+      expect(_tabAktif(tester), TabDetail.jenuhBawah);
+      await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.broker);
       await tekan(LogicalKeyboardKey.arrowLeft);
-      expect(_tabAktif(tester), TabDetail.teknikalSaham);
+      expect(_tabAktif(tester), TabDetail.jenuhBawah);
     });
 
     testWidgets('semantik: peran tab dan status terpilih', (tester) async {
@@ -644,18 +693,22 @@ void _n5() {
       expect(find.text('7D · -'), findsNothing);
     });
 
-    testWidgets('kesimpulan BIG dan RITEL terisi; rentang tanpa data "-"; N6', (tester) async {
+    testWidgets('tabel BIG dan RITEL terisi; rentang tanpa data kosong; N6', (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
       expect(_semantik('BIG: -'), findsNothing);
       expect(_semantik('RITEL: -'), findsNothing);
+      expect(find.byKey(const ValueKey('baris-big')), findsOneWidget);
+      expect(find.byKey(const ValueKey('baris-ritel')), findsOneWidget);
       // N6: panel net per hari dan bar top 5 sudah ada (mode contoh).
       expect(find.text('Menunggu definisi net (Q5)'), findsNothing);
-      expect(find.text('NET SEMUA BROKER (LOT)'), findsOneWidget);
+      expect(find.text('Net semua broker'), findsOneWidget);
       expect(find.byKey(const ValueKey('total-top5')), findsOneWidget);
       await tester.tap(find.text('7D').first);
       await tester.pumpAndSettle();
-      expect(_semantik('BIG: -'), findsOneWidget);
-      expect(_semantik('RITEL: -'), findsOneWidget);
+      // Tanpa data: keadaan kosong saja, tanpa tabel dan tanpa angka 0.
+      expect(find.byKey(const ValueKey('baris-big')), findsNothing);
+      expect(find.byKey(const ValueKey('total-top5')), findsNothing);
+      expect(find.text('Belum ada data broker'), findsOneWidget);
     });
 
     test('keteranganRentang', () {

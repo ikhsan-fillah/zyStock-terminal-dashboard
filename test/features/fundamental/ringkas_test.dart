@@ -129,7 +129,8 @@ void main() {
 
   group('tab Fundamental Detail', () {
     testWidgets('dua widget: fleksibel dan 560, tinggi 420', (tester) async {
-      await _buka(tester);
+      // Cukup tinggi supaya tab awal (Broker) tidak memunculkan ruang bilah.
+      await _buka(tester, ukuran: const Size(1440, 2600));
       expect(
         tester.getSize(find.byType(RingkasFundamental)),
         const Size(862, 420),

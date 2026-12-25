@@ -78,7 +78,10 @@ class PanelTeknikalDetail extends ConsumerWidget {
           ? null
           : ZyStatusTag(
               status,
-              label: labelTagHarga(status, hariTertinggal: baris?.hariBursaTertinggal),
+              label: labelTagHarga(
+                status,
+                hariTertinggal: baris?.hariBursaTertinggal,
+              ),
             ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: hasil.when(

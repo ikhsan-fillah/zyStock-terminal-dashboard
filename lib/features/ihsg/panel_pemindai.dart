@@ -6,9 +6,11 @@ import '../../core/broker/perhatian.dart' show AlasanPerhatian;
 import '../../core/format/format_angka.dart';
 import '../../core/format/perubahan.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/pemindai/daftar_jenuh.dart';
 import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/sinyal.dart';
 import '../../core/status/freshness_status.dart';
+import '../../ui/komponen/penanda_jenuh.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_change_text.dart';
 import '../../ui/komponen/zy_empty_state.dart';
@@ -17,9 +19,11 @@ import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
 import 'data_pemindai.dart';
+import 'tabel_jenuh.dart';
 
 /// Pesan bila server belum menyediakan angka harian (K3).
 const String pesanBelumAdaAngkaHarian =
@@ -104,23 +108,34 @@ class PanelPemindai extends ConsumerWidget {
             children: [
               const _BarFilter(),
               const SizedBox(height: 6),
-              _Header(urutan: urutan),
-              SizedBox(
-                height: barisTerlihat * tinggiBaris,
-                child: tampil.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Text(
-                          'Tidak ada saham yang cocok.',
-                          style: ZyText.catatan,
+              // JB18. Chip "Jenuh bawah" mengganti tabelnya.
+              if (filter == FilterPemindai.jenuh)
+                TabelJenuh(semua: daftar)
+              else ...[
+                // Lurus dengan daftar, yang selalu menyisihkan ruang bilah.
+                Padding(
+                  padding: const EdgeInsets.only(right: ZyScrollBehavior.ruang),
+                  child: _Header(urutan: urutan),
+                ),
+                SizedBox(
+                  height: barisTerlihat * tinggiBaris,
+                  child: tampil.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Text(
+                            'Tidak ada saham yang cocok.',
+                            style: ZyText.catatan,
+                          ),
+                        )
+                      : RuangGulirTetap(
+                          child: ListView.builder(
+                            itemCount: tampil.length,
+                            itemExtent: tinggiBaris,
+                            itemBuilder: (_, i) => _Baris(baris: tampil[i]),
+                          ),
                         ),
-                      )
-                    : ListView.builder(
-                        itemCount: tampil.length,
-                        itemExtent: tinggiBaris,
-                        itemBuilder: (_, i) => _Baris(baris: tampil[i]),
-                      ),
-              ),
+                ),
+              ],
             ],
           );
         },
@@ -135,6 +150,11 @@ class _BarFilter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(filterPemindaiProvider);
+    // JB18. Jumlah di chip sama dengan strip "Hari ini"; tanpa data "-".
+    final r = ringkasJenuh(ref.watch(barisPemindaiProvider).value ?? const []);
+    final chipJenuh =
+        '◇ ${FilterPemindai.jenuh.label} '
+        '${r.ada ? formatInt(r.jumlah) : teksKosong}';
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -146,7 +166,7 @@ class _BarFilter extends ConsumerWidget {
             children: [
               for (final f in FilterPemindai.values)
                 ZyButton(
-                  label: f.label,
+                  label: f == FilterPemindai.jenuh ? chipJenuh : f.label,
                   kecil: true,
                   selected: filter == f,
                   onPressed: () =>
@@ -288,10 +308,7 @@ class _SelSinyal extends StatelessWidget {
             child: Text(
               s.teks,
               maxLines: 1,
-              style: ZyText.isiTabelAngka.copyWith(
-                color: warna,
-                fontSize: 11,
-              ),
+              style: ZyText.isiTabelAngka.copyWith(color: warna, fontSize: 11),
             ),
           ),
         ),
@@ -450,7 +467,26 @@ class _Baris extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _sel(8, labelKode(b.kode), kanan: false),
+          // JB18. Pada filter lain, simbol tampil di samping kode.
+          Expanded(
+            flex: 8,
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    labelKode(b.kode),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: ZyText.isiTabelAngka,
+                  ),
+                ),
+                if (b.jenuh?.kondisi case final kondisi?) ...[
+                  const SizedBox(width: 4),
+                  PenandaJenuh(kondisi),
+                ],
+              ],
+            ),
+          ),
           _sel(4, b.adaB ? 'B' : '·', kanan: false),
           _sel(
             9,
@@ -459,10 +495,7 @@ class _Baris extends StatelessWidget {
           _sel(11, teksPersenArah(b.ubahPct), warna: warnaArah(b.ubahPct)),
           _sel(11, teksPersenArah(b.vsMa20Pct), warna: warnaArah(b.vsMa20Pct)),
           _sel(11, teksPersenArah(b.vsMa50Pct), warna: warnaArah(b.vsMa50Pct)),
-          _sel(
-            10,
-            b.stochK == null ? teksKosong : formatDesimal(b.stochK!, 1),
-          ),
+          _sel(10, b.stochK == null ? teksKosong : formatDesimal(b.stochK!, 1)),
           _sel(
             8,
             b.volumeRasio == null

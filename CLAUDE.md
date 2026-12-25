@@ -25,6 +25,7 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 **c. Rahasia dan panggilan luar.**
 - Dilarang ada di repo atau kode: `service_role`, kunci Gemini, kunci Claude atau Anthropic, kata sandi, token.
 - Dilarang memanggil Yahoo, Google News, CNBC, Gemini, atau Anthropic dari kode aplikasi. Semua lewat Supabase.
+- (PUTUSAN Ikhsan 23 Des 2026 15.33 WIB) Pengecualian chat Claude: app desktop boleh menjalankan `claude.exe` di laptop pengguna, dengan login langganan pengguna sendiri, untuk fitur chat. Yang boleh dikirim hanya pesan pengguna, gambar yang ditempel pengguna, dan data zyStock yang relevan dengan pertanyaan: saham atau panel yang sedang dibuka, saham yang disebut di pertanyaan (paling banyak 3), dan ringkasan watchlist bila pertanyaannya soal pasar atau watchlist (data saham itu termasuk fundamentalnya bila ditanya). Chat hanya membahas seputar saham, seluas-luasnya. (diperluas PUTUSAN Ikhsan 24 Des 2026) Semua tool dan MCP dimatikan. Riwayat disimpan di laptop. Chat tidak menulis apa pun ke Supabase. Memanggil API Anthropic langsung dan menyimpan kunci atau token tetap dilarang. Email akun Claude ikut terkirim ke Anthropic karena ditambahkan Claude Code sendiri; app tidak menambahkannya.
 - `env/app.json` tidak boleh masuk git. Hanya `env/app.example.json` (nilai kosong) yang dikomit.
 
 **d. Nol sungguhan vs tidak ada data.** Dibedakan dengan tegas (revisi Ikhsan 21 Nov 2026):
@@ -41,7 +42,7 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 
 **g. Format angka Indonesia.** Titik untuk ribuan, koma untuk desimal, minus sebenarnya "−" (U+2212). Harga saham mengikuti tick IDX.
 
-**h. Scrollbar.** Disembunyikan di semua halaman, area tetap bisa digulir.
+**h. Scrollbar.** (diubah PUTUSAN Ikhsan 24 Des 2026) App desktop: area yang bisa digulir tegak menampilkan bilah gulir hanya bila isinya melebihi tinggi; bila muat, tidak ada bilah. Bilah tidak boleh menimpa isi (ruang disisihkan di kanan; judul kolom di luar daftar ikut digeser). Gulir mendatar tanpa bilah. App HP tetap tanpa bilah.
 
 **i. Jangan mengarang nama tabel atau kolom.** Rujukan hanya `docs/kontrak-data.md` dan Lampiran B di `docs/fase1/prompt-fase1-build.md`. Kalau tidak ada di sana: tandai PERLU DICEK, berhenti, dan tanyakan.
 

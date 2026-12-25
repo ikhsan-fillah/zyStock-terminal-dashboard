@@ -19,6 +19,7 @@ import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/komponen/zy_text_field.dart';
 import '../../../ui/komponen/zy_toggle_group.dart';
 import '../../../ui/tema/zy_colors.dart';
+import '../../../ui/tema/zy_scroll_behavior.dart';
 import '../../../ui/tema/zy_text.dart';
 import '../../../bersama/data_status.dart';
 import '../../../bersama/saham_terpilih.dart';
@@ -85,7 +86,11 @@ class PanelRiwayatJurnal extends ConsumerWidget {
               baris: tampil,
               contoh: data.contoh,
             ),
-            const _JudulKolom(),
+            // Lurus dengan daftar, yang selalu menyisihkan ruang bilah.
+            const Padding(
+              padding: EdgeInsets.only(right: ZyScrollBehavior.ruang),
+              child: _JudulKolom(),
+            ),
             Expanded(
               child: tampil.isEmpty
                   ? Center(
@@ -98,18 +103,20 @@ class PanelRiwayatJurnal extends ConsumerWidget {
                         ),
                       ),
                     )
-                  : ListView.builder(
-                      itemCount: tampil.length,
-                      itemExtent: 30,
-                      itemBuilder: (context, i) => _Baris(
-                        baris: tampil[i],
-                        lihat: _lihat(tampil[i]),
-                        onTap: () {
-                          ref
-                              .read(sahamTerpilihProvider.notifier)
-                              .pilih(tampil[i].ticker);
-                          onBukaAnalisa();
-                        },
+                  : RuangGulirTetap(
+                      child: ListView.builder(
+                        itemCount: tampil.length,
+                        itemExtent: 30,
+                        itemBuilder: (context, i) => _Baris(
+                          baris: tampil[i],
+                          lihat: _lihat(tampil[i]),
+                          onTap: () {
+                            ref
+                                .read(sahamTerpilihProvider.notifier)
+                                .pilih(tampil[i].ticker);
+                            onBukaAnalisa();
+                          },
+                        ),
                       ),
                     ),
             ),

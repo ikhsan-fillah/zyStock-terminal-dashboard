@@ -28,6 +28,7 @@ class PenjagaKeluarAnalisaB extends ConsumerStatefulWidget {
   const PenjagaKeluarAnalisaB({
     required this.child,
     this.konteksDialog,
+    this.sebelumKeluar,
     super.key,
   });
 
@@ -36,6 +37,10 @@ class PenjagaKeluarAnalisaB extends ConsumerStatefulWidget {
 
   /// Konteks untuk menampilkan dialog.
   final BuildContext? Function()? konteksDialog;
+
+  /// Dipanggil hanya sesudah keluar app dipastikan, mis. menghentikan chat
+  /// (CH5). Tidak dipanggil bila pengguna batal keluar.
+  final Future<void> Function()? sebelumKeluar;
 
   @override
   ConsumerState<PenjagaKeluarAnalisaB> createState() =>
@@ -58,6 +63,15 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
     super.dispose();
   }
 
+  Future<AppExitResponse> _keluar() async {
+    try {
+      await widget.sebelumKeluar?.call();
+    } on Object {
+      // Pengguna sudah memilih keluar; gagal membereskan tidak menahannya.
+    }
+    return AppExitResponse.exit;
+  }
+
   Future<AppExitResponse> _mintaKeluar() async {
     // Analisa tunggal berjalan, putaran naik tinggi berjalan (termasuk jeda
     // antar saham), atau hasil putaran menunggu dipilih (akan terbuang).
@@ -68,7 +82,7 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
     final berjalan =
         ref.read(analisaBProvider) is AnalisaBBerjalan ||
         (ref.read(kunciBatchAnalisaBProvider) && naik is! NaikPilih);
-    if (!berjalan && !hasilMenunggu) return AppExitResponse.exit;
+    if (!berjalan && !hasilMenunggu) return _keluar();
     // Tombol tutup ditekan lagi selagi dialog terbuka: tetap menunggu.
     if (_menanya) return AppExitResponse.cancel;
     final konteks = widget.konteksDialog == null
@@ -93,7 +107,7 @@ class _PenjagaKeluarAnalisaBState extends ConsumerState<PenjagaKeluarAnalisaB> {
       } on Object {
         // Pengguna sudah memilih keluar; gagal menghentikan tidak menahannya.
       }
-      return AppExitResponse.exit;
+      return await _keluar();
     } finally {
       _menanya = false;
     }

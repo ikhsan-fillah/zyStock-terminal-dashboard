@@ -1,15 +1,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/pemindai/daftar_jenuh.dart';
+import '../../core/pemindai/jenuh_bawah.dart';
 import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/sinyal.dart';
+import '../../data/models/kondisi_jenuh_harian.dart';
 import '../../data/repositories/providers.dart';
 import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
 import '../watchlist/data_universe.dart';
 
+/// JB17. Kondisi jenuh bawah dari server per kode. Kosong bila tabelnya belum
+/// ada; galat lain tetap galat di sini supaya tabel jenuh bisa menyebutnya.
+final kondisiJenuhProvider = FutureProvider<Map<String, KondisiJenuhHarian>>((
+  ref,
+) async {
+  final baris = await ref.watch(kondisiJenuhRepositoryProvider).semua();
+  return {for (final j in baris) j.kode: j};
+}, retry: (_, _) => null);
+
 /// Angka harian semua saham (dari server, K3) digabung dengan penanda B dari
-/// watchlist dan kategori broker. Bila daftar universe belum terbaca, B
-/// dianggap tidak ada.
+/// watchlist, kategori broker, dan kondisi jenuh bawah. Bila daftar universe
+/// belum terbaca, B dianggap tidak ada.
 final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
+  // JB17: galat baca kondisi tidak boleh menggagalkan Pemindai. Penangkapnya
+  // dipasang sebelum menunggu yang lain supaya galatnya tidak lolos.
+  final jenuhNanti = ref
+      .watch(kondisiJenuhProvider.future)
+      .then<Map<String, KondisiJenuhHarian>>(
+        (x) => x,
+        onError: (Object _) => const <String, KondisiJenuhHarian>{},
+      );
   final harian = await ref.watch(harianSahamRepositoryProvider).semua();
   final kategori = await ref.watch(kategoriBrokerProvider.future);
   var adaB = <String>{};
@@ -22,6 +42,7 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
   } on Object {
     // Universe gagal dibaca: B tidak diketahui, jadi tidak ditandai.
   }
+  final jenuh = await jenuhNanti;
   return [
     for (final b in harian)
       BarisPemindai(
@@ -37,6 +58,10 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
         kategori: b.kategori ?? kategori[b.kode],
         sinyal: b.sinyal,
         alasanServer: b.alasanServer,
+        // JB17: hanya bila tanggalnya sama dengan angka harian saham itu.
+        jenuh: (jenuh[b.kode]?.berlakuPada(b.tanggal) ?? false)
+            ? jenuh[b.kode]
+            : null,
       ),
   ];
 }, retry: (_, _) => null);
@@ -49,6 +74,30 @@ final sinyalSahamProvider = Provider.family<SinyalSaham?, String>((ref, kode) {
   final s = daftar.where((b) => b.kode == kode).firstOrNull?.sinyal;
   return s != null && s.terhitung ? s : null;
 });
+
+/// JB16. Kondisi satu saham untuk penanda di watchlist Detail, dari daftar
+/// yang sama dengan Pemindai. Null = tanpa kondisi atau belum dihitung.
+final kondisiSahamProvider = Provider.family<KondisiJenuh?, String>((
+  ref,
+  kode,
+) {
+  final daftar = ref.watch(barisPemindaiProvider).value;
+  return daftar?.where((b) => b.kode == kode).firstOrNull?.jenuh?.kondisi;
+});
+
+/// Urutan tabel jenuh bawah (JB18).
+class UrutanJenuhNotifier extends Notifier<UrutanJenuh> {
+  @override
+  UrutanJenuh build() => UrutanJenuh.bawaan;
+
+  /// Klik judul kolom [k].
+  void klik(KolomJenuh k) => state = state.klik(k);
+}
+
+/// Urutan kolom tabel jenuh bawah.
+final urutanJenuhProvider = NotifierProvider<UrutanJenuhNotifier, UrutanJenuh>(
+  UrutanJenuhNotifier.new,
+);
 
 /// Kolom cari kode, dipakai bersama Pemindai dan Peta panas.
 class CariKodeNotifier extends Notifier<String> {

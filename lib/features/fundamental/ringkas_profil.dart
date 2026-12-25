@@ -13,6 +13,7 @@ import '../../data/models/fundamental_models.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import 'data_fundamental.dart';
 import 'panel_kepemilikan.dart';
@@ -88,8 +89,10 @@ class RingkasProfil extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(
+        Container(
           height: 24,
+          // Lurus dengan daftar, yang selalu menyisihkan ruang bilah.
+          padding: const EdgeInsets.only(right: ZyScrollBehavior.ruang),
           child: _baris(
             nama: Text(
               'Pemegang >1% · ${tanpa ? teksKosong : tampil.length}',
@@ -115,18 +118,21 @@ class RingkasProfil extends StatelessWidget {
                 )
               : Stack(
                   children: [
-                    ListView.builder(
-                      key: const ValueKey('daftar-pemegang-ringkas'),
-                      padding: EdgeInsets.zero,
-                      itemExtent: 28,
-                      itemCount: tampil.length,
-                      itemBuilder: (context, i) => _pemegang(i, tampil[i]),
+                    RuangGulirTetap(
+                      child: ListView.builder(
+                        key: const ValueKey('daftar-pemegang-ringkas'),
+                        padding: EdgeInsets.zero,
+                        itemExtent: 28,
+                        itemCount: tampil.length,
+                        itemBuilder: (context, i) => _pemegang(i, tampil[i]),
+                      ),
                     ),
                     if (lebih)
                       Positioned(
                         key: const ValueKey('pudar-pemegang'),
                         left: 0,
-                        right: 0,
+                        // Tidak menutupi jalur bilah gulir.
+                        right: ZyScrollBehavior.ruang,
                         bottom: 0,
                         height: 18,
                         child: IgnorePointer(
