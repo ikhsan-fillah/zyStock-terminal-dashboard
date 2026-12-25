@@ -24,6 +24,22 @@ final modeBrokerHpProvider = NotifierProvider<ModeBrokerHpNotifier, ModeBroker>(
   ModeBrokerHpNotifier.new,
 );
 
+/// HB2. Rentang panel Big player vs ritel, terpisah dari Broker summary.
+/// Bawaan 1M (USULAN), bertahan selama app terbuka.
+class RentangBigHpNotifier extends Notifier<RentangBroker> {
+  @override
+  RentangBroker build() => RentangBroker.m1;
+
+  /// Mengganti rentang.
+  void pilih(RentangBroker r) => state = r;
+}
+
+/// Rentang Big player vs ritel yang aktif.
+final rentangBigHpProvider =
+    NotifierProvider<RentangBigHpNotifier, RentangBroker>(
+      RentangBigHpNotifier.new,
+    );
+
 /// Saham dan rentang Broker summary.
 typedef KunciInfoRentang = ({String kode, RentangBroker rentang});
 

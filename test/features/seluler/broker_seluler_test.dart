@@ -280,8 +280,9 @@ void main() {
 
     await _tampilkan(tester, find.byType(BigVsRitelHp));
     expect(find.textContaining(keteranganTop5), findsOneWidget);
-    expect(find.text('Big player'), findsOneWidget);
-    expect(find.text('Belum diklasifikasi'), findsOneWidget);
+    // Nama kelompok tampil dua kali: di balok dan di tabel penyumbang (HB3).
+    expect(find.text('Big player'), findsNWidgets(2));
+    expect(find.text('Belum diklasifikasi'), findsNWidgets(2));
 
     await _tampilkan(tester, find.byType(NetHarianHp));
     expect(find.text(keteranganPenandaNet), findsOneWidget);

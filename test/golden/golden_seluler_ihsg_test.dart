@@ -27,6 +27,8 @@ import 'package:zystock/features/seluler/layar_detail_seluler.dart';
 import 'package:zystock/features/seluler/panel_saring_ihsg.dart';
 
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
+import 'package:zystock/features/seluler/panel_big_ritel_hp.dart';
+import 'package:zystock/features/seluler/panel_broker_summary_hp.dart';
 
 import '../features/seluler/pasang_seluler.dart';
 
@@ -313,15 +315,21 @@ void main() {
       tester,
     ) async {
       await bukaDetail(tester, const Size(360, 4000), skala: skala);
-      double tinggi(String label) => tester
-          .getSize(
-            find.descendant(
-              of: find.byType(ChipPil),
-              matching: find.text(label),
-            ),
-          )
-          .height;
-      expect(tinggi('Latest'), tinggi('7D'));
+      // Dua panel punya baris chip rentang: Broker summary dan Big player.
+      for (final panel in [BrokerSummaryHp, BigVsRitelHp]) {
+        double tinggi(String label) => tester
+            .getSize(
+              find.descendant(
+                of: find.descendant(
+                  of: find.byType(panel),
+                  matching: find.byType(ChipPil),
+                ),
+                matching: find.text(label),
+              ),
+            )
+            .height;
+        expect(tinggi('Latest'), tinggi('7D'), reason: '$panel');
+      }
     });
   }
 }

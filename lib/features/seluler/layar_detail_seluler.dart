@@ -460,8 +460,9 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
               KategoriBigRitelHp(key: ValueKey('kategori-$kode'), kode: kode),
               if (ref.watch(brokerCollectProvider(kode)) == true)
                 BigVsRitelHp(key: ValueKey('big-$kode'), kode: kode),
-              NetHarianHp(key: ValueKey('net-$kode'), kode: kode),
+              // HB1: Broker flow sebelum Net per hari.
               BrokerFlowHp(key: ValueKey('flow-$kode'), kode: kode),
+              NetHarianHp(key: ValueKey('net-$kode'), kode: kode),
             ],
           ],
           KeyedSubtree(

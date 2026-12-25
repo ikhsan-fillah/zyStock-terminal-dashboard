@@ -5,6 +5,7 @@ library;
 import '../../data/models/broker_models.dart';
 import '../broker/mode_broker.dart';
 import '../broker/sel_net.dart';
+import '../broker/top5_kelompok.dart';
 import '../format/format_angka.dart';
 import '../format/format_tanggal.dart';
 import 'tab_ihsg.dart' show teksRingkasHp;
@@ -38,6 +39,70 @@ double bagianBatang(double? nilai, double terbesar) {
   if (nilai == null || !nilai.isFinite || terbesar <= 0) return 0;
   return (nilai.abs() / terbesar).clamp(0, 1).toDouble();
 }
+
+/// HB3. Satu balok Big player vs ritel. [tinggi] diukur dari garis nol.
+typedef BalokNet = ({
+  double? net,
+  double tinggi,
+  bool keAtas,
+  bool angkaDiDalam,
+});
+
+/// Tinggi terkecil balok yang angkanya bukan nol, supaya tetap terlihat.
+const double _balokTerkecil = 4;
+
+/// HB3. Balok untuk tiap [net], satu skala: |net| terbesar setinggi
+/// [tinggiMaks]. Net beli ke atas, net jual ke bawah. Tanpa data dan nol tidak
+/// punya balok. Balok yang lebih pendek dari [tinggiAngka] menaruh angkanya di
+/// luar.
+List<BalokNet> susunBalokNet(
+  List<double?> net, {
+  required double tinggiMaks,
+  required double tinggiAngka,
+}) {
+  var terbesar = 0.0;
+  for (final n in net) {
+    if (n != null && n.abs() > terbesar) terbesar = n.abs();
+  }
+  return [
+    for (final n in net)
+      () {
+        var tinggi = 0.0;
+        if (n != null && n != 0) {
+          tinggi = n.abs() / terbesar * tinggiMaks;
+          if (tinggi < _balokTerkecil) tinggi = _balokTerkecil;
+        }
+        return (
+          net: n,
+          tinggi: tinggi,
+          keAtas: n == null || n >= 0,
+          angkaDiDalam: tinggi > 0 && tinggi >= tinggiAngka,
+        );
+      }(),
+  ];
+}
+
+/// HB3. Satu kalimat arah di atas balok. [hasil] null: rentang itu belum
+/// punya tangkapan.
+String kalimatArahBigRitel(HasilTop5? hasil, String rentang) {
+  if (hasil == null) return 'Belum ada data $rentang.';
+  if (hasil.kosong) return 'Lot broker belum terbaca.';
+  String arah(KelompokBroker k) => switch (hasil.netAda(k)) {
+    null => teksKosong,
+    > 0 => 'net beli',
+    < 0 => 'net jual',
+    _ => 'net 0',
+  };
+  return 'Big player ${arah(KelompokBroker.big)}, '
+      'ritel ${arah(KelompokBroker.ritel)}.';
+}
+
+/// HB4. Kalimat saat broker terbaca belum semua; null bila sudah semua atau
+/// jumlahnya tidak diketahui.
+String? kalimatBrokerSebagian(int? terbaca, int? total) =>
+    terbaca == null || total == null || terbaca >= total
+    ? null
+    : 'Baru $terbaca dari $total broker terbaca, angkanya bisa berubah.';
 
 const List<String> _hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
