@@ -21,6 +21,7 @@ import 'layar_ringkasan.dart';
 import 'layar_peta_panas.dart';
 import 'layar_saring.dart';
 import 'rute_seluler.dart';
+import 'wadah_tab.dart';
 
 /// Router app HP.
 final routerSelulerProvider = Provider<GoRouter>((ref) {
@@ -35,8 +36,10 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
         pengalihanSeluler(ref.read(authProvider), state.matchedLocation),
     routes: [
       GoRoute(path: '/', redirect: (_, _) => rutIhsgSeluler),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, shell) => KerangkaSeluler(shell: shell),
+        navigatorContainerBuilder: (context, shell, anak) =>
+            WadahTab(aktif: shell.currentIndex, anak: anak),
         // Urutan cabang = urutan tombol di dock.
         branches: [
           StatefulShellBranch(
@@ -98,10 +101,7 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
         path: rutPengaturanSeluler,
         builder: (_, _) => const LayarPengaturan(),
         routes: [
-          GoRoute(
-            path: 'kartu-ihsg',
-            builder: (_, _) => const LayarAturIhsg(),
-          ),
+          GoRoute(path: 'kartu-ihsg', builder: (_, _) => const LayarAturIhsg()),
         ],
       ),
     ],
