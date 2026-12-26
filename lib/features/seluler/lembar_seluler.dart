@@ -29,20 +29,22 @@ const double _bagianTutup = 0.35, _kecepatanTutup = 700, _karetAtas = 36;
 Future<T?> bukaLembarSeluler<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool sampaiTertutup = false,
 }) {
   final wadah = ProviderScope.containerOf(context);
   final penuh =
       wadah.read(sakelarGerakPenuhProvider) &&
       !MediaQuery.disableAnimationsOf(context); // GD6
-  return Navigator.of(context, rootNavigator: true).push(
-    _RuteLembar<T>(
-      isi: builder,
-      penuh: penuh,
-      getar: () => wadah.read(getarProvider)(JenisGetar.jadi),
-      label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      namaRute: MaterialLocalizations.of(context).dialogLabel, // LB5
-    ),
+  final rute = _RuteLembar<T>(
+    isi: builder,
+    penuh: penuh,
+    getar: () => wadah.read(getarProvider)(JenisGetar.jadi),
+    label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    namaRute: MaterialLocalizations.of(context).dialogLabel, // LB5
   );
+  final hasil = Navigator.of(context, rootNavigator: true).push(rute);
+  // [sampaiTertutup]: selesai sesudah lembarnya benar-benar hilang (TG1).
+  return sampaiTertutup ? rute.completed : hasil;
 }
 
 /// Tombol tutup bulat 44 px di kepala lembar (LB2).

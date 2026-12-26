@@ -5,6 +5,7 @@ library;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 
 import '../../core/seluler/lencana_tab.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
@@ -51,6 +52,8 @@ class DockSeluler extends StatefulWidget {
     this.perluKeputusanAnalisa,
     this.gerak = true,
     this.tombolKanan,
+    this.kunciAnalisa,
+    this.pantulAnalisa = 0,
     super.key,
   });
 
@@ -70,6 +73,12 @@ class DockSeluler extends StatefulWidget {
   /// Tombol bulat di kanan dock (tombol Tanya, tahap C3). Null berarti dock
   /// selebar layar (DK4).
   final Widget? tombolKanan;
+
+  /// Kunci tombol tab Analisa, sasaran keping terbang (TG2).
+  final Key? kunciAnalisa;
+
+  /// Bertambah tiap keping tiba: tab Analisa memantul (TG3).
+  final int pantulAnalisa;
 
   @override
   State<DockSeluler> createState() => _DockState();
@@ -165,15 +174,19 @@ class _DockState extends State<DockSeluler>
             children: [
               for (var i = 0; i < tabSeluler.length; i++)
                 Expanded(
-                  child: _Tombol(
-                    nama: tabSeluler[i].nama,
-                    ikon: tabSeluler[i].ikon,
-                    aktif: i == widget.aktif,
-                    pakaiLabel: pakaiLabel,
-                    lencana: i == tabAnalisa
-                        ? widget.perluKeputusanAnalisa
-                        : null,
-                    onTekan: () => widget.onPilih(i),
+                  key: i == tabAnalisa ? widget.kunciAnalisa : null,
+                  child: _Memantul(
+                    hitung: i == tabAnalisa ? widget.pantulAnalisa : 0,
+                    child: _Tombol(
+                      nama: tabSeluler[i].nama,
+                      ikon: tabSeluler[i].ikon,
+                      aktif: i == widget.aktif,
+                      pakaiLabel: pakaiLabel,
+                      lencana: i == tabAnalisa
+                          ? widget.perluKeputusanAnalisa
+                          : null,
+                      onTekan: () => widget.onPilih(i),
+                    ),
                   ),
                 ),
             ],
@@ -230,6 +243,48 @@ class _DockState extends State<DockSeluler>
       ],
     );
   }
+}
+
+/// Membesar sebentar tiap [hitung] bertambah (TG3).
+class _Memantul extends StatefulWidget {
+  const _Memantul({required this.hitung, required this.child});
+
+  final int hitung;
+  final Widget child;
+
+  @override
+  State<_Memantul> createState() => _MemantulState();
+}
+
+class _MemantulState extends State<_Memantul>
+    with SingleTickerProviderStateMixin {
+  late final SingleMotionController _skala = SingleMotionController(
+    motion: PegasSeluler.pantulTab,
+    vsync: this,
+    initialValue: 1,
+  );
+
+  @override
+  void didUpdateWidget(_Memantul lama) {
+    super.didUpdateWidget(lama);
+    if (widget.hitung > lama.hitung) {
+      _skala.animateTo(1, withVelocity: PegasSeluler.kecepatanAwalPantulTab);
+    }
+  }
+
+  @override
+  void dispose() {
+    _skala.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _skala,
+    child: widget.child,
+    builder: (context, child) =>
+        Transform.scale(scale: _skala.value, child: child),
+  );
 }
 
 class _Tombol extends StatelessWidget {

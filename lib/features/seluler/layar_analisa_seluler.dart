@@ -33,6 +33,7 @@ import 'daftar_permintaan_hp.dart';
 import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
 import 'kartu_laptop_hp.dart';
+import 'ringkas_proses_hp.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
 import 'keadaan_notifikasi.dart';
@@ -181,6 +182,7 @@ class _DaftarAnalisa extends ConsumerWidget {
 
     final bagian = <Widget>[
       const SegmenAnalisaHp(),
+      ...ringkasProses(ref), // TG3
       // Analisa naik tinggi dikerjakan di laptop (PUTUSAN Ikhsan 18 Des 2026).
       if (ref.watch(permintaanLaptopRepositoryProvider) != null)
         const KartuNaikHp(),

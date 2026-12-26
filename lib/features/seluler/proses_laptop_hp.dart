@@ -86,6 +86,9 @@ const List<TahapKartu> _tahapSaham = [
   ),
 ];
 
+/// Judul kartu untuk [langkah] analisa satu saham.
+String judulProsesSaham(int langkah) => _tahapSaham[langkah].kartu;
+
 /// AL6: tahap analisa naik tinggi. [kandidat] null berarti jumlahnya belum
 /// dilaporkan laptop.
 List<TahapKartu> tahapNaik({int? kandidat}) => [

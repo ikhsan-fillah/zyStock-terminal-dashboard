@@ -2,6 +2,8 @@
 /// konfirmasi, kartu hasil, dan tanda "Baru".
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -288,7 +290,9 @@ void main() {
     );
     // G12 (AL4): tombol "Di server" nonaktif, jadi lembarnya dibuka langsung
     // untuk memastikan penjagaannya tetap ada.
-    bukaLembarMinta(tester.element(find.byType(LayarDetailSeluler)), 'BBCA');
+    unawaited(
+      bukaLembarMinta(tester.element(find.byType(LayarDetailSeluler)), 'BBCA'),
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('Cara lama (salin kalimat)'), findsOneWidget);
     final kirim = tester.widget<TombolPil>(

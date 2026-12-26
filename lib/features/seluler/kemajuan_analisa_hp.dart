@@ -23,6 +23,13 @@ const List<String> _judul = [
   'Selesai',
 ];
 
+/// Judul kartu untuk langkah [kini] permintaan server.
+String judulKemajuan(int kini) => switch (kini) {
+  0 => 'Menunggu antrean',
+  2 => 'Claude sedang menganalisa',
+  _ => _judul[kini],
+};
+
 /// Kemajuan satu permintaan yang antre atau berjalan.
 class KartuKemajuanAnalisa extends ConsumerWidget {
   /// Membuat kartu.
@@ -72,11 +79,7 @@ class KartuKemajuanAnalisa extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              switch (kini) {
-                0 => 'Menunggu antrean',
-                2 => 'Claude sedang menganalisa',
-                _ => _judul[kini],
-              },
+              judulKemajuan(kini),
               style: HurufSeluler.judul(28, warna: WarnaSeluler.dasar),
             ),
             const SizedBox(height: 14),

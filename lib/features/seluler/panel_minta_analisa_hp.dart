@@ -33,6 +33,7 @@ import 'komponen_ihsg.dart' show teksBesar;
 import 'komponen_permintaan_hp.dart';
 import 'lembar_minta_analisa_hp.dart';
 import 'proses_laptop_hp.dart';
+import 'terbang_hp.dart';
 
 /// Berapa lama hasil atau kegagalan tetap tampil di Detail.
 const Duration lamaTampilHasil = Duration(days: 1);
@@ -88,6 +89,14 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
   bool _mengirim = false;
   String? _galat;
 
+  /// TG1, TG3: dari ketukan sampai keping tiba, panel masih menampilkan
+  /// tombol; kartu progres baru muncul sesudahnya. Selama [_Tahan.terbang]
+  /// tombol asalnya disembunyikan karena sedang jadi keping.
+  _Tahan? _tahan;
+
+  final _kunciServer = GlobalKey(debugLabel: 'minta-server');
+  final _kunciLaptop = GlobalKey(debugLabel: 'minta-laptop');
+
   String get _kode => widget.kode;
 
   @override
@@ -96,10 +105,35 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
     super.dispose();
   }
 
+  Future<void> _mintaServer() async {
+    final dari = kotakDari(_kunciServer);
+    setState(() => _tahan = (server: true, terbang: false));
+    final terkirim = await bukaLembarMinta(context, _kode);
+    if (!mounted) return;
+    if (!terkirim) return setState(() => _tahan = null);
+    _terbang(dari, server: true);
+  }
+
+  /// TG1: hanya sesudah permintaan diterima.
+  void _terbang(Rect? dari, {required bool server}) {
+    setState(() => _tahan = (server: server, terbang: true));
+    terbangkanKeping(
+      context,
+      ref,
+      dari: dari,
+      kode: _kode,
+      onUsai: () {
+        if (mounted) setState(() => _tahan = null);
+      },
+    );
+  }
+
   Future<void> _kirimLaptop() async {
+    final dari = kotakDari(_kunciLaptop);
     setState(() {
       _mengirim = true;
       _galat = null;
+      _tahan = (server: false, terbang: false);
     });
     String? galat;
     try {
@@ -115,7 +149,9 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
     setState(() {
       _mengirim = false;
       _galat = galat;
+      _tahan = null;
     });
+    if (galat == null) _terbang(dari, server: false);
   }
 
   /// AL8: bila laptop lebih dulu mengambil, daftar yang dibaca ulang
@@ -170,8 +206,9 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
     );
     final sekarang = ref.watch(waktuSekarangProvider);
 
-    final serverAktif = p != null && p.aktif;
-    final progresLaptop = _progresLaptop(l);
+    final tahan = _tahan != null;
+    final serverAktif = !tahan && p != null && p.aktif;
+    final progresLaptop = tahan ? null : _progresLaptop(l);
     final baru = p != null && sekarang.difference(p.dibuat) < lamaTampilHasil;
     final k =
         baru &&
@@ -200,7 +237,7 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
           tag: TagPermintaan(p, teks: k.tag),
           judul: k.judul,
           isi: k.isi,
-          onUlang: k.bisaUlang ? () => bukaLembarMinta(context, _kode) : null,
+          onUlang: k.bisaUlang ? _mintaServer : null,
         ),
       if (akhirLaptop != null)
         KartuGagalHp(
@@ -282,7 +319,11 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
           keterangan: penuh ? 'kuota habis' : perkiraanAnalisaPendek,
           isi: true,
           // AL3: server lewat lembar konfirmasi dulu.
-          onTekan: penuh ? null : () => bukaLembarMinta(context, _kode),
+          onTekan: penuh
+              ? null
+              : () {
+                  if (_tahan == null) unawaited(_mintaServer());
+                },
         ),
       if (adaLaptop)
         _Jalur(
@@ -293,9 +334,29 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
           // AL2: syarat, bukan status.
           ucap: 'butuh laptop menyala',
           isi: false,
-          onTekan: _mengirim ? null : _kirimLaptop,
+          onTekan: _mengirim
+              ? null
+              : () {
+                  if (_tahan == null) unawaited(_kirimLaptop());
+                },
         ),
     ];
+    // Tombol yang sedang terbang disembunyikan tanpa menggeser tata letak.
+    Widget jalur(Widget w) {
+      final server = w.key == const Key('minta-server');
+      final t = _tahan;
+      return KeyedSubtree(
+        key: server ? _kunciServer : _kunciLaptop,
+        child: Visibility(
+          visible: t == null || !t.terbang || t.server != server,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: w,
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(
@@ -323,14 +384,14 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
           if (teksBesar(context))
             for (var i = 0; i < tombol.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),
-              tombol[i],
+              jalur(tombol[i]),
             ]
           else
             Row(
               children: [
                 for (var i = 0; i < tombol.length; i++) ...[
                   if (i > 0) const SizedBox(width: 10),
-                  Expanded(child: tombol[i]),
+                  Expanded(child: jalur(tombol[i])),
                 ],
               ],
             ),
@@ -343,6 +404,9 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
     );
   }
 }
+
+/// Tombol yang ditahan selama kirim dan terbang.
+typedef _Tahan = ({bool server, bool terbang});
 
 /// Satu dari dua tombol jalur (AL1): tinggi 76, radius 24.
 class _Jalur extends StatelessWidget {

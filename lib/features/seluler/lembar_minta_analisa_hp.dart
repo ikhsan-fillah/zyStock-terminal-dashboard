@@ -30,13 +30,15 @@ import 'data_permintaan_hp.dart';
 import 'lembar_seluler.dart';
 import 'pesan_seluler.dart';
 
-/// Membuka lembar untuk [kode].
-void bukaLembarMinta(BuildContext context, String kode) {
-  bukaLembarSeluler<void>(
-    context,
-    builder: (_) => LembarMintaAnalisa(kode: kode),
-  );
-}
+/// Membuka lembar untuk [kode]. Selesai sesudah lembar tertutup, bernilai
+/// true bila permintaannya terkirim.
+Future<bool> bukaLembarMinta(BuildContext context, String kode) async =>
+    await bukaLembarSeluler<bool>(
+      context,
+      sampaiTertutup: true,
+      builder: (_) => LembarMintaAnalisa(kode: kode),
+    ) ??
+    false;
 
 /// Isi lembar konfirmasi.
 class LembarMintaAnalisa extends ConsumerStatefulWidget {
@@ -83,7 +85,7 @@ class _LembarMintaState extends ConsumerState<LembarMintaAnalisa> {
       await ref
           .read(permintaanAnalisaProvider.notifier)
           .kirim(widget.kode, beriTahu: beri);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop(true);
     } on KirimGagal catch (e) {
       if (mounted) {
         setState(() {

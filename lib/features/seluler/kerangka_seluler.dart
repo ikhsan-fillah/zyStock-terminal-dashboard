@@ -22,7 +22,11 @@ import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import 'data_analisa_hp.dart' show lencanaAnalisaProvider;
 import 'dock_seluler.dart';
+import '../../data/models/permintaan_analisa.dart';
+import '../../data/models/permintaan_laptop.dart';
+import 'data_laptop_hp.dart';
 import 'gerak_getar.dart';
+import 'terbang_hp.dart';
 import 'gulir_tab.dart';
 import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
@@ -186,6 +190,38 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     final ruangDock =
         BentukSeluler.tinggiDock + BentukSeluler.bawahDock + bawahAman;
 
+    // TG5: getar "sukses" sekali per permintaan, di tab mana pun.
+    ref.listen(permintaanAnalisaProvider, (_, baru) {
+      final d = baru.value ?? const [];
+      ref
+          .read(getarSelesaiProvider)
+          .serap(
+            aktif: [
+              for (final p in d)
+                if (p.aktif) p.id,
+            ],
+            selesai: [
+              for (final p in d)
+                if (p.status == StatusPermintaan.selesai) p.id,
+            ],
+          );
+    });
+    ref.listen(permintaanLaptopProvider, (_, baru) {
+      final d = baru.value ?? const [];
+      ref
+          .read(getarSelesaiProvider)
+          .serap(
+            aktif: [
+              for (final p in d)
+                if (p.aktif) p.id,
+            ],
+            selesai: [
+              for (final p in d)
+                if (p.status == StatusLaptop.selesai) p.id,
+            ],
+          );
+    });
+
     return PopScope(
       canPop: shell.currentIndex == 0,
       onPopInvokedWithResult: (sudah, _) {
@@ -223,6 +259,8 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
                 aktif: shell.currentIndex,
                 perluKeputusanAnalisa: ref.watch(lencanaAnalisaProvider),
                 gerak: ref.watch(sakelarGerakPenuhProvider),
+                kunciAnalisa: kunciTabAnalisa,
+                pantulAnalisa: ref.watch(pantulAnalisaProvider),
                 onPilih: (i) {
                   final aktif = i == shell.currentIndex;
                   // Ketuk tab aktif: kembali ke akar tab dan gulir ke atas.
