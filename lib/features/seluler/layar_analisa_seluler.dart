@@ -34,6 +34,9 @@ import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
 import 'kartu_laptop_hp.dart';
 import 'ringkas_proses_hp.dart';
+import 'geser_baris_hp.dart';
+import 'lembar_minta_analisa_hp.dart';
+import 'pesan_seluler.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
 import 'keadaan_notifikasi.dart';
@@ -214,16 +217,7 @@ class _DaftarAnalisa extends ConsumerWidget {
             child: _Kartu([
               for (final b in d.perlu.take(maksBarisAnalisa))
                 if (bisaMinta)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Baris(b),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                        child: TombolAnalisaUlang(b.analisa.ticker),
-                      ),
-                    ],
-                  )
+                  _BarisUlang(b, key: ValueKey('ulang-${b.analisa.ticker}'))
                 else
                   _Baris(b),
             ]),
@@ -597,6 +591,37 @@ class _Kartu extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// G15 (GB3): baris perlu keputusan yang bisa ditarik ke kiri untuk analisa
+/// ulang di server. Barisnya tidak hilang; lembar konfirmasi dibuka dulu.
+class _BarisUlang extends ConsumerWidget {
+  const _BarisUlang(this.baris, {super.key});
+
+  final BarisAnalisaHp baris;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kode = baris.analisa.ticker;
+    final p = permintaanTerbaru(
+      ref.watch(permintaanAnalisaProvider).value ?? const [],
+      kode,
+    );
+    final isi = Material(color: WarnaSeluler.permukaan, child: _Baris(baris));
+    // Selagi permintaannya berjalan tidak ada yang bisa diulang.
+    if (p != null && p.aktif) return isi;
+    return GeserBaris(
+      label: 'Analisa ulang',
+      ikon: JenisIkon.kilau,
+      onJadi: () async {
+        final pesan = PesanSeluler.dari(context);
+        if (await bukaLembarMinta(context, kode)) {
+          pesan.tampilkan('Analisa ulang $kode dikirim');
+        }
+      },
+      child: isi,
+    );
+  }
 }
 
 /// Satu saham di daftar: kode, arah, satu kalimat, dan tag status.

@@ -108,6 +108,9 @@ enum JenisIkon {
 
   /// Jam: waktu berjalan.
   jam,
+
+  /// Kilau: analisa ulang.
+  kilau,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -510,6 +513,23 @@ class _PelukisIkon extends CustomPainter {
         ..addRRect(RRect.fromLTRBR(7, 3, 17, 21, const Radius.circular(2.5)))
         ..moveTo(11, 18)
         ..lineTo(13, 18),
+    ],
+    JenisIkon.kilau => [
+      Path()
+        ..moveTo(12, 4)
+        ..lineTo(13.8, 9.2)
+        ..lineTo(19, 11)
+        ..lineTo(13.8, 12.8)
+        ..lineTo(12, 18)
+        ..lineTo(10.2, 12.8)
+        ..lineTo(5, 11)
+        ..lineTo(10.2, 9.2)
+        ..close(),
+      Path()
+        ..moveTo(19, 16)
+        ..lineTo(19, 20)
+        ..moveTo(17, 18)
+        ..lineTo(21, 18),
     ],
     JenisIkon.jam => [
       Path()
