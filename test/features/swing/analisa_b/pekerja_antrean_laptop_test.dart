@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/swing/analisa_b/penjalan_claude.dart';
 import 'package:zystock/bersama/auth_provider.dart';
 import 'package:zystock/core/broker/kategori_broker.dart';
 import 'package:zystock/core/broker/perhatian.dart';
@@ -26,6 +27,8 @@ import 'package:zystock/features/swing/analisa_b/pekerja_antrean_laptop.dart';
 import 'fake_analisa_b.dart';
 
 class _Antrean implements PermintaanLaptopRepository {
+  final tahapDilapor = <TahapLaptop>[];
+
   _Antrean(this.baris);
 
   List<PermintaanLaptop> baris;
@@ -71,6 +74,7 @@ class _Antrean implements PermintaanLaptopRepository {
   @override
   Future<void> lapor(String id, {TahapLaptop? tahap, String? kemajuan}) async {
     if (kemajuan != null) laporan.add(kemajuan);
+    if (tahap != null) tahapDilapor.add(tahap);
   }
 
   @override
@@ -170,6 +174,39 @@ void main() {
     expect(repo.ditutup.single.$2, StatusLaptop.selesai);
     expect(repo.laporan, contains('Claude menganalisa BBCA'));
     expect(s.pekerja.idAktif, isNull);
+  });
+
+  // AL7
+  test('versi B: tiap tahap dilaporkan sekali, berurutan', () async {
+    final p = PerlengkapanUji();
+    final repo = _Antrean([_p('r1', JenisLaptop.b, ticker: 'BBCA')]);
+    final s = _siap(p, repo);
+    await _tungguMasuk(s.k);
+
+    await s.pekerja.periksa();
+
+    expect(repo.tahapDilapor, TahapLaptop.values);
+  });
+
+  test('versi B gagal di tengah: tahap berhenti, langganan ditutup', () async {
+    const tidakAda = HasilMentahClaude(
+      akhir: AkhirJalanClaude.tidakAda,
+      galat: 'tidak ketemu',
+    );
+    final p = PerlengkapanUji(
+      penjalan: PenjalanClaudeContoh.urut([tidakAda, tidakAda]),
+    );
+    final repo = _Antrean([_p('r1', JenisLaptop.b, ticker: 'BBCA')]);
+    final s = _siap(p, repo);
+    await _tungguMasuk(s.k);
+
+    await s.pekerja.periksa();
+    expect(repo.ditutup.single.$2, StatusLaptop.gagal);
+    expect(repo.tahapDilapor, [TahapLaptop.ambilData, TahapLaptop.analisa]);
+
+    // Analisa berikutnya dari laptop sendiri tidak ikut dilaporkan.
+    await s.k.read(analisaBProvider.notifier).mulai('BBCA');
+    expect(repo.tahapDilapor, hasLength(2));
   });
 
   test('saklar terima dari HP mati: permintaan dibiarkan antre', () async {
