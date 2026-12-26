@@ -24,4 +24,5 @@
 ## PERLU DICEK
 
 - Tanpa tombol di bawah baris, tidak ada petunjuk di layar bahwa baris bisa digeser. Bila ingin ada, bilang teksnya.
+- GB5 menyebut "tombol yang sudah ada di Rincian", tetapi layar Rincian tidak punya tombol analisa ulang (ketukan baris membuka Rincian). Sekarang tombolnya hanya ada di tab Detail. Mau saya tambah di Rincian?
 - Rasa geser dan getarnya belum dicoba di HP sungguhan.

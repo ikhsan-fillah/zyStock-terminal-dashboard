@@ -11,6 +11,7 @@ import 'package:zystock/features/seluler/layar_detail_seluler.dart';
 import 'package:zystock/features/seluler/pelukis_candle.dart';
 import 'package:zystock/features/swing/data_swing.dart';
 import 'package:zystock/features/teknikal/model_contoh_v2.dart';
+import 'package:zystock/features/teknikal_saham/domain/model_hasil.dart';
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
 import 'package:zystock/ui/tema_seluler/tema_seluler.dart';
 import 'package:zystock/ui/tema_seluler/warna_seluler.dart';
@@ -145,6 +146,15 @@ void main() {
       warnaGarisHp(WarnaContoh.accent, ma50: false),
       WarnaSeluler.lavender,
     );
+  });
+
+  test('kartu Teknikal saham: kunyit hanya sinyal MACD dan %D (TT4, TT6)', () {
+    Color warna(KategoriTeknikal k) => warnaKartuHp(k, WarnaContoh.warn);
+    expect(warna(KategoriTeknikal.bollinger), WarnaSeluler.teks2);
+    expect(warna(KategoriTeknikal.volumeAtr), WarnaSeluler.teks2);
+    expect(warna(KategoriTeknikal.ma), WarnaSeluler.teks);
+    expect(warna(KategoriTeknikal.macd), WarnaSeluler.kunyit);
+    expect(warna(KategoriTeknikal.stochRsi), WarnaSeluler.kunyit);
   });
 
   testWidgets('StripSwing: kartu netral, tanpa tag bila tidak perlu (TT5)', (

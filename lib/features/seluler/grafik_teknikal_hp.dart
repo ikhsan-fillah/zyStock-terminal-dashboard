@@ -40,7 +40,16 @@ Color warnaGarisHp(WarnaContoh w, {bool ma50 = false}) => switch (w) {
   WarnaContoh.mute => WarnaSeluler.teks3,
 };
 
-/// Garis kunyit (dan MA50) putus-putus.
+/// Warna garis [w] di kartu [k]. Kunyit hanya untuk sinyal MACD dan %D
+/// (TT6). MA50 jadi teks (TT4); garis tengah Bollinger dan rata-rata volume
+/// jadi teks2 (TT4; warnanya USULAN).
+Color warnaKartuHp(KategoriTeknikal k, WarnaContoh w) =>
+    w == WarnaContoh.warn &&
+        (k == KategoriTeknikal.bollinger || k == KategoriTeknikal.volumeAtr)
+    ? WarnaSeluler.teks2
+    : warnaGarisHp(w, ma50: k == KategoriTeknikal.ma);
+
+/// Garis warn (dan MA50) putus-putus.
 bool putusHp(WarnaContoh w) => w == WarnaContoh.warn;
 
 /// Grafik satu kartu beserta legendanya.
@@ -79,7 +88,7 @@ class GrafikTeknikalHp extends StatelessWidget {
                   data: data,
                   hanyaPanel: hanyaPanelHp(kategori),
                   histogram: kategori == KategoriTeknikal.macd,
-                  ma50: kategori == KategoriTeknikal.ma,
+                  kategori: kategori,
                 ),
               ),
             ),
@@ -99,10 +108,7 @@ class GrafikTeknikalHp extends StatelessWidget {
                   CustomPaint(
                     size: const Size(16, 6),
                     painter: _ContohGaris(
-                      warnaGarisHp(
-                        l.warna,
-                        ma50: kategori == KategoriTeknikal.ma,
-                      ),
+                      warnaKartuHp(kategori, l.warna),
                       putus: putusHp(l.warna),
                       ma50: kategori == KategoriTeknikal.ma,
                     ),
@@ -181,11 +187,14 @@ class PelukisTeknikalHp extends CustomPainter {
     required this.data,
     required this.hanyaPanel,
     required this.histogram,
-    this.ma50 = false,
+    required this.kategori,
   });
 
+  /// Kategori kartu; menentukan warna garis warn.
+  final KategoriTeknikal kategori;
+
   /// Garis warn di kartu ini adalah MA50 (TT4).
-  final bool ma50;
+  bool get ma50 => kategori == KategoriTeknikal.ma;
 
   /// Hasil adaptor.
   final GrafikKartu data;
@@ -301,7 +310,7 @@ class PelukisTeknikalHp extends CustomPainter {
         data.deret.garis[i],
         sx,
         sy.y,
-        _cat(warnaGarisHp(garis.warna, ma50: ma50)),
+        _cat(warnaKartuHp(kategori, garis.warna)),
         putus: putusHp(garis.warna),
         ma50: ma50 && putusHp(garis.warna),
       );
@@ -339,7 +348,15 @@ class PelukisTeknikalHp extends CustomPainter {
       );
     }
     if (rata != null) {
-      _deret(c, rata, sx, y, _cat(WarnaSeluler.kunyit), putus: true);
+      // Kartu Volume: warnanya sama dengan legendanya.
+      _deret(
+        c,
+        rata,
+        sx,
+        y,
+        _cat(warnaKartuHp(KategoriTeknikal.volumeAtr, WarnaContoh.warn)),
+        putus: true,
+      );
     }
   }
 
