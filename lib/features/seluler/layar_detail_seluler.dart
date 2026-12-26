@@ -15,6 +15,7 @@ import 'package:motor/motor.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/saham_terpilih.dart';
+import '../../core/idx/tick_size.dart';
 import '../../core/broker/keadaan_broker.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format/format_angka.dart';
@@ -40,7 +41,9 @@ import '../detail/broker/data_broker.dart';
 import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
+import '../utama/chart/data_chart.dart';
 import 'data_detail.dart';
+import 'grafik_candle.dart';
 import 'data_jenuh_hp.dart';
 import 'data_ihsg_seluler.dart';
 import 'gerak_getar.dart';
@@ -476,6 +479,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           // satu saham.
           onGeser: posisi != null && posisi.total > 1 ? geser : null,
           geserX: _geserX,
+          data: nilai?.data,
           sebelum: tetanggaWatchlist(daftarWl, kode, berikut: false),
           berikut: tetanggaWatchlist(daftarWl, kode, berikut: true),
         ),
@@ -735,6 +739,7 @@ class KepalaSaham extends StatelessWidget {
     this.onGeser,
     this.kunciTempatJudul,
     this.geserX,
+    this.data,
     this.sebelum,
     this.berikut,
     super.key,
@@ -753,6 +758,9 @@ class KepalaSaham extends StatelessWidget {
 
   /// Simpangan geser yang juga dipakai judul besar.
   final ValueNotifier<double>? geserX;
+
+  /// Bar saham, untuk harga bar yang disusuri (SC2).
+  final DataChart? data;
 
   /// Tetangga di Watchlist saya; null di ujung daftar.
   final String? sebelum, berikut;
@@ -803,24 +811,7 @@ class KepalaSaham extends StatelessWidget {
           height: ukurJudul(context, kode).tinggi,
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 14,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              formatHargaKode(kode, r?.tutup),
-              key: const Key('harga-detail'),
-              style: HurufSeluler.judul(40),
-            ),
-            if (r != null)
-              TeksPerubahan(
-                persen: r.persen,
-                selisih: r.selisih,
-                digitSelisih: indeks ? 2 : 0,
-                ukuran: 17,
-              ),
-          ],
-        ),
+        _HargaKepala(kode: kode, ringkasan: r, data: data),
         const SizedBox(height: 8),
         if (memuat)
           Text(
@@ -834,12 +825,7 @@ class KepalaSaham extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               TagStatus(r?.status ?? FreshnessStatus.kosong),
-              Text(
-                tanggal == null
-                    ? 'Tanggal data $teksKosong'
-                    : 'Tutup ${tanggalBursaPanjang(tanggal)}',
-                style: HurufSeluler.isi(13, warna: WarnaSeluler.teks2),
-              ),
+              _TanggalKepala(tanggal: tanggal, data: data),
             ],
           ),
       ],
@@ -852,6 +838,121 @@ class KepalaSaham extends StatelessWidget {
       berikut: berikut,
       onGeser: g,
       child: isi,
+    );
+  }
+}
+
+/// SC2 dan SC3. Harga besar dan perubahannya. Hanya bagian ini yang dibangun
+/// ulang tiap bar susur. Saat dilepas, harga berjalan kembali ke bar terakhir.
+class _HargaKepala extends ConsumerStatefulWidget {
+  const _HargaKepala({
+    required this.kode,
+    required this.ringkasan,
+    required this.data,
+  });
+
+  final String kode;
+  final RingkasanIhsg? ringkasan;
+  final DataChart? data;
+
+  @override
+  ConsumerState<_HargaKepala> createState() => _HargaKepalaState();
+}
+
+class _HargaKepalaState extends ConsumerState<_HargaKepala>
+    with SingleTickerProviderStateMixin {
+  late final SingleMotionController _angka;
+
+  @override
+  void initState() {
+    super.initState();
+    _angka = SingleMotionController(
+      motion: PegasSeluler.angka,
+      vsync: this,
+      initialValue: 0,
+    )..addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _angka.dispose();
+    super.dispose();
+  }
+
+  /// Indeks bar susur yang ada di data, atau null.
+  int? _sah(int? i) {
+    final d = widget.data;
+    return d != null && i != null && i >= 0 && i < d.jumlah ? i : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.ringkasan;
+    final indeks = isIndeks(widget.kode);
+    ref.listen(susurDetailProvider, (lama, baru) {
+      final dari = _sah(lama), tujuan = r?.tutup;
+      if (baru != null) {
+        _angka.stop();
+      } else if (dari != null && tujuan != null && gerakPenuh(context, ref)) {
+        _angka.value = widget.data!.bar[dari].close!;
+        _angka.animateTo(tujuan);
+      }
+    });
+    final i = _sah(ref.watch(susurDetailProvider));
+    final d = widget.data;
+
+    double? tutup = r?.tutup, selisih = r?.selisih, persen = r?.persen;
+    if (i != null) {
+      tutup = d!.bar[i].close;
+      selisih = i == 0 ? null : tutup! - d.bar[i - 1].close!;
+      persen = d.perubahanPersen(i); // bar pertama: "-"
+    } else if (_angka.isAnimating) {
+      // SC3: angka yang berjalan tetap kelipatan tick saham itu.
+      tutup = indeks
+          ? _angka.value
+          : bulatkanKeTick(_angka.value)?.toDouble() ?? tutup;
+    }
+
+    return Wrap(
+      spacing: 14,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          formatHargaKode(widget.kode, tutup),
+          key: const Key('harga-detail'),
+          style: HurufSeluler.judul(40),
+        ),
+        if (r != null)
+          TeksPerubahan(
+            persen: persen,
+            selisih: selisih,
+            digitSelisih: indeks ? 2 : 0,
+            ukuran: 17,
+          ),
+      ],
+    );
+  }
+}
+
+/// SC2. "Tutup <tanggal>" mengikuti bar yang disusuri.
+class _TanggalKepala extends ConsumerWidget {
+  const _TanggalKepala({required this.tanggal, required this.data});
+
+  final DateTime? tanggal;
+  final DataChart? data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final i = ref.watch(susurDetailProvider);
+    final d = data;
+    final t = d != null && i != null && i >= 0 && i < d.jumlah
+        ? d.bar[i].tradeDate
+        : tanggal;
+    return Text(
+      t == null
+          ? 'Tanggal data $teksKosong'
+          : 'Tutup ${tanggalBursaPanjang(t)}',
+      style: HurufSeluler.isi(13, warna: WarnaSeluler.teks2),
     );
   }
 }

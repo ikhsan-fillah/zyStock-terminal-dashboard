@@ -48,7 +48,9 @@ class OhlcDetail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (data.kosong) return const SizedBox.shrink();
-    final silang = ref.watch(silangDetailProvider);
+    final silang =
+        ref.watch(susurDetailProvider) ??
+        ref.watch(silangDetailProvider); // SC2
     final geser = ref.watch(jendelaDetailProvider).jepit(data.jumlah).geser;
     final i = (silang ?? data.jumlah - 1 - geser).clamp(0, data.jumlah - 1);
     final b = data.bar[i];
@@ -287,6 +289,7 @@ class KartuChart extends ConsumerWidget {
               label: label,
               swing: swing,
               jenuh: garis,
+              susur: true, // SC1
             ),
           ),
           if (memuatLagi) Text('Memuat bar lebih lama…', style: catatan),

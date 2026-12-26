@@ -58,7 +58,11 @@ class PelukisCandle extends CustomPainter {
     required this.scene,
     this.swing,
     this.skalaTeks = TextScaler.noScaling,
+    this.redup = false,
   });
+
+  /// SC2: candle setengah tampak selama susur.
+  final bool redup;
 
   /// Jendela yang digambar.
   final SceneChart scene;
@@ -201,11 +205,13 @@ class PelukisCandle extends CustomPainter {
       final b = s.data.bar[s.global(i)];
       final naik = b.close! > b.open!;
       final turun = b.close! < b.open!;
-      final warna = naik
+      final dasar = naik
           ? WarnaSeluler.naik
           : turun
           ? WarnaSeluler.turun
           : WarnaSeluler.teks2;
+      // SC2: selama susur candle diredupkan.
+      final warna = redup ? dasar.withValues(alpha: 0.5) : dasar;
       final x = s.petaX.xTengah(i);
       final yb = s.petaHarga.y(b.open!);
       final yt = s.petaHarga.y(b.close!);
@@ -446,7 +452,10 @@ class PelukisCandle extends CustomPainter {
 
   @override
   bool shouldRepaint(PelukisCandle lama) =>
-      lama.scene != scene || lama.swing != swing || lama.skalaTeks != skalaTeks;
+      lama.redup != redup ||
+      lama.scene != scene ||
+      lama.swing != swing ||
+      lama.skalaTeks != skalaTeks;
 }
 
 /// Garis silang di bar yang sedang disentuh.
@@ -488,5 +497,37 @@ class PelukisSilang extends CustomPainter {
 
   @override
   bool shouldRepaint(PelukisSilang lama) =>
+      lama.scene != scene || lama.indeks != indeks;
+}
+
+/// SC2. Garis tegak putus-putus dan titik di harga tutup bar yang disusuri.
+class PelukisSusur extends CustomPainter {
+  /// Membuat pelukis. [indeks] relatif jendela.
+  const PelukisSusur(this.scene, this.indeks);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  /// Bar yang disusuri.
+  final int indeks;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = scene.petaX.xTengah(indeks);
+    _putus(
+      canvas,
+      Path()
+        ..moveTo(x, 0)
+        ..lineTo(x, scene.tata.labelTanggalAtas),
+      _garis(WarnaSeluler.teks, 1.5),
+      isi: 3,
+      jeda: 4,
+    );
+    final y = scene.petaHarga.y(scene.data.bar[scene.global(indeks)].close!);
+    canvas.drawCircle(Offset(x, y), 6, Paint()..color = WarnaSeluler.teks);
+  }
+
+  @override
+  bool shouldRepaint(PelukisSusur lama) =>
       lama.scene != scene || lama.indeks != indeks;
 }
