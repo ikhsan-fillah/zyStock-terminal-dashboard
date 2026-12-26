@@ -103,9 +103,15 @@ String? tetanggaWatchlist(
   return j < 0 || j >= daftar.length ? null : daftar[j];
 }
 
-/// Geser ke kiri (kecepatan negatif) membuka saham berikutnya, ke kanan
-/// sebelumnya. Kecepatan di bawah [ambang] (piksel per detik) diabaikan.
-bool? arahGeser(double? kecepatan, {double ambang = 300}) {
-  if (kecepatan == null || kecepatan.abs() < ambang) return null;
-  return kecepatan < 0;
+/// KM8. [jarak] dan [kecepatan] geser mendatar (kiri negatif). Hasil true =
+/// saham berikutnya, false = sebelumnya, null = batal. Jadi bila jaraknya lebih
+/// dari 110 px atau kecepatannya lebih dari 700 px per detik; sentakan balik
+/// ke arah semula membatalkan.
+bool? arahGeser(double jarak, double? kecepatan) {
+  final v = kecepatan ?? 0;
+  if (v.abs() > 700) return v * jarak < 0 ? null : v < 0;
+  return jarak.abs() > ambangGeserSaham ? jarak < 0 : null;
 }
+
+/// KM8: jarak geser yang cukup untuk pindah saham.
+const double ambangGeserSaham = 110;

@@ -6,10 +6,12 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:motor/motor.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/saham_terpilih.dart';
@@ -20,6 +22,7 @@ import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/seluler/detail_navigasi.dart';
 import '../../core/seluler/detail_saham.dart';
+import '../../core/seluler/gerak.dart';
 import '../../core/seluler/judul_menyusut.dart';
 import '../../core/seluler/waktu_wib.dart';
 import '../../core/status/freshness_status.dart';
@@ -27,6 +30,7 @@ import '../../data/repositories/providers.dart';
 import '../../data/seluler/lapisan_cache.dart';
 import '../../data/seluler/providers_seluler.dart' show lapisanCacheProvider;
 import '../../ui/tema_seluler/bentuk_seluler.dart';
+import '../../ui/tema_seluler/gerak_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -68,6 +72,7 @@ import 'panel_net_harian_hp.dart';
 import 'panel_teknikal_ringkas_hp.dart';
 import 'panel_teknikal_saham_hp.dart';
 import 'rute_seluler.dart';
+import 'mekar_seluler.dart';
 
 /// Tab Detail.
 class LayarDetailSeluler extends ConsumerStatefulWidget {
@@ -105,6 +110,9 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   final _opasitas = ValueNotifier<double>(0);
   final _chipLekat = ValueNotifier<bool>(false);
   final _awalY = ValueNotifier<double>(judulAwalY);
+
+  /// Geser kepala saat menarik ke saham lain (KM8).
+  final _geserX = ValueNotifier<double>(0);
   final _kunciHalaman = GlobalKey();
   final _kunciTempatJudul = GlobalKey();
   final _kunciKepalaKecil = GlobalKey();
@@ -140,6 +148,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     _opasitas.dispose();
     _chipLekat.dispose();
     _awalY.dispose();
+    _geserX.dispose();
     _atasPil.dispose();
     super.dispose();
   }
@@ -418,6 +427,10 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
             onPenuh: () => context.push(rutChartSeluler),
           );
 
+    // KM5: tombol kembali hanya bila Detail dibuka lewat kartu.
+    final lewatKartu = ref.watch(mekarProvider.select((s) => s != null));
+    void mundur() => ref.read(mekarProvider.notifier).mundur();
+
     final halaman = HalamanTab(
       pengendali: _pengendali,
       atasPil: _atasPil,
@@ -427,6 +440,14 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
         children: [
           Row(
             children: [
+              if (lewatKartu) ...[
+                TombolBulat(
+                  ikon: JenisIkon.kembali,
+                  label: 'Kembali',
+                  onTekan: mundur,
+                ),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: _TombolGanti(onTekan: () => bukaLembarCari(context)),
               ),
@@ -454,6 +475,9 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           // Geser antar saham hanya untuk Watchlist saya yang berisi lebih dari
           // satu saham.
           onGeser: posisi != null && posisi.total > 1 ? geser : null,
+          geserX: _geserX,
+          sebelum: tetanggaWatchlist(daftarWl, kode, berikut: false),
+          berikut: tetanggaWatchlist(daftarWl, kode, berikut: true),
         ),
         if (jenuh?.kondisi case final k?)
           PilJenuhHp(
@@ -585,7 +609,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
                   onPilih: _lompat,
                   lebarJudul: ukurJudul(context, kode).lebar * judulSkalaAkhir,
                   onCari: () => bukaLembarCari(context),
-                  onKembali: () => context.go(rutIhsgSeluler),
+                  onKembali: lewatKartu ? mundur : null,
                   opasitas: _opasitas.value,
                   tampilChip: _chipLekat.value,
                   kunciKepala: _kunciKepalaKecil,
@@ -603,6 +627,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
             pengendali: _pengendali,
             awalY: _awalY,
             diam: _diam,
+            geser: _geserX,
           ),
         ),
       ],
@@ -709,6 +734,9 @@ class KepalaSaham extends StatelessWidget {
     this.posisi,
     this.onGeser,
     this.kunciTempatJudul,
+    this.geserX,
+    this.sebelum,
+    this.berikut,
     super.key,
   });
 
@@ -722,6 +750,12 @@ class KepalaSaham extends StatelessWidget {
   /// geser. Geser di atas canvas chart tidak dipasang: chart memakai geser
   /// horizontalnya sendiri (digeser dan dicubit) dan akan bentrok.
   final void Function({required bool berikut})? onGeser;
+
+  /// Simpangan geser yang juga dipakai judul besar.
+  final ValueNotifier<double>? geserX;
+
+  /// Tetangga di Watchlist saya; null di ujung daftar.
+  final String? sebelum, berikut;
 
   /// Kode saham atau IHSG.
   final String kode;
@@ -810,15 +844,140 @@ class KepalaSaham extends StatelessWidget {
           ),
       ],
     );
-    if (g == null) return isi;
+    final x = geserX;
+    if (g == null || x == null) return isi;
+    return _GeserSaham(
+      geserX: x,
+      sebelum: sebelum,
+      berikut: berikut,
+      onGeser: g,
+      child: isi,
+    );
+  }
+}
+
+/// KM8. Kepala saham mengikuti jari; di ujung daftar tertahan karet.
+class _GeserSaham extends ConsumerStatefulWidget {
+  const _GeserSaham({
+    required this.geserX,
+    required this.sebelum,
+    required this.berikut,
+    required this.onGeser,
+    required this.child,
+  });
+
+  final ValueNotifier<double> geserX;
+  final String? sebelum;
+  final String? berikut;
+  final void Function({required bool berikut}) onGeser;
+  final Widget child;
+
+  @override
+  ConsumerState<_GeserSaham> createState() => _GeserSahamState();
+}
+
+class _GeserSahamState extends ConsumerState<_GeserSaham>
+    with SingleTickerProviderStateMixin {
+  late final SingleMotionController _balik;
+
+  /// Simpangan jari, sebelum karet.
+  double _jari = 0;
+
+  /// Sentuhan dibatalkan sistem: bukan dilepas.
+  bool _batal = false;
+
+  /// Kode tujuan bila dilepas sekarang.
+  String? _tujuan;
+
+  @override
+  void initState() {
+    super.initState();
+    _balik = SingleMotionController(
+      motion: PegasSeluler.kembali,
+      vsync: this,
+      initialValue: 0,
+    )..addListener(() => widget.geserX.value = _balik.value);
+  }
+
+  @override
+  void dispose() {
+    _balik.dispose();
+    super.dispose();
+  }
+
+  String? _tetangga(double dx) => dx < 0 ? widget.berikut : widget.sebelum;
+
+  void _ikuti(double dx) {
+    _jari += dx;
+    final ada = _tetangga(_jari) != null;
+    if (gerakPenuh(context, ref)) {
+      // Ujung daftar: karet (USULAN m = 48).
+      widget.geserX.value = ada ? _jari : karet(_jari, 48);
+    }
+    final tujuan = ada && _jari.abs() > ambangGeserSaham
+        ? _tetangga(_jari)
+        : null;
+    if (tujuan != _tujuan) setState(() => _tujuan = tujuan);
+  }
+
+  void _lepas(double? kecepatan) {
+    final arah = _batal ? null : arahGeser(_jari, kecepatan);
+    _jari = 0;
+    if (_tujuan != null) setState(() => _tujuan = null);
+    if (arah != null && (arah ? widget.berikut : widget.sebelum) != null) {
+      widget.geserX.value = 0;
+      widget.onGeser(berikut: arah);
+      return;
+    }
+    if (widget.geserX.value != 0) {
+      _balik.value = widget.geserX.value;
+      _balik.animateTo(0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tujuan = _tujuan;
     // Translucent: ketukan dan gulir vertikal tetap lewat ke bawahnya.
-    return GestureDetector(
+    return Listener(
       behavior: HitTestBehavior.translucent,
-      onHorizontalDragEnd: (d) {
-        final berikut = arahGeser(d.primaryVelocity);
-        if (berikut != null) g(berikut: berikut);
-      },
-      child: SizedBox(width: double.infinity, child: isi),
+      onPointerDown: (_) => _batal = false,
+      onPointerCancel: (_) => _batal = true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        dragStartBehavior: DragStartBehavior.down,
+        onHorizontalDragStart: (_) {
+          _balik.stop();
+          _jari = 0;
+        },
+        onHorizontalDragUpdate: (d) => _ikuti(d.delta.dx),
+        onHorizontalDragEnd: (d) => _lepas(d.primaryVelocity),
+        onHorizontalDragCancel: () => _lepas(0),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            ValueListenableBuilder(
+              valueListenable: widget.geserX,
+              builder: (context, x, child) =>
+                  Transform.translate(offset: Offset(x, 0), child: child),
+              child: SizedBox(width: double.infinity, child: widget.child),
+            ),
+            if (tujuan != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Center(
+                  child: TagSeluler(
+                    'Lepas untuk pindah ke $tujuan',
+                    latar: WarnaSeluler.lavender,
+                    warna: WarnaSeluler.dasar,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

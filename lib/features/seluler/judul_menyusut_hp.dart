@@ -59,6 +59,7 @@ class JudulMenyusut extends StatelessWidget {
     required this.pengendali,
     required this.awalY,
     required this.diam,
+    this.geser,
     super.key,
   });
 
@@ -74,12 +75,15 @@ class JudulMenyusut extends StatelessWidget {
   /// Versi diam (GD6).
   final bool diam;
 
+  /// Geser mendatar saat jari menarik kepala ke saham lain (KM8).
+  final ValueListenable<double>? geser;
+
   @override
   Widget build(BuildContext context) {
     final ukur = ukurJudul(context, kode);
     return IgnorePointer(
       child: AnimatedBuilder(
-        animation: Listenable.merge([pengendali, awalY]),
+        animation: Listenable.merge([pengendali, awalY, ?geser]),
         builder: (context, child) {
           final posisi = pengendali.positions.lastOrNull;
           final gulir = posisi != null && posisi.hasPixels
@@ -87,7 +91,7 @@ class JudulMenyusut extends StatelessWidget {
               : 0.0;
           final k = judulMenyusut(gulir, diam: diam, y0: awalY.value);
           return Transform.translate(
-            offset: Offset(k.x, k.y),
+            offset: Offset(k.x + (geser?.value ?? 0), k.y),
             child: Transform.scale(
               scale: k.skala,
               alignment: Alignment.topLeft,

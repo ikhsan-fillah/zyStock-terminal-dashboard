@@ -8,7 +8,6 @@ import 'package:zystock/features/seluler/gerak_getar.dart';
 import 'package:zystock/features/seluler/gulir_tab.dart';
 import 'package:zystock/features/seluler/judul_menyusut_hp.dart';
 import 'package:zystock/features/seluler/kontrol_cache.dart';
-import 'package:zystock/features/seluler/layar_ihsg_seluler.dart';
 import 'package:zystock/features/seluler/navigasi_detail.dart';
 import 'package:zystock/features/seluler/spanduk_offline.dart';
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
@@ -139,14 +138,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tombol Kembali di kepala kecil ke IHSG', (tester) async {
+  testWidgets('dibuka dari dock: kepala kecil tanpa Kembali, judul di tempat '
+      'yang sama (KM5)', (tester) async {
     await _detail(tester);
     await _ke(tester, 150);
 
-    await tester.tap(find.bySemanticsLabel('Kembali'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(LayarIhsgSeluler), findsOneWidget);
+    expect(find.bySemanticsLabel('Kembali'), findsNothing);
+    expect(tester.getRect(_judul).left, closeTo(74, 0.01));
   });
 
   for (final kode in ['BBCA', '^JKSE']) {

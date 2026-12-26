@@ -39,7 +39,7 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute(
         builder: (context, state, shell) => KerangkaSeluler(shell: shell),
         navigatorContainerBuilder: (context, shell, anak) =>
-            WadahTab(aktif: shell.currentIndex, anak: anak),
+            WadahTab(shell: shell, anak: anak),
         // Urutan cabang = urutan tombol di dock.
         branches: [
           StatefulShellBranch(

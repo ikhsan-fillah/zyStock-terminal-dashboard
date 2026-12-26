@@ -5,6 +5,7 @@
     <!-- allowBackup="false": syarat flutter_secure_storage, dan supaya sesi
          serta cache tidak ikut cadangan perangkat. -->
     <application
+        android:enableOnBackInvokedCallback="true"
         android:label="zyStock"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

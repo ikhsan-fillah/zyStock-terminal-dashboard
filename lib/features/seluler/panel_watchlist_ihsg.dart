@@ -30,6 +30,8 @@ import 'komponen_ihsg.dart';
 import 'lembar_cari.dart';
 import 'lembar_intip.dart';
 import 'rute_seluler.dart';
+import 'mekar_seluler.dart';
+import 'panel_saring_ihsg.dart' show bukaDetail;
 
 /// Bagian watchlist.
 class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
@@ -206,10 +208,7 @@ class KartuSahamView extends ConsumerWidget {
     final harga = k.memuat ? '…' : formatHarga(tanpaAngka ? null : k.tutup);
     final arah = tanpaAngka ? null : ArahHarga.dari(k.persen);
 
-    void buka() {
-      ref.read(sahamTerpilihProvider.notifier).pilih(kode);
-      context.go(rutDetailSeluler);
-    }
+    void buka() => bukaDetail(context, ref, kode);
 
     void intip() => tampilkanIntip(context, kode);
 
@@ -344,7 +343,10 @@ class KartuSahamView extends ConsumerWidget {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [isi, _StripJenuh(kode, jenuh, gelap: perlu)],
+            children: [
+              isi,
+              _StripJenuh(kode, jenuh, gelap: perlu),
+            ],
           );
 
     const radius = BorderRadius.all(Radius.circular(BentukSeluler.radiusKartu));
@@ -358,16 +360,19 @@ class KartuSahamView extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: buka, onLongPress: intip, child: isiKartu),
     );
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: buka,
-      onLongPress: intip,
-      child: kosong && !perlu
-          ? CustomPaint(foregroundPainter: const GarisPutus(), child: kartu)
-          : kartu,
+    return SumberMekar(
+      kode: kode,
+      child: Semantics(
+        container: true,
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        onTap: buka,
+        onLongPress: intip,
+        child: kosong && !perlu
+            ? CustomPaint(foregroundPainter: const GarisPutus(), child: kartu)
+            : kartu,
+      ),
     );
   }
 }

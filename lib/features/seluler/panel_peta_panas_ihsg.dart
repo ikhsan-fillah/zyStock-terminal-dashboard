@@ -23,6 +23,7 @@ import 'komponen_ihsg.dart';
 import 'lembar_intip.dart';
 import 'panel_saring_ihsg.dart' show bukaDetail;
 import 'rute_seluler.dart';
+import 'mekar_seluler.dart';
 
 /// Kartu keadaan untuk status yang tidak punya angka, atau null.
 Widget? kartuKeadaanPeta(FreshnessStatus status) => switch (status) {
@@ -262,11 +263,14 @@ class GridKotakPeta extends StatelessWidget {
         crossAxisSpacing: 6,
         mainAxisExtent: tinggiKotakPeta(context),
       ),
-      itemBuilder: (_, i) => KotakPetaPanas(
-        kotak[i],
-        tinggi: tinggiKotakPeta(context),
-        onTekan: () => onBuka(kotak[i].kode),
-        onTekanLama: () => tampilkanIntip(context, kotak[i].kode),
+      itemBuilder: (_, i) => SumberMekar(
+        kode: kotak[i].kode,
+        child: KotakPetaPanas(
+          kotak[i],
+          tinggi: tinggiKotakPeta(context),
+          onTekan: () => onBuka(kotak[i].kode),
+          onTekanLama: () => tampilkanIntip(context, kotak[i].kode),
+        ),
       ),
     );
   }

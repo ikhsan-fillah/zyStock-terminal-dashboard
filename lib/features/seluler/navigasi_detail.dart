@@ -108,8 +108,8 @@ class BilahDetailMenempel extends StatelessWidget {
     required this.aktif,
     required this.onPilih,
     required this.onCari,
-    required this.onKembali,
     required this.lebarJudul,
+    this.onKembali,
     this.opasitas = 1,
     this.tampilChip = true,
     this.kunciKepala,
@@ -138,8 +138,8 @@ class BilahDetailMenempel extends StatelessWidget {
   /// Ketuk tombol cari.
   final VoidCallback onCari;
 
-  /// Ketuk tombol kembali.
-  final VoidCallback onKembali;
+  /// Ketuk tombol kembali; null = Detail tidak dibuka lewat kartu (KM5).
+  final VoidCallback? onKembali;
 
   /// Lebar judul kecil, untuk disisihkan di kepala.
   final double lebarJudul;
@@ -187,11 +187,15 @@ class BilahDetailMenempel extends StatelessWidget {
     );
     final sebaris = lebar - 44 - ruangJudul - ruangTitik - 52 >= perlu;
 
-    final kembali = TombolBulat(
-      ikon: JenisIkon.kembali,
-      label: 'Kembali',
-      onTekan: onKembali,
-    );
+    // Tanpa tombol, tempatnya tetap: posisi judul tidak berubah (JS1).
+    final keluar = onKembali;
+    final kembali = keluar == null
+        ? const SizedBox(width: 44, height: 44)
+        : TombolBulat(
+            ikon: JenisIkon.kembali,
+            label: 'Kembali',
+            onTekan: keluar,
+          );
     final cari = TombolBulat(
       ikon: JenisIkon.cari,
       label: 'Ganti saham',

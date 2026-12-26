@@ -39,6 +39,7 @@ import 'lembar_intip.dart';
 import 'lembar_istilah.dart';
 import 'panel_saring_ihsg.dart';
 import 'rute_seluler.dart';
+import 'mekar_seluler.dart';
 
 TextStyle get _catatan =>
     HurufSeluler.isi(13, warna: WarnaSeluler.teks3, tinggi: 1.4);
@@ -485,14 +486,17 @@ class _Ketuk extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MergeSemantics(
-    child: Semantics(
-      button: true,
-      child: InkWell(
-        key: ValueKey('jenuh-baris-$kode'),
-        onTap: () => bukaDetail(context, ref, kode),
-        onLongPress: () => tampilkanIntip(context, kode),
-        child: child,
+  Widget build(BuildContext context, WidgetRef ref) => SumberMekar(
+    kode: kode,
+    child: MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: ValueKey('jenuh-baris-$kode'),
+          onTap: () => bukaDetail(context, ref, kode),
+          onLongPress: () => tampilkanIntip(context, kode),
+          child: child,
+        ),
       ),
     ),
   );

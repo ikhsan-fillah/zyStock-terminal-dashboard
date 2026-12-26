@@ -29,6 +29,7 @@ import 'kontrol_cache.dart';
 import 'rute_seluler.dart';
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
 import 'pesan_seluler.dart';
+import 'mekar_seluler.dart';
 
 /// Kerangka tiga tab.
 class KerangkaSeluler extends ConsumerStatefulWidget {
@@ -191,7 +192,11 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
         if (sudah) return;
         // Dari Rincian analisa kembali ke daftarnya, bukan ke IHSG.
         final rincian = shell.shellRouteContext.routerState.uri;
-        if (rincian.path == rutAnalisaSeluler &&
+        if (rincian.path == rutDetailSeluler &&
+            ref.read(mekarProvider) != null) {
+          // KM6: tombol kembali menjalankan mundur ke kartu asal.
+          ref.read(mekarProvider.notifier).mundur();
+        } else if (rincian.path == rutAnalisaSeluler &&
             rincian.queryParameters.containsKey('kode')) {
           shell.goBranch(shell.currentIndex, initialLocation: true);
         } else {

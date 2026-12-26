@@ -29,6 +29,8 @@ import 'panel_jenuh_saring.dart';
 import 'rute_seluler.dart';
 import '../../core/seluler/istilah.dart';
 import 'lembar_istilah.dart';
+import 'gulir_tab.dart';
+import 'mekar_seluler.dart';
 
 /// Penjelasan di bawah saringan (K21).
 const String catatanSaring =
@@ -44,6 +46,12 @@ String teksSaringKosong(PilihanSaring p) => p.broker
 
 /// Membuka tab Detail untuk [kode].
 void bukaDetail(BuildContext context, WidgetRef ref, String kode) {
+  // KM7: selama kartu lain sedang mekar, ketukan ini diabaikan.
+  if (!ref.read(mekarProvider.notifier).siapkan(kode)) return;
+  if (ref.read(mekarProvider) != null) {
+    final gulir = ref.read(pengendaliGulirTabProvider(tabDetail));
+    if (gulir.hasClients) gulir.jumpTo(0);
+  }
   ref.read(sahamTerpilihProvider.notifier).pilih(kode);
   context.go(rutDetailSeluler);
 }
@@ -287,10 +295,8 @@ class _ChipState extends State<_Chip> {
       final kotak = context.findRenderObject();
       if (kotak == null) return;
       // Hanya baris chip yang digeser, bukan halaman di atasnya.
-      Scrollable.maybeOf(context)?.position.ensureVisible(
-        kotak,
-        alignment: 0.5,
-      );
+      Scrollable.maybeOf(context)?.position
+          .ensureVisible(kotak, alignment: 0.5);
     });
   }
 
@@ -448,62 +454,68 @@ class _BarisSaham extends StatelessWidget {
     final arah = ArahHarga.dari(h?.ubahPct);
     final keterangan = keteranganSaring(pilihan, h);
     final tinta = redup ? WarnaSeluler.teks2 : WarnaSeluler.teks;
-    return Semantics(
-      container: true,
-      button: true,
-      label: [
-        saham.kode,
-        'harga $harga',
-        if (arah != null) '${arah.kata} ${formatPersen(h?.ubahPct, 2)}',
-        keterangan,
-      ].join(', '),
-      excludeSemantics: true,
-      onTap: () => onBuka(saham.kode),
-      onLongPress: () => tampilkanIntip(context, saham.kode),
-      child: InkWell(
+    return SumberMekar(
+      kode: saham.kode,
+      child: Semantics(
+        container: true,
+        button: true,
+        label: [
+          saham.kode,
+          'harga $harga',
+          if (arah != null) '${arah.kata} ${formatPersen(h?.ubahPct, 2)}',
+          keterangan,
+        ].join(', '),
+        excludeSemantics: true,
         onTap: () => onBuka(saham.kode),
         onLongPress: () => tampilkanIntip(context, saham.kode),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 4,
-                children: [
-                  Text(saham.kode, style: HurufSeluler.judul(20, warna: tinta)),
-                  Text(
-                    harga,
-                    style: HurufSeluler.judul(
-                      20,
-                      berat: FontWeight.w700,
-                      warna: tinta,
+        child: InkWell(
+          onTap: () => onBuka(saham.kode),
+          onLongPress: () => tampilkanIntip(context, saham.kode),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      saham.kode,
+                      style: HurufSeluler.judul(20, warna: tinta),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 4,
-                children: [
-                  Text(
-                    keterangan,
-                    style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
-                  ),
-                  TeksPerubahan(
-                    persen: h?.ubahPct,
-                    ukuran: 13,
-                    warna: redup ? WarnaSeluler.teks2 : null,
-                  ),
-                ],
-              ),
-            ],
+                    Text(
+                      harga,
+                      style: HurufSeluler.judul(
+                        20,
+                        berat: FontWeight.w700,
+                        warna: tinta,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      keterangan,
+                      style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+                    ),
+                    TeksPerubahan(
+                      persen: h?.ubahPct,
+                      ukuran: 13,
+                      warna: redup ? WarnaSeluler.teks2 : null,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

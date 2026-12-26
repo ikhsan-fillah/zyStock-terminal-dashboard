@@ -24,6 +24,7 @@ import 'data_tab_ihsg.dart';
 import 'grafik_ihsg.dart' show PelukisGaris;
 import 'panel_saring_ihsg.dart' show bukaDetail;
 import 'panel_watchlist_ihsg.dart' show teksSwingKartu;
+import 'mekar_seluler.dart';
 
 /// Membuka Intip untuk [kode]. [sebelumBukaDetail] dipakai pemanggil yang
 /// berada di lembar, untuk menutupnya sebelum Detail dibuka.
@@ -51,13 +52,18 @@ Future<void> tampilkanIntip(
             BentukSeluler.tepi,
             BentukSeluler.tepi,
           ),
-          child: IsiIntip(
-            kode,
-            onBukaDetail: (ref) {
-              Navigator.of(dialog).pop();
-              sebelumBukaDetail?.call();
-              bukaDetail(context, ref, kode);
-            },
+          // KM1: "Buka Detail" mekar dari kotak kartu Intip.
+          child: SumberMekar(
+            kode: kode,
+            child: IsiIntip(
+              kode,
+              onBukaDetail: (ref) {
+                // Diukur selagi kartunya masih ada.
+                bukaDetail(context, ref, kode);
+                Navigator.of(dialog).pop();
+                sebelumBukaDetail?.call();
+              },
+            ),
           ),
         ),
       ),

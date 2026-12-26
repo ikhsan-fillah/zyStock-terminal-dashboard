@@ -27,6 +27,7 @@ import 'komponen_ihsg.dart';
 import 'panel_peta_panas_ihsg.dart';
 import 'panel_saring_ihsg.dart' show bukaDetail;
 import 'rute_seluler.dart';
+import 'mekar_seluler.dart';
 
 /// Layar lengkap.
 class LayarPetaPanas extends ConsumerStatefulWidget {
@@ -121,12 +122,15 @@ class _LayarPetaPanasState extends ConsumerState<LayarPetaPanas> {
                       crossAxisSpacing: 6,
                       mainAxisExtent: tinggiKotakPeta(context),
                     ),
-                    itemBuilder: (_, i) => KotakPetaPanas(
-                      tampil[i],
-                      tinggi: tinggiKotakPeta(context),
-                      onTekan: () => bukaDetail(context, ref, tampil[i].kode),
-                      onTekanLama: () =>
-                          tampilkanIntip(context, tampil[i].kode),
+                    itemBuilder: (_, i) => SumberMekar(
+                      kode: tampil[i].kode,
+                      child: KotakPetaPanas(
+                        tampil[i],
+                        tinggi: tinggiKotakPeta(context),
+                        onTekan: () => bukaDetail(context, ref, tampil[i].kode),
+                        onTekanLama: () =>
+                            tampilkanIntip(context, tampil[i].kode),
+                      ),
                     ),
                   ),
                 ),
