@@ -2,14 +2,19 @@
 library;
 
 import '../../data/models/permintaan_analisa.dart';
+import '../../data/models/permintaan_laptop.dart';
 import '../../data/models/swing_analisa.dart';
 import '../berita/hari_bursa.dart';
 import '../format/format_angka.dart';
+import '../swing/analisa_b/konstanta_analisa_b.dart';
 import 'detail_saham.dart';
 import 'teks_ringkasan.dart';
 
 /// Perkiraan lama proses, dari uji nyata 13 Des 2026.
 const String perkiraanAnalisa = '30 detik sampai 2 menit';
+
+/// Bentuk pendek untuk tombol "Di server" (AL1).
+const String perkiraanAnalisaPendek = '30 dtk–2 mnt';
 
 /// Lama proses, mis. "28 detik" atau "2 mnt 15 dtk"; "-" bila tidak ada.
 String teksLama(int? milidetik) {
@@ -45,6 +50,37 @@ int langkahPermintaan(PermintaanAnalisa p) => switch (p.status) {
     TahapPermintaan.ambilData || null => 1,
   },
 };
+
+/// AL5: langkah permintaan analisa di laptop, dengan hitungan yang sama.
+int langkahLaptop(PermintaanLaptop p) => switch (p.status) {
+  StatusLaptop.antre => 0,
+  StatusLaptop.selesai => 4,
+  _ => switch (p.tahap) {
+    TahapLaptop.analisa => 2,
+    TahapLaptop.periksa || TahapLaptop.simpan => 3,
+    TahapLaptop.ambilData || null => 1,
+  },
+};
+
+/// AL5: apakah analisa terakhir [kode] (versi aturannya [versi]) ditandai
+/// "Baru" karena permintaan ke laptop selesai kurang dari sehari lalu.
+/// Antrean laptop tidak mencatat id analisa, jadi yang dipakai versi
+/// aturannya (USULAN). [daftar] terbaru dulu.
+bool baruDariLaptop(
+  List<PermintaanLaptop> daftar,
+  String kode,
+  String? versi,
+  DateTime sekarang,
+) {
+  if (!ruleVersionCliAnalisaB.contains(versi)) return false;
+  for (final p in daftar) {
+    if (p.jenis == JenisLaptop.b && p.ticker == kode) {
+      return p.status == StatusLaptop.selesai &&
+          sekarang.difference(p.dibuat) < const Duration(days: 1);
+    }
+  }
+  return false;
+}
 
 /// Penjelasan permintaan yang gagal atau ditolak.
 typedef KeteranganGagal = ({
@@ -134,10 +170,7 @@ double? biayaRp(PermintaanAnalisa p, TarifAnalisa? tarif) {
 }
 
 /// Rata-rata biaya analisa yang selesai; null bila belum bisa dihitung.
-double? perkiraanBiayaRp(
-  List<PermintaanAnalisa> daftar,
-  TarifAnalisa? tarif,
-) {
+double? perkiraanBiayaRp(List<PermintaanAnalisa> daftar, TarifAnalisa? tarif) {
   final biaya = [
     for (final p in daftar)
       if (p.status == StatusPermintaan.selesai) ?biayaRp(p, tarif),

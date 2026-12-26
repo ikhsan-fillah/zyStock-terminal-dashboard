@@ -7,6 +7,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
@@ -82,7 +83,17 @@ class PermintaanLaptopNotifier extends AsyncNotifier<List<PermintaanLaptop>> {
   void _jadwalkan(List<PermintaanLaptop> daftar) {
     _pewaktu?.cancel();
     if (daftar.any((p) => p.aktif)) {
-      _pewaktu = Timer(selangPantauLaptop, muat);
+      _pewaktu = Timer(selangPantauLaptop, () {
+        // AL12: di latar antrean tidak dibaca.
+        switch (WidgetsBinding.instance.lifecycleState) {
+          case AppLifecycleState.hidden ||
+              AppLifecycleState.paused ||
+              AppLifecycleState.detached:
+            _jadwalkan(daftar);
+          case _:
+            muat();
+        }
+      });
     }
   }
 

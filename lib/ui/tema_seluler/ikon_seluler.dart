@@ -96,6 +96,18 @@ enum JenisIkon {
 
   /// Panah ke atas: kembali ke atas (DK7).
   keAtas,
+
+  /// Awan: analisa di server (AL1).
+  awan,
+
+  /// Laptop: analisa di laptop.
+  laptop,
+
+  /// Ponsel: ujung jalur ke laptop.
+  ponsel,
+
+  /// Jam: waktu berjalan.
+  jam,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -465,6 +477,47 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(8, 8)
         ..arcToPoint(const Offset(16, 8), radius: const Radius.circular(4))
         ..lineTo(16, 11),
+    ],
+    JenisIkon.awan => [
+      Path()
+        ..moveTo(7, 18.5)
+        ..lineTo(17.5, 18.5)
+        ..arcToPoint(
+          const Offset(18.1, 10.55),
+          radius: const Radius.circular(4),
+          clockwise: false,
+        )
+        ..arcToPoint(
+          const Offset(6.2, 11.6),
+          radius: const Radius.circular(6.2),
+          clockwise: false,
+        )
+        ..arcToPoint(
+          const Offset(7, 18.5),
+          radius: const Radius.circular(3.5),
+          clockwise: false,
+        )
+        ..close(),
+    ],
+    JenisIkon.laptop => [
+      Path()
+        ..addRRect(RRect.fromLTRBR(5, 5, 19, 15, const Radius.circular(1.5)))
+        ..moveTo(2.5, 19)
+        ..lineTo(21.5, 19),
+    ],
+    JenisIkon.ponsel => [
+      Path()
+        ..addRRect(RRect.fromLTRBR(7, 3, 17, 21, const Radius.circular(2.5)))
+        ..moveTo(11, 18)
+        ..lineTo(13, 18),
+    ],
+    JenisIkon.jam => [
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 8.5)),
+      Path()
+        ..moveTo(12, 7.5)
+        ..lineTo(12, 12)
+        ..lineTo(15, 14),
     ],
   };
 

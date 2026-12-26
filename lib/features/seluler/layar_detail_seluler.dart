@@ -48,7 +48,7 @@ import 'data_jenuh_hp.dart';
 import 'data_ihsg_seluler.dart';
 import 'gerak_getar.dart';
 import 'judul_menyusut_hp.dart';
-import '../../data/models/permintaan_laptop.dart';
+import '../../core/seluler/analisa_otomatis.dart' show baruDariLaptop;
 import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
 import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
@@ -67,7 +67,6 @@ import 'panel_berita_saham_hp.dart';
 import 'panel_big_ritel_hp.dart';
 import 'panel_broker_summary_hp.dart';
 import 'panel_flow_hp.dart';
-import 'kartu_laptop_hp.dart';
 import 'panel_minta_analisa_hp.dart';
 import 'panel_ml_hp.dart';
 import 'panel_jenuh_hp.dart';
@@ -512,27 +511,30 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
                     swing: swing,
                     tutup: ringkasan?.tutup,
                     baru:
-                        swing.analisa.id != null &&
-                        ref.watch(permintaanAnalisaRepositoryProvider) !=
-                            null &&
-                        swing.analisa.id == idAnalisaBaru(ref, kode),
+                        (swing.analisa.id != null &&
+                            ref.watch(permintaanAnalisaRepositoryProvider) !=
+                                null &&
+                            swing.analisa.id == idAnalisaBaru(ref, kode)) ||
+                        (ref.watch(permintaanLaptopRepositoryProvider) !=
+                                null &&
+                            baruDariLaptop(
+                              ref.watch(permintaanLaptopProvider).value ??
+                                  const [],
+                              kode,
+                              swing.analisa.ruleVersion,
+                              ref.watch(waktuSekarangProvider),
+                            )),
                   )
                 : KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba),
           ),
+        // AL1: analisa di server dan di laptop satu panel.
         if (!isIndeks(kode) &&
-            ref.watch(permintaanAnalisaRepositoryProvider) != null)
+            (ref.watch(permintaanAnalisaRepositoryProvider) != null ||
+                ref.watch(permintaanLaptopRepositoryProvider) != null))
           PanelMintaAnalisaHp(
             key: ValueKey('minta-$kode'),
             kode: kode,
             swing: swing,
-          ),
-        // Analisa versi B dikerjakan di laptop (PUTUSAN Ikhsan 18 Des 2026).
-        if (!isIndeks(kode) &&
-            ref.watch(permintaanLaptopRepositoryProvider) != null)
-          KartuLaptopHp(
-            key: ValueKey('laptop-$kode'),
-            jenis: JenisLaptop.b,
-            kode: kode,
           ),
         if (!isIndeks(kode)) ...[
           KeyedSubtree(

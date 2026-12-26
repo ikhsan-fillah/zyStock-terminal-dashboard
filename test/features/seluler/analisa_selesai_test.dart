@@ -21,6 +21,7 @@ import 'package:zystock/data/seluler/pengirim_notifikasi.dart';
 import 'package:zystock/data/seluler/providers_seluler.dart';
 import 'package:zystock/features/seluler/data_permintaan_hp.dart';
 import 'package:zystock/features/seluler/layar_detail_seluler.dart';
+import 'package:zystock/features/seluler/lembar_minta_analisa_hp.dart';
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
 
 import 'pasang_seluler.dart';
@@ -123,9 +124,8 @@ Future<void> _gulirKe(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
-final Finder _tombolMinta = find.byWidgetPredicate(
-  (w) => w is TombolPil && w.label.endsWith('Claude'),
-);
+// G12 (AL1): tombol minta kini tombol "Di server".
+final Finder _tombolMinta = find.byKey(const Key('minta-server'));
 
 Future<void> _bukaLembar(WidgetTester tester) async {
   await _gulirKe(tester, _tombolMinta);
@@ -258,7 +258,8 @@ void main() {
     expect(rig.pengaturan.analisaDitunggu, {'baru'});
     expect(rig.penjadwal.catatan, contains('pantau analisa'));
     expect(find.textContaining('notifikasi muncul'), findsOneWidget);
-    expect(find.text('Sedang berjalan, tunggu hasilnya'), findsOneWidget);
+    // AL3: selama berjalan tombol minta hilang.
+    expect(_tombolMinta, findsNothing);
   });
 
   testWidgets('saklar mati: tidak minta izin dan tidak dipantau', (
@@ -285,7 +286,10 @@ void main() {
           _p('CUAN', StatusPermintaan.selesai, id: '$i'),
       ]),
     );
-    await _bukaLembar(tester);
+    // G12 (AL4): tombol "Di server" nonaktif, jadi lembarnya dibuka langsung
+    // untuk memastikan penjagaannya tetap ada.
+    bukaLembarMinta(tester.element(find.byType(LayarDetailSeluler)), 'BBCA');
+    await tester.pumpAndSettle();
     expect(find.textContaining('Cara lama (salin kalimat)'), findsOneWidget);
     final kirim = tester.widget<TombolPil>(
       find.byWidgetPredicate(
