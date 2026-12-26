@@ -13,6 +13,7 @@ import 'layar_analisa_seluler.dart';
 import 'layar_atur_ihsg.dart';
 import 'layar_berita_saham.dart';
 import 'layar_chart_penuh.dart';
+import 'layar_chat_hp.dart';
 import 'layar_detail_seluler.dart';
 import 'layar_ihsg_seluler.dart';
 import 'layar_masuk.dart';
@@ -96,6 +97,11 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: rutChartSeluler,
         builder: (_, _) => const LayarChartPenuh(),
+      ),
+      GoRoute(
+        path: rutChatSeluler,
+        builder: (_, state) =>
+            LayarChatHp(kode: state.uri.queryParameters['kode']),
       ),
       GoRoute(
         path: rutPengaturanSeluler,

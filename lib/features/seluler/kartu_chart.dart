@@ -2,6 +2,8 @@
 /// baris OHLC dan tombol indikator.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../core/seluler/teks_ringkasan.dart';
+import '../../data/repositories/providers_chat_hp.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -21,6 +24,7 @@ import 'data_detail.dart';
 import 'data_jenuh_hp.dart';
 import 'grafik_candle.dart';
 import 'komponen_ihsg.dart';
+import 'tombol_tanya_hp.dart';
 
 /// Tinggi chart di kartu; panel MACD dan Stoch RSI menambah tinggi.
 double tinggiChartKartu(KonfigChart k) =>
@@ -237,6 +241,8 @@ class KartuChart extends ConsumerWidget {
       supportKeluar = support < sumbu.terendah || support > sumbu.tertinggi;
     }
     void atur(KonfigChart k) => ref.read(konfigDetailProvider.notifier).atur(k);
+    final adaChat = ref.watch(chatHpTersediaProvider).value ?? false;
+    void tanya() => unawaited(bukaChatHp(context, data.kode));
     final tombol = [
       ('MA20', konfig.ma20, konfig.salin(ma20: !konfig.ma20)),
       ('MA50', konfig.ma50, konfig.salin(ma50: !konfig.ma50)),
@@ -267,10 +273,18 @@ class KartuChart extends ConsumerWidget {
                   child: Text(
                     'Candle harian, '
                     '${data.jumlah < lebar ? data.jumlah : lebar} bar',
-                    style: HurufSeluler.isi(17, berat: FontWeight.w800),
+                    // Berkeping "Tanya": ukuran artboard 36 agar muat.
+                    style: HurufSeluler.isi(
+                      adaChat ? 15 : 17,
+                      berat: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
+              if (adaChat && !teksBesar(context)) ...[
+                KepingTanyaChart(onTekan: tanya),
+                const SizedBox(width: 8),
+              ],
               TombolBulat(
                 ikon: JenisIkon.perbesar,
                 latar: WarnaSeluler.permukaan2,
@@ -279,6 +293,13 @@ class KartuChart extends ConsumerWidget {
               ),
             ],
           ),
+          if (adaChat && teksBesar(context)) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: KepingTanyaChart(onTekan: tanya),
+            ),
+          ],
           const SizedBox(height: 6),
           OhlcDetail(data),
           const SizedBox(height: 8),

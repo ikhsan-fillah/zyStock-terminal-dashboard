@@ -23,6 +23,7 @@ import '../swing/data_swing.dart';
 import '../utama/chart/data_chart.dart' show dataChartProvider;
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
+import 'data_chat_hp.dart';
 import '../watchlist/data_universe.dart' show universeMentahProvider;
 import '../teknikal_saham/data_teknikal_saham.dart'
     show memoTeknikalSahamProvider;
@@ -124,6 +125,7 @@ void akhiriSesiData(ProviderContainer wadah) {
     wadah.invalidate(hasilTeknikalHpProvider);
     _buangDataBrokerDanMl(wadah);
     _buangDataTabIhsg(wadah);
+    wadah.invalidate(chatHpHpProvider);
   } on StateError {
     // Seluruh app sedang dibongkar; tidak ada yang perlu dibersihkan.
   }

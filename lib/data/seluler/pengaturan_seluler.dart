@@ -99,6 +99,9 @@ abstract final class KunciPengaturan {
   /// Sakelar "Getar", bawaan menyala (GD8).
   static const String getar = 'seluler.getar';
 
+  /// Id jawaban chat terakhir yang sudah dibuka (CP22).
+  static const String chatDibaca = 'seluler.chatDibaca';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -127,6 +130,7 @@ abstract final class KunciPengaturan {
     analisaBeriTahu,
     gerakPenuh,
     getar,
+    chatDibaca,
   };
 }
 
@@ -206,6 +210,16 @@ class PengaturanSeluler {
 
   /// Penyimpanan di baliknya.
   final SharedPreferencesWithCache simpan;
+
+  /// CP22: id jawaban chat terakhir yang sudah dibuka, atau null.
+  String? get chatDibaca {
+    final nilai = simpan.get(KunciPengaturan.chatDibaca);
+    return nilai is String && nilai.isNotEmpty ? nilai : null;
+  }
+
+  /// Menyimpan id jawaban chat yang sudah dibuka.
+  Future<void> aturChatDibaca(String id) =>
+      simpan.setString(KunciPengaturan.chatDibaca, id);
 
   /// Kode saham terakhir di Detail, atau null. Isi yang bukan kode saham
   /// diabaikan.

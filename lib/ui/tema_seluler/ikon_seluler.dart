@@ -111,6 +111,18 @@ enum JenisIkon {
 
   /// Kilau: analisa ulang.
   kilau,
+
+  /// Gelembung percakapan: chat (DK3).
+  obrolan,
+
+  /// Gelembung bercentang: jawaban siap.
+  obrolanSiap,
+
+  /// Panah ke kiri atas menurut artboard: pertanyaan contoh.
+  sarankan,
+
+  /// Kurung siku ke bawah: tutup atau pilih.
+  turun,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -514,6 +526,28 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(11, 18)
         ..lineTo(13, 18),
     ],
+    JenisIkon.obrolan => [_gelembung()],
+    JenisIkon.obrolanSiap => [
+      _gelembung(),
+      Path()
+        ..moveTo(8.5, 10.8)
+        ..lineTo(10.9, 13.1)
+        ..lineTo(15.5, 8.5),
+    ],
+    JenisIkon.sarankan => [
+      Path()
+        ..moveTo(7, 17)
+        ..lineTo(7, 8)
+        ..lineTo(16, 8)
+        ..moveTo(7, 8)
+        ..lineTo(18, 19),
+    ],
+    JenisIkon.turun => [
+      Path()
+        ..moveTo(7, 10)
+        ..lineTo(12, 15)
+        ..lineTo(17, 10),
+    ],
     JenisIkon.kilau => [
       Path()
         ..moveTo(12, 4)
@@ -540,6 +574,17 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(15, 14),
     ],
   };
+
+  // M4 5h16v11.5H11.5L7 20.5v-4H4z
+  static Path _gelembung() => Path()
+    ..moveTo(4, 5)
+    ..lineTo(20, 5)
+    ..lineTo(20, 16.5)
+    ..lineTo(11.5, 16.5)
+    ..lineTo(7, 20.5)
+    ..lineTo(7, 16.5)
+    ..lineTo(4, 16.5)
+    ..close();
 
   static Path _kelopak() => Path()
     ..moveTo(2, 12)

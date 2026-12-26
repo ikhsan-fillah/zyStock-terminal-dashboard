@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/pembaru_live.dart';
 import '../../core/berita/hari_bursa.dart' show perluUnduhUlang;
+import '../../data/repositories/providers_chat_hp.dart';
 import '../../data/seluler/pengirim_notifikasi.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
@@ -34,6 +35,7 @@ import 'rute_seluler.dart';
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
 import 'pesan_seluler.dart';
 import 'mekar_seluler.dart';
+import 'tombol_tanya_hp.dart';
 
 /// Kerangka tiga tab.
 class KerangkaSeluler extends ConsumerStatefulWidget {
@@ -261,6 +263,10 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
                 gerak: ref.watch(sakelarGerakPenuhProvider),
                 kunciAnalisa: kunciTabAnalisa,
                 pantulAnalisa: ref.watch(pantulAnalisaProvider),
+                // DK4: hanya bila fitur chat tersedia (CP3).
+                tombolKanan: ref.watch(chatHpTersediaProvider).value ?? false
+                    ? TombolTanyaDock(shell: shell)
+                    : null,
                 onPilih: (i) {
                   final aktif = i == shell.currentIndex;
                   // Ketuk tab aktif: kembali ke akar tab dan gulir ke atas.
