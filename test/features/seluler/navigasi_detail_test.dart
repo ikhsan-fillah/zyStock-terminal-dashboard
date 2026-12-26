@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/features/seluler/judul_menyusut_hp.dart';
 import 'package:zystock/features/seluler/dock_seluler.dart';
 import 'package:zystock/features/seluler/kartu_chart.dart';
 import 'package:zystock/features/seluler/layar_detail_seluler.dart';
@@ -119,9 +120,12 @@ void main() {
       await tester.drag(find.byType(KepalaSaham), const Offset(0, -500));
       await tester.pumpAndSettle();
       final bilah = find.byType(BilahDetailMenempel);
+      // JS3: kodenya judul yang menyusut ke dalam bilah, satu saja.
+      final judul = find.byKey(kunciJudulMenyusut);
+      expect(tester.widget<Text>(judul).data, 'BBCA');
       expect(
-        find.descendant(of: bilah, matching: find.text('BBCA')),
-        findsOneWidget,
+        tester.getCenter(judul).dy,
+        lessThan(tester.getBottomLeft(bilah).dy),
       );
       expect(
         find.descendant(of: bilah, matching: find.text('1/4')),

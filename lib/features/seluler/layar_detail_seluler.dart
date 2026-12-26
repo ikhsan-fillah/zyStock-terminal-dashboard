@@ -20,6 +20,7 @@ import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/seluler/detail_navigasi.dart';
 import '../../core/seluler/detail_saham.dart';
+import '../../core/seluler/judul_menyusut.dart';
 import '../../core/seluler/waktu_wib.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
@@ -38,6 +39,8 @@ import 'aksi_kepala.dart';
 import 'data_detail.dart';
 import 'data_jenuh_hp.dart';
 import 'data_ihsg_seluler.dart';
+import 'gerak_getar.dart';
+import 'judul_menyusut_hp.dart';
 import '../../data/models/permintaan_laptop.dart';
 import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
@@ -95,8 +98,19 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   /// Chip yang menyala, mengikuti bagian yang terlihat.
   final _aktif = ValueNotifier<BagianLompat>(BagianLompat.chart);
 
-  /// Bilah ringkas tampil setelah baris chip (atau kepala) keluar layar.
+  /// Kepala kecil atau baris chip menempel sedang tampil.
   final _bilahTampil = ValueNotifier<bool>(false);
+
+  /// Opasitas kepala kecil (JS1), baris chip menempel, dan posisi awal judul.
+  final _opasitas = ValueNotifier<double>(0);
+  final _chipLekat = ValueNotifier<bool>(false);
+  final _awalY = ValueNotifier<double>(judulAwalY);
+  final _kunciHalaman = GlobalKey();
+  final _kunciTempatJudul = GlobalKey();
+  final _kunciKepalaKecil = GlobalKey();
+
+  /// Versi diam (GD6), dibaca saat membangun.
+  bool _diam = false;
 
   /// Jarak pil "Kembali ke atas": di bawah bilah menempel (DK7).
   final _atasPil = ValueNotifier<double>(48);
@@ -123,6 +137,9 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     _pengendali.removeListener(_jadwalkanHitung);
     _aktif.dispose();
     _bilahTampil.dispose();
+    _opasitas.dispose();
+    _chipLekat.dispose();
+    _awalY.dispose();
     _atasPil.dispose();
     super.dispose();
   }
@@ -140,23 +157,44 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
 
   double _tinggiBilah() => _kunciBilah.currentContext?.size?.height ?? 120;
 
-  /// Ujung bawah [kunci] sudah di atas tepi atas layar.
-  bool _keluarLayar(GlobalKey kunci) {
-    final ro = kunci.currentContext?.findRenderObject();
-    if (ro is RenderBox && ro.attached && ro.hasSize) {
-      final bawah = ro.localToGlobal(Offset(0, ro.size.height)).dy;
-      return bawah <= MediaQuery.paddingOf(context).top + 4;
+  double _tinggiKepalaKecil() =>
+      _kunciKepalaKecil.currentContext?.size?.height ?? 68;
+
+  /// Posisi judul besar, kepala kecil, dan baris chip menurut gulir sekarang.
+  void _hitungKepala() {
+    final gulir = _pengendali.position.pixels;
+    final atas = MediaQuery.paddingOf(context).top;
+    final tempat = _kunciTempatJudul.currentContext?.findRenderObject();
+    final halaman = _kunciHalaman.currentContext?.findRenderObject();
+    if (gulir < jarakSusut &&
+        tempat is RenderBox &&
+        tempat.attached &&
+        halaman != null) {
+      _awalY.value =
+          tempat.localToGlobal(Offset.zero, ancestor: halaman).dy -
+          atas +
+          gulir;
     }
-    // Tidak terbangun lagi: sudah digulir jauh melewatinya.
-    return _pengendali.hasClients && _pengendali.offset > 0;
+    _opasitas.value = judulMenyusut(gulir, diam: _diam).opasitasKepala;
+
+    var lekat = false;
+    if (_tersedia.isNotEmpty) {
+      final chip = _kunciBaris.currentContext?.findRenderObject();
+      lekat = chip is RenderBox && chip.attached && chip.hasSize
+          ? chip.localToGlobal(Offset.zero).dy <= atas + _tinggiKepalaKecil()
+          // Tidak terbangun lagi: sudah digulir jauh melewatinya.
+          : gulir > 0;
+    }
+    _chipLekat.value = lekat;
+    _bilahTampil.value = lekat || _opasitas.value > 0;
+    _atasPil.value = _bilahTampil.value
+        ? (lekat ? _tinggiBilah() : _tinggiKepalaKecil()) + 8
+        : 48;
   }
 
   void _hitungPosisiGulir() {
     if (!_pengendali.hasClients) return;
-    _bilahTampil.value = _keluarLayar(
-      _tersedia.isEmpty ? _kunciKepala : _kunciBaris,
-    );
-    _atasPil.value = _bilahTampil.value ? _tinggiBilah() + 8 : 48;
+    _hitungKepala();
     if (_sedangLompat) return;
     final atas = <BagianLompat, double>{};
     for (final b in _tersedia) {
@@ -348,6 +386,8 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
       adaAnalisa: swing != null || swingGagal,
     );
     _tersedia = tersedia;
+    // Spanduk offline menggeser tempat judul besar; ukur ulang saat berubah.
+    ref.watch(keadaanCacheProvider);
     _jadwalkanHitung();
 
     final Widget chartIsi = nilai == null && hasil.hasError && !hasil.isLoading
@@ -407,6 +447,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
         KepalaSaham(
           key: _kunciKepala,
           kode: kode,
+          kunciTempatJudul: _kunciTempatJudul,
           ringkasan: ringkasan,
           memuat: nilai == null && hasil.isLoading,
           posisi: posisi,
@@ -511,37 +552,57 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
       ],
     );
 
-    // Bilah ringkas menempel: tidak dibangun ulang saat gulir, hanya
-    // ditampilkan atau disembunyikan. Offstage tetap menata anaknya, jadi
-    // tingginya bisa diukur untuk menghitung tujuan lompat.
+    // Kepala kecil dan judul tidak membangun ulang halaman saat digulir.
+    // Offstage tetap menata anaknya, jadi tingginya bisa diukur untuk
+    // menghitung tujuan lompat.
+    _diam = !gerakPenuh(context, ref);
+    final atas = MediaQuery.paddingOf(context).top;
     return Stack(
+      key: _kunciHalaman,
       children: [
         halaman,
         Positioned(
-          top: MediaQuery.paddingOf(context).top,
+          top: atas,
           left: 0,
           right: 0,
-          child: ValueListenableBuilder<bool>(
-            valueListenable: _bilahTampil,
-            builder: (_, tampil, _) => Offstage(
-              offstage: !tampil,
-              child: ValueListenableBuilder<BagianLompat>(
-                valueListenable: _aktif,
-                builder: (_, aktif, _) => KeyedSubtree(
-                  key: _kunciBilah,
-                  child: BilahDetailMenempel(
-                    kode: kode,
-                    ringkasan: ringkasan,
-                    posisi: posisi,
-                    bagian: tersedia,
-                    aktif: aktif,
-                    onPilih: _lompat,
-                    onCari: () => bukaLembarCari(context),
-                    onGeser: posisi != null && posisi.total > 1 ? geser : null,
-                  ),
+          child: ListenableBuilder(
+            listenable: Listenable.merge([
+              _bilahTampil,
+              _opasitas,
+              _chipLekat,
+              _aktif,
+            ]),
+            builder: (context, _) => Offstage(
+              offstage: !_bilahTampil.value,
+              child: KeyedSubtree(
+                key: _kunciBilah,
+                child: BilahDetailMenempel(
+                  kode: kode,
+                  ringkasan: ringkasan,
+                  posisi: posisi,
+                  bagian: tersedia,
+                  aktif: _aktif.value,
+                  onPilih: _lompat,
+                  lebarJudul: ukurJudul(context, kode).lebar * judulSkalaAkhir,
+                  onCari: () => bukaLembarCari(context),
+                  onKembali: () => context.go(rutIhsgSeluler),
+                  opasitas: _opasitas.value,
+                  tampilChip: _chipLekat.value,
+                  kunciKepala: _kunciKepalaKecil,
+                  onGeser: posisi != null && posisi.total > 1 ? geser : null,
                 ),
               ),
             ),
+          ),
+        ),
+        Positioned(
+          top: atas,
+          left: MediaQuery.paddingOf(context).left,
+          child: JudulMenyusut(
+            kode: kode,
+            pengendali: _pengendali,
+            awalY: _awalY,
+            diam: _diam,
           ),
         ),
       ],
@@ -647,8 +708,12 @@ class KepalaSaham extends StatelessWidget {
     this.memuat = false,
     this.posisi,
     this.onGeser,
+    this.kunciTempatJudul,
     super.key,
   });
+
+  /// Tempat judul besar di alur halaman, diukur untuk `JudulMenyusut`.
+  final Key? kunciTempatJudul;
 
   /// Posisi di Watchlist saya (titik "i/N"); null = bukan watchlist.
   final PosisiWatchlist? posisi;
@@ -677,37 +742,40 @@ class KepalaSaham extends StatelessWidget {
     final isi = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                // Nama emiten belum ada sumbernya di data (PERLU DICEK).
-                indeks
-                    ? 'Indeks Harga Saham Gabungan'
-                    : 'Nama emiten $teksKosong',
-                style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
+        // JS5: nama emiten belum ada sumbernya, jadi tidak ditulis. Barisnya
+        // tetap ada supaya judul tidak terlalu dekat tepi atas.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 28),
+          child: Row(
+            children: [
+              Expanded(
+                child: indeks
+                    ? Text(
+                        'Indeks Harga Saham Gabungan',
+                        style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
+                      )
+                    : const SizedBox.shrink(),
               ),
-            ),
-            if (p != null) ...[
-              const SizedBox(width: 8),
-              TitikPosisi(p, onGeser: g),
+              if (p != null) ...[
+                const SizedBox(width: 8),
+                TitikPosisi(p, onGeser: g),
+              ],
             ],
-          ],
-        ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Semantics(
-            header: true,
-            child: Text(labelKode(kode), style: HurufSeluler.judul(72)),
           ),
         ),
+        // Kodenya digambar `JudulMenyusut` di atas halaman.
+        SizedBox(
+          key: kunciTempatJudul,
+          height: ukurJudul(context, kode).tinggi,
+        ),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 14,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               formatHargaKode(kode, r?.tutup),
+              key: const Key('harga-detail'),
               style: HurufSeluler.judul(40),
             ),
             if (r != null)

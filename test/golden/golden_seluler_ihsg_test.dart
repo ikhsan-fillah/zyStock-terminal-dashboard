@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/data/repositories/log_berita_repository.dart';
 import 'package:zystock/data/repositories/berita_repository.dart';
 import 'package:zystock/data/models/news_item.dart';
+import 'package:zystock/features/seluler/layar_chart_penuh.dart';
 import 'package:zystock/features/seluler/data_teknikal_hp.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/seluler/detail_saham.dart';
@@ -268,10 +269,12 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
-    await Scrollable.ensureVisible(tester.element(tombol), alignment: 0.3);
+    // Di tengah: di layar mendatar, 0,3 berada di bawah kepala menempel.
+    await Scrollable.ensureVisible(tester.element(tombol), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(tombol);
     await tester.pumpAndSettle();
+    expect(find.byType(LayarChartPenuh), findsOneWidget);
     await expectLater(
       find.byType(ZyStockSeluler),
       matchesGoldenFile('goldens/seluler_chart_844.png'),

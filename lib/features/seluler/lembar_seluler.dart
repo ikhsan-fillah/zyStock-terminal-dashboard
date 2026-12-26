@@ -109,6 +109,9 @@ class _RuteLembar<T> extends PopupRoute<T> {
   /// Kecepatan jari saat dilepas, dalam bagian lembar per detik.
   double kecepatanTutup = 0;
 
+  /// Kendali animasi rute, untuk lembar yang ditarik.
+  AnimationController get kendali => controller!;
+
   @override
   Color? get barrierColor => null;
 
@@ -179,7 +182,7 @@ class _LembarState extends State<_Lembar> {
   /// Simpangan jari dari posisi terbuka (px, turun positif), sebelum karet.
   double _tarik = 0;
 
-  AnimationController get _anim => widget.rute.controller!;
+  AnimationController get _anim => widget.rute.kendali;
 
   double get _tinggi => _badan.currentContext?.size?.height ?? 1;
 

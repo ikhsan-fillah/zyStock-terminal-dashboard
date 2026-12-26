@@ -296,7 +296,11 @@ void main() {
     final chip = find.bySemanticsLabel('Lompat ke Jenuh bawah');
     await tester.ensureVisible(chip);
     await tester.pumpAndSettle();
-    await tester.tap(chip);
+    // Chip halaman tertutup kepala kecil; yang terlihat chip menempel.
+    // Baris menempel punya posisi gulir datarnya sendiri.
+    await tester.ensureVisible(chip.last);
+    await tester.pumpAndSettle();
+    await tester.tap(chip.last);
     await tester.pumpAndSettle();
     expect(_bagian, findsOneWidget);
     final atas = tester.getTopLeft(_bagian).dy;

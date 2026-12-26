@@ -90,7 +90,7 @@ class _LembarState extends ConsumerState<LembarBroker> {
     );
     final redup = HurufSeluler.isi(13, warna: WarnaSeluler.teks3);
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         BentukSeluler.tepi,
         4,
         BentukSeluler.tepi,

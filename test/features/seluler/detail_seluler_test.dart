@@ -47,7 +47,8 @@ Future<void> _tampilkan(WidgetTester tester, Finder f) async {
     150,
     scrollable: find.byType(Scrollable).first,
   );
-  await Scrollable.ensureVisible(tester.element(f), alignment: 0.3);
+  // Di tengah layar: tidak tertutup kepala kecil di atas maupun dock.
+  await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
   await tester.pumpAndSettle();
 }
 
@@ -55,7 +56,7 @@ void main() {
   testWidgets('kepala, chart, dan label pembaca layar', (tester) async {
     await _buka(tester);
     expect(find.text('BBCA'), findsWidgets);
-    expect(find.text('Nama emiten -'), findsOneWidget);
+    expect(find.textContaining('Nama emiten'), findsNothing); // JS5
     expect(find.byType(GrafikCandle), findsOneWidget);
     expect(find.text('Candle harian, 60 bar'), findsOneWidget);
     expect(
