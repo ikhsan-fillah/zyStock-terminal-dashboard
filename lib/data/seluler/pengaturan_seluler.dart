@@ -87,6 +87,12 @@ abstract final class KunciPengaturan {
   /// Saklar "Beri tahu saat selesai", bawaan menyala.
   static const String analisaBeriTahu = 'seluler.analisa.beri_tahu';
 
+  /// Sakelar "Gerak penuh", bawaan menyala (GD8).
+  static const String gerakPenuh = 'seluler.gerak_penuh';
+
+  /// Sakelar "Getar", bawaan menyala (GD8).
+  static const String getar = 'seluler.getar';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -112,6 +118,8 @@ abstract final class KunciPengaturan {
     ringkasanDibaca,
     analisaDitunggu,
     analisaBeriTahu,
+    gerakPenuh,
+    getar,
   };
 }
 
@@ -396,6 +404,20 @@ class PengaturanSeluler {
     KunciPengaturan.analisaDitunggu,
     [...analisaDitunggu.difference(id)],
   );
+
+  /// Sakelar "Gerak penuh".
+  bool get gerakPenuh => _bool(KunciPengaturan.gerakPenuh, bawaan: true);
+
+  /// Menyimpan sakelar "Gerak penuh".
+  Future<void> aturGerakPenuh(bool nilai) =>
+      simpan.setBool(KunciPengaturan.gerakPenuh, nilai);
+
+  /// Sakelar "Getar".
+  bool get getar => _bool(KunciPengaturan.getar, bawaan: true);
+
+  /// Menyimpan sakelar "Getar".
+  Future<void> aturGetar(bool nilai) =>
+      simpan.setBool(KunciPengaturan.getar, nilai);
 
   /// Izin notifikasi sudah pernah ditanyakan.
   bool get izinDitanya => _bool(KunciPengaturan.izinNotifDitanya);

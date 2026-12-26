@@ -25,6 +25,7 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'gerak_getar.dart';
 import 'keadaan_notifikasi.dart';
 import 'keluar_akun.dart';
 import 'komponen_notifikasi.dart';
@@ -334,6 +335,22 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
               _BarisNilai.teks(
                 'Data diperbarui',
                 teksWaktuPengaturan(_dataDiperbarui()),
+              ),
+            ]),
+            // GD8
+            const _Judul('Gerak dan getar'),
+            _Kelompok([
+              _BarisSaklar(
+                judul: 'Gerak penuh',
+                keterangan: 'Mati berarti hasil akhir langsung tampil',
+                nilai: ref.watch(sakelarGerakPenuhProvider),
+                onUbah: ref.read(sakelarGerakPenuhProvider.notifier).atur,
+              ),
+              _BarisSaklar(
+                judul: 'Getar',
+                keterangan: 'Satu kejadian, satu getar',
+                nilai: ref.watch(sakelarGetarProvider),
+                onUbah: ref.read(sakelarGetarProvider.notifier).atur,
               ),
             ]),
             const _Judul('Lainnya'),

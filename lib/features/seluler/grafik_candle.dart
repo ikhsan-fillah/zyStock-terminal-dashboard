@@ -4,7 +4,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/saham_terpilih.dart';
@@ -15,6 +14,7 @@ import '../../data/models/swing_analisa.dart';
 import '../utama/chart/data_chart.dart';
 import '../utama/chart/scene_chart.dart';
 import 'data_detail.dart';
+import 'gerak_getar.dart';
 import 'pelukis_candle.dart';
 
 /// Bar yang sedang ditunjuk garis silang (indeks di data), null bila tidak ada.
@@ -162,7 +162,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
         },
         onScaleUpdate: _gerak,
         onLongPressStart: (d) {
-          HapticFeedback.selectionClick();
+          ref.read(getarProvider)(JenisGetar.pilih); // GD5
           _silang(d.localPosition);
         },
         onLongPressMoveUpdate: (d) => _silang(d.localPosition),

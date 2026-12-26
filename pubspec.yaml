@@ -23,6 +23,7 @@ dependencies:
   window_manager: ^0.6.0
   pasteboard: 0.6.2
   file_selector: 1.1.0
+  motor: 2.0.0
 
 dev_dependencies:
   flutter_test:

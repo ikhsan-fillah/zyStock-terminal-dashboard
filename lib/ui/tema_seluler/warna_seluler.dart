@@ -141,6 +141,41 @@ abstract final class WarnaSeluler {
   /// Peta panas naikSangat: teks.
   static const Color petaTeksNaikSangat = Color(0xFF0E1220);
 
+  // TT2: warna baru paket gerak dan chat. Biru Berbalik sudah ada di atas.
+
+  /// Ungu, hanya tombol Tanya dan chat.
+  static const Color ungu = Color(0xFFC27BFF);
+
+  /// Gelembung pertanyaan chat.
+  static const Color unguGelap = Color(0xFF46287A);
+
+  /// Isi ungu di chat.
+  static const Color unguIsi = Color(0xFF2E2458);
+
+  /// Teks di atas isi ungu.
+  static const Color unguTeks = Color(0xFFDCCBFF);
+
+  /// Gradien tepi kotak tulis chat.
+  static const Color unguTerang = Color(0xFFF0A6FF);
+
+  /// Gradien tepi kotak tulis chat.
+  static const Color unguSedang = Color(0xFFC26BFF);
+
+  /// Gradien tepi kotak tulis chat.
+  static const Color unguTua = Color(0xFF9A7BFF);
+
+  /// Isi kaca dock dan lembar bawah (TT3).
+  static const Color kaca = Color(0xB820273F);
+
+  /// Tepi kaca.
+  static const Color tepiKaca = Color(0x17FFFFFF);
+
+  /// Bayangan kaca.
+  static const Color bayanganKaca = Color(0x5204060D);
+
+  /// Latar kotak peringatan.
+  static const Color latarPeringatan = Color(0xFF2B2618);
+
   /// Garis broker di Broker flow (indeks palet 0 sampai 7). Tiga pertama dari
   /// kanvas; sisanya tambahan. Big memakai [lavender], Ritel [kunyit].
   static const List<Color> garisBroker = [
