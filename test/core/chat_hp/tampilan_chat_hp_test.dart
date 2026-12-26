@@ -206,4 +206,52 @@ void main() {
       expect(jawabanTerbaruHp(const []), isNull);
     });
   });
+
+  group('riwayat (CP23)', () {
+    PesanChatHp p(String teks, StatusChatHp status, {String? jawaban}) =>
+        PesanChatHp(
+          id: teks,
+          chatId: 'c',
+          pertanyaan: teks,
+          status: status,
+          // Jam lokal, supaya teks tanggalnya tidak bergantung zona.
+          dibuat: DateTime(2026, 12, 23, 20, 41),
+          jawaban: jawaban,
+        );
+
+    test('judul pertanyaan terakhir; jawaban dihitung sebagai pesan', () {
+      final baris = susunRiwayatHp([
+        _chat('a', [
+          p('pertama', StatusChatHp.selesai, jawaban: 'j'),
+          p('  kedua \n baris ', StatusChatHp.selesai, jawaban: 'j'),
+          p('dibatalkan', StatusChatHp.batal),
+        ]),
+      ]).single;
+      expect(baris.chatId, 'a');
+      expect(baris.kode, 'BBCA');
+      expect(baris.judul, 'kedua baris');
+      expect(baris.rincian, '23 Des 20.41, 4 pesan');
+      expect(baris.aktif, isFalse);
+    });
+
+    test('yang belum berakhir: "Menunggu laptop"', () {
+      for (final status in [StatusChatHp.antre, StatusChatHp.berjalan]) {
+        final baris = susunRiwayatHp([
+          _chat('a', [p('tanya', status)]),
+        ]).single;
+        expect(baris.aktif, isTrue);
+        expect(baris.rincian, 'Menunggu laptop');
+      }
+    });
+
+    test('chat tanpa pertanyaan atau isinya hanya batal tidak tampil', () {
+      expect(
+        susunRiwayatHp([
+          _chat('a', const []),
+          _chat('b', [p('x', StatusChatHp.batal)]),
+        ]),
+        isEmpty,
+      );
+    });
+  });
 }

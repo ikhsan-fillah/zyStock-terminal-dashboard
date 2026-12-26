@@ -480,8 +480,12 @@ class ChipPil extends StatelessWidget {
     this.ikon,
     this.semantik,
     this.latar = WarnaSeluler.permukaan,
+    this.latarTerpilih = WarnaSeluler.lavender,
     super.key,
   });
+
+  /// Warna saat terpilih.
+  final Color latarTerpilih;
 
   /// Tulisan chip.
   final String label;
@@ -512,7 +516,7 @@ class ChipPil extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTekan,
       child: Material(
-        color: terpilih ? WarnaSeluler.lavender : latar,
+        color: terpilih ? latarTerpilih : latar,
         // Radius tetap, bukan StadiumBorder: pil setinggi 48 tampak sama, tetapi
         // chip yang melipat (teks besar) tidak terpotong lengkung.
         shape: const RoundedRectangleBorder(

@@ -123,6 +123,12 @@ enum JenisIkon {
 
   /// Kurung siku ke bawah: tutup atau pilih.
   turun,
+
+  /// Jam bulat: riwayat chat.
+  riwayat,
+
+  /// Tempat sampah: hapus chat (GB5).
+  sampah,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -547,6 +553,27 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(7, 10)
         ..lineTo(12, 15)
         ..lineTo(17, 10),
+    ],
+    JenisIkon.riwayat => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 8)),
+      Path()
+        ..moveTo(12, 7.5)
+        ..lineTo(12, 12)
+        ..lineTo(15, 14),
+    ],
+    JenisIkon.sampah => [
+      Path()
+        ..moveTo(5, 7)
+        ..lineTo(19, 7)
+        ..moveTo(10, 7)
+        ..lineTo(10, 5)
+        ..lineTo(14, 5)
+        ..lineTo(14, 7),
+      Path()
+        ..moveTo(7, 7)
+        ..lineTo(8, 19)
+        ..lineTo(16, 19)
+        ..lineTo(17, 7),
     ],
     JenisIkon.kilau => [
       Path()

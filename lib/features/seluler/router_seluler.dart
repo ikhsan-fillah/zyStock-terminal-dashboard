@@ -19,6 +19,7 @@ import 'layar_ihsg_seluler.dart';
 import 'layar_masuk.dart';
 import 'layar_pengaturan.dart';
 import 'layar_ringkasan.dart';
+import 'layar_riwayat_chat_hp.dart';
 import 'layar_peta_panas.dart';
 import 'layar_saring.dart';
 import 'rute_seluler.dart';
@@ -102,6 +103,10 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
         path: rutChatSeluler,
         builder: (_, state) =>
             LayarChatHp(kode: state.uri.queryParameters['kode']),
+      ),
+      GoRoute(
+        path: rutRiwayatChatSeluler,
+        builder: (_, _) => const LayarRiwayatChatHp(),
       ),
       GoRoute(
         path: rutPengaturanSeluler,

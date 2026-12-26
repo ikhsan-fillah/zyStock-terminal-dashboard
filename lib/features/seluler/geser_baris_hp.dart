@@ -2,6 +2,8 @@
 /// Dipakai daftar "Perlu keputusan" dan nanti riwayat chat.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +31,7 @@ class GeserBaris extends ConsumerStatefulWidget {
     required this.onJadi,
     required this.child,
     this.warnaJadi = WarnaSeluler.lavender,
+    this.keluar = false,
     super.key,
   });
 
@@ -38,8 +41,12 @@ class GeserBaris extends ConsumerStatefulWidget {
   /// Ikon aksi.
   final JenisIkon ikon;
 
-  /// Dijalankan saat tarikan jadi; barisnya kembali ke tempatnya.
+  /// Dijalankan saat tarikan jadi.
   final VoidCallback onJadi;
+
+  /// GB2: saat jadi, baris keluar ke kiri dan tingginya menutup sebelum
+  /// [onJadi]. Bawaan (GB3): kembali ke tempatnya.
+  final bool keluar;
 
   /// Warna panel saat sudah lewat ambang.
   final Color warnaJadi;
@@ -52,7 +59,13 @@ class GeserBaris extends ConsumerStatefulWidget {
 }
 
 class _GeserState extends ConsumerState<GeserBaris>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  /// Baris keluar lalu menutup (GB2).
+  late final AnimationController _tutup = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+
   late final SingleMotionController _x = SingleMotionController(
     motion: PegasSeluler.kembali,
     vsync: this,
@@ -74,6 +87,7 @@ class _GeserState extends ConsumerState<GeserBaris>
   void dispose() {
     _barisDitarik.removeListener(_lain);
     _x.dispose();
+    _tutup.dispose();
     super.dispose();
   }
 
@@ -112,13 +126,47 @@ class _GeserState extends ConsumerState<GeserBaris>
     final v = d.velocity.pixelsPerSecond.dx;
     final jadi = geserJadi(_x.value, _lebar, v);
     if (jadi && !_siap) ref.read(getarProvider)(JenisGetar.jadi);
+    if (jadi && widget.keluar) {
+      unawaited(_keluarkan(v));
+      return;
+    }
     _pulang(v);
     if (jadi) widget.onJadi();
+  }
+
+  Future<void> _keluarkan(double kecepatan) async {
+    if (_penuh) {
+      unawaited(
+        _x
+            .animateTo(-_lebar, withVelocity: kecepatan)
+            .orCancel
+            .catchError((Object _) {}),
+      );
+      await _tutup.forward().orCancel.catchError((Object _) {});
+    }
+    if (mounted) widget.onJadi();
   }
 
   @override
   Widget build(BuildContext context) {
     _penuh = gerakPenuh(context, ref);
+    final isi = _bungkus();
+    return !widget.keluar
+        ? isi
+        : SizeTransition(
+            // Menutup sesudah barisnya hampir keluar.
+            sizeFactor: Tween<double>(begin: 1, end: 0).animate(
+              CurvedAnimation(
+                parent: _tutup,
+                curve: const Interval(0.45, 1, curve: Curves.easeOut),
+              ),
+            ),
+            alignment: Alignment.topCenter,
+            child: isi,
+          );
+  }
+
+  Widget _bungkus() {
     return Semantics(
       customSemanticsActions: {
         CustomSemanticsAction(label: widget.label): widget.onJadi,

@@ -140,6 +140,21 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
     _ikuti = true;
   });
 
+  /// Riwayat mengembalikan id chat yang dipilih.
+  Future<void> _bukaRiwayat() async {
+    final id = await context.push<String>(rutRiwayatChatSeluler);
+    if (!mounted) return;
+    final chat = ref.read(chatHpHpProvider).chatBerId(id);
+    if (chat == null) return;
+    setState(() {
+      _kode = chat.kode;
+      _chatId = chat.id;
+      _baru = false;
+      _galat = null;
+      _ikuti = true;
+    });
+  }
+
   void _tutup() =>
       context.canPop() ? context.pop() : context.go(rutIhsgSeluler);
 
@@ -223,6 +238,12 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
               ),
             ],
           ),
+        ),
+        const SizedBox(width: 8),
+        TombolBulat(
+          ikon: JenisIkon.riwayat,
+          label: 'Riwayat chat',
+          onTekan: () => unawaited(_bukaRiwayat()),
         ),
         const SizedBox(width: 8),
         TombolBulat(

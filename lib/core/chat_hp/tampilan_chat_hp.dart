@@ -3,6 +3,7 @@ library;
 
 import '../chat/format_jawaban.dart';
 import '../chat/teks_tampilan_chat.dart';
+import '../format/format_angka.dart';
 import '../format/format_tanggal.dart';
 import '../idx/kode_saham.dart';
 import '../swing/analisa_b/penyebab_gagal.dart';
@@ -248,4 +249,66 @@ KeadaanTombolTanya keadaanTombolTanya(List<ChatHp> daftar, String? dibaca) {
   return terbaru != null && terbaru.pesan.id != dibaca
       ? KeadaanTombolTanya.siap
       : KeadaanTombolTanya.tanya;
+}
+
+/// Satu baris di layar Riwayat (CP23).
+class BarisRiwayatHp {
+  /// Membuat baris.
+  const BarisRiwayatHp({
+    required this.chatId,
+    required this.kode,
+    required this.judul,
+    required this.rincian,
+    required this.aktif,
+  });
+
+  /// Id chat.
+  final String chatId;
+
+  /// Subjek chat.
+  final String kode;
+
+  /// Pertanyaan terakhir.
+  final String judul;
+
+  /// "23 Des 20.41, 4 pesan", atau "Menunggu laptop".
+  final String rincian;
+
+  /// Ada pertanyaan yang belum berakhir.
+  final bool aktif;
+}
+
+/// CP23: baris riwayat menurut urutan [daftar] (kegiatan terbaru dulu). Chat
+/// tanpa pertanyaan, atau yang isinya hanya dibatalkan, tidak ikut.
+List<BarisRiwayatHp> susunRiwayatHp(List<ChatHp> daftar) {
+  final hasil = <BarisRiwayatHp>[];
+  for (final chat in daftar) {
+    final pesan = [
+      for (final p in chat.pesan)
+        if (p.status != StatusChatHp.batal) p,
+    ];
+    if (pesan.isEmpty) continue;
+    final aktif = pesan.any((p) => p.status.aktif);
+    final judul = pesan.last.pertanyaan.replaceAll(RegExp(r'\s+'), ' ').trim();
+    // Pertanyaan dan jawaban masing-masing satu pesan.
+    final jumlah = pesan.fold<int>(
+      0,
+      (n, p) => n + ((p.jawaban ?? '').isEmpty ? 1 : 2),
+    );
+    final w = chat.terakhir.toLocal();
+    String dua(int n) => n.toString().padLeft(2, '0');
+    hasil.add(
+      BarisRiwayatHp(
+        chatId: chat.id,
+        kode: chat.kode,
+        judul: judul.isEmpty ? teksKosong : judul,
+        aktif: aktif,
+        rincian: aktif
+            ? 'Menunggu laptop'
+            : '${w.day} ${namaBulanSingkat(w.month)} ${dua(w.hour)}.'
+                  '${dua(w.minute)}, ${formatInt(jumlah)} pesan',
+      ),
+    );
+  }
+  return hasil;
 }

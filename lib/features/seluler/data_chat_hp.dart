@@ -20,19 +20,35 @@ const Duration selangBacaChatHp = Duration(seconds: 2);
 /// Selang coba lagi selama HP offline dan layar chat terbuka (U).
 const Duration selangCobaChatHp = Duration(seconds: 10);
 
+/// CP24: jeda sebelum chat yang dihapus benar-benar dihapus di server; sama
+/// dengan lama tombol "Urungkan".
+const Duration tundaHapusChatHp = Duration(seconds: 5);
+
 /// Semua yang dibutuhkan layar chat dan tombol Tanya.
 class KeadaanChatHp {
   /// Membuat keadaan.
   const KeadaanChatHp({
-    this.daftar = const [],
+    this.semua = const [],
+    this.disembunyikan = const {},
     this.termuat = false,
     this.offline = false,
     this.mengirim = false,
     this.dibaca,
   });
 
-  /// Chat milik sendiri, kegiatan terbaru dulu.
-  final List<ChatHp> daftar;
+  /// Chat milik sendiri menurut server, kegiatan terbaru dulu.
+  final List<ChatHp> semua;
+
+  /// Chat yang dihapus pengguna (menunggu "Urungkan" atau sudah terhapus).
+  final Set<String> disembunyikan;
+
+  /// Chat yang tampil.
+  List<ChatHp> get daftar => disembunyikan.isEmpty
+      ? semua
+      : [
+          for (final c in semua)
+            if (!disembunyikan.contains(c.id)) c,
+        ];
 
   /// Server (atau simpanan HP) sudah pernah terbaca.
   final bool termuat;
@@ -64,13 +80,15 @@ class KeadaanChatHp {
 
   /// Salinan dengan perubahan.
   KeadaanChatHp salin({
-    List<ChatHp>? daftar,
+    List<ChatHp>? semua,
+    Set<String>? disembunyikan,
     bool? termuat,
     bool? offline,
     bool? mengirim,
     String? dibaca,
   }) => KeadaanChatHp(
-    daftar: daftar ?? this.daftar,
+    semua: semua ?? this.semua,
+    disembunyikan: disembunyikan ?? this.disembunyikan,
     termuat: termuat ?? this.termuat,
     offline: offline ?? this.offline,
     mengirim: mengirim ?? this.mengirim,
@@ -95,6 +113,9 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
   bool _terlihat = true;
   int _layar = 0;
 
+  /// Hapus yang masih bisa diurungkan, per id chat.
+  final Map<String, Timer> _hapusTertunda = {};
+
   @override
   KeadaanChatHp build() {
     final repo = ref.watch(chatHpRepositoryProvider);
@@ -109,13 +130,19 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
     ref.onDispose(() {
       WidgetsBinding.instance.removeObserver(pengamat);
       _pewaktu?.cancel();
+      // CP24: app atau sesi berakhir sebelum jedanya habis, chat tidak jadi
+      // terhapus.
+      for (final t in _hapusTertunda.values) {
+        t.cancel();
+      }
+      _hapusTertunda.clear();
     });
     scheduleMicrotask(() {
       if (ref.mounted) unawaited(baca());
     });
     final lama = repo.tersimpan(); // CP14: terbaca walau offline
     return KeadaanChatHp(
-      daftar: lama ?? const [],
+      semua: lama ?? const [],
       termuat: lama != null,
       dibaca: ref.read(pengaturanSelulerProvider)?.chatDibaca,
     );
@@ -148,7 +175,7 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
     try {
       final daftar = await repo.daftar();
       if (!ref.mounted) return;
-      state = state.salin(daftar: daftar, termuat: true, offline: false);
+      state = state.salin(semua: daftar, termuat: true, offline: false);
     } on GalatChatHp catch (e) {
       if (!ref.mounted) return;
       state = state.salin(offline: e.jenis == JenisGalatChatHp.jaringan);
@@ -256,6 +283,64 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
     } finally {
       if (ref.mounted) await _segarkan();
     }
+  }
+
+  void _sembunyikan(Iterable<String> id) =>
+      state = state.salin(disembunyikan: {...state.disembunyikan, ...id});
+
+  void _tampilkanLagi(Iterable<String> id) => state = state.salin(
+    disembunyikan: state.disembunyikan.difference(id.toSet()),
+  );
+
+  /// CP24: chat langsung hilang, dihapus di server sesudah
+  /// [tundaHapusChatHp]. [onGagal] dipanggil bila server menolak.
+  void hapusChat(String id, {required void Function() onGagal}) {
+    if (_repo == null || _hapusTertunda.containsKey(id)) return;
+    _sembunyikan([id]);
+    _hapusTertunda[id] = Timer(tundaHapusChatHp, () {
+      _hapusTertunda.remove(id);
+      unawaited(_hapusKini([id], onGagal));
+    });
+  }
+
+  /// Membatalkan hapus yang jedanya belum habis.
+  void urungkanHapus(String id) {
+    final pewaktu = _hapusTertunda.remove(id);
+    if (pewaktu == null) return;
+    pewaktu.cancel();
+    _tampilkanLagi([id]);
+    _jadwalkan();
+  }
+
+  /// CP25: menghapus semua chat sekarang juga, termasuk yang tidak tersaring.
+  Future<void> hapusSemua({required void Function() onGagal}) async {
+    if (_repo == null) return;
+    for (final t in _hapusTertunda.values) {
+      t.cancel();
+    }
+    _hapusTertunda.clear();
+    final id = [for (final c in state.semua) c.id];
+    _sembunyikan(id);
+    await _hapusKini(id, onGagal);
+  }
+
+  Future<void> _hapusKini(List<String> id, void Function() onGagal) async {
+    final repo = _repo;
+    if (repo == null) return;
+    final gagal = <String>[];
+    for (final satu in id) {
+      try {
+        await repo.hapusChat(satu);
+      } on Object {
+        gagal.add(satu);
+      }
+      if (!ref.mounted) return;
+    }
+    if (gagal.isNotEmpty) {
+      _tampilkanLagi(gagal);
+      onGagal();
+    }
+    await _segarkan();
   }
 
   /// CP22: jawaban terbaru di [chatId] sudah terlihat.
