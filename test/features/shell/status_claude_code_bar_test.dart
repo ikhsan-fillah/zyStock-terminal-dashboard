@@ -9,6 +9,7 @@ import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/analisa_b/deteksi_claude.dart';
 import 'package:zystock/data/analisa_b/pengaturan_claude.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/chat_hp/pekerja_chat_hp.dart';
 import 'package:zystock/features/shell/bar_status.dart';
 
 import 'fake_harga.dart';
@@ -225,6 +226,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('▶ DARI HP'), findsNothing);
     expect(find.text('● HP AKTIF'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('penanda DARI HP juga selama chat dari HP dijawab', (
+    tester,
+  ) async {
+    await _pasang(tester, _Deteksi(_ada));
+    await tester.pumpAndSettle();
+    final k = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    k.read(terimaDariHpProvider.notifier).atur(terima: true);
+    k.read(chatHpBerjalanProvider.notifier).atur(berjalan: true);
+    await tester.pumpAndSettle();
+    expect(find.text('▶ DARI HP'), findsOneWidget);
+
+    k.read(chatHpBerjalanProvider.notifier).atur(berjalan: false);
+    await tester.pumpAndSettle();
+    expect(find.text('▶ DARI HP'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

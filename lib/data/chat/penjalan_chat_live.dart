@@ -112,7 +112,7 @@ class PenjalanChatLive implements PenjalanChat {
         return;
       }
       await folderKerja.create(recursive: true);
-      final sistem = File(gabungJalur(folderKerja.path, namaBerkasSistemChat));
+      final sistem = File(gabungJalur(folderKerja.path, p.namaBerkasSistem));
       await sistem.writeAsString(p.teksSistem, encoding: utf8, flush: true);
       if (dibatalkan()) return;
 

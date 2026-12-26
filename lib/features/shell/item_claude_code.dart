@@ -7,6 +7,7 @@ import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../chat_hp/pekerja_chat_hp.dart';
 import '../swing/analisa_b/dialog_path_claude.dart';
 import '../swing/analisa_b/status_claude_code.dart';
 
@@ -31,7 +32,10 @@ class ItemClaudeCode extends ConsumerWidget {
     // saklar menyala, "DARI HP" selama Claude berjalan atas permintaan HP.
     // Bentuk dan kata, bukan warna saja (aturan f).
     final terimaHp = ref.watch(terimaDariHpProvider);
-    final aktifDariHp = ref.watch(permintaanHpAktifProvider) != null;
+    // Analisa maupun chat dari HP sama-sama menyalakan penanda.
+    final chatHp = ref.watch(chatHpBerjalanProvider);
+    final aktifDariHp =
+        ref.watch(permintaanHpAktifProvider) != null || chatHp;
     final Widget isi = status.when(
       loading: () => const ZyTag(ZyTagVarian.info, label: '… MEMUAT'),
       error: (_, _) => const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),

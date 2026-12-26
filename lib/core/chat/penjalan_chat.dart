@@ -19,6 +19,7 @@ class PermintaanChat {
     this.gambarPng,
     this.model = ModelClaudeChat.sonnet,
     this.batasWaktu = batasWaktuChat,
+    this.namaBerkasSistem = namaBerkasSistemChat,
   });
 
   /// Pesan untuk stdin (lihat `susunPesanChat`).
@@ -42,6 +43,9 @@ class PermintaanChat {
 
   /// CH4: batas waktu.
   final Duration batasWaktu;
+
+  /// Nama berkas tempat [teksSistem] ditulis di folder kerja.
+  final String namaBerkasSistem;
 
   /// CH1: argumen proses.
   List<String> argumen(String berkasSistem) => argumenClaudeChat(

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/chat/providers_chat.dart';
 import 'data/repositories/providers.dart';
 import 'features/chat/chat_notifier.dart';
+import 'features/chat_hp/pekerja_chat_hp.dart';
 import 'features/shell/bingkai_jendela.dart';
 import 'features/shell/layar_galat_env.dart';
 import 'features/shell/router.dart';
@@ -65,6 +66,8 @@ class ZyStockApp extends ConsumerWidget {
     // Antrean ke laptop dari HP (PUTUSAN Ikhsan 18 Des 2026): hidup selama app.
     // Sesudah cek env dan bootstrap supaya layar galat tetap tampil.
     ref.watch(pekerjaAntreanLaptopProvider);
+    // Chat dari HP yang dijawab laptop (PUTUSAN Ikhsan 25 Des 2026).
+    ref.watch(pekerjaChatHpProvider);
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'zyStock',
@@ -80,7 +83,11 @@ class ZyStockApp extends ConsumerWidget {
           // CH5: chat baru dihentikan sesudah keluar dipastikan; potongan
           // jawabannya disimpan, tanpa dialog (USULAN).
           sebelumKeluar: () async {
+            // Berhenti mengambil pertanyaan HP dulu, lalu hasil yang sedang
+            // berjalan sempat ditulis.
+            final hp = ref.read(pekerjaChatHpProvider).akhiri();
             await ref.read(chatProvider.notifier).berhentiDanTunggu();
+            await hp;
             await ref.read(penjalanChatProvider).hentikanSemua();
           },
           child: ZyZoom(child: child!),

@@ -16,6 +16,7 @@ import '../../bersama/jam.dart';
 import '../../core/chat/cek_angka.dart';
 import '../../core/chat/lanjut_sesi.dart';
 import '../../core/chat/gambar_chat.dart';
+import '../../core/chat/konstanta_chat.dart';
 import '../../core/chat/model_chat.dart';
 import '../../core/chat/panel_chat.dart';
 import '../../core/chat/pembaca_stream.dart';
@@ -125,7 +126,10 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     if (!ref.mounted || state.dipilih.containsKey(kode)) return;
     final terbaru = daftar.firstOrNull;
     _ubah(
-      chat: terbaru == null ? null : {...state.chat, terbaru.id: terbaru},
+      // Yang sedang menjawab (mis. dari HP) lebih baru daripada salinan disk.
+      chat: terbaru == null || terbaru.id == state.idMenjawab
+          ? null
+          : {...state.chat, terbaru.id: terbaru},
       dipilih: {...state.dipilih, kode: terbaru?.id},
     );
   }
@@ -164,6 +168,23 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     final jalan = _kirim(kode, tanya, token, gambar, panel);
     _jalan = jalan;
     return jalan.then((_) => true);
+  }
+
+  /// CP8: menjawab pertanyaan dari HP pada [awal] tanpa mengubah chat yang
+  /// dibuka di laptop. Null bila sedang menjawab chat lain atau pertanyaannya
+  /// tidak sah; selesai sesudah jawabannya tersimpan.
+  Future<void>? jawabDariHp(Chat awal, String pertanyaan) {
+    final tanya = pertanyaan.trim();
+    if (!pertanyaanSah(tanya) || state.kodeMenjawab != null) return null;
+    final token = _token = TokenBatalClaude();
+    _ubah(kodeMenjawab: () => awal.kode, idMenjawab: () => awal.id);
+    return _jalan = () async {
+      try {
+        await _tanya(awal, tanya, token, null, null, buka: false, dariHp: true);
+      } finally {
+        _lepas(awal.kode);
+      }
+    }();
   }
 
   /// CH5: menghentikan jawaban; potongan yang sudah datang disimpan.
@@ -342,14 +363,22 @@ class ChatNotifier extends Notifier<KeadaanChat> {
       final chat =
           state.chatUntuk(kode) ??
           Chat.baru(id: _uuid(), kode: kode, waktu: _kini());
-      await _tanya(chat, tanya, token, gambar, panel, buka: true);
+      await _tanya(
+        chat,
+        tanya,
+        token,
+        gambar,
+        panel,
+        buka: true,
+        dariHp: false,
+      );
     } finally {
       _lepas(kode);
     }
   }
 
   /// Inti satu kiriman pada chat [awal]. [buka] menjadikannya chat yang tampil
-  /// untuk sahamnya.
+  /// untuk sahamnya; [dariHp] memakai model dan teks sistem HP (CP10).
   Future<void> _tanya(
     Chat awal,
     String tanya,
@@ -357,6 +386,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     LampiranKirim? gambar,
     PanelChat? panel, {
     required bool buka,
+    required bool dariHp,
   }) async {
     final namaGambar = gambar == null ? null : gambar.nama ?? '${_uuid()}.png';
     final chat = _tambah(
@@ -382,7 +412,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         _ubah(galatSimpan: true);
       }
     }
-    await _jawab(chat, tanya, token, gambar, panel);
+    await _jawab(chat, tanya, token, gambar, panel, dariHp: dariHp);
   }
 
   /// Membuka kunci "sedang menjawab" untuk [kode].
@@ -397,8 +427,9 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     String tanya,
     TokenBatalClaude token,
     LampiranKirim? gambar,
-    PanelChat? panel,
-  ) async {
+    PanelChat? panel, {
+    required bool dariHp,
+  }) async {
     var chat = awal;
     // CH2: sama dengan analisa B.
     if (ref.read(peringatanEnvTerlarangProvider)) {
@@ -415,7 +446,9 @@ class ChatNotifier extends Notifier<KeadaanChat> {
       konteks = chat.kode == kodeChatUmum
           ? null
           : await ref.read(penyusunKonteksChatProvider)(chat.kode);
-      sistem = await ref.read(teksSistemChatProvider.future);
+      sistem = await ref.read(
+        (dariHp ? teksSistemChatHpProvider : teksSistemChatProvider).future,
+      );
       if (panel != null) {
         isiPanel = await ref.read(isiPanelChatProvider)(panel);
       }
@@ -498,7 +531,10 @@ class ChatNotifier extends Notifier<KeadaanChat> {
           idSesi: sesi.idSesi,
           lanjutkan: sesi.lanjutkan,
           gambarPng: gambar?.png,
-          model: ref.read(modelChatProvider),
+          model: dariHp ? modelChatHp : ref.read(modelChatProvider),
+          namaBerkasSistem: dariHp
+              ? namaBerkasSistemChatHp
+              : namaBerkasSistemChat,
         );
         try {
           await for (final k
