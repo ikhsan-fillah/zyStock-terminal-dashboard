@@ -3,6 +3,7 @@
 /// atas semua tab.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,7 +13,9 @@ import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'gerak_getar.dart';
 import 'kontrol_cache.dart';
+import 'pil_ke_atas.dart';
 import 'spanduk_offline.dart';
 
 /// Bagian yang daftarnya panjang: memecah isinya menjadi butir yang dibangun
@@ -34,11 +37,15 @@ class HalamanTab extends ConsumerWidget {
     this.kepalaKhusus,
     this.kunciGulir,
     this.pengendali,
+    this.atasPil,
     super.key,
   });
 
   /// Pengendali gulir tab ini; dipakai dock untuk "ketuk tab aktif = ke atas".
   final ScrollController? pengendali;
+
+  /// Jarak pil "Kembali ke atas" dari atas (DK7); null memakai bawaan.
+  final ValueListenable<double>? atasPil;
 
   /// Kunci posisi gulir, supaya tidak kembali ke atas saat halaman dibangun
   /// ulang (mis. kembali dari Rincian).
@@ -162,7 +169,11 @@ class HalamanTab extends ConsumerWidget {
 
     return SafeArea(
       bottom: false,
-      child: RefreshIndicator(onRefresh: segarkan, child: daftar),
+      child: PenjagaKeAtas(
+        atas: atasPil,
+        gerak: gerakPenuh(context, ref),
+        child: RefreshIndicator(onRefresh: segarkan, child: daftar),
+      ),
     );
   }
 }

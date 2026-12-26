@@ -70,9 +70,6 @@ abstract final class WarnaSeluler {
   /// Latar tipis "Batal" (16%).
   static const Color batalTipis = Color(0x29C3C9DB);
 
-  /// Latar dock mengambang (96%).
-  static const Color dock = Color(0xF520273F);
-
   /// Bayangan dock (45%).
   static const Color bayanganDock = Color(0x73000000);
 

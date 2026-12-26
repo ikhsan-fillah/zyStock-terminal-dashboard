@@ -98,6 +98,9 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   /// Bilah ringkas tampil setelah baris chip (atau kepala) keluar layar.
   final _bilahTampil = ValueNotifier<bool>(false);
 
+  /// Jarak pil "Kembali ke atas": di bawah bilah menempel (DK7).
+  final _atasPil = ValueNotifier<double>(48);
+
   late final ScrollController _pengendali;
   List<BagianLompat> _tersedia = const [];
   bool _hitungDijadwalkan = false;
@@ -120,6 +123,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     _pengendali.removeListener(_jadwalkanHitung);
     _aktif.dispose();
     _bilahTampil.dispose();
+    _atasPil.dispose();
     super.dispose();
   }
 
@@ -152,6 +156,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     _bilahTampil.value = _keluarLayar(
       _tersedia.isEmpty ? _kunciKepala : _kunciBaris,
     );
+    _atasPil.value = _bilahTampil.value ? _tinggiBilah() + 8 : 48;
     if (_sedangLompat) return;
     final atas = <BagianLompat, double>{};
     for (final b in _tersedia) {
@@ -375,6 +380,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
 
     final halaman = HalamanTab(
       pengendali: _pengendali,
+      atasPil: _atasPil,
       judul: 'Detail',
       kepalaKhusus: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

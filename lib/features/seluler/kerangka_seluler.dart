@@ -22,6 +22,7 @@ import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import 'data_analisa_hp.dart' show lencanaAnalisaProvider;
 import 'dock_seluler.dart';
+import 'gerak_getar.dart';
 import 'gulir_tab.dart';
 import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
@@ -216,6 +217,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
               child: DockSeluler(
                 aktif: shell.currentIndex,
                 perluKeputusanAnalisa: ref.watch(lencanaAnalisaProvider),
+                gerak: ref.watch(sakelarGerakPenuhProvider),
                 onPilih: (i) {
                   final aktif = i == shell.currentIndex;
                   // Ketuk tab aktif: kembali ke akar tab dan gulir ke atas.
@@ -223,9 +225,11 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
                     unawaited(
                       gulirKeAtas(
                         ref.read(pengendaliGulirTabProvider(i)),
-                        animasi: !MediaQuery.disableAnimationsOf(context),
+                        animasi: gerakPenuh(context, ref),
                       ),
                     );
+                  } else {
+                    ref.read(getarProvider)(JenisGetar.pilih); // GD5
                   }
                   shell.goBranch(i, initialLocation: aktif);
                 },

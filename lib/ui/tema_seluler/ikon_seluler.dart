@@ -93,6 +93,9 @@ enum JenisIkon {
 
   /// Panah ke kanan atas: membuka halaman rincian.
   buka,
+
+  /// Panah ke atas: kembali ke atas (DK7).
+  keAtas,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -314,6 +317,14 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(7.1, 16.9)
         ..moveTo(16.9, 7.1)
         ..lineTo(18.7, 5.3),
+    ],
+    JenisIkon.keAtas => [
+      Path()
+        ..moveTo(12, 19)
+        ..lineTo(12, 5)
+        ..moveTo(6, 11)
+        ..lineTo(12, 5)
+        ..lineTo(18, 11),
     ],
     JenisIkon.buka => [
       Path()
