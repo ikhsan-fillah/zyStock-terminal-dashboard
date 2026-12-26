@@ -339,41 +339,57 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     try {
       await pindah(kode);
       if (!ref.mounted) return;
-      var chat =
+      final chat =
           state.chatUntuk(kode) ??
           Chat.baru(id: _uuid(), kode: kode, waktu: _kini());
-      final namaGambar = gambar == null
-          ? null
-          : gambar.nama ?? '${_uuid()}.png';
-      chat = _tambah(
-        chat,
-        _pesan(
-          JenisPesanChat.pengguna,
-          tanya,
-          gambar: namaGambar,
-          panel: panel?.nama,
-          denganData: gambar?.sertakanData,
-        ),
-      );
-      _ubah(
-        chat: {...state.chat, chat.id: chat},
-        dipilih: {...state.dipilih, kode: chat.id},
-        idMenjawab: () => chat.id,
-      );
-      // Riwayat dulu, baru berkasnya: gambar tanpa catatan tidak bisa dihapus.
-      if (gambar != null && await _simpan(chat)) {
-        try {
-          await _riwayat.simpanGambar(namaGambar!, gambar.png);
-        } on Object {
-          _ubah(galatSimpan: true);
-        }
-      }
-      await _jawab(chat, tanya, token, gambar, panel);
+      await _tanya(chat, tanya, token, gambar, panel, buka: true);
     } finally {
-      _token = null;
-      _ubah(idMenjawab: () => null, kodeMenjawab: () => null);
-      if (ref.mounted) ref.invalidate(daftarChatProvider(kode));
+      _lepas(kode);
     }
+  }
+
+  /// Inti satu kiriman pada chat [awal]. [buka] menjadikannya chat yang tampil
+  /// untuk sahamnya.
+  Future<void> _tanya(
+    Chat awal,
+    String tanya,
+    TokenBatalClaude token,
+    LampiranKirim? gambar,
+    PanelChat? panel, {
+    required bool buka,
+  }) async {
+    final namaGambar = gambar == null ? null : gambar.nama ?? '${_uuid()}.png';
+    final chat = _tambah(
+      awal,
+      _pesan(
+        JenisPesanChat.pengguna,
+        tanya,
+        gambar: namaGambar,
+        panel: panel?.nama,
+        denganData: gambar?.sertakanData,
+      ),
+    );
+    _ubah(
+      chat: {...state.chat, chat.id: chat},
+      dipilih: buka ? {...state.dipilih, chat.kode: chat.id} : null,
+      idMenjawab: () => chat.id,
+    );
+    // Riwayat dulu, baru berkasnya: gambar tanpa catatan tidak bisa dihapus.
+    if (gambar != null && await _simpan(chat)) {
+      try {
+        await _riwayat.simpanGambar(namaGambar!, gambar.png);
+      } on Object {
+        _ubah(galatSimpan: true);
+      }
+    }
+    await _jawab(chat, tanya, token, gambar, panel);
+  }
+
+  /// Membuka kunci "sedang menjawab" untuk [kode].
+  void _lepas(String kode) {
+    _token = null;
+    _ubah(idMenjawab: () => null, kodeMenjawab: () => null);
+    if (ref.mounted) ref.invalidate(daftarChatProvider(kode));
   }
 
   Future<void> _jawab(
