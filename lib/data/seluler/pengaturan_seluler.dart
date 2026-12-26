@@ -2,6 +2,9 @@
 /// rahasia dan tidak ada data pasar. Tab terakhir sengaja tidak disimpan.
 library;
 
+import '../../core/seluler/ambang_mendekati.dart';
+import '../../core/seluler/jadwal_ringkasan.dart';
+
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,6 +64,9 @@ abstract final class KunciPengaturan {
   /// Jam ringkasan malam (A3).
   static const String notifJamRingkasan = 'seluler.notif.jam_ringkasan';
 
+  /// Ambang "mendekati level" dalam persen (JR7).
+  static const String notifAmbangMendekati = 'seluler.notif.ambang_mendekati';
+
   /// Penanda dedup notifikasi (A3).
   static const String notifTerakhirDiberitahu =
       'seluler.notif.terakhir_diberitahu';
@@ -110,6 +116,7 @@ abstract final class KunciPengaturan {
     notifFundamental,
     notifDibisukan,
     notifJamRingkasan,
+    notifAmbangMendekati,
     notifTerakhirDiberitahu,
     izinNotifDitanya,
     notifAnalisaBaru,
@@ -292,6 +299,22 @@ class PengaturanSeluler {
   /// Menyimpan saklar induk.
   Future<void> aturRingkasanMalam(bool nilai) =>
       simpan.setBool(KunciPengaturan.notifRingkasanMalam, nilai);
+
+  /// Jam ringkasan pilihan, menit sejak tengah malam WIB (JR1).
+  int get jamRingkasan =>
+      menitDariTeks(simpan.get(KunciPengaturan.notifJamRingkasan));
+
+  /// Menyimpan jam ringkasan.
+  Future<void> aturJamRingkasan(int menit) =>
+      simpan.setString(KunciPengaturan.notifJamRingkasan, teksJam(menit));
+
+  /// Ambang "mendekati level" (JR7).
+  double get ambangMendekati =>
+      ambangDari(simpan.get(KunciPengaturan.notifAmbangMendekati));
+
+  /// Menyimpan ambang.
+  Future<void> aturAmbangMendekati(double persen) =>
+      simpan.setDouble(KunciPengaturan.notifAmbangMendekati, persen);
 
   /// Nilai saklar isi.
   bool saklar(SaklarRingkasan s) => _bool(s.kunci, bawaan: s.bawaan);

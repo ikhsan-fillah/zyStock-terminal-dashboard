@@ -238,9 +238,7 @@ void main() {
     });
   }
 
-  testWidgets('notifikasi asli: muatan ringkasan dan kanal 21.45-22.15', (
-    tester,
-  ) async {
+  testWidgets('notifikasi asli: muatan ringkasan dan kanal', (tester) async {
     final plugin = _PluginTiruan();
     final pengirim = PengirimNotifikasiAndroid(plugin);
 
@@ -250,7 +248,7 @@ void main() {
     expect(kiriman.muatan, 'ringkasan');
     expect(
       kiriman.rincian!.android!.channelDescription,
-      'Satu notifikasi per hari bursa, sekitar 21.45-22.15 WIB.',
+      'Satu notifikasi per hari bursa, sesudah jam ringkasan pilihanmu.',
     );
   });
 }

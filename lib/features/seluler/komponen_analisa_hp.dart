@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../bersama/saham_terpilih.dart';
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../core/seluler/ringkasan_malam.dart';
@@ -27,6 +28,7 @@ import '../swing/data_swing.dart';
 import 'data_detail.dart';
 import 'data_jurnal_hp.dart';
 import 'rute_seluler.dart';
+import 'keadaan_notifikasi.dart';
 
 /// Pemilih segmen Analisa | Jurnal (artboard 4 dan 5).
 class SegmenAnalisaHp extends ConsumerWidget {
@@ -168,13 +170,21 @@ class ArahHp extends StatelessWidget {
 ) =>
     levelTerdekat(pantauDetail((analisa: a, status: StatusSwingAda(s)), tutup));
 
+/// JR8 untuk satu analisa berstatus [s].
+bool dekatAmbang(SwingAnalisa a, SwingStatus s, double? tutup, double ambang) =>
+    mendekatiAmbang(
+      penanda: s.mendekatiLevel == true,
+      persen: ambang == ambangBawaan ? null : jarakLevel(a, s, tutup)?.persen,
+      ambang: ambang,
+    );
+
 /// Nama level di tengah kalimat.
 String namaLevelKalimat(String nama) =>
     nama == 'Zona entry' ? 'zona entry' : nama;
 
-/// Tanda "mendekati level": hanya bila server menandai `mendekati_level`.
+/// Tanda "mendekati level": penanda server, atau ambang pilihan (JR8).
 /// Jaraknya ditulis dari level dan harga tutup yang sama.
-class TandaMendekati extends StatelessWidget {
+class TandaMendekati extends ConsumerWidget {
   /// Membuat tanda.
   const TandaMendekati({
     required this.analisa,
@@ -193,8 +203,11 @@ class TandaMendekati extends StatelessWidget {
   final double? tutup;
 
   @override
-  Widget build(BuildContext context) {
-    if (status.mendekatiLevel != true) return const SizedBox.shrink();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ambang = ref.watch(ambangMendekatiProvider);
+    if (!dekatAmbang(analisa, status, tutup, ambang)) {
+      return const SizedBox.shrink();
+    }
     final level = jarakLevel(analisa, status, tutup);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

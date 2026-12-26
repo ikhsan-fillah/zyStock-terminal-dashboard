@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_status.dart' show statusSwingProvider;
 import '../../bersama/saham_terpilih.dart';
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/berita/hari_bursa.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format/format_angka.dart';
@@ -35,6 +36,7 @@ import 'data_permintaan_hp.dart';
 import 'kartu_laptop_hp.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
+import 'keadaan_notifikasi.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
@@ -517,13 +519,14 @@ class _Petak extends StatelessWidget {
     final dekat = _KartuTekan(
       label: mendekati == null
           ? 'Jumlah mendekati level belum diketahui, lihat daftar'
-          : '${formatInt(mendekati)} mendekati level, 2% atau kurang, '
+          : '${formatInt(mendekati)} mendekati level, '
+                '${teksAmbang(daftar.ambang)} atau kurang, '
                 'lihat daftar',
       lembar: DaftarLembar.mendekati,
       radius: BentukSeluler.radiusKartu,
       child: petak(
         nilai: angka(mendekati),
-        keterangan: 'mendekati level, 2% atau kurang',
+        keterangan: 'mendekati level, ${teksAmbang(daftar.ambang)} atau kurang',
         latar: WarnaSeluler.lavender,
         warna: WarnaSeluler.dasar,
       ),
@@ -786,7 +789,12 @@ class _KartuBerjalan extends ConsumerWidget {
                           );
                         },
                       ),
-                      if (s.mendekatiLevel == true) ...[
+                      if (dekatAmbang(
+                        a,
+                        s,
+                        tutup,
+                        ref.watch(ambangMendekatiProvider),
+                      )) ...[
                         const SizedBox(height: 14),
                         TandaMendekati(analisa: a, status: s, tutup: tutup),
                       ],

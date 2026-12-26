@@ -6,6 +6,7 @@
 /// sudah dihitung dan memang 0. Bagian yang saklarnya mati tidak disimpan.
 library;
 
+import 'ambang_mendekati.dart';
 import '../format/format_tanggal.dart';
 import '../status/freshness_status.dart';
 import '../swing/status_sentuh.dart';
@@ -60,6 +61,24 @@ class AnalisaPantau {
     this.digantikan = false,
     this.keluarAntrean = false,
   });
+
+  /// Salinan dengan penanda mendekati menurut ambang pilihan (JR8).
+  AnalisaPantau denganMendekati(bool nilai) => AnalisaPantau(
+    id: id,
+    kode: kode,
+    status: status,
+    mendekati: nilai,
+    tutup: tutup,
+    zonaBawah: zonaBawah,
+    zonaAtas: zonaAtas,
+    sl: sl,
+    tp1: tp1,
+    tp2: tp2,
+    tp1SudahTersentuh: tp1SudahTersentuh,
+    barSetelahAcuan: barSetelahAcuan,
+    digantikan: digantikan,
+    keluarAntrean: keluarAntrean,
+  );
 
   /// `swing_analisa.id`.
   final String id;
@@ -410,6 +429,7 @@ class RingkasanMalam {
     required this.jumlahPerluKeputusan,
     required this.kesegaran,
     this.tampilKesegaran = true,
+    this.ambang = ambangBawaan,
   });
 
   /// Membaca dari JSON; null bila rusak.
@@ -445,6 +465,7 @@ class RingkasanMalam {
         Map<String, dynamic>.from(kesegaran),
       ),
       tampilKesegaran: j['tampilKesegaran'] != false,
+      ambang: ambangDari(j['ambang']),
     );
   }
 
@@ -466,6 +487,9 @@ class RingkasanMalam {
 
   /// Saklar "Kesegaran data" saat disusun.
   final bool tampilKesegaran;
+
+  /// Ambang "mendekati level" saat disusun (JR9).
+  final double ambang;
 
   /// Jumlah hal di judul "N hal perlu dilihat" (artboard 9): tiap soal level,
   /// ditambah satu per saham yang punya perhatian baru (PUTUSAN 14 Des 2026).
@@ -493,6 +517,7 @@ class RingkasanMalam {
     },
     'jumlahPerluKeputusan': jumlahPerluKeputusan,
     'kesegaran': kesegaran.keJson(),
+    if (ambang != ambangBawaan) 'ambang': ambang,
     'tampilKesegaran': tampilKesegaran,
   };
 }
@@ -539,6 +564,7 @@ class RingkasanMalam {
   required Set<BagianRingkasan> aktif,
   Set<String> dibisukan = const {},
   KeadaanMalam? sebelum,
+  double ambang = ambangBawaan,
 }) {
   final statusDinilai = kesegaran.statusSwing != FreshnessStatus.basi;
   final berubah = <ButirRingkasan>[];
@@ -670,6 +696,7 @@ class RingkasanMalam {
 
   return (
     ringkasan: RingkasanMalam(
+      ambang: ambang,
       tanggal: tanggal,
       disusunPada: disusunPada.toUtc(),
       bagian: {

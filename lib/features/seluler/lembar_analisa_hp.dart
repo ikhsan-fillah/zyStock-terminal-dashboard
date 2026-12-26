@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/teks_ringkasan.dart';
 import '../../ui/tema_seluler/tahan_intip.dart';
@@ -82,7 +83,7 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
                     child: Text(_pilihan.label, style: HurufSeluler.judul(24)),
                   ),
                   Text(
-                    _keteranganLembar(_pilihan),
+                    _keteranganLembar(_pilihan, d?.ambang ?? ambangBawaan),
                     style: HurufSeluler.isi(14, warna: WarnaSeluler.teks2),
                   ),
                 ],
@@ -139,11 +140,11 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
   }
 }
 
-String _keteranganLembar(DaftarLembar p) => switch (p) {
+String _keteranganLembar(DaftarLembar p, double ambang) => switch (p) {
   DaftarLembar.perlu => 'Rencana yang sudah berakhir dan menunggu keputusanmu.',
   DaftarLembar.aktif => 'Rencana yang masih berjalan.',
   DaftarLembar.mendekati =>
-    'Harga 2% atau kurang dari zona entry, SL, atau TP.',
+    'Harga ${teksAmbang(ambang)} atau kurang dari zona entry, SL, atau TP.',
   DaftarLembar.tanpaStatus => 'Analisa yang statusnya belum tercatat.',
 };
 

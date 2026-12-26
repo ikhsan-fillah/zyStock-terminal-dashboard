@@ -5,20 +5,24 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/seluler/jadwal_ringkasan.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'keadaan_notifikasi.dart';
 
 /// Layar penjelasan izin notifikasi.
-class LayarIzinNotifikasi extends StatelessWidget {
+class LayarIzinNotifikasi extends ConsumerWidget {
   /// Membuat layar.
   const LayarIzinNotifikasi({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final jam = ref.watch(notifikasiProvider.select((k) => k.jamRingkasan));
     // Teks besar: bantalan menyempit supaya "Ringkasan" di judul tidak patah
     // di tengah kata pada layar 360 dp. Teksnya sendiri tidak dikecilkan.
     final sisi = MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 16.0 : 24.0;
@@ -61,7 +65,8 @@ class LayarIzinNotifikasi extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Sekitar 21.45-22.15 WIB, satu notifikasi: status level swing yang '
+                      'Sekitar ${teksJam(jam)}-${teksJam(menitBatas(jam))} WIB, '
+                      'satu notifikasi: status level swing yang '
                       'berubah, saham yang mendekati level, dan kesegaran data. '
                       'Tidak ada notifikasi per kejadian.',
                       style: HurufSeluler.isi(15, warna: WarnaSeluler.dasar),

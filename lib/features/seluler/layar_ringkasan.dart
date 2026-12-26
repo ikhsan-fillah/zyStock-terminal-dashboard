@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/seluler/jadwal_ringkasan.dart';
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/seluler/ringkasan_malam.dart';
@@ -138,7 +140,7 @@ class _LayarRingkasanState extends ConsumerState<LayarRingkasan> {
 
   static const Map<BagianRingkasan, String> _judul = {
     BagianRingkasan.status: 'Status level berubah',
-    BagianRingkasan.mendekati: 'Mendekati level, 2% atau kurang',
+    BagianRingkasan.mendekati: 'Mendekati level',
     BagianRingkasan.bigRitel: 'BIG atau RITEL berubah',
     BagianRingkasan.kedaluwarsaBesok: 'Analisa akan kedaluwarsa',
     BagianRingkasan.perhatian: 'Perhatian baru',
@@ -149,7 +151,14 @@ class _LayarRingkasanState extends ConsumerState<LayarRingkasan> {
     for (final e in _judul.entries)
       if (r.bagian.containsKey(e.key)) ...[
         const SizedBox(height: BentukSeluler.antarBagian),
-        _Bagian(judul: e.value, jenis: e.key, isi: r.bagian[e.key]),
+        _Bagian(
+          // JR9: ambang saat ringkasan itu disusun.
+          judul: e.key == BagianRingkasan.mendekati
+              ? '${e.value}, ${teksAmbang(r.ambang)} atau kurang'
+              : e.value,
+          jenis: e.key,
+          isi: r.bagian[e.key],
+        ),
       ],
   ];
 }
@@ -533,11 +542,11 @@ class _KartuMati extends StatelessWidget {
   );
 }
 
-class _KartuKosong extends StatelessWidget {
+class _KartuKosong extends ConsumerWidget {
   const _KartuKosong();
 
   @override
-  Widget build(BuildContext context) => KartuSeluler(
+  Widget build(BuildContext context, WidgetRef ref) => KartuSeluler(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -549,7 +558,9 @@ class _KartuKosong extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Dibuat sesudah 21.45 WIB pada hari bursa, dan butuh koneksi.',
+          'Dibuat sesudah '
+          '${teksJam(ref.watch(notifikasiProvider).jamRingkasan)} WIB pada '
+          'hari bursa, dan butuh koneksi.',
           style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
         ),
       ],

@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/seluler/ringkasan_malam.dart' show levelTerdekat;
 import '../../core/swing/status_sentuh.dart';
 import '../../core/swing/umur_analisa.dart';
@@ -12,7 +13,8 @@ import '../../data/models/swing_analisa.dart';
 import '../../data/models/swing_status.dart';
 import '../swing/data_swing.dart';
 import '../utama/chart/data_chart.dart';
-import 'data_detail.dart' show pantauDetail;
+import 'data_detail.dart' show dataDetailProvider, pantauDetail;
+import 'keadaan_notifikasi.dart';
 
 /// Satu analisa di daftar atau riwayat.
 class BarisAnalisaHp {
@@ -69,7 +71,27 @@ class DaftarAnalisaHp {
     this.lainnya = const [],
     this.saham = 0,
     this.statusTerbaca = true,
+    this.ambang = ambangBawaan,
+    this.tutup = const {},
   });
+
+  /// Ambang "mendekati level" pilihan (JR8).
+  final double ambang;
+
+  /// Harga tutup per kode; hanya perlu bila [ambang] bukan bawaan.
+  final Map<String, double?> tutup;
+
+  /// Salinan untuk ambang pilihan.
+  DaftarAnalisaHp denganAmbang(double a, Map<String, double?> t) =>
+      DaftarAnalisaHp(
+        perlu: perlu,
+        berjalan: berjalan,
+        lainnya: lainnya,
+        saham: saham,
+        statusTerbaca: statusTerbaca,
+        ambang: a,
+        tutup: t,
+      );
 
   /// Perlu keputusan, satu per saham (aturan antrean desktop).
   final List<BarisAnalisaHp> perlu;
@@ -95,11 +117,10 @@ class DaftarAnalisaHp {
   /// 14 Des 2026).
   int? get jumlahAktif => statusTerbaca ? berjalan.length : null;
 
-  /// Analisa yang ditandai server `mendekati_level`; tidak dihitung ulang dari
-  /// harga.
+  /// Analisa yang mendekati level. Di ambang bawaan persis penanda server.
   List<BarisAnalisaHp> get daftarMendekati => [
     for (final b in [...perlu, ...berjalan])
-      if (b.baris?.mendekatiLevel ?? false) b,
+      if (barisMendekati(b, tutup[b.analisa.ticker], ambang)) b,
   ];
 
   /// Banyak [daftarMendekati]; null bila status belum terbaca.
@@ -174,18 +195,33 @@ DaftarAnalisaHp susunDaftarAnalisa(
   );
 }
 
+/// JR8 untuk satu baris analisa.
+bool barisMendekati(BarisAnalisaHp b, double? tutup, double ambang) =>
+    mendekatiAmbang(
+      penanda: b.baris?.mendekatiLevel ?? false,
+      persen: ambang == ambangBawaan ? null : jarakMendesak(b, tutup)?.persen,
+      ambang: ambang,
+    );
+
 /// Daftar segmen Analisa dari data yang sudah ada.
 final daftarAnalisaHpProvider = Provider<AsyncValue<DaftarAnalisaHp>>((ref) {
   final status = ref.watch(swingStatusDasarProvider);
-  return ref
-      .watch(swingSemuaProvider)
-      .whenData(
-        (semua) => susunDaftarAnalisa(
-          semua,
-          status: status.value,
-          galat: status.hasError,
+  final ambang = ref.watch(ambangMendekatiProvider);
+  return ref.watch(swingSemuaProvider).whenData((semua) {
+    final daftar = susunDaftarAnalisa(
+      semua,
+      status: status.value,
+      galat: status.hasError,
+    );
+    if (ambang == ambangBawaan) return daftar;
+    // Harga hanya dibaca bila ambang diubah.
+    return daftar.denganAmbang(ambang, {
+      for (final b in [...daftar.perlu, ...daftar.berjalan])
+        b.analisa.ticker: tutupDari(
+          ref.watch(dataDetailProvider(b.analisa.ticker)).value?.data,
         ),
-      );
+    });
+  });
 });
 
 /// Semua analisa satu saham, terbaru dulu, dengan statusnya (riwayat Rincian).

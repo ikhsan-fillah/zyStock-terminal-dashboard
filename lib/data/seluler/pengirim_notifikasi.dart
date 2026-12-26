@@ -80,7 +80,11 @@ abstract interface class PengirimNotifikasi {
   Future<void> masukUlang();
 
   /// Notifikasi hasil analisa otomatis [kode]. Satu per saham.
-  Future<void> analisa(String kode, {required String judul, required String isi});
+  Future<void> analisa(
+    String kode, {
+    required String judul,
+    required String isi,
+  });
 
   /// Menghapus notifikasi yang masih tampil (keluar akun).
   Future<void> hapusSemua();
@@ -107,7 +111,8 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
       AndroidNotificationChannel(
         'ringkasan_malam',
         'Ringkasan malam',
-        description: 'Satu notifikasi per hari bursa, sekitar 21.45-22.15 WIB.',
+        description:
+            'Satu notifikasi per hari bursa, sesudah jam ringkasan pilihanmu.',
         importance: Importance.defaultImportance,
         // Titik di ikon app dari launcher (Android 8+): jangan dimatikan.
         showBadge: true,
