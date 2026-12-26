@@ -20,6 +20,7 @@ import 'package:zystock/features/seluler/layar_saring.dart';
 import 'package:zystock/features/seluler/panel_saring_ihsg.dart';
 import 'package:zystock/features/seluler/panel_watchlist_ihsg.dart';
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
+import 'package:zystock/features/seluler/lembar_seluler.dart';
 
 import 'pasang_seluler.dart';
 
@@ -265,7 +266,7 @@ void main() {
     expect(find.text(kalimatKondisiJenuh), findsOneWidget);
     expect(find.bySemanticsLabel('Lihat semua 7 saham'), findsOneWidget);
     await _tekan(tester, find.bySemanticsLabel('Apa artinya?'));
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byKey(kunciBadanLembar), findsOneWidget); // LB1
   });
 
   testWidgets('tiga blok berjumlah sama dengan chip; ketuk menyaring', (

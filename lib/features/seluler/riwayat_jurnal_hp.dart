@@ -25,6 +25,7 @@ import 'grafik_jurnal_hp.dart';
 import 'kelompok_jurnal_hp.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
+import 'lembar_seluler.dart';
 
 /// Teks tag status satu baris jurnal.
 String tagBaris(DataJurnal data, BarisJurnal b) {
@@ -322,20 +323,10 @@ class RiwayatJurnalHp extends ConsumerWidget {
 }
 
 /// Lembar saringan status, umur, dan urutan.
-Future<void> bukaLembarSaring(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: WarnaSeluler.permukaan,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(BentukSeluler.radiusHero),
-        ),
-      ),
-      builder: (context) => const _LembarSaring(),
-    );
+Future<void> bukaLembarSaring(BuildContext context) => bukaLembarSeluler<void>(
+  context,
+  builder: (context) => const _LembarSaring(),
+);
 
 class _LembarSaring extends ConsumerWidget {
   const _LembarSaring();
@@ -371,22 +362,24 @@ class _LembarSaring extends ConsumerWidget {
     );
 
     return SingleChildScrollView(
-      // useSafeArea tidak menjaga bagian bawah: bilah navigasi sistem.
-      padding: EdgeInsets.fromLTRB(
-        16,
-        20,
-        16,
-        24 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Saring dan urutkan',
-              style: HurufSeluler.judul(22, berat: FontWeight.w700),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'Saring dan urutkan',
+                    style: HurufSeluler.judul(24, berat: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const TombolTutupLembar(),
+            ],
           ),
           kelompok('Status', [
             for (final st in SaringStatus.values)

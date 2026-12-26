@@ -18,6 +18,7 @@ import 'package:zystock/features/seluler/data_teknikal_hp.dart';
 import 'package:zystock/features/seluler/layar_detail_seluler.dart';
 import 'package:zystock/features/seluler/panel_jenuh_hp.dart';
 import 'package:zystock/features/seluler/pelukis_candle.dart';
+import 'package:zystock/features/seluler/lembar_seluler.dart';
 
 import '../detail/jenuh_bawah/bantu_jenuh.dart';
 import 'pasang_seluler.dart';
@@ -232,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(tanya);
     await tester.pumpAndSettle();
-    final lembar = find.byType(BottomSheet);
+    final lembar = find.byKey(kunciBadanLembar); // LB1
     Finder di(Finder f) => find.descendant(of: lembar, matching: f);
     expect(di(find.text('Jenuh bawah')), findsOneWidget);
     for (final kata in ['Pantau', 'Berbalik', 'Batal', 'Support']) {

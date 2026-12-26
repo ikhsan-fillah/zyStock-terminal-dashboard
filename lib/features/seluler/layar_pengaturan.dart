@@ -30,6 +30,7 @@ import 'keadaan_notifikasi.dart';
 import 'keluar_akun.dart';
 import 'komponen_notifikasi.dart';
 import 'rute_seluler.dart';
+import 'pesan_seluler.dart';
 
 /// Commit yang dibangun: `--dart-define=GIT_COMMIT=...` (R25).
 const String _commit = String.fromEnvironment('GIT_COMMIT');
@@ -105,16 +106,10 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
   }
 
   Future<void> _salinLog() async {
-    final pesan = ScaffoldMessenger.of(context);
+    final pesan = PesanSeluler.dari(context);
     final isi = ref.read(berkasSelulerProvider)?.catatan.baca() ?? '';
     if (isi.isNotEmpty) await Clipboard.setData(ClipboardData(text: isi));
-    pesan.showSnackBar(
-      SnackBar(
-        content: Text(
-          isi.isEmpty ? 'Belum ada galat tercatat.' : 'Log disalin.',
-        ),
-      ),
-    );
+    pesan.tampilkan(isi.isEmpty ? 'Belum ada galat tercatat.' : 'Log disalin.');
   }
 
   @override

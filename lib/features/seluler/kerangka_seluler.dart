@@ -27,6 +27,7 @@ import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
 import 'rute_seluler.dart';
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
+import 'pesan_seluler.dart';
 
 /// Kerangka tiga tab.
 class KerangkaSeluler extends ConsumerStatefulWidget {
@@ -108,8 +109,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
       unawaited(
         ref.read(notifikasiProvider.notifier).aturBisu(tujuan.kode, bisu: true),
       );
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${tujuan.kode} dibisukan.')));
+      PesanSeluler.dari(context).tampilkan('${tujuan.kode} dibisukan.');
     }
     GoRouter.of(context).go(rutRingkasanSeluler);
   }

@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/teks_ringkasan.dart';
-import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -18,21 +17,13 @@ import 'data_detail.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'lembar_intip.dart';
+import 'lembar_seluler.dart';
 
 /// Membuka lembar dengan chip [awal] terpilih. [pembuka] adalah konteks layar
 /// Analisa, dipakai untuk pindah halaman setelah lembar tertutup.
 void bukaLembarAnalisa(BuildContext pembuka, DaftarLembar awal) {
-  showModalBottomSheet<void>(
-    context: pembuka,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: WarnaSeluler.permukaan,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(BentukSeluler.radiusHero),
-      ),
-    ),
+  bukaLembarSeluler<void>(
+    pembuka,
     builder: (_) => LembarAnalisa(awal: awal, pembuka: pembuka),
   );
 }
@@ -76,7 +67,7 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
 
     return ListView(
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,10 +78,7 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text(
-                      _pilihan.label,
-                      style: HurufSeluler.judul(24),
-                    ),
+                    child: Text(_pilihan.label, style: HurufSeluler.judul(24)),
                   ),
                   Text(
                     _keteranganLembar(_pilihan),
@@ -100,12 +88,7 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
               ),
             ),
             const SizedBox(width: 8),
-            TombolBulat(
-              ikon: JenisIkon.silang,
-              label: 'Tutup',
-              latar: WarnaSeluler.permukaan2,
-              onTekan: () => Navigator.of(context).pop(),
-            ),
+            const TombolTutupLembar(),
           ],
         ),
         const SizedBox(height: 12),
@@ -156,10 +139,10 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
 }
 
 String _keteranganLembar(DaftarLembar p) => switch (p) {
-  DaftarLembar.perlu =>
-    'Rencana yang sudah berakhir dan menunggu keputusanmu.',
+  DaftarLembar.perlu => 'Rencana yang sudah berakhir dan menunggu keputusanmu.',
   DaftarLembar.aktif => 'Rencana yang masih berjalan.',
-  DaftarLembar.mendekati => 'Harga 2% atau kurang dari zona entry, SL, atau TP.',
+  DaftarLembar.mendekati =>
+    'Harga 2% atau kurang dari zona entry, SL, atau TP.',
   DaftarLembar.tanpaStatus => 'Analisa yang statusnya belum tercatat.',
 };
 

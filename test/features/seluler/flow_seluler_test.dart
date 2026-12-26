@@ -20,6 +20,7 @@ import 'package:zystock/features/seluler/lembar_broker_hp.dart';
 import 'package:zystock/features/seluler/panel_flow_hp.dart';
 import 'package:zystock/features/utama/data_utama.dart';
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
+import 'package:zystock/features/seluler/lembar_seluler.dart';
 
 import 'pasang_seluler.dart';
 
@@ -272,6 +273,23 @@ void main() {
     );
   });
 
+  testWidgets('lembar broker 360x740 teks 2x: tanpa overflow (LB2)', (
+    tester,
+  ) async {
+    await _detail(tester, overrides: _isi(_penuh));
+    await _bukaLembar(tester);
+    // Halaman dibuka dengan layar tinggi; lembarnya diuji di layar kecil.
+    tester.view.physicalSize = const Size(360, 740);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byKey(kunciBadanLembar)).height,
+      lessThanOrEqualTo(740 * 0.88 + 0.5),
+    );
+  });
+
   testWidgets('lembar: tutup tanpa menerapkan, Asing nonaktif', (tester) async {
     await _detail(tester, overrides: _isi(_penuh));
     await _bukaLembar(tester);
@@ -284,7 +302,7 @@ void main() {
 
     await tester.tap(big);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Tutup'));
+    await tester.tap(find.byType(TombolTutupLembar)); // LB2
     await tester.pumpAndSettle();
     expect(_chip('Big'), findsOneWidget);
   });
