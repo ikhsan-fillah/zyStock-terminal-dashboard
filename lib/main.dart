@@ -6,6 +6,7 @@ import 'data/analisa_b/deteksi_claude.dart';
 import 'data/analisa_b/pengaturan_claude.dart';
 import 'data/chat/letak_chat_tersimpan.dart';
 import 'data/chat/model_chat_tersimpan.dart';
+import 'data/repositories/providers_chat_hp.dart';
 import 'data/repositories/providers_laptop.dart';
 import 'features/chat/pilihan_model.dart';
 import 'features/chat/tampilan/keadaan_tampilan_chat.dart';
@@ -46,6 +47,8 @@ Future<void> main() => jalankanZyStock(
         PengaturanClaude(preferensi),
       ),
       deteksiClaudeNyataProvider.overrideWithValue(DeteksiClaudeLive()),
+      // Chat dari HP yang dijawab laptop (PUTUSAN Ikhsan 25 Des 2026).
+      chatHpRepositoryProvider.overrideWith(chatHpUntukMode),
       // Antrean ke laptop dari HP (PUTUSAN Ikhsan 18 Des 2026).
       permintaanLaptopRepositoryProvider.overrideWith(
         permintaanLaptopUntukMode,

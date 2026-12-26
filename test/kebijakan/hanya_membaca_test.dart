@@ -36,6 +36,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// `lib/data/repositories/permintaan_laptop_repository.dart` boleh `.insert(`
 /// dan `.update(` dan HANYA pada tabel `permintaan_laptop`. `.delete(`,
 /// `.upsert(`, `.rpc(`, tabel lain, dan Edge Function tetap dilarang.
+///
+/// Pengecualian kelima (PUTUSAN Ikhsan 25 Des 2026, CLAUDE.md aturan b; chat
+/// dari HP, CP2): HANYA berkas persis
+/// `lib/data/repositories/chat_hp_repository.dart` boleh `.insert(`,
+/// `.update(`, dan `.delete(` dan HANYA pada `chat_hp` dan `chat_hp_pesan`.
+/// `.upsert(`, `.rpc(`, tabel lain, dan Edge Function tetap dilarang.
 final RegExp _fromKlien = RegExp(r'(?:\b[a-z_]\w*|\))\s*\.from\(');
 
 /// Rantai tulis: `.from(<tabel>) ... .insert|update|upsert|delete(`.
@@ -64,6 +70,11 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
   // Pengecualian sempit antrean ke laptop: jalur berkas persis.
   final laptop = j.endsWith(
     'lib/data/repositories/permintaan_laptop_repository.dart',
+  );
+
+  // Pengecualian sempit chat dari HP: jalur berkas persis.
+  final chatHp = j.endsWith(
+    'lib/data/repositories/chat_hp_repository.dart',
   );
 
   // Buang komentar baris agar contoh di dokumentasi tidak terhitung.
@@ -95,6 +106,11 @@ List<String> temukanPelanggaran(String jalur, String sumber) {
     if (laptop &&
         tabel == "'permintaan_laptop'" &&
         (metode == 'insert' || metode == 'update')) {
+      continue;
+    }
+    if (chatHp &&
+        (tabel == "'chat_hp'" || tabel == "'chat_hp_pesan'") &&
+        metode != 'upsert') {
       continue;
     }
     if (!boleh) {
@@ -327,6 +343,45 @@ await c.functions.invoke('analisa-swing', body: {'id': id});
         'lib/features/seluler/permintaan_laptop_repository.dart',
       ]) {
         expect(temukanPelanggaran(jalur, s), isNotEmpty, reason: jalur);
+      }
+    });
+  });
+
+  group('pengecualian chat dari HP (chat_hp, chat_hp_pesan)', () {
+    const berkas = 'lib/data/repositories/chat_hp_repository.dart';
+
+    test('insert, update, delete pada dua tabel chat di berkasnya: lolos', () {
+      for (final s in [
+        "await c.from('chat_hp').insert({'kode': 'BBCA'});",
+        "await c.from('chat_hp').delete().eq('id', i);",
+        "await c.from('chat_hp_pesan').insert({'pertanyaan': 'x'});",
+        "await c.from('chat_hp_pesan').update({'status': 'batal'}).eq('id', i);",
+        "await c.from('chat_hp_pesan').delete().eq('id', i);",
+      ]) {
+        expect(temukanPelanggaran(berkas, s), isEmpty, reason: s);
+      }
+    });
+
+    test('upsert, rpc, tabel lain, dan fungsi edge di berkas itu: ditolak', () {
+      for (final s in [
+        "await c.from('chat_hp').upsert({'a': 1});",
+        "await c.rpc('sapu_chat_hp');",
+        "await c.from('watchlist').insert({'ticker': 'BBCA'});",
+        "await c.from('swing_analisa').delete().eq('id', i);",
+        "await c.functions.invoke('analisa-swing');",
+      ]) {
+        expect(temukanPelanggaran(berkas, s), isNotEmpty, reason: s);
+      }
+    });
+
+    test('berkas lain yang menulis tabel chat tetap tertangkap', () {
+      const s = "await c.from('chat_hp').delete().eq('id', i);";
+      for (final j in [
+        'lib/data/repositories/chat_hp_repository_lain.dart',
+        'lib/features/chat_hp/chat_hp_repository.dart',
+        'lib/data/repositories/chat_hp_repository_contoh.dart',
+      ]) {
+        expect(temukanPelanggaran(j, s), isNotEmpty, reason: j);
       }
     });
   });
