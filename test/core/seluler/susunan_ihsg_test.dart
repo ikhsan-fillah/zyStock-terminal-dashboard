@@ -173,4 +173,17 @@ void main() {
       expect(KartuTabIhsg.values.where((k) => k.terkunci), [KartuTabIhsg.ihsg]);
     });
   });
+
+  test('susunan lama mendapat Rekap dan Kalender sesudah Teknikal (RK1)', () {
+    final s = SusunanIhsg.dariJson(
+      '{"urut":["ihsg","berita","teknikal","watchlist"],"sembunyi":["ml"]}',
+    );
+    final kunci = [for (final k in s.urut) k.kunci];
+    final t = kunci.indexOf('teknikal');
+    expect(kunci.sublist(t + 1, t + 3), ['rekap_ihsg', 'kalender_bursa']);
+    // Urutan pilihan pengguna tidak berubah.
+    expect(kunci.indexOf('berita'), lessThan(t));
+    expect(t, lessThan(kunci.indexOf('watchlist')));
+    expect(kunci, hasLength(12));
+  });
 }

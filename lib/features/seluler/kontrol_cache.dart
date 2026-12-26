@@ -28,6 +28,7 @@ import '../teknikal_saham/data_teknikal_saham.dart'
     show memoTeknikalSahamProvider;
 import 'data_detail.dart';
 import 'data_teknikal_hp.dart';
+import 'panel_rekap_ihsg.dart';
 import 'data_tab_ihsg.dart';
 
 /// Yang perlu diketahui UI tentang cache.
@@ -77,7 +78,10 @@ void bacaUlangKunci(WidgetRef ref, String kunci) {
       // panjang barnya, mengambil dari simpanan yang sama.
       final kode = bagian[1];
       ref.invalidate(barUtamaProvider(kode));
-      if (kode == kodeIhsgYahoo) ref.invalidate(barIhsgProvider);
+      if (kode == kodeIhsgYahoo) {
+        ref.invalidate(barIhsgProvider);
+        ref.invalidate(barRekapIhsgProvider);
+      }
       ref.invalidate(dataDetailProvider(kode));
       ref.invalidate(dataChartProvider(kode));
       for (final s in daftarPasarGlobal) {
@@ -142,6 +146,7 @@ void _buangDataBrokerDanMl(ProviderContainer wadah) {
 /// Data tab IHSG yang tidak lewat cache berkas.
 void _buangDataTabIhsg(ProviderContainer wadah) {
   wadah.invalidate(barIhsgProvider);
+  wadah.invalidate(barRekapIhsgProvider);
   wadah.invalidate(barisGlobalProvider);
   wadah.invalidate(kategoriBrokerProvider);
   wadah.invalidate(ringkasanBrokerBProvider);

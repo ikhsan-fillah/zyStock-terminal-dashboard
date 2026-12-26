@@ -29,6 +29,12 @@ enum KartuTabIhsg {
   /// Teknikal IHSG.
   teknikal('teknikal', 'Teknikal IHSG', 'Stoch RSI, MA, MACD'),
 
+  /// Rekap IHSG: kota malam (RK1).
+  rekapIhsg('rekap_ihsg', 'Rekap IHSG', 'Kota malam, bulan ini dan tahun ini'),
+
+  /// Kalender bursa (RK1).
+  kalenderBursa('kalender_bursa', 'Kalender bursa', 'Naik dan turun per hari'),
+
   /// Status data malam ini.
   statusData('status_data', 'Status data', 'Kesegaran harga, broker, ML'),
 

@@ -132,14 +132,14 @@ void main() {
     tester,
   ) async {
     await _buka(tester, await _simpanan());
-    expect(find.text('10 dari 10 kartu tampil'), findsOneWidget);
+    expect(find.text('12 dari 12 kartu tampil'), findsOneWidget);
     expect(find.text('Selalu tampil'), findsOneWidget);
     // IHSG tidak punya saklar dan tidak punya pegangan; kartu lain punya.
     expect(_saklar(KartuTabIhsg.ihsg), findsNothing);
     expect(_pegangan(KartuTabIhsg.ihsg), findsNothing);
     expect(_saklar(KartuTabIhsg.petaPanas), findsOneWidget);
     expect(_pegangan(KartuTabIhsg.petaPanas), findsOneWidget);
-    expect(find.byType(Switch), findsNWidgets(9));
+    expect(find.byType(Switch), findsNWidgets(11));
   });
 
   testWidgets('saklar menyembunyikan kartu dan tersimpan di HP', (
@@ -149,7 +149,7 @@ void main() {
     final wadah = await _buka(tester, p);
     await tester.tap(_saklar(KartuTabIhsg.ml));
     await tester.pumpAndSettle();
-    expect(find.text('9 dari 10 kartu tampil'), findsOneWidget);
+    expect(find.text('11 dari 12 kartu tampil'), findsOneWidget);
     expect(wadah.read(susunanIhsgProvider).tampilkah(KartuTabIhsg.ml), isFalse);
     expect(p.susunanIhsg.tampilkah(KartuTabIhsg.ml), isFalse);
   });
@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(wadah.read(susunanIhsgProvider).sudahBawaan, isTrue);
     expect(p.susunanIhsg.sudahBawaan, isTrue);
-    expect(find.text('10 dari 10 kartu tampil'), findsOneWidget);
+    expect(find.text('12 dari 12 kartu tampil'), findsOneWidget);
   });
 
   testWidgets('susunan tersimpan dibaca ulang saat app dibuka', (tester) async {
@@ -199,13 +199,13 @@ void main() {
     await p.simpanSusunanIhsg(
       SusunanIhsg.bawaan
           .atur(KartuTabIhsg.petaPanas, tampil: false)
-          .pindah(9, 1),
+          .pindah(11, 1),
     );
     final wadah = await _buka(tester, p);
     final s = wadah.read(susunanIhsgProvider);
     expect(s.urut[1], KartuTabIhsg.berita);
     expect(s.tampilkah(KartuTabIhsg.petaPanas), isFalse);
-    expect(find.text('9 dari 10 kartu tampil'), findsOneWidget);
+    expect(find.text('11 dari 12 kartu tampil'), findsOneWidget);
   });
 
   testWidgets('tanpa penyimpanan tetap jalan selama app hidup', (tester) async {
@@ -214,7 +214,7 @@ void main() {
         .read(susunanIhsgProvider.notifier)
         .atur(KartuTabIhsg.ml, tampil: false);
     await tester.pumpAndSettle();
-    expect(find.text('9 dari 10 kartu tampil'), findsOneWidget);
+    expect(find.text('11 dari 12 kartu tampil'), findsOneWidget);
   });
 
   testWidgets('teks sistem besar: tidak ada overflow', (tester) async {
@@ -233,7 +233,7 @@ void main() {
     test('bawaan: semua bagian, hero dulu, swing dan ML sebaris', () {
       final w = susunKartuTabIhsg(SusunanIhsg.bawaan, hero: hero);
       expect(w.first, same(hero));
-      expect(w, hasLength(9));
+      expect(w, hasLength(11));
       final gabung = w.whereType<BagianSwingMl>().single;
       expect(gabung.swing, isTrue);
       expect(gabung.ml, isTrue);
@@ -242,7 +242,7 @@ void main() {
     test('kartu tersembunyi tidak dibangun', () {
       final s = SusunanIhsg.bawaan.atur(KartuTabIhsg.watchlist, tampil: false);
       expect(tipe(s), isNot(contains(BagianWatchlist)));
-      expect(tipe(s), hasLength(8));
+      expect(tipe(s), hasLength(10));
     });
 
     test('hero tetap paling atas walau semua lain disembunyikan', () {
