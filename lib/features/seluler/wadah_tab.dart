@@ -2,8 +2,9 @@
 /// supaya kartu yang mekar bisa digambar di antara dua cabang.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart' show TickerCanceled;
 import 'package:flutter/services.dart' show PredictiveBackEvent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -159,7 +160,7 @@ class _WadahTabState extends ConsumerState<WadahTab>
     }
     if (gerakPenuh(context, ref)) {
       setState(() => _sedangMundur = true);
-      _jalankan(_dx, 0, kecepatan: kecepatan);
+      unawaited(_jalankan(_dx, 0, kecepatan: kecepatan));
       if (!await _jalankan(_q, 0) || _sesi != sesi) return;
     }
     widget.shell.goBranch(_tabAsal);

@@ -1,6 +1,8 @@
 // G8, SC1 sampai SC6: satu jari mendatar di kartu chart = susur per bar.
 import 'dart:ui' show SemanticsAction;
 
+import 'dart:ui' show SemanticsActionEvent;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,9 +169,12 @@ void main() {
 
     final simpul = tester.getSemantics(find.byType(GrafikCandle));
     expect(simpul.value, nilai(akhir));
-    tester.binding.pipelineOwner.semanticsOwner!.performAction(
-      simpul.id,
-      SemanticsAction.decrease,
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        type: SemanticsAction.decrease,
+        nodeId: simpul.id,
+        viewId: tester.view.viewId,
+      ),
     );
     await tester.pumpAndSettle();
     expect(wadah.read(susurDetailProvider), akhir - 1);
@@ -179,9 +184,12 @@ void main() {
     );
     expect(_harga(tester), formatHarga(data.bar[akhir - 1].close));
 
-    tester.binding.pipelineOwner.semanticsOwner!.performAction(
-      simpul.id,
-      SemanticsAction.increase,
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        type: SemanticsAction.increase,
+        nodeId: simpul.id,
+        viewId: tester.view.viewId,
+      ),
     );
     await tester.pumpAndSettle();
     expect(wadah.read(susurDetailProvider), isNull);

@@ -1,5 +1,6 @@
 // G9: kartu Rekap IHSG (kota malam) dan Kalender bursa, RK1 sampai RK10.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/seluler/rekap_ihsg.dart';
@@ -121,7 +122,7 @@ void main() {
             home: Scaffold(
               body: ListView(
                 controller: gulir,
-                cacheExtent: 4000,
+                scrollCacheExtent: const ScrollCacheExtent.pixels(4000),
                 children: [
                   const SizedBox(height: 1500),
                   IsiRekapIhsg(_data, FreshnessStatus.segar),

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../bersama/saham_terpilih.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/tab_ihsg.dart';
 import '../../core/seluler/teks_ringkasan.dart' show namaStatusPendek;

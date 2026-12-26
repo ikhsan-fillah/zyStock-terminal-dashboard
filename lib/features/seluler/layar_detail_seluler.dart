@@ -934,7 +934,7 @@ class _HargaKepalaState extends ConsumerState<_HargaKepala>
   }
 }
 
-/// SC2. "Tutup <tanggal>" mengikuti bar yang disusuri.
+/// SC2. "Tutup (tanggal)" mengikuti bar yang disusuri.
 class _TanggalKepala extends ConsumerWidget {
   const _TanggalKepala({required this.tanggal, required this.data});
 

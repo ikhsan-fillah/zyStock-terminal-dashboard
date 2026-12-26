@@ -15,6 +15,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../swing/jurnal/data_jurnal.dart';
 import 'aksi_kepala.dart';
+import 'donat_jurnal_hp.dart';
 import 'grafik_jurnal_hp.dart';
 import 'halaman_tab.dart';
 import 'kelompok_jurnal_hp.dart';
@@ -87,6 +88,8 @@ class LayarJurnalHp extends ConsumerWidget {
       ],
       PetakWinRate(r),
       ...bannerJurnalHp(data, r),
+      // DN1 (USULAN): sesudah win rate, sebelum kurva ekuitas.
+      if (!kosong) DonatJurnalHp(r),
       KurvaEkuitasHp(data: data, ringkasan: r),
       DistribusiRHp(data: data),
       PerArahHp(data: data),
