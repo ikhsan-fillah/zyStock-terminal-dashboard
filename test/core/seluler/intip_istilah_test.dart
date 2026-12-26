@@ -103,4 +103,12 @@ void main() {
       expect(Istilah.sahamB.penjelasan, isNot(matches(RegExp(r'\d'))));
     });
   });
+
+  test('jariIntip (IT2): ke sudut terjauh, juga bila titik di luar kartu', () {
+    expect(jariIntip(0, 0, 30, 40), 50);
+    expect(jariIntip(30, 40, 30, 40), 50);
+    expect(jariIntip(0, 40, 30, 40), 50);
+    expect(jariIntip(15, 20, 30, 40), 25);
+    expect(jariIntip(30, -10, 30, 40), closeTo(58.31, 0.01));
+  });
 }

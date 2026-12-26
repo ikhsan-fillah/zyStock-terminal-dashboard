@@ -11,9 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/broker/kategori_broker.dart';
 import '../../core/format/format_angka.dart';
+import '../../core/seluler/gerak.dart';
 import '../../core/seluler/intip.dart';
 import '../../core/status/freshness_status.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
+import '../../ui/tema_seluler/gerak_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -21,54 +23,173 @@ import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_intip.dart';
 import 'data_tab_ihsg.dart';
+import 'gerak_getar.dart';
+import 'lembar_seluler.dart' show SimulasiLangsung;
 import 'grafik_ihsg.dart' show PelukisGaris;
 import 'panel_saring_ihsg.dart' show bukaDetail;
 import 'panel_watchlist_ihsg.dart' show teksSwingKartu;
 import 'mekar_seluler.dart';
 
-/// Membuka Intip untuk [kode]. [sebelumBukaDetail] dipakai pemanggil yang
-/// berada di lembar, untuk menutupnya sebelum Detail dibuka.
+/// Membuka Intip untuk [kode]. [titik] adalah titik sentuh di layar; null
+/// (dibuka pembaca layar) berarti mekar dari tengah kartu.
+/// [sebelumBukaDetail] dipakai pemanggil yang berada di lembar, untuk
+/// menutupnya sebelum Detail dibuka.
 Future<void> tampilkanIntip(
   BuildContext context,
   String kode, {
+  Offset? titik,
   VoidCallback? sebelumBukaDetail,
 }) {
-  return showGeneralDialog<void>(
-    context: context,
-    useRootNavigator: true,
-    barrierDismissible: true,
-    barrierLabel: 'Tutup Intip',
-    barrierColor: WarnaSeluler.tirai,
-    transitionDuration: const Duration(milliseconds: 140),
-    transitionBuilder: (_, animasi, _, anak) =>
-        FadeTransition(opacity: animasi, child: anak),
-    pageBuilder: (dialog, _, _) => SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            BentukSeluler.tepi,
-            96,
-            BentukSeluler.tepi,
-            BentukSeluler.tepi,
-          ),
-          // KM1: "Buka Detail" mekar dari kotak kartu Intip.
-          child: SumberMekar(
-            kode: kode,
-            child: IsiIntip(
-              kode,
-              onBukaDetail: (ref) {
-                // Diukur selagi kartunya masih ada.
-                bukaDetail(context, ref, kode);
-                Navigator.of(dialog).pop();
-                sebelumBukaDetail?.call();
-              },
+  final wadah = ProviderScope.containerOf(context);
+  final penuh =
+      wadah.read(sakelarGerakPenuhProvider) &&
+      !MediaQuery.disableAnimationsOf(context); // GD6
+  wadah.read(getarProvider)(JenisGetar.jadi); // GD5
+  return Navigator.of(context, rootNavigator: true).push(
+    _RuteIntip(
+      pemanggil: context,
+      kode: kode,
+      titik: titik,
+      penuh: penuh,
+      sebelumBukaDetail: sebelumBukaDetail,
+    ),
+  );
+}
+
+/// Kunci bingkai yang memotong kartu Intip menjadi lingkaran (IT2).
+const kunciBingkaiIntip = Key('bingkai-intip');
+
+/// IT2 dan IT4. Lingkaran mekar dari titik sentuh di atas tirai; ditutup
+/// lewat tirai, tombol Tutup, atau tombol kembali.
+class _RuteIntip extends PopupRoute<void> {
+  _RuteIntip({
+    required this.pemanggil,
+    required this.kode,
+    required this.titik,
+    required this.penuh,
+    required this.sebelumBukaDetail,
+  });
+
+  final BuildContext pemanggil;
+  final String kode;
+  final Offset? titik;
+  final bool penuh;
+  final VoidCallback? sebelumBukaDetail;
+
+  final _kotak = GlobalKey();
+
+  /// Ditutup tanpa gerak: Detail sedang mekar dari kartu ini.
+  bool _langsung = false;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String get barrierLabel => 'Tutup Intip';
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 460);
+
+  @override
+  AnimationController createAnimationController() =>
+      AnimationController.unbounded(vsync: navigator!, debugLabel: debugLabel);
+
+  @override
+  Simulation createSimulation({required bool forward}) {
+    final akhir = forward ? 1.0 : 0.0;
+    if (!penuh || _langsung) return SimulasiLangsung(akhir);
+    return PegasSeluler.halaman.createSimulation(
+      start: controller!.value,
+      end: akhir,
+    );
+  }
+
+  // IT2: tirai 0,62 q.
+  @override
+  Widget buildModalBarrier() => AnimatedBuilder(
+    animation: animation!,
+    builder: (context, _) => ModalBarrier(
+      color: WarnaSeluler.tirai.withValues(
+        alpha: 0.62 * jepit(animation!.value, 0, 1),
+      ),
+      semanticsLabel: barrierLabel,
+    ),
+  );
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => SafeArea(
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: SingleChildScrollView(
+        // Ketukan di sekitar kartu sampai ke tirai (IT4).
+        hitTestBehavior: HitTestBehavior.deferToChild,
+        padding: const EdgeInsets.fromLTRB(
+          BentukSeluler.tepi,
+          96,
+          BentukSeluler.tepi,
+          BentukSeluler.tepi,
+        ),
+        child: KeyedSubtree(
+          key: _kotak,
+          child: ClipPath(
+            key: kunciBingkaiIntip,
+            clipper: _KlipIntip(
+              animation,
+              titik,
+              () => _kotak.currentContext?.findRenderObject() as RenderBox?,
+            ),
+            // KM1: "Buka Detail" mekar dari kotak kartu Intip.
+            child: SumberMekar(
+              kode: kode,
+              child: IsiIntip(
+                kode,
+                onBukaDetail: (ref) {
+                  // Diukur selagi kartunya masih ada.
+                  bukaDetail(pemanggil, ref, kode);
+                  _langsung = true;
+                  Navigator.of(context).pop();
+                  sebelumBukaDetail?.call();
+                },
+              ),
             ),
           ),
         ),
       ),
     ),
   );
+}
+
+/// IT2: jari-jari = q x jarak ke sudut terjauh.
+class _KlipIntip extends CustomClipper<Path> {
+  _KlipIntip(this.q, this.titik, this.kotak) : super(reclip: q);
+
+  final Animation<double> q;
+  final Offset? titik;
+  final RenderBox? Function() kotak;
+
+  @override
+  Path getClip(Size size) {
+    // Sudah terbuka: bayangan kartu tidak ikut terpotong.
+    if (q.value >= 1) return Path()..addRect((Offset.zero & size).inflate(100));
+    final t = titik;
+    final pusat = t == null
+        ? size.center(Offset.zero)
+        : kotak()?.globalToLocal(t) ?? size.center(Offset.zero);
+    final jari =
+        jepit(q.value, 0, 1) *
+        jariIntip(pusat.dx, pusat.dy, size.width, size.height);
+    return Path()..addOval(Rect.fromCircle(center: pusat, radius: jari));
+  }
+
+  @override
+  bool shouldReclip(_KlipIntip lama) => lama.q != q || lama.titik != titik;
 }
 
 /// Isi kartu Intip.

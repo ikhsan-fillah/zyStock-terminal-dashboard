@@ -22,6 +22,7 @@ import '../../core/seluler/jenuh_hp.dart';
 import '../../core/seluler/saring.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart';
+import '../../ui/tema_seluler/tahan_intip.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -491,11 +492,14 @@ class _Ketuk extends ConsumerWidget {
     child: MergeSemantics(
       child: Semantics(
         button: true,
-        child: InkWell(
-          key: ValueKey('jenuh-baris-$kode'),
-          onTap: () => bukaDetail(context, ref, kode),
-          onLongPress: () => tampilkanIntip(context, kode),
-          child: child,
+        onLongPress: () => tampilkanIntip(context, kode),
+        child: TahanIntip(
+          onTahan: (t) => tampilkanIntip(context, kode, titik: t),
+          child: InkWell(
+            key: ValueKey('jenuh-baris-$kode'),
+            onTap: () => bukaDetail(context, ref, kode),
+            child: child,
+          ),
         ),
       ),
     ),

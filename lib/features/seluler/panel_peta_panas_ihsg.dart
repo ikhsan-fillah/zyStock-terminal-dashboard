@@ -269,7 +269,7 @@ class GridKotakPeta extends StatelessWidget {
           kotak[i],
           tinggi: tinggiKotakPeta(context),
           onTekan: () => onBuka(kotak[i].kode),
-          onTekanLama: () => tampilkanIntip(context, kotak[i].kode),
+          onTekanLama: (t) => tampilkanIntip(context, kotak[i].kode, titik: t),
         ),
       ),
     );

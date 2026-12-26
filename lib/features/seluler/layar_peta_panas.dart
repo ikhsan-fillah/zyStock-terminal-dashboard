@@ -128,8 +128,8 @@ class _LayarPetaPanasState extends ConsumerState<LayarPetaPanas> {
                         tampil[i],
                         tinggi: tinggiKotakPeta(context),
                         onTekan: () => bukaDetail(context, ref, tampil[i].kode),
-                        onTekanLama: () =>
-                            tampilkanIntip(context, tampil[i].kode),
+                        onTekanLama: (t) =>
+                            tampilkanIntip(context, tampil[i].kode, titik: t),
                       ),
                     ),
                   ),

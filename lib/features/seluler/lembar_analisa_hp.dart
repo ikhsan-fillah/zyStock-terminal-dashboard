@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/teks_ringkasan.dart';
+import '../../ui/tema_seluler/tahan_intip.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -174,60 +175,73 @@ class _BarisLembar extends ConsumerWidget {
       warna: perlu ? WarnaSeluler.dasar : WarnaSeluler.teks2,
     );
     final besar = teksBesar(context);
+    void intip(Offset? titik) {
+      final lembar = Navigator.of(context);
+      tampilkanIntip(
+        pembuka,
+        a.ticker,
+        titik: titik,
+        sebelumBukaDetail: lembar.pop,
+      );
+    }
+
     return MergeSemantics(
       child: Semantics(
         button: true,
         onLongPressHint: 'Intip',
-        child: InkWell(
-          onTap: () {
-            Navigator.of(context).pop();
-            bukaRincian(pembuka, ref, a.ticker);
-          },
-          onLongPress: () {
-            final lembar = Navigator.of(context);
-            tampilkanIntip(pembuka, a.ticker, sebelumBukaDetail: lembar.pop);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text(a.ticker, style: HurufSeluler.judul(20)),
-                          ArahHp(a.arah),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _keterangan,
-                        style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
-                      ),
-                      if (!baris.terbaru)
+        onLongPress: () => intip(null),
+        child: TahanIntip(
+          onTahan: intip,
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).pop();
+              bukaRincian(pembuka, ref, a.ticker);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 10,
+                          children: [
+                            Text(a.ticker, style: HurufSeluler.judul(20)),
+                            ArahHp(a.arah),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
                         Text(
-                          'Analisa lama, bukan yang terbaru.',
+                          _keterangan,
                           style: HurufSeluler.isi(
-                            13,
-                            warna: WarnaSeluler.teks3,
+                            15,
+                            warna: WarnaSeluler.teks2,
                           ),
                         ),
-                      if (besar) ...[const SizedBox(height: 6), tag],
-                    ],
+                        if (!baris.terbaru)
+                          Text(
+                            'Analisa lama, bukan yang terbaru.',
+                            style: HurufSeluler.isi(
+                              13,
+                              warna: WarnaSeluler.teks3,
+                            ),
+                          ),
+                        if (besar) ...[const SizedBox(height: 6), tag],
+                      ],
+                    ),
                   ),
-                ),
-                if (!besar) ...[const SizedBox(width: 10), tag],
-                const SizedBox(width: 8),
-                const IkonSeluler(
-                  JenisIkon.lanjut,
-                  ukuran: 18,
-                  warna: WarnaSeluler.teks3,
-                ),
-              ],
+                  if (!besar) ...[const SizedBox(width: 10), tag],
+                  const SizedBox(width: 8),
+                  const IkonSeluler(
+                    JenisIkon.lanjut,
+                    ukuran: 18,
+                    warna: WarnaSeluler.teks3,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

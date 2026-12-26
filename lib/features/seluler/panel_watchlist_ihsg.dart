@@ -12,6 +12,7 @@ import '../../core/seluler/tab_ihsg.dart';
 import '../../core/seluler/teks_ringkasan.dart' show namaStatusPendek;
 import '../../core/status/freshness_status.dart';
 import '../../core/swing/status_sentuh.dart';
+import '../../ui/tema_seluler/tahan_intip.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -358,7 +359,10 @@ class KartuSahamView extends ConsumerWidget {
           : WarnaSeluler.permukaan,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: buka, onLongPress: intip, child: isiKartu),
+      child: TahanIntip(
+        onTahan: (t) => tampilkanIntip(context, kode, titik: t),
+        child: InkWell(onTap: buka, child: isiKartu),
+      ),
     );
     return SumberMekar(
       kode: kode,

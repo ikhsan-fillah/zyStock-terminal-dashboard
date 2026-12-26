@@ -73,9 +73,11 @@ class TombolTutupLembar extends StatelessWidget {
 }
 
 /// Simulasi yang langsung sampai: versi diam (GD6).
-class _Langsung extends Simulation {
-  _Langsung(this.akhir);
+class SimulasiLangsung extends Simulation {
+  /// Membuat simulasi ke [akhir].
+  SimulasiLangsung(this.akhir);
 
+  /// Nilai tujuan.
   final double akhir;
 
   @override
@@ -131,7 +133,7 @@ class _RuteLembar<T> extends PopupRoute<T> {
   @override
   Simulation createSimulation({required bool forward}) {
     final akhir = forward ? 1.0 : 0.0;
-    if (!penuh) return _Langsung(akhir);
+    if (!penuh) return SimulasiLangsung(akhir);
     return PegasSeluler.lembar.createSimulation(
       start: controller!.value,
       end: akhir,

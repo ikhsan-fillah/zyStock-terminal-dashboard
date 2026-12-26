@@ -14,6 +14,7 @@ import '../../core/pemindai/jenuh_bawah.dart';
 import '../../core/seluler/saring.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
+import '../../ui/tema_seluler/tahan_intip.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -468,53 +469,55 @@ class _BarisSaham extends StatelessWidget {
         excludeSemantics: true,
         onTap: () => onBuka(saham.kode),
         onLongPress: () => tampilkanIntip(context, saham.kode),
-        child: InkWell(
-          onTap: () => onBuka(saham.kode),
-          onLongPress: () => tampilkanIntip(context, saham.kode),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      saham.kode,
-                      style: HurufSeluler.judul(20, warna: tinta),
-                    ),
-                    Text(
-                      harga,
-                      style: HurufSeluler.judul(
-                        20,
-                        berat: FontWeight.w700,
-                        warna: tinta,
+        child: TahanIntip(
+          onTahan: (t) => tampilkanIntip(context, saham.kode, titik: t),
+          child: InkWell(
+            onTap: () => onBuka(saham.kode),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        saham.kode,
+                        style: HurufSeluler.judul(20, warna: tinta),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      keterangan,
-                      style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
-                    ),
-                    TeksPerubahan(
-                      persen: h?.ubahPct,
-                      ukuran: 13,
-                      warna: redup ? WarnaSeluler.teks2 : null,
-                    ),
-                  ],
-                ),
-              ],
+                      Text(
+                        harga,
+                        style: HurufSeluler.judul(
+                          20,
+                          berat: FontWeight.w700,
+                          warna: tinta,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        keterangan,
+                        style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+                      ),
+                      TeksPerubahan(
+                        persen: h?.ubahPct,
+                        ukuran: 13,
+                        warna: redup ? WarnaSeluler.teks2 : null,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
