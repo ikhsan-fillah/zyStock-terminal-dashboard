@@ -62,6 +62,19 @@ int langkahLaptop(PermintaanLaptop p) => switch (p.status) {
   },
 };
 
+/// AL6: langkah permintaan naik tinggi. `menunggu_pilihan` dipakai juga
+/// selama Claude menganalisa, jadi tahapnya yang membedakan.
+int langkahNaik(PermintaanLaptop p) => switch (p.status) {
+  StatusLaptop.antre => 0,
+  StatusLaptop.berjalan => 1,
+  StatusLaptop.menungguPilihan => switch (p.tahap) {
+    TahapLaptop.analisa => 3,
+    TahapLaptop.periksa || TahapLaptop.simpan => 4,
+    TahapLaptop.ambilData || null => 2,
+  },
+  _ => 4,
+};
+
 /// AL5: apakah analisa terakhir [kode] (versi aturannya [versi]) ditandai
 /// "Baru" karena permintaan ke laptop selesai kurang dari sehari lalu.
 /// Antrean laptop tidak mencatat id analisa, jadi yang dipakai versi

@@ -196,14 +196,14 @@ class _PanelState extends ConsumerState<PanelMintaAnalisaHp> {
       if (serverAktif) KartuKemajuanAnalisa(p, key: ValueKey(p.id)),
       ?progresLaptop,
       if (p != null && k != null)
-        _KartuGagal(
+        KartuGagalHp(
           tag: TagPermintaan(p, teks: k.tag),
           judul: k.judul,
           isi: k.isi,
           onUlang: k.bisaUlang ? () => bukaLembarMinta(context, _kode) : null,
         ),
       if (akhirLaptop != null)
-        _KartuGagal(
+        KartuGagalHp(
           tag: TagSeluler(
             labelStatusLaptop(akhirLaptop),
             latar: WarnaSeluler.permukaan2,
@@ -441,45 +441,4 @@ class _Jalur extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Kartu permintaan yang tidak berhasil, di server atau di laptop.
-class _KartuGagal extends StatelessWidget {
-  const _KartuGagal({
-    required this.tag,
-    required this.judul,
-    required this.isi,
-    required this.onUlang,
-  });
-
-  final Widget tag;
-  final String? judul;
-  final String isi;
-  final VoidCallback? onUlang;
-
-  @override
-  Widget build(BuildContext context) => KartuSeluler(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        tag,
-        const SizedBox(height: 10),
-        if (judul case final j?) ...[
-          Text(j, style: HurufSeluler.judul(20)),
-          const SizedBox(height: 8),
-        ],
-        Text(isi, style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2)),
-        if (onUlang != null) ...[
-          const SizedBox(height: 12),
-          TombolPil(
-            label: 'Coba lagi',
-            latar: WarnaSeluler.permukaan2,
-            teks: WarnaSeluler.teks,
-            lebarPenuh: true,
-            onTekan: onUlang,
-          ),
-        ],
-      ],
-    ),
-  );
 }

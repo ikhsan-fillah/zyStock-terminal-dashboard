@@ -34,6 +34,24 @@ void main() {
     expect(langkahLaptop(_p(StatusLaptop.selesai)), 4);
   });
 
+  test('langkah naik tinggi mengikuti tabel AL6', () {
+    for (final (status, tahap, n) in [
+      (StatusLaptop.antre, null, 0),
+      (StatusLaptop.berjalan, TahapLaptop.analisa, 1),
+      (StatusLaptop.menungguPilihan, null, 2),
+      (StatusLaptop.menungguPilihan, TahapLaptop.ambilData, 2),
+      (StatusLaptop.menungguPilihan, TahapLaptop.analisa, 3),
+      (StatusLaptop.menungguPilihan, TahapLaptop.periksa, 4),
+      (StatusLaptop.menungguPilihan, TahapLaptop.simpan, 4),
+    ]) {
+      expect(
+        langkahNaik(_p(status, tahap: tahap)),
+        n,
+        reason: '$status $tahap',
+      );
+    }
+  });
+
   test('"Baru": permintaan selesai kurang dari sehari, analisa versi B', () {
     final kini = DateTime.utc(2026, 12, 25, 12);
     bool baru(
