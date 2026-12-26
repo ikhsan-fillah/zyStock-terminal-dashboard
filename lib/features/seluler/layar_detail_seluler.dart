@@ -749,7 +749,7 @@ class KepalaSaham extends StatelessWidget {
   }
 }
 
-/// Strip analisa swing (kunyit); ketuk membuka Rincian.
+/// Kartu analisa swing yang netral (TT5); ketuk membuka Rincian.
 class StripSwing extends ConsumerWidget {
   /// Membuat strip.
   const StripSwing({
@@ -786,75 +786,100 @@ class StripSwing extends ConsumerWidget {
       _ => teksKosong,
     };
     final ikon = ikonArah(a.arah);
+    final perlu = pantau.perluKeputusan;
     return MergeSemantics(
       child: Semantics(
         button: true,
         child: Material(
-          color: WarnaSeluler.kunyit,
+          color: WarnaSeluler.permukaan,
           borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => bukaRincian(context, ref, a.ticker),
             child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+              padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Analisa swing, ${a.tanggal.day} '
-                          '${namaBulanSingkat(a.tanggal.month)}',
-                          style: HurufSeluler.isi(
-                            15,
-                            berat: FontWeight.w700,
-                            warna: WarnaSeluler.dasar,
-                          ),
-                        ),
-                        if (baru)
-                          const TagSeluler(
-                            'Baru',
-                            latar: WarnaSeluler.dasar,
-                            warna: WarnaSeluler.kunyit,
-                          ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        if (ikon != null) ...[
-                          IkonSeluler(
-                            ikon,
-                            ukuran: 24,
-                            tebal: 2.8,
-                            warna: WarnaSeluler.dasar,
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        Expanded(
-                          child: Text(
-                            judul,
-                            style: HurufSeluler.judul(
-                              24,
-                              warna: WarnaSeluler.dasar,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              'Analisa swing, ${a.tanggal.day} '
+                              '${namaBulanSingkat(a.tanggal.month)}',
+                              style: HurufSeluler.isi(
+                                15,
+                                berat: FontWeight.w700,
+                              ),
                             ),
-                          ),
+                            if (baru)
+                              const TagSeluler(
+                                'Baru',
+                                latar: WarnaSeluler.lavender,
+                                warna: WarnaSeluler.dasar,
+                              ),
+                            // TT4: kunyit hanya bila perlu keputusan.
+                            if (perlu)
+                              const TagSeluler(
+                                'Perlu keputusan',
+                                latar: WarnaSeluler.kunyit,
+                                warna: WarnaSeluler.dasar,
+                              ),
+                          ],
                         ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            if (ikon != null) ...[
+                              IkonSeluler(
+                                ikon,
+                                ukuran: 24,
+                                tebal: 2.6,
+                                warna: WarnaSeluler.teks,
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            Expanded(
+                              child: Text(judul, style: HurufSeluler.judul(24)),
+                            ),
+                          ],
+                        ),
+                        // Kalimat yang hanya mengulang tagnya tidak ditulis.
+                        if (!(perlu && keterangan == 'Perlu keputusan')) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            keterangan,
+                            style: HurufSeluler.isi(15, berat: FontWeight.w600),
+                          ),
+                        ],
                       ],
                     ),
-                    Text(
-                      keterangan,
-                      style: HurufSeluler.isi(
-                        15,
-                        berat: FontWeight.w600,
-                        warna: WarnaSeluler.dasar,
+                  ),
+                  const SizedBox(width: 14),
+                  const ExcludeSemantics(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: WarnaSeluler.permukaan2,
+                        shape: BoxShape.circle,
+                      ),
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Center(
+                          child: IkonSeluler(
+                            JenisIkon.buka,
+                            ukuran: 22,
+                            warna: WarnaSeluler.lavender,
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

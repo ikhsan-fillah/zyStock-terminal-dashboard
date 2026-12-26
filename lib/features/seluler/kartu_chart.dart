@@ -318,7 +318,7 @@ class KartuChart extends ConsumerWidget {
                   _Legenda(
                     teks:
                         'MA50 ${formatHargaKode(data.kode, ujung(data.ma50))}',
-                    warna: WarnaSeluler.kunyit,
+                    warna: WarnaSeluler.teks, // TT4
                     putus: true,
                   ),
                 if (support != null)

@@ -14,6 +14,7 @@ import '../../core/chart/label_sumbu.dart';
 import '../../core/chart/tata_letak_chart.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/detail_saham.dart';
+import '../../core/seluler/garis_putus.dart';
 import '../../core/seluler/teks_ringkasan.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
@@ -110,19 +111,31 @@ class PelukisCandle extends CustomPainter {
     Paint cat, {
     bool putus = false,
   }) {
-    final jalur = Path();
-    var jalan = false;
+    // Deret dipecah di bar yang nilainya null: garisnya putus, tidak disambung.
+    final ruas = <List<TitikGaris>>[[]];
     for (var i = 0; i < scene.jumlah; i++) {
       final v = nilai[scene.global(i)];
       if (v == null) {
-        jalan = false;
+        ruas.add([]);
         continue;
       }
-      final x = scene.petaX.xTengah(i);
-      jalan ? jalur.lineTo(x, y(v)) : jalur.moveTo(x, y(v));
-      jalan = true;
+      ruas.last.add((x: scene.petaX.xTengah(i), y: y(v)));
     }
-    putus ? _putus(c, jalur, cat) : c.drawPath(jalur, cat);
+    // TT4: pola putus melekat pada data, tidak merayap saat chart digeser.
+    final asalX = scene.global(0) * scene.petaX.slot;
+    for (final titik in ruas) {
+      if (putus) {
+        for (final g in potonganPutus(titik, asalX: asalX)) {
+          c.drawLine(Offset(g.x1, g.y1), Offset(g.x2, g.y2), cat);
+        }
+      } else if (titik.isNotEmpty) {
+        final jalur = Path()..moveTo(titik.first.x, titik.first.y);
+        for (final t in titik.skip(1)) {
+          jalur.lineTo(t.x, t.y);
+        }
+        c.drawPath(jalur, cat);
+      }
+    }
   }
 
   /// Nilai terakhir deret di jendela, null bila belum terhitung.
@@ -228,14 +241,14 @@ class PelukisCandle extends CustomPainter {
         canvas,
         s.data.ma50,
         s.petaHarga.y,
-        _garis(WarnaSeluler.kunyit),
+        _garis(WarnaSeluler.teks), // TT4
         putus: true,
       );
       label(
         _ujung(s.data.ma50),
         'MA50',
         WarnaSeluler.permukaan2,
-        WarnaSeluler.kunyit,
+        WarnaSeluler.teks,
       );
     }
     if (s.konfig.ma20) {
