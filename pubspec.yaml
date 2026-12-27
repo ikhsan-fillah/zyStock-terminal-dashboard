@@ -24,6 +24,8 @@ dependencies:
   pasteboard: 0.6.2
   file_selector: 1.1.0
   motor: 2.0.0
+  # Gambar chat di HP (CG1): Galeri dan Kamera. Tidak menambah izin.
+  image_picker: 1.2.4
 
 dev_dependencies:
   flutter_test:

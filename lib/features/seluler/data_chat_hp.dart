@@ -3,10 +3,13 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/jam.dart';
+import '../../core/chat/uuid.dart';
 import '../../core/chat_hp/model_chat_hp.dart';
 import '../../core/chat_hp/tampilan_chat_hp.dart';
 import '../../data/repositories/chat_hp_repository.dart';
@@ -24,6 +27,55 @@ const Duration selangCobaChatHp = Duration(seconds: 10);
 /// dengan lama tombol "Urungkan".
 const Duration tundaHapusChatHp = Duration(seconds: 5);
 
+/// CG8: berkas di server yang lebih tua dari ini dihapus saat app dibuka.
+const Duration umurGambarTertinggal = Duration(days: 1);
+
+/// Satu pertanyaan bergambar yang sedang diunggah, atau gagal terunggah (CG4).
+class UnggahanChatHp {
+  /// Membuat unggahan.
+  const UnggahanChatHp({
+    required this.kode,
+    required this.pertanyaan,
+    required this.png,
+    required this.sertakanData,
+    this.chatId,
+    this.ulangDari,
+    this.gagal = false,
+  });
+
+  /// Subjek chat.
+  final String kode;
+
+  /// Chat tujuan, atau null untuk chat baru.
+  final String? chatId;
+
+  /// Pertanyaannya.
+  final String pertanyaan;
+
+  /// Gambar hasil olahan.
+  final Uint8List png;
+
+  /// Data saham ikut dikirim.
+  final bool sertakanData;
+
+  /// Baris lama yang digantikan ("Kirim ulang"), dihapus sesudah yang baru.
+  final PesanChatHp? ulangDari;
+
+  /// Unggahannya gagal.
+  final bool gagal;
+
+  /// Salinan dengan [gagal] lain.
+  UnggahanChatHp dengan({required bool gagal}) => UnggahanChatHp(
+    kode: kode,
+    chatId: chatId,
+    pertanyaan: pertanyaan,
+    png: png,
+    sertakanData: sertakanData,
+    ulangDari: ulangDari,
+    gagal: gagal,
+  );
+}
+
 /// Semua yang dibutuhkan layar chat dan tombol Tanya.
 class KeadaanChatHp {
   /// Membuat keadaan.
@@ -34,7 +86,11 @@ class KeadaanChatHp {
     this.offline = false,
     this.mengirim = false,
     this.dibaca,
+    this.unggahan,
   });
+
+  /// Gambar yang sedang atau gagal diunggah.
+  final UnggahanChatHp? unggahan;
 
   /// Chat milik sendiri menurut server, kegiatan terbaru dulu.
   final List<ChatHp> semua;
@@ -86,6 +142,7 @@ class KeadaanChatHp {
     bool? offline,
     bool? mengirim,
     String? dibaca,
+    ValueGetter<UnggahanChatHp?>? unggahan,
   }) => KeadaanChatHp(
     semua: semua ?? this.semua,
     disembunyikan: disembunyikan ?? this.disembunyikan,
@@ -93,6 +150,7 @@ class KeadaanChatHp {
     offline: offline ?? this.offline,
     mengirim: mengirim ?? this.mengirim,
     dibaca: dibaca ?? this.dibaca,
+    unggahan: unggahan == null ? this.unggahan : unggahan(),
   );
 }
 
@@ -116,6 +174,12 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
   /// Hapus yang masih bisa diurungkan, per id chat.
   final Map<String, Timer> _hapusTertunda = {};
 
+  /// Menandai unggahan yang berlaku; dinaikkan saat dibatalkan.
+  int _giliranUnggah = 0;
+
+  /// Berkas server yang sudah diminta dihapus pada sesi ini.
+  final Set<String> _sudahDibersihkan = {};
+
   @override
   KeadaanChatHp build() {
     final repo = ref.watch(chatHpRepositoryProvider);
@@ -138,7 +202,9 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
       _hapusTertunda.clear();
     });
     scheduleMicrotask(() {
-      if (ref.mounted) unawaited(baca());
+      if (!ref.mounted) return;
+      unawaited(baca());
+      unawaited(_sapuGambarLama(repo));
     });
     final lama = repo.tersimpan(); // CP14: terbaca walau offline
     return KeadaanChatHp(
@@ -176,6 +242,8 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
       final daftar = await repo.daftar();
       if (!ref.mounted) return;
       state = state.salin(semua: daftar, termuat: true, offline: false);
+      _bersihkanUsai(repo, daftar);
+      _pangkasSalinan(repo, daftar);
     } on GalatChatHp catch (e) {
       if (!ref.mounted) return;
       state = state.salin(offline: e.jenis == JenisGalatChatHp.jaringan);
@@ -184,6 +252,64 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
       state = state.salin(offline: true);
     }
     _jadwalkan();
+  }
+
+  /// CG8: pertanyaan yang tidak akan dijawab tidak butuh berkasnya lagi.
+  void _bersihkanUsai(ChatHpRepository repo, List<ChatHp> daftar) {
+    final usai = [
+      for (final c in daftar)
+        for (final p in c.pesan)
+          if (p.gambar case final nama?)
+            if ((p.status == StatusChatHp.batal ||
+                    p.status == StatusChatHp.gagal ||
+                    p.status == StatusChatHp.kedaluwarsa) &&
+                _sudahDibersihkan.add(nama))
+              nama,
+    ];
+    if (usai.isNotEmpty) unawaited(_buangBerkas(repo, usai));
+  }
+
+  /// CG7: salinan milik chat yang sudah tidak ada dibuang. Tidak dijalankan
+  /// selagi mengirim, karena salinannya sudah ada sebelum barisnya.
+  void _pangkasSalinan(ChatHpRepository repo, List<ChatHp> daftar) {
+    if (state.mengirim) return;
+    unawaited(
+      repo.pangkasSalinanGambar({
+        for (final c in daftar)
+          for (final p in c.pesan) ?p.gambar,
+      }),
+    );
+  }
+
+  /// Gagal menghapus tidak mengganggu pemakai; disapu lagi saat app dibuka.
+  Future<void> _buangBerkas(ChatHpRepository repo, List<String> nama) async {
+    try {
+      await repo.hapusGambar(nama);
+    } on Object {
+      // Lihat komentar di atas.
+    }
+  }
+
+  Future<void> _sapuGambarLama(ChatHpRepository repo) async {
+    final sebelum = ref
+        .read(sumberJamProvider)()
+        .toUtc()
+        .subtract(umurGambarTertinggal);
+    try {
+      final lama = await repo.gambarLama(sebelum);
+      if (lama.isNotEmpty) await repo.hapusGambar(lama);
+    } on Object {
+      // Offline atau belum masuk: dicoba lagi saat app dibuka berikutnya.
+    }
+  }
+
+  /// Server dan salinan di HP untuk [nama] yang barisnya sudah dihapus.
+  Future<void> _buangGambar(ChatHpRepository repo, List<String> nama) async {
+    if (nama.isEmpty) return;
+    for (final n in nama) {
+      await repo.hapusSalinanGambar(n);
+    }
+    await _buangBerkas(repo, nama);
   }
 
   /// CP13: berkala hanya selama ada yang aktif dan app terlihat.
@@ -223,20 +349,90 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
     required String pertanyaan,
     String? chatId,
   }) => _sekaliSaja((repo) async {
-    var id = chatId;
-    if (id == null) {
-      // Chat kosong sisa kiriman yang gagal dipakai lagi.
-      for (final c in state.daftar) {
-        if (c.kode == kode && c.pesan.isEmpty) {
-          id = c.id;
-          break;
-        }
-      }
-      id ??= await repo.buatChat(kode);
-    }
+    final id = await _chatTujuan(repo, kode, chatId);
     await repo.kirim(id, pertanyaan);
     return id;
   });
+
+  Future<String> _chatTujuan(
+    ChatHpRepository repo,
+    String kode,
+    String? chatId,
+  ) async {
+    if (chatId != null) return chatId;
+    // Chat kosong sisa kiriman yang gagal dipakai lagi.
+    for (final c in state.daftar) {
+      if (c.kode == kode && c.pesan.isEmpty) return c.id;
+    }
+    return repo.buatChat(kode);
+  }
+
+  /// CG4: unggah dulu, baru barisnya. Hasil: id chat; null bila gagal
+  /// terunggah (lihat [KeadaanChatHp.unggahan]), dibatalkan, atau masih
+  /// mengirim. Melempar [GalatChatHp] bila server menolak barisnya.
+  Future<String?> kirimGambar(UnggahanChatHp u) async {
+    final repo = _repo;
+    if (repo == null || state.mengirim) return null;
+    final giliran = ++_giliranUnggah;
+    bool berlaku() => ref.mounted && giliran == _giliranUnggah;
+    state = state.salin(mengirim: true, unggahan: () => u.dengan(gagal: false));
+    final nama = '${uuidV4()}.png';
+    var gagal = false;
+    try {
+      try {
+        await repo.unggahGambar(nama, u.png);
+      } on Object {
+        gagal = true;
+        return null;
+      }
+      // Dibatalkan selagi mengunggah: berkasnya tidak dipakai.
+      if (!berlaku()) {
+        await _buangBerkas(repo, [nama]);
+        return null;
+      }
+      try {
+        final id = await _chatTujuan(repo, u.kode, u.chatId);
+        await repo.simpanSalinanGambar(nama, u.png);
+        await repo.kirim(
+          id,
+          u.pertanyaan,
+          gambar: nama,
+          sertakanData: u.sertakanData,
+        );
+        if (u.ulangDari case final lama?) {
+          await repo.hapusPesan(lama.id);
+          await _buangGambar(repo, [?lama.gambar]);
+        }
+        return id;
+      } on Object {
+        await _buangGambar(repo, [nama]);
+        rethrow;
+      }
+    } finally {
+      if (berlaku()) {
+        await _segarkan();
+        if (berlaku()) {
+          state = state.salin(
+            mengirim: false,
+            unggahan: () => gagal ? u.dengan(gagal: true) : null,
+          );
+        }
+      }
+    }
+  }
+
+  /// Membatalkan unggahan yang berjalan; hasilnya isian yang dikembalikan ke
+  /// kotak tulis.
+  UnggahanChatHp? batalUnggah() {
+    final u = state.unggahan;
+    if (u == null) return null;
+    _giliranUnggah++;
+    state = state.salin(mengirim: false, unggahan: () => null);
+    return u;
+  }
+
+  /// Salinan gambar di HP, atau null (CG7).
+  Uint8List? salinanGambar(String nama) => _repo?.salinanGambar(nama);
 
   /// CP16: baris baru dulu, baru yang gagal dihapus.
   Future<String?> kirimUlang(PesanChatHp pesan) => _sekaliSaja((repo) async {
@@ -269,7 +465,13 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
 
   /// Menghapus pertanyaan yang tidak terjawab.
   Future<bool> hapusPesan(String id) => _tulis((repo) async {
+    final gambar = [
+      for (final c in state.semua)
+        for (final p in c.pesan)
+          if (p.id == id) ?p.gambar,
+    ];
     await repo.hapusPesan(id);
+    await _buangGambar(repo, gambar);
     return true;
   });
 
@@ -329,8 +531,14 @@ class ChatHpNotifier extends Notifier<KeadaanChatHp> {
     if (repo == null) return;
     final gagal = <String>[];
     for (final satu in id) {
+      final gambar = [
+        for (final c in state.semua)
+          if (c.id == satu)
+            for (final p in c.pesan) ?p.gambar,
+      ];
       try {
         await repo.hapusChat(satu);
+        await _buangGambar(repo, gambar);
       } on Object {
         gagal.add(satu);
       }

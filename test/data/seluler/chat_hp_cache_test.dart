@@ -1,5 +1,6 @@
 // Simpanan chat di HP (CP27) dan pilihan repositori per mode (CP3).
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +62,25 @@ void main() {
     final lama = repo.tersimpan()!;
     expect(lama.single.kode, 'BBCA');
     expect(lama.single.pesan.single.pertanyaan, 'satu');
+  });
+
+  test('salinan gambar: simpan, pangkas yang tidak dipakai (CG7)', () async {
+    const dipakai = '00000000-0000-4000-8000-000000000001.png';
+    const yatim = '00000000-0000-4000-8000-000000000002.png';
+    const baru = '00000000-0000-4000-8000-000000000003.png';
+    final isi = Uint8List.fromList([1, 2, 3]);
+    for (final n in [dipakai, yatim, baru]) {
+      await repo.simpanSalinanGambar(n, isi);
+    }
+    // Dua yang pertama dianggap lama; `baru` baru saja ditulis.
+    final dulu = DateTime.now().subtract(const Duration(days: 2));
+    for (final f in akar.listSync(recursive: true).whereType<File>()) {
+      if (!f.path.endsWith(baru)) f.setLastModifiedSync(dulu);
+    }
+    await repo.pangkasSalinanGambar({dipakai});
+    expect(repo.salinanGambar(dipakai), isi);
+    expect(repo.salinanGambar(yatim), isNull);
+    expect(repo.salinanGambar(baru), isi);
   });
 
   test('keluar akun membuang simpanan', () async {

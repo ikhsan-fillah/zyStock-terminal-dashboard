@@ -21,18 +21,71 @@ import 'pesan_seluler.dart';
 
 /// Gelembung pertanyaan, rata kanan.
 class GelembungTanyaHp extends StatelessWidget {
-  /// Membuat gelembung.
-  const GelembungTanyaHp(this.teks, {super.key});
+  /// Membuat gelembung. [gambar] salinan lampirannya; [adaGambar] benar walau
+  /// salinannya tidak ada di HP ini (CG7).
+  const GelembungTanyaHp(
+    this.teks, {
+    this.adaGambar = false,
+    this.gambar,
+    super.key,
+  });
 
   /// Pertanyaannya.
   final String teks;
+
+  /// Pertanyaannya bergambar.
+  final bool adaGambar;
+
+  /// Isi gambarnya, atau null.
+  final Uint8List? gambar;
+
+  Widget _lampiran() {
+    final byte = gambar;
+    Widget hilang() => Container(
+      height: 96,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(12),
+      color: WarnaSeluler.dasar,
+      child: Text(
+        'Gambar tidak ada di HP ini',
+        textAlign: TextAlign.center,
+        style: HurufSeluler.isi(
+          13,
+          berat: FontWeight.w600,
+          warna: WarnaSeluler.teks2,
+        ),
+      ),
+    );
+    return Padding(
+      key: const Key('gambar-gelembung'),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(BentukSeluler.radiusDalam),
+        child: byte == null
+            ? hilang()
+            : ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 240),
+                child: Image.memory(
+                  byte,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                  semanticLabel: 'Gambar yang dikirim',
+                  errorBuilder: (_, _, _) => hilang(),
+                ),
+              ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerRight,
     child: Container(
       constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: adaGambar
+          ? const EdgeInsets.fromLTRB(8, 8, 8, 14)
+          : const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: const BoxDecoration(
         color: WarnaSeluler.unguGelap,
         borderRadius: BorderRadius.only(
@@ -42,15 +95,28 @@ class GelembungTanyaHp extends StatelessWidget {
           bottomRight: Radius.circular(6),
         ),
       ),
-      child: Text(
-        teks,
-        style: HurufSeluler.isi(
-          17,
-          berat: FontWeight.w700,
-          warna: WarnaSeluler.teks,
-          tinggi: 1.35,
-        ),
-      ),
+      child: !adaGambar
+          ? _teks()
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _lampiran(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: _teks(),
+                ),
+              ],
+            ),
+    ),
+  );
+
+  Widget _teks() => Text(
+    teks,
+    style: HurufSeluler.isi(
+      17,
+      berat: FontWeight.w700,
+      warna: WarnaSeluler.teks,
+      tinggi: 1.35,
     ),
   );
 }
@@ -432,6 +498,44 @@ const TextStyle _tebal = TextStyle(
   fontVariations: [FontVariation('wght', 800)],
 );
 
+/// CG6: tanda bahwa jawabannya dari membaca gambar.
+class _TagDariGambar extends StatelessWidget {
+  const _TagDariGambar();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: const ShapeDecoration(
+        color: WarnaSeluler.unguIsi,
+        shape: StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const IkonSeluler(
+            JenisIkon.gambar,
+            ukuran: 16,
+            warna: WarnaSeluler.unguTeks,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              'Dari gambar',
+              style: HurufSeluler.isi(
+                13,
+                berat: FontWeight.w700,
+                warna: WarnaSeluler.unguTeks,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Satu butir berangka: angka di kolom 104, nama tebal, sisanya redup.
 class BarisAngkaHp extends StatelessWidget {
   /// Membuat baris.
@@ -538,6 +642,7 @@ class JawabanChatHp extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
+        if (pesan.gambar != null) const _TagDariGambar(),
         if (bagian.isEmpty) Text(teksKosong, style: biasa),
         for (final b in bagian)
           switch (b) {
@@ -609,7 +714,11 @@ class JawabanChatHp extends StatelessWidget {
             spacing: 12,
             children: [
               Text(
-                keteranganJawabanHp(pesan.tanggalAcuan, pesan.perluDicek),
+                keteranganJawabanHp(
+                  pesan.tanggalAcuan,
+                  pesan.perluDicek,
+                  dariGambar: pesan.gambar != null,
+                ),
                 style: HurufSeluler.isi(
                   13,
                   berat: FontWeight.w600,

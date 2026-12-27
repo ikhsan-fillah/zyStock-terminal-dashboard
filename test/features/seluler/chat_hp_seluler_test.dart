@@ -46,11 +46,21 @@ class _Server extends ChatHpRepositoryContoh {
   }
 
   @override
-  Future<String> kirim(String chatId, String pertanyaan) async {
+  Future<String> kirim(
+    String chatId,
+    String pertanyaan, {
+    String? gambar,
+    bool? sertakanData,
+  }) async {
     panggilanKirim++;
     await tahanKirim?.future;
     if (galatKirim case final g?) throw g;
-    return super.kirim(chatId, pertanyaan);
+    return super.kirim(
+      chatId,
+      pertanyaan,
+      gambar: gambar,
+      sertakanData: sertakanData,
+    );
   }
 }
 

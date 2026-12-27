@@ -22,6 +22,22 @@ Map<String, dynamic> _pesan([Map<String, dynamic> ubah = const {}]) => {
 };
 
 void main() {
+  test('kolom gambar dibaca dan disimpan lagi (CG4)', () {
+    final p = PesanChatHp.dariJson({
+      'id': 'p',
+      'chat_id': 'c',
+      'pertanyaan': 'x',
+      'status': 'antre',
+      'dibuat': '2026-12-27T01:00:00+00:00',
+      'gambar': '00000000-0000-4000-8000-000000000001.png',
+      'sertakan_data': false,
+    })!;
+    expect(p.gambar, '00000000-0000-4000-8000-000000000001.png');
+    expect(p.sertakanData, isFalse);
+    expect(p.keJson()['gambar'], p.gambar);
+    expect(p.keJson()['sertakan_data'], isFalse);
+  });
+
   test(
     'perlu_dicek null (tidak dicek) dibedakan dari kosong (ada di data)',
     () {

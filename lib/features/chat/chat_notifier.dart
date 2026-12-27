@@ -173,14 +173,31 @@ class ChatNotifier extends Notifier<KeadaanChat> {
   /// CP8: menjawab pertanyaan dari HP pada [awal] tanpa mengubah chat yang
   /// dibuka di laptop. Null bila sedang menjawab chat lain atau pertanyaannya
   /// tidak sah; selesai sesudah jawabannya tersimpan.
-  Future<void>? jawabDariHp(Chat awal, String pertanyaan) {
+  ///
+  /// [gambar] dari HP (CG5); [sesudahGambarTersimpan] dijalankan setelah
+  /// gambarnya tersimpan di riwayat laptop dan sebelum claude berjalan.
+  Future<void>? jawabDariHp(
+    Chat awal,
+    String pertanyaan, {
+    LampiranKirim? gambar,
+    Future<void> Function()? sesudahGambarTersimpan,
+  }) {
     final tanya = pertanyaan.trim();
     if (!pertanyaanSah(tanya) || state.kodeMenjawab != null) return null;
     final token = _token = TokenBatalClaude();
     _ubah(kodeMenjawab: () => awal.kode, idMenjawab: () => awal.id);
     return _jalan = () async {
       try {
-        await _tanya(awal, tanya, token, null, null, buka: false, dariHp: true);
+        await _tanya(
+          awal,
+          tanya,
+          token,
+          gambar,
+          null,
+          buka: false,
+          dariHp: true,
+          sesudahGambarTersimpan: sesudahGambarTersimpan,
+        );
       } finally {
         _lepas(awal.kode);
       }
@@ -387,6 +404,7 @@ class ChatNotifier extends Notifier<KeadaanChat> {
     PanelChat? panel, {
     required bool buka,
     required bool dariHp,
+    Future<void> Function()? sesudahGambarTersimpan,
   }) async {
     final namaGambar = gambar == null ? null : gambar.nama ?? '${_uuid()}.png';
     final chat = _tambah(
@@ -412,6 +430,8 @@ class ChatNotifier extends Notifier<KeadaanChat> {
         _ubah(galatSimpan: true);
       }
     }
+    await sesudahGambarTersimpan?.call();
+    if (!ref.mounted) return;
     await _jawab(chat, tanya, token, gambar, panel, dariHp: dariHp);
   }
 

@@ -74,6 +74,8 @@ T? _dari<T extends Enum>(List<T> nilai, Object? v, [String Function(T)? nama]) {
 class PesanChatHp {
   /// Membuat pesan.
   const PesanChatHp({
+    this.gambar,
+    this.sertakanData,
     required this.id,
     required this.chatId,
     required this.pertanyaan,
@@ -122,8 +124,18 @@ class PesanChatHp {
       mulai: _waktu(j['mulai']),
       kabar: _waktu(j['kabar']),
       selesai: _waktu(j['selesai']),
+      gambar: _teks(j['gambar']),
+      sertakanData: j['sertakan_data'] is bool
+          ? j['sertakan_data'] as bool
+          : null,
     );
   }
+
+  /// Nama berkas gambar (`<uuid>.png`), atau null bila tanpa gambar.
+  final String? gambar;
+
+  /// Bersama gambar: apakah data saham ikut dikirim. Null tanpa gambar.
+  final bool? sertakanData;
 
   /// Id baris.
   final String id;
@@ -183,6 +195,8 @@ class PesanChatHp {
     'mulai': mulai?.toIso8601String(),
     'kabar': kabar?.toIso8601String(),
     'selesai': selesai?.toIso8601String(),
+    'gambar': gambar,
+    'sertakan_data': sertakanData,
   };
 }
 

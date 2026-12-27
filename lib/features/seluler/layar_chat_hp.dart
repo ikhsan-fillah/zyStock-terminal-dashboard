@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../bersama/jam.dart';
 import '../../bersama/saham_terpilih.dart';
+import '../../core/chat/gambar_chat.dart';
 import '../../core/chat/konstanta_chat.dart' show batasHurufPertanyaan;
 import '../../core/chat/model_chat.dart' show rincianGagalChat;
 import '../../core/chat/perubahan_data.dart' show pertanyaanSah;
@@ -18,6 +20,8 @@ import '../../core/chat_hp/model_chat_hp.dart';
 import '../../core/chat_hp/tampilan_chat_hp.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../data/chat/olah_gambar_chat.dart';
+import '../../data/seluler/sumber_gambar_hp.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -26,6 +30,8 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_chat_hp.dart';
 import 'gerak_getar.dart';
 import 'isi_chat_hp.dart';
+import 'komponen_ihsg.dart' show teksBesar;
+import 'lembar_seluler.dart';
 import 'rute_seluler.dart';
 
 /// Kunci kotak tulis chat.
@@ -63,6 +69,16 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
 
   String? _galat;
 
+  /// Gambar terpasang di kotak tulis (hasil olahan, CG2).
+  Uint8List? _lampiran;
+
+  /// CG3: mati bawaannya.
+  bool _sertakan = false;
+
+  /// Salinan gambar yang sudah dibaca dari HP, supaya tidak dibaca ulang tiap
+  /// menggambar.
+  final Map<String, Uint8List> _salinan = {};
+
   static String _kodeSah(String? kode) =>
       kode != null && (isIndeks(kode) || RegExp(r'^[A-Z]{4}$').hasMatch(kode))
       ? kode
@@ -72,6 +88,85 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
   void initState() {
     super.initState();
     _chat = ref.read(chatHpHpProvider.notifier)..layarDibuka();
+    unawaited(_ambilTertinggal());
+  }
+
+  /// CG1: kamera ditutup sistem, hasilnya diambil saat chat dibuka lagi.
+  Future<void> _ambilTertinggal() async {
+    final byte = await ref.read(pemilihGambarHpProvider).yangTertinggal();
+    if (byte != null && mounted) await _pasang(byte);
+  }
+
+  /// CG2: hanya hasil olahan yang dipakai.
+  Future<void> _pasang(Uint8List byte) async {
+    if (!berkasGambarDidukung(byte)) {
+      setState(() => _galat = pesanBukanGambar);
+      return;
+    }
+    final hasil = await ref.read(pengolahGambarChatProvider)(byte);
+    if (!mounted) return;
+    setState(() {
+      switch (hasil) {
+        case GambarSiap(:final png):
+          _lampiran = png;
+          _sertakan = false;
+          _galat = null;
+        case GambarDitolak(:final pesan):
+          _galat = pesan;
+      }
+    });
+  }
+
+  Future<void> _lampirkan() async {
+    FocusScope.of(context).unfocus();
+    final sumber = await bukaLembarSeluler<SumberGambarHp>(
+      context,
+      builder: (_) => const _LembarSumberGambar(),
+    );
+    if (sumber == null || !mounted) return;
+    final Uint8List? byte;
+    try {
+      byte = await ref.read(pemilihGambarHpProvider).ambil(sumber);
+    } on Object {
+      if (mounted) setState(() => _galat = 'Gambar tidak bisa dibuka.');
+      return;
+    }
+    if (byte != null && mounted) await _pasang(byte);
+  }
+
+  Uint8List? _gambarPesan(String? nama) {
+    if (nama == null) return null;
+    final ada = _salinan[nama];
+    if (ada != null) return ada;
+    final byte = _chat.salinanGambar(nama);
+    if (byte != null) _salinan[nama] = byte;
+    return byte;
+  }
+
+  /// Isian kembali ke kotak tulis (dibatalkan, ditolak, atau "Ubah dulu").
+  void _kembalikan(UnggahanChatHp u) {
+    setState(() {
+      _lampiran = u.png;
+      _sertakan = u.sertakanData;
+    });
+    final teks = u.pertanyaan == pertanyaanBawaanGambar ? '' : u.pertanyaan;
+    _teks.value = TextEditingValue(
+      text: teks,
+      selection: TextSelection.collapsed(offset: teks.length),
+    );
+  }
+
+  Future<void> _kirimGambar(UnggahanChatHp u) async {
+    setState(() => _ikuti = true);
+    final id = await _coba(() => _chat.kirimGambar(u));
+    if (!mounted) return;
+    if (id != null) {
+      ref.read(getarProvider)(JenisGetar.jadi);
+      setState(() => _chatId = id);
+      return;
+    }
+    // Ditolak server (bukan gagal unggah, yang punya kartunya sendiri).
+    if (_galat != null) _kembalikan(u);
   }
 
   @override
@@ -102,7 +197,22 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
   }
 
   Future<void> _kirim(String teks, ChatHp? chat, bool offline) async {
-    final tanya = teks.trim();
+    var tanya = teks.trim();
+    final lampiran = _lampiran;
+    if (lampiran != null) {
+      if (tanya.isEmpty) tanya = pertanyaanBawaanGambar;
+      if (offline || !pertanyaanSah(tanya)) return;
+      final u = UnggahanChatHp(
+        kode: _kode,
+        chatId: chat?.id,
+        pertanyaan: tanya,
+        png: lampiran,
+        sertakanData: _sertakan,
+      );
+      _teks.clear();
+      setState(() => _lampiran = null);
+      return _kirimGambar(u);
+    }
     if (offline || !pertanyaanSah(tanya)) return;
     final id = await _coba(
       () => _chat.kirim(kode: _kode, pertanyaan: tanya, chatId: chat?.id),
@@ -119,13 +229,44 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
 
   Future<void> _kirimUlang(PesanChatHp p) async {
     _ikuti = true;
-    await _coba(() => _chat.kirimUlang(p));
+    final nama = p.gambar;
+    if (nama == null) {
+      await _coba(() => _chat.kirimUlang(p));
+      return;
+    }
+    final png = _gambarPesan(nama);
+    if (png == null) {
+      setState(() => _galat = 'Gambar tidak ada di HP ini. Lampirkan lagi.');
+      return;
+    }
+    await _kirimGambar(
+      UnggahanChatHp(
+        kode: _kode,
+        chatId: p.chatId,
+        pertanyaan: p.pertanyaan,
+        png: png,
+        sertakanData: p.sertakanData ?? false,
+        ulangDari: p,
+      ),
+    );
   }
 
   /// CP15: sebelum ada huruf, pertanyaan kembali ke kotak tulis.
   Future<void> _batalkan(PesanChatHp p) async {
+    final png = _gambarPesan(p.gambar);
     final jadi = await _coba(() => _chat.batalkan(p.id));
     if (!mounted || jadi != true || _teks.text.isNotEmpty) return;
+    if (png != null && _lampiran == null) {
+      _kembalikan(
+        UnggahanChatHp(
+          kode: _kode,
+          pertanyaan: p.pertanyaan,
+          png: png,
+          sertakanData: p.sertakanData ?? false,
+        ),
+      );
+      return;
+    }
     _teks.value = TextEditingValue(
       text: p.pertanyaan,
       selection: TextSelection.collapsed(offset: p.pertanyaan.length),
@@ -267,7 +408,14 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
     bool gerak,
   ) => LayoutBuilder(
     builder: (context, batas) {
-      final kosong = pesan.isEmpty;
+      // Gambar yang sedang diunggah belum punya baris.
+      final u = keadaan.unggahan;
+      final unggahan =
+          u != null &&
+              (u.chatId == null ? u.kode == _kode : u.chatId == chat?.id)
+          ? u
+          : null;
+      final kosong = pesan.isEmpty && unggahan == null;
       // Chat kosong tidak diikutkan ke dasar: judulnya dibaca dulu.
       if (!kosong) _keDasar();
       final offline = keadaan.offline
@@ -301,8 +449,20 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
               children: [
                 if (kosong) _awal(chat, keadaan.offline),
                 for (final p in pesan) ...[
-                  GelembungTanyaHp(p.pertanyaan),
+                  GelembungTanyaHp(
+                    p.pertanyaan,
+                    adaGambar: p.gambar != null,
+                    gambar: _gambarPesan(p.gambar),
+                  ),
                   ?_isi(p, gerak),
+                ],
+                if (unggahan != null) ...[
+                  GelembungTanyaHp(
+                    unggahan.pertanyaan,
+                    adaGambar: true,
+                    gambar: unggahan.png,
+                  ),
+                  _isiUnggahan(unggahan, gerak),
                 ],
                 ?offline,
               ],
@@ -312,6 +472,36 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
       );
     },
   );
+
+  /// CG4: mengunggah, atau gagal.
+  Widget _isiUnggahan(UnggahanChatHp u, bool gerak) => u.gagal
+      ? KartuKeadaanChatHp(
+          judul: 'Gambar gagal terkirim',
+          isi:
+              'Gambar dan pertanyaanmu masih ada di sini. Periksa koneksi, '
+              'lalu kirim ulang.',
+          tombol: [
+            (
+              label: 'Kirim ulang',
+              utama: true,
+              onTekan: () => unawaited(_kirimGambar(u)),
+            ),
+            (
+              label: 'Ubah dulu',
+              utama: false,
+              onTekan: () {
+                final isi = _chat.batalUnggah();
+                if (isi != null) _kembalikan(isi);
+              },
+            ),
+          ],
+        )
+      // Pustakanya tidak memberi kemajuan, jadi tanpa persen.
+      : KemajuanChatHp(
+          keadaan: KeadaanTanyaHp.terkirim,
+          teks: 'Mengunggah gambar',
+          gerak: gerak,
+        );
 
   /// Yang tampil di bawah satu pertanyaan.
   Widget? _isi(PesanChatHp p, bool gerak) {
@@ -539,7 +729,9 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Data penutupan ${formatTanggal(tanggal)}',
+                  _lampiran != null && !_sertakan
+                      ? 'Data app tidak ikut dikirim'
+                      : 'Data penutupan ${formatTanggal(tanggal)}',
                   style: HurufSeluler.isi(
                     13,
                     berat: FontWeight.w600,
@@ -596,9 +788,13 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
     List<PesanChatHp> pesan,
     PesanChatHp? aktif,
   ) {
+    final lampiran = _lampiran;
+    final mengunggah = keadaan.unggahan != null && !keadaan.unggahan!.gagal;
     final petunjuk = keadaan.offline
         ? 'Menunggu koneksi'
-        : (pesan.isEmpty ? 'Tulis pertanyaan' : 'Tanya lagi');
+        : lampiran != null
+        ? 'Tanya soal gambar ini'
+        : (pesan.isEmpty && !mengunggah ? 'Tulis pertanyaan' : 'Tanya lagi');
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(32),
@@ -622,94 +818,315 @@ class _LayarChatState extends ConsumerState<LayarChatHp> {
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
           decoration: BoxDecoration(
             color: WarnaSeluler.permukaan,
             borderRadius: BorderRadius.circular(30),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: TextField(
-                  key: kunciKotakChat,
-                  controller: _teks,
-                  readOnly: keadaan.mengirim,
-                  minLines: 1,
-                  maxLines: 4,
-                  maxLength: batasHurufPertanyaan,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (t) {
-                    if (aktif == null) {
-                      unawaited(_kirim(t, chat, keadaan.offline));
-                    }
-                  },
-                  style: HurufSeluler.isi(
-                    16,
-                    berat: FontWeight.w600,
-                    warna: WarnaSeluler.teks,
-                    tinggi: 1.5,
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    counterText: '',
-                    hintText: petunjuk,
-                    hintMaxLines: 1,
-                    hintStyle: HurufSeluler.isi(
-                      16,
-                      berat: FontWeight.w600,
-                      warna: WarnaSeluler.teks2,
-                      tinggi: 1.5,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (aktif != null)
-                _Bulat(
-                  label: (aktif.jawaban ?? '').isNotEmpty
-                      ? 'Hentikan jawaban'
-                      : 'Batalkan pertanyaan',
-                  latar: WarnaSeluler.permukaan3,
-                  onTekan: () => unawaited(
-                    (aktif.jawaban ?? '').isNotEmpty
-                        ? _coba(() => _chat.hentikan(aktif.id))
-                        : _batalkan(aktif),
-                  ),
-                  anak: Container(
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: WarnaSeluler.teks,
-                      borderRadius: BorderRadius.circular(4),
+              if (lampiran != null) _kartuLampiran(lampiran),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _Bulat(
+                    label: 'Lampirkan gambar',
+                    latar: Colors.transparent,
+                    aktif:
+                        aktif == null && !keadaan.mengirim && !keadaan.offline,
+                    onTekan: () => unawaited(_lampirkan()),
+                    anak: IkonSeluler(
+                      JenisIkon.gambar,
+                      tebal: 2.4,
+                      warna:
+                          aktif == null && !keadaan.mengirim && !keadaan.offline
+                          ? WarnaSeluler.teks
+                          : WarnaSeluler.teks3,
                     ),
                   ),
-                )
-              else
-                ValueListenableBuilder(
-                  valueListenable: _teks,
-                  builder: (context, nilai, _) {
-                    final bisa =
-                        nilai.text.trim().isNotEmpty && !keadaan.offline;
-                    return _Bulat(
-                      label: 'Kirim',
-                      latar: bisa ? WarnaSeluler.ungu : WarnaSeluler.permukaan3,
-                      aktif: bisa,
-                      onTekan: () =>
-                          unawaited(_kirim(_teks.text, chat, keadaan.offline)),
-                      anak: IkonSeluler(
-                        JenisIkon.keAtas,
-                        tebal: 2.4,
-                        warna: bisa ? WarnaSeluler.dasar : WarnaSeluler.teks2,
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: TextField(
+                      key: kunciKotakChat,
+                      controller: _teks,
+                      readOnly: keadaan.mengirim,
+                      minLines: 1,
+                      maxLines: 4,
+                      maxLength: batasHurufPertanyaan,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (t) {
+                        if (aktif == null) {
+                          unawaited(_kirim(t, chat, keadaan.offline));
+                        }
+                      },
+                      style: HurufSeluler.isi(
+                        16,
+                        berat: FontWeight.w600,
+                        warna: WarnaSeluler.teks,
+                        tinggi: 1.5,
                       ),
-                    );
-                  },
-                ),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        counterText: '',
+                        hintText: petunjuk,
+                        hintMaxLines: 1,
+                        hintStyle: HurufSeluler.isi(
+                          16,
+                          berat: FontWeight.w600,
+                          warna: WarnaSeluler.teks2,
+                          tinggi: 1.5,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (mengunggah)
+                    _Bulat(
+                      label: 'Batalkan unggahan',
+                      latar: WarnaSeluler.permukaan3,
+                      onTekan: () {
+                        final u = _chat.batalUnggah();
+                        if (u != null) _kembalikan(u);
+                      },
+                      anak: const _Kotak(),
+                    )
+                  else if (aktif != null)
+                    _Bulat(
+                      label: (aktif.jawaban ?? '').isNotEmpty
+                          ? 'Hentikan jawaban'
+                          : 'Batalkan pertanyaan',
+                      latar: WarnaSeluler.permukaan3,
+                      onTekan: () => unawaited(
+                        (aktif.jawaban ?? '').isNotEmpty
+                            ? _coba(() => _chat.hentikan(aktif.id))
+                            : _batalkan(aktif),
+                      ),
+                      anak: const _Kotak(),
+                    )
+                  else
+                    ValueListenableBuilder(
+                      valueListenable: _teks,
+                      builder: (context, nilai, _) {
+                        final bisa =
+                            (nilai.text.trim().isNotEmpty ||
+                                lampiran != null) &&
+                            !keadaan.offline &&
+                            !keadaan.mengirim;
+                        return _Bulat(
+                          label: 'Kirim',
+                          latar: bisa
+                              ? WarnaSeluler.ungu
+                              : WarnaSeluler.permukaan3,
+                          aktif: bisa,
+                          onTekan: () => unawaited(
+                            _kirim(_teks.text, chat, keadaan.offline),
+                          ),
+                          anak: IkonSeluler(
+                            JenisIkon.keAtas,
+                            tebal: 2.4,
+                            warna: bisa
+                                ? WarnaSeluler.dasar
+                                : WarnaSeluler.teks2,
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Gambar terpasang: peringatan (CG3) dan sakelar data.
+  Widget _kartuLampiran(Uint8List png) {
+    final gambar = ClipRRect(
+      borderRadius: BorderRadius.circular(BentukSeluler.radiusDalam),
+      child: Image.memory(
+        png,
+        width: 104,
+        height: 78,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        semanticLabel: 'Gambar terpasang',
+        errorBuilder: (_, _, _) => const SizedBox(width: 104, height: 78),
+      ),
+    );
+    final peringatan = Text(
+      peringatanKirimGambar,
+      style: HurufSeluler.isi(
+        14,
+        berat: FontWeight.w600,
+        warna: WarnaSeluler.teks,
+      ),
+    );
+    final lepas = TombolBulat(
+      ikon: JenisIkon.silang,
+      label: 'Lepas gambar',
+      latar: Colors.transparent,
+      onTekan: () => setState(() => _lampiran = null),
+    );
+    final sertakan =
+        'Sertakan data '
+        '${_kode == kodeChatUmum ? 'app' : labelKodeChat(_kode)}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 2, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (teksBesar(context)) ...[
+            Row(children: [gambar, const Spacer(), lepas]),
+            const SizedBox(height: 8),
+            peringatan,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                gambar,
+                const SizedBox(width: 12),
+                Expanded(child: peringatan),
+                lepas,
+              ],
+            ),
+          MergeSemantics(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    sertakan,
+                    style: HurufSeluler.isi(
+                      15,
+                      berat: FontWeight.w700,
+                      warna: WarnaSeluler.teks,
+                    ),
+                  ),
+                ),
+                Switch(
+                  value: _sertakan,
+                  activeTrackColor: WarnaSeluler.ungu,
+                  activeThumbColor: WarnaSeluler.dasar,
+                  inactiveThumbColor: WarnaSeluler.teks2,
+                  inactiveTrackColor: WarnaSeluler.permukaan3,
+                  onChanged: (v) => setState(() => _sertakan = v),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kotak "henti" di tombol bulat.
+class _Kotak extends StatelessWidget {
+  const _Kotak();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 16,
+    height: 16,
+    decoration: BoxDecoration(
+      color: WarnaSeluler.teks,
+      borderRadius: BorderRadius.circular(4),
+    ),
+  );
+}
+
+/// CG1: pilih Galeri atau Kamera.
+class _LembarSumberGambar extends StatelessWidget {
+  const _LembarSumberGambar();
+
+  Widget _petak(
+    BuildContext context,
+    SumberGambarHp sumber,
+    JenisIkon ikon,
+    String nama,
+  ) => Semantics(
+    container: true,
+    button: true,
+    child: Material(
+      color: WarnaSeluler.permukaan2,
+      borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).pop(sumber),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IkonSeluler(ikon, tebal: 2.4, warna: WarnaSeluler.unguTerang),
+              const SizedBox(height: 22),
+              Text(
+                nama,
+                style: HurufSeluler.isi(
+                  16,
+                  berat: FontWeight.w800,
+                  warna: WarnaSeluler.teks,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final galeri = _petak(
+      context,
+      SumberGambarHp.galeri,
+      JenisIkon.gambar,
+      'Galeri',
+    );
+    final kamera = _petak(
+      context,
+      SumberGambarHp.kamera,
+      JenisIkon.kamera,
+      'Kamera',
+    );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'Lampirkan gambar',
+              style: HurufSeluler.judul(24, warna: WarnaSeluler.teks),
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (teksBesar(context)) ...[
+            galeri,
+            const SizedBox(height: 10),
+            kamera,
+          ] else
+            Row(
+              children: [
+                Expanded(child: galeri),
+                const SizedBox(width: 10),
+                Expanded(child: kamera),
+              ],
+            ),
+          const SizedBox(height: 14),
+          Text(
+            'Satu gambar per pesan, PNG atau JPG. Salinannya di server '
+            'dihapus setelah laptop mengambilnya.',
+            style: HurufSeluler.isi(14, warna: WarnaSeluler.teks2),
+          ),
+        ],
       ),
     );
   }

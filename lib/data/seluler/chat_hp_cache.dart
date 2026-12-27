@@ -4,6 +4,7 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../../core/chat_hp/model_chat_hp.dart';
 import '../../core/swing/analisa_b/penyebab_gagal.dart';
@@ -80,8 +81,61 @@ class ChatHpRepositoryCache implements ChatHpRepository {
   Future<String> buatChat(String kode) => asal.buatChat(kode);
 
   @override
-  Future<String> kirim(String chatId, String pertanyaan) =>
-      asal.kirim(chatId, pertanyaan);
+  Future<String> kirim(
+    String chatId,
+    String pertanyaan, {
+    String? gambar,
+    bool? sertakanData,
+  }) => asal.kirim(
+    chatId,
+    pertanyaan,
+    gambar: gambar,
+    sertakanData: sertakanData,
+  );
+
+  @override
+  Future<void> unggahGambar(String nama, Uint8List png) =>
+      asal.unggahGambar(nama, png);
+
+  @override
+  Future<Uint8List> unduhGambar(String nama) => asal.unduhGambar(nama);
+
+  @override
+  Future<void> hapusGambar(List<String> nama) => asal.hapusGambar(nama);
+
+  @override
+  Future<List<String>> gambarLama(DateTime sebelum) => asal.gambarLama(sebelum);
+
+  // CG7: salinan ada di folder cache akun, jadi ikut terhapus saat keluar.
+  @override
+  Uint8List? salinanGambar(String nama) {
+    final akun = lapisan.pemilik();
+    return akun == null ? null : lapisan.cache.bacaByte(akun, nama);
+  }
+
+  @override
+  Future<void> simpanSalinanGambar(String nama, Uint8List png) async {
+    final akun = lapisan.pemilik();
+    if (akun != null) lapisan.cache.tulisByte(akun, nama, png);
+  }
+
+  @override
+  Future<void> hapusSalinanGambar(String nama) async {
+    final akun = lapisan.pemilik();
+    if (akun != null) lapisan.cache.hapusByte(akun, nama);
+  }
+
+  // Salinan yang baru ditulis dibiarkan: barisnya mungkin belum terbaca.
+  @override
+  Future<void> pangkasSalinanGambar(Set<String> dipakai) async {
+    final akun = lapisan.pemilik();
+    if (akun == null) return;
+    lapisan.cache.pangkasByte(
+      akun,
+      dipakai,
+      sebelum: DateTime.now().subtract(const Duration(hours: 1)),
+    );
+  }
 
   @override
   Future<bool> batalkan(String id) => asal.batalkan(id);

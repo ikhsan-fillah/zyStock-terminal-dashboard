@@ -1,5 +1,6 @@
 // Pekerja chat dari HP di desktop (CP5 sampai CP12). Isi di sini karangan.
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -545,5 +546,66 @@ void main() {
       await jalan;
       expect(r.wadah.read(chatHpBerjalanProvider), isFalse);
     });
+  });
+
+  group('gambar (CG5, CG6)', () {
+    const nama = '00000000-0000-4000-8000-0000000000aa.png';
+    final png = Uint8List.fromList([
+      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, //
+    ]);
+
+    Future<({String chat, String pesan})> tanyaGambar(
+      _Rakitan r, {
+      Uint8List? isi,
+    }) async {
+      if (isi != null) await r.server.unggahGambar(nama, isi);
+      final chat = await r.server.buatChat('BBCA');
+      final pesan = await r.server.kirim(
+        chat,
+        'gimana chart ini?',
+        gambar: nama,
+        sertakanData: false,
+      );
+      return (chat: chat, pesan: pesan);
+    }
+
+    test(
+      'diunduh, disimpan di riwayat, dihapus dari bucket, baru claude',
+      () async {
+        final r = _Rakitan();
+        final t = await tanyaGambar(r, isi: png);
+        final jalan = await r.mulai();
+        // Claude sudah berjalan: bucket harus sudah kosong.
+        expect(r.server.bucket, isEmpty);
+        expect(r.penjalan.permintaan.single.gambarPng, png);
+        expect(await r.riwayat.bacaGambar(nama), png);
+        await r.penjalan.kirim(
+          const ChatSelesai('Garis bawah 1.230.', idSesi: 's'),
+        );
+        await jalan;
+        final baris = await r.baris(t.chat);
+        expect(baris.status, StatusChatHp.selesai);
+        expect(baris.perluDicek, isNull);
+        final chat = (await r.riwayat.baca(t.chat))!;
+        expect(chat.pesan.first.gambar, nama);
+        expect(chat.pesan.first.denganData, isFalse);
+      },
+    );
+
+    for (final (kasus, isi) in [
+      ('berkas tidak ada di bucket', null),
+      ('isinya bukan gambar', Uint8List.fromList([1, 2, 3])),
+    ]) {
+      test('$kasus: gagal, claude tidak jalan', () async {
+        final r = _Rakitan();
+        final t = await tanyaGambar(r, isi: isi);
+        await (await r.mulai());
+        final baris = await r.baris(t.chat);
+        expect(baris.status, StatusChatHp.gagal);
+        expect(baris.alasan, 'gambar tidak terbaca di laptop');
+        expect(r.penjalan.permintaan, isEmpty);
+        expect(r.server.bucket, isEmpty);
+      });
+    }
   });
 }

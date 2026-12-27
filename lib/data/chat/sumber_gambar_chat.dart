@@ -9,7 +9,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pasteboard/pasteboard.dart';
 
-import 'olah_gambar_chat.dart';
+export 'olah_gambar_chat.dart' show pengolahGambarChatProvider;
 
 /// Port; tes menimpanya.
 abstract class SumberGambarChat {
@@ -56,7 +56,3 @@ class SumberGambarChatLive implements SumberGambarChat {
 final sumberGambarChatProvider = Provider<SumberGambarChat>(
   (_) => const SumberGambarChatLive(),
 );
-
-/// Pengolah gambar; tes widget menimpanya.
-final pengolahGambarChatProvider =
-    Provider<Future<HasilGambar> Function(Uint8List)>((_) => olahGambarChat);

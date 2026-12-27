@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/auth_provider.dart';
+import '../../core/chat/gambar_chat.dart';
 import '../../core/chat/model_chat.dart';
 import '../../core/chat_hp/model_chat_hp.dart';
 import '../../core/swing/analisa_b/penyebab_gagal.dart';
@@ -173,7 +174,50 @@ class PekerjaChatHp {
         : kosong.dengan(pesan: pesan, diubah: pesan.last.waktu);
   }
 
+  /// CG5: gambar dari HP, atau null bila tidak bisa diunduh atau bukan gambar.
+  Future<LampiranKirim?> _unduhGambar(
+    ChatHpRepository repo,
+    PesanChatHp p,
+  ) async {
+    final nama = p.gambar!;
+    try {
+      final byte = await repo.unduhGambar(nama);
+      if (!berkasGambarDidukung(byte)) return null;
+      return LampiranKirim(
+        png: byte,
+        sertakanData: p.sertakanData ?? false,
+        nama: nama,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Bucket hanya tempat singgah. Gagal menghapus tidak menahan jawaban: HP
+  /// menghapus sisanya sendiri (CG8).
+  Future<void> _hapusSinggahan(ChatHpRepository repo, String nama) async {
+    try {
+      await repo.hapusGambar([nama]);
+    } on Object {
+      // Lihat komentar di atas.
+    }
+  }
+
   Future<void> _jawab(ChatHpRepository repo, PesanChatHp p, Chat chat) async {
+    LampiranKirim? gambar;
+    if (p.gambar case final nama?) {
+      gambar = await _unduhGambar(repo, p);
+      if (!_ref.mounted) return;
+      if (gambar == null) {
+        await _hapusSinggahan(repo, nama);
+        return _tutup(
+          repo,
+          p.id,
+          StatusChatHp.gagal,
+          alasan: 'gambar tidak terbaca di laptop',
+        );
+      }
+    }
     // Saklar bisa dimatikan, atau pengguna laptop mengirim, tepat saat diambil.
     if (!_boleh) {
       return _tutup(
@@ -185,7 +229,14 @@ class PekerjaChatHp {
     }
     final jalan = _ref
         .read(chatProvider.notifier)
-        .jawabDariHp(chat, p.pertanyaan);
+        .jawabDariHp(
+          chat,
+          p.pertanyaan,
+          gambar: gambar,
+          sesudahGambarTersimpan: gambar == null
+              ? null
+              : () => _hapusSinggahan(repo, gambar!.nama!),
+        );
     if (jalan == null) {
       return _tutup(
         repo,

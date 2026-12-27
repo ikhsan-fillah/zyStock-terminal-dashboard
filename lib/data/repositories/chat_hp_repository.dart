@@ -1,15 +1,27 @@
 /// Chat dari HP (`sql/026` di repo ML): HP menambah pertanyaan, app desktop yang
 /// terbuka mengambil dan menulis jawabannya. Satu-satunya berkas yang boleh
 /// insert, update, dan delete pada `chat_hp` dan `chat_hp_pesan` (CP2;
-/// pengecualian aturan b di CLAUDE.md).
+/// pengecualian aturan b di CLAUDE.md). Juga satu-satunya yang boleh memakai
+/// `.storage`, dan hanya bucket [bucketGambarChatHp] (CG9, `sql/027`).
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/chat_hp/model_chat_hp.dart';
 import '../../core/swing/analisa_b/penyebab_gagal.dart';
+
+/// Bucket privat tempat singgah gambar chat (`sql/027`).
+const String bucketGambarChatHp = 'chat-hp-gambar';
+
+final RegExp _namaGambar = RegExp(
+  r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.png$',
+);
+
+/// Apakah [nama] berbentuk `<uuid>.png`, satu-satunya yang diterima server.
+bool namaGambarChatHpSah(String nama) => _namaGambar.hasMatch(nama);
 
 /// Akses chat dari HP. Semua metode melempar [GalatChatHp].
 abstract interface class ChatHpRepository {
@@ -28,8 +40,39 @@ abstract interface class ChatHpRepository {
   /// HP: membuat chat untuk [kode]; hasilnya id.
   Future<String> buatChat(String kode);
 
-  /// HP: mengantrekan pertanyaan; hasilnya id.
-  Future<String> kirim(String chatId, String pertanyaan);
+  /// HP: mengantrekan pertanyaan; hasilnya id. [gambar] adalah nama berkas
+  /// yang SUDAH diunggah (CG4).
+  Future<String> kirim(
+    String chatId,
+    String pertanyaan, {
+    String? gambar,
+    bool? sertakanData,
+  });
+
+  /// HP: mengunggah [png] sebagai berkas [nama] di folder milik sendiri.
+  Future<void> unggahGambar(String nama, Uint8List png);
+
+  /// Laptop: isi berkas [nama] dari folder milik sendiri (CG5).
+  Future<Uint8List> unduhGambar(String nama);
+
+  /// Menghapus berkas milik sendiri di server (CG5, CG8).
+  Future<void> hapusGambar(List<String> nama);
+
+  /// Berkas milik sendiri di server yang dibuat sebelum [sebelum] (CG8).
+  Future<List<String>> gambarLama(DateTime sebelum);
+
+  /// Salinan gambar [nama] di perangkat ini, atau null (CG7).
+  Uint8List? salinanGambar(String nama);
+
+  /// Menyimpan salinan di perangkat ini (CG7).
+  Future<void> simpanSalinanGambar(String nama, Uint8List png);
+
+  /// Menghapus salinan di perangkat ini.
+  Future<void> hapusSalinanGambar(String nama);
+
+  /// Membuang salinan yang tidak ada di [dipakai]: chatnya sudah terhapus
+  /// otomatis setelah 30 hari (CG7).
+  Future<void> pangkasSalinanGambar(Set<String> dipakai);
 
   /// HP: membatalkan pertanyaan yang belum berakhir. False bila sudah berakhir.
   Future<bool> batalkan(String id);
@@ -76,7 +119,7 @@ abstract interface class ChatHpRepository {
 
 const String _kolomPesan =
     'id,chat_id,pertanyaan,status,tahap,jawaban,tanggal_acuan,perlu_dicek,'
-    'penyebab,alasan,dibuat,mulai,kabar,selesai';
+    'penyebab,alasan,dibuat,mulai,kabar,selesai,gambar,sertakan_data';
 
 const String _kolomChat = 'id,kode,dibuat,chat_hp_pesan($_kolomPesan)';
 
@@ -89,10 +132,25 @@ class ChatHpRepositoryLive implements ChatHpRepository {
 
   static const Duration _batasWaktu = Duration(seconds: 30);
 
+  /// Berkas sampai 4 MB di jaringan seluler butuh lebih lama.
+  static const Duration _batasWaktuBerkas = Duration(seconds: 90);
+
   /// Menyatukan semua kegagalan menjadi [GalatChatHp].
-  static Future<T> _jaga<T>(Future<T> Function() aksi) async {
+  static Future<T> _jaga<T>(
+    Future<T> Function() aksi, {
+    Duration batas = _batasWaktu,
+  }) async {
     try {
-      return await aksi().timeout(_batasWaktu);
+      return await aksi().timeout(batas);
+    } on GalatChatHp {
+      rethrow;
+    } on StorageException catch (e) {
+      throw GalatChatHp(switch (e.statusCode) {
+        // Tanpa kode HTTP: permintaannya tidak sampai.
+        null => JenisGalatChatHp.jaringan,
+        '401' => JenisGalatChatHp.sesiHabis,
+        _ => JenisGalatChatHp.ditolak,
+      });
     } on PostgrestException catch (e) {
       throw GalatChatHp(switch (e.code) {
         '42P01' || 'PGRST205' => JenisGalatChatHp.belumAktif,
@@ -152,16 +210,94 @@ class ChatHpRepositoryLive implements ChatHpRepository {
   }
 
   @override
-  Future<String> kirim(String chatId, String pertanyaan) async {
+  Future<String> kirim(
+    String chatId,
+    String pertanyaan, {
+    String? gambar,
+    bool? sertakanData,
+  }) async {
     final baris = await _jaga(
       () => _klien
           .from('chat_hp_pesan')
-          .insert({'chat_id': chatId, 'pertanyaan': pertanyaan.trim()})
+          .insert({
+            'chat_id': chatId,
+            'pertanyaan': pertanyaan.trim(),
+            'gambar': ?gambar,
+            'sertakan_data': ?(gambar == null ? null : sertakanData ?? false),
+          })
           .select('id')
           .single(),
     );
     return baris['id'] as String;
   }
+
+  /// Jalur berkas di bucket: `<user_id>/<uuid>.png`.
+  String _jalur(String nama) {
+    final id = _klien.auth.currentUser?.id;
+    if (id == null) throw const GalatChatHp(JenisGalatChatHp.sesiHabis);
+    if (!namaGambarChatHpSah(nama)) {
+      throw const GalatChatHp(JenisGalatChatHp.ditolak);
+    }
+    return '$id/$nama';
+  }
+
+  @override
+  Future<void> unggahGambar(String nama, Uint8List png) => _jaga(
+    () => _klien.storage
+        .from(bucketGambarChatHp)
+        .uploadBinary(
+          _jalur(nama),
+          png,
+          // Tanpa upsert: bucket tidak punya izin mengubah.
+          fileOptions: const FileOptions(contentType: 'image/png'),
+        ),
+    batas: _batasWaktuBerkas,
+  );
+
+  @override
+  Future<Uint8List> unduhGambar(String nama) => _jaga(
+    () => _klien.storage.from(bucketGambarChatHp).download(_jalur(nama)),
+    batas: _batasWaktuBerkas,
+  );
+
+  @override
+  Future<void> hapusGambar(List<String> nama) async {
+    final sah = nama.where(namaGambarChatHpSah).toList();
+    if (sah.isEmpty) return;
+    await _jaga(
+      () => _klien.storage.from(bucketGambarChatHp).remove([
+        for (final n in sah) _jalur(n),
+      ]),
+    );
+  }
+
+  @override
+  Future<List<String>> gambarLama(DateTime sebelum) async {
+    final id = _klien.auth.currentUser?.id;
+    if (id == null) throw const GalatChatHp(JenisGalatChatHp.sesiHabis);
+    final berkas = await _jaga(
+      () => _klien.storage.from(bucketGambarChatHp).list(path: id),
+    );
+    return [
+      for (final b in berkas)
+        if (namaGambarChatHpSah(b.name) &&
+            (DateTime.tryParse(b.createdAt ?? '')?.isBefore(sebelum) ?? false))
+          b.name,
+    ];
+  }
+
+  // Salinan di perangkat ada di `data/seluler/chat_hp_cache.dart`.
+  @override
+  Uint8List? salinanGambar(String nama) => null;
+
+  @override
+  Future<void> simpanSalinanGambar(String nama, Uint8List png) async {}
+
+  @override
+  Future<void> hapusSalinanGambar(String nama) async {}
+
+  @override
+  Future<void> pangkasSalinanGambar(Set<String> dipakai) async {}
 
   @override
   Future<bool> batalkan(String id) async {

@@ -196,9 +196,15 @@ List<BagianJawabanHp> susunJawabanHp(
 
 /// CP19: keterangan di bawah jawaban. Tidak pernah "benar" atau
 /// "terverifikasi"; [perluDicek] null berarti tidak dicek.
-String keteranganJawabanHp(String? tanggal, List<String>? perluDicek) =>
-    'Penutupan ${formatTanggal(tanggalDariIso(tanggal))}'
-    '${perluDicek != null && perluDicek.isEmpty ? ', angka ada di data' : ''}';
+String keteranganJawabanHp(
+  String? tanggal,
+  List<String>? perluDicek, {
+  bool dariGambar = false,
+}) => dariGambar
+    // CG6: angka dari gambar tidak bisa dicek.
+    ? 'Tidak dicek dengan data app'
+    : 'Penutupan ${formatTanggal(tanggalDariIso(tanggal))}'
+          '${perluDicek != null && perluDicek.isEmpty ? ', angka ada di data' : ''}';
 
 /// CP21: keping konteks berputar saham terpilih, IHSG, Umum (U, menurut
 /// artboard). [sahamTerpilih] IHSG berarti hanya IHSG dan Umum.

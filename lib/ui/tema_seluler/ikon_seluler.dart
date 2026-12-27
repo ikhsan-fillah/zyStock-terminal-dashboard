@@ -129,6 +129,12 @@ enum JenisIkon {
 
   /// Tempat sampah: hapus chat (GB5).
   sampah,
+
+  /// Bingkai gambar: lampiran (CG1).
+  gambar,
+
+  /// Kamera.
+  kamera,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -574,6 +580,34 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(8, 19)
         ..lineTo(16, 19)
         ..lineTo(17, 7),
+    ],
+    JenisIkon.gambar => [
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(3.5, 4.5, 17, 15),
+          const Radius.circular(3),
+        ),
+      ),
+      Path()..addOval(Rect.fromCircle(center: const Offset(9, 10), radius: 1.6)),
+      Path()
+        ..moveTo(5, 18)
+        ..lineTo(10, 13)
+        ..lineTo(13, 16)
+        ..lineTo(16, 13.5)
+        ..lineTo(20.5, 17),
+    ],
+    JenisIkon.kamera => [
+      Path()
+        ..moveTo(4, 8)
+        ..lineTo(7.5, 8)
+        ..lineTo(9.5, 5.5)
+        ..lineTo(14.5, 5.5)
+        ..lineTo(16.5, 8)
+        ..lineTo(20, 8)
+        ..lineTo(20, 19)
+        ..lineTo(4, 19)
+        ..close(),
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 13), radius: 3.5)),
     ],
     JenisIkon.kilau => [
       Path()
