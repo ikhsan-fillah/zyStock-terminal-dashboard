@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,6 +22,8 @@ import 'data_chat_hp.dart';
 import 'dock_seluler.dart' show sisiTombolDock;
 import 'gerak_getar.dart';
 import 'gulir_tab.dart' show tabAnalisa;
+import 'lembar_cari.dart';
+import 'menu_busur_hp.dart';
 import 'rute_seluler.dart';
 
 /// Membuka layar chat tentang [kode].
@@ -59,17 +62,63 @@ class TombolTanyaDock extends ConsumerWidget {
         kodeChatUmum;
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => TombolTanyaHp(
-    keadaan: ref.watch(
-      chatHpHpProvider.select((s) => keadaanTombolTanya(s.daftar, s.dibaca)),
-    ),
-    gerak: ref.watch(sakelarGerakPenuhProvider),
-    onTekan: () {
-      ref.read(getarProvider)(JenisGetar.pilih);
+  void _tanya(BuildContext context, WidgetRef ref) =>
       unawaited(bukaChatHp(context, _kode(ref)));
-    },
-  );
+
+  /// BS3: lembar Cari; yang dipilih dibuka di Detail (USULAN).
+  Future<void> _cari(BuildContext context) async {
+    final router = GoRouter.of(context);
+    final kode = await bukaLembarCari(context);
+    if (kode != null) router.go(rutDetailSeluler);
+  }
+
+  /// BS3: bagian analisa saham terpilih. IHSG (atau belum memilih) tidak
+  /// punya analisa per saham, jadi cari dulu.
+  Future<void> _analisa(BuildContext context, WidgetRef ref) async {
+    final router = GoRouter.of(context);
+    if (isIndeks(ref.read(sahamTerpilihProvider))) {
+      final kode = await bukaLembarCari(context);
+      if (kode == null || isIndeks(kode)) return;
+    }
+    router.go('$rutDetailSeluler?analisa=1');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final keadaan = ref.watch(
+      chatHpHpProvider.select((s) => keadaanTombolTanya(s.daftar, s.dibaca)),
+    );
+    final gerak = ref.watch(sakelarGerakPenuhProvider);
+    return MenuBusurHp(
+      butir: [
+        ButirBusurHp(
+          'Cari saham',
+          JenisIkon.cari,
+          () => unawaited(_cari(context)),
+        ),
+        ButirBusurHp(
+          'Minta analisa',
+          JenisIkon.kilau,
+          () => unawaited(_analisa(context, ref)),
+        ),
+        ButirBusurHp(
+          'Tanya Claude',
+          JenisIkon.obrolan,
+          () => _tanya(context, ref),
+        ),
+      ],
+      wajah: TombolTanyaHp(keadaan: keadaan, gerak: gerak, onTekan: () {}),
+      builder: (_, buka) => TombolTanyaHp(
+        keadaan: keadaan,
+        gerak: gerak,
+        onMenu: buka,
+        onTekan: () {
+          ref.read(getarProvider)(JenisGetar.pilih);
+          _tanya(context, ref);
+        },
+      ),
+    );
+  }
 }
 
 /// DK3: satu putaran cincin "Proses".
@@ -82,8 +131,12 @@ class TombolTanyaHp extends StatefulWidget {
     required this.keadaan,
     required this.onTekan,
     this.gerak = true,
+    this.onMenu,
     super.key,
   });
+
+  /// BS4: aksi pembaca layar "Buka menu pintas".
+  final VoidCallback? onMenu;
 
   /// Tanya, Proses, atau Siap.
   final KeadaanTombolTanya keadaan;
@@ -148,6 +201,12 @@ class _TombolTanyaState extends State<TombolTanyaHp>
       label: nama,
       excludeSemantics: true,
       onTap: widget.onTekan,
+      customSemanticsActions: widget.onMenu == null
+          ? null
+          : {
+              const CustomSemanticsAction(label: 'Buka menu pintas'):
+                  widget.onMenu!,
+            },
       child: DecoratedBox(
         decoration: const BoxDecoration(
           shape: BoxShape.circle,

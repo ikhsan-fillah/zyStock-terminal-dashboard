@@ -72,6 +72,7 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                 path: rutDetailSeluler,
                 builder: (_, state) => LayarDetailSeluler(
                   bukaCari: state.uri.queryParameters['cari'] == '1',
+                  bukaAnalisa: state.uri.queryParameters['analisa'] == '1',
                 ),
                 routes: [
                   GoRoute(

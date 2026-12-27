@@ -79,8 +79,16 @@ import 'mekar_seluler.dart';
 /// Tab Detail.
 class LayarDetailSeluler extends ConsumerStatefulWidget {
   /// Membuat tab. [bukaCari] membuka lembar Cari sekali (pintasan ikon app,
-  /// `/detail?cari=1`).
-  const LayarDetailSeluler({this.bukaCari = false, super.key});
+  /// `/detail?cari=1`). [bukaAnalisa] menggulir ke bagian minta analisa
+  /// (menu busur, `/detail?analisa=1`).
+  const LayarDetailSeluler({
+    this.bukaCari = false,
+    this.bukaAnalisa = false,
+    super.key,
+  });
+
+  /// Apakah digulir ke bagian minta analisa begitu layar tampil.
+  final bool bukaAnalisa;
 
   /// Apakah lembar Cari dibuka begitu layar tampil.
   final bool bukaCari;
@@ -101,6 +109,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   final _kunciKepala = GlobalKey();
   final _kunciBaris = GlobalKey();
   final _kunciBilah = GlobalKey();
+  final _kunciMinta = GlobalKey();
 
   /// Chip yang menyala, mengikuti bagian yang terlihat.
   final _aktif = ValueNotifier<BagianLompat>(BagianLompat.chart);
@@ -140,6 +149,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     _pengendali = ref.read(pengendaliGulirTabProvider(tabDetail));
     _pengendali.addListener(_jadwalkanHitung);
     if (widget.bukaCari) _bukaCariDariPintasan();
+    if (widget.bukaAnalisa) _bukaAnalisaDariPintasan();
   }
 
   @override
@@ -306,6 +316,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   void didUpdateWidget(LayarDetailSeluler lama) {
     super.didUpdateWidget(lama);
     if (widget.bukaCari && !lama.bukaCari) _bukaCariDariPintasan();
+    if (widget.bukaAnalisa && !lama.bukaAnalisa) _bukaAnalisaDariPintasan();
   }
 
   /// Pintasan "Cari saham": buka lembar Cari, lalu bersihkan `?cari=1` dari
@@ -315,6 +326,31 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
       if (!mounted) return;
       context.go(rutDetailSeluler);
       unawaited(bukaLembarCari(context));
+    });
+  }
+
+  /// BS3 "Minta analisa": bersihkan `?analisa=1`, lalu gulir ke bagiannya.
+  void _bukaAnalisaDariPintasan() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      context.go(rutDetailSeluler);
+      final token = ++_tokenLompat;
+      // Daftarnya dibangun malas: digulir bertahap sampai panelnya ada.
+      for (var i = 0; i < 20; i++) {
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted || token != _tokenLompat || !_pengendali.hasClients) {
+          return;
+        }
+        final p = _pengendali.position;
+        final sasaran =
+            _offsetKunci(_kunciMinta) ??
+            (p.pixels + p.viewportDimension * 0.7).clamp(
+              p.minScrollExtent,
+              p.maxScrollExtent,
+            );
+        if ((sasaran - p.pixels).abs() < 1) return;
+        _pengendali.jumpTo(sasaran);
+      }
     });
   }
 
@@ -531,10 +567,13 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
         if (!isIndeks(kode) &&
             (ref.watch(permintaanAnalisaRepositoryProvider) != null ||
                 ref.watch(permintaanLaptopRepositoryProvider) != null))
-          PanelMintaAnalisaHp(
-            key: ValueKey('minta-$kode'),
-            kode: kode,
-            swing: swing,
+          KeyedSubtree(
+            key: _kunciMinta,
+            child: PanelMintaAnalisaHp(
+              key: ValueKey('minta-$kode'),
+              kode: kode,
+              swing: swing,
+            ),
           ),
         if (!isIndeks(kode)) ...[
           KeyedSubtree(
