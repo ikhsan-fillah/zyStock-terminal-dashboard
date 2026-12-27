@@ -195,7 +195,9 @@ void main() {
     await tester.pumpAndSettle();
     final saklar = find.byKey(const ValueKey('saklar-terima-hp'));
     expect(tester.widget<CheckboxListTile>(saklar).value, isFalse);
-    expect(find.text('Terima permintaan analisa dari HP'), findsOneWidget);
+    expect(find.text('Terima permintaan dari HP'), findsOneWidget);
+    // Saklar yang sama menyalakan chat (CP6).
+    expect(find.textContaining('chat dari HP'), findsOneWidget);
 
     await tester.tap(saklar);
     await tester.pumpAndSettle();

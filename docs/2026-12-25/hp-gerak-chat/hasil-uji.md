@@ -34,9 +34,9 @@ Isi kolom Hasil dengan lulus atau gagal, beserta buktinya (tangkapan layar atau 
 
 - Pasang APK menimpa app yang lama.
 - Untuk b: sambungkan HP dengan USB debugging, lalu `flutter run --profile -t lib/main_android.dart --dart-define-from-file=env/app.json`, dan buka DevTools dari tautan yang tampil.
-- Untuk f: jalankan `zystock.exe` yang baru di laptop, nyalakan saklar "Terima permintaan analisa dari HP".
+- Untuk f: jalankan `zystock.exe` yang baru di laptop, nyalakan saklar "Terima permintaan dari HP".
 
-- Untuk h dan i: jalankan `zystock.exe` yang baru di laptop, masuk, lalu di dialog Claude Code nyalakan saklar "Terima permintaan analisa dari HP" (saklar yang sama menyalakan chat; di HP ia disebut "Terima permintaan dari HP"). Chat memakai langganan Claude kamu.
+- Untuk h dan i: jalankan `zystock.exe` yang baru di laptop, masuk, lalu di dialog Claude Code nyalakan saklar "Terima permintaan dari HP" (menyalakan analisa dan chat). Chat memakai langganan Claude kamu.
 
 ### Rincian uji h
 
