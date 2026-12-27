@@ -17,6 +17,7 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 - Kode HP ada di `lib/features/seluler/`, `lib/ui/tema_seluler/`, dan `lib/data/seluler/`; yang dipakai bersama di `lib/bersama/`. Kode HP tidak mengimpor `lib/features/shell/` atau tema desktop, dan tidak menyebar `Platform.isAndroid`.
 
 **b. Hanya membaca.** Aplikasi hanya membaca Supabase memakai kunci publishable dan sesi login pengguna. Satu-satunya penulisan yang diizinkan: tabel `watchlist` (tambah dan nonaktifkan baris milik sendiri, dan ubah kolom `broker_collect` milik sendiri; izin Ikhsan 22 Nov 2026). Selain itu dilarang: insert, update, delete, upsert, dan rpc yang menulis.
+- Tiga daftar saham (PUTUSAN Ikhsan 27 Des 2026 21.33 WIB, `zyStock-machine-learning/sql/028_watchlist_pilihan.sql`, sudah diterapkan): app desktop juga boleh mengubah kolom `pilihan` baris `watchlist` milik sendiri. Semua saham = `is_active`, Watchlist = `is_active` dan `pilihan`, Broker = `is_active` dan `broker_collect` (paling banyak 10).
 - Pengecualian analisa otomatis (PUTUSAN Ikhsan 14 Des 2026): selain watchlist, aplikasi boleh: insert baris milik sendiri ke `permintaan_analisa` berstatus `antre`; mengubah baris milik sendiri menjadi `batal` selama masih `antre`; memanggil Edge Function `analisa-swing` dengan sesi login. Selain itu tetap dilarang.
 - Pengecualian analisa otomatis versi B (PUTUSAN Ikhsan 15 Des 2026 13.39 WIB): Selain watchlist, app desktop boleh insert baris milik sendiri ke `swing_analisa`, hanya dari fitur analisa otomatis versi B dan hanya setelah hasil lolos pemeriksaan di app (tick IDX, urutan SL < zona < TP1 < TP2, keyakinan 1 sampai 5, nilai arah dan sumber sah). Update dan delete tetap dilarang.
 - Analisa saham naik tinggi (PUTUSAN Ikhsan 17 Des 2026): bagian dari fitur analisa otomatis versi B, bukan izin tulis baru. App menyaring 5 saham (Big akum. atau sinyal Orbit NAIK; yang memenuhi keduanya di urutan atas) dan menampilkannya dulu tanpa memanggil Claude; pengguna memilih mana yang dianalisa (revisi Ikhsan 18 Des 2026; disetujui Ikhsan 18 Des 2026: awalnya tidak ada yang tercentang dan jumlah centang dibatasi sisa kuota simpan hari itu); yang dipilih dianalisa tanpa menyimpan, lalu hanya hasil yang dipilih pengguna (0 sampai 5) yang di-insert ke `swing_analisa`, dengan syarat pemeriksaan yang sama. Batas analisa B tersimpan per hari WIB dinaikkan dari 5 menjadi 10 (berlaku untuk analisa tunggal dan putaran ini). Update dan delete tetap dilarang.
@@ -55,6 +56,16 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 **l. Akhir tiap tahap.** `flutter analyze` bersih, `flutter test` hijau, commit kecil. Pesan commit: "pNN: ringkasan" untuk Fase 1, "N1: ringkasan" (dst.) untuk fitur tambahan. Tidak ada push kecuali diminta.
 
 **m. PUTUSAN vs USULAN.** USULAN yang belum disetujui Ikhsan jangan dianggap final. Kalau dipakai di kode, tulis catatan "USULAN" di komentar.
+
+**n. Versi app.** (permintaan Ikhsan 27 Des 2026) Setiap fitur atau perbaikan yang sampai ke pengguna menaikkan versi. Bentuknya `MAJOR.MINOR.PATCH+BUILD` di `pubspec.yaml`, berlaku untuk desktop dan HP.
+- MAJOR: perubahan besar yang mengubah cara memakai app, misalnya desain ulang seluruh desktop. MINOR dan PATCH kembali ke 0. Tanyakan Ikhsan dulu.
+- MINOR: fitur baru, misalnya tab, layar, panel, atau kemampuan baru. PATCH kembali ke 0.
+- PATCH: perbaikan bug, tampilan kecil, atau kinerja tanpa kemampuan baru.
+- BUILD: selalu naik 1 dan tidak pernah turun, karena Android memakainya sebagai versionCode.
+- Dokumen, tes, dan perapian kode saja tidak menaikkan versi.
+- Naik sekali per fitur atau paket, di tahap terakhir sebelum uji sungguhan, bukan tiap commit. Bila satu paket memuat fitur dan perbaikan, pakai yang terbesar.
+- Dalam commit yang sama: ubah `version` di `pubspec.yaml`, `versiAplikasi` di `lib/core/config/versi_build.dart` (dijaga `versi_build_test.dart`), dan tambahkan entri di `CHANGELOG.md`.
+- Bila dua cabang menaikkan versi yang sama, cabang yang digabung belakangan mengambil nomor berikutnya.
 
 ## Status berjalan (diperbarui 26 Des 2026)
 - Fase 1 (P1 sampai P16) selesai, ditambah P17 (Stoch RSI mengganti RSI di chart Utama). PR #1 (`fase1/build` ke `main`) di-merge ke `main` atas izin Ikhsan 21 Nov 2026 supaya revisi bisa dikerjakan dari titik yang stabil. Revisi dari Ikhsan menyusul Minggu 22 Nov 2026 (ada yang di luar keputusan yang tercatat); kerjakan di cabang baru dari `main`. Checklist jujur: `docs/fase1/checklist-akhir.md`; hasil tes: `docs/hasil-tes-fase1.md`.
