@@ -89,8 +89,146 @@
    "tinggiJudul": null
   }
  ],
- "02-bar-saham": [],
- "02b-pemilih-saham": [],
+ "02-bar-saham": [
+  {
+   "panel": "Bar saham",
+   "x": 0.0,
+   "y": 0.0,
+   "lebar": 1440.0,
+   "tinggi": 56.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tombol kode",
+   "x": 0.0,
+   "y": 0.0,
+   "lebar": 98.8,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Harga",
+   "x": 98.8,
+   "y": 0.0,
+   "lebar": 265.0,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sel Sinyal",
+   "x": 363.8,
+   "y": 0.0,
+   "lebar": 161.8,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sel Big player",
+   "x": 525.6,
+   "y": 0.0,
+   "lebar": 202.3,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sel Ritel",
+   "x": 727.9,
+   "y": 0.0,
+   "lebar": 202.3,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sel Jenuh bawah",
+   "x": 930.2,
+   "y": 0.0,
+   "lebar": 161.8,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sel Perhatian",
+   "x": 1092.0,
+   "y": 0.0,
+   "lebar": 194.2,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sel Analisa swing",
+   "x": 1286.3,
+   "y": 0.0,
+   "lebar": 153.8,
+   "tinggi": 55.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tag Sinyal",
+   "x": 375.8,
+   "y": 26.5,
+   "lebar": 80.7,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tag Big player",
+   "x": 537.6,
+   "y": 26.5,
+   "lebar": 117.1,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tag Ritel",
+   "x": 739.9,
+   "y": 26.5,
+   "lebar": 110.5,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tag Perhatian",
+   "x": 1104.0,
+   "y": 26.5,
+   "lebar": 43.2,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tag Analisa swing",
+   "x": 1298.3,
+   "y": 26.5,
+   "lebar": 70.4,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  }
+ ],
+ "02b-pemilih-saham": [
+  {
+   "panel": "Pemilih",
+   "x": 0.0,
+   "y": 56.0,
+   "lebar": 338.0,
+   "tinggi": 393.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Kolom cari",
+   "x": 13.0,
+   "y": 66.0,
+   "lebar": 312.0,
+   "tinggi": 30.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Baris pertama",
+   "x": 1.0,
+   "y": 107.0,
+   "lebar": 336.0,
+   "tinggi": 30.0,
+   "tinggiJudul": null
+  }
+ ],
  "03-bar-status": [
   {
    "panel": "Bar status",

@@ -11,9 +11,7 @@ import '../../ui/komponen/zy_empty_state.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../utama/panel_chart.dart';
 import '../../ui/komponen/zy_button.dart';
-import '../../core/watchlist/universe.dart' show BarisUniverse, saringUniverse;
 import '../watchlist/data_universe.dart';
-import 'bar_cari_kode.dart';
 import 'panel_watchlist_detail.dart';
 import 'broker/panel_broker_summary.dart';
 import 'jenuh_bawah/tag_jenuh_harga.dart';
@@ -39,64 +37,24 @@ abstract final class UkuranDetail {
 }
 
 /// Halaman Detail saham untuk saham terpilih (bukan IHSG: indeks hanya dilihat
-/// di Utama, dan bila IHSG terpilih halaman ini menampilkan penjelasan): kolom "Cari kode"
-/// dan tab cepat, chart besar dengan Bollinger, panel Teknikal (10 baris),
+/// di tab IHSG): chart besar dengan Bollinger, panel Teknikal (10 baris),
 /// Broker summary (Semua/Asing), lalu bilah tab Broker, Analisa, dan
-/// Fundamental ([BilahTabDetail], [AreaTabDetail]).
+/// Fundamental ([BilahTabDetail], [AreaTabDetail]). Kode dan pemilih saham ada
+/// di bar saham di atasnya (DD30).
 ///
 /// Rute `/detail` memakai saham terpilih (global, sama dengan Utama dan bar
 /// perintah), bukan `/detail/:kode`, supaya semua halaman tetap mengikuti satu
 /// saham terpilih (PUTUSAN P6).
 ///
-/// Saham terpilih awal aplikasi adalah IHSG, yang tidak punya Detail. Saat
-/// layar ini dibuka dengan IHSG terpilih, saham pertama di watchlist Detail
-/// (urutan teratas: ber-B dulu, lalu abjad) dipilih otomatis, SEKALI per
-/// pembukaan. Memilih IHSG lagi dari kolom Cari kode tidak dibatalkan.
-class LayarDetail extends ConsumerStatefulWidget {
+/// DD41. Bar saham mengganti IHSG dengan saham terakhir atau pertama saat
+/// halaman saham dibuka; penjelasan di bawah hanya tampil selama daftar saham
+/// belum terbaca.
+class LayarDetail extends ConsumerWidget {
   /// Membuat layar Detail.
   const LayarDetail({super.key});
 
   @override
-  ConsumerState<LayarDetail> createState() => _LayarDetailState();
-}
-
-class _LayarDetailState extends ConsumerState<LayarDetail> {
-  bool _sudahMemilihAwal = false;
-
-  @override
-  void initState() {
-    super.initState();
-    ref.listenManual<AsyncValue<List<BarisUniverse>>>(
-      daftarUniverseProvider,
-      (_, baru) => _pilihAwal(baru),
-      fireImmediately: true,
-    );
-  }
-
-  /// Memilih saham teratas bila IHSG masih terpilih dan daftar sudah terbaca.
-  /// Dijalankan setelah frame supaya tidak mengubah state saat membangun.
-  void _pilihAwal(AsyncValue<List<BarisUniverse>> daftar) {
-    if (_sudahMemilihAwal) return;
-    final isi = daftar.value;
-    if (isi == null) return; // masih memuat atau gagal: penjelasan tetap tampil
-    _sudahMemilihAwal = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (isIndeks(ref.read(sahamTerpilihProvider)) && isi.isNotEmpty) {
-        // USULAN: baris pertama daftar yang terbuka (WL6), bukan baris
-        // pertama seluruh saham. Bila daftarnya kosong, pakai Semua.
-        final tampil = saringUniverse(
-          isi,
-          ref.read(filterUniverseAktifProvider),
-        );
-        final awal = tampil.isEmpty ? isi.first : tampil.first;
-        ref.read(sahamTerpilihProvider.notifier).pilih(awal.kode);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final kode = ref.watch(sahamTerpilihProvider);
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
     final terbuka = ref.watch(watchlistTerbukaProvider);
@@ -107,8 +65,6 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BarCariKode(),
-            SizedBox(height: 8),
             ZyEmptyState(
               judul: 'Detail hanya untuk saham',
               penjelasan: pesanDetailHanyaSaham,
@@ -172,7 +128,7 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      PanelTeknikalDetail(),
+                      _TeknikalBisaDiminta(),
                       SizedBox(height: j),
                       Expanded(child: PanelBrokerSummary()),
                     ],
@@ -188,5 +144,21 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
         ],
       ),
     );
+  }
+}
+
+/// DD35. Panel Teknikal yang menggulirkan dirinya ke layar saat diminta.
+class _TeknikalBisaDiminta extends ConsumerWidget {
+  const _TeknikalBisaDiminta();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(mintaTeknikalProvider, (_, _) {
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
+    return const PanelTeknikalDetail();
   }
 }

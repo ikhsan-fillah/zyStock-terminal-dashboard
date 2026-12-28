@@ -51,6 +51,7 @@ class ChartHarga extends ConsumerWidget {
     this.denganSrFibo = true,
     this.denganMacd = true,
     this.denganJenuh = false,
+    this.simpanTampilan = false,
     super.key,
   });
 
@@ -83,9 +84,14 @@ class ChartHarga extends ConsumerWidget {
   /// Mode Detail (N3): rentang chip 30H sampai 120H, zoom scroll, S/R, Fibo.
   final bool denganZoom;
 
+  /// DD40. Chart mengikuti saham terpilih: rentang dan overlay dipertahankan.
+  final bool simpanTampilan;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nama = labelKode(kode);
+    // Didengarkan saja agar tetap hidup selama memuat saham berikutnya.
+    if (simpanTampilan) ref.listen(tampilanChartProvider, (_, _) {});
     // JB14. Gagal atau belum dihitung = tanpa garis, chart tetap tampil.
     final jenuh = denganJenuh
         ? ref.watch(hasilJenuhBawahProvider(kode)).value
@@ -123,10 +129,38 @@ class ChartHarga extends ConsumerWidget {
                         ]),
                   onLevelTampil: (level) =>
                       ref.read(levelTampilProvider.notifier).lapor(kode, level),
+                  awal: simpanTampilan ? ref.read(tampilanChartProvider) : null,
+                  onUbahTampilan: simpanTampilan
+                      ? ref.read(tampilanChartProvider.notifier).simpan
+                      : null,
                 ),
         );
   }
 }
+
+/// Pilihan tampilan chart: rentang dan tombol overlay.
+typedef TampilanChart = ({
+  RentangChart rentang,
+  int rentangPenuh,
+  KonfigChart konfig,
+});
+
+/// DD40. Pilihan tampilan chart saham terpilih, supaya ganti saham tidak
+/// mengembalikannya ke awal. Dibuang saat halaman yang memakainya ditutup
+/// (USULAN).
+class TampilanChartNotifier extends Notifier<TampilanChart?> {
+  @override
+  TampilanChart? build() => null;
+
+  /// Mencatat pilihan terakhir pengguna.
+  void simpan(TampilanChart tampilan) => state = tampilan;
+}
+
+/// Pilihan tampilan chart saham terpilih (DD40).
+final tampilanChartProvider =
+    NotifierProvider.autoDispose<TampilanChartNotifier, TampilanChart?>(
+      TampilanChartNotifier.new,
+    );
 
 /// Kerangka saat memuat: kotak setinggi chart.
 class KerangkaChart extends StatelessWidget {
@@ -225,6 +259,8 @@ class IsiChart extends StatefulWidget {
     this.denganMacd = true,
     this.onLevelTampil,
     this.jenuh,
+    this.awal,
+    this.onUbahTampilan,
     super.key,
   });
 
@@ -265,20 +301,29 @@ class IsiChart extends StatefulWidget {
   /// Detail (N4) mengisinya supaya plot yang menyempit mengurangi hari terlihat.
   final double? lebarPlotPenuh;
 
+  /// DD40. Pilihan tampilan yang dipakai saat dibuat; null = bawaan.
+  final TampilanChart? awal;
+
+  /// Dipanggil tiap kali rentang atau overlay berubah.
+  final ValueChanged<TampilanChart>? onUbahTampilan;
+
   @override
   State<IsiChart> createState() => _IsiChartState();
 }
 
 class _IsiChartState extends State<IsiChart> {
-  RentangChart _rentang = rentangBawaan;
-  late int _rentangPenuh = widget.pengaturanZoom.bawaan;
-  late KonfigChart _konfig = KonfigChart(
-    bollinger: widget.denganBollinger,
-    sr:
-        widget.denganZoom &&
-        widget.denganSrFibo, // bawaan kanvas: S/R menyala, Fibo mati
-    macd: widget.denganMacd, // tab IHSG tanpa MACD: areanya ikut hilang
-  );
+  late RentangChart _rentang = widget.awal?.rentang ?? rentangBawaan;
+  late int _rentangPenuh =
+      widget.awal?.rentangPenuh ?? widget.pengaturanZoom.bawaan;
+  late KonfigChart _konfig =
+      widget.awal?.konfig ??
+      KonfigChart(
+        bollinger: widget.denganBollinger,
+        sr:
+            widget.denganZoom &&
+            widget.denganSrFibo, // bawaan kanvas: S/R menyala, Fibo mati
+        macd: widget.denganMacd, // tab IHSG tanpa MACD: areanya ikut hilang
+      );
   final ValueNotifier<int?> _indeks = ValueNotifier<int?>(null);
   final ValueNotifier<Offset?> _posisi = ValueNotifier<Offset?>(null);
 
@@ -297,6 +342,11 @@ class _IsiChartState extends State<IsiChart> {
       _rentangPenuh = rentangPenuh ?? _rentangPenuh;
       _konfig = konfig ?? _konfig;
     });
+    widget.onUbahTampilan?.call((
+      rentang: _rentang,
+      rentangPenuh: _rentangPenuh,
+      konfig: _konfig,
+    ));
   }
 
   /// S/R dimatikan: tetap dihitung dari jendela yang sama.

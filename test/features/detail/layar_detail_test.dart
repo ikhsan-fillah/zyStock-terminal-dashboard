@@ -9,12 +9,10 @@ import 'package:zystock/ui/komponen/zy_button.dart';
 import 'package:zystock/ui/tema/zy_scroll_behavior.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
-import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/models/ml_prediction.dart';
 import 'package:zystock/data/repositories/ml_repository.dart';
 import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/detail/bar_cari_kode.dart';
 import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/swing/panel_swing_ringkas.dart';
 import 'package:zystock/features/detail/broker/panel_broker_summary.dart';
@@ -397,28 +395,23 @@ void main() {
       expect(wadah.read(sahamTerpilihProvider), 'BBCA');
     });
 
-    testWidgets('IHSG terpilih: penjelasan, bukan Detail (indeks hanya di Utama)',
-        (tester) async {
+    testWidgets('IHSG tidak pernah bertahan di Detail: saham terakhir dipakai '
+        '(DD41)', (tester) async {
       await _bukaDetail(tester);
-      // Dipilih sesudah pilihan awal (mis. dari kolom Cari kode): tidak dibatalkan.
-      ProviderScope.containerOf(tester.element(find.byType(LayarDetail)))
-          .read(sahamTerpilihProvider.notifier)
-          .pilih('^JKSE');
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(LayarDetail)),
+      );
+      wadah.read(sahamTerpilihProvider.notifier).pilih('^JKSE');
       await tester.pumpAndSettle();
-      expect(find.text('Detail hanya untuk saham'), findsOneWidget);
-      expect(find.text(pesanDetailHanyaSaham), findsOneWidget);
-      expect(find.byType(BilahTabDetail), findsNothing);
-      expect(find.byType(AreaTabDetail), findsNothing);
-      // Kolom "Cari kode" hanya ada di keadaan ini, supaya bisa keluar dari IHSG.
-      expect(find.byType(BarCariKode), findsOneWidget);
+      expect(wadah.read(sahamTerpilihProvider), 'BBCA');
+      expect(find.byType(BilahTabDetail), findsOneWidget);
     });
   });
 
   group('watchlist Detail (N4)', () {
-    testWidgets('kolom Cari kode dan tab cepat lama dihapus; IHSG tidak ada',
+    testWidgets('watchlist ada di Detail; IHSG tidak ada',
         (tester) async {
       await _bukaDetail(tester);
-      expect(find.byType(BarCariKode), findsNothing);
       expect(find.byType(PanelWatchlistDetail), findsOneWidget);
       expect(
         find.descendant(

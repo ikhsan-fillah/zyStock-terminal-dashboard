@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../bersama/saham_terpilih.dart';
-import '../../core/idx/kode_saham.dart';
+import '../../core/format/format_angka.dart' show teksKosong;
 import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../bar_saham/data_bar_saham.dart';
 import 'rute.dart';
 
 /// Baris tab 36 px (DD25, DD26): IHSG | kelompok saham (Detail saham, Analisa
@@ -106,13 +106,14 @@ class _Kelompok extends StatelessWidget {
   );
 }
 
-/// Kata "Saham" dan kode saham yang sedang dipakai (DD26).
+/// Kata "Saham" dan kode saham yang dipakai halaman saham (DD26). DD41: tidak
+/// pernah menulis IHSG.
 class _SahamDipakai extends ConsumerWidget {
   const _SahamDipakai();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(sahamTerpilihProvider);
+    final kode = ref.watch(sahamHalamanProvider);
     return Padding(
       key: const ValueKey('saham-dipakai'),
       padding: const EdgeInsets.only(left: 14, right: 6),
@@ -122,7 +123,7 @@ class _SahamDipakai extends ConsumerWidget {
           const Text('Saham', style: ZyText.keterangan),
           const SizedBox(width: 7),
           Text(
-            isIndeks(kode) ? 'IHSG' : kode,
+            kode ?? teksKosong,
             style: ZyText.isiTabelAngka.copyWith(
               color: ZyColors.accent,
               fontSize: 12.5,

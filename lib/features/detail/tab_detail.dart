@@ -92,6 +92,21 @@ final mintaTampilTabProvider = NotifierProvider<MintaTampilTabNotifier, int>(
   MintaTampilTabNotifier.new,
 );
 
+/// DD35. Naik tiap kali panel Teknikal diminta tampil (sel Sinyal bar saham).
+/// D7 menggantinya dengan tab Teknikal di panel kanan.
+class MintaTeknikalNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Meminta panel Teknikal ditampilkan.
+  void minta() => state++;
+}
+
+/// Permintaan menampilkan panel Teknikal.
+final mintaTeknikalProvider = NotifierProvider<MintaTeknikalNotifier, int>(
+  MintaTeknikalNotifier.new,
+);
+
 /// Ukuran area tab (kanvas 25 Nov 2026), piksel logis.
 abstract final class UkuranTabDetail {
   /// Tinggi bilah tab.

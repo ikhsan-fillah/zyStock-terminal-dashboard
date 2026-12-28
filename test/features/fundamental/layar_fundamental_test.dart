@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/watchlist/data_universe.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
@@ -33,6 +34,7 @@ Future<ProviderContainer> _buka(
   String terpilih = 'BBCA',
   Size ukuran = const Size(1440, 1600),
   bool aktif = true,
+  bool tanpaDaftar = false,
 }) async {
   tester.view.physicalSize = ukuran;
   tester.view.devicePixelRatio = 1;
@@ -55,6 +57,8 @@ Future<ProviderContainer> _buka(
         watchlistRepositoryProvider.overrideWithValue(watchlist),
         sahamTerpilihProvider.overrideWith(() => _Terpilih(terpilih)),
         fundamentalAktifProvider.overrideWithValue(aktif),
+        if (tanpaDaftar)
+          daftarUniverseProvider.overrideWith((ref) async => const []),
       ],
       child: const ZyStockApp(),
     ),
@@ -161,7 +165,8 @@ void main() {
     testWidgets('IHSG terpilih tanpa saham ber-B: ajakan memilih', (
       tester,
     ) async {
-      await _buka(tester, berB: const [], terpilih: '^JKSE');
+      // DD41: IHSG hanya bertahan bila tidak ada saham yang bisa dipakai.
+      await _buka(tester, berB: const [], terpilih: '^JKSE', tanpaDaftar: true);
       expect(
         find.bySemanticsLabel(RegExp('Belum ada saham bertanda B')),
         findsOneWidget,

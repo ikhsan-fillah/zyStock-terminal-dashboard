@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +20,10 @@ abstract final class UkuranSwing {
 
   /// Lebar kolom kanan (donat dan riwayat).
   static const double lebarKanan = 360;
+
+  /// Tinggi terkecil kolom kanan sebelum digulir: Riwayat tetap dapat tempat.
+  /// USULAN.
+  static const double tinggiKananMin = 580;
 
   /// Jarak antarpanel.
   static const double jarak = 6;
@@ -101,17 +107,26 @@ class _IsiAnalisa extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: j),
-          const SizedBox(
+          SizedBox(
             width: UkuranSwing.lebarKanan,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PanelPermintaanHariIni(),
-                SizedBox(height: j),
-                PanelDonatHasil(),
-                SizedBox(height: j),
-                Expanded(child: PanelRiwayatSwing()),
-              ],
+            // Di jendela pendek kolom ini digulir: bar saham mengambil 56 px
+            // dan panel Riwayat tidak boleh tergencet di bawah judulnya.
+            child: LayoutBuilder(
+              builder: (context, batas) => SingleChildScrollView(
+                child: SizedBox(
+                  height: math.max(batas.maxHeight, UkuranSwing.tinggiKananMin),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PanelPermintaanHariIni(),
+                      SizedBox(height: j),
+                      PanelDonatHasil(),
+                      SizedBox(height: j),
+                      Expanded(child: PanelRiwayatSwing()),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],

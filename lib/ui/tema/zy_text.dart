@@ -166,6 +166,50 @@ abstract final class ZyText {
     height: 1.3,
   );
 
+  /// Kode saham di bar saham (22, mono tebal).
+  static const TextStyle kodeBar = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Harga di bar saham (22, mono).
+  static const TextStyle hargaBar = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 22,
+    fontWeight: FontWeight.w500,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Ubah harian di bar saham (13, mono).
+  static const TextStyle ubahBar = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Angka, kode, dan kolom cari di pemilih saham (12,5, mono).
+  static const TextStyle isiPemilih = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
   /// Nama app di bar perintah (15, mono tebal).
   static const TextStyle namaApp = TextStyle(
     fontFamily: mono,

@@ -203,6 +203,9 @@ abstract final class ZyColors {
   /// Irisan "Publik lainnya".
   static const Color donatSisa = beritaBatang;
 
+  /// Bayangan menu yang menutupi isi (pemilih saham): hitam 55%. USULAN.
+  static const Color bayanganMenu = Color(0x8C000000);
+
   // Tab Orbit (kanvas 3D, 1c).
   /// Latar kanvas Orbit.
   static const Color orbitLatar = Color(0xFF05080C);

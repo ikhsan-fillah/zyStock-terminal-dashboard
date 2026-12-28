@@ -142,6 +142,7 @@ class PanelChart extends ConsumerWidget {
               denganSrFibo: denganSrFibo,
               denganMacd: denganMacd,
               denganJenuh: denganJenuh,
+              simpanTampilan: kodeTetap == null, // DD40
             ),
         ],
       ),

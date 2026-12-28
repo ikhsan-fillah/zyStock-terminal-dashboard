@@ -174,10 +174,15 @@ void main() {
       of: find.byKey(const ValueKey('saham-dipakai')),
       matching: find.text(teks),
     );
-    expect(kode('IHSG'), findsOneWidget);
+    // DD41: di halaman mana pun kelompok Saham tidak menulis IHSG.
+    expect(kode('IHSG'), findsNothing);
     wadah.read(sahamTerpilihProvider.notifier).pilih('BBCA');
     await tester.pump();
     expect(kode('BBCA'), findsOneWidget);
+    wadah.read(sahamTerpilihProvider.notifier).pilih('^JKSE');
+    await tester.pump();
+    expect(kode('BBCA'), findsOneWidget);
+    expect(kode('IHSG'), findsNothing);
     expect(_diTab('Saham'), findsOneWidget);
   });
 

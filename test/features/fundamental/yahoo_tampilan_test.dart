@@ -219,10 +219,18 @@ void main() {
     expect(_tag, findsNothing);
   });
 
-  testWidgets('IHSG terpilih di tab penuh: chip ber-B pertama', (tester) async {
-    await _buka(tester, terpilih: kodeIhsgYahoo, tab: 'Fundamental');
+  testWidgets('IHSG terpilih lalu tab penuh: saham pertama dipakai (DD41)', (
+    tester,
+  ) async {
+    final wadah = await _buka(
+      tester,
+      terpilih: kodeIhsgYahoo,
+      tab: 'Fundamental',
+    );
     expect(find.byKey(const ValueKey('chip-fund-^JKSE')), findsNothing);
-    expect(_teks(tester, 'sumber-kpi'), startsWith('TTM · Stockbit · '));
+    final kode = wadah.read(sahamTerpilihProvider);
+    expect(kode, isNot(kodeIhsgYahoo));
+    expect(find.byKey(ValueKey('chip-fund-$kode')), findsOneWidget);
   });
 
   for (final tab in ['Detail saham', 'Fundamental']) {

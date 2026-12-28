@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../ui/tema/zy_colors.dart';
 import '../chat/tampilan/lapisan_chat.dart';
+import '../bar_saham/bar_saham.dart';
 import 'bar_perintah.dart';
 import 'bar_status.dart';
 import '../../bersama/pembaru_live.dart';
@@ -75,8 +76,11 @@ class _ShellPageState extends State<ShellPage> {
       children: [
         BarPerintah(fokus: _fokusPerintah),
         TabHalaman(lokasi: widget.lokasi),
-        Expanded(child: widget.child),
-        const BarStatus(),
+        // DD30, DD20: bar saham di atas halaman saham, tidak ikut digulir.
+        if (rutBarSaham.contains(widget.lokasi))
+          BarSaham(key: const ValueKey('bar-saham'), lokasi: widget.lokasi),
+        Expanded(key: const ValueKey('isi-halaman'), child: widget.child),
+        const BarStatus(key: ValueKey('bar-status')),
       ],
     );
 
