@@ -31,8 +31,13 @@ const int barisKosongBroker = 10;
 /// basi (diredupkan), kosong, dan bukan watchlist broker (tampilan sama,
 /// kolom "-"). Kode broker asing berwarna ungu DAN bertanda huruf "A".
 class PanelBrokerSummary extends ConsumerStatefulWidget {
-  /// Membuat panel untuk saham terpilih.
-  const PanelBrokerSummary({super.key});
+  /// Membuat panel untuk saham terpilih. Tanpa [bingkai]: isinya saja, untuk
+  /// tab Broker summary di panel kanan Detail (DD65); tag data dan status
+  /// pindah ke atas isi.
+  const PanelBrokerSummary({this.bingkai = true, super.key});
+
+  /// Berbingkai panel dengan judul sendiri.
+  final bool bingkai;
 
   @override
   ConsumerState<PanelBrokerSummary> createState() => _PanelBrokerSummaryState();
@@ -46,9 +51,7 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
     final kode = ref.watch(sahamTerpilihProvider);
     final info = ref.watch(infoBrokerProvider(kode));
     final nilai = info.value;
-    return ZyPanel(
-      judul: 'Broker summary',
-      aksi: nilai == null
+    final aksi = nilai == null
           ? null
           : Wrap(
               spacing: 6,
@@ -60,8 +63,8 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
                 ),
                 ZyStatusTag(nilai.keadaan.status, label: nilai.keadaan.label),
               ],
-            ),
-      child: info.when(
+            );
+    final isi = info.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(4),
           child: Text('Memuat data broker…', style: ZyText.catatan),
@@ -79,6 +82,18 @@ class _PanelBrokerSummaryState extends ConsumerState<PanelBrokerSummary> {
           rentang: ref.watch(rentangBrokerProvider),
           onRentang: (r) => ref.read(rentangBrokerProvider.notifier).pilih(r),
         ),
+    );
+    if (widget.bingkai) {
+      return ZyPanel(judul: 'Broker summary', aksi: aksi, child: isi);
+    }
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (aksi != null) ...[aksi, const SizedBox(height: 6)],
+          isi,
+        ],
       ),
     );
   }

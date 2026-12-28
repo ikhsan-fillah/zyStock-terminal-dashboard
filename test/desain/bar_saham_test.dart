@@ -30,10 +30,10 @@ import 'package:zystock/features/shell/rute.dart';
 import 'package:zystock/features/shell/tab_halaman.dart';
 import 'package:zystock/features/swing/data_swing.dart';
 import 'package:zystock/features/utama/data_utama.dart';
+import 'package:zystock/features/utama/chart/baris_detail.dart';
 import 'package:zystock/features/utama/panel_chart.dart';
 import 'package:zystock/features/watchlist/data_universe.dart';
 import 'package:zystock/ui/komponen/zy_focusable.dart';
-import 'package:zystock/ui/komponen/zy_toggle_group.dart';
 import 'package:zystock/ui/tema/zy_colors.dart';
 
 import '../features/shell/fake_harga.dart';
@@ -650,25 +650,26 @@ void main() {
         await tester.tap(_sel('jenuh'));
         await tester.pumpAndSettle();
         // Chip rentang chart yang bukan bawaan.
-        int rentangChart() => tester
-            .widget<ZyToggleGroup<int>>(
+        String rentangChart() => tester
+            .widgetList<ChipChart>(
               find.descendant(
                 of: find.byType(PanelChart),
-                matching: find.byType(ZyToggleGroup<int>),
+                matching: find.byType(ChipChart),
               ),
             )
-            .value;
+            .firstWhere((c) => c.angka && c.nyala)
+            .label;
         final chip = find.descendant(
           of: find.byType(PanelChart),
           matching: find.text('30H'),
         );
-        expect(rentangChart(), isNot(30));
+        expect(rentangChart(), isNot('30H'));
         await tester.ensureVisible(chip);
         await tester.tap(chip);
         await tester.pumpAndSettle();
-        expect(rentangChart(), 30);
+        expect(rentangChart(), '30H');
         Finder ma20(String keadaan) => find.byWidgetPredicate(
-          (w) => w is ZyFocusable && w.semanticLabel == 'MA20 $keadaan',
+          (w) => w is ZyFocusable && w.semanticLabel == 'MA 20 $keadaan',
         );
         await tester.tap(ma20('tampil'));
         await tester.pumpAndSettle();
@@ -686,7 +687,7 @@ void main() {
         expect(_kode(tester), 'UNVR');
         expect(find.byType(PanelTeknikalDetail), findsOneWidget);
         expect(wadah.read(tabDetailProvider), TabDetail.jenuhBawah);
-        expect(rentangChart(), 30);
+        expect(rentangChart(), '30H');
         expect(ma20('tersembunyi'), findsOneWidget);
       },
     );

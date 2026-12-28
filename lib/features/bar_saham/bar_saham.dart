@@ -320,7 +320,7 @@ class _BarSahamState extends ConsumerState<BarSaham> {
         'Sinyal',
         keteranganSel['sinyal'],
         selSinyal(baris?.sinyal),
-        // D7 memindahkan tujuannya ke tab Teknikal di panel kanan.
+        // DD35, DD65. Membuka tab Teknikal di panel kanan.
         onTap: diDetail
             ? () => ref.read(mintaTeknikalProvider.notifier).minta()
             : keArti('sinyal'),

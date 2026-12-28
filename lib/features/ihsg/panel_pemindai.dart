@@ -613,9 +613,12 @@ const Widget _kosong = Text(
 );
 
 /// Sel Sinyal: `↗ NAIK +4/6`, tooltip memuat tiap komponen. Belum ada: "-".
-class _SelSinyal extends StatelessWidget {
-  const _SelSinyal({required this.sinyal});
+/// Dipakai juga di tab Teknikal Detail saham.
+class TagSinyal extends StatelessWidget {
+  /// Membuat tag dari [sinyal].
+  const TagSinyal({required this.sinyal, super.key});
 
+  /// Sinyal server; null = belum ada.
   final SinyalSaham? sinyal;
 
   @override
@@ -741,7 +744,7 @@ class _Baris extends ConsumerWidget {
             : '${formatDesimal(b.volumeRasio!, 1)}×',
         kanan: true,
       ),
-      _SelSinyal(sinyal: b.sinyal),
+      TagSinyal(sinyal: b.sinyal),
       switch (b.jenuh?.kondisi) {
         null => _kosong,
         final kondisi => Align(

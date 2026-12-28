@@ -158,7 +158,7 @@ void main() {
     },
   );
 
-  testWidgets('kolom kode 42 px dan grafik mini 30 px', (tester) async {
+  testWidgets('kolom kode 36 px, label 33 px, grafik mini 38 px (DD62)', (tester) async {
     await _pasang(tester, _isi);
     final baris = tester.getRect(_baris('BBRI'));
     final kode = tester.getRect(
@@ -167,9 +167,9 @@ void main() {
     final grafik = tester.getRect(
       _diBaris('BBRI', find.byKey(const ValueKey('grafik-BBRI'))),
     );
-    expect(kode.width, 42);
-    expect(grafik.width, 30);
-    expect(grafik.right - baris.left, 72); // sama dengan 34 + 38 sebelumnya
+    expect(kode.width, 36);
+    expect(grafik.width, 38);
+    expect(grafik.right - baris.left, 107); // 36 + 33 + 38
   });
 
   testWidgets('tanpa data atau tanggal beda: tanpa simbol', (tester) async {

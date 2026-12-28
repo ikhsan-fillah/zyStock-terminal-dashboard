@@ -465,9 +465,9 @@ void main() {
         final repo = _Repo();
         await repo.ubahBroker('BBCA', nilai: true);
         await _buka(tester, repo, ukuran: Size(lebar, 900));
-        expect(tester.getSize(find.byType(PanelWatchlistDetail)).width, 276);
+        expect(tester.getSize(find.byType(PanelWatchlistDetail)).width, 280);
         expect(tester.takeException(), isNull);
-        await _ketuk(tester, find.text('< Watchlist'));
+        await _ketuk(tester, find.byKey(const ValueKey('dd-tombol-panel-saham')));
         expect(find.byType(PanelWatchlistDetail), findsNothing);
         expect(tester.takeException(), isNull);
       });

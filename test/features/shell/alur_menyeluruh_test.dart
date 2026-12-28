@@ -81,7 +81,7 @@ void main() {
     // 3. Detail.
     await _ketik(tester, 'DETAIL BBCA');
     expect(find.byType(LayarDetail), findsOneWidget);
-    expect(find.text('Teknikal · BBCA'), findsOneWidget);
+    expect(find.text('Indikator'), findsOneWidget);
 
     // 4. Swing, salin permintaan.
     await _ketik(tester, 'SWING BBCA');

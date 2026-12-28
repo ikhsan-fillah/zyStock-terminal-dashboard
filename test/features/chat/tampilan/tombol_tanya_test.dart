@@ -12,7 +12,7 @@ import 'package:zystock/features/detail/tab_detail.dart';
 import 'package:zystock/features/shell/router.dart';
 import 'package:zystock/features/shell/rute.dart';
 import 'package:zystock/features/chat/tampilan/tombol_tanya.dart';
-import 'package:zystock/features/utama/panel_chart.dart';
+import 'package:zystock/features/detail/panel_kanan_detail.dart';
 import 'package:zystock/ui/komponen/zy_panel.dart';
 
 import '../../shell/fake_harga.dart';
@@ -91,11 +91,14 @@ void main() {
 
   for (final ukuran in const [Size(1440, 900), Size(1280, 720)]) {
     testWidgets('Detail ${ukuran.width.toInt()}: satu "Tanya" di kepala panel '
-        'Chart, tanpa overflow', (tester) async {
+        'kanan (DD65), tanpa overflow', (tester) async {
       final wadah = await _buka(tester, rutDetail, ukuran: ukuran);
       expect(_tanyaSaham, findsOneWidget);
       expect(
-        find.descendant(of: find.byType(PanelChart), matching: _tanyaSaham),
+        find.descendant(
+          of: find.byType(PanelKananDetail),
+          matching: _tanyaSaham,
+        ),
         findsOneWidget,
       );
       for (final p in PanelChat.values) {
@@ -108,7 +111,7 @@ void main() {
     });
   }
 
-  testWidgets('"Tanya" di Chart membuka chat saham itu', (tester) async {
+  testWidgets('"Tanya" di panel kanan membuka chat saham itu', (tester) async {
     await _buka(tester, rutDetail);
     await tester.tap(_tanyaSaham);
     await tester.pumpAndSettle();

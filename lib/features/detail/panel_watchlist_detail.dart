@@ -27,21 +27,22 @@ import '../watchlist/data_universe.dart';
 import '../watchlist/form_tambah.dart';
 import '../watchlist/tambah_watchlist.dart';
 
-/// Lebar panel saham Detail. USULAN (WL7): 256 dilebarkan menjadi 276 untuk
-/// kolom bintang, supaya kolom Tutup tidak menyempit.
-const double lebarWatchlistDetail = 276;
+/// DD61, DD62. Lebar panel saham Detail.
+const double lebarWatchlistDetail = 280;
 
-// Kolom penanda Orbit (_kTanda) diambil dari kode dan grafik mini, supaya
-// kolom Tutup tidak menyempit.
-// JB16: kolom kode 42 (dari 34) untuk simbol jenuh bawah, grafik mini 30
-// (dari 38); kolom lain tidak bergeser.
-const double _kKode = 42;
-const double _kSpark = 30;
-const double _kTanda = 22;
-const double _kUbah = 66;
+/// Tinggi baris saham (DD62).
+const double _tinggiBaris = 32;
+
+// DD62. Kolom kanvas: Kode, Label, 20 hari, Tutup (melar), Ubah, lalu ★ (WL7)
+// dan B. Tanpa jarak antarkolom supaya harga lima dan enam digit muat.
+// USULAN: × (hanya saham backfill, yang tidak punya harga) menempati kolom
+// Ubah, jadi tidak perlu kolom sendiri.
+const double _kKode = 36;
+const double _kLabel = 33;
+const double _kSpark = 38;
+const double _kUbah = 62;
 const double _kBintang = 20;
-const double _kB = 24;
-const double _kHapus = 20;
+const double _kB = 22;
 
 /// Panel saham di halaman Detail (N4, WL5). Urutan: judul + "+ Tambah", chip
 /// Semua/Watchlist/Broker, pesan galat, lalu tabel. IHSG tidak ada di sini
@@ -157,10 +158,6 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
     final daftar = async.value;
     // WL2. Belum terbaca dianggap ada, supaya tidak berkedip "-".
     final adaKolom = daftar == null || kolomPilihanAda(daftar);
-    // Kolom × hanya disediakan bila ada baris yang bisa dibatalkan.
-    final ruangHapus =
-        daftar != null &&
-        saringUniverse(daftar, filter).any((b) => b.bolehDihapus);
     return ZyPanel(
       judul: 'Saham',
       aksi: ZyButton(
@@ -224,7 +221,7 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
                 ),
               ),
             ),
-          _Header(ruangHapus: ruangHapus),
+          const _Header(),
           ...async.when(
             loading: () => const [
               Padding(
@@ -276,7 +273,6 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
                 for (final b in tampil)
                   BarisWatchlistDetail(
                     baris: b,
-                    ruangHapus: ruangHapus,
                     sibuk: _sibukKode == b.kode,
                     onB: () => _ubahB(b, semua),
                     onBintang: () => _ubahPilihan(b),
@@ -293,9 +289,7 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.ruangHapus});
-
-  final bool ruangHapus;
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
@@ -305,49 +299,47 @@ class _Header extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.line)),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const SizedBox(
+          SizedBox(
             width: _kKode,
             child: Text('Kode', style: gaya),
           ),
-          const SizedBox(
-            width: _kSpark,
-            child: Text('20h', style: gaya),
-          ),
-          // Kolom penanda Orbit tanpa judul: terlalu sempit untuk teks. Isinya
-          // dijelaskan tooltip dan label pembaca layar di tiap sel.
-          const Tooltip(
-            message:
-                'Tanda Orbit: ▲ Big akum., ▼ Big dist., ↗ sinyal naik, '
-                '↘ sinyal turun (sinyal: aturan awal, belum di-backtest)',
-            child: SizedBox(
-              width: _kTanda,
-              child: Text('', style: gaya),
+          SizedBox(
+            width: _kLabel,
+            child: Tooltip(
+              message:
+                  'Label: ▲ Big akum., ▼ Big dist., ↗ sinyal naik, '
+                  '↘ sinyal turun (sinyal: aturan awal, belum di-backtest), '
+                  'lalu simbol jenuh bawah',
+              child: Text('Label', style: gaya),
             ),
           ),
-          const Expanded(
+          SizedBox(
+            width: _kSpark,
+            child: Text('20 hari', maxLines: 1, softWrap: false, style: gaya),
+          ),
+          Expanded(
             child: Text('Tutup', style: gaya, textAlign: TextAlign.right),
           ),
-          const SizedBox(
+          SizedBox(
             width: _kUbah,
             child: Text('Ubah', style: gaya, textAlign: TextAlign.right),
           ),
-          // Kolom bintang tanpa judul, seperti kolom penanda Orbit.
-          const SizedBox(width: _kBintang),
-          const SizedBox(
+          // Kolom bintang tanpa judul.
+          SizedBox(width: _kBintang),
+          SizedBox(
             width: _kB,
             child: Text('B', style: gaya, textAlign: TextAlign.center),
           ),
-          if (ruangHapus) const SizedBox(width: _kHapus),
         ],
       ),
     );
   }
 }
 
-/// Satu baris saham Detail: kode, grafik mini 20 hari, tutup, ubah, tombol
-/// bintang (WL7), tombol B, dan × (hanya untuk saham backfill).
+/// Satu baris saham Detail: kode, label, grafik mini 20 hari, tutup, ubah (×
+/// untuk saham backfill), tombol bintang (WL7), dan tombol B.
 class BarisWatchlistDetail extends ConsumerWidget {
   /// Membuat baris.
   const BarisWatchlistDetail({
@@ -357,7 +349,6 @@ class BarisWatchlistDetail extends ConsumerWidget {
     required this.onHapus,
     this.bintangMenunggu = false,
     this.sibuk = false,
-    this.ruangHapus = true,
     super.key,
   });
 
@@ -378,10 +369,6 @@ class BarisWatchlistDetail extends ConsumerWidget {
 
   /// Sedang menulis (tombol dinonaktifkan).
   final bool sibuk;
-
-  /// Sediakan kolom ×. Panel mematikannya bila tidak ada baris yang bisa
-  /// dibatalkan, supaya kolom Tutup cukup untuk harga lima dan enam digit.
-  final bool ruangHapus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -416,7 +403,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
           '${terpilih ? ', terpilih' : ''}',
       onTap: () => ref.read(sahamTerpilihProvider.notifier).pilih(kode),
       builder: (context, hover, fokus) => Container(
-        height: 26,
+        height: _tinggiBaris,
         decoration: BoxDecoration(
           color: terpilih
               ? ZyColors.rowSel
@@ -429,24 +416,34 @@ class BarisWatchlistDetail extends ConsumerWidget {
               key: ValueKey('kode-$kode'),
               width: _kKode,
               child: ExcludeSemantics(
-                child: Row(
-                  children: [
-                    Text(
-                      nama,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: ZyText.isiTabelAngka.copyWith(
-                        fontWeight: terpilih
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
+                // Kode tidak boleh terpotong.
+                child: ZyPas(
+                  rata: Alignment.centerLeft,
+                  child: Text(
+                    nama,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: ZyText.isiTabelAngka.copyWith(
+                      fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
+                      color: terpilih ? ZyColors.accent : ZyColors.text,
                     ),
-                    if (kondisi != null) ...[
-                      const SizedBox(width: 2),
-                      // Kode tidak boleh terpotong: simbol yang mengecil.
-                      Flexible(child: ZyPas(child: PenandaJenuh(kondisi))),
+                  ),
+                ),
+              ),
+            ),
+            // Label: tanda Orbit dan jenuh bawah.
+            SizedBox(
+              width: _kLabel,
+              child: ExcludeSemantics(
+                child: ZyPas(
+                  rata: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PenandaOrbitRingkas(kode: kode, lebar: 22),
+                      if (kondisi != null) PenandaJenuh(kondisi),
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -475,9 +472,6 @@ class BarisWatchlistDetail extends ConsumerWidget {
                     : const Text(teksKosong, style: ZyText.isiTabelAngka),
               ),
             ),
-            ExcludeSemantics(
-              child: PenandaOrbitRingkas(kode: kode, lebar: _kTanda),
-            ),
             Expanded(
               key: ValueKey('tutup-$kode'),
               child: ExcludeSemantics(
@@ -494,14 +488,26 @@ class BarisWatchlistDetail extends ConsumerWidget {
                 ),
               ),
             ),
-            ExcludeSemantics(
-              child: SizedBox(
-                width: _kUbah,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: TeksUbah(ringkasan: ringkasan),
-                ),
-              ),
+            SizedBox(
+              width: _kUbah,
+              child: baris.bolehDihapus
+                  ? Align(
+                      alignment: Alignment.centerRight,
+                      child: _TombolBatal(
+                        nama: nama,
+                        onPressed: sibuk ? null : onHapus,
+                      ),
+                    )
+                  : ExcludeSemantics(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        // Perubahan 11 px (kanvas), supaya muat utuh.
+                        child: TeksUbah(
+                          ringkasan: ringkasan,
+                          gaya: ZyText.angkaKecil,
+                        ),
+                      ),
+                    ),
             ),
             SizedBox(
               width: _kBintang,
@@ -526,32 +532,38 @@ class BarisWatchlistDetail extends ConsumerWidget {
                 ),
               ),
             ),
-            if (ruangHapus || baris.bolehDihapus)
-              SizedBox(
-                width: _kHapus,
-                child: baris.bolehDihapus
-                    ? Semantics(
-                        button: true,
-                        label: 'Batalkan $nama dari watchlist',
-                        excludeSemantics: true,
-                        onTap: sibuk ? null : onHapus,
-                        child: Tooltip(
-                          message: 'Batalkan (masih backfill)',
-                          child: InkWell(
-                            onTap: sibuk ? null : onHapus,
-                            child: const Center(
-                              child: Text('×', style: ZyText.isiTabelAngka),
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
           ],
         ),
       ),
     );
   }
+}
+
+/// × untuk membatalkan saham yang masih backfill.
+class _TombolBatal extends StatelessWidget {
+  const _TombolBatal({required this.nama, required this.onPressed});
+
+  final String nama;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Batalkan $nama dari watchlist',
+    excludeSemantics: true,
+    onTap: onPressed,
+    child: Tooltip(
+      message: 'Batalkan (masih backfill)',
+      child: InkWell(
+        onTap: onPressed,
+        child: const SizedBox(
+          width: 20,
+          height: 20,
+          child: Center(child: Text('×', style: ZyText.isiTabelAngka)),
+        ),
+      ),
+    ),
+  );
 }
 
 /// WL7. Bintang 20 x 18: ★ ada di Watchlist, ☆ tidak (bentuk, bukan warna

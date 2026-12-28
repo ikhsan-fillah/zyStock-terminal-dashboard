@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../chat/tampilan/tombol_tanya.dart';
 import '../../core/config/app_config.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
@@ -10,35 +9,36 @@ import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_empty_state.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../utama/panel_chart.dart';
-import '../../ui/komponen/zy_button.dart';
 import '../watchlist/data_universe.dart';
 import 'panel_watchlist_detail.dart';
-import 'broker/panel_broker_summary.dart';
 import 'jenuh_bawah/tag_jenuh_harga.dart';
-import 'panel_teknikal_detail.dart';
+import 'panel_kanan_detail.dart';
 import 'pemilih_keadaan_broker.dart';
 import 'tab_detail.dart';
+import 'tombol_chart.dart';
 
-/// Ukuran tata letak Detail (kanvas), dalam piksel logis.
+/// Tinggi baris "Tanda" milik paket BUY SELL, yang belum ada (DD60). Paket itu
+/// menambah barisnya dan mengembalikan tinggi baris 1 ke 592.
+const double tinggiBarisTanda = 33;
+
+/// Ukuran tata letak Detail (kanvas 06), dalam piksel logis.
 abstract final class UkuranDetail {
-  /// Tinggi baris 1 (chart | teknikal + broker summary). Di bawahnya bilah tab
-  /// dan area tab ([UkuranTabDetail]).
-  static const double tinggiBaris1 = 830;
+  /// DD60, DD61. Tinggi baris 1: panel saham | chart | panel kanan.
+  static const double tinggiBaris1 = 592 - tinggiBarisTanda;
+
+  /// DD61. Tambahan tinggi baris 1 saat chart diperbesar.
+  static const double tambahPerbesar = 190;
 
   /// Lebar kolom kanan baris 1.
-  static const double lebarKolomKanan = 396;
+  static const double lebarKolomKanan = 370;
 
   /// Jarak antarpanel.
   static const double jarak = UkuranTabDetail.jarak;
-
-  /// Tinggi area gambar chart besar (baris 1 dikurangi header panel, judul
-  /// harga, toolbar, dan legenda).
-  static const double tinggiChart = 670;
 }
 
 /// Halaman Detail saham untuk saham terpilih (bukan IHSG: indeks hanya dilihat
-/// di tab IHSG): chart besar dengan Bollinger, panel Teknikal (10 baris),
-/// Broker summary (Semua/Asing), lalu bilah tab Broker, Analisa, dan
+/// di tab IHSG): chart dengan Bollinger, panel kanan bertab Teknikal dan
+/// Broker summary, lalu bilah tab Broker, Analisa, dan
 /// Fundamental ([BilahTabDetail], [AreaTabDetail]). Kode dan pemilih saham ada
 /// di bar saham di atasnya (DD30).
 ///
@@ -74,65 +74,48 @@ class LayarDetail extends ConsumerWidget {
         ),
       );
     }
+    // DD61. Perbesar menambah tinggi, bukan lebar.
+    final tambah = ref.watch(chartBesarProvider)
+        ? UkuranDetail.tambahPerbesar
+        : 0.0;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(j),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (kDebugMode && sample) ...const [
-            Align(
-              alignment: Alignment.centerRight,
-              child: PemilihKeadaanBroker(),
-            ),
-            SizedBox(height: 8),
-          ],
           SizedBox(
-            height: UkuranDetail.tinggiBaris1,
+            height: UkuranDetail.tinggiBaris1 + tambah,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (terbuka) ...const [
                   SizedBox(
+                    key: ValueKey('dd-panel-saham'),
                     width: lebarWatchlistDetail,
                     child: PanelWatchlistDetail(),
                   ),
                   SizedBox(width: j),
                 ],
                 Expanded(
+                  key: const ValueKey('dd-panel-chart'),
                   child: PanelChart(
-                    tinggiChart: UkuranDetail.tinggiChart,
+                    tinggiChart: tinggiChartDetail + tambah,
                     denganBollinger: true,
                     denganZoom: true,
                     denganJenuh: true, // JB14
-                    aksi: const TombolTanyaSaham(),
                     tagHarga: tagJenuhHarga, // JB15
-                    // Watchlist terbuka tidak mengecilkan candle: plot
+                    // Panel saham terbuka tidak mengecilkan candle: plot
                     // menyempit, jadi hari yang terlihat berkurang (4d).
-                    selisihLebarPenuh:
-                        terbuka ? lebarWatchlistDetail + j : 0,
-                    tombolAwalJudul: ZyButton(
-                      label: terbuka ? '< Watchlist' : '> Watchlist',
-                      besar: true,
-                      semanticLabel: terbuka
-                          ? 'Sembunyikan watchlist'
-                          : 'Tampilkan watchlist',
-                      onPressed: () => ref
-                          .read(watchlistTerbukaProvider.notifier)
-                          .balik(),
-                    ),
+                    selisihLebarPenuh: terbuka ? lebarWatchlistDetail + j : 0,
+                    tombolAwal: const TombolPanelSaham(),
+                    tombolAkhir: const TombolPerbesar(),
                   ),
                 ),
                 const SizedBox(width: j),
                 const SizedBox(
+                  key: ValueKey('dd-panel-kanan'),
                   width: UkuranDetail.lebarKolomKanan,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _TeknikalBisaDiminta(),
-                      SizedBox(height: j),
-                      Expanded(child: PanelBrokerSummary()),
-                    ],
-                  ),
+                  child: _KananBisaDiminta(),
                 ),
               ],
             ),
@@ -141,15 +124,24 @@ class LayarDetail extends ConsumerWidget {
           const BilahTabDetail(),
           const SizedBox(height: j),
           const AreaTabDetail(),
+          if (kDebugMode && sample) ...const [
+            SizedBox(height: 8),
+            // Di kiri: pojok kanan bawah dipakai tombol chat.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PemilihKeadaanBroker(),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// DD35. Panel Teknikal yang menggulirkan dirinya ke layar saat diminta.
-class _TeknikalBisaDiminta extends ConsumerWidget {
-  const _TeknikalBisaDiminta();
+/// DD35. Panel kanan yang menggulirkan dirinya ke layar saat tab Teknikal
+/// diminta.
+class _KananBisaDiminta extends ConsumerWidget {
+  const _KananBisaDiminta();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,6 +151,6 @@ class _TeknikalBisaDiminta extends ConsumerWidget {
         duration: const Duration(milliseconds: 200),
       );
     });
-    return const PanelTeknikalDetail();
+    return const PanelKananDetail();
   }
 }

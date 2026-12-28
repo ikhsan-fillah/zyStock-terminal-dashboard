@@ -92,14 +92,60 @@ final mintaTampilTabProvider = NotifierProvider<MintaTampilTabNotifier, int>(
   MintaTampilTabNotifier.new,
 );
 
-/// DD35. Naik tiap kali panel Teknikal diminta tampil (sel Sinyal bar saham).
-/// D7 menggantinya dengan tab Teknikal di panel kanan.
+/// DD65. Tab panel kanan baris 1.
+enum TabKanan {
+  /// Sinyal dan indikator (bawaan).
+  teknikal('Teknikal'),
+
+  /// Broker summary.
+  broker('Broker summary');
+
+  const TabKanan(this.label);
+
+  /// Label tab.
+  final String label;
+}
+
+/// DD65. Tab panel kanan; diingat selama app terbuka.
+class TabKananNotifier extends Notifier<TabKanan> {
+  @override
+  TabKanan build() => TabKanan.teknikal;
+
+  /// Mengganti tab.
+  void pilih(TabKanan tab) => state = tab;
+}
+
+/// Tab panel kanan terpilih.
+final tabKananProvider = NotifierProvider<TabKananNotifier, TabKanan>(
+  TabKananNotifier.new,
+);
+
+/// DD61. Chart diperbesar (baris 1 bertambah tinggi); diingat selama app
+/// terbuka.
+class ChartBesarNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Perbesar atau kecilkan.
+  void balik() => state = !state;
+}
+
+/// Apakah chart Detail sedang diperbesar.
+final chartBesarProvider = NotifierProvider<ChartBesarNotifier, bool>(
+  ChartBesarNotifier.new,
+);
+
+/// DD35. Membuka tab Teknikal di panel kanan (sel Sinyal bar saham). Naik tiap
+/// kali diminta supaya panel juga digulirkan ke layar.
 class MintaTeknikalNotifier extends Notifier<int> {
   @override
   int build() => 0;
 
-  /// Meminta panel Teknikal ditampilkan.
-  void minta() => state++;
+  /// Meminta tab Teknikal ditampilkan.
+  void minta() {
+    ref.read(tabKananProvider.notifier).pilih(TabKanan.teknikal);
+    state++;
+  }
 }
 
 /// Permintaan menampilkan panel Teknikal.

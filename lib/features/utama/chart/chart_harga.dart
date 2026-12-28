@@ -14,12 +14,12 @@ import '../../../core/status/freshness_status.dart';
 import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/komponen/zy_empty_state.dart';
-import '../../../ui/komponen/zy_focusable.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/komponen/zy_toggle_group.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import '../../detail/jenuh_bawah/data_jenuh_bawah.dart';
+import 'baris_detail.dart';
 import 'data_chart.dart';
 import 'layer_crosshair.dart';
 import 'level_tampil.dart';
@@ -54,11 +54,15 @@ class ChartHarga extends ConsumerWidget {
     this.denganJenuh = false,
     this.simpanTampilan = false,
     this.ringkas = false,
+    this.detail,
     super.key,
   });
 
   /// DD52. Toolbar dan legenda satu baris (halaman IHSG).
   final bool ringkas;
+
+  /// DD63, DD64. Toolbar dan baris nilai halaman Detail; null = bukan Detail.
+  final BarisChartDetail? detail;
 
   /// JB14. Garis support dan penanda jenuh bawah. Hanya chart Detail.
   final bool denganJenuh;
@@ -104,20 +108,27 @@ class ChartHarga extends ConsumerWidget {
     return ref
         .watch(dataChartProvider(kode))
         .when(
-          loading: () => KerangkaChart(nama: nama, tinggi: tinggi),
-          error: (_, _) => GalatChart(
-            nama: nama,
-            cobaLagi: () => ref.invalidate(dataChartProvider(kode)),
+          loading: () => _berbingkai(
+            KerangkaChart(nama: nama, tinggi: tinggi),
+          ),
+          error: (_, _) => _berbingkai(
+            GalatChart(
+              nama: nama,
+              cobaLagi: () => ref.invalidate(dataChartProvider(kode)),
+            ),
           ),
           data: (data) => data.kosong
-              ? ZyEmptyState(
-                  judul: 'BELUM ADA RIWAYAT · $nama',
-                  penjelasan:
-                      'Belum ada bar harga dengan OHLC lengkap untuk '
-                      '$nama. Aplikasi tidak menebak data yang belum ada.',
-                  status: FreshnessStatus.kosong,
+              ? _berbingkai(
+                  ZyEmptyState(
+                    judul: 'BELUM ADA RIWAYAT · $nama',
+                    penjelasan:
+                        'Belum ada bar harga dengan OHLC lengkap untuk '
+                        '$nama. Aplikasi tidak menebak data yang belum ada.',
+                    status: FreshnessStatus.kosong,
+                  ),
                 )
               : IsiChart(
+                  detail: detail,
                   key: ValueKey(kode),
                   ringkas: ringkas,
                   data: data,
@@ -141,6 +152,24 @@ class ChartHarga extends ConsumerWidget {
                       : null,
                 ),
         );
+  }
+
+  /// DD102. Keadaan tanpa chart tetap berbingkai sama di Detail: toolbar
+  /// dengan tombol ujungnya dan baris nilai.
+  Widget _berbingkai(Widget isi) {
+    final d = detail;
+    if (d == null) return isi;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ToolbarDetailChart(awal: d.awal, akhir: d.akhir),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 10, 4),
+          child: d.info,
+        ),
+        Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 0), child: isi),
+      ],
+    );
   }
 }
 
@@ -268,11 +297,15 @@ class IsiChart extends StatefulWidget {
     this.awal,
     this.onUbahTampilan,
     this.ringkas = false,
+    this.detail,
     super.key,
   });
 
   /// DD52. Toolbar dan legenda satu baris (halaman IHSG).
   final bool ringkas;
+
+  /// DD63, DD64. Susunan halaman Detail; null = bukan Detail.
+  final BarisChartDetail? detail;
 
   /// JB14. Garis dan penanda jenuh bawah; null = tidak ditampilkan.
   final JenuhChart? jenuh;
@@ -386,13 +419,104 @@ class _IsiChartState extends State<IsiChart> {
     _posisi.value = null;
   }
 
+  /// DD64. Nilai dan legenda MA dipecah dua bila tidak muat sebaris pada
+  /// [lebar] panel (termasuk jarak tepi 22 dan jarak tengah 10).
+  bool _perluDuaBaris(BarisChartDetail detail, double lebar) {
+    final skala = MediaQuery.textScalerOf(context);
+    double ukur(String teks) {
+      final p = TextPainter(
+        text: TextSpan(text: teks, style: ZyText.angkaKecil),
+        textDirection: TextDirection.ltr,
+        textScaler: skala,
+      )..layout();
+      final w = p.width;
+      p.dispose();
+      return w;
+    }
+
+    final d = widget.data;
+    final akhir = d.jumlah - 1;
+    String harga(double? v) =>
+        v == null ? teksKosong : formatHargaKode(d.kode, v);
+    final legenda = [
+      if (_konfig.ma20) 'MA20 ${harga(akhir < 0 ? null : d.ma20[akhir])}',
+      if (_konfig.ma50) 'MA50 ${harga(akhir < 0 ? null : d.ma50[akhir])}',
+      if (_konfig.bollinger)
+        'BB ${harga(akhir < 0 ? null : d.bollingerAtas[akhir])}/'
+            '${harga(akhir < 0 ? null : d.bollingerBawah[akhir])}',
+      '000 hari bursa',
+    ];
+    final lebarLegenda =
+        legenda.fold<double>(0, (a, t) => a + ukur(t)) +
+        11 * (legenda.length - 1);
+    return detail.lebarTambahan + ukur(detail.teksNilai) + lebarLegenda + 32 >
+        lebar;
+  }
+
+  Widget _gambarBerjarak(Widget isi) => widget.detail == null
+      ? isi
+      : Padding(padding: const EdgeInsets.fromLTRB(12, 0, 2, 0), child: isi);
+
+  /// DD63. Rentang, MA 20, MA 50, Bollinger, S/R, Fibo, Gap, Volume,
+  /// Stoch RSI, MACD.
+  Widget _toolbarDetail(BarisChartDetail detail) {
+    final k = _konfig;
+    final zoom = widget.pengaturanZoom;
+    Widget chip(String label, bool nyala, KonfigChart Function() balik) =>
+        ChipChart(
+          label: label,
+          nyala: nyala,
+          rapat: true,
+          ucap: '$label ${nyala ? 'tampil' : 'tersembunyi'}',
+          onTap: () => _ubah(konfig: balik()),
+        );
+    return ToolbarDetailChart(
+      awal: detail.awal,
+      akhir: detail.akhir,
+      rentang: [
+        for (final r in zoom.chip)
+          ChipChart(
+            label: zoom.labelChip(r),
+            angka: true,
+            rapat: true,
+            // Rentang hasil zoom: tidak ada chip menyala.
+            nyala: _rentangPenuh == r,
+            ucap: zoom.labelChip(r),
+            onTap: () => _ubah(rentangPenuh: r),
+          ),
+      ],
+      indikator: [
+        chip('MA 20', k.ma20, () => k.salin(ma20: !k.ma20)),
+        chip('MA 50', k.ma50, () => k.salin(ma50: !k.ma50)),
+        if (widget.denganBollinger)
+          chip(
+            'Bollinger',
+            k.bollinger,
+            () => k.salin(bollinger: !k.bollinger),
+          ),
+        if (widget.denganSrFibo) ...[
+          chip('S/R', k.sr, () => k.salin(sr: !k.sr)),
+          chip('Fibo', k.fibo, () => k.salin(fibo: !k.fibo)),
+          chip('Gap', k.gap, () => k.salin(gap: !k.gap)),
+        ],
+        chip('Volume', k.volume, () => k.salin(volume: !k.volume)),
+        chip('Stoch RSI', k.rsi, () => k.salin(rsi: !k.rsi)),
+        if (widget.denganMacd)
+          chip('MACD', k.macd, () => k.salin(macd: !k.macd)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
+    final detail = widget.detail;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!widget.ringkas) ...[
+        if (detail != null)
+          _toolbarDetail(detail)
+        else if (!widget.ringkas) ...[
           _Toolbar(
             rentang: _rentang,
             konfig: _konfig,
@@ -410,12 +534,19 @@ class _IsiChartState extends State<IsiChart> {
         ],
         LayoutBuilder(
           builder: (context, batas) {
-            final lebarPlot = batas.maxWidth - lebarSumbuHarga;
+            // Detail: gambar berjarak 12 di kiri dan 2 di kanan panel.
+            final lebar = detail == null
+                ? batas.maxWidth
+                : batas.maxWidth - 14;
+            final dua =
+                detail != null && _perluDuaBaris(detail, batas.maxWidth);
+            final tinggi = widget.tinggi - (dua ? tambahBarisNilai : 0);
+            final lebarPlot = lebar - lebarSumbuHarga;
             final scene = SceneChart.buat(
               data: data,
               rentang: _rentang,
               konfig: _konfig,
-              ukuran: Size(batas.maxWidth, widget.tinggi),
+              ukuran: Size(lebar, tinggi),
               jenuh: widget.jenuh,
               jumlahBar: widget.denganZoom
                   ? candleTerlihat(
@@ -432,7 +563,14 @@ class _IsiChartState extends State<IsiChart> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (widget.ringkas)
+                if (detail != null)
+                  _BarisNilai(
+                    info: detail.info,
+                    duaBaris: dua,
+                    scene: scene,
+                    indeks: _indeks,
+                  )
+                else if (widget.ringkas)
                   _BarisRingkas(
                     konfig: _konfig,
                     pengaturanZoom: widget.pengaturanZoom,
@@ -454,8 +592,8 @@ class _IsiChartState extends State<IsiChart> {
                       ),
                     ),
                 ],
-                SizedBox(height: widget.ringkas ? 7 : 6),
-                _AreaGambar(
+                if (detail == null) SizedBox(height: widget.ringkas ? 7 : 6),
+                _gambarBerjarak(_AreaGambar(
                   zoom: widget.denganZoom,
                   onZoom: (masuk) => _ubah(
                     rentangPenuh: widget.pengaturanZoom.zoom(
@@ -468,8 +606,8 @@ class _IsiChartState extends State<IsiChart> {
                   posisi: _posisi,
                   onHover: (e) => _hover(e, scene),
                   onKeluar: _keluar,
-                ),
-                _CatatanKurang(scene: scene),
+                )),
+                _gambarBerjarak(_CatatanKurang(scene: scene)),
               ],
             );
           },
@@ -615,7 +753,7 @@ class _BarisRingkas extends StatelessWidget {
     Widget tombol(String label, bool nyala, KonfigChart Function() balik) =>
         Padding(
           padding: const EdgeInsets.only(left: 5),
-          child: _Chip(
+          child: ChipChart(
             label: label,
             nyala: nyala,
             ucap: '$label ${nyala ? 'tampil' : 'tersembunyi'}',
@@ -628,7 +766,7 @@ class _BarisRingkas extends StatelessWidget {
         for (final (i, r) in pengaturanZoom.chip.indexed)
           Padding(
             padding: EdgeInsets.only(left: i == 0 ? 0 : 5),
-            child: _Chip(
+            child: ChipChart(
               label: pengaturanZoom.labelChip(r),
               angka: true,
               // Rentang hasil zoom: tidak ada chip menyala.
@@ -719,50 +857,111 @@ class _BarisRingkas extends StatelessWidget {
   }
 }
 
-/// Tombol kecil 23 px di toolbar ringkas. Terpilih ditandai latar dan garis
-/// aksen serta status "selected" untuk pembaca layar.
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.nyala,
-    required this.ucap,
-    required this.onTap,
-    this.angka = false,
+/// DD64. Baris nilai halaman Detail: [info] (O H L C, volume, keterangan) di
+/// kiri, legenda MA dan jumlah hari di kanan. Saat kursor di atas grafik, MA
+/// mengikuti hari yang ditunjuk dan kiri berganti nilai Stoch RSI dan MACD
+/// hari itu (O H L C-nya sudah ada di keterangan kursor).
+class _BarisNilai extends StatelessWidget {
+  const _BarisNilai({
+    required this.info,
+    required this.duaBaris,
+    required this.scene,
+    required this.indeks,
   });
 
-  final String label;
-  final bool nyala;
-  final String ucap;
-  final VoidCallback onTap;
-  final bool angka;
+  final Widget info;
+  final bool duaBaris;
+  final SceneChart scene;
+  final ValueListenable<int?> indeks;
 
   @override
-  Widget build(BuildContext context) => ZyFocusable(
-    radius: 2,
-    selected: nyala,
-    semanticLabel: ucap,
-    onTap: onTap,
-    builder: (context, hover, fokus) => Container(
-      height: 23,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
-      decoration: BoxDecoration(
-        color: nyala || hover ? ZyColors.rowSel : null,
-        border: Border.all(
-          color: nyala ? ZyColors.accent : ZyColors.lineControl,
-        ),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      child: Center(
-        widthFactor: 1,
-        child: Text(
-          label,
-          style: (angka ? ZyText.isiTabelAngka : ZyText.keterangan).copyWith(
-            fontSize: 11.5,
-            color: nyala ? ZyColors.text : ZyColors.dim,
+  Widget build(BuildContext context) => ValueListenableBuilder<int?>(
+    valueListenable: indeks,
+    builder: (context, i, _) {
+      final s = scene;
+      final d = s.data;
+      final ada = s.jumlah > 0;
+      final sorot = ada && i != null && i < s.jumlah;
+      final g = ada ? s.global(sorot ? i : s.jumlah - 1) : 0;
+      String harga(double? v) =>
+          !ada || v == null ? teksKosong : formatHargaKode(d.kode, v);
+      String angka(double? v, int digit) =>
+          v == null ? teksKosong : formatDesimal(v, digit);
+      final gaya = ZyText.angkaKecil;
+
+      final nilaiSorot = [
+        if (sorot && s.konfig.rsi)
+          Text(
+            'Stoch %K ${angka(d.stochK[g], 1)} %D ${angka(d.stochD[g], 1)}',
+            style: gaya.copyWith(color: ZyColors.ml),
           ),
-        ),
-      ),
-    ),
+        if (sorot && s.konfig.macd)
+          Text(
+            'MACD ${angka(d.macdGaris[g], 2)} '
+            'Sinyal ${angka(d.macdSinyal[g], 2)} '
+            'Hist ${angka(d.macdHistogram[g], 2)}',
+            style: gaya.copyWith(color: ZyColors.accent),
+          ),
+      ];
+      final kiri = nilaiSorot.isEmpty
+          ? info
+          : Wrap(spacing: 10, runSpacing: 12, children: nilaiSorot);
+
+      final legenda = Wrap(
+        spacing: 11,
+        runSpacing: 12,
+        children: [
+          if (s.konfig.ma20)
+            Text(
+              'MA20 ${harga(ada ? d.ma20[g] : null)}',
+              style: gaya.copyWith(color: ZyColors.warn),
+            ),
+          if (s.konfig.ma50)
+            Text(
+              'MA50 ${harga(ada ? d.ma50[g] : null)}',
+              style: gaya.copyWith(color: ZyColors.accent),
+            ),
+          if (s.konfig.bollinger)
+            Text(
+              'BB ${harga(ada ? d.bollingerAtas[g] : null)}/'
+              '${harga(ada ? d.bollingerBawah[g] : null)}',
+              style: gaya.copyWith(color: ZyColors.accent),
+            ),
+          Text(
+            '${s.jumlah} hari bursa',
+            key: const ValueKey('teks-hari-terlihat'),
+            style: gaya,
+          ),
+        ],
+      );
+
+      // Hanya item yang muat utuh yang tampil di baris tingginya.
+      Widget sebaris(Widget w, double tinggi) =>
+          ClipRect(child: SizedBox(height: tinggi, child: w));
+
+      final isi = duaBaris
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                sebaris(kiri, 22),
+                const SizedBox(height: 2),
+                sebaris(legenda, 14),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: sebaris(kiri, 22)),
+                const SizedBox(width: 10),
+                legenda,
+              ],
+            );
+      return Container(
+        key: const ValueKey('dd-baris-nilai'),
+        height: tinggiBarisNilai + (duaBaris ? tambahBarisNilai : 0),
+        padding: const EdgeInsets.fromLTRB(12, 1, 10, 1),
+        child: isi,
+      );
+    },
   );
 }
 

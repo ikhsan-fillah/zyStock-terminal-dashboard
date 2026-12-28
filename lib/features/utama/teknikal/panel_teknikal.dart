@@ -126,8 +126,12 @@ class BarisTeknikal extends StatelessWidget {
     required this.label,
     required this.sel,
     this.ringkas = false,
+    this.tinggi = 22,
     super.key,
   });
+
+  /// Tinggi baris bila [ringkas].
+  final double tinggi;
 
   /// Nama indikator.
   final String label;
@@ -142,7 +146,9 @@ class BarisTeknikal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kata = sel.kata;
-    if (ringkas) return _BarisRingkas(label: label, sel: sel);
+    if (ringkas) {
+      return _BarisRingkas(label: label, sel: sel, tinggi: tinggi);
+    }
     return Semantics(
       container: true,
       label: '$label: ${sel.kosong ? 'tidak ada data' : sel.teks}'
@@ -221,10 +227,15 @@ class _CatatanAksiKorporasi extends StatelessWidget {
 }
 
 class _BarisRingkas extends StatelessWidget {
-  const _BarisRingkas({required this.label, required this.sel});
+  const _BarisRingkas({
+    required this.label,
+    required this.sel,
+    required this.tinggi,
+  });
 
   final String label;
   final SelTeknikal sel;
+  final double tinggi;
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +246,7 @@ class _BarisRingkas extends StatelessWidget {
           '${kata == null ? '' : ', $kata'}',
       excludeSemantics: true,
       child: Container(
-        height: 22,
+        height: tinggi,
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
         ),
