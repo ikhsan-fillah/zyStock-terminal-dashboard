@@ -15,8 +15,9 @@ import '../shell/rute.dart';
 import '../../bersama/saham_terpilih.dart';
 import 'data_fundamental.dart';
 
-/// Tinggi isi panel ringkas: area tab 420 dikurangi header, garis, dan padding.
-const double tinggiIsiRingkas = 374;
+/// Tinggi isi panel ringkas: area tab 420 dikurangi header 33, garis 2, dan
+/// padding 16, supaya panel tidak memunculkan bilah gulir yang tidak perlu.
+const double tinggiIsiRingkas = 369;
 
 /// Tombol "Lihat lengkap" ke tab atas Fundamental. Halaman itu memakai saham
 /// terpilih global, jadi sahamnya sama. Aktif untuk semua saham (PUTUSAN

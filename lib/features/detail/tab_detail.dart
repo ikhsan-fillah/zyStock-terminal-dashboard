@@ -51,7 +51,11 @@ enum TabDetail {
   ),
 
   /// JB12. Kondisi jenuh bawah. Labelnya diberi simbol bila ada kondisi.
-  jenuhBawah('Jenuh bawah', 'StochRSI dan MACD jenuh bawah di dekat support');
+  jenuhBawah(
+    'Jenuh bawah',
+    // DD68.
+    'StochRSI dan MACD jenuh bawah di dekat support, bukan sinyal beli',
+  );
 
   const TabDetail(this.label, this.petunjuk);
 
@@ -155,8 +159,8 @@ final mintaTeknikalProvider = NotifierProvider<MintaTeknikalNotifier, int>(
 
 /// Ukuran area tab (kanvas 25 Nov 2026), piksel logis.
 abstract final class UkuranTabDetail {
-  /// Tinggi bilah tab.
-  static const double tinggiBilah = 30;
+  /// DD67. Tinggi bilah tab, termasuk garis tepinya.
+  static const double tinggiBilah = 38;
 
   /// Tinggi terkecil isi tab. Tab yang isinya lebih panjang tumbuh melewatinya
   /// (3 Des 2026); panel yang dirancang mengisi tinggi memakai angka ini.
@@ -180,6 +184,10 @@ abstract final class UkuranTabDetail {
 
   /// Lebar panel ML riwayat (tab Analisa).
   static const double lebarMl = 420;
+
+  /// Lebar terkecil panel Berita (tab Analisa); di bawahnya dua panel lain
+  /// menyempit sebanding. USULAN.
+  static const double lebarBeritaMin = 320;
 
   /// Lebar panel Profil ringkas (tab Fundamental).
   static const double lebarProfil = 560;
@@ -235,9 +243,11 @@ class _BilahTabDetailState extends ConsumerState<BilahTabDetail> {
     });
     return Container(
       height: UkuranTabDetail.tinggiBilah,
-      decoration: const BoxDecoration(
-        color: ZyColors.bg1,
-        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: ZyColors.panel,
+        border: Border.all(color: ZyColors.line),
+        borderRadius: BorderRadius.circular(3),
       ),
       child: Row(
         children: [
@@ -316,14 +326,14 @@ class _TombolTab extends StatelessWidget {
       radius: 0,
       onTap: onTap,
       builder: (context, hover, _) => Container(
-        height: UkuranTabDetail.tinggiBilah - 1,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: UkuranTabDetail.tinggiBilah - 2,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: hover && !aktif ? ZyColors.rowSel : null,
           border: Border(
             bottom: BorderSide(
-              color: aktif ? ZyColors.accent : ZyColors.bg1,
+              color: aktif ? ZyColors.accent : Colors.transparent,
               width: 2,
             ),
           ),
@@ -339,8 +349,9 @@ class _TombolTab extends StatelessWidget {
       // JB10. Simbol selalu berkata bagi pembaca layar.
       semanticsLabel: k == null ? null : '${tab.label}, ${k.kata}',
       style: ZyText.isiTabel.copyWith(
+        fontSize: 13,
         color: aktif ? ZyColors.text : ZyColors.dim,
-        fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
+        fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
       ),
     );
     // Tooltip di dalam tombol: anak TabBar harus berperan tab.
@@ -405,23 +416,46 @@ class _TabBroker extends StatelessWidget {
   }
 }
 
+/// DD70. Lebar panel Analisa swing dan ML untuk area selebar [total]: 480 dan
+/// 420, menyempit sebanding bila Berita tidak lagi mendapat
+/// [UkuranTabDetail.lebarBeritaMin].
+(double, double) lebarTabAnalisa(double total) {
+  const tetap = UkuranTabDetail.lebarSwing + UkuranTabDetail.lebarMl;
+  final sisa =
+      total - UkuranTabDetail.lebarBeritaMin - 2 * UkuranTabDetail.jarak;
+  final skala = sisa >= tetap ? 1.0 : sisa / tetap;
+  return (
+    UkuranTabDetail.lebarSwing * skala,
+    UkuranTabDetail.lebarMl * skala,
+  );
+}
+
 class _TabAnalisa extends StatelessWidget {
   const _TabAnalisa();
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BarisSamaTinggi(
-          jarak: UkuranTabDetail.jarak,
-          tinggiMinimum: UkuranTabDetail.tinggiArea,
-          lebar: [UkuranTabDetail.lebarSwing, UkuranTabDetail.lebarMl, null],
-          children: [PanelSwingRingkas(), PanelMlRiwayat(), PanelBerita()],
-        ),
-        SizedBox(height: UkuranTabDetail.jarak),
-        _BarisKalibrasi(),
-      ],
+    return LayoutBuilder(
+      builder: (context, batas) {
+        final (swing, ml) = lebarTabAnalisa(batas.maxWidth);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BarisSamaTinggi(
+              jarak: UkuranTabDetail.jarak,
+              tinggiMinimum: UkuranTabDetail.tinggiArea,
+              lebar: [swing, ml, null],
+              children: const [
+                PanelSwingRingkas(),
+                PanelMlRiwayat(),
+                PanelBerita(),
+              ],
+            ),
+            const SizedBox(height: UkuranTabDetail.jarak),
+            _BarisKalibrasi(kiri: swing, lebar: ml),
+          ],
+        );
+      },
     );
   }
 }
@@ -432,20 +466,21 @@ class _TabAnalisa extends StatelessWidget {
 /// isinya berubah tinggi saat data selesai dimuat, dan anak baris itu diberi
 /// tinggi tegas sehingga pertumbuhannya tidak dikabarkan ke induk.
 class _BarisKalibrasi extends StatelessWidget {
-  const _BarisKalibrasi();
+  const _BarisKalibrasi({required this.kiri, required this.lebar});
+
+  /// Lebar kolom Analisa swing di kirinya.
+  final double kiri;
+
+  /// Lebar kolom ML.
+  final double lebar;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.only(
-        left: UkuranTabDetail.lebarSwing + UkuranTabDetail.jarak,
-      ),
+    return Padding(
+      padding: EdgeInsets.only(left: kiri + UkuranTabDetail.jarak),
       child: Align(
         alignment: Alignment.topLeft,
-        child: SizedBox(
-          width: UkuranTabDetail.lebarMl,
-          child: PanelKalibrasiMl(),
-        ),
+        child: SizedBox(width: lebar, child: const PanelKalibrasiMl()),
       ),
     );
   }

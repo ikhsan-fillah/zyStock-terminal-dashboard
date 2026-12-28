@@ -161,12 +161,9 @@ void main() {
         expect(tinggi[t], greaterThan(0), reason: t);
       }
       // Tidak ada satu tinggi untuk semua tab, dan Teknikal saham (sembilan
-      // kartu) yang tertinggi.
+      // kartu 272, DD72) tumbuh jauh melewati tinggi terkecil.
       expect(tinggi.values.toSet().length, greaterThan(1));
-      expect(
-        tinggi['Teknikal saham'],
-        greaterThan(tinggi.values.where((h) => h != tinggi['Teknikal saham']).reduce((a, b) => a > b ? a : b)),
-      );
+      expect(tinggi['Teknikal saham'], greaterThan(46 + 3 * (6 + 272)));
       await _bukaTab(tester, 'Analisa');
       final area = _ukuran(tester, find.byType(PanelSwingRingkas)).height;
       for (final j in ['ML · riwayat prediksi · BBCA', 'Berita · BBCA']) {
@@ -175,12 +172,12 @@ void main() {
     });
 
     // Ukuran baris 1 terhadap kanvas diperiksa di test/desain/detail_test.dart.
-    testWidgets('tata letak 1440: bilah tab 30, area selebar isi, jarak 6', (
+    testWidgets('tata letak 1440: bilah tab 38, area selebar isi, jarak 6', (
       tester,
     ) async {
       // Cukup tinggi supaya halaman tidak bergulir (tanpa ruang bilah).
       await _bukaDetail(tester, ukuran: const Size(1440, 2600));
-      expect(_ukuran(tester, find.byType(BilahTabDetail)).height, 30);
+      expect(_ukuran(tester, find.byType(BilahTabDetail)).height, 38);
       expect(_ukuran(tester, find.byType(AreaTabDetail)).width, 1428);
       final bawahChart = tester.getRect(_kunci('dd-panel-chart')).bottom;
       final bilah = tester.getRect(find.byType(BilahTabDetail));

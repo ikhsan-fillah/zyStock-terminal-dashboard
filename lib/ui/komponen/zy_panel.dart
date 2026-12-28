@@ -152,3 +152,38 @@ class _Header extends StatelessWidget {
     );
   }
 }
+
+/// Judul panel diikuti kode saham (kanvas 06, 06d, 06e).
+class JudulPanelKode extends StatelessWidget {
+  /// Membuat judul.
+  const JudulPanelKode(this.judul, this.kode, {super.key});
+
+  /// Judul panel.
+  final String judul;
+
+  /// Kode saham.
+  final String kode;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Flexible(
+        child: Text(
+          judul,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: ZyText.judulPanel,
+        ),
+      ),
+      const SizedBox(width: 8),
+      Text(
+        kode,
+        style: ZyText.isiTabelAngka.copyWith(
+          color: ZyColors.accent,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ],
+  );
+}

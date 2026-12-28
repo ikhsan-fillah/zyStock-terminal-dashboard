@@ -446,7 +446,8 @@ void main() {
       expect(find.byType(TabJenuhBawah), findsOneWidget);
       expect(
         t.widget<Text>(find.byKey(const ValueKey('petunjuk-tab-detail'))).data,
-        'StochRSI dan MACD jenuh bawah di dekat support',
+        // DD68 (desain desktop) menambah kalimat "bukan sinyal beli".
+        'StochRSI dan MACD jenuh bawah di dekat support, bukan sinyal beli',
       );
       expect(t.takeException(), isNull);
     });

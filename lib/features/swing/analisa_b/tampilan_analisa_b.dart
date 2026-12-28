@@ -43,10 +43,18 @@ final bukaPengaturanClaudeProvider = Provider<void Function(BuildContext)?>(
 /// di panel ([CatatanAnalisaB], banner, atau tampilan berjalan).
 class TombolAnalisaClaude extends ConsumerWidget {
   /// Membuat tombol.
-  const TombolAnalisaClaude({required this.kode, super.key});
+  const TombolAnalisaClaude({
+    required this.kode,
+    this.setelahAjukan,
+    super.key,
+  });
 
   /// Kode saham (bukan indeks).
   final String kode;
+
+  /// Dipanggil sesudah permintaan diajukan, mis. berpindah ke halaman tempat
+  /// konfirmasinya tampil.
+  final VoidCallback? setelahAjukan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,7 +82,10 @@ class TombolAnalisaClaude extends ConsumerWidget {
           : '$label untuk $kode di laptop ini',
       onPressed: berjalan || penuh
           ? null
-          : () => ref.read(analisaBProvider.notifier).ajukan(kode),
+          : () {
+              ref.read(analisaBProvider.notifier).ajukan(kode);
+              setelahAjukan?.call();
+            },
     );
   }
 }

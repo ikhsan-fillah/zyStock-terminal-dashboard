@@ -8,6 +8,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/fundamental/fundamental_tampilan.dart';
+import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/models/fundamental_models.dart';
 import '../../ui/komponen/zy_panel.dart';
@@ -73,7 +74,7 @@ class RingkasFundamental extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: batas.maxWidth < 800 ? 270 : 350,
+            width: batas.maxWidth < 800 ? 270 : 400,
             child: _Kpi(
               susunKpi(s, harga),
               tanpa: tanpa,
@@ -108,6 +109,7 @@ class RingkasFundamental extends StatelessWidget {
     );
     return ZyPanel(
       judul: _judul,
+      judulKustom: JudulPanelKode(_judul, labelKode(kode)),
       aksi: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -154,10 +156,24 @@ class _Kpi extends StatelessWidget {
         for (var baris = 0; baris < 3; baris++)
           Expanded(
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var k = 0; k < 2; k++)
-                  Expanded(child: _kotak(kpi[baris * 2 + k])),
+                  Expanded(
+                    // Kanvas 06e: tiap angka di selnya sendiri.
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(10, 6, 6, 4),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: k == 0
+                              ? const BorderSide(color: ZyColors.rowLine)
+                              : BorderSide.none,
+                          bottom: const BorderSide(color: ZyColors.rowLine),
+                        ),
+                      ),
+                      child: _kotak(kpi[baris * 2 + k]),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -199,10 +215,15 @@ class _Kpi extends StatelessWidget {
           key: ValueKey('ringkas-${k.label}'),
           maxLines: 1,
           softWrap: false,
-          style: ZyText.hargaBesar.copyWith(fontSize: 18),
+          style: ZyText.hargaBesar.copyWith(fontSize: 22),
         ),
         if (k.perkiraan) tagPerkiraan,
-        Text(k.ket, maxLines: 2, style: ZyText.catatan),
+        Text(
+          k.ket,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: ZyText.catatan,
+        ),
       ],
     ),
   );

@@ -690,7 +690,7 @@ void main() {
   });
 
   group('panel ringkas di Utama', () {
-    testWidgets('sample BBCA: bias, tanggal, level, R:R, donat, tombol, Buka', (
+    testWidgets('sample BBCA: arah, tanggal, level, R:R, donat, tombol, Buka', (
       tester,
     ) async {
       final disalin = _clipboardTiruan(tester);
@@ -702,10 +702,10 @@ void main() {
           child: PanelSwingRingkas(),
         ),
       );
-      expect(find.text('Analisa swing · Claude'), findsOneWidget);
-      expect(find.text('BBCA'), findsOneWidget);
+      expect(find.text('Analisa swing'), findsOneWidget);
       expect(find.text('MANUAL'), findsOneWidget);
-      expect(find.text('Buka'), findsOneWidget);
+      expect(find.text('Buka Analisa swing'), findsOneWidget);
+      expect(find.text('Analisa dengan Claude'), findsOneWidget);
       for (final k in [
         'Zona entry',
         'Stop loss',
@@ -715,10 +715,16 @@ void main() {
       ]) {
         expect(find.text(k), findsOneWidget, reason: k);
       }
-      expect(find.textContaining('Analisa per '), findsOneWidget);
+      expect(find.text('Keyakinan'), findsOneWidget);
+      // Kalimat permintaan dibuka bila diminta.
+      expect(find.text(_kalimatBbca), findsNothing);
+      await tester.tap(find.text('Lihat kalimat permintaan'));
+      await tester.pumpAndSettle();
       expect(find.text(_kalimatBbca), findsOneWidget);
 
-      await tester.tap(find.text('Salin permintaan analisa swing'));
+      await tester.ensureVisible(find.text('Salin permintaan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salin permintaan'));
       await tester.pumpAndSettle();
       expect(disalin(), _kalimatBbca);
       expect(find.textContaining('MENUNGGU · MANUAL'), findsOneWidget);
@@ -751,7 +757,8 @@ void main() {
         ),
       );
       expect(find.text('Analisa swing hanya untuk saham'), findsOneWidget);
-      expect(find.text('Salin permintaan analisa swing'), findsNothing);
+      expect(find.text('Salin permintaan'), findsNothing);
+      expect(find.text('Analisa dengan Claude'), findsNothing);
     });
   });
 

@@ -11,7 +11,10 @@ import '../adaptor/adaptor_grafik.dart';
 /// ringkasan teksnya ada di kartu.
 class GrafikKartuWidget extends StatelessWidget {
   /// Membuat grafik.
-  const GrafikKartuWidget(this.data, {super.key});
+  const GrafikKartuWidget(this.data, {this.denganLegenda = true, super.key});
+
+  /// Legenda di bawah grafik.
+  final bool denganLegenda;
 
   /// Hasil adaptor.
   final GrafikKartu data;
@@ -35,7 +38,7 @@ class GrafikKartuWidget extends StatelessWidget {
             ),
           ),
         ),
-        if (data.legenda.isNotEmpty) ...[
+        if (denganLegenda && data.legenda.isNotEmpty) ...[
           const SizedBox(height: 6),
           Wrap(
             spacing: 12,
