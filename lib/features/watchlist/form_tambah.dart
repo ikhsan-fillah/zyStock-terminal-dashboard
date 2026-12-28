@@ -15,10 +15,18 @@ import 'tambah_watchlist.dart';
 /// berhasil, daftar dimuat ulang, saham baru dipilih, dan [onSelesai] dipanggil.
 class FormTambahWatchlist extends ConsumerStatefulWidget {
   /// Membuat form. [onSelesai] menutup form (berhasil atau dibatalkan).
-  const FormTambahWatchlist({required this.onSelesai, super.key});
+  const FormTambahWatchlist({
+    required this.onSelesai,
+    this.sesudahDitambah,
+    super.key,
+  });
 
   /// Dipanggil saat form harus ditutup.
   final VoidCallback onSelesai;
+
+  /// Dipanggil sesudah saham tertulis, sebelum daftar dimuat ulang (WL9).
+  /// Pemanggil menangani galatnya sendiri.
+  final Future<void> Function(String kode)? sesudahDitambah;
 
   @override
   ConsumerState<FormTambahWatchlist> createState() => _FormTambahState();
@@ -53,6 +61,8 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
       if (!mounted) return;
       switch (hasil) {
         case TambahBerhasil(:final kode):
+          await widget.sesudahDitambah?.call(kode);
+          if (!mounted) return;
           ref.invalidate(watchlistProvider);
           ref.read(sahamTerpilihProvider.notifier).pilih(kode);
           widget.onSelesai();

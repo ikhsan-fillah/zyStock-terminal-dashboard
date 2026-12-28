@@ -13,7 +13,7 @@ final universeMentahProvider = FutureProvider<List<FreshnessRow>>(
 );
 
 /// Daftar watchlist Detail: saham dengan riwayat cukup (K5) digabung baris
-/// watchlist aktif, ber-B dulu lalu abjad. Menunggu keduanya; bila salah satu
+/// watchlist aktif, urut abjad (WL10). Menunggu keduanya; bila salah satu
 /// gagal dibaca, galatnya diteruskan (panel menampilkan keadaan galat).
 final daftarUniverseProvider = FutureProvider<List<BarisUniverse>>((ref) async {
   final mentah = await ref.watch(universeMentahProvider.future);
@@ -35,20 +35,57 @@ final daftarUniverseProvider = FutureProvider<List<BarisUniverse>>((ref) async {
   );
 }, retry: (_, _) => null);
 
-/// Chip filter daftar Detail.
-class FilterUniverseNotifier extends Notifier<FilterUniverse> {
-  @override
-  FilterUniverse build() => FilterUniverse.semua;
+/// WL6. Pilihan tersimpan; `main` memasang yang dibaca dari komputer.
+final filterUniverseAwalProvider = Provider<FilterUniverse?>((_) => null);
 
-  /// Mengganti filter.
-  void pilih(FilterUniverse f) => state = f;
+/// WL6. Menyimpan pilihan; bawaan tidak menyimpan, `main` memasang yang asli.
+final simpanFilterUniverseProvider = Provider<void Function(FilterUniverse)>(
+  (_) => (_) {},
+);
+
+/// WL6. Daftar yang dipilih. Null = belum ditentukan (daftar belum terbaca).
+class FilterUniverseNotifier extends Notifier<FilterUniverse?> {
+  @override
+  FilterUniverse? build() {
+    final tersimpan = ref.watch(filterUniverseAwalProvider);
+    if (tersimpan != null) return tersimpan;
+    final ada = ref.read(daftarUniverseProvider).value;
+    if (ada != null) return _bawaan(ada);
+    // Ditentukan sekali saja, saat daftar pertama terbaca: memberi atau
+    // melepas bintang sesudahnya tidak boleh memindahkan daftar.
+    ref.listen(daftarUniverseProvider, (_, baru) {
+      final d = baru.value;
+      if (d != null && state == null) state = _bawaan(d);
+    });
+    return null;
+  }
+
+  /// USULAN (WL6): pertama kali Watchlist bila ada isinya, selain itu Semua.
+  static FilterUniverse _bawaan(List<BarisUniverse> d) => jumlahWatchlist(d) > 0
+      ? FilterUniverse.watchlist
+      : FilterUniverse.semua;
+
+  /// Mengganti daftar dan menyimpannya.
+  void pilih(FilterUniverse f) {
+    state = f;
+    ref.read(simpanFilterUniverseProvider)(f);
+  }
 }
 
-/// Filter chip yang aktif.
+/// Daftar yang dipilih pengguna.
 final filterUniverseProvider =
-    NotifierProvider<FilterUniverseNotifier, FilterUniverse>(
+    NotifierProvider<FilterUniverseNotifier, FilterUniverse?>(
       FilterUniverseNotifier.new,
     );
+
+/// Daftar yang ditampilkan. WL2: selama kolom `pilihan` belum ada, pilihan
+/// Watchlist dibuka sebagai Semua.
+final filterUniverseAktifProvider = Provider<FilterUniverse>((ref) {
+  final pilihan = ref.watch(filterUniverseProvider) ?? FilterUniverse.semua;
+  if (pilihan != FilterUniverse.watchlist) return pilihan;
+  final d = ref.watch(daftarUniverseProvider).value;
+  return d != null && !kolomPilihanAda(d) ? FilterUniverse.semua : pilihan;
+});
 
 /// Apakah panel watchlist Detail terbuka (bawaan terbuka).
 class WatchlistTerbukaNotifier extends Notifier<bool> {

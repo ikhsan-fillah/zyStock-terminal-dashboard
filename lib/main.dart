@@ -8,6 +8,8 @@ import 'data/chat/letak_chat_tersimpan.dart';
 import 'data/chat/model_chat_tersimpan.dart';
 import 'data/repositories/providers_chat_hp.dart';
 import 'data/repositories/providers_laptop.dart';
+import 'data/watchlist/daftar_tersimpan.dart';
+import 'features/watchlist/data_universe.dart';
 import 'features/chat/pilihan_model.dart';
 import 'features/chat/tampilan/keadaan_tampilan_chat.dart';
 import 'ui/tema/zy_zoom.dart';
@@ -38,6 +40,11 @@ Future<void> main() => jalankanZyStock(
       letakChatAwalProvider.overrideWithValue(bacaLetakChat(preferensi)),
       simpanLetakChatProvider.overrideWithValue(
         (l) => simpanLetakChat(preferensi, l),
+      ),
+      // WL6: daftar saham yang terakhir dibuka di Detail.
+      filterUniverseAwalProvider.overrideWithValue(bacaDaftarSaham(preferensi)),
+      simpanFilterUniverseProvider.overrideWithValue(
+        (f) => simpanDaftarSaham(preferensi, f),
       ),
       modelChatAwalProvider.overrideWithValue(bacaModelChat(preferensi)),
       simpanModelChatProvider.overrideWithValue(

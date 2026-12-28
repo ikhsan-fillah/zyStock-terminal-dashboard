@@ -11,7 +11,7 @@ import '../../ui/komponen/zy_empty_state.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../utama/panel_chart.dart';
 import '../../ui/komponen/zy_button.dart';
-import '../../core/watchlist/universe.dart' show BarisUniverse;
+import '../../core/watchlist/universe.dart' show BarisUniverse, saringUniverse;
 import '../watchlist/data_universe.dart';
 import 'bar_cari_kode.dart';
 import 'panel_watchlist_detail.dart';
@@ -83,7 +83,14 @@ class _LayarDetailState extends ConsumerState<LayarDetail> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (isIndeks(ref.read(sahamTerpilihProvider)) && isi.isNotEmpty) {
-        ref.read(sahamTerpilihProvider.notifier).pilih(isi.first.kode);
+        // USULAN: baris pertama daftar yang terbuka (WL6), bukan baris
+        // pertama seluruh saham. Bila daftarnya kosong, pakai Semua.
+        final tampil = saringUniverse(
+          isi,
+          ref.read(filterUniverseAktifProvider),
+        );
+        final awal = tampil.isEmpty ? isi.first : tampil.first;
+        ref.read(sahamTerpilihProvider.notifier).pilih(awal.kode);
       }
     });
   }

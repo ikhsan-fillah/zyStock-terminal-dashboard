@@ -27,22 +27,25 @@ import '../watchlist/data_universe.dart';
 import '../watchlist/form_tambah.dart';
 import '../watchlist/tambah_watchlist.dart';
 
-/// Lebar panel watchlist Detail (kanvas, revisi 4e).
-const double lebarWatchlistDetail = 256;
+/// Lebar panel saham Detail. USULAN (WL7): 256 dilebarkan menjadi 276 untuk
+/// kolom bintang, supaya kolom Tutup tidak menyempit.
+const double lebarWatchlistDetail = 276;
 
 // Kolom penanda Orbit (_kTanda) diambil dari kode dan grafik mini, supaya
-// lebar panel (256) dan kolom Tutup tidak berubah.
+// kolom Tutup tidak menyempit.
 // JB16: kolom kode 42 (dari 34) untuk simbol jenuh bawah, grafik mini 30
 // (dari 38); kolom lain tidak bergeser.
 const double _kKode = 42;
 const double _kSpark = 30;
 const double _kTanda = 22;
 const double _kUbah = 66;
+const double _kBintang = 20;
 const double _kB = 24;
 const double _kHapus = 20;
 
-/// Panel watchlist di halaman Detail (N4). Urutan: judul + "+ Tambah", chip
-/// Semua/B, pesan galat, lalu tabel. IHSG tidak ada di sini (K8: tidak).
+/// Panel saham di halaman Detail (N4, WL5). Urutan: judul + "+ Tambah", chip
+/// Semua/Watchlist/Broker, pesan galat, lalu tabel. IHSG tidak ada di sini
+/// (K8: tidak).
 ///
 /// Satu-satunya tombol sembunyi ada di judul saham pada chart, bukan di panel.
 class PanelWatchlistDetail extends ConsumerStatefulWidget {
@@ -85,6 +88,49 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
     }
   }
 
+  /// WL3, WL7, WL8. Hanya mengubah `pilihan`; saham di chart tidak berganti.
+  Future<void> _ubahPilihan(BarisUniverse baris) async {
+    if (_sibukKode != null) return;
+    final repo = ref.read(watchlistRepositoryProvider);
+    setState(() {
+      _sibukKode = baris.kode;
+      _galat = null;
+    });
+    try {
+      if (!baris.diWatchlist) await repo.tambah(baris.kode);
+      await repo.ubahPilihan(baris.kode, nilai: !baris.adaWatchlist);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _galat = pesanGalatTulis(e));
+    } finally {
+      if (mounted) {
+        ref.invalidate(watchlistProvider);
+        setState(() => _sibukKode = null);
+      }
+    }
+  }
+
+  /// USULAN (WL9): saham yang ditambahkan saat chip Watchlist terbuka langsung
+  /// diberi bintang. Bila gagal, sahamnya tetap ada dan galatnya ditampilkan.
+  Future<void> _bintangiBaru(String kode) async {
+    if (ref.read(filterUniverseAktifProvider) != FilterUniverse.watchlist) {
+      return;
+    }
+    setState(() => _galat = null);
+    try {
+      await ref
+          .read(watchlistRepositoryProvider)
+          .ubahPilihan(kode, nilai: true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(
+        () => _galat =
+            '$kode sudah ditambahkan, tetapi bintang gagal: '
+            '${pesanGalatTulis(e)}',
+      );
+    }
+  }
+
   Future<void> _hapus(BarisUniverse baris) async {
     if (_sibukKode != null) return;
     final repo = ref.read(watchlistRepositoryProvider);
@@ -107,22 +153,21 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(daftarUniverseProvider);
-    final filter = ref.watch(filterUniverseProvider);
+    final filter = ref.watch(filterUniverseAktifProvider);
     final daftar = async.value;
-    final judul = daftar == null
-        ? 'Watchlist'
-        : 'Watchlist · ${daftar.length} saham';
+    // WL2. Belum terbaca dianggap ada, supaya tidak berkedip "-".
+    final adaKolom = daftar == null || kolomPilihanAda(daftar);
     // Kolom × hanya disediakan bila ada baris yang bisa dibatalkan.
     final ruangHapus =
         daftar != null &&
         saringUniverse(daftar, filter).any((b) => b.bolehDihapus);
     return ZyPanel(
-      judul: judul,
+      judul: 'Saham',
       aksi: ZyButton(
         label: '+ Tambah',
         kecil: true,
         selected: _formTerbuka,
-        semanticLabel: 'Tambah saham ke watchlist',
+        semanticLabel: 'Tambah saham',
         onPressed: () => setState(() => _formTerbuka = !_formTerbuka),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -133,6 +178,7 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: FormTambahWatchlist(
+                sesudahDitambah: _bintangiBaru,
                 onSelesai: () {
                   ref.invalidate(universeMentahProvider);
                   setState(() => _formTerbuka = false);
@@ -142,28 +188,22 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
           if (daftar != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
+              // WL5. Chip turun baris bila tidak muat, tidak terpotong.
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
                 children: [
-                  for (final f in const [
-                    FilterUniverse.semua,
-                    FilterUniverse.b,
-                  ]) ...[
+                  for (final f in FilterUniverse.values)
                     ZyButton(
-                      label: f == FilterUniverse.b
-                          ? 'B ${jumlahB(daftar)}'
-                          : labelChip(f, daftar),
+                      label: labelChip(f, daftar),
                       kecil: true,
                       selected: filter == f,
-                      onPressed: () =>
-                          ref.read(filterUniverseProvider.notifier).pilih(f),
+                      onPressed: f == FilterUniverse.watchlist && !adaKolom
+                          ? null
+                          : () => ref
+                                .read(filterUniverseProvider.notifier)
+                                .pilih(f),
                     ),
-                    const SizedBox(width: 4),
-                  ],
-                  const Spacer(),
-                  Text(
-                    'Broker ${jumlahB(daftar)}/$maksBrokerWatchlist',
-                    style: ZyText.catatan,
-                  ),
                 ],
               ),
             ),
@@ -183,14 +223,14 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
             loading: () => const [
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Memuat watchlist…', style: ZyText.catatan),
+                child: Text('Memuat daftar saham…', style: ZyText.catatan),
               ),
             ],
             error: (_, _) => const [
               Padding(
                 padding: EdgeInsets.only(top: 8),
                 child: ZyEmptyState(
-                  judul: 'Watchlist gagal dibaca',
+                  judul: 'Daftar saham gagal dibaca',
                   penjelasan: 'Daftar saham tidak bisa dibaca.',
                   tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
                 ),
@@ -199,13 +239,28 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
             data: (semua) {
               final tampil = saringUniverse(semua, filter);
               if (tampil.isEmpty) {
-                return const [
+                // WL11.
+                final (judulKosong, sebab) = switch (filter) {
+                  FilterUniverse.watchlist => (
+                    'Watchlist masih kosong',
+                    'Tekan ☆ pada saham di daftar Semua.',
+                  ),
+                  FilterUniverse.b => (
+                    'Belum ada saham broker',
+                    'Tekan B pada saham mana pun, paling banyak '
+                        '$maksBrokerWatchlist.',
+                  ),
+                  FilterUniverse.semua => (
+                    'Tidak ada saham',
+                    'Belum ada saham yang datanya diambil.',
+                  ),
+                };
+                return [
                   Padding(
-                    padding: EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: 8),
                     child: ZyEmptyState(
-                      judul: 'Tidak ada saham',
-                      penjelasan:
-                          'Belum ada saham yang cocok dengan filter ini.',
+                      judul: judulKosong,
+                      penjelasan: sebab,
                       status: FreshnessStatus.kosong,
                     ),
                   ),
@@ -218,6 +273,8 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
                     ruangHapus: ruangHapus,
                     sibuk: _sibukKode == b.kode,
                     onB: () => _ubahB(b, semua),
+                    onBintang: () => _ubahPilihan(b),
+                    bintangMenunggu: !adaKolom,
                     onHapus: () => _hapus(b),
                   ),
               ];
@@ -270,6 +327,8 @@ class _Header extends StatelessWidget {
             width: _kUbah,
             child: Text('Ubah', style: gaya, textAlign: TextAlign.right),
           ),
+          // Kolom bintang tanpa judul, seperti kolom penanda Orbit.
+          const SizedBox(width: _kBintang),
           const SizedBox(
             width: _kB,
             child: Text('B', style: gaya, textAlign: TextAlign.center),
@@ -281,14 +340,16 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Satu baris watchlist Detail: kode, grafik mini 20 hari, tutup, ubah,
-/// tombol B (bisa diklik), dan × (hanya untuk saham backfill).
+/// Satu baris saham Detail: kode, grafik mini 20 hari, tutup, ubah, tombol
+/// bintang (WL7), tombol B, dan × (hanya untuk saham backfill).
 class BarisWatchlistDetail extends ConsumerWidget {
   /// Membuat baris.
   const BarisWatchlistDetail({
     required this.baris,
     required this.onB,
+    required this.onBintang,
     required this.onHapus,
+    this.bintangMenunggu = false,
     this.sibuk = false,
     this.ruangHapus = true,
     super.key,
@@ -302,6 +363,12 @@ class BarisWatchlistDetail extends ConsumerWidget {
 
   /// Klik ×.
   final VoidCallback onHapus;
+
+  /// Klik bintang.
+  final VoidCallback onBintang;
+
+  /// WL2. Kolom `pilihan` belum ada di database: bintang mati.
+  final bool bintangMenunggu;
 
   /// Sedang menulis (tombol dinonaktifkan).
   final bool sibuk;
@@ -336,6 +403,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
     return ZyFocusable(
       selected: terpilih,
       radius: 3,
+      anakTetapTerbaca: true,
       semanticLabel:
           '$nama, $harga${baris.adaB ? ', ikut koleksi broker' : ''}'
           '${kondisi == null ? '' : ', jenuh bawah ${kondisi.kata}'}'
@@ -354,73 +422,98 @@ class BarisWatchlistDetail extends ConsumerWidget {
             SizedBox(
               key: ValueKey('kode-$kode'),
               width: _kKode,
-              child: Row(
-                children: [
-                  Text(
-                    nama,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: ZyText.isiTabelAngka.copyWith(
-                      fontWeight: terpilih ? FontWeight.w600 : FontWeight.w400,
+              child: ExcludeSemantics(
+                child: Row(
+                  children: [
+                    Text(
+                      nama,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ZyText.isiTabelAngka.copyWith(
+                        fontWeight: terpilih
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
                     ),
-                  ),
-                  if (kondisi != null) ...[
-                    const SizedBox(width: 2),
-                    // Kode tidak boleh terpotong: simbol yang mengecil.
-                    Flexible(child: ZyPas(child: PenandaJenuh(kondisi))),
+                    if (kondisi != null) ...[
+                      const SizedBox(width: 2),
+                      // Kode tidak boleh terpotong: simbol yang mengecil.
+                      Flexible(child: ZyPas(child: PenandaJenuh(kondisi))),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-            SizedBox(
-              key: ValueKey('grafik-$kode'),
-              width: _kSpark,
-              child: backfill
-                  ? ZyPas(
-                      child: Text(
-                        'backfill',
-                        maxLines: 1,
-                        softWrap: false,
-                        style: ZyText.catatan.copyWith(
-                          color: ZyColors.warn,
-                          fontWeight: FontWeight.w600,
+            ExcludeSemantics(
+              child: SizedBox(
+                key: ValueKey('grafik-$kode'),
+                width: _kSpark,
+                child: backfill
+                    ? ZyPas(
+                        child: Text(
+                          'backfill',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: ZyText.catatan.copyWith(
+                            color: ZyColors.warn,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    )
-                  : penutupan.length >= 2
-                  ? ZySparkline(
-                      nilai: penutupan,
-                      semanticLabel: 'Grafik mini 20 hari $nama',
-                      lebar: _kSpark - 4,
-                    )
-                  : const Text(teksKosong, style: ZyText.isiTabelAngka),
+                      )
+                    : penutupan.length >= 2
+                    ? ZySparkline(
+                        nilai: penutupan,
+                        semanticLabel: 'Grafik mini 20 hari $nama',
+                        lebar: _kSpark - 4,
+                      )
+                    : const Text(teksKosong, style: ZyText.isiTabelAngka),
+              ),
             ),
-            PenandaOrbitRingkas(kode: kode, lebar: _kTanda),
+            ExcludeSemantics(
+              child: PenandaOrbitRingkas(kode: kode, lebar: _kTanda),
+            ),
             Expanded(
               key: ValueKey('tutup-$kode'),
-              child: ZyPas(
-                rata: Alignment.centerRight,
-                child: Text(
-                  ringkasan == null
-                      ? teksKosong
-                      : formatHargaKode(kode, ringkasan.tutup),
-                  maxLines: 1,
-                  softWrap: false,
-                  style: ZyText.isiTabelAngka,
+              child: ExcludeSemantics(
+                child: ZyPas(
+                  rata: Alignment.centerRight,
+                  child: Text(
+                    ringkasan == null
+                        ? teksKosong
+                        : formatHargaKode(kode, ringkasan.tutup),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: ZyText.isiTabelAngka,
+                  ),
+                ),
+              ),
+            ),
+            ExcludeSemantics(
+              child: SizedBox(
+                width: _kUbah,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TeksUbah(ringkasan: ringkasan),
                 ),
               ),
             ),
             SizedBox(
-              width: _kUbah,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: TeksUbah(ringkasan: ringkasan),
+              width: _kBintang,
+              child: Center(
+                child: _TombolBintang(
+                  key: ValueKey('bintang-$kode'),
+                  nama: nama,
+                  ada: baris.adaWatchlist,
+                  menunggu: bintangMenunggu,
+                  onPressed: sibuk || bintangMenunggu ? null : onBintang,
+                ),
               ),
             ),
             SizedBox(
               width: _kB,
               child: Center(
                 child: _TombolB(
+                  key: ValueKey('b-$kode'),
                   nama: nama,
                   adaB: baris.adaB,
                   onPressed: sibuk ? null : onB,
@@ -435,6 +528,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
                         button: true,
                         label: 'Batalkan $nama dari watchlist',
                         excludeSemantics: true,
+                        onTap: sibuk ? null : onHapus,
                         child: Tooltip(
                           message: 'Batalkan (masih backfill)',
                           child: InkWell(
@@ -454,10 +548,61 @@ class BarisWatchlistDetail extends ConsumerWidget {
   }
 }
 
+/// WL7. Bintang 20 x 18: ★ ada di Watchlist, ☆ tidak (bentuk, bukan warna
+/// saja). USULAN.
+class _TombolBintang extends StatelessWidget {
+  const _TombolBintang({
+    super.key,
+    required this.nama,
+    required this.ada,
+    required this.menunggu,
+    required this.onPressed,
+  });
+
+  final String nama;
+  final bool ada;
+  final bool menunggu;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = ada
+        ? 'Keluarkan $nama dari Watchlist'
+        : 'Masukkan $nama ke Watchlist';
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      toggled: ada,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Tooltip(
+        message: menunggu ? 'Menunggu pembaruan database' : label,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox(
+            width: 20,
+            height: 18,
+            child: Center(
+              child: Text(
+                ada ? '★' : '☆',
+                style: ZyText.isiTabelAngka.copyWith(
+                  color: ada ? ZyColors.accent : ZyColors.mute,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Kotak B 20 x 18: huruf B di tengah. Status selalu dengan teks ("B" atau
 /// "·"), bukan warna saja.
 class _TombolB extends StatelessWidget {
   const _TombolB({
+    super.key,
     required this.nama,
     required this.adaB,
     required this.onPressed,
@@ -474,6 +619,7 @@ class _TombolB extends StatelessWidget {
       toggled: adaB,
       label: adaB ? 'Lepas penanda broker $nama' : 'Beri penanda broker $nama',
       excludeSemantics: true,
+      onTap: onPressed,
       child: Tooltip(
         message: adaB ? 'Lepas B' : 'Beri B',
         child: InkWell(
