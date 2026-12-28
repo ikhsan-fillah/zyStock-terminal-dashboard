@@ -1,0 +1,52 @@
+# Ukuran 04c-arti-angka (artboard ArtiLabel, 440×760)
+
+Dibaca otomatis dari kanvas versi 1798426282-733f. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 440×760 · latar bg0
+  - x0 y0 440×760 · latar bg1 · garis kanan 1 beritaBatang, bawah 1 beritaBatang, kiri 1 beritaBatang · bayangan -14 18 40 0 rgba(0, 0, 0, 0.55)
+    - x17 y12.5 63.9×19 "Arti label" · sans 15/600 text
+    - GAMBAR x410 y15 14×14: 1× path isi=- garis=textBright 1.6px
+    - x1 y44 438×35 · garis bawah 1 line · dalam 0px 16px
+      - x17 y52 70.8×16 "Label saham" · sans 12.5/400 dim
+      - x109.8 y52 63.8×16 "Status data" · sans 12.5/400 dim
+      - TOMBOL x195.7 y44 36.6×34 · garis bawah 2 accent
+        - x195.7 y52 36.6×16 "Angka" · sans 12.5/600 text
+    - x1 y79 438×133.3 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y93 59.5×17 "Stoch RSI" · sans 13/600 text
+      - x88.5 y92 93.6×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x94.5 y94.5 81.6×14 "< 20 jenuh jual" · sans 11/600 textBright spasi 0.44px
+      - x188.1 y92 93.8×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x194.1 y94.5 81.8×14 "> 80 jenuh beli" · sans 11/600 textBright spasi 0.44px
+      - x17 y119 392.9×34.8 "Posisi RSI di antara titik terendah dan tertingginya selama 14 hari, lalu dihaluskan. Nilainya 0 sampai 100." · sans 12.5/400 textBright
+      - x17 y159.5 203.2×16 "Jenuh beli bukan berarti pasti turun." · sans 12.5/400 dim
+      - TOMBOL x17 y183.3 196.8×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y183.3 153×16 "Teknikal, sub tab Stoch RSI" · sans 12.5/400 accent
+    - x1 y212.3 438×133.3 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y226.3 49.5×17 "prob_up" · sans 13/600 text
+      - x78.5 y225.3 36.9×19 · sudut 2px · garis dalam 1 beritaBatang · dalam 0px 6px
+        - x84.5 y227.8 24.9×14 "0,31" · sans 11/600 dim spasi 0.44px
+      - x17 y252.3 394×34.8 "Peluang harga menyentuh batas atas lebih dulu sebelum batas bawah, bukan peluang naik." · sans 12.5/400 textBright
+      - x17 y292.8 243×16 "Bandingkan dengan base_rate sekitar 0,27." · sans 12.5/400 dim
+      - TOMBOL x17 y316.5 185.8×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y316.5 141.9×16 "Detail saham, tab Analisa" · sans 12.5/400 accent
+    - x1 y345.5 438×111.5 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y359.5 27.6×17 "R : R" · sans 13/600 text
+      - x56.6 y358.5 46.9×19 · sudut 2px · garis dalam 1 beritaBatang · dalam 0px 6px
+        - x62.6 y361 34.9×14 "1 : 2,6" · sans 11/600 dim spasi 0.44px
+      - x17 y385.5 390.1×34.8 "Jarak dari entry ke TP1 dibanding jarak dari entry ke SL. 1 : 2,6 berarti potensi untung 2,6 kali risiko." · sans 12.5/400 textBright
+      - TOMBOL x17 y428 120.3×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y428 76.4×16 "Analisa swing" · sans 12.5/400 accent
+    - x1 y457 438×133.3 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y471 72.3×17 "Wilson 95%" · sans 13/600 text
+      - x101.3 y470 58.1×19 · sudut 2px · garis dalam 1 beritaBatang · dalam 0px 6px
+        - x107.3 y472.5 46.1×14 "31–78%" · sans 11/600 dim spasi 0.44px
+      - x17 y497 401.4×34.8 "Rentang tempat win rate sebenarnya kemungkinan besar berada. Makin sedikit analisa selesai, makin lebar rentangnya." · sans 12.5/400 textBright
+      - x17 y537.5 200.5×16 "Di bawah 30 sampel dianggap kecil." · sans 12.5/400 dim
+      - TOMBOL x17 y561.3 234.8×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y561.3 191×16 "Analisa swing, Jurnal dan evaluasi" · sans 12.5/400 accent
+    - x1 y590.3 438×70.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y604.3 18.8×17 "Lot" · sans 13/600 text
+      - x47.8 y603.3 36.9×19 · sudut 2px · garis dalam 1 beritaBatang · dalam 0px 6px
+        - x53.8 y605.8 24.9×14 "1 lot" · sans 11/600 dim spasi 0.44px
+      - x17 y630.3 173.5×16 "1 lot sama dengan 100 lembar." · sans 12.5/400 textBright

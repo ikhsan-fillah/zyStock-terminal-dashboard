@@ -1,0 +1,1096 @@
+{
+ "01-kepala": [],
+ "02-bar-saham": [],
+ "02b-pemilih-saham": [],
+ "03-bar-status": [],
+ "04-arti-label": [],
+ "04b-arti-status-data": [],
+ "04c-arti-angka": [],
+ "05-ihsg": [
+  {
+   "panel": "(tanpa judul)",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 822.0,
+   "tinggi": 304.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Kondisi pasar",
+   "x": 834.0,
+   "y": 138.0,
+   "lebar": 302.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Teknikal IHSG",
+   "x": 1142.0,
+   "y": 138.0,
+   "lebar": 292.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Pemindai saham",
+   "x": 6.0,
+   "y": 448.0,
+   "lebar": 1428.0,
+   "tinggi": 626.0,
+   "tinggiJudul": 37.0
+  },
+  {
+   "panel": "Peta panas saham",
+   "x": 6.0,
+   "y": 1080.0,
+   "lebar": 1082.0,
+   "tinggi": 422.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Pasar global dan kurs",
+   "x": 1094.0,
+   "y": 1080.0,
+   "lebar": 340.0,
+   "tinggi": 422.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Berita pasar",
+   "x": 6.0,
+   "y": 1508.0,
+   "lebar": 466.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Analisa swing",
+   "x": 478.0,
+   "y": 1508.0,
+   "lebar": 610.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Status data",
+   "x": 1094.0,
+   "y": 1508.0,
+   "lebar": 340.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  }
+ ],
+ "05b-ihsg-saring-jenuh": [
+  {
+   "panel": "(tanpa judul)",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 822.0,
+   "tinggi": 304.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Kondisi pasar",
+   "x": 834.0,
+   "y": 138.0,
+   "lebar": 302.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Teknikal IHSG",
+   "x": 1142.0,
+   "y": 138.0,
+   "lebar": 292.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Pemindai saham",
+   "x": 6.0,
+   "y": 448.0,
+   "lebar": 1428.0,
+   "tinggi": 626.0,
+   "tinggiJudul": 37.0
+  },
+  {
+   "panel": "Peta panas saham",
+   "x": 6.0,
+   "y": 1080.0,
+   "lebar": 1082.0,
+   "tinggi": 422.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Pasar global dan kurs",
+   "x": 1094.0,
+   "y": 1080.0,
+   "lebar": 340.0,
+   "tinggi": 422.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Berita pasar",
+   "x": 6.0,
+   "y": 1508.0,
+   "lebar": 466.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Analisa swing",
+   "x": 478.0,
+   "y": 1508.0,
+   "lebar": 610.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  },
+  {
+   "panel": "Status data",
+   "x": 1094.0,
+   "y": 1508.0,
+   "lebar": 340.0,
+   "tinggi": 304.0,
+   "tinggiJudul": 31.0
+  }
+ ],
+ "06-detail-broker": [
+  {
+   "panel": "Watchlist",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 280.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 292.0,
+   "y": 138.0,
+   "lebar": 766.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Broker",
+   "x": 6.0,
+   "y": 736.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Broker · net per hari",
+   "x": 6.0,
+   "y": 1206.0,
+   "lebar": 1428.0,
+   "tinggi": 539.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Big player vs ritel",
+   "x": 6.0,
+   "y": 780.0,
+   "lebar": 500.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Broker flow · net kumulatif",
+   "x": 512.0,
+   "y": 780.0,
+   "lebar": 922.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "06b-detail-chart-besar": [
+  {
+   "panel": "Watchlist",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 280.0,
+   "tinggi": 782.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 292.0,
+   "y": 138.0,
+   "lebar": 766.0,
+   "tinggi": 782.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 782.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Broker",
+   "x": 6.0,
+   "y": 926.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Broker · net per hari",
+   "x": 6.0,
+   "y": 1396.0,
+   "lebar": 1428.0,
+   "tinggi": 539.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Big player vs ritel",
+   "x": 6.0,
+   "y": 970.0,
+   "lebar": 500.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Broker flow · net kumulatif",
+   "x": 512.0,
+   "y": 970.0,
+   "lebar": 922.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "06c-detail-panel-broker": [
+  {
+   "panel": "Watchlist",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 280.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 292.0,
+   "y": 138.0,
+   "lebar": 766.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Broker summary",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Broker",
+   "x": 6.0,
+   "y": 736.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Broker · net per hari",
+   "x": 6.0,
+   "y": 1206.0,
+   "lebar": 1428.0,
+   "tinggi": 539.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Big player vs ritel",
+   "x": 6.0,
+   "y": 780.0,
+   "lebar": 500.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Broker flow · net kumulatif",
+   "x": 512.0,
+   "y": 780.0,
+   "lebar": 922.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "06d-detail-analisa": [
+  {
+   "panel": "Watchlist",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 280.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 292.0,
+   "y": 138.0,
+   "lebar": 766.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Analisa",
+   "x": 6.0,
+   "y": 736.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Analisa swing",
+   "x": 6.0,
+   "y": 780.0,
+   "lebar": 480.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "ML · riwayat prediksi",
+   "x": 492.0,
+   "y": 780.0,
+   "lebar": 420.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Berita",
+   "x": 918.0,
+   "y": 780.0,
+   "lebar": 516.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "06e-detail-fundamental": [
+  {
+   "panel": "Watchlist",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 280.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 292.0,
+   "y": 138.0,
+   "lebar": 766.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Fundamental",
+   "x": 6.0,
+   "y": 736.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Fundamental · ringkas",
+   "x": 6.0,
+   "y": 780.0,
+   "lebar": 862.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Profil · ringkas",
+   "x": 874.0,
+   "y": 780.0,
+   "lebar": 560.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "06f-detail-teknikal-saham": [
+  {
+   "panel": "Watchlist",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 280.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 292.0,
+   "y": 138.0,
+   "lebar": 766.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal saham",
+   "x": 6.0,
+   "y": 736.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "9 kategori, 60 hari bursa terakhir",
+   "x": 6.0,
+   "y": 780.0,
+   "lebar": 1428.0,
+   "tinggi": 46.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Bentuk harga",
+   "x": 6.0,
+   "y": 832.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Stoch RSI 14·14·3·3",
+   "x": 484.0,
+   "y": 832.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "MACD 12·26·9",
+   "x": 962.0,
+   "y": 832.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Candlestick",
+   "x": 6.0,
+   "y": 1110.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "MA20 dan MA50",
+   "x": 484.0,
+   "y": 1110.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Bollinger 20, 2",
+   "x": 962.0,
+   "y": 1110.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Support dan resist",
+   "x": 6.0,
+   "y": 1388.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Fibonacci retracement",
+   "x": 484.0,
+   "y": 1388.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Volume dan volatilitas",
+   "x": 962.0,
+   "y": 1388.0,
+   "lebar": 472.0,
+   "tinggi": 272.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "06g-detail-jenuh-bawah": [
+  {
+   "panel": "Watchlist",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 280.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 292.0,
+   "y": 138.0,
+   "lebar": 766.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "◆ Jenuh bawah",
+   "x": 6.0,
+   "y": 736.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Kondisi sekarang",
+   "x": 6.0,
+   "y": 780.0,
+   "lebar": 392.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Syarat",
+   "x": 404.0,
+   "y": 780.0,
+   "lebar": 544.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Riwayat 60 hari bursa",
+   "x": 954.0,
+   "y": 780.0,
+   "lebar": 480.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "06h-detail-watchlist-tertutup": [
+  {
+   "panel": "(tanpa judul)",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1052.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Teknikal",
+   "x": 1064.0,
+   "y": 138.0,
+   "lebar": 370.0,
+   "tinggi": 592.0,
+   "tinggiJudul": 39.0
+  },
+  {
+   "panel": "Broker",
+   "x": 6.0,
+   "y": 736.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Broker · net per hari",
+   "x": 6.0,
+   "y": 1206.0,
+   "lebar": 1428.0,
+   "tinggi": 539.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Big player vs ritel",
+   "x": 6.0,
+   "y": 780.0,
+   "lebar": 500.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  },
+  {
+   "panel": "Broker flow · net kumulatif",
+   "x": 512.0,
+   "y": 780.0,
+   "lebar": 922.0,
+   "tinggi": 420.0,
+   "tinggiJudul": 33.0
+  }
+ ],
+ "07-swing-analisa": [
+  {
+   "panel": "Analisa",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Pilih saham",
+   "x": 6.0,
+   "y": 182.0,
+   "lebar": 280.0,
+   "tinggi": 954.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Analisa dengan Claude",
+   "x": 292.0,
+   "y": 182.0,
+   "lebar": 796.0,
+   "tinggi": 954.0,
+   "tinggiJudul": 47.0
+  },
+  {
+   "panel": "Data yang dipakai",
+   "x": 1094.0,
+   "y": 182.0,
+   "lebar": 340.0,
+   "tinggi": 190.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Hasil analisa selesai",
+   "x": 1094.0,
+   "y": 378.0,
+   "lebar": 340.0,
+   "tinggi": 215.5,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Riwayat",
+   "x": 1094.0,
+   "y": 599.5,
+   "lebar": 340.0,
+   "tinggi": 536.5,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "07b-swing-jurnal": [
+  {
+   "panel": "Jurnal dan evaluasi",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "(tanpa judul)",
+   "x": 6.0,
+   "y": 218.0,
+   "lebar": 1428.0,
+   "tinggi": 103.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Per arah",
+   "x": 6.0,
+   "y": 327.0,
+   "lebar": 711.0,
+   "tinggi": 204.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Per keyakinan Claude",
+   "x": 723.0,
+   "y": 327.0,
+   "lebar": 711.0,
+   "tinggi": 204.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Kurva ekuitas · R kumulatif",
+   "x": 6.0,
+   "y": 537.0,
+   "lebar": 472.0,
+   "tinggi": 232.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Distribusi R",
+   "x": 484.0,
+   "y": 537.0,
+   "lebar": 472.0,
+   "tinggi": 232.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Sedang berjalan",
+   "x": 962.0,
+   "y": 537.0,
+   "lebar": 472.0,
+   "tinggi": 232.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Riwayat analisa",
+   "x": 6.0,
+   "y": 775.0,
+   "lebar": 1428.0,
+   "tinggi": 302.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Yang perlu diingat saat membaca angka ini",
+   "x": 6.0,
+   "y": 1083.0,
+   "lebar": 1428.0,
+   "tinggi": 115.0,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "07c-swing-laptop-siap": [
+  {
+   "panel": "Analisa",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Pilih saham",
+   "x": 6.0,
+   "y": 182.0,
+   "lebar": 280.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Analisa",
+   "x": 292.0,
+   "y": 182.0,
+   "lebar": 796.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Permintaan hari ini",
+   "x": 1094.0,
+   "y": 182.0,
+   "lebar": 340.0,
+   "tinggi": 198.5,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Yang terjadi saat tombol ditekan",
+   "x": 1094.0,
+   "y": 386.5,
+   "lebar": 340.0,
+   "tinggi": 439.5,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "07d-swing-laptop-konfirmasi": [
+  {
+   "panel": "Analisa",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Pilih saham",
+   "x": 6.0,
+   "y": 182.0,
+   "lebar": 280.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Analisa",
+   "x": 292.0,
+   "y": 182.0,
+   "lebar": 796.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Jalankan analisa BBCA dengan Claude Code?",
+   "x": 379.0,
+   "y": 257.0,
+   "lebar": 622.0,
+   "tinggi": 407.5,
+   "tinggiJudul": 62.0
+  },
+  {
+   "panel": "Permintaan hari ini",
+   "x": 1094.0,
+   "y": 182.0,
+   "lebar": 340.0,
+   "tinggi": 198.5,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Yang terjadi saat tombol ditekan",
+   "x": 1094.0,
+   "y": 386.5,
+   "lebar": 340.0,
+   "tinggi": 439.5,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "07e-swing-laptop-berjalan": [
+  {
+   "panel": "Analisa",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Pilih saham",
+   "x": 6.0,
+   "y": 182.0,
+   "lebar": 280.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Analisa",
+   "x": 292.0,
+   "y": 182.0,
+   "lebar": 796.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Permintaan hari ini",
+   "x": 1094.0,
+   "y": 182.0,
+   "lebar": 340.0,
+   "tinggi": 241.5,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Yang terjadi saat tombol ditekan",
+   "x": 1094.0,
+   "y": 429.5,
+   "lebar": 340.0,
+   "tinggi": 396.5,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "07f-swing-laptop-selesai": [
+  {
+   "panel": "Analisa",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Pilih saham",
+   "x": 6.0,
+   "y": 182.0,
+   "lebar": 280.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Analisa",
+   "x": 292.0,
+   "y": 182.0,
+   "lebar": 796.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Permintaan hari ini",
+   "x": 1094.0,
+   "y": 182.0,
+   "lebar": 340.0,
+   "tinggi": 241.5,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Yang terjadi saat tombol ditekan",
+   "x": 1094.0,
+   "y": 429.5,
+   "lebar": 340.0,
+   "tinggi": 396.5,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "07g-swing-laptop-gagal": [
+  {
+   "panel": "Analisa",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 38.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Pilih saham",
+   "x": 6.0,
+   "y": 182.0,
+   "lebar": 280.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Analisa",
+   "x": 292.0,
+   "y": 182.0,
+   "lebar": 796.0,
+   "tinggi": 644.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Permintaan hari ini",
+   "x": 1094.0,
+   "y": 182.0,
+   "lebar": 340.0,
+   "tinggi": 241.5,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Yang terjadi saat tombol ditekan",
+   "x": 1094.0,
+   "y": 429.5,
+   "lebar": 340.0,
+   "tinggi": 396.5,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "08-berita": [
+  {
+   "panel": "(tanpa judul)",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 87.0,
+   "tinggiJudul": 43.0
+  },
+  {
+   "panel": "Daftar berita",
+   "x": 6.0,
+   "y": 231.0,
+   "lebar": 982.0,
+   "tinggi": 459.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Pratinjau",
+   "x": 994.0,
+   "y": 231.0,
+   "lebar": 440.0,
+   "tinggi": 459.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Sentimen 5 hari, IHSG dan saham broker",
+   "x": 6.0,
+   "y": 696.0,
+   "lebar": 520.0,
+   "tinggi": 290.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Berita per hari",
+   "x": 532.0,
+   "y": 696.0,
+   "lebar": 456.0,
+   "tinggi": 290.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Status pengambilan",
+   "x": 994.0,
+   "y": 696.0,
+   "lebar": 440.0,
+   "tinggi": 290.0,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "09-fundamental": [
+  {
+   "panel": "Bank Central Asia Tbk.",
+   "x": 6.0,
+   "y": 138.0,
+   "lebar": 1428.0,
+   "tinggi": 94.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Laba dan pendapatan, 8 kuartal",
+   "x": 6.0,
+   "y": 238.0,
+   "lebar": 1022.0,
+   "tinggi": 424.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Valuasi dan profitabilitas",
+   "x": 1034.0,
+   "y": 238.0,
+   "lebar": 400.0,
+   "tinggi": 424.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Pemegang saham di atas 1%",
+   "x": 6.0,
+   "y": 668.0,
+   "lebar": 862.0,
+   "tinggi": 350.0,
+   "tinggiJudul": 35.0
+  },
+  {
+   "panel": "Kelengkapan laporan",
+   "x": 874.0,
+   "y": 668.0,
+   "lebar": 560.0,
+   "tinggi": 350.0,
+   "tinggiJudul": 35.0
+  }
+ ],
+ "10-orbit": []
+}

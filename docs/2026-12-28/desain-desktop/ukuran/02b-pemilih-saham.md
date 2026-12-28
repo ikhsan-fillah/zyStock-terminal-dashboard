@@ -1,0 +1,52 @@
+# Ukuran 02b-pemilih-saham (artboard BarSaham, 1440×460)
+
+Dibaca otomatis dari kanvas versi 1798426282-733f. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 1440×56 · latar bg0
+  - x0 y0 1440×56 · latar panel · garis bawah 1 line
+    - TOMBOL x0 y0 98.8×55 · latar rowSel · garis kanan 1 line · dalam 0px 12px 0px 14px
+      - x14 y13 52.8×29 "BBCA" · mono 22/600 text
+      - GAMBAR x75.8 y24.5 10×6: 1× path isi=- garis=dim 1.5px
+    - x98.8 y0 265×55 · garis kanan 1 line · dalam 0px 14px
+      - x112.8 y13 66×29 "5.950" · mono 22/500 text
+      - x190.8 y19 62.4×17 "▼ −0,42%" · mono 13/400 down
+    - TOMBOL x363.8 y0 161.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x375.8 y8.5 30.8×15 "Sinyal" · sans 11.5/400 dim
+      - x375.8 y26.5 80.7×19 · latar tagSegarBg · sudut 2px · dalam 0px 6px
+        - x381.8 y28.5 68.7×15 "↗ NAIK +5/8" · sans 11.5/600 up
+    - TOMBOL x525.6 y0 202.3×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x537.6 y8.5 51.3×15 "Big player" · sans 11.5/400 dim
+      - x537.6 y26.5 117.1×19 · latar tagSegarBg · sudut 2px · dalam 0px 6px
+        - x543.6 y28.5 105.1×15 "▲ AKUM 7D·1M·3M" · sans 11.5/600 up
+    - TOMBOL x727.9 y0 202.3×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x739.9 y8.5 23.7×15 "Ritel" · sans 11.5/400 dim
+      - x739.9 y26.5 110.5×19 · latar tagNegBg · sudut 2px · dalam 0px 6px
+        - x745.9 y28.5 98.5×15 "▼ DIST 7D·1M·3M" · sans 11.5/600 tagNegFg
+    - TOMBOL x930.2 y0 161.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x942.2 y8.5 68.7×15 "Jenuh bawah" · sans 11.5/400 dim
+      - x942.2 y26.5 4.6×19 · sudut 2px
+        - x942.2 y28.5 4.6×15 "-" · sans 11.5/600 dim
+      - x952.8 y28.5 115.2×15 "tidak dalam kondisi ini" · sans 11.5/400 dim
+    - TOMBOL x1092 y0 194.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1104 y8.5 49.5×15 "Perhatian" · sans 11.5/400 dim
+      - x1104 y26.5 43.2×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1110 y28.5 31.2×15 "Big ▲" · sans 11.5/600 warn
+      - x1153.2 y28.5 50.2×15 "+1 alasan" · sans 11.5/400 dim
+    - TOMBOL x1286.3 y0 153.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1298.3 y8.5 70.3×15 "Analisa swing" · sans 11.5/400 dim
+      - x1298.3 y26.5 70.4×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1304.3 y28.5 58.4×15 "TERLEWAT" · sans 11.5/600 warn
+      - x1374.7 y28.5 36.7×15 "23 Nov" · sans 11.5/400 dim
+    - x0 y56 338×393 · latar bg1 · garis kanan 1 beritaBatang, bawah 1 beritaBatang, kiri 1 beritaBatang · bayangan 0 18 40 0 rgba(0, 0, 0, 0.55)
+      - ISIAN x13 y66 312×30 "[isian] Cari kode, mis. ADRO" · mono 12.5/400 text · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x1 y106 336×342 · garis atas 1 line
+        - TOMBOL x1 y107 336×30 · latar rowSel · garis bawah 1 rowLine · dalam 0px 14px
+          - x15 y113.5 30×16 "BBCA" · mono 12.5/600 text
+          - x193.5 y113.5 37.5×16 "5.950" · mono 12.5/400 text
+          - x263 y113.5 60×16 "▼ −0,42%" · mono 12.5/400 down
+        - TOMBOL x1 y137 336×30 · garis bawah 1 rowLine · dalam 0px 14px
+          - x15 y143.5 30×16 "CUAN" · mono 12.5/600 text
+          - x208.5 y143.5 22.5×16 "338" · mono 12.5/400 text
+          - x263 y143.5 60×16 "▼ −5,59%" · mono 12.5/400 down
+        - … 107 lagi dengan bentuk sama, geser 0 px mendatar dan 30 px menurun: DOOH 158 0,00% ‖ MMIX 177 ▼ −6,84% ‖ BBRI 2.990 ▲ +0,67% ‖ BMRI 3.950 ▼ −0,25% ‖ BBNI 3.290 ▼ −0,30% ‖ TLKM 2.180 ▲ +0,93% ‖ ASII 5.650 ▲ +0,89% ‖ AALI 9.350 0,00% ‖ ACES 376 ▼ −0,53% ‖ ADMR 1.030 ▼ −0,96% ‖ ADRO 2.370 0,00% ‖ AKRA 1.200 ▲ +2,13%
