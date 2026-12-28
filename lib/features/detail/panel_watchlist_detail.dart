@@ -188,23 +188,29 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
           if (daftar != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              // WL5. Chip turun baris bila tidak muat, tidak terpotong.
-              child: Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  for (final f in FilterUniverse.values)
-                    ZyButton(
-                      label: labelChip(f, daftar),
-                      kecil: true,
-                      selected: filter == f,
-                      onPressed: f == FilterUniverse.watchlist && !adaKolom
-                          ? null
-                          : () => ref
-                                .read(filterUniverseProvider.notifier)
-                                .pilih(f),
-                    ),
-                ],
+              // WL5. Tiga chip selalu satu baris; hanya diperkecil bila
+              // angkanya kelak tidak muat, tidak pernah terpotong.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    for (final f in FilterUniverse.values)
+                      ZyButton(
+                        label: labelChip(f, daftar),
+                        kecil: true,
+                        rapat: true,
+                        selected: filter == f,
+                        onPressed: f == FilterUniverse.watchlist && !adaKolom
+                            ? null
+                            : () => ref
+                                  .read(filterUniverseProvider.notifier)
+                                  .pilih(f),
+                      ),
+                  ],
+                ),
               ),
             ),
           if (_galat != null)

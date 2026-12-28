@@ -206,6 +206,38 @@ void main() {
     });
   });
 
+  testWidgets('WL5. tiga chip selalu satu baris di dalam panel', (
+    tester,
+  ) async {
+    // Jumlah sebesar data sungguhan: 154 saham, 39 Watchlist, 7 Broker.
+    final repo = _Repo();
+    for (var i = 0; i < 141; i++) {
+      await repo.tambah(
+        'Z${String.fromCharCodes([65 + i ~/ 26, 65 + i % 26, 65])}',
+      );
+    }
+    final kode = [for (final w in await repo.baca()) w.ticker];
+    for (final k in kode.take(39)) {
+      await repo.ubahPilihan(k, nilai: true);
+    }
+    for (final k in kode.take(7)) {
+      await repo.ubahBroker(k, nilai: true);
+    }
+    await _buka(tester, repo);
+    final kotak = [
+      for (final l in ['Semua 154', 'Watchlist 39', 'Broker 7/10'])
+        tester.getRect(_chip(l)),
+    ];
+    expect({for (final k in kotak) k.top}, hasLength(1));
+    expect(
+      kotak.last.right,
+      lessThanOrEqualTo(
+        tester.getRect(find.byType(PanelWatchlistDetail)).right,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   group('WL6. daftar yang terbuka', () {
     testWidgets('pertama kali: Semua bila Watchlist kosong', (tester) async {
       await _buka(tester, _Repo());
