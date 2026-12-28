@@ -94,8 +94,9 @@ void _gambarGaris(
   SceneChart s,
   List<double?> nilai,
   double Function(double) y,
-  Paint cat,
-) {
+  Paint cat, {
+  bool putus = false,
+}) {
   final jalur = Path();
   var sedangMenggambar = false;
   for (var i = 0; i < s.jumlah; i++) {
@@ -112,7 +113,19 @@ void _gambarGaris(
       sedangMenggambar = true;
     }
   }
-  canvas.drawPath(jalur, cat);
+  if (!putus) {
+    canvas.drawPath(jalur, cat);
+    return;
+  }
+  // Potongan 4 piksel dengan jeda 3, sepanjang garisnya.
+  for (final bagian in jalur.computeMetrics()) {
+    for (var d = 0.0; d < bagian.length; d += 7) {
+      canvas.drawPath(
+        bagian.extractPath(d, math.min(d + 4, bagian.length)),
+        cat,
+      );
+    }
+  }
 }
 
 Paint _catGaris(Color warna, {double lebar = 1.3}) => Paint()
@@ -322,7 +335,8 @@ class PainterVolume extends CustomPainter {
   bool shouldRepaint(PainterVolume old) => old.scene != scene;
 }
 
-/// Area Stoch RSI 14/14/3/3: pita 20 sampai 80, %K ungu dan %D amber.
+/// Area Stoch RSI 14/14/3/3: pita 20 sampai 80, %K ungu garis penuh dan %D
+/// amber putus-putus, supaya keduanya terbedakan tanpa warna (aturan f).
 ///
 /// Nama kelas dan `tata.rsi` tetap "Rsi" karena itu slot area chart; isinya
 /// Stoch RSI (permintaan Ikhsan 21 Nov 2026, mengikuti TradingView).
@@ -341,7 +355,7 @@ class PainterRsi extends CustomPainter {
     if (area == null || peta == null) return;
     gambarTeks(
       canvas,
-      'STOCH RSI 14 14 3 3',
+      'Stoch RSI 14·14·3·3 · %K garis penuh, %D putus-putus',
       0,
       area.atas - TataLetakChart.jarakAntarArea / 2,
       gayaJudulArea,
@@ -365,7 +379,14 @@ class PainterRsi extends CustomPainter {
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
     _gambarGaris(canvas, s, s.data.stochK, peta.y, _catGaris(ZyColors.ml));
-    _gambarGaris(canvas, s, s.data.stochD, peta.y, _catGaris(ZyColors.warn));
+    _gambarGaris(
+      canvas,
+      s,
+      s.data.stochD,
+      peta.y,
+      _catGaris(ZyColors.warn),
+      putus: true,
+    );
     canvas.restore();
   }
 

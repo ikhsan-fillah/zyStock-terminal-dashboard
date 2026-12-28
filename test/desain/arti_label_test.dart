@@ -12,7 +12,6 @@ import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/saham/arti_label.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/arti_label/data_arti_label.dart';
-import 'package:zystock/features/arti_label/panel_arti_label.dart';
 import 'package:zystock/features/detail/panel_teknikal_detail.dart';
 import 'package:zystock/features/detail/tab_detail.dart';
 import 'package:zystock/features/ihsg/panel_pemindai.dart';

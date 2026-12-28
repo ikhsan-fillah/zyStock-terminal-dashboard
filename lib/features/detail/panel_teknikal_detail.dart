@@ -50,31 +50,25 @@ class _BarisSinyal extends StatelessWidget {
 /// Panel Teknikal Detail (10 baris, tinggi mengikuti isi): Tutup vs MA20,
 /// MA20 / MA50, Stoch RSI %K / %D, MACD / sinyal, Histogram, Bollinger %B,
 /// ATR 14, Volume vs rata² 20h, dan Support/Resist terdekat (pivot, N2).
-/// Baris pertama "Sinyal (belum di-backtest)" dibaca dari server (K3, saham
-/// saja; "-" bila belum ada, tidak ada untuk IHSG). Memakai [RingkasanTeknikal] yang sama dengan
+/// Baris pertama "Sinyal (belum di-backtest)" dibaca dari server (K3; "-"
+/// bila belum ada). Memakai [RingkasanTeknikal] yang sama dengan
 /// Utama (bar dan fungsi yang sama dengan chart). Status dan keadaan sama
 /// dengan panel Utama: kosong, galat, memuat, basi (diredupkan), "-" dengan
 /// keterangan "butuh N bar" bila riwayat kurang.
 class PanelTeknikalDetail extends ConsumerWidget {
   /// Membuat panel untuk saham terpilih.
-  const PanelTeknikalDetail({this.kodeTetap, super.key});
-
-  /// Kode tetap (tab IHSG: `^JKSE`, dengan baris IHSG). Null = saham terpilih.
-  final String? kodeTetap;
+  const PanelTeknikalDetail({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final terpilih = ref.watch(sahamTerpilihProvider);
-    final String kode = kodeTetap ?? terpilih;
-    final ihsg = kodeTetap != null;
+    final kode = ref.watch(sahamTerpilihProvider);
     final nama = labelKode(kode);
     final hasil = ref.watch(teknikalProvider(kode));
     final baris = ref.watch(kesegaranProvider(kode)).value;
     final status = baris?.statusPanel;
 
     return ZyPanel(
-      tinggiJudul: ihsg ? ZyPanel.tinggiJudulIhsg : ZyPanel.tinggiJudulBawaan,
-      judul: ihsg ? 'Teknikal IHSG' : 'Teknikal · $nama',
+      judul: 'Teknikal · $nama',
       aksi: status == null || hasil.value == null
           ? null
           : ZyStatusTag(
@@ -120,21 +114,17 @@ class PanelTeknikalDetail extends ConsumerWidget {
             ('Tutup vs MA20', selTutupVsMa20(r)),
             ('MA20 / MA50', selMa20VsMa50(r)),
             ('Stoch RSI %K / %D', selStochRsi(stochK, stochD)),
-            if (ihsg)
-              ('Histogram MACD 12·26·9', selHistogram(r))
-            else ...[
-              ('MACD / sinyal', selMacdSinyal(r)),
-              ('Histogram', selHistogram(r)),
-              ('Bollinger %B', selPersenB(r)),
-            ],
+            ('MACD / sinyal', selMacdSinyal(r)),
+            ('Histogram', selHistogram(r)),
+            ('Bollinger %B', selPersenB(r)),
             ('ATR 14', selAtr(kode, r)),
-            if (!ihsg) ('Volume vs rata² 20h', selVolume(r)),
+            ('Volume vs rata² 20h', selVolume(r)),
             ('Support/Resist terdekat (pivot)', selSrTerdekat(kode, sr)),
           ];
-          final sinyal = ihsg ? null : ref.watch(sinyalSahamProvider(kode));
+          final sinyal = ref.watch(sinyalSahamProvider(kode));
           final isi = Column(
             children: [
-              if (!ihsg) _BarisSinyal(sinyal: sinyal),
+              _BarisSinyal(sinyal: sinyal),
               for (final (label, sel) in baris)
                 BarisTeknikal(label: label, sel: sel, ringkas: true),
             ],

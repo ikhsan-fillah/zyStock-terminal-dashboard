@@ -14,6 +14,7 @@ import '../../../core/status/freshness_status.dart';
 import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_change_text.dart';
 import '../../../ui/komponen/zy_empty_state.dart';
+import '../../../ui/komponen/zy_focusable.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/komponen/zy_toggle_group.dart';
 import '../../../ui/tema/zy_colors.dart';
@@ -52,8 +53,12 @@ class ChartHarga extends ConsumerWidget {
     this.denganMacd = true,
     this.denganJenuh = false,
     this.simpanTampilan = false,
+    this.ringkas = false,
     super.key,
   });
+
+  /// DD52. Toolbar dan legenda satu baris (halaman IHSG).
+  final bool ringkas;
 
   /// JB14. Garis support dan penanda jenuh bawah. Hanya chart Detail.
   final bool denganJenuh;
@@ -114,6 +119,7 @@ class ChartHarga extends ConsumerWidget {
                 )
               : IsiChart(
                   key: ValueKey(kode),
+                  ringkas: ringkas,
                   data: data,
                   tinggi: tinggi,
                   denganBollinger: denganBollinger,
@@ -261,8 +267,12 @@ class IsiChart extends StatefulWidget {
     this.jenuh,
     this.awal,
     this.onUbahTampilan,
+    this.ringkas = false,
     super.key,
   });
+
+  /// DD52. Toolbar dan legenda satu baris (halaman IHSG).
+  final bool ringkas;
 
   /// JB14. Garis dan penanda jenuh bawah; null = tidak ditampilkan.
   final JenuhChart? jenuh;
@@ -382,20 +392,22 @@ class _IsiChartState extends State<IsiChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Toolbar(
-          rentang: _rentang,
-          konfig: _konfig,
-          denganBollinger: widget.denganBollinger,
-          denganZoom: widget.denganZoom,
-          pengaturanZoom: widget.pengaturanZoom,
-          denganSrFibo: widget.denganSrFibo,
-          denganMacd: widget.denganMacd,
-          rentangPenuh: _rentangPenuh,
-          onRentangPenuh: (r) => _ubah(rentangPenuh: r),
-          onRentang: (r) => _ubah(rentang: r),
-          onKonfig: (k) => _ubah(konfig: k),
-        ),
-        const SizedBox(height: 8),
+        if (!widget.ringkas) ...[
+          _Toolbar(
+            rentang: _rentang,
+            konfig: _konfig,
+            denganBollinger: widget.denganBollinger,
+            denganZoom: widget.denganZoom,
+            pengaturanZoom: widget.pengaturanZoom,
+            denganSrFibo: widget.denganSrFibo,
+            denganMacd: widget.denganMacd,
+            rentangPenuh: _rentangPenuh,
+            onRentangPenuh: (r) => _ubah(rentangPenuh: r),
+            onRentang: (r) => _ubah(rentang: r),
+            onKonfig: (k) => _ubah(konfig: k),
+          ),
+          const SizedBox(height: 8),
+        ],
         LayoutBuilder(
           builder: (context, batas) {
             final lebarPlot = batas.maxWidth - lebarSumbuHarga;
@@ -420,17 +432,29 @@ class _IsiChartState extends State<IsiChart> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Legenda(scene: scene, indeks: _indeks),
-                if (widget.denganZoom)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      teksHariTerlihat(scene.jumlah),
-                      key: const ValueKey('teks-hari-terlihat'),
-                      style: ZyText.catatan,
+                if (widget.ringkas)
+                  _BarisRingkas(
+                    konfig: _konfig,
+                    pengaturanZoom: widget.pengaturanZoom,
+                    rentangPenuh: _rentangPenuh,
+                    onRentangPenuh: (r) => _ubah(rentangPenuh: r),
+                    onKonfig: (k) => _ubah(konfig: k),
+                    scene: scene,
+                    indeks: _indeks,
+                  )
+                else ...[
+                  _Legenda(scene: scene, indeks: _indeks),
+                  if (widget.denganZoom)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        teksHariTerlihat(scene.jumlah),
+                        key: const ValueKey('teks-hari-terlihat'),
+                        style: ZyText.catatan,
+                      ),
                     ),
-                  ),
-                const SizedBox(height: 6),
+                ],
+                SizedBox(height: widget.ringkas ? 7 : 6),
                 _AreaGambar(
                   zoom: widget.denganZoom,
                   onZoom: (masuk) => _ubah(
@@ -562,6 +586,184 @@ class _Toolbar extends StatelessWidget {
       ],
     );
   }
+}
+
+/// DD52. Toolbar halaman IHSG: rentang, lalu MA20, MA50, Stoch RSI, Vol; di
+/// kanan legenda MA dan jumlah hari. Nilai Stoch RSI hanya tampil saat kursor
+/// di atas chart (nilai hari terakhirnya sudah ada di panel Teknikal IHSG).
+class _BarisRingkas extends StatelessWidget {
+  const _BarisRingkas({
+    required this.konfig,
+    required this.pengaturanZoom,
+    required this.rentangPenuh,
+    required this.onRentangPenuh,
+    required this.onKonfig,
+    required this.scene,
+    required this.indeks,
+  });
+
+  final KonfigChart konfig;
+  final PengaturanZoom pengaturanZoom;
+  final int rentangPenuh;
+  final ValueChanged<int> onRentangPenuh;
+  final ValueChanged<KonfigChart> onKonfig;
+  final SceneChart scene;
+  final ValueListenable<int?> indeks;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tombol(String label, bool nyala, KonfigChart Function() balik) =>
+        Padding(
+          padding: const EdgeInsets.only(left: 5),
+          child: _Chip(
+            label: label,
+            nyala: nyala,
+            ucap: '$label ${nyala ? 'tampil' : 'tersembunyi'}',
+            onTap: () => onKonfig(balik()),
+          ),
+        );
+    final chip = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, r) in pengaturanZoom.chip.indexed)
+          Padding(
+            padding: EdgeInsets.only(left: i == 0 ? 0 : 5),
+            child: _Chip(
+              label: pengaturanZoom.labelChip(r),
+              angka: true,
+              // Rentang hasil zoom: tidak ada chip menyala.
+              nyala: rentangPenuh == r,
+              ucap: pengaturanZoom.labelChip(r),
+              onTap: () => onRentangPenuh(r),
+            ),
+          ),
+        const SizedBox(width: 9),
+        const SizedBox(
+          width: 1,
+          height: 16,
+          child: ColoredBox(color: ZyColors.lineControl),
+        ),
+        const SizedBox(width: 4),
+        tombol('MA20', konfig.ma20, () => konfig.salin(ma20: !konfig.ma20)),
+        tombol('MA50', konfig.ma50, () => konfig.salin(ma50: !konfig.ma50)),
+        tombol('Stoch RSI', konfig.rsi, () => konfig.salin(rsi: !konfig.rsi)),
+        tombol(
+          'Vol',
+          konfig.volume,
+          () => konfig.salin(volume: !konfig.volume),
+        ),
+      ],
+    );
+    final legenda = ValueListenableBuilder<int?>(
+      valueListenable: indeks,
+      builder: (context, i, _) {
+        final s = scene;
+        final ada = s.jumlah > 0;
+        final sorot = i != null && i < s.jumlah;
+        final g = ada ? s.global(sorot ? i : s.jumlah - 1) : 0;
+        final d = s.data;
+        String harga(double? v) =>
+            v == null ? teksKosong : formatDesimal(v, 0);
+        final gaya = ZyText.angkaKecil;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (konfig.ma20)
+              Text(
+                'MA20 ${ada ? harga(d.ma20[g]) : teksKosong}',
+                style: gaya.copyWith(color: ZyColors.warn),
+              ),
+            if (konfig.ma50) ...[
+              const SizedBox(width: 11),
+              Text(
+                'MA50 ${ada ? harga(d.ma50[g]) : teksKosong}',
+                style: gaya.copyWith(color: ZyColors.accent),
+              ),
+            ],
+            if (konfig.rsi && ada && sorot) ...[
+              const SizedBox(width: 11),
+              Text(
+                'Stoch %K ${formatDesimal(d.stochK[g], 1)} '
+                '%D ${formatDesimal(d.stochD[g], 1)}',
+                style: gaya.copyWith(color: ZyColors.ml),
+              ),
+            ],
+            const SizedBox(width: 11),
+            Text(
+              '${s.jumlah} hari bursa',
+              key: const ValueKey('teks-hari-terlihat'),
+              style: gaya,
+            ),
+          ],
+        );
+      },
+    );
+    return Row(
+      children: [
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: chip,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(fit: BoxFit.scaleDown, child: legenda),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tombol kecil 23 px di toolbar ringkas. Terpilih ditandai latar dan garis
+/// aksen serta status "selected" untuk pembaca layar.
+class _Chip extends StatelessWidget {
+  const _Chip({
+    required this.label,
+    required this.nyala,
+    required this.ucap,
+    required this.onTap,
+    this.angka = false,
+  });
+
+  final String label;
+  final bool nyala;
+  final String ucap;
+  final VoidCallback onTap;
+  final bool angka;
+
+  @override
+  Widget build(BuildContext context) => ZyFocusable(
+    radius: 2,
+    selected: nyala,
+    semanticLabel: ucap,
+    onTap: onTap,
+    builder: (context, hover, fokus) => Container(
+      height: 23,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(
+        color: nyala || hover ? ZyColors.rowSel : null,
+        border: Border.all(
+          color: nyala ? ZyColors.accent : ZyColors.lineControl,
+        ),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          label,
+          style: (angka ? ZyText.isiTabelAngka : ZyText.keterangan).copyWith(
+            fontSize: 11.5,
+            color: nyala ? ZyColors.text : ZyColors.dim,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Legenda nilai di bawah toolbar: nilai bar yang ditunjuk, atau bar terakhir

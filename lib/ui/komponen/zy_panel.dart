@@ -18,8 +18,17 @@ class ZyPanel extends StatelessWidget {
     this.tinggiJudul = tinggiJudulBawaan,
     this.gayaJudul = ZyText.judulPanel,
     this.padding = const EdgeInsets.all(8),
+    this.tanpaKepala = false,
+    this.isiPenuh = false,
     super.key,
   });
+
+  /// DD52. Tanpa baris judul; [judul] tetap dipakai sebagai label Semantics.
+  final bool tanpaKepala;
+
+  /// Isi mengisi sisa tinggi panel dan mengatur gulirnya sendiri (DD55).
+  /// Hanya berarti bila tinggi panel dibatasi induknya.
+  final bool isiPenuh;
 
   /// Judul header, ditulis apa adanya (DD12).
   final String judul;
@@ -78,14 +87,17 @@ class ZyPanel extends StatelessWidget {
               mainAxisSize: terbatas ? MainAxisSize.max : MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(
-                  judul: judul,
-                  aksi: aksi,
-                  judulKustom: judulKustom,
-                  tinggi: tinggiJudul,
-                  gaya: gayaJudul,
-                ),
-                if (terbatas)
+                if (!tanpaKepala)
+                  _Header(
+                    judul: judul,
+                    aksi: aksi,
+                    judulKustom: judulKustom,
+                    tinggi: tinggiJudul,
+                    gaya: gayaJudul,
+                  ),
+                if (terbatas && isiPenuh)
+                  Expanded(child: isi)
+                else if (terbatas)
                   Expanded(child: SingleChildScrollView(child: isi))
                 else
                   isi,

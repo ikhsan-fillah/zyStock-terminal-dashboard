@@ -214,7 +214,14 @@ void main() {
     expect(_dalamPanel(find.textContaining('Kondisi')), findsWidgets);
     expect(_dalamPanel(find.text(kalimatKondisiJenuh)), findsOneWidget);
     expect(_dalamPanel(find.textContaining('IHSG ')), findsWidgets);
-    expect(_dalamPanel(find.text('Big player')), findsNothing);
+    // Kolom Pemindai biasa tidak ikut (nama kelompok chip tetap ada).
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('kepala-jenuh')),
+        matching: find.text('Big player'),
+      ),
+      findsNothing,
+    );
 
     Finder diBaris(String kode, String teks) => find.descendant(
       of: find.byKey(ValueKey('jenuh-$kode')),
@@ -378,9 +385,12 @@ void main() {
     expect(_dalamPanel(find.text('23 Des')), findsWidgets);
   });
 
-  testWidgets('pada filter lain simbol tampil di samping kode', (tester) async {
+  testWidgets('pada filter lain kondisinya ada di kolom Jenuh bawah', (
+    tester,
+  ) async {
     await _buka(tester);
-    final penanda = _dalamPanel(find.byType(PenandaJenuh));
+    // DD55. Kolom "Jenuh bawah" menggantikan simbol di samping kode.
+    final penanda = _dalamPanel(find.byType(TagJenuh));
     expect(penanda, findsNWidgets(4));
     expect(
       _dalamPanel(find.bySemanticsLabel(RegExp('^Berbalik'))),

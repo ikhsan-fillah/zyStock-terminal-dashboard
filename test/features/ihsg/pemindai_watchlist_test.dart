@@ -19,7 +19,7 @@ import 'package:zystock/features/ihsg/data_pemindai.dart';
 import 'package:zystock/features/ihsg/panel_pemindai.dart';
 import 'package:zystock/features/orbit/panel_orbit.dart';
 import 'package:zystock/features/watchlist/data_universe.dart';
-import 'package:zystock/ui/komponen/zy_button.dart';
+import 'package:zystock/ui/komponen/zy_focusable.dart';
 import 'package:zystock/ui/tema/zy_theme.dart';
 
 import '../shell/fake_harga.dart';
@@ -76,8 +76,8 @@ Future<void> _pasang(
   await tester.pumpAndSettle();
 }
 
-ZyButton _chip(WidgetTester tester, String label) =>
-    tester.widget<ZyButton>(find.widgetWithText(ZyButton, label));
+/// DD56. Chip saringan Pemindai.
+Finder _chip(FilterPemindai f) => find.byKey(Key('dd-chip-${f.name}'));
 
 void main() {
   group('WL13. FilterPemindai', () {
@@ -117,12 +117,12 @@ void main() {
       saringDanUrut(pemindai, filter: FilterPemindai.watchlist).length,
       jumlahWatchlist(daftar),
     );
-    await tester.tap(find.widgetWithText(ZyButton, 'Watchlist'));
+    await tester.tap(_chip(FilterPemindai.watchlist));
     await tester.pumpAndSettle();
     expect(find.text('BBCA'), findsOneWidget);
     expect(find.text('CUAN'), findsOneWidget);
     expect(find.text('DOOH'), findsNothing);
-    await tester.tap(find.widgetWithText(ZyButton, 'Broker'));
+    await tester.tap(_chip(FilterPemindai.b));
     await tester.pumpAndSettle();
     expect(find.text('DOOH'), findsOneWidget);
     expect(find.text('BBCA'), findsNothing);
@@ -130,7 +130,15 @@ void main() {
 
   testWidgets('WL2. kolom belum ada: chip "Watchlist -" mati', (tester) async {
     await _pasang(tester, _TanpaKolom());
-    expect(_chip(tester, 'Watchlist -').onPressed, isNull);
+    final chip = _chip(FilterPemindai.watchlist);
+    expect(
+      find.descendant(of: chip, matching: find.text('Watchlist -')),
+      findsOneWidget,
+    );
+    final tombol = tester.widget<ZyFocusable>(
+      find.descendant(of: chip, matching: find.byType(ZyFocusable)),
+    );
+    expect(tombol.onTap, isNull);
     expect(tester.takeException(), isNull);
   });
 

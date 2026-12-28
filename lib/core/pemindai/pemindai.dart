@@ -114,6 +114,12 @@ enum FilterPemindai {
   /// Masuk Perhatian.
   perhatian('Perhatian'),
 
+  /// DD43. Sinyal terhitung berlabel NAIK.
+  sinyalNaik('Naik'),
+
+  /// DD43. Sinyal terhitung berlabel TURUN.
+  sinyalTurun('Turun'),
+
   /// BIG akumulasi konsisten.
   bigAkum('Big akum.'),
 
@@ -141,6 +147,8 @@ enum FilterPemindai {
       FilterPemindai.b => b.adaB,
       FilterPemindai.jenuh => b.jenuh?.kondisi != null,
       FilterPemindai.perhatian => b.perhatian,
+      FilterPemindai.sinyalNaik => _sinyal(b, LabelSinyal.naik),
+      FilterPemindai.sinyalTurun => _sinyal(b, LabelSinyal.turun),
       FilterPemindai.bigAkum => ada(JenisAlasan.big, ArahKategori.akumulasi),
       FilterPemindai.bigDist => ada(JenisAlasan.big, ArahKategori.distribusi),
       FilterPemindai.ritelAkum => ada(
@@ -154,6 +162,9 @@ enum FilterPemindai {
     };
   }
 }
+
+bool _sinyal(BarisPemindai b, LabelSinyal label) =>
+    (b.sinyal?.terhitung ?? false) && b.sinyal!.label == label;
 
 /// Kolom yang bisa diurutkan.
 enum KolomPemindai {

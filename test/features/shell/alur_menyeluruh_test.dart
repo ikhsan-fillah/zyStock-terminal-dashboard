@@ -9,6 +9,7 @@ import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
 import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/ihsg/layar_ihsg.dart';
+import 'package:zystock/features/ihsg/panel_chart_ihsg.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/swing/panel_hasil_analisa.dart';
 
@@ -68,7 +69,8 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'buka aplikasi');
 
     // 1. Utama dibuka pada IHSG.
-    expect(find.text('Chart · IHSG'), findsOneWidget);
+    // DD52. Panel chart IHSG tanpa judul.
+    expect(find.byType(PanelChartIhsg), findsOneWidget);
     expect(find.byType(BarStatus), findsOneWidget);
 
     // 2. Pilih BBCA.

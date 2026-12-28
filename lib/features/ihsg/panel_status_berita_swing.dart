@@ -18,7 +18,7 @@ import '../berita/data_berita.dart';
 import '../berita/logika_berita.dart';
 import '../berita/tanda_sentimen.dart';
 import '../utama/data_utama.dart';
-import '../utama/ml/data_ml.dart';
+
 import 'data_pasar.dart';
 import '../../core/chat/panel_chat.dart';
 import '../chat/tampilan/tombol_tanya.dart';
@@ -227,10 +227,6 @@ FreshnessStatus statusSwingB(List<BarisSwingB> baris, DateTime? acuan) {
   return FreshnessStatus.segar;
 }
 
-/// Tinggi area tabel swing di baris C tab IHSG (360 px dikurangi header panel,
-/// padding, dan baris ML IHSG di dasar).
-const double tinggiTabelSwing = 262;
-
 /// Teks umur analisa: "hari ini" atau "n hari bursa"; "-" tanpa acuan.
 String teksUmurAnalisa(DateTime tanggal, DateTime? acuan) {
   if (acuan == null) return teksKosong;
@@ -258,8 +254,8 @@ String teksRr(SwingAnalisa a) => switch (a.saran?.rr) {
   _ => teksKosong,
 };
 
-/// Panel Analisa swing dan ML (N10): tabel saham ber-B dan baris ML IHSG.
-/// Saham tanpa analisa ditulis "-". ML IHSG: "Belum ada model aktif" (F6).
+/// Panel Analisa swing (N10): tabel saham ber-B. Saham tanpa analisa ditulis
+/// "-". Baris ML IHSG ada di panel Teknikal IHSG (DD54).
 class PanelSwingMlIhsg extends ConsumerWidget {
   /// Membuat panel.
   const PanelSwingMlIhsg({super.key});
@@ -268,50 +264,22 @@ class PanelSwingMlIhsg extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(swingBProvider);
     final acuan = ref.watch(tanggalAcuanProvider);
-    final sinyal = ref.watch(sinyalPasarProvider);
     final baris = data.value;
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulIhsg,
-      judul: 'Analisa swing dan ML',
+      judul: 'Analisa swing',
       aksi: baris == null ? null : ZyStatusTag(statusSwingB(baris, acuan)),
       child: data.when(
         loading: () => _memuat,
         error: (_, _) => _galat,
-        data: (baris) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: tinggiTabelSwing,
-              child: baris.isEmpty
-                  ? const ZyEmptyState(
-                      judul: 'Belum ada saham ber-B',
-                      penjelasan: 'Tabel ini memuat saham yang ikut koleksi broker (B).',
-                      status: FreshnessStatus.kosong,
-                    )
-                  : SingleChildScrollView(
-                      child: _Tabel(baris: baris, acuan: acuan),
-                    ),
-            ),
-            Container(
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.only(top: 8),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: ZyColors.line)),
-              ),
-              child: Text(
-                sinyal.when(
-                  loading: () => 'ML IHSG: memuat…',
-                  error: (_, _) => 'ML IHSG: gagal dibaca',
-                  data: (d) => d.isEmpty
-                      ? 'ML IHSG: Belum ada model aktif'
-                      : 'ML IHSG: ${d.first.kondisi ?? teksKosong} '
-                            '(${d.first.modelVersion})',
-                ),
-                style: ZyText.catatan.copyWith(color: ZyColors.ml),
-              ),
-            ),
-          ],
-        ),
+        data: (baris) => baris.isEmpty
+            ? const ZyEmptyState(
+                judul: 'Belum ada saham ber-B',
+                penjelasan:
+                    'Tabel ini memuat saham yang ikut koleksi broker (B).',
+                status: FreshnessStatus.kosong,
+              )
+            : _Tabel(baris: baris, acuan: acuan),
       ),
     );
   }

@@ -38,7 +38,6 @@ class PanelChart extends ConsumerWidget {
     this.denganZoom = false,
     this.tombolAwalJudul,
     this.selisihLebarPenuh = 0,
-    this.kodeTetap,
     this.pengaturanZoom = zoomDetail,
     this.denganSrFibo = true,
     this.denganMacd = true,
@@ -56,9 +55,6 @@ class PanelChart extends ConsumerWidget {
 
   /// Tombol di kanan kepala panel (Detail: "Tanya").
   final Widget? aksi;
-
-  /// Kode tetap (tab IHSG: `^JKSE`). Null = saham terpilih.
-  final String? kodeTetap;
 
   /// Chip dan batas zoom.
   final PengaturanZoom pengaturanZoom;
@@ -86,8 +82,7 @@ class PanelChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final terpilih = ref.watch(sahamTerpilihProvider);
-    final String kode = kodeTetap ?? terpilih;
+    final kode = ref.watch(sahamTerpilihProvider);
     final bar = ref.watch(barUtamaProvider(kode));
     final segar = ref.watch(kesegaranProvider(kode));
     final nama = labelKode(kode);
@@ -97,10 +92,6 @@ class PanelChart extends ConsumerWidget {
 
     return ZyPanel(
       judul: 'Chart · $nama',
-      // DD14: kodeTetap hanya dipakai halaman IHSG.
-      tinggiJudul: kodeTetap == null
-          ? ZyPanel.tinggiJudulBawaan
-          : ZyPanel.tinggiJudulIhsg,
       aksi: aksi,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,7 +133,7 @@ class PanelChart extends ConsumerWidget {
               denganSrFibo: denganSrFibo,
               denganMacd: denganMacd,
               denganJenuh: denganJenuh,
-              simpanTampilan: kodeTetap == null, // DD40
+              simpanTampilan: true, // DD40
             ),
         ],
       ),

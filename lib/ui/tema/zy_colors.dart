@@ -161,6 +161,9 @@ abstract final class ZyColors {
   /// Batang turun redup.
   static const Color volDown = Color(0xFF8F4343);
 
+  /// DD50. Batang "tetap" di strip IHSG.
+  static const Color batangTetap = Color(0xFF4A5B70);
+
   // Panel statistik Berita (kanvas Berita).
   /// Segmen netral pada bar sentimen per saham.
   static const Color beritaNetral = Color(0xFF6E7F95);
