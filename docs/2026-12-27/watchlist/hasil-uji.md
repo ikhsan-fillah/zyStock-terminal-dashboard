@@ -21,8 +21,8 @@ dijalankan di tahap Z.
 |---|---|---|
 | a | Kolom `pilihan` belum ada | **LULUS lewat tes otomatis saja**, karena SQL 028 sudah diterapkan |
 | b | Semua 154, Watchlist 39, Broker 7/10 | **LULUS**: ketiga chip menampilkan angka itu, chip Watchlist terpilih, ★ tampil, saham pertama (ARCI) terpilih |
-| c | Tambah dan lepas bintang, tutup app, buka lagi | **BELUM DIUJI** (menulis ke watchlist; dilakukan Ikhsan) |
-| d | Penuhi Broker sampai 10, coba yang ke-11, kembalikan | **BELUM DIUJI** (dilakukan Ikhsan) |
+| c | Tambah dan lepas bintang, tutup app, buka lagi | **LULUS** (dicoba Ikhsan 28 Des, dilaporkan "aman", tanpa rincian) |
+| d | Penuhi Broker sampai 10, coba yang ke-11, kembalikan | **LULUS** (dicoba Ikhsan 28 Des, dilaporkan "aman", tanpa rincian) |
 | e | Esok malam, saham di luar Watchlist tetap mendapat harga baru | **BELUM DIUJI** |
 
 Juga **BELUM DIUJI** di layar sungguhan: chip Watchlist dan Broker di Pemindai, tanda B di
