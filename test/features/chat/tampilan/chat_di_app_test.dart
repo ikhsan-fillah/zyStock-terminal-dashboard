@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/chat/model_chat.dart';
 import 'package:zystock/core/chat/pembaca_stream.dart';
@@ -106,7 +107,7 @@ void main() {
   testWidgets('tidak tampil di layar login', (tester) async {
     await tester.pumpWidget(bungkusLive(AuthTiruan(), const ZyStockApp()));
     await tester.pumpAndSettle();
-    expect(find.text('KESEGARAN DATA'), findsNothing);
+    expect(find.byType(BarStatus), findsNothing);
     expect(_tombol, findsNothing);
   });
 

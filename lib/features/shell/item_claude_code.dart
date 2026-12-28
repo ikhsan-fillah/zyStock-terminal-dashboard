@@ -17,13 +17,10 @@ import '../swing/analisa_b/status_claude_code.dart';
 class ItemClaudeCode extends ConsumerWidget {
   /// Membuat item. [ringkas] (bar sempit) memindahkan keterangan ke tooltip
   /// supaya sumber data di kiri tidak ikut terpotong.
-  const ItemClaudeCode({this.ringkas = false, this.catatan, super.key});
+  const ItemClaudeCode({this.ringkas = false, super.key});
 
   /// Hanya nama dan tag.
   final bool ringkas;
-
-  /// Baris tambahan di akhir tooltip (versi app yang tidak muat di bar).
-  final String? catatan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,7 +55,6 @@ class ItemClaudeCode extends ConsumerWidget {
           'Claude sedang berjalan atas permintaan dari HP.'
         else if (terimaHp)
           'Menerima permintaan analisa dari HP (bisa dimatikan di sini).',
-        ?catatan,
       ].join('\n'),
       child: ZyFocusable(
         onTap: () => bukaDialogPathClaude(context),

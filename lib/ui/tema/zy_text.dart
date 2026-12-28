@@ -166,6 +166,27 @@ abstract final class ZyText {
     height: 1.3,
   );
 
+  /// Nama app di bar perintah (15, mono tebal).
+  static const TextStyle namaApp = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.accent,
+    height: 1.3,
+  );
+
+  /// Angka dan tanggal pendamping (11, mono redup).
+  static const TextStyle angkaKecil = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.dim,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
   /// Label seksi di dalam panel (11, tebal 600, jarak huruf 0,07em). Judul
   /// panel memakai [judulPanel].
   static const TextStyle panelJudul = TextStyle(

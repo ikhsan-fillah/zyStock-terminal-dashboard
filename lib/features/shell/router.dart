@@ -16,13 +16,12 @@ import '../ihsg/layar_ihsg.dart';
 import 'rute.dart';
 import 'shell_page.dart';
 
-/// Hanya untuk uji: rute awal router. Selalu [rutOrbit] di aplikasi; uji
-/// yang tidak menguji Orbit memulai dari tab lain (Orbit 3D tidak dirancang
-/// untuk lebar uji yang sempit).
+/// Tab pembuka saat app dibuka: IHSG (DD27, USULAN; sebelumnya Orbit). Boleh
+/// diganti hanya oleh uji. Alamat rute tidak berubah: `/` tetap Orbit.
 @visibleForTesting
-String rutAwalUji = rutOrbit;
+String rutAwalUji = rutIhsg;
 
-/// Router aplikasi. Belum masuk dialihkan ke /login, sudah masuk ke /.
+/// Router aplikasi. Belum masuk dialihkan ke /login, sudah masuk ke IHSG.
 /// Halaman utama berada di dalam shell (bar perintah, tab, bar status);
 /// login dan rute debug berada di luar shell.
 final routerProvider = Provider<GoRouter>((ref) {

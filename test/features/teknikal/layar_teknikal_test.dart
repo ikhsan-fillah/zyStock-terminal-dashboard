@@ -54,7 +54,7 @@ Future<void> _buka(WidgetTester tester, Size ukuran) async {
   await tester.tap(
     find.descendant(
       of: find.byType(TabHalaman),
-      matching: find.text('Teknikal'),
+      matching: find.text('Belajar teknikal'),
     ),
   );
   await tester.pumpAndSettle();
@@ -270,23 +270,27 @@ void main() {
     expect(info, findsNothing);
   });
 
-  testWidgets('tab Teknikal paling kanan di tab atas', (tester) async {
+  testWidgets('Belajar teknikal setelah kelompok saham, sebelum Orbit', (
+    tester,
+  ) async {
     await _buka(tester, const Size(1440, 900));
     double x(String t) => tester
         .getTopLeft(
-          find.descendant(of: find.byType(TabHalaman), matching: find.text(t)),
+          find
+              .descendant(of: find.byType(TabHalaman), matching: find.text(t))
+              .first,
         )
         .dx;
     for (final t in [
-      'Orbit',
       'IHSG',
       'Detail saham',
       'Analisa swing',
       'Berita',
       'Fundamental',
     ]) {
-      expect(x(t), lessThan(x('Teknikal')), reason: t);
+      expect(x(t), lessThan(x('Belajar teknikal')), reason: t);
     }
+    expect(x('Belajar teknikal'), lessThan(x('Orbit')));
   });
 
   testWidgets('panah kanan/kiri memindah sub tab, sub tab diingat', (
@@ -311,13 +315,15 @@ void main() {
 
     // Pindah ke tab lain lalu kembali: sub tab MACD tetap terpilih.
     await tester.tap(
-      find.descendant(of: find.byType(TabHalaman), matching: find.text('IHSG')),
+      find
+          .descendant(of: find.byType(TabHalaman), matching: find.text('IHSG'))
+          .first,
     );
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
         of: find.byType(TabHalaman),
-        matching: find.text('Teknikal'),
+        matching: find.text('Belajar teknikal'),
       ),
     );
     await tester.pumpAndSettle();

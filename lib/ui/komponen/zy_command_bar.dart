@@ -73,11 +73,11 @@ class _ZyCommandBarState extends State<ZyCommandBar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: 27, // DD22
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: ZyColors.bg0,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(3),
         border: Border.all(
           color: _fokus ? ZyColors.accent : ZyColors.lineControl,
           width: _fokus ? 2 : 1,
@@ -87,10 +87,7 @@ class _ZyCommandBarState extends State<ZyCommandBar> {
         children: [
           Text(
             '>',
-            style: ZyText.isiTabelAngka.copyWith(
-              color: ZyColors.accent,
-              fontWeight: FontWeight.w600,
-            ),
+            style: ZyText.isiTabelAngka.copyWith(color: ZyColors.accent),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -110,7 +107,7 @@ class _ZyCommandBarState extends State<ZyCommandBar> {
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
                   hintText: widget.placeholder,
-                  hintStyle: ZyText.isiTabel.copyWith(color: ZyColors.mute),
+                  hintStyle: ZyText.isiTabelAngka.copyWith(color: ZyColors.dim),
                 ),
               ),
             ),
@@ -119,19 +116,7 @@ class _ZyCommandBarState extends State<ZyCommandBar> {
           Semantics(
             label: 'Tekan garis miring untuk memfokuskan',
             excludeSemantics: true,
-            child: Container(
-              width: 18,
-              height: 18,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                border: Border.all(color: ZyColors.lineControl),
-                borderRadius: BorderRadius.circular(3),
-              ),
-              child: Text(
-                '/',
-                style: ZyText.isiTabelAngka.copyWith(color: ZyColors.dim),
-              ),
-            ),
+            child: const Text('/', style: ZyText.angkaKecil),
           ),
         ],
       ),

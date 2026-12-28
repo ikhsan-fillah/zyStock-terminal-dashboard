@@ -93,10 +93,9 @@ Future<void> _buka(
   );
   await tester.pumpAndSettle();
   await tester.tap(
-    find.descendant(
-      of: find.byType(TabHalaman),
-      matching: find.text(tab),
-    ),
+    find
+        .descendant(of: find.byType(TabHalaman), matching: find.text(tab))
+        .first, // 'IHSG' juga tertulis di kelompok Saham.
   );
   await tester.pumpAndSettle();
 }

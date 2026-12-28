@@ -62,7 +62,7 @@ void main() {
         'Analisa swing',
         'Berita',
         'Fundamental',
-        'Teknikal',
+        'Belajar teknikal',
       ]) {
         // PERLU DICEK: Berita di 1080 meluap 22 px sejak sebelum paket desain
         // ini; tata letaknya dikerjakan tahap D11, lalu baris ini dihapus.

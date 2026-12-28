@@ -288,9 +288,19 @@ void main() {
               ),
           ],
         );
-        expect(find.text('${st.ikon} ${st.label}'), findsNWidgets(6));
         for (final nama in sumber.keys) {
           expect(find.text(nama), findsOneWidget);
+          // Bentuk dan kata (aturan f), bukan warna saja.
+          for (final teks in [st.ikon, st.label.toLowerCase()]) {
+            expect(
+              find.descendant(
+                of: find.byKey(ValueKey('status-$nama')),
+                matching: find.text(teks),
+              ),
+              findsOneWidget,
+              reason: '$nama: $teks',
+            );
+          }
         }
         expect(tester.takeException(), isNull);
       });
@@ -311,8 +321,8 @@ void main() {
           ),
         ],
       );
-      expect(find.textContaining('MEMUAT'), findsOneWidget);
-      expect(find.textContaining('GAGAL DIBACA'), findsOneWidget);
+      expect(find.text('memuat'), findsOneWidget);
+      expect(find.text('gagal dibaca'), findsOneWidget);
     });
 
     testWidgets('mode live: Berita dimatikan, Analisa kosong, Broker kosong', (
@@ -335,9 +345,15 @@ void main() {
           swingDasarProvider.overrideWith((ref) async => const []),
         ],
       );
-      expect(find.text('○ DIMATIKAN'), findsOneWidget); // Berita
-      expect(find.text('○ KOSONG'), findsWidgets); // ML, Broker, Analisa
-      expect(find.text('● SEGAR'), findsOneWidget); // Harga
+      Finder kata(String nama, String teks) => find.descendant(
+        of: find.byKey(ValueKey('status-$nama')),
+        matching: find.text(teks),
+      );
+      expect(kata('Berita', 'dimatikan'), findsOneWidget);
+      expect(kata('ML', 'kosong'), findsOneWidget);
+      // Broker tidak dipalsukan di sini (terbaca galat), jadi tidak diperiksa.
+      expect(kata('Analisa Claude', 'kosong'), findsOneWidget);
+      expect(kata('Harga', 'segar'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

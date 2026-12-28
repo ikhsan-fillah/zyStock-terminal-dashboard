@@ -4,10 +4,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Baris satu garis: anak biasa selalu selebar isinya, sedangkan anak yang
-/// dibungkus [Susut] memakai sisa ruang. Bila sisa tidak cukup, anak [Susut]
-/// paling kanan dipendekkan lebih dulu (tidak di bawah [lebarMinimumSusut]),
-/// lalu yang di kirinya. Dipakai bar status supaya nama dan tag status tidak
-/// terpotong oleh keterangan yang panjang (`Row` dengan `Flexible` membagi rata
+/// dibungkus [Susut] memakai sisa ruang. Bila sisa tidak cukup, lebih dulu
+/// anak `Susut(hilang: true)` disembunyikan seluruhnya dari yang paling kanan,
+/// lalu anak [Susut] lain dipendekkan (tidak di bawah [lebarMinimumSusut]),
+/// juga dari kanan. Dipakai bar status (DD29) supaya keterangan mengalah
+/// sebelum nama, dan status tidak pernah terpotong (`Row` dengan `Flexible` membagi rata
 /// dan memotong terlalu dini).
 class BarisSusut extends MultiChildRenderObjectWidget {
   /// Membuat baris.
@@ -20,17 +21,22 @@ class BarisSusut extends MultiChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderBarisSusut();
 }
 
-/// Menandai anak [BarisSusut] yang boleh dipendekkan. Isinya harus mengurus
-/// sendiri lebar yang kurang (mis. `Text` dengan elipsis).
+/// Menandai anak [BarisSusut] yang boleh mengalah. Tanpa [hilang], isinya
+/// harus mengurus sendiri lebar yang kurang (mis. `Text` dengan elipsis).
 class Susut extends ParentDataWidget<_DataSusut> {
   /// Membuat penanda.
-  const Susut({required super.child, super.key});
+  const Susut({required super.child, this.hilang = false, super.key});
+
+  /// Disembunyikan seluruhnya, bukan dipendekkan, saat ruang kurang.
+  final bool hilang;
 
   @override
   void applyParentData(RenderObject renderObject) {
     final data = renderObject.parentData! as _DataSusut;
-    if (data.susut) return;
-    data.susut = true;
+    if (data.susut == !hilang && data.hilang == hilang) return;
+    data
+      ..susut = !hilang
+      ..hilang = hilang;
     renderObject.parent?.markNeedsLayout();
   }
 
@@ -40,6 +46,8 @@ class Susut extends ParentDataWidget<_DataSusut> {
 
 class _DataSusut extends ContainerBoxParentData<RenderBox> {
   bool susut = false;
+  bool hilang = false;
+  bool tersembunyi = false;
 }
 
 class _RenderBarisSusut extends RenderBox
@@ -56,16 +64,32 @@ class _RenderBarisSusut extends RenderBox
     final bebas = BoxConstraints(maxHeight: constraints.maxHeight);
     var tetap = 0.0;
     final susut = <RenderBox, double>{};
+    final hilang = <RenderBox, double>{};
     for (var a = firstChild; a != null; a = childAfter(a)) {
-      if ((a.parentData! as _DataSusut).susut) {
+      final data = a.parentData! as _DataSusut;
+      data.tersembunyi = false;
+      if (data.susut) {
         susut[a] = a.getMaxIntrinsicWidth(constraints.maxHeight);
+      } else if (data.hilang) {
+        hilang[a] = a.getMaxIntrinsicWidth(constraints.maxHeight);
       } else {
         a.layout(bebas, parentUsesSize: true);
         tetap += a.size.width;
       }
     }
-    var lebih =
-        tetap + susut.values.fold(0.0, (j, l) => j + l) - constraints.maxWidth;
+    double jumlah(Map<RenderBox, double> m) =>
+        m.values.fold(0.0, (j, l) => j + l);
+    var lebih = tetap + jumlah(susut) + jumlah(hilang) - constraints.maxWidth;
+    for (final MapEntry(key: a, value: lebar)
+        in hilang.entries.toList().reversed) {
+      if (lebih > 0) {
+        (a.parentData! as _DataSusut).tersembunyi = true;
+        lebih -= lebar;
+        a.layout(BoxConstraints.tight(Size.zero), parentUsesSize: true);
+      } else {
+        a.layout(bebas, parentUsesSize: true);
+      }
+    }
     for (final MapEntry(key: a, value: lebar)
         in susut.entries.toList().reversed) {
       final paling = math.min(lebar, BarisSusut.lebarMinimumSusut);
@@ -91,11 +115,36 @@ class _RenderBarisSusut extends RenderBox
     }
   }
 
+  // Anak yang disembunyikan tidak digambar, tidak menerima penunjuk, dan
+  // tidak dibaca pembaca layar (isinya ada di tooltip).
   @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
+  void paint(PaintingContext context, Offset offset) {
+    for (var a = firstChild; a != null; a = childAfter(a)) {
+      final data = a.parentData! as _DataSusut;
+      if (!data.tersembunyi) context.paintChild(a, data.offset + offset);
+    }
+  }
 
   @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (var a = lastChild; a != null; a = childBefore(a)) {
+      final data = a.parentData! as _DataSusut;
+      if (data.tersembunyi) continue;
+      final anak = a;
+      final kena = result.addWithPaintOffset(
+        offset: data.offset,
+        position: position,
+        hitTest: (hasil, titik) => anak.hitTest(hasil, position: titik),
+      );
+      if (kena) return true;
+    }
+    return false;
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    for (var a = firstChild; a != null; a = childAfter(a)) {
+      if (!(a.parentData! as _DataSusut).tersembunyi) visitor(a);
+    }
+  }
 }

@@ -114,19 +114,21 @@ void main() {
       );
       final x = [
         for (final t in [
-          'Orbit',
           'IHSG',
           'Detail saham',
           'Analisa swing',
           'Berita',
           'Fundamental',
+          'Orbit',
         ])
           tester
               .getTopLeft(
-                find.descendant(
-                  of: find.byType(TabHalaman),
-                  matching: find.text(t),
-                ),
+                find
+                    .descendant(
+                      of: find.byType(TabHalaman),
+                      matching: find.text(t),
+                    )
+                    .first, // 'IHSG' juga tertulis di kelompok Saham.
               )
               .dx,
       ];

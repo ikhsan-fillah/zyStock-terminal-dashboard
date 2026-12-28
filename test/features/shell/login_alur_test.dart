@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
@@ -35,7 +36,7 @@ void main() {
     expect(find.text('Kata sandi'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
     expect(find.textContaining('Daftar'), findsNothing);
-    expect(find.text('KESEGARAN DATA'), findsNothing);
+    expect(find.byType(BarStatus), findsNothing);
   });
 
   testWidgets('tombol Masuk nonaktif sampai email dan kata sandi terisi',
@@ -120,21 +121,21 @@ void main() {
 
     auth.tahan!.complete();
     await tester.pumpAndSettle();
-    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+    expect(find.byType(BarStatus), findsOneWidget);
   });
 
   testWidgets('berhasil masuk: pindah ke layar utama', (tester) async {
     await _tampilkan(
         tester, AuthTiruan(hasilMasuk: const LoginBerhasil(_sesi)));
     await _isiDanMasuk(tester);
-    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+    expect(find.byType(BarStatus), findsOneWidget);
     expect(find.text('Keluar'), findsOneWidget);
   });
 
   testWidgets('sesi tersimpan dipulihkan: langsung layar utama, tanpa login',
       (tester) async {
     await _tampilkan(tester, AuthTiruan(sesi: _sesi));
-    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+    expect(find.byType(BarStatus), findsOneWidget);
     expect(find.text('Masuk'), findsNothing);
   });
 
@@ -151,7 +152,7 @@ void main() {
       (tester) async {
     final auth = AuthTiruan(sesi: _sesi);
     await _tampilkan(tester, auth);
-    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+    expect(find.byType(BarStatus), findsOneWidget);
 
     auth.pancarkan(null);
     await tester.pumpAndSettle();
@@ -174,7 +175,7 @@ void main() {
       child: const ZyStockApp(),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+    expect(find.byType(BarStatus), findsOneWidget);
     expect(find.text('DATA CONTOH · MOCKUP'), findsOneWidget);
     expect(find.text('Keluar'), findsNothing);
     expect(find.text('Email'), findsNothing);

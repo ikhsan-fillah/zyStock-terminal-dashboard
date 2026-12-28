@@ -39,18 +39,21 @@ ThemeData buatTemaZy() {
     highlightColor: Colors.transparent,
     hoverColor: Colors.transparent,
     focusColor: Colors.transparent,
-    textTheme: const TextTheme(
-      displayMedium: ZyText.judulBesar,
-      headlineSmall: TextStyle(
+    // Kanvas desain tanpa jarak huruf tambahan; tanpa nilai 0 di sini
+    // Material menambahkan 0,25 px ke setiap teks.
+    textTheme: TextTheme(
+      displayMedium: ZyText.judulBesar.copyWith(letterSpacing: 0),
+      headlineSmall: const TextStyle(
         fontFamily: ZyText.sans,
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: ZyColors.text,
+        letterSpacing: 0,
       ),
-      titleMedium: ZyText.judulIsi,
-      bodyLarge: ZyText.judulIsi,
-      bodyMedium: ZyText.isiTabel,
-      bodySmall: ZyText.catatan,
+      titleMedium: ZyText.judulIsi.copyWith(letterSpacing: 0),
+      bodyLarge: ZyText.judulIsi.copyWith(letterSpacing: 0),
+      bodyMedium: ZyText.isiTabel.copyWith(letterSpacing: 0),
+      bodySmall: ZyText.catatan.copyWith(letterSpacing: 0),
       labelSmall: ZyText.tag,
     ),
     scrollbarTheme: const ScrollbarThemeData(

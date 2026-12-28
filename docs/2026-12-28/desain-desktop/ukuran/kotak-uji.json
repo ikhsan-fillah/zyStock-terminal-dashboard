@@ -1,8 +1,162 @@
 {
- "01-kepala": [],
+ "01-kepala": [
+  {
+   "panel": "Bar perintah",
+   "x": 0.0,
+   "y": 0.0,
+   "lebar": 1440.0,
+   "tinggi": 40.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Kolom perintah",
+   "x": 104.0,
+   "y": 6.5,
+   "lebar": 470.0,
+   "tinggi": 27.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Penutupan",
+   "x": 1075.9,
+   "y": 12.5,
+   "lebar": 169.3,
+   "tinggi": 15.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tombol perkecil",
+   "x": 1259.2,
+   "y": 8.0,
+   "lebar": 26.0,
+   "tinggi": 24.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tombol perbesar",
+   "x": 1331.2,
+   "y": 8.0,
+   "lebar": 26.0,
+   "tinggi": 24.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tombol Keluar",
+   "x": 1371.2,
+   "y": 8.0,
+   "lebar": 56.8,
+   "tinggi": 24.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Baris tab",
+   "x": 0.0,
+   "y": 40.0,
+   "lebar": 1440.0,
+   "tinggi": 36.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tab IHSG",
+   "x": 0.0,
+   "y": 41.0,
+   "lebar": 70.8,
+   "tinggi": 34.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Kelompok Saham",
+   "x": 162.9,
+   "y": 41.0,
+   "lebar": 463.2,
+   "tinggi": 34.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tab Belajar teknikal",
+   "x": 626.1,
+   "y": 41.0,
+   "lebar": 124.1,
+   "tinggi": 34.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tab Orbit",
+   "x": 750.2,
+   "y": 41.0,
+   "lebar": 65.2,
+   "tinggi": 34.0,
+   "tinggiJudul": null
+  }
+ ],
  "02-bar-saham": [],
  "02b-pemilih-saham": [],
- "03-bar-status": [],
+ "03-bar-status": [
+  {
+   "panel": "Bar status",
+   "x": 0.0,
+   "y": 0.0,
+   "lebar": 1440.0,
+   "tinggi": 28.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sumber pertama",
+   "x": 12.0,
+   "y": 7.0,
+   "lebar": 30.4,
+   "tinggi": 15.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Versi",
+   "x": 1335.6,
+   "y": 7.5,
+   "lebar": 92.4,
+   "tinggi": 14.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sumber ML",
+   "x": 157.3,
+   "y": 7.0,
+   "lebar": 15.1,
+   "tinggi": 15.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sumber Broker",
+   "x": 287.4,
+   "y": 7.0,
+   "lebar": 34.5,
+   "tinggi": 15.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sumber Berita",
+   "x": 468.1,
+   "y": 7.0,
+   "lebar": 31.1,
+   "tinggi": 15.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sumber Analisa Claude",
+   "x": 614.1,
+   "y": 7.0,
+   "lebar": 76.4,
+   "tinggi": 15.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Sumber Status swing",
+   "x": 798.5,
+   "y": 7.0,
+   "lebar": 65.6,
+   "tinggi": 15.0,
+   "tinggiJudul": null
+  }
+ ],
  "04-arti-label": [],
  "04b-arti-status-data": [],
  "04c-arti-angka": [],

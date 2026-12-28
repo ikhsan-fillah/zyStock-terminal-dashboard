@@ -435,7 +435,16 @@ void main() {
       expect(find.text('Broker 0/10'), findsOneWidget);
       final y = [
         for (final k in ['AALI', 'ADRO', 'BBCA', 'UNVR'])
-          tester.getTopLeft(find.text(k).first).dy,
+          tester
+              .getTopLeft(
+                find
+                    .descendant(
+                      of: find.byType(PanelWatchlistDetail),
+                      matching: find.text(k),
+                    )
+                    .first,
+              )
+              .dy,
       ];
       expect(y, [...y]..sort());
     });

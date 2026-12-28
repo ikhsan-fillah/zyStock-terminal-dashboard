@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
@@ -25,8 +26,8 @@ void main() {
 
     expect(find.text('zyStock'), findsWidgets);
     expect(find.text('DATA CONTOH · MOCKUP'), findsOneWidget);
-    expect(find.text('KESEGARAN DATA'), findsOneWidget);
-    expect(find.textContaining('Penutupan Sel 17 Nov 2026'), findsOneWidget);
+    expect(find.byType(BarStatus), findsOneWidget);
+    expect(find.text('Sel 17 Nov 2026'), findsOneWidget);
   });
 
   testWidgets('env kosong di mode live menampilkan layar galat, bukan crash',
@@ -41,6 +42,6 @@ void main() {
     expect(find.text('env/app.json belum diisi'), findsOneWidget);
     expect(find.textContaining('SUPABASE_URL'), findsOneWidget);
     expect(find.textContaining('SUPABASE_PUBLISHABLE_KEY'), findsOneWidget);
-    expect(find.text('KESEGARAN DATA'), findsNothing);
+    expect(find.byType(BarStatus), findsNothing);
   });
 }

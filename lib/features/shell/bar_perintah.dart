@@ -6,7 +6,6 @@ import 'package:window_manager/window_manager.dart' show DragToMoveArea;
 import '../../core/config/app_config.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../data/repositories/providers.dart';
-import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_command_bar.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
@@ -14,12 +13,14 @@ import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
 import '../../bersama/auth_provider.dart';
 import 'bingkai_jendela.dart';
+import 'kontrol_zoom.dart';
 import 'logo_zystock.dart';
 import 'perintah_service.dart';
 import 'tombol_jendela.dart';
+import 'tombol_kepala.dart';
 
-/// Bar perintah 40 px: nama, kolom perintah, tag data akhir hari, tanggal
-/// penutupan (dari `ref_date`, bukan jam komputer), dan Keluar.
+/// Bar perintah 40 px: nama, kolom perintah, tanggal penutupan (dari
+/// `ref_date`, bukan jam komputer), zoom, dan Keluar (DD22).
 ///
 /// Di app desktop dengan bingkai jendela sendiri (opsi B, PUTUSAN Ikhsan
 /// 21 Des 2026) bar ini juga menjadi bilah judul: logo di kiri, ruang kosong
@@ -103,76 +104,102 @@ class _BarPerintahState extends ConsumerState<BarPerintah> {
     return Container(
       height: BarPerintah.tinggi,
       padding: EdgeInsets.only(left: 12, right: bingkai ? 0 : 12),
-      decoration: const BoxDecoration(
-        color: ZyColors.bg1,
-        border: Border(bottom: BorderSide(color: ZyColors.line)),
-      ),
+      // Garis pemisah ada di tepi atas baris tab.
+      color: ZyColors.bg1,
       // Ruang kosong di bar menggeser jendela; kolom dan tombol di atasnya
       // tetap menerima ketukan sendiri.
       child: _AreaGeserJendela(
         aktif: bingkai,
         child: Row(
-        children: [
-          if (bingkai) ...[const LogoZyStock(), const SizedBox(width: 8)],
-          const Text('zyStock', style: ZyText.judulIsi),
-          const SizedBox(width: 6),
-          Text('IDX', style: ZyText.isiTabel.copyWith(color: ZyColors.dim)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Row(
-              children: [
-                Flexible(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: ZyCommandBar(
-                      controller: _teks,
-                      focusNode: widget.fokus,
-                      placeholder:
-                          'Ketik kode atau perintah — mis. BBCA, DETAIL BBCA, SWING BBCA',
-                      onSubmitted: _kirim,
-                      onChanged: (_) {
-                        if (_galat != null) setState(() => _galat = null);
-                      },
+          children: [
+            if (bingkai) ...[const LogoZyStock(), const SizedBox(width: 8)],
+            const SizedBox(
+              width: 78,
+              child: Text('zyStock', style: ZyText.namaApp),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: ConstrainedBox(
+                      key: const ValueKey('kolom-perintah'),
+                      constraints: const BoxConstraints(maxWidth: 470),
+                      child: ZyCommandBar(
+                        controller: _teks,
+                        focusNode: widget.fokus,
+                        placeholder:
+                            'Kode atau perintah, mis. BBCA atau SWING BBCA',
+                        onSubmitted: _kirim,
+                        onChanged: (_) {
+                          if (_galat != null) setState(() => _galat = null);
+                        },
+                      ),
                     ),
                   ),
-                ),
-                if (_galat != null) ...[
-                  const SizedBox(width: 8),
-                  Flexible(child: _PesanGalat(pesan: _galat!)),
+                  if (_galat != null) ...[
+                    const SizedBox(width: 8),
+                    Flexible(child: _PesanGalat(pesan: _galat!)),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          const ZyTag(ZyTagVarian.info, label: 'DATA AKHIR HARI'),
-          const SizedBox(width: 8),
-          Text(
-            formatPenutupan(tanggal),
-            style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
-          ),
-          const SizedBox(width: 12),
-          if (mode == ModeData.sample)
-            const ZyTag(ZyTagVarian.sebagian, label: 'DATA CONTOH · MOCKUP')
-          else
-            ZyButton(
-              label: 'Keluar',
-              kecil: true,
-              onPressed: () => ref.read(authProvider.notifier).keluar(),
-            ),
-          if (bingkai) ...[
-            const SizedBox(width: 12),
-            const SizedBox(
-              height: 18,
-              child: VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: ZyColors.line,
               ),
             ),
-            const TombolJendelaZy(),
+            const SizedBox(width: 12),
+            _Penutupan(tanggal: tanggal),
+            const SizedBox(width: 14),
+            const KontrolZoom(),
+            const SizedBox(width: 14),
+            if (mode == ModeData.sample)
+              const ZyTag(ZyTagVarian.sebagian, label: 'DATA CONTOH · MOCKUP')
+            else
+              TombolKepala(
+                key: const ValueKey('tombol-keluar'),
+                teks: 'Keluar',
+                onTap: () => ref.read(authProvider.notifier).keluar(),
+              ),
+            if (bingkai) ...[
+              const SizedBox(width: 12),
+              const SizedBox(
+                height: 18,
+                child: VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: ZyColors.line,
+                ),
+              ),
+              const TombolJendelaZy(),
+            ],
           ],
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// "Penutupan Rab 23 Des 2026" (DD24, USULAN): tanggal acuan kesegaran IHSG,
+/// "-" bila belum ada.
+class _Penutupan extends StatelessWidget {
+  const _Penutupan({required this.tanggal});
+
+  final DateTime? tanggal;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Data akhir hari, bukan harga berjalan.',
+      child: MergeSemantics(
+        child: Row(
+          key: const ValueKey('penutupan'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Penutupan',
+              style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
+            ),
+            const SizedBox(width: 3), // satu spasi, seperti di kanvas
+            Text(formatTanggalHari(tanggal), style: ZyText.isiTabelAngka),
+          ],
+        ),
       ),
     );
   }
