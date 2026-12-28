@@ -127,7 +127,7 @@ void main() {
     }
   });
 
-  testWidgets('urutan tab, nama baru, tanpa BUY SELL dan Arti label', (
+  testWidgets('urutan tab, nama baru, tanpa BUY SELL; Arti label di kanan', (
     tester,
   ) async {
     await _pasang(tester);
@@ -148,7 +148,10 @@ void main() {
     expect(x, [...x]..sort());
     expect(_diTab('Teknikal'), findsNothing);
     expect(_diTab('BUY SELL'), findsNothing);
-    expect(_diTab('Arti label'), findsNothing);
+    expect(
+      tester.getRect(_diTab('Arti label')).left,
+      greaterThan(tester.getRect(_diTab('Orbit')).right),
+    );
   });
 
   testWidgets('tab aktif bertanda gaya terpilih dan status terpilih', (

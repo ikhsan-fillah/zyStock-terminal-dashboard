@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format/format_angka.dart' show teksKosong;
+import '../../core/saham/arti_label.dart' show judulArtiLabel;
 import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../arti_label/data_arti_label.dart';
 import '../bar_saham/data_bar_saham.dart';
 import 'rute.dart';
 
@@ -78,6 +80,11 @@ class TabHalaman extends StatelessWidget {
           _Kelompok(
             key: const ValueKey('tab-Orbit'),
             children: [_tab('Orbit', rutOrbit, bantalan: 18)],
+          ),
+          const Spacer(),
+          const Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: _TombolArti(),
           ),
         ],
       ),
@@ -178,4 +185,69 @@ class _Tab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// DD44. Tombol pembuka dan penutup panel Arti label.
+class _TombolArti extends ConsumerWidget {
+  const _TombolArti();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final terbuka = ref.watch(artiLabelProvider.select((s) => s != null));
+    return ZyFocusable(
+      key: const Key('dd-tombol-arti'),
+      selected: terbuka,
+      radius: 0,
+      onTap: () => ref.read(artiLabelProvider.notifier).alihTombol(),
+      builder: (context, hover, fokus) => Container(
+        height: double.infinity,
+        // Latar saat terbuka USULAN: kanvas tidak menggambarkannya.
+        color: hover || terbuka ? ZyColors.rowSel : Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox.square(
+              dimension: 15,
+              child: CustomPaint(painter: _Tanya()),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              judulArtiLabel,
+              style: ZyText.tab.copyWith(color: ZyColors.text),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tanda tanya dalam lingkaran 15×15 (kanvas 01).
+class _Tanya extends CustomPainter {
+  const _Tanya();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cat = Paint()
+      ..color = ZyColors.accent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final s = size.width / 15;
+    canvas
+      ..drawCircle(size.center(Offset.zero), 6.5 * s, cat)
+      ..drawPath(
+        Path()
+          ..moveTo(5.6 * s, 5.9 * s)
+          ..cubicTo(5.9 * s, 3.6 * s, 9.6 * s, 3.8 * s, 9.5 * s, 5.9 * s)
+          ..cubicTo(9.5 * s, 7.3 * s, 7.5 * s, 7.4 * s, 7.5 * s, 8.9 * s),
+        cat,
+      )
+      ..drawCircle(Offset(7.5 * s, 11 * s), 0.3 * s, cat);
+  }
+
+  @override
+  bool shouldRepaint(_Tanya lama) => false;
 }

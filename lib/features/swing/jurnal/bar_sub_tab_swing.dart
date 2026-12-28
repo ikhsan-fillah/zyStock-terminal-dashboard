@@ -17,6 +17,25 @@ enum SubTabSwing {
   jurnal,
 }
 
+/// Permintaan memindah sub tab dari luar halaman (DD47). [nomor] membedakan
+/// permintaan berulang ke sub tab yang sama.
+class MintaSubTabSwingNotifier
+    extends Notifier<({SubTabSwing tab, int nomor})?> {
+  @override
+  ({SubTabSwing tab, int nomor})? build() => null;
+
+  /// Meminta [tab] ditampilkan.
+  void minta(SubTabSwing tab) =>
+      state = (tab: tab, nomor: (state?.nomor ?? 0) + 1);
+}
+
+/// Permintaan sub tab Analisa swing.
+final mintaSubTabSwingProvider =
+    NotifierProvider<
+      MintaSubTabSwingNotifier,
+      ({SubTabSwing tab, int nomor})?
+    >(MintaSubTabSwingNotifier.new);
+
 /// Bar sub tab "Analisa | Jurnal dan evaluasi". Di sub tab Jurnal juga memuat
 /// pilihan sumber data dan tag HANYA BACA.
 class BarSubTabSwing extends ConsumerWidget {

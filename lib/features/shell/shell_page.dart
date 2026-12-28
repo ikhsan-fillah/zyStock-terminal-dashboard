@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ui/tema/zy_colors.dart';
+import '../arti_label/data_arti_label.dart';
+import '../arti_label/panel_arti_label.dart';
 import '../chat/tampilan/lapisan_chat.dart';
 import '../bar_saham/bar_saham.dart';
 import 'bar_perintah.dart';
@@ -40,6 +43,28 @@ class _FokusPerintahAction extends Action<_FokusPerintahIntent> {
   @override
   Object? invoke(_FokusPerintahIntent intent) {
     fokus.requestFocus();
+    return null;
+  }
+}
+
+class _TutupArtiIntent extends Intent {
+  const _TutupArtiIntent();
+}
+
+/// DD44. Esc menutup panel Arti label. Nonaktif saat panel tertutup supaya Esc
+/// tetap sampai ke pemakai lain.
+class _TutupArtiAction extends Action<_TutupArtiIntent> {
+  _TutupArtiAction(this.wadah);
+
+  final ProviderContainer Function() wadah;
+
+  @override
+  bool isEnabled(_TutupArtiIntent intent) =>
+      wadah().read(artiLabelProvider) != null;
+
+  @override
+  Object? invoke(_TutupArtiIntent intent) {
+    wadah().read(artiLabelProvider.notifier).tutup();
     return null;
   }
 }
@@ -88,9 +113,15 @@ class _ShellPageState extends State<ShellPage> {
       child: Shortcuts(
         shortcuts: const {
           SingleActivator(LogicalKeyboardKey.slash): _FokusPerintahIntent(),
+          SingleActivator(LogicalKeyboardKey.escape): _TutupArtiIntent(),
         },
         child: Actions(
-          actions: {_FokusPerintahIntent: _FokusPerintahAction(_fokusPerintah)},
+          actions: {
+            _FokusPerintahIntent: _FokusPerintahAction(_fokusPerintah),
+            _TutupArtiIntent: _TutupArtiAction(
+              () => ProviderScope.containerOf(context, listen: false),
+            ),
+          },
           child: Scaffold(
             backgroundColor: ZyColors.bg0,
             body: Stack(
@@ -110,6 +141,20 @@ class _ShellPageState extends State<ShellPage> {
                     },
                   ),
                 ),
+                // DD44: menempel di kanan, di bawah kepala, sampai bar status.
+                // Di halaman saham mulai di bawah bar saham (USULAN): kalau
+                // menutupinya, sel yang sama tidak bisa ditekan lagi (DD35).
+                Positioned(
+                  top:
+                      BarPerintah.tinggi +
+                      TabHalaman.tinggi +
+                      (rutBarSaham.contains(widget.lokasi)
+                          ? UkuranBarSaham.tinggi
+                          : 0),
+                  right: 0,
+                  bottom: BarStatus.tinggi,
+                  child: const _TempatArtiLabel(),
+                ),
                 // CH17: di luar gulir horizontal, jadi ikut tepi jendela.
                 const Positioned.fill(child: LapisanChat()),
               ],
@@ -119,4 +164,15 @@ class _ShellPageState extends State<ShellPage> {
       ),
     );
   }
+}
+
+/// Memasang panel Arti label hanya saat terbuka.
+class _TempatArtiLabel extends ConsumerWidget {
+  const _TempatArtiLabel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(artiLabelProvider.select((s) => s != null))
+      ? const Align(alignment: Alignment.topRight, child: PanelArtiLabel())
+      : const SizedBox.shrink();
 }

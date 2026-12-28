@@ -56,6 +56,10 @@ class _LayarSwingState extends ConsumerState<LayarSwing> {
 
   @override
   Widget build(BuildContext context) {
+    // DD47: "Lihat di" meminta sub tab tertentu.
+    ref.listen(mintaSubTabSwingProvider, (_, minta) {
+      if (minta != null) _pilihTab(minta.tab);
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -112,10 +112,26 @@ class LayarIhsg extends ConsumerWidget {
             anak: [PanelBeritaPasar(), PanelSwingMlIhsg()],
           ),
           SizedBox(height: UkuranIhsg.jarak),
-          PanelPemindai(),
+          _PemindaiBisaDiminta(),
         ],
       ),
     );
+  }
+}
+
+/// Pemindai yang menggulir dirinya ke layar saat diminta (DD47).
+class _PemindaiBisaDiminta extends ConsumerWidget {
+  const _PemindaiBisaDiminta();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(mintaPemindaiProvider, (_, _) {
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
+    return const PanelPemindai();
   }
 }
 

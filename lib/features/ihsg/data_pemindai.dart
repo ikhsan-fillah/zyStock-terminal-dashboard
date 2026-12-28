@@ -177,3 +177,17 @@ class UbinTerpilihNotifier extends Notifier<String?> {
 final ubinTerpilihProvider = NotifierProvider<UbinTerpilihNotifier, String?>(
   UbinTerpilihNotifier.new,
 );
+
+/// DD47. Naik tiap kali Pemindai diminta tampil dari luar (Arti label).
+class MintaPemindaiNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Meminta Pemindai digulirkan ke layar.
+  void minta() => state++;
+}
+
+/// Permintaan menampilkan Pemindai.
+final mintaPemindaiProvider = NotifierProvider<MintaPemindaiNotifier, int>(
+  MintaPemindaiNotifier.new,
+);

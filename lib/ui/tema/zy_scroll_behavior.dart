@@ -36,17 +36,20 @@ class ZyScrollBehavior extends MaterialScrollBehavior {
     ScrollableDetails details,
   ) => axisDirectionToAxis(details.direction) == Axis.horizontal
       ? child
-      // Bilah hanya tergambar bila ada yang bisa digulir.
-      : RawScrollbar(
-          controller: details.controller,
-          thumbVisibility: true,
-          interactive: true,
-          thumbColor: ZyColors.dim.withValues(alpha: 0.55), // USULAN
-          thickness: 6, // USULAN
-          radius: const Radius.circular(3),
-          crossAxisMargin: 1,
-          child: _RuangBilah(child: child),
-        );
+      : bilah(details.controller, _RuangBilah(child: child));
+
+  /// Bilah gulir tegak zyStock; hanya tergambar bila ada yang bisa digulir.
+  static Widget bilah(ScrollController? pengendali, Widget child) =>
+      RawScrollbar(
+        controller: pengendali,
+        thumbVisibility: true,
+        interactive: true,
+        thumbColor: ZyColors.dim.withValues(alpha: 0.55), // USULAN
+        thickness: 6, // USULAN
+        radius: const Radius.circular(3),
+        crossAxisMargin: 1,
+        child: child,
+      );
 
   @override
   Widget buildOverscrollIndicator(

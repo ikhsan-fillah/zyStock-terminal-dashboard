@@ -628,25 +628,12 @@ void main() {
       expect(sesudah, greaterThanOrEqualTo(132));
     });
 
-    testWidgets('Perhatian belum beraksi (D4): tanpa kursor tangan', (
+    testWidgets('di halaman lain semua sel bisa ditekan (D4)', (
       tester,
     ) async {
-      await _buka(tester);
-      expect(
-        find.descendant(
-          of: find.byType(BarSaham),
-          matching: find.byWidgetPredicate(
-            (w) => w is ZyFocusable && w.key == const Key('dd-saham-perhatian'),
-          ),
-        ),
-        findsNothing,
-      );
-    });
-
-    testWidgets('di halaman lain semua sel belum beraksi', (tester) async {
       await _buka(tester, rute: rutBerita);
       for (final id in _enam) {
-        expect(tester.widget(_sel(id)), isNot(isA<ZyFocusable>()), reason: id);
+        expect(tester.widget(_sel(id)), isA<ZyFocusable>(), reason: id);
         expect(_menyala(tester, id), isFalse, reason: id);
       }
       await _ke(tester, rutSwing);

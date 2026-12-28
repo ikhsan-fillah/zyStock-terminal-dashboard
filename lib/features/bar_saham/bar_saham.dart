@@ -14,6 +14,7 @@ import '../../core/berita/hari_bursa.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/pemindai.dart';
+import '../../core/saham/arti_label.dart' show keteranganSel;
 import '../../core/saham/bar_saham.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../core/swing/teks_swing.dart' show teksBelumDievaluasi;
@@ -22,6 +23,7 @@ import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../arti_label/data_arti_label.dart';
 import '../detail/tab_detail.dart';
 import '../ihsg/data_pemindai.dart' show barisPemindaiProvider;
 import '../ihsg/panel_pemindai.dart' show teksPersenArah, warnaArah;
@@ -262,8 +264,12 @@ class _BarSahamState extends ConsumerState<BarSaham> {
 
     final diDetail = widget.lokasi == rutDetail;
     final tab = diDetail ? ref.watch(tabDetailProvider) : null;
-    VoidCallback? keTab(TabDetail t) => !diDetail
-        ? null // D4: membuka Arti label.
+    // DD35: di halaman lain sel membuka Arti label pada entrinya.
+    final arti = ref.watch(artiLabelProvider.select((s) => s?.entri));
+    VoidCallback keArti(String id) =>
+        () => ref.read(artiLabelProvider.notifier).alihEntri(id);
+    VoidCallback keTab(String id, TabDetail t) => !diDetail
+        ? keArti(id)
         : () {
             ref.read(tabDetailProvider.notifier).pilih(t);
             // Setelah isi sub tab diukur, supaya guliran tidak terjepit di
@@ -301,7 +307,7 @@ class _BarSahamState extends ConsumerState<BarSaham> {
         keterangan: galat ? 'gagal dibaca' : (memuat ? null : isi.keterangan),
         pengganti: memuat ? '…' : teksKosong,
         redup: basi,
-        aktif: aktif,
+        aktif: aktif || arti == id,
         wajib: siap && wajib,
         onTap: onTap,
       );
@@ -312,35 +318,35 @@ class _BarSahamState extends ConsumerState<BarSaham> {
       harian(
         'sinyal',
         'Sinyal',
-        'Skor aturan teknikal, bukan prediksi',
+        keteranganSel['sinyal'],
         selSinyal(baris?.sinyal),
         // D7 memindahkan tujuannya ke tab Teknikal di panel kanan.
         onTap: diDetail
             ? () => ref.read(mintaTeknikalProvider.notifier).minta()
-            : null,
+            : keArti('sinyal'),
       ),
       harian(
         'big',
         'Big player',
-        'Kelompok broker besar',
+        keteranganSel['big'],
         selKelompok(kategori?.big, adaB: adaB),
         aktif: tab == TabDetail.broker,
-        onTap: keTab(TabDetail.broker),
+        onTap: keTab('big', TabDetail.broker),
       ),
       harian(
         'ritel',
         'Ritel',
-        'Kelompok broker ritel',
+        keteranganSel['ritel'],
         selKelompok(kategori?.ritel, adaB: adaB),
-        onTap: keTab(TabDetail.broker),
+        onTap: keTab('ritel', TabDetail.broker),
       ),
       harian(
         'jenuh',
         'Jenuh bawah',
-        'Kondisi, bukan sinyal beli',
+        keteranganSel['jenuh'],
         selJenuh(baris?.jenuh, acuan: acuan),
         aktif: tab == TabDetail.jenuhBawah,
-        onTap: keTab(TabDetail.jenuhBawah),
+        onTap: keTab('jenuh', TabDetail.jenuhBawah),
       ),
       harian(
         'perhatian',
@@ -352,12 +358,16 @@ class _BarSahamState extends ConsumerState<BarSaham> {
             : alasan.map(teksAlasanKalimat).join('\n'),
         selPerhatian(alasan),
         wajib: (alasan?.length ?? 0) > 1,
-        // D4: membuka Arti label.
+        // DD35: Perhatian selalu membuka Arti label.
+        onTap: keArti('perhatian'),
       ),
       _swing(
         kode,
-        aktif: widget.lokasi == rutSwing || tab == TabDetail.analisa,
-        onTap: keTab(TabDetail.analisa),
+        aktif:
+            widget.lokasi == rutSwing ||
+            tab == TabDetail.analisa ||
+            arti == 'swing',
+        onTap: keTab('swing', TabDetail.analisa),
       ),
     ];
   }

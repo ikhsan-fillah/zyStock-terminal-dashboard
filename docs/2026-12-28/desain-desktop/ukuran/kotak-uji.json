@@ -295,9 +295,228 @@
    "tinggiJudul": null
   }
  ],
- "04-arti-label": [],
- "04b-arti-status-data": [],
- "04c-arti-angka": [],
+ "04-arti-label": [
+  {
+   "panel": "Judul",
+   "x": 17.0,
+   "y": 12.5,
+   "lebar": 63.9,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tombol tutup",
+   "x": 410.0,
+   "y": 15.0,
+   "lebar": 14.0,
+   "tinggi": 14.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Baris tab",
+   "x": 1.0,
+   "y": 44.0,
+   "lebar": 438.0,
+   "tinggi": 35.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri sinyal",
+   "x": 1.0,
+   "y": 79.0,
+   "lebar": 438.0,
+   "tinggi": 170.8,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri big",
+   "x": 1.0,
+   "y": 249.8,
+   "lebar": 438.0,
+   "tinggi": 133.3,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri ritel",
+   "x": 1.0,
+   "y": 383.0,
+   "lebar": 438.0,
+   "tinggi": 133.3,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri jenuh",
+   "x": 1.0,
+   "y": 516.3,
+   "lebar": 438.0,
+   "tinggi": 170.8,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri perhatian",
+   "x": 1.0,
+   "y": 687.0,
+   "lebar": 438.0,
+   "tinggi": 133.3,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri swing",
+   "x": 1.0,
+   "y": 820.3,
+   "lebar": 438.0,
+   "tinggi": 133.3,
+   "tinggiJudul": null
+  }
+ ],
+ "04b-arti-status-data": [
+  {
+   "panel": "Judul",
+   "x": 17.0,
+   "y": 12.5,
+   "lebar": 63.9,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tombol tutup",
+   "x": 410.0,
+   "y": 15.0,
+   "lebar": 14.0,
+   "tinggi": 14.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Baris tab",
+   "x": 1.0,
+   "y": 44.0,
+   "lebar": 438.0,
+   "tinggi": 35.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri segar",
+   "x": 1.0,
+   "y": 79.0,
+   "lebar": 438.0,
+   "tinggi": 70.8,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri sebagian",
+   "x": 1.0,
+   "y": 149.8,
+   "lebar": 438.0,
+   "tinggi": 70.8,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri basi",
+   "x": 1.0,
+   "y": 220.5,
+   "lebar": 438.0,
+   "tinggi": 89.5,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri kosong",
+   "x": 1.0,
+   "y": 310.0,
+   "lebar": 438.0,
+   "tinggi": 70.8,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri dimatikan",
+   "x": 1.0,
+   "y": 380.8,
+   "lebar": 438.0,
+   "tinggi": 70.8,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri nol",
+   "x": 1.0,
+   "y": 451.5,
+   "lebar": 438.0,
+   "tinggi": 70.8,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri tanda-b",
+   "x": 1.0,
+   "y": 522.3,
+   "lebar": 438.0,
+   "tinggi": 92.5,
+   "tinggiJudul": null
+  }
+ ],
+ "04c-arti-angka": [
+  {
+   "panel": "Judul",
+   "x": 17.0,
+   "y": 12.5,
+   "lebar": 63.9,
+   "tinggi": 19.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Tombol tutup",
+   "x": 410.0,
+   "y": 15.0,
+   "lebar": 14.0,
+   "tinggi": 14.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Baris tab",
+   "x": 1.0,
+   "y": 44.0,
+   "lebar": 438.0,
+   "tinggi": 35.0,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri stochrsi",
+   "x": 1.0,
+   "y": 79.0,
+   "lebar": 438.0,
+   "tinggi": 133.3,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri probup",
+   "x": 1.0,
+   "y": 212.3,
+   "lebar": 438.0,
+   "tinggi": 133.3,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri rr",
+   "x": 1.0,
+   "y": 345.5,
+   "lebar": 438.0,
+   "tinggi": 111.5,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri wilson",
+   "x": 1.0,
+   "y": 457.0,
+   "lebar": 438.0,
+   "tinggi": 133.3,
+   "tinggiJudul": null
+  },
+  {
+   "panel": "Entri lot",
+   "x": 1.0,
+   "y": 590.3,
+   "lebar": 438.0,
+   "tinggi": 70.8,
+   "tinggiJudul": null
+  }
+ ],
  "05-ihsg": [
   {
    "panel": "(tanpa judul)",
