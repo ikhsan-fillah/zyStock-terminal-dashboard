@@ -119,6 +119,20 @@ void main() {
     });
   });
 
+  testWidgets('DD15: chip saringan bersudut 3 dan berteks 11,5', (t) async {
+    await _buka(t, () async => dataOrbitUji(), acuan: acuan);
+    final chip = find.textContaining('Semua ');
+    final wadah = t.widget<Container>(
+      find.ancestor(of: chip, matching: find.byType(Container)).first,
+    );
+
+    expect(
+      (wadah.decoration! as BoxDecoration).borderRadius,
+      BorderRadius.circular(3),
+    );
+    expect(t.widget<Text>(chip).style!.fontSize, 11.5);
+  });
+
   group('keadaan data', () {
     testWidgets('segar: bar atas, jumlah N / N, panel lengkap', (t) async {
       await _buka(t, () async => dataOrbitUji(), acuan: acuan);
@@ -126,8 +140,8 @@ void main() {
       expect(find.byKey(const ValueKey('orbit-penutupan')), findsOneWidget);
       expect(find.textContaining('20 Nov 2026'), findsWidgets);
       expect(find.text('100 / 100'), findsOneWidget);
-      expect(find.text('LEGENDA'), findsOneWidget);
-      expect(find.text('KONDISI PASAR'), findsOneWidget);
+      expect(find.text('Legenda'), findsOneWidget);
+      expect(find.text('Kondisi pasar'), findsOneWidget);
       expect(find.byType(OrbitView), findsOneWidget);
       expect(find.byKey(const ValueKey('orbit-belum-ada-data')), findsNothing);
     });

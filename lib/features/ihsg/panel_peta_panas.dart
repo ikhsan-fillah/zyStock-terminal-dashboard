@@ -37,6 +37,7 @@ class PanelPetaPanas extends ConsumerWidget {
         ? const <BarisPemindai>[]
         : ubinPeta(semua, filter: filter, cari: cari);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Peta panas',
       aksi: semua == null || semua.isEmpty
           ? null

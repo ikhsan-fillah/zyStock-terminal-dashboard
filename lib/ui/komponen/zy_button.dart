@@ -18,8 +18,9 @@ enum ZyButtonVarian {
 }
 
 /// Tombol zyStock. Tinggi 26 px (kecil: 20 px, sama dengan target klik
-/// minimum). [selected] non-null menjadikannya tombol toggle: terpilih
-/// berlatar rowSel, bergaris aksen, dan teks tebal, jadi tidak hanya warna.
+/// minimum). [selected] non-null menjadikannya tombol pilihan (DD15): tinggi
+/// kecilnya 22 px, teksnya redup, dan yang terpilih berlatar rowSel, bergaris
+/// aksen, dan berteks terang. Status terpilih juga dikabarkan lewat Semantics.
 class ZyButton extends StatelessWidget {
   /// Membuat tombol. [onPressed] null berarti nonaktif.
   const ZyButton({
@@ -65,7 +66,9 @@ class ZyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tinggi = besar ? 30.0 : (kecil ? 20.0 : 26.0);
+    final pilihan = selected != null;
+    // DD15: tombol pilihan 22 sampai 26 px.
+    final tinggi = besar ? 30.0 : (kecil ? (pilihan ? 22.0 : 20.0) : 26.0);
     return ZyFocusable(
       onTap: onPressed,
       selected: selected,
@@ -94,7 +97,7 @@ class ZyButton extends StatelessWidget {
           garis = ZyColors.accent;
         } else {
           latar = hover ? ZyColors.rowSel : ZyColors.bg0;
-          teks = ZyColors.textBright;
+          teks = pilihan ? ZyColors.dim : ZyColors.textBright;
           garis = ZyColors.lineControl;
         }
 
@@ -105,7 +108,7 @@ class ZyButton extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: latar,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(3), // DD15
             border: Border.all(color: garis),
           ),
           // Row (bukan alignment) agar lebar mengikuti isi, tidak melebar.
@@ -119,10 +122,10 @@ class ZyButton extends StatelessWidget {
                 softWrap: false,
                 style: ZyText.isiTabel.copyWith(
                   color: teks,
-                  fontSize: besar ? 14 : (kecil ? 11 : 12),
-                  fontWeight: utama || claude || terpilih
+                  fontSize: besar ? 14 : (kecil ? (pilihan ? 11.5 : 11) : 12),
+                  fontWeight: utama || claude
                       ? FontWeight.w600
-                      : FontWeight.w500,
+                      : (pilihan ? FontWeight.w400 : FontWeight.w500),
                 ),
               ),
             ],

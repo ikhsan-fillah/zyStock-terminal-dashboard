@@ -38,6 +38,7 @@ class PanelKondisiPasar extends ConsumerWidget {
     final acuan = ref.watch(tanggalAcuanProvider);
     final k = data.value;
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Kondisi pasar',
       aksi: k == null || k.total == 0
           ? null
@@ -264,6 +265,7 @@ class PanelPasarGlobal extends ConsumerWidget {
     final acuan = ref.watch(tanggalAcuanProvider);
     final baris = data.value;
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Pasar global',
       aksi: baris == null ? null : ZyStatusTag(statusPasarGlobal(baris, acuan)),
       child: data.when(

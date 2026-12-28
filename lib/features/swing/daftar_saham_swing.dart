@@ -103,6 +103,7 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
         if (saring.isEmpty || k.startsWith(saring)) k,
     ];
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Saham',
       padding: EdgeInsets.zero,
       child: Column(
@@ -320,7 +321,7 @@ class _JudulKolomDaftar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gaya = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    final gaya = ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.5);
     return Container(
       height: 26,
       margin: const EdgeInsets.only(top: 6),

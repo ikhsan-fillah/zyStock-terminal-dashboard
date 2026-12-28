@@ -41,6 +41,7 @@ class PanelStatusFundamental extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: judul,
       aksi: Row(
         mainAxisSize: MainAxisSize.min,

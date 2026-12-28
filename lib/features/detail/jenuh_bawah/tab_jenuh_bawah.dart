@@ -210,7 +210,8 @@ class _PanelKondisi extends StatelessWidget {
         // Sisa tinggi tab sesudah header, garis tepi, dan padding, supaya
         // kalimat JB11 ada di dasar panel.
         constraints: const BoxConstraints(
-          minHeight: UkuranTabDetail.tinggiArea - ZyPanel.tinggiHeader - 2 - 24,
+          minHeight:
+              UkuranTabDetail.tinggiArea - ZyPanel.tinggiJudulBawaan - 2 - 24,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

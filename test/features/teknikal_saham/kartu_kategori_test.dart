@@ -71,7 +71,7 @@ void main() {
       await tester.pumpWidget(
         bungkus(KartuKategori(hasil: h, kategori: KategoriTeknikal.stochRsi)),
       );
-      expect(find.text('STOCH RSI 14·14·3·3'), findsOneWidget);
+      expect(find.text('Stoch RSI 14·14·3·3'), findsOneWidget);
       expect(find.byType(TagArah), findsWidgets);
       expect(find.text('%K'), findsWidgets);
       expect(find.text(catatanKaki(KategoriTeknikal.stochRsi)), findsOneWidget);

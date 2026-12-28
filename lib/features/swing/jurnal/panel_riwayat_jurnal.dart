@@ -60,10 +60,11 @@ class PanelRiwayatJurnal extends ConsumerWidget {
     final urut = ref.watch(urutJurnalProvider);
     final tampil = saringDanUrut(data.baris, saring, urut);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Riwayat analisa',
       judulKustom: Row(
         children: [
-          const Text('RIWAYAT ANALISA', style: ZyText.panelJudul),
+          const Text('Riwayat analisa', style: ZyText.judulPanel),
           const Spacer(),
           Text(
             'Menampilkan ${formatInt(tampil.length)} dari '
@@ -342,7 +343,7 @@ class _JudulKolom extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final urut = ref.watch(urutJurnalProvider);
-    final gaya = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    final gaya = ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.5);
 
     Widget diam(String teks, {bool kanan = false}) => Text(
       teks.toUpperCase(),

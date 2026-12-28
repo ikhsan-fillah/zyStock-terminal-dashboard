@@ -61,6 +61,7 @@ class StripFundamental extends StatelessWidget {
         ? '-'
         : '${namaBulanSingkat(k.periodeBulan.month)} ${k.periodeBulan.year}';
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Keterangan data',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

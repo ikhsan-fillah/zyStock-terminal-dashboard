@@ -213,7 +213,7 @@ class _Rangkuman extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('RANGKUMAN', style: ZyText.panelJudul),
+          const Text('Rangkuman', style: ZyText.judulPanel),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

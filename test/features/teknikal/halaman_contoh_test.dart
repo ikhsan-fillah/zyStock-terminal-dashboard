@@ -56,7 +56,7 @@ void main() {
       400,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('BUKTI · BACA DENGAN HATI-HATI'), findsOneWidget);
+    expect(find.text('Bukti · baca dengan hati-hati'), findsOneWidget);
   });
 
   testWidgets('kolom grid mengikuti lebar', (tester) async {

@@ -25,7 +25,7 @@ const List<String> _judulKolom = [
 const List<double> _lebarKolom = [36, 44, 36, 36, 44, 56, 84];
 
 /// Tinggi panel: header, judul kolom, dan lima baris.
-const double tinggiPanelKelompok = ZyPanel.tinggiHeader + 22 + 5 * 26 + 10;
+const double tinggiPanelKelompok = ZyPanel.tinggiJudulLaman + 22 + 5 * 26 + 10;
 
 /// Isi sel satu baris kelompok. [adaData] false (jurnal kosong): semua "-".
 /// Kelompok tanpa analisa: cacah "0" (nol sungguhan), rasio "-". Kelompok
@@ -105,8 +105,9 @@ class _PanelKelompok extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gayaJudul = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    final gayaJudul = ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.5);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: judul,
       aksi: TagPanelJurnal(status: data.status, contoh: data.contoh),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),

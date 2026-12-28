@@ -45,6 +45,7 @@ class PanelStatusData extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(statusDataIhsgProvider);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Status data hari ini',
       aksi: const AksiDenganTanya(PanelChat.statusData),
       child: data.when(
@@ -110,6 +111,7 @@ class PanelBeritaPasar extends ConsumerWidget {
     final semua = ref.watch(beritaSemuaProvider);
     final acuan = ref.watch(tanggalAcuanBeritaProvider);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Berita pasar',
       aksi: status.value == null ? null : ZyStatusTag(status.value!),
       child: switch ((status, semua)) {
@@ -269,6 +271,7 @@ class PanelSwingMlIhsg extends ConsumerWidget {
     final sinyal = ref.watch(sinyalPasarProvider);
     final baris = data.value;
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Analisa swing dan ML',
       aksi: baris == null ? null : ZyStatusTag(statusSwingB(baris, acuan)),
       child: data.when(

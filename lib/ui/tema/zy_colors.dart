@@ -44,6 +44,25 @@ abstract final class ZyColors {
   /// Teks paling redup (catatan, sumber).
   static const Color mute = Color(0xFF7D8B9E);
 
+  // Desain desktop 28 Des (DD10). USULAN: nama token.
+  /// Teks tab yang tidak dipilih.
+  static const Color tabPasif = Color(0xFFA9B6C6);
+
+  /// Teks tab yang dipilih.
+  static const Color tabAktif = Color(0xFFFFFFFF);
+
+  /// Kotak di dalam panel swing.
+  static const Color kotakDalam = Color(0xFF0B1117);
+
+  /// Garis tombol "Analisa naik tinggi".
+  static const Color naikTinggiGaris = Color(0xFF6A5A9E);
+
+  /// Latar baris "TERSIMPAN".
+  static const Color suksesLatar = Color(0xFF0F2119);
+
+  /// Garis baris "TERSIMPAN".
+  static const Color suksesGaris = Color(0xFF1F4A35);
+
   // Semantik.
   /// Naik.
   static const Color up = Color(0xFF3DD68C);

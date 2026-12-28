@@ -848,7 +848,7 @@ class _JudulBagian extends StatelessWidget {
     style: const TextStyle(
       fontFamily: ZyText.sans,
       fontFamilyFallback: ZyText.cadangan,
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.6,
       color: ZyColors.mute,

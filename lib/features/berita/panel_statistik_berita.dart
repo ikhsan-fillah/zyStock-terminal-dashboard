@@ -98,6 +98,7 @@ class PanelSentimenBerita extends ConsumerWidget {
             w.ticker,
     ];
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Sentimen 5 hari · IHSG & watchlist',
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: PenjagaStatusBerita(
@@ -191,7 +192,7 @@ class _BarisSentimenSaham extends StatelessWidget {
                     '▲ ${angka(r.positif)} · ▼ ${angka(r.negatif)} · '
                     '◆ ${angka(r.netral)} · ? ${angka(r.belumDinilai)}',
                     style: ZyText.isiTabelAngka.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       color: ZyColors.dim,
                     ),
                   ),
@@ -261,6 +262,7 @@ class PanelBeritaPerHari extends ConsumerWidget {
         ? 0
         : hari.fold<int>(0, (a, h) => a + (h.jumlah ?? 0));
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Berita per hari · 5 hari bursa',
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
       aksi: hari == null
@@ -275,8 +277,8 @@ class PanelBeritaPerHari extends ConsumerWidget {
       judulKustom: Row(
         children: [
           const Text(
-            'BERITA PER HARI · 5 HARI BURSA',
-            style: ZyText.panelJudul,
+            'Berita per hari · 5 hari bursa',
+            style: ZyText.judulPanel,
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -402,6 +404,7 @@ class PanelKualitasBerita extends ConsumerWidget {
     final status = ref.watch(statusBeritaProvider);
     final berita = ref.watch(beritaSemuaProvider);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Kualitas & kesegaran',
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       aksi: status.value == null ? null : ZyStatusTag(status.value!),

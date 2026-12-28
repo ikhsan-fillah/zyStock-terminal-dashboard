@@ -47,6 +47,7 @@ class PanelBerjalanJurnal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final daftar = sedangBerjalan(data.baris);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Sedang berjalan',
       aksi: daftar.isEmpty
           ? const ZyStatusTag(FreshnessStatus.kosong)

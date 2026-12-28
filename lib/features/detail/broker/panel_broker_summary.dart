@@ -330,7 +330,7 @@ class _KepalaTabel extends StatelessWidget {
           maxLines: 1,
           softWrap: false,
           textAlign: rata ? TextAlign.end : TextAlign.start,
-          style: ZyText.catatan.copyWith(color: warna, fontSize: 10),
+          style: ZyText.catatan.copyWith(color: warna, fontSize: 11),
         ),
       );
 

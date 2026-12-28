@@ -316,11 +316,11 @@ class _Judul extends StatelessWidget {
     final ubah = harga?.perubahanTampil;
     return Row(
       children: [
-        Text(
-          judulBrokerFlow.toUpperCase(),
+        const Text(
+          judulBrokerFlow,
           maxLines: 1,
           softWrap: false,
-          style: ZyText.panelJudul,
+          style: ZyText.judulPanel,
         ),
         const SizedBox(width: 8),
         Text(kode, style: ZyText.isiTabelAngka),
@@ -365,7 +365,7 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.only(left: 5),
       decoration: BoxDecoration(
         color: ZyColors.bg0,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(3), // DD15
         border: Border.all(color: ZyColors.lineControl),
       ),
       child: Row(

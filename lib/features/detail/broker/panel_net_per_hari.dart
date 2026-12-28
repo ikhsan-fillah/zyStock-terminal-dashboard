@@ -366,7 +366,7 @@ class _Blok extends StatelessWidget {
                 isian.judul,
                 style: ZyText.isiTabel.copyWith(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   isian.satuan,

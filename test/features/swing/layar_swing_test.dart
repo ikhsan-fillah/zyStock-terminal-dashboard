@@ -172,7 +172,20 @@ Future<void> _tekanSalin(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Judul panel Analisa; bilah sub tab juga punya tombol "Analisa".
+Finder _judulAnalisa() =>
+    find.descendant(of: find.byType(ZyPanel), matching: find.text('Analisa'));
+
 void main() {
+  testWidgets('DD14: judul panel Analisa swing 35', (tester) async {
+    await _pasang(tester);
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel, isNotEmpty);
+    for (final p in panel) {
+      expect(p.tinggiJudul, 35, reason: p.judul);
+    }
+  });
+
   group('Analisa swing (mode sample, BBCA)', () {
     testWidgets('tiga kolom: daftar 300 | tengah fleksibel | kanan 360', (
       tester,
@@ -181,28 +194,28 @@ void main() {
       Size ukuran(String judul) => tester.getSize(
         find.ancestor(of: find.text(judul), matching: find.byType(ZyPanel)),
       );
-      expect(ukuran('SAHAM').width, 300);
-      expect(ukuran('HASIL ANALISA SELESAI').width, 360);
-      expect(ukuran('RIWAYAT').width, 360);
+      expect(ukuran('Saham').width, 300);
+      expect(ukuran('Hasil analisa selesai').width, 360);
+      expect(ukuran('Riwayat').width, 360);
       // 1440 - 12 (padding) - 300 - 360 - 12 (jarak) = 756
-      expect(ukuran('ANALISA').width, 756);
+      expect(ukuran('Analisa').width, 756);
     });
 
     testWidgets('judul panel dan pemeriksaan data berisi data nyata', (
       tester,
     ) async {
       await _pasang(tester);
-      expect(find.text('SAHAM'), findsOneWidget);
+      expect(find.text('Saham'), findsOneWidget);
       // Satu panel "ANALISA" (tidak ada lagi "Minta analisa" dan "Hasil
       // analisa" terpisah); "Analisa naik tinggi" kini tombol di header
       // (menggantikan "Salin permintaan").
-      expect(find.text('ANALISA'), findsOneWidget);
+      expect(_judulAnalisa(), findsOneWidget);
       expect(find.text('MINTA ANALISA'), findsNothing);
       expect(find.text('HASIL ANALISA'), findsNothing);
       expect(_naikTinggi(), findsOneWidget);
       expect(find.text('BBCA'), findsWidgets);
-      expect(find.text('HASIL ANALISA SELESAI'), findsOneWidget);
-      expect(find.text('RIWAYAT'), findsOneWidget);
+      expect(find.text('Hasil analisa selesai'), findsOneWidget);
+      expect(find.text('Riwayat'), findsOneWidget);
       expect(find.text('PEMERIKSAAN DATA'), findsOneWidget);
       for (final b in [
         'Harga harian (Yahoo)',
@@ -446,7 +459,7 @@ void main() {
         await tester.tap(find.text('CUAN').first);
         await tester.pumpAndSettle();
         expect(find.text('CUAN'), findsWidgets);
-        expect(find.text('ANALISA'), findsOneWidget);
+        expect(_judulAnalisa(), findsOneWidget);
         expect(find.textContaining('DISESUAIKAN'), findsNothing);
         await tester.tap(find.text('BBCA').first);
         await tester.pumpAndSettle();
@@ -565,7 +578,7 @@ void main() {
     testWidgets('kolom cari menyaring daftar', (tester) async {
       await _pasang(tester);
       final daftar = find.ancestor(
-        of: find.text('SAHAM'),
+        of: find.text('Saham'),
         matching: find.byType(ZyPanel),
       );
       Finder kode(String k) =>
@@ -689,7 +702,7 @@ void main() {
           child: PanelSwingRingkas(),
         ),
       );
-      expect(find.text('ANALISA SWING · CLAUDE'), findsOneWidget);
+      expect(find.text('Analisa swing · Claude'), findsOneWidget);
       expect(find.text('BBCA'), findsOneWidget);
       expect(find.text('MANUAL'), findsOneWidget);
       expect(find.text('Buka'), findsOneWidget);

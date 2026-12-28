@@ -88,15 +88,15 @@ void main() {
       tester,
     ) async {
       await buka(tester, bar: jalan(205));
-      expect(find.text('TEKNIKAL SAHAM · BBCA'), findsOneWidget);
+      expect(find.text('Teknikal saham · BBCA'), findsOneWidget);
       expect(find.textContaining('SEGAR'), findsOneWidget);
       expect(find.text('Data per 24 Jul'), findsOneWidget);
-      expect(find.text('RANGKUMAN'), findsOneWidget);
+      expect(find.text('Rangkuman'), findsOneWidget);
       expect(find.text(kalimatTanpaBobot), findsOneWidget);
       expect(find.text('KONDISI YANG AKTIF SEKARANG'), findsOneWidget);
       expect(find.byType(KartuKategori), findsNWidgets(9));
       for (final k in KategoriTeknikal.values) {
-        expect(find.text(judulKategori(k).toUpperCase()), findsWidgets);
+        expect(find.text(judulKategori(k)), findsWidgets);
       }
       expect(
         find.textContaining(peringatanEdukatif, findRichText: true),

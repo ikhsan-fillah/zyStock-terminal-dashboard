@@ -195,7 +195,7 @@ void main() {
       tester,
     ) async {
       await _buka(tester, _Repo());
-      expect(_diPanel(find.text('SAHAM')), findsOneWidget);
+      expect(_diPanel(find.text('Saham')), findsOneWidget);
       final x = [
         for (final l in ['Semua 13', 'Watchlist 0', 'Broker 0/10'])
           tester.getTopLeft(_chip(l)).dx,

@@ -139,7 +139,7 @@ class _TampilanKartuV2State extends State<TampilanKartuV2> {
                   child: Text(
                     judul,
                     style: ZyText.isiTabelRapat.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: ZyColors.textBright,
                     ),
@@ -243,7 +243,7 @@ class _Legenda extends StatelessWidget {
             Text(
               l.teks,
               style: ZyText.isiTabelRapat.copyWith(
-                fontSize: 10.5,
+                fontSize: 11,
                 color: ZyColors.dim,
               ),
             ),

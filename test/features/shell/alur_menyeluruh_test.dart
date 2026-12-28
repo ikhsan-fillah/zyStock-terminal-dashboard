@@ -66,7 +66,7 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'buka aplikasi');
 
     // 1. Utama dibuka pada IHSG.
-    expect(find.text('CHART · IHSG'), findsOneWidget);
+    expect(find.text('Chart · IHSG'), findsOneWidget);
     expect(find.text('KESEGARAN DATA'), findsOneWidget);
 
     // 2. Pilih BBCA.
@@ -77,7 +77,7 @@ void main() {
     // 3. Detail.
     await _ketik(tester, 'DETAIL BBCA');
     expect(find.byType(LayarDetail), findsOneWidget);
-    expect(find.text('TEKNIKAL · BBCA'), findsOneWidget);
+    expect(find.text('Teknikal · BBCA'), findsOneWidget);
 
     // 4. Swing, salin permintaan.
     await _ketik(tester, 'SWING BBCA');
@@ -101,7 +101,14 @@ void main() {
     // 5. Berita.
     await _ketik(tester, 'NEWS BBCA');
     expect(find.byType(LayarBerita), findsOneWidget);
-    expect(find.text('BERITA'), findsOneWidget);
+    // Judul panel; tab atas dan bar status juga menulis "Berita".
+    expect(
+      find.descendant(
+        of: find.byType(LayarBerita),
+        matching: find.text('Berita'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull, reason: 'halaman berita');
   });
 }

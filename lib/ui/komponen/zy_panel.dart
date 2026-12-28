@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../tema/zy_colors.dart';
 import '../tema/zy_text.dart';
 
-/// Kotak panel: header 28 px berhuruf kapital, border 1 px, radius 4.
+/// Kotak panel (DD12 sampai DD14): judul ditulis seperti kalimat, garis 1 px,
+/// sudut 3 px.
 ///
 /// Isi bisa digulir bila tinggi panel dibatasi induknya. Bila tinggi tak
 /// terbatas, panel setinggi isinya.
@@ -14,11 +15,13 @@ class ZyPanel extends StatelessWidget {
     required this.child,
     this.aksi,
     this.judulKustom,
+    this.tinggiJudul = tinggiJudulBawaan,
+    this.gayaJudul = ZyText.judulPanel,
     this.padding = const EdgeInsets.all(8),
     super.key,
   });
 
-  /// Judul header (ditampilkan huruf kapital).
+  /// Judul header, ditulis apa adanya (DD12).
   final String judul;
 
   /// Isi panel.
@@ -34,8 +37,26 @@ class ZyPanel extends StatelessWidget {
   /// Padding isi.
   final EdgeInsetsGeometry padding;
 
-  /// Tinggi header.
-  static const double tinggiHeader = 28;
+  /// Tinggi judul termasuk garis bawahnya (DD14).
+  final double tinggiJudul;
+
+  /// Gaya teks [judul] bila [judulKustom] tidak dipakai.
+  final TextStyle gayaJudul;
+
+  /// DD14. Panel di halaman Detail saham, dan bawaan.
+  static const double tinggiJudulBawaan = 33;
+
+  /// DD14. Panel di halaman IHSG.
+  static const double tinggiJudulIhsg = 31;
+
+  /// DD14. Panel "Pemindai saham".
+  static const double tinggiJudulPemindai = 37;
+
+  /// DD14. Panel Analisa swing, Berita, dan Fundamental.
+  static const double tinggiJudulLaman = 35;
+
+  /// DD14. Panel tengah Analisa swing.
+  static const double tinggiJudulAnalisa = 47;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +67,7 @@ class ZyPanel extends StatelessWidget {
         decoration: BoxDecoration(
           color: ZyColors.panel,
           border: Border.all(color: ZyColors.line),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(3),
         ),
         clipBehavior: Clip.antiAlias,
         child: LayoutBuilder(
@@ -57,7 +78,13 @@ class ZyPanel extends StatelessWidget {
               mainAxisSize: terbatas ? MainAxisSize.max : MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(judul: judul, aksi: aksi, judulKustom: judulKustom),
+                _Header(
+                  judul: judul,
+                  aksi: aksi,
+                  judulKustom: judulKustom,
+                  tinggi: tinggiJudul,
+                  gaya: gayaJudul,
+                ),
                 if (terbatas)
                   Expanded(child: SingleChildScrollView(child: isi))
                 else
@@ -76,17 +103,21 @@ class _Header extends StatelessWidget {
     required this.judul,
     required this.aksi,
     required this.judulKustom,
+    required this.tinggi,
+    required this.gaya,
   });
 
   final String judul;
   final Widget? aksi;
   final Widget? judulKustom;
+  final double tinggi;
+  final TextStyle gaya;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: ZyPanel.tinggiHeader,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: tinggi,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.line)),
       ),
@@ -96,11 +127,11 @@ class _Header extends StatelessWidget {
             child:
                 judulKustom ??
                 Text(
-                  judul.toUpperCase(),
+                  judul,
                   maxLines: 1,
                   overflow: TextOverflow.clip,
                   softWrap: false,
-                  style: ZyText.panelJudul,
+                  style: gaya,
                 ),
           ),
           ?aksi,

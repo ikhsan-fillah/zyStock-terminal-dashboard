@@ -39,7 +39,8 @@ class KartuAnalisaNaik extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ZyPanel(
-    judul: 'ANALISA NAIK TINGGI DAN KEPUTUSAN',
+    tinggiJudul: ZyPanel.tinggiJudulLaman,
+    judul: 'Analisa naik tinggi dan keputusan',
     child: Column(
       children: [
         _BarisAksi(

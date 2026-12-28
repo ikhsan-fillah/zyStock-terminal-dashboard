@@ -165,7 +165,7 @@ class PemeriksaanData extends ConsumerWidget {
           style: TextStyle(
             fontFamily: ZyText.sans,
             fontFamilyFallback: ZyText.cadangan,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.6,
             color: ZyColors.mute,
@@ -299,7 +299,7 @@ class _KartuTempel extends StatelessWidget {
                     child: SelectableText(
                       permintaan.kalimat,
                       style: ZyText.isiTabelAngka.copyWith(
-                        fontSize: 10.5,
+                        fontSize: 11,
                         height: 1.5,
                       ),
                     ),

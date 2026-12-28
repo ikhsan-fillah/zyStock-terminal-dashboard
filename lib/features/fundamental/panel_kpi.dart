@@ -106,6 +106,7 @@ class PanelKpi extends StatelessWidget {
       ],
     );
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Fundamental · angka utama',
       aksi: Row(
         mainAxisSize: MainAxisSize.min,

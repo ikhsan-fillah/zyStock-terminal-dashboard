@@ -87,11 +87,11 @@ class _Chip extends StatelessWidget {
           border: Border.all(
             color: aktif ? ZyColors.accent : ZyColors.lineControl,
           ),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(3), // DD15
         ),
         child: Text(
           label,
-          style: ZyText.catatan.copyWith(
+          style: ZyText.keterangan.copyWith(
             color: aktif ? ZyColors.text : ZyColors.dim,
           ),
         ),
@@ -154,7 +154,7 @@ class _PanelOrbitPasarState extends ConsumerState<PanelOrbitPasar> {
         children: [
           Row(
             children: [
-              const Text('ORBIT PASAR', style: ZyText.panelJudul),
+              const Text('Orbit pasar', style: ZyText.judulPanel),
               const Spacer(),
               Text(
                 '${aktif.length} / ${terisi.length}',
@@ -468,7 +468,7 @@ class PanelLegenda extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('LEGENDA', style: ZyText.panelJudul),
+          const Text('Legenda', style: ZyText.judulPanel),
           const SizedBox(height: 6),
           for (var i = 0; i < butir.length; i++)
             Padding(
@@ -728,7 +728,7 @@ class PanelKondisiOrbit extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Text('KONDISI PASAR', style: ZyText.panelJudul),
+              const Text('Kondisi pasar', style: ZyText.judulPanel),
               const Spacer(),
               Text(
                 m == 0 ? teksKosong : 'dari $m saham',

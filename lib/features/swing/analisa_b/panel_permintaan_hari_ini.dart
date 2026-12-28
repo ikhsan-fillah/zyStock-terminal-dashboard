@@ -54,6 +54,7 @@ class PanelPermintaanHariIni extends ConsumerWidget {
     };
     final ticker = tickerAnalisaB(keadaan);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Permintaan hari ini',
       aksi: Text(
         '${formatInt(n)} dari $batasHarianAnalisaB',

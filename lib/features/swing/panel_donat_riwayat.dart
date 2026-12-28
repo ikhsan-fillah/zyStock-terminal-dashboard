@@ -36,6 +36,7 @@ class PanelDonatHasil extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ringkasan = ref.watch(ringkasanHasilProvider);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Hasil analisa selesai',
       aksi: const ZyTag(ZyTagVarian.info, label: 'USULAN'),
       child: ringkasan.when(
@@ -140,10 +141,11 @@ class PanelRiwayatSwing extends ConsumerWidget {
     final semua = ref.watch(swingSemuaProvider);
     final jumlah = semua.value?.length;
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Riwayat',
       judulKustom: Row(
         children: [
-          const Text('RIWAYAT', style: ZyText.panelJudul),
+          const Text('Riwayat', style: ZyText.judulPanel),
           const Spacer(),
           Text(
             jumlah == null
@@ -192,7 +194,7 @@ class _HeaderRiwayat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gaya = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    final gaya = ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.5);
     return SizedBox(
       height: 22,
       child: Row(

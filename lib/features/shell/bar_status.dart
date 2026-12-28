@@ -75,7 +75,7 @@ class BarStatus extends ConsumerWidget {
               child: BarisSusut(
                 children: [
                   for (final (i, (nama, status)) in sumber.indexed) ...[
-                    if (i > 0) SizedBox(width: ringkas ? 10 : 16),
+                    if (i > 0) SizedBox(width: ringkas ? 6 : 16), // DD17
                     _KepalaSumber(nama: nama, status: status),
                     if (_keterangan(status) case final teks?)
                       Susut(child: _KeteranganSumber(teks)),

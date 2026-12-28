@@ -105,16 +105,25 @@ class _PilihCuan extends SahamTerpilihNotifier {
 }
 
 void main() {
+  testWidgets('DD14: judul panel Berita 35', (tester) async {
+    await _pasang(tester, isi: const LayarBerita());
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel, isNotEmpty);
+    for (final p in panel) {
+      expect(p.tinggiJudul, 35, reason: p.judul);
+    }
+  });
+
   group('Halaman Berita (mode sample)', () {
     testWidgets('semua panel tampil dengan tag JUDUL CONTOH', (tester) async {
       await _pasang(tester, isi: const LayarBerita());
       for (final j in [
-        'FILTER',
-        'BERITA',
-        'PRATINJAU',
-        'SENTIMEN 5 HARI · IHSG & WATCHLIST',
-        'BERITA PER HARI · 5 HARI BURSA',
-        'KUALITAS & KESEGARAN',
+        'Filter',
+        'Berita',
+        'Pratinjau',
+        'Sentimen 5 hari · IHSG & watchlist',
+        'Berita per hari · 5 hari bursa',
+        'Kualitas & kesegaran',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
       }
@@ -138,7 +147,7 @@ void main() {
             .getSize(
               find
                   .ancestor(
-                    of: find.text('FILTER'),
+                    of: find.text('Filter'),
                     matching: find.byType(SizedBox),
                   )
                   .first,
@@ -151,7 +160,7 @@ void main() {
             .getSize(
               find
                   .ancestor(
-                    of: find.text('PRATINJAU'),
+                    of: find.text('Pratinjau'),
                     matching: find.byType(SizedBox),
                   )
                   .first,
@@ -159,7 +168,7 @@ void main() {
             .width,
         420,
       );
-      expect(ukuran('BERITA').height, greaterThan(0));
+      expect(ukuran('Berita').height, greaterThan(0));
     });
 
     testWidgets('filter Sentimen "? Belum dinilai": hanya yang belum dinilai', (
@@ -172,7 +181,7 @@ void main() {
       await tester.pumpAndSettle();
       // Hanya feed yang diperiksa: panel sentimen memang menampilkan semua label.
       final feed = find.ancestor(
-        of: find.text('BERITA'),
+        of: find.text('Berita'),
         matching: find.byType(ZyPanel),
       );
       Finder dalamFeed(String t) =>
@@ -209,7 +218,7 @@ void main() {
       await repo.ubahBroker('CUAN', nilai: false);
       await _pasang(tester, isi: const LayarBerita(), watchlist: repo);
       final filter = find.ancestor(
-        of: find.text('FILTER'),
+        of: find.text('Filter'),
         matching: find.byType(ZyPanel),
       );
       Finder chip(String t) => find.descendant(

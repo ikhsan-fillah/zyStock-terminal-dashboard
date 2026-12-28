@@ -127,22 +127,22 @@ void main() {
         }
       }
 
-      ada(['CHART · BBCA', 'TEKNIKAL · BBCA', 'BROKER SUMMARY']);
+      ada(['Chart · BBCA', 'Teknikal · BBCA', 'Broker summary']);
       // Bawaan: tab Broker.
       ada([
-        'BIG PLAYER VS RITEL',
-        'BROKER · NET PER HARI',
-        'BROKER FLOW · NET KUMULATIF',
+        'Big player vs ritel',
+        'Broker · net per hari',
+        'Broker flow · net kumulatif',
       ]);
-      expect(find.text('BERITA · BBCA'), findsNothing);
+      expect(find.text('Berita · BBCA'), findsNothing);
       await _bukaTab(tester, 'Analisa');
-      ada(['BERITA · BBCA', 'ML · RIWAYAT PREDIKSI · BBCA']);
+      ada(['Berita · BBCA', 'ML · riwayat prediksi · BBCA']);
       expect(find.byType(PanelSwingRingkas), findsOneWidget);
       // Hanya satu isi tab yang dibangun.
       expect(find.byType(PanelBigRitel), findsNothing);
       expect(find.byType(PanelNetPerHari), findsNothing);
       await _bukaTab(tester, 'Fundamental');
-      ada(['FUNDAMENTAL · RINGKAS']);
+      ada(['Fundamental · ringkas']);
       expect(find.byType(PanelMlRiwayat), findsNothing);
     });
 
@@ -164,7 +164,7 @@ void main() {
       );
       await _bukaTab(tester, 'Analisa');
       final area = _ukuran(tester, find.byType(PanelSwingRingkas)).height;
-      for (final j in ['ML · RIWAYAT PREDIKSI · BBCA', 'BERITA · BBCA']) {
+      for (final j in ['ML · riwayat prediksi · BBCA', 'Berita · BBCA']) {
         expect(_ukuran(tester, _panel(j)).height, area, reason: j);
       }
     });
@@ -173,23 +173,23 @@ void main() {
         (tester) async {
       // Cukup tinggi supaya halaman tidak bergulir (tanpa ruang bilah).
       await _bukaDetail(tester, ukuran: const Size(1440, 2600));
-      expect(_ukuran(tester, _panel('CHART · BBCA')).height, 830);
-      final teknikal = _ukuran(tester, _panel('TEKNIKAL · BBCA'));
+      expect(_ukuran(tester, _panel('Chart · BBCA')).height, 830);
+      final teknikal = _ukuran(tester, _panel('Teknikal · BBCA'));
       expect(teknikal.width, 396);
       expect(teknikal.height, lessThan(300));
-      final broker = _ukuran(tester, _panel('BROKER SUMMARY'));
+      final broker = _ukuran(tester, _panel('Broker summary'));
       expect(broker.width, 396);
       expect(broker.height, 830 - teknikal.height - 6);
       expect(_ukuran(tester, find.byType(BilahTabDetail)).height, 30);
       expect(_ukuran(tester, find.byType(AreaTabDetail)).width, 1428);
       // Jarak 6: baris 1 ke bilah, bilah ke area.
-      final bawahChart = tester.getRect(_panel('CHART · BBCA')).bottom;
+      final bawahChart = tester.getRect(_panel('Chart · BBCA')).bottom;
       final bilah = tester.getRect(find.byType(BilahTabDetail));
       expect(bilah.top - bawahChart, 6);
       expect(tester.getRect(find.byType(AreaTabDetail)).top - bilah.bottom, 6);
       // 1440 - 12 (padding) - 396 - 6 = 1026; panel saham terbuka (276 + 6)
       // mengambil sebagian: 744 untuk chart.
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 276 - 6);
+      expect(_ukuran(tester, _panel('Chart · BBCA')).width, 1026 - 276 - 6);
     });
 
     testWidgets('TB1: dua baris; 1280, 1440, 1920, watchlist buka dan tutup', (
@@ -205,9 +205,9 @@ void main() {
             await tester.pumpAndSettle();
           }
           final area = tester.getRect(find.byType(AreaTabDetail));
-          final big = tester.getRect(_panel('BIG PLAYER VS RITEL'));
-          final flow = tester.getRect(_panel('BROKER FLOW · NET KUMULATIF'));
-          final net = tester.getRect(_panel('BROKER · NET PER HARI'));
+          final big = tester.getRect(_panel('Big player vs ritel'));
+          final flow = tester.getRect(_panel('Broker flow · net kumulatif'));
+          final net = tester.getRect(_panel('Broker · net per hari'));
           expect(big.width, 500, reason: alasan);
           expect(big.left, area.left, reason: alasan);
           expect(flow.left - big.right, 6, reason: alasan);
@@ -219,7 +219,7 @@ void main() {
           // TB2: tidak ada area gulir di dalam panel net per hari.
           expect(
             find.descendant(
-              of: _panel('BROKER · NET PER HARI'),
+              of: _panel('Broker · net per hari'),
               matching: find.byType(Scrollable),
             ),
             findsNothing,
@@ -236,7 +236,7 @@ void main() {
       tester,
     ) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
-      final flow = _panel('BROKER FLOW · NET KUMULATIF');
+      final flow = _panel('Broker flow · net kumulatif');
       Finder harga() => find.descendant(
         of: flow,
         matching: find.widgetWithText(ZyButton, 'Harga'),
@@ -262,10 +262,10 @@ void main() {
       final t = _ukuran(tester, find.byType(PanelSwingRingkas)).height;
       expect(_ukuran(tester, find.byType(AreaTabDetail)).height, greaterThan(t));
       expect(_ukuran(tester, find.byType(PanelSwingRingkas)), Size(480, t));
-      expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
+      expect(_ukuran(tester, _panel('ML · riwayat prediksi · BBCA')),
           Size(420, t));
       // Kolom fleksibel: 516 dikurangi ruang bilah gulir halaman.
-      expect(_ukuran(tester, _panel('BERITA · BBCA')),
+      expect(_ukuran(tester, _panel('Berita · BBCA')),
           Size(516 - ZyScrollBehavior.ruang, t));
     });
 
@@ -301,9 +301,9 @@ void main() {
         expect(tester.takeException(), isNull, reason: t);
       }
       // TB1: pada 1280 Big player tetap 500 dan Net per hari selebar area.
-      expect(_ukuran(tester, _panel('BIG PLAYER VS RITEL')).width, 500);
+      expect(_ukuran(tester, _panel('Big player vs ritel')).width, 500);
       expect(
-        _ukuran(tester, _panel('BROKER · NET PER HARI')).width,
+        _ukuran(tester, _panel('Broker · net per hari')).width,
         _ukuran(tester, find.byType(AreaTabDetail)).width,
       );
     });
@@ -469,12 +469,12 @@ void main() {
       await _bukaDetail(tester, ukuran: const Size(1440, 2600));
       expect(find.text('< Watchlist'), findsOneWidget);
       expect(find.text('> Watchlist'), findsNothing);
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 276 - 6);
+      expect(_ukuran(tester, _panel('Chart · BBCA')).width, 1026 - 276 - 6);
       await tester.tap(find.text('< Watchlist'));
       await tester.pumpAndSettle();
       expect(find.byType(PanelWatchlistDetail), findsNothing);
       expect(find.text('> Watchlist'), findsOneWidget);
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026);
+      expect(_ukuran(tester, _panel('Chart · BBCA')).width, 1026);
     });
 
     testWidgets('watchlist terbuka: ukuran candle tetap, hari terlihat berkurang',
@@ -627,7 +627,7 @@ void _tabBawah() {
           .pilih('CUAN');
       await tester.pumpAndSettle();
       expect(_tabAktif(tester), TabDetail.analisa);
-      expect(find.text('BERITA · CUAN'), findsOneWidget);
+      expect(find.text('Berita · CUAN'), findsOneWidget);
     });
 
     testWidgets('panah kiri dan kanan berpindah tab dan berputar',

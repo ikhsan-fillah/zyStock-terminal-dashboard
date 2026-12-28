@@ -181,7 +181,7 @@ class _Kotak extends StatelessWidget {
             Text(
               judul,
               style: ZyText.catatan.copyWith(
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.6,
                 color: warnaJudul ?? ZyColors.mute,

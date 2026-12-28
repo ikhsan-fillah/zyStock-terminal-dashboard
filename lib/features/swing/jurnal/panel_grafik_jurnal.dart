@@ -25,7 +25,7 @@ export '../../../core/swing/jurnal/teks_jurnal.dart'
 const double tinggiPanelGrafik = 232;
 
 /// Tinggi isi di bawah header panel.
-const double _tinggiIsi = tinggiPanelGrafik - ZyPanel.tinggiHeader - 18;
+const double _tinggiIsi = tinggiPanelGrafik - ZyPanel.tinggiJudulLaman - 18;
 
 Widget _tag(DataJurnal data, bool ada) => ada
     ? TagPanelJurnal(status: data.status, contoh: data.contoh)
@@ -64,6 +64,7 @@ class PanelKurvaEkuitas extends StatelessWidget {
   Widget build(BuildContext context) {
     final titik = kurvaEkuitas(data.baris);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Kurva ekuitas · R kumulatif',
       aksi: _tag(data, titik.isNotEmpty),
       child: titik.isEmpty
@@ -193,6 +194,7 @@ class PanelDistribusiR extends StatelessWidget {
     final cacah = histogramR(data.baris);
     final ada = cacah.values.any((n) => n > 0);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Distribusi R',
       aksi: _tag(data, ada),
       child: !ada

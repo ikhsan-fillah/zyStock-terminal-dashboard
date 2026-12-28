@@ -73,6 +73,7 @@ class PanelTeknikalDetail extends ConsumerWidget {
     final status = baris?.statusPanel;
 
     return ZyPanel(
+      tinggiJudul: ihsg ? ZyPanel.tinggiJudulIhsg : ZyPanel.tinggiJudulBawaan,
       judul: ihsg ? 'Teknikal IHSG' : 'Teknikal · $nama',
       aksi: status == null || hasil.value == null
           ? null

@@ -597,7 +597,7 @@ class _ItemLegenda extends StatelessWidget {
           maxLines: 1,
           softWrap: false,
           style: ZyText.isiTabelAngka.copyWith(
-            fontSize: 10.5,
+            fontSize: 11,
             color: ZyColors.dim,
           ),
         ),

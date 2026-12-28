@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/ui/komponen/zy_panel.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/fundamental/fundamental_calc.dart';
@@ -89,6 +90,15 @@ Future<void> _pilih(WidgetTester tester, String kode) async {
 }
 
 void main() {
+  testWidgets('DD14: judul panel Fundamental 35', (tester) async {
+    await _buka(tester);
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel, isNotEmpty);
+    for (final p in panel) {
+      expect(p.tinggiJudul, 35, reason: p.judul);
+    }
+  });
+
   group('navigasi', () {
     testWidgets('tab Fundamental aktif, urutan tetap, tanpa DITUNDA', (
       tester,

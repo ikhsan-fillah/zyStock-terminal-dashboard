@@ -55,8 +55,8 @@ class KartuKategori extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                judul.toUpperCase(),
-                style: ZyText.panelJudul,
+                judul,
+                style: ZyText.judulPanel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

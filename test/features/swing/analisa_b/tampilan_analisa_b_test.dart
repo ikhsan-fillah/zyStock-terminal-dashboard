@@ -137,7 +137,7 @@ void main() {
         expect(find.text('Analisa dengan Claude'), findsOneWidget);
         expect(find.text('Analisa naik tinggi'), findsOneWidget);
         expect(find.text('Salin permintaan'), findsNothing);
-        expect(find.text('PERMINTAAN HARI INI'), findsOneWidget);
+        expect(find.text('Permintaan hari ini'), findsOneWidget);
         expect(find.text('2 dari 10'), findsOneWidget);
       });
 

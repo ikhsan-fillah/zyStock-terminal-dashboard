@@ -69,6 +69,8 @@ class PanelPemindai extends ConsumerWidget {
         ? const <BarisPemindai>[]
         : saringDanUrut(semua, filter: filter, cari: cari, urutan: urutan);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulPemindai,
+      gayaJudul: ZyText.judulPanelBesar,
       judul: 'Pemindai saham',
       aksi: semua == null || semua.isEmpty
           ? null

@@ -56,6 +56,7 @@ class PanelAnalisa extends ConsumerWidget {
     final nama = labelKode(kode);
     if (isIndeks(kode)) {
       return ZyPanel(
+        tinggiJudul: ZyPanel.tinggiJudulLaman,
         judul: 'Analisa · $nama',
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,6 +146,7 @@ class PanelAnalisa extends ConsumerWidget {
       builder: (context, batas) {
         final tombolDiHeader = batas.maxWidth >= lebarTombolDiHeader;
         return ZyPanel(
+          tinggiJudul: ZyPanel.tinggiJudulLaman,
           judul: 'Analisa · $nama',
           judulKustom: _JudulAnalisa(
             kode: kode,
@@ -232,7 +234,7 @@ class _JudulAnalisa extends ConsumerWidget {
     final menunggu = ref.watch(permintaanMenungguProvider(kode)) != null;
     return Row(
       children: [
-        const Text('ANALISA', style: ZyText.panelJudul),
+        const Text('Analisa', style: ZyText.judulPanel),
         const SizedBox(width: 8),
         Text(
           nama,
@@ -537,7 +539,7 @@ class _JudulKecil extends StatelessWidget {
     style: const TextStyle(
       fontFamily: ZyText.sans,
       fontFamilyFallback: ZyText.cadangan,
-      fontSize: 10.5,
+      fontSize: 11,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.63,
       color: ZyColors.dim,

@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/ui/tema/zy_text.dart';
+import 'package:zystock/ui/komponen/zy_panel.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/pemindai/pemindai.dart';
 import 'package:zystock/core/pemindai/sinyal.dart';
 import 'package:zystock/data/repositories/harian_saham_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/features/detail/panel_teknikal_detail.dart';
 import 'package:zystock/features/ihsg/layar_ihsg.dart';
 import 'package:zystock/features/ihsg/panel_pemindai.dart';
 
@@ -56,6 +59,23 @@ class _HarianGagal implements HarianSahamRepository {
 }
 
 void main() {
+  testWidgets('DD14: judul panel IHSG 31, Pemindai 37 dan 14 px', (
+    tester,
+  ) async {
+    await _buka(tester);
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel.length, greaterThanOrEqualTo(8));
+    for (final p in panel) {
+      final pemindai = p.judul == 'Pemindai saham';
+      expect(p.tinggiJudul, pemindai ? 37 : 31, reason: p.judul);
+      expect(
+        p.gayaJudul,
+        pemindai ? ZyText.judulPanelBesar : ZyText.judulPanel,
+        reason: p.judul,
+      );
+    }
+  });
+
   testWidgets('hero IHSG: chip 1B 3B 6B 1T, 3B terpilih, tanpa S/R dan MACD', (
     tester,
   ) async {
@@ -105,7 +125,14 @@ void main() {
 
   testWidgets('panel Teknikal IHSG: baris sesuai revisi', (tester) async {
     await _buka(tester);
-    expect(find.text('TEKNIKAL IHSG'), findsOneWidget);
+    // Nama yang sama juga jadi baris di panel Status data.
+    expect(
+      find.descendant(
+        of: find.byType(PanelTeknikalDetail),
+        matching: find.text('Teknikal IHSG'),
+      ),
+      findsOneWidget,
+    );
     for (final l in [
       'Tutup vs MA20',
       'MA20 / MA50',
@@ -259,11 +286,11 @@ void main() {
     testWidgets('sample: semua panel baru tampil', (tester) async {
       await _buka(tester);
       for (final j in [
-        'KONDISI PASAR',
-        'PASAR GLOBAL',
-        'STATUS DATA HARI INI',
-        'BERITA PASAR',
-        'ANALISA SWING DAN ML',
+        'Kondisi pasar',
+        'Pasar global',
+        'Status data hari ini',
+        'Berita pasar',
+        'Analisa swing dan ML',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
       }

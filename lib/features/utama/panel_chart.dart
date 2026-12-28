@@ -97,6 +97,10 @@ class PanelChart extends ConsumerWidget {
 
     return ZyPanel(
       judul: 'Chart · $nama',
+      // DD14: kodeTetap hanya dipakai halaman IHSG.
+      tinggiJudul: kodeTetap == null
+          ? ZyPanel.tinggiJudulBawaan
+          : ZyPanel.tinggiJudulIhsg,
       aksi: aksi,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

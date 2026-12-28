@@ -231,6 +231,7 @@ class _PanelFilterState extends State<_PanelFilter> {
     final onChanged = widget.onChanged;
     final kodeAktif = filter.saham.kode;
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Filter',
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       aksi: widget.tampil == null || widget.total == null
@@ -434,11 +435,12 @@ class _PanelFeed extends ConsumerWidget {
     final status = ref.watch(statusBeritaProvider).value;
     final lolos = _lolos(ref, filter, watchlist);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Berita',
       padding: EdgeInsets.zero,
       judulKustom: Row(
         children: [
-          const Text('BERITA', style: ZyText.panelJudul),
+          const Text('Berita', style: ZyText.judulPanel),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -660,6 +662,7 @@ class _PanelPratinjau extends ConsumerWidget {
       );
     }
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Pratinjau',
       padding: const EdgeInsets.all(12),
       child: PenjagaStatusBerita(

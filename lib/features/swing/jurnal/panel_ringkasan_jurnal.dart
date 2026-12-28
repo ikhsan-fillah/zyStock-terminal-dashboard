@@ -257,7 +257,7 @@ class _Tile extends StatelessWidget {
           children: [
             Text(
               kpi.label.toUpperCase(),
-              style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.6),
+              style: ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.6),
             ),
             const SizedBox(height: 3),
             Text(
