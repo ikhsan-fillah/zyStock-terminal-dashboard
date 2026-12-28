@@ -5,7 +5,7 @@
 | Berkas | Letak | Hasil |
 |---|---|---|
 | APK arm64 | `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` | Jadi, 23,7 MB, commit `3405b3e` (sampai C5) |
-| Windows | `build/windows/x64/runner/Release/zystock.exe` | Jadi, commit `3405b3e` |
+| Windows | `build/windows/x64/runner/Release/zystock.exe` | Jadi, commit `a85034f` (label saklar diperbarui) |
 
 - Belum ada yang dijalankan: kedua hasil build belum dibuka.
 - Izin di manifest APK sama dengan build sebelum C5 (`image_picker` tidak menambah izin). Kuncian cadangan `image_picker_android` tidak diperlukan.

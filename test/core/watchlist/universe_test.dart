@@ -3,17 +3,20 @@ import 'package:zystock/core/watchlist/riwayat.dart';
 import 'package:zystock/core/watchlist/universe.dart';
 
 ({String kode, int? nBars}) _u(String k, int? n) => (kode: k, nBars: n);
-({String kode, bool? brokerCollect}) _w(String k, bool? b) =>
-    (kode: k, brokerCollect: b);
+({String kode, bool? brokerCollect, bool? pilihan}) _w(
+  String k,
+  bool? b, [
+  bool? p,
+]) => (kode: k, brokerCollect: b, pilihan: p);
 
 void main() {
   group('susunUniverse', () {
-    test('ber-B dulu, lalu abjad', () {
+    test('WL10. abjad, ber-B tidak lagi di atas', () {
       final d = susunUniverse(
         universe: [_u('BBCA', 1240), _u('AALI', 1240), _u('TLKM', 1240)],
         watchlist: [_w('TLKM', true), _w('BBCA', false)],
       );
-      expect(d.map((e) => e.kode), ['TLKM', 'AALI', 'BBCA']);
+      expect(d.map((e) => e.kode), ['AALI', 'BBCA', 'TLKM']);
     });
 
     test(
@@ -95,7 +98,7 @@ void main() {
     ];
     test('label chip', () {
       expect(labelChip(FilterUniverse.semua, daftar), 'Semua 10');
-      expect(labelChip(FilterUniverse.b, daftar), 'B 10');
+      expect(labelChip(FilterUniverse.b, daftar), 'Broker 10/10');
     });
     test('filter B', () {
       expect(saringUniverse(daftar, FilterUniverse.b), hasLength(10));
@@ -110,6 +113,76 @@ void main() {
       const b = BarisUniverse(kode: 'X', nBars: 1240, diWatchlist: true);
       expect(b.adaB, isFalse);
       expect(jumlahB([b]), 0);
+    });
+  });
+
+  group('tiga daftar (WL1)', () {
+    // Empat keadaan: Watchlist saja, Broker saja, keduanya, tidak keduanya.
+    final daftar = susunUniverse(
+      universe: [_u('TDKA', 1240), _u('LUAR', 1240)],
+      watchlist: [
+        _w('WLSJ', false, true),
+        _w('BRSJ', true, false),
+        _w('DUAA', true, true),
+        _w('TDKA', false, false),
+      ],
+    );
+    List<String> kode(FilterUniverse f) => [
+      for (final e in saringUniverse(daftar, f)) e.kode,
+    ];
+
+    test('isi tiap daftar, urut abjad', () {
+      expect(kode(FilterUniverse.semua), [
+        'BRSJ',
+        'DUAA',
+        'LUAR',
+        'TDKA',
+        'WLSJ',
+      ]);
+      expect(kode(FilterUniverse.watchlist), ['DUAA', 'WLSJ']);
+      expect(kode(FilterUniverse.b), ['BRSJ', 'DUAA']);
+    });
+
+    test('label chip', () {
+      expect(labelChip(FilterUniverse.semua, daftar), 'Semua 5');
+      expect(labelChip(FilterUniverse.watchlist, daftar), 'Watchlist 2');
+      expect(labelChip(FilterUniverse.b, daftar), 'Broker 2/10');
+    });
+
+    test('urutan chip: Semua, Watchlist, Broker', () {
+      expect(FilterUniverse.values, [
+        FilterUniverse.semua,
+        FilterUniverse.watchlist,
+        FilterUniverse.b,
+      ]);
+    });
+  });
+
+  group('WL2. kolom pilihan belum ada', () {
+    test('semua baris watchlist berpilihan null: Watchlist ditulis "-"', () {
+      final daftar = susunUniverse(
+        universe: [_u('AALI', 1240)],
+        watchlist: [_w('BBCA', true), _w('TLKM', false)],
+      );
+      expect(kolomPilihanAda(daftar), isFalse);
+      expect(labelChip(FilterUniverse.watchlist, daftar), 'Watchlist -');
+    });
+
+    test('kolom ada tetapi belum ada yang dipilih: 0 sungguhan', () {
+      final daftar = susunUniverse(
+        universe: const [],
+        watchlist: [_w('BBCA', false, false)],
+      );
+      expect(kolomPilihanAda(daftar), isTrue);
+      expect(labelChip(FilterUniverse.watchlist, daftar), 'Watchlist 0');
+    });
+
+    test('belum punya baris watchlist sama sekali: 0, bukan "-"', () {
+      final daftar = susunUniverse(
+        universe: [_u('AALI', 1240)],
+        watchlist: const [],
+      );
+      expect(labelChip(FilterUniverse.watchlist, daftar), 'Watchlist 0');
     });
   });
 }

@@ -32,7 +32,7 @@ Future<ProviderContainer> _bukaLembar(
     overrides: [
       ...overridePenyimpanan(cache: null, pengaturan: null),
       waktuSekarangProvider.overrideWithValue(_sekarang),
-      kodeWatchlistBrokerProvider.overrideWithValue(
+      kodeWatchlistSayaProvider.overrideWithValue(
         const AsyncData(['BBCA', 'CUAN', 'DOOH']),
       ),
       if (denganRiwayat) riwayatCariProvider.overrideWith(_RiwayatAwal.new),

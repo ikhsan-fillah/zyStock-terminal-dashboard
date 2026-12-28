@@ -33,14 +33,20 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
   final harian = await ref.watch(harianSahamRepositoryProvider).semua();
   final kategori = await ref.watch(kategoriBrokerProvider.future);
   var adaB = <String>{};
+  var adaWatchlist = <String>{};
   try {
     final universe = await ref.watch(daftarUniverseProvider.future);
     adaB = {
       for (final u in universe)
         if (u.adaB) u.kode,
     };
+    // WL13.
+    adaWatchlist = {
+      for (final u in universe)
+        if (u.adaWatchlist) u.kode,
+    };
   } on Object {
-    // Universe gagal dibaca: B tidak diketahui, jadi tidak ditandai.
+    // Universe gagal dibaca: penanda tidak diketahui, jadi tidak ditandai.
   }
   final jenuh = await jenuhNanti;
   return [
@@ -55,6 +61,7 @@ final barisPemindaiProvider = FutureProvider<List<BarisPemindai>>((ref) async {
         stochK: b.stochK,
         volumeRasio: b.volumeRasio,
         adaB: adaB.contains(b.kode),
+        adaWatchlist: adaWatchlist.contains(b.kode),
         kategori: b.kategori ?? kategori[b.kode],
         sinyal: b.sinyal,
         alasanServer: b.alasanServer,

@@ -42,7 +42,7 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
   /// terlihat tidak dibangun dan tidak mengambil datanya (REV8).
   @override
   List<Widget> butir(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistBrokerProvider);
+    final kode = ref.watch(kodeWatchlistSayaProvider);
     final daftar = kode.value;
     if (daftar == null || daftar.isEmpty) {
       return [build(context, ref)];
@@ -58,7 +58,7 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistBrokerProvider);
+    final kode = ref.watch(kodeWatchlistSayaProvider);
     final daftar = kode.value;
     final Widget isi;
     if (daftar == null) {
@@ -71,12 +71,12 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
     } else if (daftar.isEmpty) {
       // Keadaan pertama kali (artboard 2, PUTUSAN 13 Des 2026). HP hanya
       // membaca: tidak ada tombol tambah watchlist, hanya jalan ke saham lain.
-      // Menambah saham ke watchlist saja tidak cukup; tanda B yang menentukan.
+      // WL15. Yang menentukan bintang di app desktop, bukan tanda B.
       isi = KartuKeadaan(
-        'Bagian ini hanya menampilkan saham yang ikut koleksi broker, yaitu '
-        'yang bertanda B di watchlist terminal desktop. Sesudah ditandai, '
-        'tarik ke bawah untuk menyegarkan. Saham lain ada di Peta panas.',
-        judul: 'Belum ada saham berdata broker',
+        'Bagian ini menampilkan saham yang kamu pilih dengan bintang di app '
+        'desktop. Sesudah dibintangi, tarik ke bawah untuk menyegarkan. Saham '
+        'lain ada di Peta panas.',
+        judul: 'Watchlist masih kosong',
         aksi: [
           TombolPil(
             label: 'Buka Cari',
@@ -118,20 +118,19 @@ Future<void> _cariSaham(BuildContext context) async {
   if (kode != null && context.mounted) context.go(rutDetailSeluler);
 }
 
-/// Label jumlah di kepala bagian; N dari data (UX1a, PUTUSAN D11-1).
-String _label(int n) => '$n saham berdata broker';
+/// Label jumlah di kepala bagian; N dari data (UX1a, WL15).
+String _label(int n) => '$n saham pilihan';
 
 /// Keterangan di sel terakhir bila jumlah kartu ganjil (UX1a).
-const String _keteranganBroker =
-    'Hanya saham dengan data broker. Saham lain ada di Peta panas. '
-    'Ubah daftar lewat terminal desktop.';
+const String _keteranganDaftar =
+    'Saham yang diberi bintang di app desktop. Saham lain ada di Peta panas.';
 
 /// Baris kartu: dua kolom, atau satu kolom saat teks besar. Jumlah ganjil
 /// menyisakan sel terakhir (dua kolom) atau baris tambahan (satu kolom) untuk
-/// [_keteranganBroker]; jumlah genap tanpa keterangan.
+/// [_keteranganDaftar]; jumlah genap tanpa keterangan.
 List<Widget> _baris(BuildContext context, List<String> daftar) {
   final kolom = teksBesar(context) ? 1 : 2;
-  const catatan = _KeteranganBroker();
+  const catatan = _KeteranganDaftar();
   if (kolom == 1) {
     return [
       for (final k in daftar) KartuSahamView(k),
@@ -148,13 +147,13 @@ List<Widget> _baris(BuildContext context, List<String> daftar) {
 }
 
 /// Keterangan asal daftar; bukan kartu saham.
-class _KeteranganBroker extends StatelessWidget {
-  const _KeteranganBroker();
+class _KeteranganDaftar extends StatelessWidget {
+  const _KeteranganDaftar();
 
   @override
   Widget build(BuildContext context) => KartuSeluler(
     child: Text(
-      _keteranganBroker,
+      _keteranganDaftar,
       style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
     ),
   );

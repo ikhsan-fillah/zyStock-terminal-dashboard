@@ -97,13 +97,25 @@ Future<List<TambahanChat>> susunTambahanChat(
   }
 
   if (tanyaPasar(tanya)) {
+    // USULAN. Ringkasan memakai Watchlist (saham berbintang). Kolom `pilihan`
+    // belum ada (WL2): semua saham aktif. Pengenalan kode di pertanyaan tetap
+    // memakai semua saham.
+    final aktif = [
+      for (final w in daftar ?? const <WatchlistItem>[])
+        if (w.aktif) w,
+    ];
+    final adaKolom = aktif.any((w) => w.pilihan != null);
+    final ringkas = [
+      for (final w in aktif)
+        if (!adaKolom || w.pilihan == true) w.ticker,
+    ];
     hasil.add(
       TambahanChat(
         'Watchlist',
         daftar == null
             ? 'Ringkasan watchlist gagal dibaca: -.'
             : susunRingkasanWatchlist(
-                watchlist,
+                ringkas,
                 harian ?? const <BarisPemindai>[],
               ),
       ),

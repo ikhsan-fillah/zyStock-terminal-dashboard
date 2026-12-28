@@ -90,6 +90,10 @@ class _Watchlist implements WatchlistRepository {
 
   @override
   dynamic noSuchMethod(Invocation i) => throw StateError('HP hanya membaca');
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) =>
+      throw UnimplementedError();
 }
 
 class _Harga implements HargaRepository {

@@ -69,6 +69,10 @@ class _WatchlistB implements WatchlistRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('HP hanya membaca watchlist');
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) =>
+      throw UnimplementedError();
 }
 
 Future<ProviderContainer> _buka(

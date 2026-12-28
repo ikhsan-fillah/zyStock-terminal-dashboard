@@ -182,21 +182,22 @@ final kodeWatchlistProvider = Provider<AsyncValue<List<String>>>(
       ),
 );
 
-/// Kode watchlist yang ikut koleksi broker (`broker_collect == true`), untuk
-/// bagian "Watchlist saya" di tab IHSG. Null (kolom tidak terbaca) tidak
-/// dihitung ikut. Pencarian tetap memakai [kodeWatchlistProvider] (semua).
-final kodeWatchlistBrokerProvider = Provider<AsyncValue<List<String>>>(
-  (ref) => ref
-      .watch(watchlistProvider)
-      .whenData(
-        (daftar) => [
-          for (final i in daftar)
-            if (i.isActive != false &&
-                !isIndeks(i.ticker) &&
-                i.brokerCollect == true)
-              i.ticker,
-        ],
-      ),
+/// WL15. "Watchlist saya": saham aktif berbintang (`pilihan`), dipilih di app
+/// desktop. Cache lama yang belum memuat `pilihan` (null semua) memakai daftar
+/// Broker sampai data baru masuk. Pencarian tetap memakai
+/// [kodeWatchlistProvider] (semua).
+final kodeWatchlistSayaProvider = Provider<AsyncValue<List<String>>>(
+  (ref) => ref.watch(watchlistProvider).whenData((daftar) {
+    final aktif = [
+      for (final i in daftar)
+        if (i.isActive != false && !isIndeks(i.ticker)) i,
+    ];
+    final adaKolom = aktif.any((i) => i.pilihan != null);
+    return [
+      for (final i in aktif)
+        if (adaKolom ? i.pilihan == true : i.brokerCollect == true) i.ticker,
+    ];
+  }),
 );
 
 /// Isi kartu satu saham.

@@ -29,6 +29,7 @@ class BarisUniverse {
     this.nBars,
     this.diWatchlist = false,
     this.brokerCollect,
+    this.pilihan,
   });
 
   /// Kode saham, mis. `BBCA`.
@@ -47,6 +48,13 @@ class BarisUniverse {
   /// Apakah ber-B.
   bool get adaB => brokerCollect == true;
 
+  /// WL1, WL2. `watchlist.pilihan`; null = tidak ada baris atau kolomnya belum
+  /// ada di database.
+  final bool? pilihan;
+
+  /// WL1. Apakah masuk Watchlist (saham pilihan sendiri).
+  bool get adaWatchlist => pilihan == true;
+
   /// Status riwayat dari [nBars] (null bila belum diketahui).
   StatusRiwayat? get status => statusRiwayat(nBars: nBars);
 
@@ -61,13 +69,14 @@ class BarisUniverse {
 
 /// Menyusun daftar: gabungan [universe] (kode dan jumlah bar, sudah disaring
 /// ke saham dengan riwayat cukup oleh pemanggil lewat [dalamUniverse]) dan
-/// [watchlist] (kode aktif dan penanda B).
+/// [watchlist] (kode aktif beserta kedua penandanya).
 ///
 /// Saham di watchlist selalu tampil, termasuk yang masih backfill, supaya bisa
-/// dibatalkan. Urutan: ber-B dulu, lalu abjad.
+/// dibatalkan. WL10. Urutan abjad (USULAN; sebelumnya ber-B di atas).
 List<BarisUniverse> susunUniverse({
   required Iterable<({String kode, int? nBars})> universe,
-  required Iterable<({String kode, bool? brokerCollect})> watchlist,
+  required Iterable<({String kode, bool? brokerCollect, bool? pilihan})>
+  watchlist,
 }) {
   final peta = <String, BarisUniverse>{};
   for (final u in universe) {
@@ -82,25 +91,24 @@ List<BarisUniverse> susunUniverse({
       nBars: jumlahBar[w.kode] ?? peta[w.kode]?.nBars,
       diWatchlist: true,
       brokerCollect: w.brokerCollect,
+      pilihan: w.pilihan,
     );
   }
-  final hasil = peta.values.toList()
-    ..sort((a, b) {
-      if (a.adaB != b.adaB) return a.adaB ? -1 : 1;
-      return a.kode.compareTo(b.kode);
-    });
-  return hasil;
+  return peta.values.toList()..sort((a, b) => a.kode.compareTo(b.kode));
 }
 
 /// Apakah [nBars] cukup untuk universe (riwayat sekitar 5 tahun).
 bool dalamUniverse(int? nBars) => nBars != null && nBars >= minimumBarUniverse;
 
-/// Filter chip daftar.
+/// WL1, WL5. Filter chip daftar, dalam urutan chip.
 enum FilterUniverse {
-  /// Semua baris.
+  /// Semua baris (Semua saham).
   semua,
 
-  /// Hanya yang ber-B.
+  /// Hanya yang dipilih (Watchlist).
+  watchlist,
+
+  /// Hanya yang ber-B (Broker).
   b,
 }
 
@@ -110,6 +118,10 @@ List<BarisUniverse> saringUniverse(
   FilterUniverse filter,
 ) => switch (filter) {
   FilterUniverse.semua => daftar,
+  FilterUniverse.watchlist => [
+    for (final e in daftar)
+      if (e.adaWatchlist) e,
+  ],
   FilterUniverse.b => [
     for (final e in daftar)
       if (e.adaB) e,
@@ -119,13 +131,26 @@ List<BarisUniverse> saringUniverse(
 /// Jumlah saham ber-B.
 int jumlahB(List<BarisUniverse> daftar) => daftar.where((e) => e.adaB).length;
 
+/// Jumlah saham di Watchlist.
+int jumlahWatchlist(List<BarisUniverse> daftar) =>
+    daftar.where((e) => e.adaWatchlist).length;
+
+/// WL2. False hanya bila ada baris watchlist tetapi tidak satu pun membawa nilai
+/// `pilihan`: kolomnya belum ada di database.
+bool kolomPilihanAda(List<BarisUniverse> daftar) =>
+    !daftar.any((e) => e.diWatchlist) ||
+    daftar.any((e) => e.diWatchlist && e.pilihan != null);
+
 /// Apakah satu saham lagi boleh diberi B (batas [maksBrokerWatchlist]).
 bool bolehTambahB(List<BarisUniverse> daftar) =>
     jumlahB(daftar) < maksBrokerWatchlist;
 
-/// Label chip, mis. `Semua 12` dan `B 3`.
+/// WL5. Label chip, mis. `Semua 154`, `Watchlist 39`, dan `Broker 7/10`.
+/// WL2: `Watchlist -` bila kolom `pilihan` belum ada.
 String labelChip(FilterUniverse filter, List<BarisUniverse> daftar) =>
     switch (filter) {
       FilterUniverse.semua => 'Semua ${daftar.length}',
-      FilterUniverse.b => 'B ${jumlahB(daftar)}',
+      FilterUniverse.watchlist =>
+        'Watchlist ${kolomPilihanAda(daftar) ? jumlahWatchlist(daftar) : '-'}',
+      FilterUniverse.b => 'Broker ${jumlahB(daftar)}/$maksBrokerWatchlist',
     };

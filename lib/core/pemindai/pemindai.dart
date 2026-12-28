@@ -22,6 +22,7 @@ class BarisPemindai {
     this.stochK,
     this.volumeRasio,
     this.adaB = false,
+    this.adaWatchlist = false,
     this.kategori,
     this.sinyal,
     this.alasanServer,
@@ -55,6 +56,9 @@ class BarisPemindai {
 
   /// Ber-B (ikut koleksi broker).
   final bool adaB;
+
+  /// WL13. Masuk Watchlist (saham pilihan sendiri).
+  final bool adaWatchlist;
 
   /// Sinyal arah dari server (K3); null = belum ada (ditulis "-").
   final SinyalSaham? sinyal;
@@ -98,8 +102,11 @@ enum FilterPemindai {
   /// Semua saham.
   semua('Semua'),
 
-  /// Ber-B.
-  b('B'),
+  /// WL13. Saham pilihan sendiri, tepat sesudah Semua.
+  watchlist('Watchlist'),
+
+  /// Ber-B (daftar Broker).
+  b('Broker'),
 
   /// JB18. Dalam kondisi jenuh bawah (Pantau, Berbalik, atau Batal).
   jenuh('Jenuh bawah'),
@@ -130,6 +137,7 @@ enum FilterPemindai {
         b.alasan.any((x) => x.jenis == j && x.arah == a);
     return switch (this) {
       FilterPemindai.semua => true,
+      FilterPemindai.watchlist => b.adaWatchlist,
       FilterPemindai.b => b.adaB,
       FilterPemindai.jenuh => b.jenuh?.kondisi != null,
       FilterPemindai.perhatian => b.perhatian,

@@ -19,8 +19,14 @@ class ZyFocusable extends StatelessWidget {
     this.radius = 4,
     this.peran,
     this.focusNode,
+    this.anakTetapTerbaca = false,
     super.key,
   });
+
+  /// Baris yang berisi tombol sendiri: [semanticLabel] tetap dipakai, tetapi
+  /// anaknya tidak dibuang dari pohon semantik. Teks anak yang sudah tercakup
+  /// label harus dibungkus `ExcludeSemantics` oleh pemanggil.
+  final bool anakTetapTerbaca;
 
   /// Peran Semantics selain tombol (mis. tab). Null = tombol biasa.
   final SemanticsRole? peran;
@@ -55,7 +61,8 @@ class ZyFocusable extends StatelessWidget {
       enabled: aktif,
       selected: selected,
       label: semanticLabel,
-      excludeSemantics: semanticLabel != null,
+      excludeSemantics: semanticLabel != null && !anakTetapTerbaca,
+      explicitChildNodes: anakTetapTerbaca,
       onTap: onTap,
       child: _Isi(
         builder: builder,

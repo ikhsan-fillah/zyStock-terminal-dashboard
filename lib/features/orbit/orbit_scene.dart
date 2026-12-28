@@ -281,7 +281,8 @@ OrbitScene bangunScene({
           : big == ArahKategori.distribusi
           ? ' ▼'
           : '';
-      label = '${s.adaB ? '★' : ''}${s.kode}$sufiks';
+      // WL12. "B" dipisah spasi supaya tidak terbaca sebagai bagian kode.
+      label = '${s.adaB ? 'B ' : ''}${s.kode}$sufiks';
     }
     planet.add(
       PlanetScene(

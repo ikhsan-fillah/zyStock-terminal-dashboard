@@ -157,10 +157,11 @@ void main() {
   });
 
   group('JB18 filter dan jumlah', () {
-    test('chip Jenuh bawah ada di antara B dan Perhatian', () {
-      expect([for (final f in FilterPemindai.values) f.label].take(4), [
+    test('chip Jenuh bawah ada di antara Broker dan Perhatian', () {
+      expect([for (final f in FilterPemindai.values) f.label].take(5), [
         'Semua',
-        'B',
+        'Watchlist',
+        'Broker',
         'Jenuh bawah',
         'Perhatian',
       ]);

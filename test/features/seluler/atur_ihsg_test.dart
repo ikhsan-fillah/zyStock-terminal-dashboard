@@ -12,7 +12,7 @@ import 'package:zystock/data/seluler/pengaturan_seluler.dart';
 import 'package:zystock/data/seluler/providers_seluler.dart';
 import 'package:zystock/features/seluler/data_peta_panas.dart';
 import 'package:zystock/features/seluler/data_tab_ihsg.dart'
-    show kodeWatchlistBrokerProvider;
+    show kodeWatchlistSayaProvider;
 import 'package:zystock/features/seluler/layar_atur_ihsg.dart';
 import 'package:zystock/features/seluler/layar_ihsg_seluler.dart';
 import 'package:zystock/features/seluler/panel_pasar_ihsg.dart';
@@ -63,14 +63,14 @@ Future<ProviderContainer> _buka(
 }
 
 void main() {
-  testWidgets('keterangan hidup: jumlah saham berdata broker dan kotak peta', (
+  testWidgets('keterangan hidup: jumlah saham pilihan dan kotak peta', (
     tester,
   ) async {
     await _buka(
       tester,
       await _simpanan(),
       tambahan: [
-        kodeWatchlistBrokerProvider.overrideWithValue(
+        kodeWatchlistSayaProvider.overrideWithValue(
           const AsyncData(['BBCA', 'BBRI', 'TLKM']),
         ),
         dataPetaPanasProvider.overrideWithValue(
@@ -85,7 +85,7 @@ void main() {
         ),
       ],
     );
-    expect(find.text('3 saham berdata broker'), findsOneWidget);
+    expect(find.text('3 saham pilihan'), findsOneWidget);
     expect(find.text('Naik dan turun terbesar, 1.234 saham'), findsOneWidget);
     // Kartu lain tetap memakai keterangan statisnya.
     expect(find.text('Stoch RSI, MA, MACD'), findsOneWidget);
@@ -98,11 +98,11 @@ void main() {
       tester,
       await _simpanan(),
       tambahan: [
-        kodeWatchlistBrokerProvider.overrideWithValue(const AsyncLoading()),
+        kodeWatchlistSayaProvider.overrideWithValue(const AsyncLoading()),
         dataPetaPanasProvider.overrideWithValue(const AsyncLoading()),
       ],
     );
-    expect(find.text('Saham berdata broker'), findsOneWidget);
+    expect(find.text('Saham pilihan'), findsOneWidget);
     expect(find.text('Naik dan turun terbesar'), findsOneWidget);
   });
 

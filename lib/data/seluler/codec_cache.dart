@@ -51,6 +51,7 @@ Map<String, Object?> watchlistKeJson(WatchlistItem w) => {
   'note': w.note,
   'created_at': _waktu(w.createdAt),
   'broker_collect': w.brokerCollect,
+  'pilihan': w.pilihan,
 };
 
 /// `swing_analisa`.

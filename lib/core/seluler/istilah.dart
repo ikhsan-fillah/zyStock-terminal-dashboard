@@ -63,8 +63,8 @@ enum Istilah {
     // Artboard menulis "Saat ini 5 saham watchlist". Angkanya dibuang: teks
     // statis tidak boleh memuat angka yang berubah (aturan d).
     Istilah.sahamB =>
-      'Saham yang data broker hariannya dikumpulkan, yaitu saham watchlist '
-          'yang ikut koleksi broker.',
+      'Saham yang data broker hariannya dikumpulkan, yaitu saham yang ikut '
+          'koleksi broker.',
     Istilah.jenuhBawah =>
       'Harga turun dalam, StochRSI dan MACD sama-sama lemah, dan harga '
           'berada dekat support. Garis datar di ikon adalah support.',

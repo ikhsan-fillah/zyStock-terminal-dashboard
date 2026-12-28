@@ -12,7 +12,54 @@ import 'package:zystock/features/seluler/panel_watchlist_ihsg.dart';
 import 'pasang_seluler.dart';
 
 void main() {
-  test('watchlist di tab IHSG hanya saham broker collect', () async {
+  Future<List<String>?> saya(List<WatchlistItem> isi) async {
+    final wadah = ProviderContainer(
+      overrides: [watchlistProvider.overrideWith((ref) async => isi)],
+    );
+    addTearDown(wadah.dispose);
+    await wadah.read(watchlistProvider.future);
+    return wadah.read(kodeWatchlistSayaProvider).value;
+  }
+
+  WatchlistItem butir(
+    String kode, {
+    bool aktif = true,
+    bool? broker,
+    bool? pilihan,
+  }) => WatchlistItem(
+    id: kode,
+    ticker: kode,
+    isActive: aktif,
+    brokerCollect: broker,
+    pilihan: pilihan,
+  );
+
+  test('WL15. Watchlist saya = saham aktif berbintang, bukan Broker', () async {
+    expect(
+      await saya([
+        butir('AAAA', broker: true, pilihan: false),
+        butir('BBCA', pilihan: true),
+        butir('BMRI', broker: true, pilihan: true),
+        butir('CUAN', aktif: false, pilihan: true),
+        butir('^JKSE', pilihan: true),
+        butir('TLKM'),
+      ]),
+      ['BBCA', 'BMRI'],
+    );
+  });
+
+  test('WL15. kolom ada tetapi belum ada bintang: kosong', () async {
+    expect(await saya([butir('AAAA', broker: true, pilihan: false)]), isEmpty);
+  });
+
+  test('WL15. cache lama tanpa kolom pilihan: memakai daftar Broker', () async {
+    expect(
+      await saya([butir('AAAA', broker: true), butir('BBCA', broker: false)]),
+      ['AAAA'],
+    );
+  });
+
+  test('tanpa kolom pilihan: hanya saham broker collect', () async {
     final wadah = ProviderContainer(
       overrides: [
         watchlistProvider.overrideWith(
@@ -42,7 +89,7 @@ void main() {
     );
     addTearDown(wadah.dispose);
     await wadah.read(watchlistProvider.future);
-    expect(wadah.read(kodeWatchlistBrokerProvider).value, ['BBCA']);
+    expect(wadah.read(kodeWatchlistSayaProvider).value, ['BBCA']);
     expect(wadah.read(kodeWatchlistProvider).value, ['BBCA', 'TLKM', 'ASII']);
   });
 
@@ -75,7 +122,7 @@ void main() {
     );
     addTearDown(wadah.dispose);
     await wadah.read(watchlistProvider.future);
-    expect(wadah.read(kodeWatchlistBrokerProvider).value, [
+    expect(wadah.read(kodeWatchlistSayaProvider).value, [
       'BBCA',
       'CUAN',
       'DOOH',
@@ -90,7 +137,7 @@ void main() {
       ProviderScope(
         overrides: [
           appConfigProvider.overrideWithValue(konfigContoh),
-          kodeWatchlistBrokerProvider.overrideWithValue(AsyncData(kode)),
+          kodeWatchlistSayaProvider.overrideWithValue(AsyncData(kode)),
           kartuSahamProvider.overrideWith(
             (ref, k) => KartuSaham(kode: k, status: FreshnessStatus.segar),
           ),
@@ -105,25 +152,25 @@ void main() {
     await tester.pump();
   }
 
-  const keterangan = 'Hanya saham dengan data broker.';
+  const keterangan = 'Saham yang diberi bintang di app desktop.';
 
   testWidgets('jumlah ganjil: label N dan keterangan di sel terakhir', (
     tester,
   ) async {
     await pasang(tester, ['BBCA', 'CUAN', 'DOOH']);
-    expect(find.text('3 saham berdata broker'), findsOneWidget);
+    expect(find.text('3 saham pilihan'), findsOneWidget);
     expect(find.textContaining(keterangan), findsOneWidget);
   });
 
   testWidgets('jumlah genap: tanpa keterangan', (tester) async {
     await pasang(tester, ['BBCA', 'CUAN']);
-    expect(find.text('2 saham berdata broker'), findsOneWidget);
+    expect(find.text('2 saham pilihan'), findsOneWidget);
     expect(find.textContaining(keterangan), findsNothing);
   });
 
   testWidgets('kosong: teks penjelas, bukan bagian hilang', (tester) async {
     await pasang(tester, const []);
     expect(find.text('Watchlist saya'), findsOneWidget);
-    expect(find.text('Belum ada saham berdata broker'), findsOneWidget);
+    expect(find.text('Watchlist masih kosong'), findsOneWidget);
   });
 }

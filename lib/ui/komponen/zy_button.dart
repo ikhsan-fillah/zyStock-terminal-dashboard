@@ -29,6 +29,7 @@ class ZyButton extends StatelessWidget {
     this.kecil = false,
     this.besar = false,
     this.penuh = false,
+    this.rapat = false,
     this.selected,
     this.semanticLabel,
     super.key,
@@ -52,6 +53,9 @@ class ZyButton extends StatelessWidget {
 
   /// Melebar mengisi lebar induknya (tombol satu baris penuh).
   final bool penuh;
+
+  /// Bantalan kiri-kanan lebih sempit (6 px), untuk deretan chip di panel sempit.
+  final bool rapat;
 
   /// Status terpilih bila ini tombol toggle; null bila bukan.
   final bool? selected;
@@ -97,7 +101,7 @@ class ZyButton extends StatelessWidget {
         return Container(
           height: tinggi,
           padding: EdgeInsets.symmetric(
-            horizontal: besar ? 14 : (kecil ? 8 : 12),
+            horizontal: rapat ? 6 : (besar ? 14 : (kecil ? 8 : 12)),
           ),
           decoration: BoxDecoration(
             color: latar,

@@ -18,9 +18,9 @@ const AppConfig konfigContoh = AppConfig(
   modeMentah: 'sample',
 );
 
-/// Watchlist contoh dengan semua saham ikut koleksi broker. Bagian watchlist di
-/// tab IHSG hanya menampilkan saham `broker_collect`, sedangkan contoh bawaan
-/// tidak mengisi kolom itu.
+/// Watchlist contoh dengan semua saham berbintang dan ikut koleksi broker.
+/// Bagian watchlist di tab IHSG hanya menampilkan saham berbintang (WL15),
+/// sedangkan contoh bawaan tidak membintangi apa pun.
 class _WatchlistContohCollect extends WatchlistRepositoryContoh {
   @override
   Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) async => [
@@ -30,6 +30,7 @@ class _WatchlistContohCollect extends WatchlistRepositoryContoh {
         ticker: i.ticker,
         isActive: i.isActive,
         brokerCollect: true,
+        pilihan: true,
       ),
   ];
 }

@@ -187,9 +187,9 @@ void main() {
       final bilah = tester.getRect(find.byType(BilahTabDetail));
       expect(bilah.top - bawahChart, 6);
       expect(tester.getRect(find.byType(AreaTabDetail)).top - bilah.bottom, 6);
-      // 1440 - 12 (padding) - 396 - 6 = 1026; watchlist terbuka (256 + 6)
-      // mengambil sebagian: 764 untuk chart.
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
+      // 1440 - 12 (padding) - 396 - 6 = 1026; panel saham terbuka (276 + 6)
+      // mengambil sebagian: 744 untuk chart.
+      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 276 - 6);
     });
 
     testWidgets('TB1: dua baris; 1280, 1440, 1920, watchlist buka dan tutup', (
@@ -427,12 +427,12 @@ void main() {
       );
     });
 
-    testWidgets('urutan: ber-B dulu, lalu abjad; chip Semua n dan B n',
+    testWidgets('urutan abjad; chip Semua, Watchlist, Broker',
         (tester) async {
       await _bukaDetail(tester);
-      // Contoh: tidak ada B (kolom null) -> abjad murni.
       expect(find.text('Semua 13'), findsOneWidget);
-      expect(find.text('B 0'), findsOneWidget);
+      expect(find.text('Watchlist 0'), findsOneWidget);
+      expect(find.text('Broker 0/10'), findsOneWidget);
       final y = [
         for (final k in ['AALI', 'ADRO', 'BBCA', 'UNVR'])
           tester.getTopLeft(find.text(k).first).dy,
@@ -440,16 +440,15 @@ void main() {
       expect(y, [...y]..sort());
     });
 
-    testWidgets('klik B memberi B dan saham naik ke atas; chip B 1',
+    testWidgets('klik B memberi B; urutan tetap abjad (WL10); chip Broker 1',
         (tester) async {
       await _bukaDetail(tester);
       await tester.tap(_semantik('Beri penanda broker UNVR'));
       await tester.pumpAndSettle();
-      expect(find.text('B 1'), findsOneWidget);
       expect(find.text('Broker 1/10'), findsOneWidget);
       final unvr = tester.getTopLeft(find.text('UNVR').first).dy;
       final aali = tester.getTopLeft(find.text('AALI').first).dy;
-      expect(unvr, lessThan(aali));
+      expect(aali, lessThan(unvr));
     });
 
     testWidgets('B ke-11 ditolak dengan pesan batas 10', (tester) async {
@@ -458,11 +457,11 @@ void main() {
         await tester.tap(_semantik('Beri penanda broker $k'));
         await tester.pumpAndSettle();
       }
-      expect(find.text('B 10'), findsOneWidget);
+      expect(find.text('Broker 10/10'), findsOneWidget);
       await tester.tap(_semantik('Beri penanda broker MMIX'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Batas B 10 sudah tercapai'), findsOneWidget);
-      expect(find.text('B 10'), findsOneWidget);
+      expect(find.text('Broker 10/10'), findsOneWidget);
     });
 
     testWidgets('satu tombol "< Watchlist"; menutup melebarkan chart',
@@ -470,7 +469,7 @@ void main() {
       await _bukaDetail(tester, ukuran: const Size(1440, 2600));
       expect(find.text('< Watchlist'), findsOneWidget);
       expect(find.text('> Watchlist'), findsNothing);
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
+      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 276 - 6);
       await tester.tap(find.text('< Watchlist'));
       await tester.pumpAndSettle();
       expect(find.byType(PanelWatchlistDetail), findsNothing);
@@ -490,7 +489,7 @@ void main() {
       final tutup = int.parse(terlihat().split(' ').first);
       expect(tutup, 90);
       expect(buka, lessThan(tutup));
-      expect(buka, closeTo(90 * 764 / 1026, 8));
+      expect(buka, closeTo(90 * 744 / 1026, 8));
     });
 
     testWidgets('kode tanpa data diterima dan langsung dipilih', (tester) async {

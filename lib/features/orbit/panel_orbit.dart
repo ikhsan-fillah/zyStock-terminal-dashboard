@@ -368,7 +368,7 @@ class _DaftarSaham extends ConsumerWidget {
         final idx = tata.indexWhere((x) => x.id == sektor.id);
         final penanda = [
           if (h.volumeTinggi) '≈',
-          if (saham.adaB) '★',
+          if (saham.adaB) 'B', // WL12
           if (h.arahBig == ArahKategori.akumulasi) '▲',
           if (h.arahBig == ArahKategori.distribusi) '▼',
           if (h.sinyal?.label == LabelSinyal.naik) '↗',
@@ -403,7 +403,9 @@ class _DaftarSaham extends ConsumerWidget {
                 SizedBox(
                   width: 52,
                   child: Text(
-                    '${saham.adaB ? '★' : ''}${saham.kode}',
+                    '${saham.adaB ? 'B ' : ''}${saham.kode}', // WL12
+                    maxLines: 1,
+                    softWrap: false,
                     style: ZyText.isiTabelAngka,
                   ),
                 ),
@@ -450,11 +452,11 @@ class PanelLegenda extends StatelessWidget {
     'Jarak dari matahari = |harga vs MA20|; dekat = harga dekat rata-rata '
         '20 harinya; cincin ±5, ±10, ±15%.',
     'Cincin tipis di planet dan gugus = sektor (nama sektor di kapsul).',
-    '★ = saham B (watchlist broker).',
+    'B = saham Broker.',
     '↗ / ↘ di daftar = Sinyal naik / turun (skor aturan, belum di-backtest, '
         'bukan prediksi); filter menyorot saham itu.',
     '▲ / ▼ di label = big player akumulasi / distribusi konsisten 7D dan 1M; '
-        'hanya saham watchlist broker.',
+        'hanya saham Broker.',
   ];
 
   @override

@@ -56,7 +56,7 @@ List<Override> _data(
 }) => [
   kartuSahamProvider('BBCA').overrideWithValue(k),
   stochSahamProvider('BBCA').overrideWithValue(AsyncData(stoch)),
-  kodeWatchlistBrokerProvider.overrideWithValue(AsyncData(saya)),
+  kodeWatchlistSayaProvider.overrideWithValue(AsyncData(saya)),
 ];
 
 Future<GoRouter> _pasang(

@@ -8,6 +8,11 @@ const int minimumBarRiwayat = 60;
 /// Batas saham watchlist yang boleh ikut koleksi broker (PUTUSAN; dinaikkan dari 7 ke 10 oleh Ikhsan 22 Des 2026).
 const int maksBrokerWatchlist = 10;
 
+/// WL4. Pesan bila saham Broker ditolak karena batas [maksBrokerWatchlist]
+/// tercapai, oleh app maupun oleh database.
+const String pesanBatasB =
+    'Batas B $maksBrokerWatchlist sudah tercapai. Lepas B pada saham lain dulu.';
+
 /// Status riwayat harga sebuah saham.
 enum StatusRiwayat {
   /// Riwayat cukup untuk chart dan prediksi.

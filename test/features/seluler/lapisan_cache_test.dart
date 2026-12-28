@@ -541,6 +541,17 @@ void main() {
         watchlistKeJson(WatchlistItem.fromJson(watchlistKeJson(w))),
         watchlistKeJson(w),
       );
+      const p = WatchlistItem(
+        id: '2',
+        ticker: 'CUAN',
+        isActive: true,
+        pilihan: true,
+      );
+      expect(
+        WatchlistItem.fromJson(watchlistKeJson(p)).pilihan,
+        isTrue,
+        reason: 'pilihan tidak boleh hilang di cache',
+      );
     });
 
     test('watchlist di HP hanya dibaca (K3)', () async {
@@ -552,6 +563,10 @@ void main() {
       await expectLater(repo.nonaktifkan('BBCA'), throwsUnsupportedError);
       await expectLater(
         repo.ubahBroker('BBCA', nilai: true),
+        throwsUnsupportedError,
+      );
+      await expectLater(
+        repo.ubahPilihan('BBCA', nilai: true),
         throwsUnsupportedError,
       );
     });
