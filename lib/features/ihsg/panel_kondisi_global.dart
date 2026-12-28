@@ -281,8 +281,9 @@ class PanelPasarGlobal extends ConsumerWidget {
     final baris = data.value;
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulIhsg,
-      judul: 'Pasar global',
+      judul: 'Pasar global dan kurs',
       aksi: baris == null ? null : ZyStatusTag(statusPasarGlobal(baris, acuan)),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
       child: data.when(
         loading: () => const Text('Memuat…', style: ZyText.catatan),
         error: (_, _) => const ZyEmptyState(

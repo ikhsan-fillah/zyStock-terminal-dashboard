@@ -1,4 +1,4 @@
-// Halaman IHSG bagian atas (DD49 sampai DD57, DD43) terhadap kanvas 05 dan 05b.
+// Halaman IHSG (DD49 sampai DD59, DD43) terhadap kanvas 05 dan 05b.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -16,6 +16,8 @@ import 'package:zystock/core/pemindai/jenuh_bawah.dart';
 import 'package:zystock/core/pemindai/pemindai.dart';
 import 'package:zystock/core/pemindai/sinyal.dart';
 import 'package:zystock/core/pemindai/teks_jenuh.dart';
+import 'package:zystock/core/status/freshness_status.dart';
+import 'package:zystock/core/status/sumber_status.dart';
 import 'package:zystock/data/models/freshness_row.dart';
 import 'package:zystock/data/models/kondisi_jenuh_harian.dart';
 import 'package:zystock/data/models/price_bar.dart';
@@ -23,9 +25,13 @@ import 'package:zystock/data/repositories/harga_repository.dart';
 import 'package:zystock/data/repositories/harian_saham_repository.dart';
 import 'package:zystock/data/repositories/kondisi_jenuh_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
+import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
+import 'package:zystock/features/berita/data_berita.dart';
+import 'package:zystock/features/ihsg/data_pasar.dart';
 import 'package:zystock/features/ihsg/data_pemindai.dart';
 import 'package:zystock/features/shell/rute.dart';
 import 'package:zystock/features/shell/tab_halaman.dart';
+import 'package:zystock/ui/komponen/zy_status_tag.dart';
 
 import '../features/shell/fake_harga.dart';
 import 'gambar_desain.dart';
@@ -153,6 +159,7 @@ Future<ProviderContainer> _buka(
   HargaRepository harga = const HargaTiruan(),
   bool contoh = false,
   Key? kunciGambar,
+  List<Override> tambahan = const [],
 }) async {
   await muatFontAsli(tester);
   tester.view.physicalSize = Size(lebar, tinggi);
@@ -180,6 +187,7 @@ Future<ProviderContainer> _buka(
         sahamTerpilihProvider.overrideWith(_Terpilih.new),
         sumberJamProvider.overrideWithValue(() => _sekarang),
         if (!contoh) ...data,
+        ...tambahan,
       ],
       child: RepaintBoundary(key: kunciGambar, child: const ZyStockApp()),
     ),
@@ -527,6 +535,157 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
     });
+  });
+
+  group('DD58 peta panas', () {
+    testWidgets('empat saringan', (tester) async {
+      // Tanda B berasal dari watchlist (`broker_collect`).
+      final repo = WatchlistRepositoryContoh();
+      await repo.ubahBroker('BBCA', nilai: true);
+      await _buka(
+        tester,
+        tambahan: [watchlistRepositoryProvider.overrideWithValue(repo)],
+      );
+      String n() => tester.widget<Text>(_k('jumlah-peta')).data!;
+      expect(n(), '24 dari 24');
+      for (final (teks, hasil) in const [
+        ('B', '1 dari 24'),
+        ('Naik', '3 dari 24'),
+        ('Turun', '3 dari 24'),
+        ('Semua', '24 dari 24'),
+      ]) {
+        await _tekan(tester, _teksDi('dd-ihsg-peta', teks));
+        expect(n(), hasil, reason: teks);
+      }
+    });
+
+    testWidgets('klik ubin menampilkan kartu; "Buka Detail saham"', (
+      tester,
+    ) async {
+      final wadah = await _buka(tester);
+      expect(_teksDi('dd-ihsg-peta', 'Buka Detail saham'), findsNothing);
+      await _tekan(tester, _k('dd-ubin-GOTO'));
+      expect(_teksDi('dd-ihsg-peta', '25'), findsOneWidget);
+      expect(_teksDi('dd-ihsg-peta', '▲ +4,17%'), findsNWidgets(2));
+      await _tekan(tester, _teksDi('dd-ihsg-peta', 'Buka Detail saham'));
+      expect(_rute(tester), rutDetail);
+      expect(wadah.read(sahamTerpilihProvider), 'GOTO');
+    });
+  });
+
+  group('DD59 berita, swing, status', () {
+    testWidgets('"Semua berita" membuka halaman Berita', (tester) async {
+      await _buka(tester);
+      await _tekan(tester, _teksDi('dd-ihsg-berita', 'Semua berita'));
+      expect(_rute(tester), rutBerita);
+    });
+
+    testWidgets('"Buka Analisa swing" membuka halamannya', (tester) async {
+      await _buka(tester);
+      await _tekan(tester, _teksDi('dd-ihsg-swing', 'Buka Analisa swing'));
+      expect(_rute(tester), rutSwing);
+    });
+
+    testWidgets('berita kosong', (tester) async {
+      await _buka(
+        tester,
+        tambahan: [beritaSemuaProvider.overrideWith((ref) async => [])],
+      );
+      expect(
+        _teksDi('dd-ihsg-berita', 'Belum ada berita pasar'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('berita gagal dibaca', (tester) async {
+      await _buka(
+        tester,
+        tambahan: [
+          beritaSemuaProvider.overrideWithValue(
+            AsyncError(StateError('putus'), StackTrace.empty),
+          ),
+        ],
+      );
+      expect(
+        _teksDi('dd-ihsg-berita', 'Panel gagal dibaca'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tabel swing: satu baris per saham B; klik membukanya', (
+      tester,
+    ) async {
+      final repo = WatchlistRepositoryContoh();
+      await repo.ubahBroker('BBCA', nilai: true);
+      await repo.ubahBroker('CUAN', nilai: true);
+      final kunci = GlobalKey();
+      final wadah = await _buka(
+        tester,
+        kunciGambar: kunci,
+        tambahan: [watchlistRepositoryProvider.overrideWithValue(repo)],
+      );
+      final tahap = Platform.environment['ZY_GAMBAR_DESAIN'];
+      if (tahap != null) {
+        await _tenang(tester);
+        await simpanGambar(
+          tester,
+          kunci,
+          '$_folderHasil/$tahap/05-ihsg-swing-berisi.png',
+        );
+      }
+      for (final t in [
+        'Kode',
+        'Arah',
+        'Zona entry',
+        'R : R',
+        'Keyakinan',
+        'Tanggal',
+        'Status',
+      ]) {
+        expect(_teksDi('dd-ihsg-swing', t), findsOneWidget, reason: t);
+      }
+      expect(_k('dd-swing-BBCA'), findsOneWidget);
+      expect(_k('dd-swing-CUAN'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _tekan(tester, _k('dd-swing-CUAN'));
+      expect(_rute(tester), rutSwing);
+      expect(wadah.read(sahamTerpilihProvider), 'CUAN');
+    });
+
+    for (final s in FreshnessStatus.values) {
+      testWidgets('Status data: enam baris saat ${s.name}', (tester) async {
+        await _buka(
+          tester,
+          tambahan: [
+            statusDataIhsgProvider.overrideWithValue(
+              AsyncData([
+                for (final sumber in const [
+                  'Harga IHSG (Yahoo)',
+                  'Teknikal IHSG',
+                  'Angka harian saham',
+                  'Broker summary',
+                  'Berita',
+                  'Model ML IHSG',
+                  'Analisa swing',
+                ])
+                  (
+                    sumber: sumber,
+                    status: SumberStatus(status: s, keterangan: 'contoh'),
+                  ),
+              ]),
+            ),
+          ],
+        );
+        expect(_di('dd-ihsg-status', find.byType(ZyStatusTag)), findsNWidgets(6));
+        expect(
+          _teksDi('dd-ihsg-status', 'Harga dan teknikal IHSG'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   final tahap = Platform.environment['ZY_GAMBAR_DESAIN'];

@@ -231,6 +231,28 @@ abstract final class ZyText {
     height: 1.3,
   );
 
+  /// Kode di ubin Peta panas (11, mono tebal; kanvas 05). Warna diberi ubin.
+  static const TextStyle ubinKode = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.25,
+  );
+
+  /// Persen di ubin Peta panas (10,5, mono tebal; kanvas 05).
+  static const TextStyle ubin = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.25,
+  );
+
   /// Label seksi di dalam panel (11, tebal 600, jarak huruf 0,07em). Judul
   /// panel memakai [judulPanel].
   static const TextStyle panelJudul = TextStyle(

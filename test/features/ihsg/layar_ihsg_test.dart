@@ -197,8 +197,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(ubin);
       await tester.pumpAndSettle();
-      expect(find.text('Buka di Detail saham'), findsOneWidget);
-      expect(find.textContaining('vs MA20'), findsWidgets);
+      // DD58. Kartu saham di bawah peta.
+      expect(find.text('Buka Detail saham'), findsOneWidget);
+      expect(find.textContaining(RegExp('di (atas|bawah) MA20')), findsWidgets);
     });
 
     testWidgets(
@@ -296,8 +297,8 @@ void main() {
       await _buka(tester);
       for (final j in [
         'Kondisi pasar',
-        'Pasar global',
-        'Status data hari ini',
+        'Pasar global dan kurs',
+        'Status data',
         'Berita pasar',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
