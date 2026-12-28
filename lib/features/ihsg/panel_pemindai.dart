@@ -10,6 +10,7 @@ import '../../core/pemindai/daftar_jenuh.dart';
 import '../../core/pemindai/pemindai.dart';
 import '../../core/pemindai/sinyal.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/watchlist/universe.dart' show kolomPilihanAda;
 import '../../ui/komponen/penanda_jenuh.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_change_text.dart';
@@ -22,6 +23,7 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
+import '../watchlist/data_universe.dart';
 import 'data_pemindai.dart';
 import 'tabel_jenuh.dart';
 
@@ -155,6 +157,9 @@ class _BarFilter extends ConsumerWidget {
     final chipJenuh =
         '◇ ${FilterPemindai.jenuh.label} '
         '${r.ada ? formatInt(r.jumlah) : teksKosong}';
+    // WL2. Kolom `pilihan` belum ada: chip Watchlist "-" dan mati.
+    final universe = ref.watch(daftarUniverseProvider).value;
+    final adaKolom = universe == null || kolomPilihanAda(universe);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -166,11 +171,18 @@ class _BarFilter extends ConsumerWidget {
             children: [
               for (final f in FilterPemindai.values)
                 ZyButton(
-                  label: f == FilterPemindai.jenuh ? chipJenuh : f.label,
+                  label: switch (f) {
+                    FilterPemindai.jenuh => chipJenuh,
+                    FilterPemindai.watchlist when !adaKolom =>
+                      '${f.label} $teksKosong',
+                    _ => f.label,
+                  },
                   kecil: true,
                   selected: filter == f,
-                  onPressed: () =>
-                      ref.read(filterPemindaiProvider.notifier).pilih(f),
+                  onPressed: f == FilterPemindai.watchlist && !adaKolom
+                      ? null
+                      : () =>
+                            ref.read(filterPemindaiProvider.notifier).pilih(f),
                 ),
             ],
           ),
