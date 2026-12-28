@@ -10,7 +10,12 @@ class WatchlistRepositoryContoh implements WatchlistRepository {
   WatchlistRepositoryContoh()
       : _item = [
           for (final (i, kode) in ['BBCA', 'CUAN', 'DOOH', 'MMIX'].indexed)
-            WatchlistItem(id: 'contoh-${i + 1}', ticker: kode, isActive: true),
+            WatchlistItem(
+              id: 'contoh-${i + 1}',
+              ticker: kode,
+              isActive: true,
+              pilihan: false,
+            ),
         ];
 
   final List<WatchlistItem> _item;
@@ -25,35 +30,44 @@ class WatchlistRepositoryContoh implements WatchlistRepository {
   Future<HasilTulisWatchlist> tambah(String kode) async {
     final i = _item.indexWhere((e) => e.ticker == kode);
     if (i < 0) {
-      _item.add(WatchlistItem(
-          id: 'contoh-${_item.length + 1}', ticker: kode, isActive: true));
+      _item.add(
+        WatchlistItem(
+          id: 'contoh-${_item.length + 1}',
+          ticker: kode,
+          isActive: true,
+          pilihan: false,
+        ),
+      );
       return HasilTulisWatchlist.ditambahkan;
     }
     if (_item[i].aktif) return HasilTulisWatchlist.sudahAktif;
-    _item[i] = WatchlistItem(id: _item[i].id, ticker: kode, isActive: true);
+    _item[i] = _item[i].salin(isActive: true);
     return HasilTulisWatchlist.diaktifkanKembali;
   }
 
   @override
   Future<void> nonaktifkan(String kode) async {
-    final i = _item.indexWhere((e) => e.ticker == kode && e.aktif);
-    if (i < 0) {
-      throw WatchlistGalat('$kode tidak ditemukan di watchlist aktif.');
-    }
-    _item[i] = WatchlistItem(id: _item[i].id, ticker: kode, isActive: false);
+    final i = _indeksAktif(kode);
+    _item[i] = _item[i].salin(isActive: false);
   }
 
   @override
   Future<void> ubahBroker(String kode, {required bool nilai}) async {
+    final i = _indeksAktif(kode);
+    _item[i] = _item[i].salin(brokerCollect: nilai);
+  }
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) async {
+    final i = _indeksAktif(kode);
+    _item[i] = _item[i].salin(pilihan: nilai);
+  }
+
+  int _indeksAktif(String kode) {
     final i = _item.indexWhere((e) => e.ticker == kode && e.aktif);
     if (i < 0) {
       throw WatchlistGalat('$kode tidak ditemukan di watchlist aktif.');
     }
-    _item[i] = WatchlistItem(
-      id: _item[i].id,
-      ticker: kode,
-      isActive: true,
-      brokerCollect: nilai,
-    );
+    return i;
   }
 }

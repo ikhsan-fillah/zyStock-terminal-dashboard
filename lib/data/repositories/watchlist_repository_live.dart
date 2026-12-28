@@ -7,7 +7,8 @@ import 'watchlist_repository.dart';
 
 /// Implementasi live [WatchlistRepository]. Satu-satunya berkas yang boleh
 /// menulis ke Supabase (CLAUDE.md aturan b), dan hanya ke tabel `watchlist`:
-/// `insert` baris baru, `update is_active`, dan `update broker_collect`. Tidak ada delete, upsert, rpc.
+/// `insert` baris baru, `update is_active`, `update broker_collect`, dan
+/// `update pilihan` (WL3). Tidak ada delete, upsert, rpc.
 ///
 /// Pembaruan memakai `ticker`, bukan `id`: tipe kolom `id` belum tercatat
 /// (A4 di permintaan-skema), dan RLS membatasi baris pada pemilik.
@@ -25,10 +26,33 @@ class WatchlistRepositoryLive implements WatchlistRepository {
     return [for (final b in baris) WatchlistItem.fromJson(b)];
   }
 
+  /// WL2. Membaca dengan kolom lengkap; bila database belum mengenal `pilihan`
+  /// (kode 42703), diulang sekali dengan kolom lama. Galat lain diteruskan.
+  static Future<List<WatchlistItem>> muatDenganCadangan(
+    Future<List<Map<String, dynamic>>> Function(
+      String kolom,
+      int dari,
+      int sampai,
+    )
+    ambil,
+  ) async {
+    try {
+      return await muat(
+        (dari, sampai) => ambil(WatchlistItem.kolomSelect, dari, sampai),
+      );
+    } on PostgrestException catch (e) {
+      if (e.code != '42703') rethrow;
+      return muat(
+        (dari, sampai) => ambil(WatchlistItem.kolomSelectLama, dari, sampai),
+      );
+    }
+  }
+
   @override
-  Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) => muat(
-        (dari, sampai) {
-          final dasar = _klien.from(WatchlistItem.tabel).select(WatchlistItem.kolomSelect);
+  Future<List<WatchlistItem>> baca({bool hanyaAktif = true}) =>
+      muatDenganCadangan(
+        (kolom, dari, sampai) {
+          final dasar = _klien.from(WatchlistItem.tabel).select(kolom);
           final saring = hanyaAktif ? dasar.eq('is_active', true) : dasar;
           // Urutan unik (ticker lalu id) supaya halaman tidak tumpang tindih.
           return saring
@@ -100,6 +124,23 @@ class WatchlistRepositoryLive implements WatchlistRepository {
       final diubah = await _klien
           .from(WatchlistItem.tabel)
           .update({'broker_collect': nilai})
+          .eq('ticker', kode)
+          .eq('is_active', true)
+          .select('ticker');
+      if (diubah.isEmpty) throw _tidakBerubah(kode);
+    } on WatchlistGalat {
+      rethrow;
+    } on Exception catch (e) {
+      throw WatchlistGalat.dari(e);
+    }
+  }
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) async {
+    try {
+      final diubah = await _klien
+          .from(WatchlistItem.tabel)
+          .update({'pilihan': nilai})
           .eq('ticker', kode)
           .eq('is_active', true)
           .select('ticker');

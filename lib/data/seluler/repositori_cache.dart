@@ -235,6 +235,10 @@ class WatchlistRepositoryCache implements WatchlistRepository {
   @override
   Future<void> ubahBroker(String kode, {required bool nilai}) async =>
       _bacaSaja();
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) async =>
+      _bacaSaja();
 }
 
 /// Analisa dan status swing dengan cache.

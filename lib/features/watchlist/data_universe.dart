@@ -26,7 +26,11 @@ final daftarUniverseProvider = FutureProvider<List<BarisUniverse>>((ref) async {
     watchlist: [
       for (final w in wl)
         if (w.aktif && !isIndeks(w.ticker))
-          (kode: w.ticker, brokerCollect: w.brokerCollect),
+          (
+            kode: w.ticker,
+            brokerCollect: w.brokerCollect,
+            pilihan: w.pilihan,
+          ),
     ],
   );
 }, retry: (_, _) => null);

@@ -41,10 +41,6 @@ const double _kUbah = 66;
 const double _kB = 24;
 const double _kHapus = 20;
 
-/// Pesan bila B ditolak karena batas [maksBrokerWatchlist] tercapai.
-const String pesanBatasB =
-    'Batas B $maksBrokerWatchlist sudah tercapai. Lepas B pada saham lain dulu.';
-
 /// Panel watchlist di halaman Detail (N4). Urutan: judul + "+ Tambah", chip
 /// Semua/B, pesan galat, lalu tabel. IHSG tidak ada di sini (K8: tidak).
 ///
@@ -148,9 +144,14 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  for (final f in FilterUniverse.values) ...[
+                  for (final f in const [
+                    FilterUniverse.semua,
+                    FilterUniverse.b,
+                  ]) ...[
                     ZyButton(
-                      label: labelChip(f, daftar),
+                      label: f == FilterUniverse.b
+                          ? 'B ${jumlahB(daftar)}'
+                          : labelChip(f, daftar),
                       kecil: true,
                       selected: filter == f,
                       onPressed: () =>

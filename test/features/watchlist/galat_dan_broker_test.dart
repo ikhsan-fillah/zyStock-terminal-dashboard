@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zystock/core/watchlist/riwayat.dart';
 import 'package:zystock/data/models/watchlist_item.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_galat.dart';
@@ -28,6 +29,10 @@ class _WatchlistDenganB implements WatchlistRepository {
 
   @override
   Future<void> ubahBroker(String kode, {required bool nilai}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) =>
       throw UnimplementedError();
 }
 
@@ -58,8 +63,15 @@ void main() {
 
     test('galat database lain menyebut kodenya', () {
       final g = WatchlistGalat.dari(
+          const PostgrestException(message: 'x', code: '23502'));
+      expect(g.pesan, contains('23502'));
+    });
+
+    test('WL4. 23514 (pemicu batas Broker) memakai pesanBatasB', () {
+      final g = WatchlistGalat.dari(
           const PostgrestException(message: 'x', code: '23514'));
-      expect(g.pesan, contains('23514'));
+      expect(g.pesan, pesanBatasB);
+      expect(g.penyebab, isA<PostgrestException>());
     });
 
     test('jaringan putus', () {

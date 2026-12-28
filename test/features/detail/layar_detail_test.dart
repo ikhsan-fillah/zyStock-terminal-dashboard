@@ -440,7 +440,7 @@ void main() {
       expect(y, [...y]..sort());
     });
 
-    testWidgets('klik B memberi B dan saham naik ke atas; chip B 1',
+    testWidgets('klik B memberi B; urutan tetap abjad (WL10); chip B 1',
         (tester) async {
       await _bukaDetail(tester);
       await tester.tap(_semantik('Beri penanda broker UNVR'));
@@ -449,7 +449,7 @@ void main() {
       expect(find.text('Broker 1/10'), findsOneWidget);
       final unvr = tester.getTopLeft(find.text('UNVR').first).dy;
       final aali = tester.getTopLeft(find.text('AALI').first).dy;
-      expect(unvr, lessThan(aali));
+      expect(aali, lessThan(unvr));
     });
 
     testWidgets('B ke-11 ditolak dengan pesan batas 10', (tester) async {

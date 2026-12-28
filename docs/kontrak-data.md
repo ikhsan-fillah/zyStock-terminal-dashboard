@@ -32,9 +32,14 @@ Hanya 44 saham universe, saham watchlist aktif, dan 11 simbol makro yang diperba
 
 ## 2. `watchlist`
 
-Policy: pemilik saja (`user_id = auth.uid()`). Kolom: `id, user_id, ticker, is_active, note, created_at`.
+Policy: pemilik saja (`user_id = auth.uid()`). Kolom: `id, user_id, ticker, is_active, note, created_at, broker_collect, pilihan`.
+
+- `broker_collect` (boolean, sejak 22 Nov 2026): data broker saham ini dikumpulkan; paling banyak 10 per pengguna.
+- `pilihan` (boolean, bawaan `false`): saham pilihan pengguna (Watchlist). Tidak memengaruhi cron mana pun.
+  SQL: `zyStock-machine-learning/sql/028_watchlist_pilihan.sql`, diterapkan Ikhsan 27 Des 2026 (menurut catatan paket; tidak diperiksa ulang dari app). SQL yang sama menambah pemicu `watchlist_batas_broker` (kode `23514`).
+- Tiga daftar di app: Semua saham = `is_active`; Watchlist = `is_active` dan `pilihan`; Broker = `is_active` dan `broker_collect`.
 Saham aktif di sini otomatis di-ingest harian dan diberi prediksi **kalau riwayat harganya cukup** (lihat batasan di bawah).
-Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
+Jumlah per 27 Des 2026: Semua saham 154, Watchlist 39, Broker 7.
 
 Batasan penting: saham baru hanya di-ingest 1 bulan per hari. Sebelum prediksi muncul, riwayat harus diisi (kira-kira 2 tahun lebih
 aman) lewat mode `ingest` pada `market-ml` (`range: "5y"`). Aplikasi harus menangani keadaan "belum ada prediksi" untuk saham baru.
