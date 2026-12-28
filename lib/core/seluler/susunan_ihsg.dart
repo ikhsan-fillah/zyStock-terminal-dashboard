@@ -17,8 +17,8 @@ enum KartuTabIhsg {
   /// Hero IHSG, chart, dan rentang. Terkunci.
   ihsg('ihsg', 'IHSG', 'Hero, chart, rentang', terkunci: true),
 
-  /// Saham watchlist yang berdata broker.
-  watchlist('watchlist', 'Watchlist saya', 'Saham berdata broker'),
+  /// WL15. Saham berbintang.
+  watchlist('watchlist', 'Watchlist saya', 'Saham pilihan'),
 
   /// Peta panas.
   petaPanas('peta_panas', 'Peta panas', 'Naik dan turun terbesar'),

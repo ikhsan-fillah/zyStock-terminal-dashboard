@@ -121,7 +121,7 @@ class _LembarCariState extends ConsumerState<LembarCari> {
       if (cari.isEmpty) ...[
         () => const _Judul('Watchlist saya'),
         () => _ChipWatchlist(
-          kode: ref.watch(kodeWatchlistBrokerProvider).value ?? const [],
+          kode: ref.watch(kodeWatchlistSayaProvider).value ?? const [],
           onPilih: _pilih,
         ),
         () => const _Judul('Terakhir dibuka'),
@@ -283,7 +283,7 @@ class _Catatan extends StatelessWidget {
   );
 }
 
-/// Chip saham Watchlist saya (hanya yang berdata broker, UX1a).
+/// Chip saham Watchlist saya (saham berbintang, WL15).
 class _ChipWatchlist extends StatelessWidget {
   const _ChipWatchlist({required this.kode, required this.onPilih});
 

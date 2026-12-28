@@ -10,7 +10,7 @@ import '../../core/seluler/peta_panas.dart';
 import '../../core/status/freshness_status.dart';
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider, statusOrbit;
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
-import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
+import 'data_tab_ihsg.dart' show kodeWatchlistSayaProvider;
 
 /// Isi Peta panas yang sudah siap dipakai widget.
 typedef DataPetaPanas = ({
@@ -23,7 +23,7 @@ typedef DataPetaPanas = ({
 /// belum terbaca dianggap kosong dulu (bingkai muncul setelah terbaca).
 final dataPetaPanasProvider = Provider<AsyncValue<DataPetaPanas>>((ref) {
   final orbit = ref.watch(orbitSnapshotProvider);
-  final saya = ref.watch(kodeWatchlistBrokerProvider).value ?? const <String>[];
+  final saya = ref.watch(kodeWatchlistSayaProvider).value ?? const <String>[];
   final acuan = ref.watch(tanggalAcuanProvider);
   return orbit.whenData(
     (d) => (

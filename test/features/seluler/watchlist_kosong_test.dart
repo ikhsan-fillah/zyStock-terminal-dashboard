@@ -1,4 +1,4 @@
-// Keadaan pertama kali (artboard 2): belum ada saham berdata broker. Diuji di
+// Keadaan pertama kali (artboard 2): belum ada saham berbintang. Diuji di
 // app lengkap supaya tombolnya benar-benar berpindah halaman.
 import 'dart:async';
 
@@ -20,7 +20,7 @@ import 'package:zystock/features/seluler/panel_peta_panas_ihsg.dart';
 
 import 'pasang_seluler.dart';
 
-const _judul = 'Belum ada saham berdata broker';
+const _judul = 'Watchlist masih kosong';
 
 /// Pemeriksaan satu bar (dipakai lembar Cari) ditahan sampai [tahan] selesai.
 class _HargaLambat implements HargaRepository {
@@ -37,8 +37,8 @@ class _HargaLambat implements HargaRepository {
   Future<FreshnessRow?> kesegaran(String ticker) => _asli.kesegaran(ticker);
 }
 
-/// Watchlist contoh bawaan tidak mengisi `broker_collect`, jadi bagian
-/// "Watchlist saya" kosong walau watchlist-nya sendiri berisi.
+/// WL15. Watchlist contoh bawaan tidak membintangi saham apa pun, jadi bagian
+/// "Watchlist saya" kosong walau daftar sahamnya berisi.
 Future<void> _pasang(
   WidgetTester tester, {
   Size ukuran = const Size(360, 2400),
@@ -74,7 +74,7 @@ void main() {
 
     expect(find.text(_judul), findsOneWidget);
     expect(
-      find.textContaining('bertanda B di watchlist terminal desktop'),
+      find.textContaining('dengan bintang di app desktop'),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Buka Cari'), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
     semantik.dispose();
   });
 
-  testWidgets('tidak tampil bila sudah ada saham berdata broker', (
+  testWidgets('tidak tampil bila sudah ada saham berbintang', (
     tester,
   ) async {
     await pasangSeluler(tester, ukuran: const Size(360, 2400));
@@ -99,7 +99,7 @@ void main() {
     // Kontrol positif: bagiannya memang tampil dan berisi.
     expect(find.text('Watchlist saya'), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'^[1-9]\d* saham berdata broker$')),
+      find.textContaining(RegExp(r'^[1-9]\d* saham pilihan$')),
       findsOneWidget,
     );
     expect(find.text(_judul), findsNothing);

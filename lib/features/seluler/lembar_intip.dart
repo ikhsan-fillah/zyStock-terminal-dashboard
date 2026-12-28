@@ -209,7 +209,7 @@ class IsiIntip extends ConsumerWidget {
     final k = ref.watch(kartuSahamProvider(kode));
     final stoch = ref.watch(stochSahamProvider(kode));
     final saya =
-        ref.watch(kodeWatchlistBrokerProvider).value?.contains(kode) ?? false;
+        ref.watch(kodeWatchlistSayaProvider).value?.contains(kode) ?? false;
 
     final kosong = !k.memuat && k.status == FreshnessStatus.kosong;
     final mati = !k.memuat && k.status == FreshnessStatus.dimatikan;

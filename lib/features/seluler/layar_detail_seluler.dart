@@ -51,7 +51,7 @@ import 'judul_menyusut_hp.dart';
 import '../../core/seluler/analisa_otomatis.dart' show baruDariLaptop;
 import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
-import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
+import 'data_tab_ihsg.dart' show kodeWatchlistSayaProvider;
 import 'data_teknikal_hp.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
@@ -396,7 +396,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
         ref.watch(infoBrokerProvider(kode)).value?.keadaan ==
             KeadaanBroker.bukanWatchlist;
 
-    final daftarWl = ref.watch(kodeWatchlistBrokerProvider).value ?? const [];
+    final daftarWl = ref.watch(kodeWatchlistSayaProvider).value ?? const [];
     final posisi = isIndeks(kode) ? null : posisiWatchlist(daftarWl, kode);
     void geser({required bool berikut}) {
       final k = tetanggaWatchlist(daftarWl, kode, berikut: berikut);

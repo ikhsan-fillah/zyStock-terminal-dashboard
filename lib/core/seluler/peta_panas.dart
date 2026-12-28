@@ -29,7 +29,7 @@ class KotakPeta {
   /// Termasuk Watchlist saya (bingkai lavender).
   final bool watchlistSaya;
 
-  /// Saham B (watchlist ber-broker).
+  /// Saham B (daftar Broker).
   final bool adaB;
 
   /// Persen dibulatkan seperti yang ditulis di kotak; null bila tidak ada.
@@ -110,7 +110,7 @@ enum FilterPeta {
   /// Semua saham di snapshot.
   semua('Semua', true),
 
-  /// Watchlist saya (ber-broker, PUTUSAN D11-1).
+  /// Watchlist saya (saham berbintang, WL15).
   watchlist('Watchlist saya', true),
 
   /// Saham B.

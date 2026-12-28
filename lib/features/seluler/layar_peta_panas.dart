@@ -373,7 +373,7 @@ class _Kosong extends StatelessWidget {
         ? 'Tidak ada kode yang diawali "${cari.trim().toUpperCase()}" pada '
               'saringan ini.'
         : filter == FilterPeta.watchlist
-        ? 'Belum ada saham berdata broker di Watchlist saya.'
+        ? 'Watchlist saya masih kosong.'
         : 'Tidak ada saham pada saringan ini.',
     judul: 'Tidak ada saham',
   );
