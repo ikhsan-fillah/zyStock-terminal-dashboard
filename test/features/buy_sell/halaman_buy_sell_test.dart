@@ -9,6 +9,7 @@ import 'package:zystock/bersama/jam.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/buy_sell/indikator_buy_sell.dart' show CekCalon;
 import 'package:zystock/core/buy_sell/siang.dart';
+import 'package:zystock/core/buy_sell/tabel_peluang.dart' show SisiTitik;
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/features/detail/buy_sell/data_buy_sell.dart';
 import 'package:zystock/features/detail/buy_sell/kartu_sementara.dart';
@@ -24,6 +25,32 @@ import '../shell/fake_harga.dart';
 
 Future<String> _muat(String aset) async => File(aset).readAsStringSync();
 
+/// Belum pernah dihitung (CM13, CM30).
+class _Kosong extends CatatanMajuRepositoryContoh {
+  const _Kosong() : super();
+}
+
+/// Ringkasan dengan jumlah selesai tertentu (CM24, CM29).
+class _Ringkas extends CatatanMajuRepositoryContoh {
+  const _Ringkas(this.selesai) : super(_muat);
+
+  final int selesai;
+
+  @override
+  Future<List<RingkasCatatan>> ringkas() async => [
+    RingkasCatatan(
+      versi: 'bs-1',
+      jenis: JenisCatatan.titikBalik,
+      sisi: SisiTitik.buy,
+      tercatat: 400,
+      selesai: selesai,
+      dihentikan: 0,
+      target: selesai >= 30 ? 38 : null,
+      bandingTarget: selesai >= 30 ? 30 : null,
+    ),
+  ];
+}
+
 /// Tanpa `titik_siang` (CM32).
 class _TanpaTitik extends CatatanMajuRepositoryContoh {
   const _TanpaTitik() : super(_muat);
@@ -37,6 +64,8 @@ Future<void> _buka(
   double lebar = 1440,
   CatatanMajuRepositoryContoh? repo,
   List<TandaSiang> Function(String kode)? tanda,
+  DateTime? sekarang,
+  DateTime? refDate,
 }) async {
   t.view.physicalSize = Size(lebar, 1000);
   t.view.devicePixelRatio = 1;
@@ -62,9 +91,11 @@ Future<void> _buka(
         if (repo != null) catatanMajuRepositoryProvider.overrideWithValue(repo),
         // 29 Des 2026 13.50 WIB.
         sumberJamProvider.overrideWithValue(
-          () => DateTime.utc(2026, 12, 29, 6, 50),
+          () => sekarang ?? DateTime.utc(2026, 12, 29, 6, 50),
         ),
-        tanggalAcuanProvider.overrideWithValue(DateTime.utc(2026, 12, 28)),
+        tanggalAcuanProvider.overrideWithValue(
+          refDate ?? DateTime.utc(2026, 12, 28),
+        ),
         watchlistProvider.overrideWith(
           (ref) async => [
             for (final k in kode)
@@ -215,6 +246,63 @@ void main() {
     expect(_awalan('cm-baris-'), findsWidgets);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('CM37: hari sesudahnya tanpa harga = kosong', (t) async {
+    await _buka(t, sekarang: DateTime.utc(2026, 12, 30, 2));
+    expect(
+      find.textContaining('Harga hari ini belum ada'),
+      findsWidgets,
+    );
+    expect(find.textContaining('Gugur sementara', findRichText: true),
+        findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('CM37: harga berhenti = basi', (t) async {
+    await _buka(t, sekarang: DateTime.utc(2026, 12, 29, 8));
+    expect(find.textContaining('Harga berhenti di'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('CM37: sesudah ref_date maju bagian sementara hilang', (t) async {
+    await _buka(t, refDate: DateTime.utc(2026, 12, 29));
+    expect(find.text('Sementara hari ini'), findsNothing);
+    expect(find.text('Potensi'), findsWidgets);
+    expect(find.text('Potensi\ntadi malam'), findsNothing);
+    expect(_awalan('cm-baris-'), findsWidgets);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('CM13, CM30: belum pernah dihitung', (t) async {
+    await _buka(t, repo: const _Kosong());
+    // Watchlist diisi dari contoh, jadi hanya repo calon yang kosong.
+    expect(find.textContaining('Calon belum pernah dihitung'), findsOneWidget);
+    await _tekan(t, find.byKey(const Key('cm-sub-catatan')));
+    expect(find.textContaining('Belum ada catatan'), findsOneWidget);
+    // Empat baris ringkasan tetap tampil.
+    expect(_awalan('cm-ringkas-'), findsNWidgets(4));
+    expect(t.takeException(), isNull);
+  });
+
+  for (final (n, cukup, pengingat) in const [
+    (0, false, false),
+    (29, false, false),
+    (30, true, false),
+    (299, true, false),
+    (300, true, true),
+  ]) {
+    testWidgets('CM24, CM29: $n selesai', (t) async {
+      await _buka(t, repo: _Ringkas(n));
+      await _tekan(t, find.byKey(const Key('cm-sub-catatan')));
+      expect(find.text('38%'), cukup ? findsOneWidget : findsNothing);
+      expect(
+        find.textContaining('Sudah 300 catatan'),
+        pengingat ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('$n dari 300'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('CM11: tombol membuka Detail kode yang benar', (t) async {
     await _buka(t);
