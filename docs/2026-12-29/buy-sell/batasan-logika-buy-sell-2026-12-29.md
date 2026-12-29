@@ -136,6 +136,8 @@ Distribusi tidak ada. "Memotong ke atas" = hari ini %K > %D dan kemarin %K ≤ %
 
 `price_history` bisa sudah memuat bar hari ini yang belum selesai, misalnya saham yang baru ditambahkan pada jam bursa (kejadian BLTA 29 Des 2026). Bar bertanggal > `ref_date` selalu dibuang, lalu diganti bar dari `harga_siang` bila ada. Jangan pernah ada dua bar untuk tanggal yang sama.
 
+**SG4a. `^JKSE` di `harga_siang`** (SQL 035, sejak 29 Des 2026 16.15 WIB) adalah IHSG, bukan saham. Tidak ikut dihitung di jumlah saham, naik, turun, atau Saham bergerak. Ia ikut terhitung di `diminta`, `berhasil`, `hari_ini`, dan bisa muncul di `belum`, jadi kurangi satu bila menulis "N saham". IHSG belum ditampilkan siang di paket ini.
+
 **SG5. Bentuk bar hari ini**: buka, tinggi, rendah, harga sebagai tutup sementara, dan volume lembar. Ubah = `persen` dari server. `tutup_kemarin` null: Ubah "-".
 
 **SG6. Lima status (HS8, U)** untuk seluruh app, dari `harga_siang_putaran` hari ini. Satu tempat, satu hasil, dipakai semua halaman.
