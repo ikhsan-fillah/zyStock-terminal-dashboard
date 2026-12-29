@@ -140,7 +140,7 @@ void main() {
       expect(find.byKey(const ValueKey('orbit-penutupan')), findsOneWidget);
       expect(find.textContaining('20 Nov 2026'), findsWidgets);
       expect(find.text('100 / 100'), findsOneWidget);
-      expect(find.text('Legenda'), findsOneWidget);
+      expect(find.text('Cara membaca'), findsOneWidget);
       expect(find.text('Kondisi pasar'), findsOneWidget);
       expect(find.byType(OrbitView), findsOneWidget);
       expect(find.byKey(const ValueKey('orbit-belum-ada-data')), findsNothing);
@@ -156,7 +156,7 @@ void main() {
         find.textContaining('3 saham belum punya data teknikal'),
         findsOneWidget,
       );
-      expect(find.text('dari 97 saham'), findsOneWidget);
+      expect(find.text('97 saham'), findsOneWidget);
     });
 
     testWidgets('saham universe di luar data harian: catatan jumlahnya', (
@@ -304,7 +304,7 @@ void main() {
 
     testWidgets('kartu IHSG tanpa saham terpilih', (t) async {
       await _buka(t, () async => dataOrbitUji(), acuan: acuan);
-      expect(find.text('Buka chart IHSG lengkap →'), findsOneWidget);
+      expect(find.text('Buka halaman IHSG'), findsOneWidget);
       expect(find.text('Support terdekat (pivot)'), findsOneWidget);
     });
 
