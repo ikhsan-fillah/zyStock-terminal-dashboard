@@ -16,7 +16,11 @@ class BarisChartDetail {
     this.akhir = const SizedBox.shrink(),
     this.teksNilai = '',
     this.lebarTambahan = 0,
+    this.barisTanda,
   });
+
+  /// LB3. Baris di bawah toolbar; null = tidak ada.
+  final Widget? barisTanda;
 
   /// Tombol di ujung kiri toolbar (buka-tutup panel saham).
   final Widget awal;

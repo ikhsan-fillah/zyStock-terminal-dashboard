@@ -11,6 +11,7 @@ import 'data/repositories/providers.dart';
 import 'data/repositories/providers_chat_hp.dart';
 import 'data/repositories/providers_laptop.dart';
 import 'data/watchlist/daftar_tersimpan.dart';
+import 'features/detail/buy_sell/data_buy_sell.dart';
 import 'features/watchlist/data_universe.dart';
 import 'features/chat/pilihan_model.dart';
 import 'features/chat/tampilan/keadaan_tampilan_chat.dart';
@@ -49,6 +50,14 @@ Future<void> main() => jalankanZyStock(
       filterUniverseAwalProvider.overrideWithValue(bacaDaftarSaham(preferensi)),
       simpanFilterUniverseProvider.overrideWithValue(
         (f) => simpanDaftarSaham(preferensi, f),
+      ),
+      // IN1: pilihan tanda BUY SELL.
+      pilihanTandaAwalProvider.overrideWithValue(
+        PilihanTanda.values.asNameMap()[preferensi?.getString('tanda_bs')] ??
+            PilihanTanda.titikBalik,
+      ),
+      simpanPilihanTandaProvider.overrideWithValue(
+        (p) => preferensi?.setString('tanda_bs', p.name),
       ),
       modelChatAwalProvider.overrideWithValue(bacaModelChat(preferensi)),
       simpanModelChatProvider.overrideWithValue(

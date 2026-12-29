@@ -25,6 +25,7 @@ import '../watchlist/data_watchlist.dart';
 import 'chart/baris_detail.dart';
 import 'chart/chart_harga.dart';
 import 'chart/data_chart_siang.dart';
+import 'chart/scene_chart.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
 
@@ -50,6 +51,8 @@ class PanelChart extends ConsumerWidget {
     this.tagHarga,
     this.denganJenuh = false,
     this.denganSiang = false,
+    this.barisTanda,
+    this.lapisan,
     super.key,
   });
 
@@ -58,6 +61,12 @@ class PanelChart extends ConsumerWidget {
 
   /// JB14. Garis support dan penanda jenuh bawah di chart.
   final bool denganJenuh;
+
+  /// LB3. Baris di bawah toolbar.
+  final Widget? barisTanda;
+
+  /// Widget di atas grafik.
+  final Widget Function(String kode, SceneChart scene)? lapisan;
 
   /// SG10. Bar hari ini dari harga siang.
   final bool denganSiang;
@@ -150,6 +159,7 @@ class PanelChart extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ToolbarDetailChart(awal: tombolAwal, akhir: tombolAkhir),
+                ?barisTanda,
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 10, 4),
                   child: info,
@@ -171,6 +181,7 @@ class PanelChart extends ConsumerWidget {
               denganMacd: denganMacd,
               denganJenuh: denganJenuh,
               denganSiang: denganSiang,
+              lapisan: lapisan == null ? null : (s) => lapisan!(kode, s),
               simpanTampilan: true, // DD40
               detail: BarisChartDetail(
                 awal: tombolAwal,
@@ -182,6 +193,7 @@ class PanelChart extends ConsumerWidget {
                         ? ''
                         : JudulHarga.teksNilai(kode, daftarBar)),
                 lebarTambahan: tag == null ? 0 : 120,
+                barisTanda: barisTanda,
               ),
             ),
     );

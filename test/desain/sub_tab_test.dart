@@ -80,7 +80,7 @@ Finder _panel(String judul) =>
 /// Sama dengan kanvas dikurangi baris "Tanda" milik paket BUY SELL (DD60).
 void _sama(WidgetTester tester, Finder f, Rect kanvas, String alasan) {
   final r = tester.getRect(f);
-  final acuan = kanvas.translate(0, -tinggiBarisTanda);
+  final acuan = kanvas;
   expect(r.left, closeTo(acuan.left, 1), reason: '$alasan x');
   expect(r.top, closeTo(acuan.top, 1), reason: '$alasan y');
   expect(r.width, closeTo(acuan.width, 1), reason: '$alasan lebar');

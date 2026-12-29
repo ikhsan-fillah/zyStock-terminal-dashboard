@@ -163,7 +163,7 @@ void _periksaBaris1(WidgetTester tester, String artboard) {
     expect(r.width, closeTo(p.kotak.width, 1), reason: '${p.panel} lebar');
     expect(
       r.height,
-      closeTo(p.kotak.height - tinggiBarisTanda, 1),
+      closeTo(p.kotak.height, 1),
       reason: '${p.panel} tinggi',
     );
     diperiksa++;

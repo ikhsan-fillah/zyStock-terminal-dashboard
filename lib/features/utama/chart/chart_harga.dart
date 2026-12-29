@@ -56,6 +56,7 @@ class ChartHarga extends ConsumerWidget {
     this.denganMacd = true,
     this.denganJenuh = false,
     this.denganSiang = false,
+    this.lapisan,
     this.simpanTampilan = false,
     this.ringkas = false,
     this.detail,
@@ -70,6 +71,9 @@ class ChartHarga extends ConsumerWidget {
 
   /// JB14. Garis support dan penanda jenuh bawah. Hanya chart Detail.
   final bool denganJenuh;
+
+  /// Widget di atas grafik menurut jendela yang tampil (tanda BUY SELL).
+  final Widget Function(SceneChart)? lapisan;
 
   /// SG10. Bar hari ini dari harga siang. Hanya chart Detail.
   final bool denganSiang;
@@ -144,6 +148,7 @@ class ChartHarga extends ConsumerWidget {
             )
           : IsiChart(
               detail: detail,
+              lapisan: lapisan,
               key: ValueKey(kode),
               ringkas: ringkas,
               data: data,
@@ -180,6 +185,7 @@ class ChartHarga extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ToolbarDetailChart(awal: d.awal, akhir: d.akhir),
+        ?d.barisTanda,
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 10, 4),
           child: d.info,
@@ -309,6 +315,7 @@ class IsiChart extends StatefulWidget {
     this.pengaturanZoom = zoomDetail,
     this.denganSrFibo = true,
     this.denganMacd = true,
+    this.lapisan,
     this.onLevelTampil,
     this.jenuh,
     this.awal,
@@ -325,6 +332,9 @@ class IsiChart extends StatefulWidget {
   final BarisChartDetail? detail;
 
   /// JB14. Garis dan penanda jenuh bawah; null = tidak ditampilkan.
+  /// Widget di atas grafik.
+  final Widget Function(SceneChart)? lapisan;
+
   final JenuhChart? jenuh;
 
   /// CH8: dipanggil setelah frame dengan level S/R jendela yang tampil, hanya
@@ -532,9 +542,10 @@ class _IsiChartState extends State<IsiChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (detail != null)
-          _toolbarDetail(detail)
-        else if (!widget.ringkas) ...[
+        if (detail != null) ...[
+          _toolbarDetail(detail),
+          ?detail.barisTanda,
+        ] else if (!widget.ringkas) ...[
           _Toolbar(
             rentang: _rentang,
             konfig: _konfig,
@@ -618,6 +629,7 @@ class _IsiChartState extends State<IsiChart> {
                         masuk: masuk,
                       ),
                     ),
+                    lapisan: widget.lapisan?.call(scene),
                     scene: scene,
                     indeks: _indeks,
                     posisi: _posisi,
@@ -1086,7 +1098,11 @@ class _AreaGambar extends StatelessWidget {
     required this.onKeluar,
     required this.zoom,
     required this.onZoom,
+    this.lapisan,
   });
+
+  /// Di atas crosshair; kursor di atas tandanya menyembunyikan crosshair.
+  final Widget? lapisan;
 
   final bool zoom;
   final ValueChanged<bool> onZoom;
@@ -1136,12 +1152,10 @@ class _AreaGambar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ukuran = scene.ukuran;
-    return Semantics(
-      container: true,
-      label: _ringkasan,
-      excludeSemantics: true,
-      // Scroll di atas chart = zoom (naik: masuk, turun: keluar).
-      child: Listener(
+    final gambar = _gambar(ukuran);
+    final atas = lapisan;
+    // Scroll di atas chart = zoom (naik: masuk, turun: keluar).
+    return Listener(
         onPointerSignal: !zoom
             ? null
             : (e) {
@@ -1152,7 +1166,22 @@ class _AreaGambar extends StatelessWidget {
                   );
                 }
               },
-        child: MouseRegion(
+      child: atas == null
+          ? gambar
+          : SizedBox(
+              width: ukuran.width,
+              height: ukuran.height,
+              child: Stack(children: [gambar, Positioned.fill(child: atas)]),
+            ),
+    );
+  }
+
+  Widget _gambar(Size ukuran) {
+    return Semantics(
+      container: true,
+      label: _ringkasan,
+      excludeSemantics: true,
+      child: MouseRegion(
           key: const ValueKey('area-gambar-chart'),
           cursor: SystemMouseCursors.precise,
           onHover: onHover,
@@ -1193,7 +1222,6 @@ class _AreaGambar extends StatelessWidget {
             ),
           ),
         ),
-      ),
     );
   }
 }

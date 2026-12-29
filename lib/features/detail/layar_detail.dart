@@ -10,6 +10,8 @@ import '../../ui/komponen/zy_empty_state.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../utama/panel_chart.dart';
 import '../watchlist/data_universe.dart';
+import 'buy_sell/baris_tanda.dart';
+import 'buy_sell/lapisan_tanda.dart';
 import 'panel_watchlist_detail.dart';
 import 'jenuh_bawah/tag_jenuh_harga.dart';
 import 'panel_kanan_detail.dart';
@@ -17,14 +19,10 @@ import 'pemilih_keadaan_broker.dart';
 import 'tab_detail.dart';
 import 'tombol_chart.dart';
 
-/// Tinggi baris "Tanda" milik paket BUY SELL, yang belum ada (DD60). Paket itu
-/// menambah barisnya dan mengembalikan tinggi baris 1 ke 592.
-const double tinggiBarisTanda = 33;
-
 /// Ukuran tata letak Detail (kanvas 06), dalam piksel logis.
 abstract final class UkuranDetail {
   /// DD60, DD61. Tinggi baris 1: panel saham | chart | panel kanan.
-  static const double tinggiBaris1 = 592 - tinggiBarisTanda;
+  static const double tinggiBaris1 = 592;
 
   /// DD61. Tambahan tinggi baris 1 saat chart diperbesar.
   static const double tambahPerbesar = 190;
@@ -104,6 +102,9 @@ class LayarDetail extends ConsumerWidget {
                     denganZoom: true,
                     denganJenuh: true, // JB14
                     denganSiang: true, // SG10
+                    barisTanda: const BarisTanda(), // LB3
+                    lapisan: (kode, scene) =>
+                        LapisanTanda(kode: kode, scene: scene),
                     tagHarga: tagJenuhHarga, // JB15
                     // Panel saham terbuka tidak mengecilkan candle: plot
                     // menyempit, jadi hari yang terlihat berkurang (4d).
