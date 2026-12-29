@@ -33,10 +33,9 @@ class MintaSubTabSwingNotifier
 
 /// Permintaan sub tab Analisa swing.
 final mintaSubTabSwingProvider =
-    NotifierProvider<
-      MintaSubTabSwingNotifier,
-      ({SubTabSwing tab, int nomor})?
-    >(MintaSubTabSwingNotifier.new);
+    NotifierProvider<MintaSubTabSwingNotifier, ({SubTabSwing tab, int nomor})?>(
+      MintaSubTabSwingNotifier.new,
+    );
 
 /// DD74. Bilah sub tab "Analisa | Jurnal dan evaluasi" 38 px. Di kanannya
 /// keterangan (sub tab Analisa) atau pilihan sumber data dan tag HANYA BACA

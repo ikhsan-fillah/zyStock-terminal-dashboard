@@ -656,7 +656,7 @@ void main() {
   });
 
   group('mode live jujur', () {
-    testWidgets('semua "belum ada": donat "-", tanpa riwayat, tanpa simulasi', (
+    testWidgets('semua "belum ada": susunan 07c, tanpa simulasi', (
       tester,
     ) async {
       await _pasang(tester, live: true);
@@ -665,7 +665,11 @@ void main() {
         find.textContaining('Belum pernah ada analisa swing untuk BBCA'),
         findsOneWidget,
       );
-      expect(find.text('Belum ada riwayat'), findsOneWidget);
+      // DD80: susunan 07c. Data diperiksa di tengah, kolom kanan berisi
+      // permintaan dan langkahnya.
+      expect(find.text('Pemeriksaan data'), findsOneWidget);
+      expect(find.text('Yang terjadi saat tombol ditekan'), findsOneWidget);
+      expect(find.text('Permintaan hari ini'), findsOneWidget);
       expect(find.textContaining('Simulasikan hasil masuk'), findsNothing);
       // Hanya tombol di kartu; panel analisa tidak punya judul keputusan.
       expect(

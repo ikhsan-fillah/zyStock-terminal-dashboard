@@ -23,6 +23,7 @@ import '../orbit/penanda_orbit.dart';
 import '../utama/data_utama.dart';
 import 'analisa_b/analisa_b_notifier.dart';
 import 'analisa_b/keadaan_analisa_b.dart';
+import 'analisa_b/kesiapan_laptop.dart';
 import 'analisa_b/tampilan_analisa_b.dart';
 import 'chart_swing.dart';
 import 'data_swing.dart';
@@ -89,14 +90,19 @@ class PanelAnalisa extends ConsumerWidget {
           tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
         ),
       ),
-      data: (a) =>
-          a == null ? _BelumAda(nama: nama) : HasilAnalisa(analisa: a),
+      // DD80: belum ada analisa memakai susunan 07c.
+      data: (a) => a == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KesiapanLaptop(kode: kode),
+                _BelumAda(nama: nama),
+              ],
+            )
+          : HasilAnalisa(analisa: a),
     );
 
-    List<Widget> isiBiasa() => [
-      KartuTempelSwing(kode: kode),
-      isiAnalisa(),
-    ];
+    List<Widget> isiBiasa() => [KartuTempelSwing(kode: kode), isiAnalisa()];
 
     // Tampilan keadaan menggantikan pemeriksaan data, tempat hasil "Salin
     // permintaan" biasanya muncul. Tombolnya tetap ada di header, jadi kalimat

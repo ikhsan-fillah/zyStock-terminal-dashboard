@@ -30,14 +30,14 @@ void main() {
     expect(find.text('SAMPEL KECIL'), findsOneWidget);
     for (final judul in [
       'Analisa',
-      'BERJALAN',
-      'TP1 TERCAPAI',
-      'TP2',
-      'KENA SL',
-      'TERLEWAT',
-      'LAINNYA',
-      'WIN RATE',
-      'R RATA-RATA',
+      'Berjalan',
+      'TP1 tercapai',
+      'TP2 tercapai',
+      'Kena SL',
+      'Terlewat',
+      'Lainnya',
+      'Win rate',
+      'R rata-rata',
     ]) {
       expect(find.text(judul), findsWidgets, reason: judul);
     }

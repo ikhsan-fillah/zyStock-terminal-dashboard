@@ -67,10 +67,10 @@ void main() {
 
   testWidgets('judul kolom mengurutkan', (tester) async {
     await pasangJurnal(tester);
-    await _klik(tester, find.text('KODE'));
-    expect(find.text('KODE ▲'), findsOneWidget);
-    await _klik(tester, find.text('KODE ▲'));
-    expect(find.text('KODE ▼'), findsOneWidget);
+    await _klik(tester, find.text('Kode').last);
+    expect(find.text('Kode ▲'), findsOneWidget);
+    await _klik(tester, find.text('Kode ▲'));
+    expect(find.text('Kode ▼'), findsOneWidget);
   });
 
   testWidgets('klik baris memilih saham dan membuka sub tab Analisa', (

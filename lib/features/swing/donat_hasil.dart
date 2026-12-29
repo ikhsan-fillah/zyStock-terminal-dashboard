@@ -175,8 +175,7 @@ class LegendaDonat extends StatelessWidget {
                 Text(
                   ada ? formatInt(ringkasan.cacah(h)) : teksKosong,
                   style: ZyText.isiTabelAngka.copyWith(
-                    color:
-                        h == HasilSwing.cutLoss && ringkasan.cacah(h) > 0
+                    color: h == HasilSwing.cutLoss && ringkasan.cacah(h) > 0
                         ? ZyColors.tagNegFg
                         : ZyColors.text,
                   ),

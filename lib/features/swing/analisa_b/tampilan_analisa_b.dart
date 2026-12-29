@@ -251,7 +251,7 @@ class TampilanBerjalanB extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _JudulBagian('WAKTU BERJALAN'),
+          const _JudulBagian('Waktu berjalan'),
           const SizedBox(height: 6),
           Text(
             teksJamAnalisa(keadaan.detik),
@@ -437,7 +437,13 @@ class TampilanSelesaiB extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Kotak(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: ZyColors.suksesLatar,
+              border: Border.all(color: ZyColors.suksesGaris),
+              borderRadius: BorderRadius.circular(3),
+            ),
             child: Wrap(
               spacing: 10,
               runSpacing: 6,
@@ -457,7 +463,7 @@ class TampilanSelesaiB extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const _JudulBagian('ANALISA LAMA DAN BARU'),
+          const _JudulBagian('Analisa lama dan baru'),
           const SizedBox(height: 6),
           _TabelBanding(lama: lama, baru: baru),
           if (lama == null) ...[
@@ -470,23 +476,41 @@ class TampilanSelesaiB extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 10),
-          const _JudulBagian('PEMERIKSAAN SEBELUM DISIMPAN'),
+          const _JudulBagian('Pemeriksaan sebelum disimpan'),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final b in butir) Text('✓ $b', style: ZyText.isiTabelRapat),
+              for (final b in butir)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: ZyColors.line),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                  child: Text('✓ $b', style: ZyText.isiTabelRapat),
+                ),
             ],
           ),
           const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ZyButton(
-              label: 'Lihat analisa baru',
-              varian: ZyButtonVarian.utama,
-              onPressed: () => ref.read(analisaBProvider.notifier).tutup(),
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ZyButton(
+                label: 'Lihat analisa baru',
+                varian: ZyButtonVarian.utama,
+                onPressed: () => ref.read(analisaBProvider.notifier).tutup(),
+              ),
+              ZyButton(
+                label: 'Tutup',
+                onPressed: () => ref.read(analisaBProvider.notifier).tutup(),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           const Text('Skenario, bukan saran investasi.', style: ZyText.catatan),
@@ -673,8 +697,8 @@ class TampilanGagalB extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: ZyColors.bg0,
-          border: Border.all(color: ZyColors.tagNegBg),
+          color: ZyColors.batalBg,
+          border: Border.all(color: ZyColors.batalGaris),
           borderRadius: BorderRadius.circular(4),
         ),
         child: Column(
@@ -859,17 +883,8 @@ class _JudulBagian extends StatelessWidget {
   final String teks;
 
   @override
-  Widget build(BuildContext context) => Text(
-    teks,
-    style: const TextStyle(
-      fontFamily: ZyText.sans,
-      fontFamilyFallback: ZyText.cadangan,
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.6,
-      color: ZyColors.mute,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      Text(teks, style: ZyText.catatan.copyWith(fontWeight: FontWeight.w600));
 }
 
 class _BarisKv extends StatelessWidget {

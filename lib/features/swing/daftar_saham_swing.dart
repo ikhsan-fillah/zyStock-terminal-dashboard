@@ -17,6 +17,9 @@ import '../shell/perintah_service.dart';
 import '../shell/rute.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
+import 'analisa_b/analisa_b_notifier.dart';
+import 'analisa_b/format_analisa_b.dart';
+import 'analisa_b/keadaan_analisa_b.dart';
 import 'analisa_b/tampilan_analisa_naik.dart';
 import 'data_swing.dart';
 import 'format_swing.dart';
@@ -183,7 +186,10 @@ class _DaftarSahamSwingState extends ConsumerState<DaftarSahamSwing> {
                     runSpacing: 6,
                     children: [
                       for (final k in belum)
-                        SizedBox(width: lebar, child: _KotakKode(kode: k)),
+                        SizedBox(
+                          width: lebar,
+                          child: _KotakKode(kode: k),
+                        ),
                     ],
                   );
                 },
@@ -306,12 +312,29 @@ class _BarisSaham extends ConsumerWidget {
       tag = const ZyTag(ZyTagVarian.kosong, label: 'BELUM');
       ringkasUmur = 'belum pernah dianalisa';
     }
+    // DD81: analisa laptop yang sedang berjalan atau gagal tampil di baris.
+    final keadaan = ref.watch(analisaBProvider);
+    final laptop = switch (keadaan) {
+      AnalisaBBerjalan(:final ticker, :final detik) when ticker == kode => (
+        'Claude menganalisa · ${teksJamAnalisa(detik)}',
+        const ZyTag(ZyTagVarian.ml, label: 'BERJALAN'),
+        'analisa sedang berjalan',
+      ),
+      AnalisaBGagal(:final ticker, mungkinTersimpan: false)
+          when ticker == kode =>
+        (
+          'percobaan gagal',
+          const ZyTag(ZyTagVarian.gagal, label: 'GAGAL'),
+          'percobaan analisa gagal',
+        ),
+      _ => null,
+    };
     return ZyFocusable(
       selected: terpilih,
       radius: 3,
       semanticLabel:
           'Saham $kode${terpilih ? ', terpilih' : ''}, umur analisa '
-          '$ringkasUmur',
+          '${laptop?.$3 ?? ringkasUmur}',
       onTap: () => ref.read(sahamTerpilihProvider.notifier).pilih(kode),
       builder: (context, hover, fokus) => Container(
         height: 40,
@@ -320,9 +343,7 @@ class _BarisSaham extends ConsumerWidget {
           color: terpilih
               ? ZyColors.rowSel
               : (hover ? ZyColors.bg1 : Colors.transparent),
-          border: const Border(
-            bottom: BorderSide(color: ZyColors.rowLine),
-          ),
+          border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
         ),
         child: Row(
           children: [
@@ -341,14 +362,14 @@ class _BarisSaham extends ConsumerWidget {
               // Dua baris: tag panjang (mis. "BATAL · KENA SL") mempersempit
               // kolom ini; teksnya turun baris, tidak terpotong.
               child: Text(
-                sub,
+                laptop?.$1 ?? sub,
                 maxLines: 2,
                 overflow: TextOverflow.clip,
                 style: ZyText.isiTabelRapat.copyWith(color: ZyColors.dim),
               ),
             ),
             const SizedBox(width: 8),
-            tag,
+            laptop?.$2 ?? tag,
           ],
         ),
       ),

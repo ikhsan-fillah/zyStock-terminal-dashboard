@@ -29,8 +29,14 @@ import 'data_jurnal.dart';
 import 'ekspor_jurnal.dart';
 import 'format_jurnal.dart';
 
-/// Tinggi isi panel riwayat (saringan, judul kolom, dan baris yang digulir).
+/// Tinggi isi panel riwayat terbesar (saringan, judul kolom, dan baris yang
+/// digulir).
 const double tinggiIsiRiwayat = 460;
+
+/// DD83. Tinggi isi mengikuti jumlah baris, antara 265 (kanvas, 4 baris) dan
+/// [tinggiIsiRiwayat].
+double _tinggiIsi(int baris) =>
+    (100 + baris * 33.0).clamp(265, tinggiIsiRiwayat).toDouble();
 
 // Lebar kolom: tanggal, kode, arah, keyakinan, zona, SL, TP1, TP2, status,
 // tanggal status, hari. Kolom R mengisi sisanya.
@@ -77,11 +83,10 @@ class PanelRiwayatJurnal extends ConsumerWidget {
       aksi: TagPanelJurnal(status: data.status, contoh: data.contoh),
       padding: EdgeInsets.zero,
       child: SizedBox(
-        height: tinggiIsiRiwayat,
+        height: _tinggiIsi(data.baris.length),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _Saringan(),
             _BarisEkspor(
               key: ValueKey('ekspor-${data.contoh}'),
               baris: tampil,
@@ -107,7 +112,7 @@ class PanelRiwayatJurnal extends ConsumerWidget {
                   : RuangGulirTetap(
                       child: ListView.builder(
                         itemCount: tampil.length,
-                        itemExtent: 30,
+                        itemExtent: 33,
                         itemBuilder: (context, i) => _Baris(
                           baris: tampil[i],
                           lihat: _lihat(tampil[i]),
@@ -178,70 +183,63 @@ class _SaringanState extends ConsumerState<_Saringan> {
       ],
     );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: ZyColors.line)),
-      ),
-      child: Wrap(
-        spacing: 14,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          kelompok(
-            'Arah',
-            ZyToggleGroup<ArahSwing?>(
-              key: const ValueKey('saring-arah'),
-              kecil: true,
-              items: [
-                const ZyToggleItem(null, 'Semua'),
-                for (final a in ArahSwing.values)
-                  ZyToggleItem(a, teksArahPendek(a)),
-              ],
-              value: saring.arah,
-              onChanged: (a) => pengatur.atur(saring.denganArah(a)),
-            ),
+    return Wrap(
+      spacing: 14,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        kelompok(
+          'Arah',
+          ZyToggleGroup<ArahSwing?>(
+            key: const ValueKey('saring-arah'),
+            kecil: true,
+            items: [
+              const ZyToggleItem(null, 'Semua'),
+              for (final a in ArahSwing.values)
+                ZyToggleItem(a, teksArahPendek(a)),
+            ],
+            value: saring.arah,
+            onChanged: (a) => pengatur.atur(saring.denganArah(a)),
           ),
-          kelompok(
-            'Status',
-            ZyToggleGroup<SaringStatus>(
-              key: const ValueKey('saring-status'),
-              kecil: true,
-              items: [
-                for (final s in SaringStatus.values) ZyToggleItem(s, s.label),
-              ],
-              value: saring.status,
-              onChanged: (s) => pengatur.atur(saring.denganStatus(s)),
-            ),
+        ),
+        kelompok(
+          'Status',
+          ZyToggleGroup<SaringStatus>(
+            key: const ValueKey('saring-status'),
+            kecil: true,
+            items: [
+              for (final s in SaringStatus.values) ZyToggleItem(s, s.label),
+            ],
+            value: saring.status,
+            onChanged: (s) => pengatur.atur(saring.denganStatus(s)),
           ),
-          kelompok(
-            'Umur',
-            ZyToggleGroup<int?>(
-              key: const ValueKey('saring-umur'),
-              kecil: true,
-              items: [
-                for (final u in pilihanUmurJurnal)
-                  ZyToggleItem(u, u == null ? 'Semua' : '≤ $u hari bursa'),
-              ],
-              value: saring.umurMaks,
-              onChanged: (u) => pengatur.atur(saring.denganUmur(u)),
-            ),
+        ),
+        kelompok(
+          'Umur',
+          ZyToggleGroup<int?>(
+            key: const ValueKey('saring-umur'),
+            kecil: true,
+            items: [
+              for (final u in pilihanUmurJurnal)
+                ZyToggleItem(u, u == null ? 'Semua' : '≤ $u hari bursa'),
+            ],
+            value: saring.umurMaks,
+            onChanged: (u) => pengatur.atur(saring.denganUmur(u)),
           ),
-          SizedBox(
-            width: 80,
-            child: ZyTextField(
-              label: 'Cari kode saham di riwayat',
-              labelTampak: false,
-              hint: 'Kode',
-              tinggi: 22,
-              controller: _kode,
-              onChanged: (k) => pengatur.atur(
-                ref.read(saringJurnalProvider).denganKode(k),
-              ),
-            ),
+        ),
+        SizedBox(
+          width: 80,
+          child: ZyTextField(
+            label: 'Cari kode saham di riwayat',
+            labelTampak: false,
+            hint: 'Kode',
+            tinggi: 22,
+            controller: _kode,
+            onChanged: (k) =>
+                pengatur.atur(ref.read(saringJurnalProvider).denganKode(k)),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -283,40 +281,53 @@ class _BarisEksporState extends ConsumerState<_BarisEkspor> {
   @override
   Widget build(BuildContext context) {
     final hasil = _hasil;
+    // DD83: saringan di kiri, Ekspor CSV di kanan baris yang sama. Hasil
+    // ekspor tampil di bawahnya.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.line)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ZyButton(
-            label: 'Ekspor CSV',
-            kecil: true,
-            onPressed: _sibuk || widget.baris.isEmpty ? null : _ekspor,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(child: _Saringan()),
+              const SizedBox(width: 10),
+              Tooltip(
+                message: catatanEkspor,
+                child: ZyButton(
+                  label: 'Ekspor CSV',
+                  varian: ZyButtonVarian.utama,
+                  kecil: true,
+                  tinggi: 24,
+                  onPressed: _sibuk || widget.baris.isEmpty ? null : _ekspor,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Semantics(
-              liveRegion: hasil != null,
+          if (hasil != null) ...[
+            const SizedBox(height: 4),
+            Semantics(
+              liveRegion: true,
               child: Row(
                 children: [
-                  if (hasil != null && hasil.galat) ...[
+                  if (hasil.galat) ...[
                     const ZyTag(ZyTagVarian.gagal, label: 'GAGAL DITULIS'),
                     const SizedBox(width: 6),
                   ],
                   Expanded(
                     child: Text(
-                      hasil?.pesan ?? catatanEkspor,
-                      style: ZyText.catatan.copyWith(
-                        color: hasil == null ? ZyColors.mute : ZyColors.text,
-                      ),
+                      hasil.pesan,
+                      style: ZyText.catatan.copyWith(color: ZyColors.text),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -343,10 +354,10 @@ class _JudulKolom extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final urut = ref.watch(urutJurnalProvider);
-    final gaya = ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.5);
+    final gaya = ZyText.catatan.copyWith(fontSize: 11);
 
     Widget diam(String teks, {bool kanan = false}) => Text(
-      teks.toUpperCase(),
+      teks,
       maxLines: 1,
       softWrap: false,
       textAlign: kanan ? TextAlign.right : TextAlign.left,
@@ -363,7 +374,7 @@ class _JudulKolom extends ConsumerWidget {
             'Urutkan menurut $teks'
             '${aktif ? (urut.naik ? ', sekarang menaik' : ', sekarang menurun') : ''}',
         builder: (context, hover, fokus) => Text(
-          '${teks.toUpperCase()}$tanda',
+          '$teks$tanda',
           maxLines: 1,
           softWrap: false,
           textAlign: kanan ? TextAlign.right : TextAlign.left,
@@ -399,11 +410,7 @@ class _JudulKolom extends ConsumerWidget {
 }
 
 class _Baris extends StatelessWidget {
-  const _Baris({
-    required this.baris,
-    required this.lihat,
-    required this.onTap,
-  });
+  const _Baris({required this.baris, required this.lihat, required this.onTap});
 
   final BarisJurnal baris;
   final LihatStatusSwing lihat;

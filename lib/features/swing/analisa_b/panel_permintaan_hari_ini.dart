@@ -25,7 +25,10 @@ import 'keadaan_analisa_b.dart';
 /// pembacaan yang gagal ditangani [jumlahAnalisaBHariIniProvider] (G5).
 class PanelPermintaanHariIni extends ConsumerWidget {
   /// Membuat panel.
-  const PanelPermintaanHariIni({super.key});
+  const PanelPermintaanHariIni({this.selaluTampil = false, super.key});
+
+  /// DD81: di keadaan analisa laptop panel tampil juga saat 0.
+  final bool selaluTampil;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,7 +58,7 @@ class PanelPermintaanHariIni extends ConsumerWidget {
     final ticker = tickerAnalisaB(keadaan);
     // DD79 (USULAN): panel hanya tampil bila hari ini ada permintaan, atau
     // jumlahnya belum bisa dipastikan.
-    if (n == 0 && status == null && !jumlah.hasError) {
+    if (!selaluTampil && n == 0 && status == null && !jumlah.hasError) {
       return const SizedBox.shrink();
     }
     return Padding(

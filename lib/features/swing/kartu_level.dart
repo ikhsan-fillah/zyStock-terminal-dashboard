@@ -473,10 +473,7 @@ class BarisLevelKosong extends StatelessWidget {
       container: true,
       label: 'Level belum lengkap, R : R tidak dihitung',
       child: _susunKartu(
-        kiri: KolomKeputusan(
-          arah: analisa.arah,
-          keyakinan: analisa.keyakinan,
-        ),
+        kiri: KolomKeputusan(arah: analisa.arah, keyakinan: analisa.keyakinan),
         zona: sel(
           'Zona entry',
           Row(

@@ -222,10 +222,7 @@ class _BarisSumber extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(
-              baris.label,
-              style: gaya.copyWith(color: ZyColors.textBright),
-            ),
+            Text(baris.label, style: gaya.copyWith(color: ZyColors.textBright)),
             const SizedBox(width: 8),
             Expanded(
               child: Row(

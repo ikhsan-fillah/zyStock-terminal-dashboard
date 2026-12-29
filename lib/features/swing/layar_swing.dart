@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/saham_terpilih.dart';
+import '../../core/idx/kode_saham.dart';
+import 'analisa_b/analisa_b_notifier.dart';
+import 'analisa_b/format_analisa_b.dart';
 import 'analisa_b/dialog_konfirmasi_b.dart';
 import 'analisa_b/panel_permintaan_hari_ini.dart';
+import 'analisa_b/panel_yang_terjadi.dart';
 import 'analisa_b/tampilan_analisa_naik.dart';
 import 'daftar_saham_swing.dart';
+import 'data_swing.dart';
 import 'jurnal/bar_sub_tab_swing.dart';
 import 'jurnal/layar_jurnal.dart';
 import 'panel_donat_riwayat.dart';
@@ -93,6 +98,13 @@ class _IsiAnalisa extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final kode = ref.watch(sahamTerpilihProvider);
+    // DD80 dan DD81: selama keadaan analisa di laptop (atau belum ada
+    // analisa), kolom kanan berisi permintaan dan langkahnya.
+    final terbaru = ref.watch(swingTerbaruProvider(kode));
+    final laptop =
+        !isIndeks(kode) &&
+        ((terbaru.hasValue && terbaru.value == null) ||
+            tickerAnalisaB(ref.watch(analisaBProvider)) == kode);
     const j = UkuranSwing.jarak;
     return Padding(
       padding: const EdgeInsets.all(j),
@@ -126,6 +138,17 @@ class _IsiAnalisa extends ConsumerWidget {
             // tidak tergencet di bawah judulnya.
             child: LayoutBuilder(
               builder: (context, batas) {
+                if (laptop) {
+                  return const SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        PanelPermintaanHariIni(selaluTampil: true),
+                        PanelYangTerjadi(),
+                      ],
+                    ),
+                  );
+                }
                 final penuh = batas.maxHeight >= UkuranSwing.tinggiKananPenuh;
                 const riwayat = PanelRiwayatSwing();
                 final kolom = Column(
