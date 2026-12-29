@@ -60,6 +60,10 @@ flutter:
     - assets/analisa_b/skema_swing.v1.json
     - assets/chat/sistem_chat.v2.txt
     - assets/chat/tambahan_hp.v1.txt
+    # DATA CONTOH harga siang (mode sample).
+    - assets/contoh/harga_siang.json
+    - assets/contoh/harga_siang_potret.json
+    - assets/contoh/harga_siang_putaran.json
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).
   fonts:

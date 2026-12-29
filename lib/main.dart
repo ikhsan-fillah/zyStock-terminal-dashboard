@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -6,6 +7,7 @@ import 'data/analisa_b/deteksi_claude.dart';
 import 'data/analisa_b/pengaturan_claude.dart';
 import 'data/chat/letak_chat_tersimpan.dart';
 import 'data/chat/model_chat_tersimpan.dart';
+import 'data/repositories/providers.dart';
 import 'data/repositories/providers_chat_hp.dart';
 import 'data/repositories/providers_laptop.dart';
 import 'data/watchlist/daftar_tersimpan.dart';
@@ -30,6 +32,8 @@ Future<void> main() => jalankanZyStock(
       preferensi = null;
     }
     return [
+      // Harga siang contoh, hanya dibaca di mode sample.
+      muatContohSiangProvider.overrideWithValue(rootBundle.loadString),
       zoomAwalProvider.overrideWithValue(
         preferensi?.getDouble(kunciZoom) ?? zoomBawaan,
       ),

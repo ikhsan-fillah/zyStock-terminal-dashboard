@@ -30,6 +30,9 @@ import 'broker_repository.dart';
 import 'broker_repository_contoh.dart';
 import 'broker_repository_live.dart';
 import 'harga_repository.dart';
+import 'harga_siang_repository.dart';
+import 'harga_siang_repository_contoh.dart';
+import 'harga_siang_repository_live.dart';
 import 'harian_saham_repository.dart';
 import 'harian_saham_repository_contoh.dart';
 import 'harian_saham_repository_live.dart';
@@ -113,6 +116,24 @@ final hargaRepositoryProvider = Provider<HargaRepository>((ref) {
     ModeData.sample => const HargaRepositoryContoh(),
     ModeData.live ||
     null => HargaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Pemuat aset contoh harga siang; null = tanpa data. Dipasang `main` di mode
+/// sample.
+final muatContohSiangProvider = Provider<Future<String> Function(String)?>(
+  (ref) => null,
+);
+
+/// Repositori harga siang dan peringkat kekuatan sesuai mode.
+final hargaSiangRepositoryProvider = Provider<HargaSiangRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => HargaSiangRepositoryContoh(
+      ref.watch(muatContohSiangProvider),
+    ),
+    ModeData.live ||
+    null => HargaSiangRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

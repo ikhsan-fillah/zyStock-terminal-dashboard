@@ -226,6 +226,19 @@ Kolom `jumlah_bar` dan `dihitung_pada` tidak dibaca. RLS: `authenticated` hanya 
 
 Aturan pakai (JB17): baris dipakai hanya bila `terhitung` dan `tanggal` sama dengan tanggal saham itu di `v_orbit_harian`; selain itu "belum dihitung" ("-"), bukan "tidak ada kondisi". Tabel belum ada = daftar kosong. Galat baca tidak menggagalkan Pemindai.
 
+## 16. Harga siang dan peringkat kekuatan (baca-saja, desktop)
+
+SQL 029, 031, 032 (dan 033) SUDAH DITERAPKAN. Nama kolom dari `docs/2026-12-29/buy-sell/sql/`.
+
+| Tabel | Kolom yang dibaca |
+|---|---|
+| `harga_siang` | `kode, tanggal, waktu_harga, buka, tinggi, rendah, harga, volume, tutup_kemarin, persen, janggal, diambil` |
+| `harga_siang_potret` | `kode, waktu_harga, tinggi, rendah, harga, volume` |
+| `harga_siang_putaran` | `id, dikirim, diolah, diminta, berhasil, hari_ini, gagal, belum, lingkup` |
+| `kekuatan_harian` | `tanggal, peringkat` (disaring `kode`) |
+
+Harga siang adalah harga Yahoo yang terlambat, bukan harga resmi penutupan. Volume dalam LEMBAR. Tabel yang belum ada = harga siang dimatikan; galat baca mempertahankan data terakhir.
+
 ## Hal yang belum diputuskan
 
 - Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.

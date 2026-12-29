@@ -39,6 +39,7 @@ import '../features/utama/data_utama.dart';
 import '../features/utama/ml/data_ml.dart';
 import '../features/utama/teknikal/data_teknikal.dart';
 import '../features/watchlist/data_universe.dart';
+import 'data_siang.dart';
 import 'jam.dart';
 
 /// Satu tabel yang diamati dan provider yang dibaca ulang bila isinya
@@ -111,6 +112,8 @@ bool _sesudahJobKondisi(DateTime t) {
 final List<ProviderOrFamily> _sumberSesudahJobKondisi = [
   kondisiJenuhProvider,
   barisPemindaiProvider,
+  // ST2: peringkat dihitung malam, sebelum jam ini.
+  kekuatanHarianProvider,
 ];
 
 /// Sumber yang tidak diamati Realtime, tetapi ikut dibaca ulang saat harinya
@@ -127,6 +130,8 @@ final List<ProviderOrFamily> _sumberHarianSaja = [
   universeMentahProvider,
   watchlistProvider,
   swingStatusDasarProvider,
+  kekuatanHarianProvider,
+  siangProvider,
 ];
 
 /// Penanda "hari": berubah saat tanggal WIB berganti dan saat data hari ini
@@ -253,8 +258,23 @@ final pembaruLiveProvider = Provider<void>((ref) {
   });
 });
 
-/// Menyalakan [pembaruLiveProvider] dan [penjagaJamProvider] selama [child]
-/// tampil (shell setelah login).
+/// SG3. Pemeriksaan berkala harga siang (desktop saja). Jendela yang
+/// disembunyikan tidak memeriksa; mode sample tidak memeriksa.
+final pemeriksaSiangProvider = Provider<void>((ref) {
+  if (ref.watch(appConfigProvider).mode != ModeData.live) return;
+  final pewaktu = Timer.periodic(selangPeriksaSiang, (_) {
+    final hidup = WidgetsBinding.instance.lifecycleState;
+    if (hidup == AppLifecycleState.hidden ||
+        hidup == AppLifecycleState.paused) {
+      return;
+    }
+    unawaited(ref.read(siangProvider.notifier).periksa());
+  });
+  ref.onDispose(pewaktu.cancel);
+});
+
+/// Menyalakan [pembaruLiveProvider], [penjagaJamProvider], dan
+/// [pemeriksaSiangProvider] selama [child] tampil (shell setelah login).
 class PembaruData extends ConsumerWidget {
   /// Membuat pembungkus.
   const PembaruData({required this.child, super.key});
@@ -266,6 +286,7 @@ class PembaruData extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(pembaruLiveProvider);
     ref.watch(penjagaJamProvider);
+    ref.watch(pemeriksaSiangProvider);
     return child;
   }
 }
