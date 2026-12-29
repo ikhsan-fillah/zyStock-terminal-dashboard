@@ -420,7 +420,7 @@ void main() {
     testWidgets('tab kelima; label memuat simbol dan berkata', (t) async {
       final pegangan = t.ensureSemantics();
       await _bukaDetail(t, barBerakhir('GOTO', KondisiJenuh.pantau));
-      expect(TabDetail.values.last, TabDetail.jenuhBawah);
+      expect(TabDetail.values.last, TabDetail.buySell);
       expect(_tab('◇ Jenuh bawah'), findsOneWidget);
       final data = t.getSemantics(_tab('◇ Jenuh bawah')).getSemanticsData();
       expect(data.role, SemanticsRole.tab);

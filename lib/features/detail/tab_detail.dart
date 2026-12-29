@@ -1,6 +1,6 @@
 /// Bilah tab dan isi tab di bawah chart Detail (revisi 25 Nov 2026, D1):
 /// Broker, Analisa, Fundamental, Teknikal saham (1 Des 2026), dan Jenuh bawah
-/// (JB12). Hanya satu isi tab yang dibangun pada satu
+/// (JB12), dan BUY SELL (IN2). Hanya satu isi tab yang dibangun pada satu
 /// waktu, dan pergantian tab tidak membangun ulang baris chart di atasnya.
 library;
 
@@ -25,6 +25,7 @@ import '../teknikal_saham/tampilan/halaman_teknikal_saham.dart';
 import 'broker/panel_big_ritel.dart';
 import 'broker/panel_net_per_hari.dart';
 import 'broker_flow/panel_broker_flow.dart';
+import 'buy_sell/tab_buy_sell.dart';
 import 'jenuh_bawah/data_jenuh_bawah.dart';
 import 'jenuh_bawah/tab_jenuh_bawah.dart';
 import 'panel_ml_riwayat.dart';
@@ -55,7 +56,10 @@ enum TabDetail {
     'Jenuh bawah',
     // DD68.
     'StochRSI dan MACD jenuh bawah di dekat support, bukan sinyal beli',
-  );
+  ),
+
+  /// IN2, LB10. Tab keenam.
+  buySell('BUY SELL', 'Calon dasar dan puncak, potensi awal, dan cara membacanya');
 
   const TabDetail(this.label, this.petunjuk);
 
@@ -378,6 +382,7 @@ class AreaTabDetail extends ConsumerWidget {
       TabDetail.fundamental => const _TabFundamental(),
       TabDetail.teknikalSaham => const HalamanTeknikalSaham(),
       TabDetail.jenuhBawah => const TabJenuhBawah(),
+      TabDetail.buySell => const TabBuySell(),
     };
   }
 }

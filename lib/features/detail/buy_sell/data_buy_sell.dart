@@ -148,3 +148,21 @@ final sellSementaraProvider = Provider.family<bool, String>((ref, kode) {
     status: status,
   );
 });
+
+/// Hari pertama dan terakhir yang sedang tampil di chart Detail, supaya pita
+/// "Keadaan per hari" selebar waktu yang sama (IN3).
+typedef JendelaChart = ({String kode, DateTime awal, DateTime akhir});
+
+class JendelaChartNotifier extends Notifier<JendelaChart?> {
+  @override
+  JendelaChart? build() => null;
+
+  void lapor(JendelaChart j) {
+    if (state != j) state = j;
+  }
+}
+
+final jendelaChartProvider =
+    NotifierProvider<JendelaChartNotifier, JendelaChart?>(
+      JendelaChartNotifier.new,
+    );

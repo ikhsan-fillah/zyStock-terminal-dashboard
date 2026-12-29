@@ -185,8 +185,7 @@ class _PanelArtiLabelState extends ConsumerState<PanelArtiLabel> {
       case TujuanArti.analisaDetail:
         keDetail(TabDetail.analisa);
       case TujuanArti.buySellDetail:
-        // Sub tab BUY SELL dipilih mulai T8.
-        router.go(rutDetail);
+        keDetail(TabDetail.buySell);
       case TujuanArti.pemindaiIhsg:
         router.go(rutIhsg);
         sesudah(() => wadah.read(mintaPemindaiProvider.notifier).minta());

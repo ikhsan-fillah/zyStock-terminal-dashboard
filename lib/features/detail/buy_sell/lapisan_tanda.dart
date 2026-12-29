@@ -146,6 +146,17 @@ class LapisanTanda extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pilihan = ref.watch(pilihanTandaProvider);
     final s = scene;
+    if (s.jumlah > 0) {
+      final jendela = (
+        kode: kode,
+        awal: s.data.bar[s.global(0)].tradeDate,
+        akhir: s.data.bar[s.global(s.jumlah - 1)].tradeDate,
+      );
+      final pelapor = ref.read(jendelaChartProvider.notifier);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) pelapor.lapor(jendela);
+      });
+    }
     if (pilihan == PilihanTanda.mati || s.jumlah == 0) {
       return const SizedBox.shrink();
     }
