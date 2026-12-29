@@ -136,6 +136,19 @@ void main() {
     expect(find.text(FreshnessStatus.kosong.name), findsNothing);
   });
 
+  testWidgets('IN4: tab penjelasan berjajar satu baris (acuan 08)', (t) async {
+    await _pasang(t, lebar: 1440);
+    final kotak = [
+      for (final n in ['cara', 'asal', 'uji', 'arti'])
+        t.getRect(find.byKey(Key('bs-jelas-$n'))),
+    ];
+    for (var i = 1; i < kotak.length; i++) {
+      expect(kotak[i].top, kotak.first.top);
+      expect(kotak[i].left, greaterThan(kotak[i - 1].right));
+    }
+    expect(kotak.first.width, lessThan(200));
+  });
+
   testWidgets('penjelasan per pilihan', (t) async {
     await _pasang(t);
     await t.tap(find.byKey(const Key('bs-jelas-asal')));

@@ -70,6 +70,10 @@ abstract final class ZyColors {
   /// Naik.
   static const Color up = Color(0xFF3DD68C);
 
+  /// Pita "Keadaan per hari" tab BUY SELL (ukuran 08).
+  static const Color pitaPudar = Color(0xFF2E9E78);
+  static const Color pitaDimainkan = Color(0xFF4C82C4);
+
   /// Turun.
   static const Color down = Color(0xFFFF6B6B);
 

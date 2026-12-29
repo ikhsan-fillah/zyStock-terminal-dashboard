@@ -56,3 +56,13 @@ Yang dilihat mata: `detail_segar` dan `ihsg_segar` (sebelum diperbarui). Tujuh l
 - Dengan 7 sumber di bar status, keterangan paling kanan lebih cepat tersembunyi di 1440 px (mis. "diambil 17 Nov" pada Berita di Detail).
 - Agen `peninjau-aturan` belum dipanggil untuk tahap mana pun.
 - `CHANGELOG.md` dan aturan n belum ada di cabang ini (PR #16 belum digabung). Berpengaruh di Z2.
+
+## Perbaikan tampilan sesudah dilihat Ikhsan (29 Des malam)
+
+Tab penjelasan di sub tab BUY SELL tampil bertumpuk, satu baris per tab. Sebabnya `Container` ber-`alignment` di dalam `Wrap`. Tes sebelumnya hanya memeriksa teks dan overflow, dan sub tab ini belum pernah dibandingkan dengan gambar acuan.
+
+Sesudah itu sub tab (acuan 08 dan mode Saham terkuat 05g) dan dua kartu (06 dan 07) dirender dari data contoh dan dibandingkan dengan acuan. Yang diperbaiki: baris tab, tag berwarna di kartu penjelasan, dua butir khusus hari siang, lebar tag dan kolom "Tanda sebelumnya", garis kolom potensi, jarak, warna, dan tanggal pita "Keadaan per hari", ikon gembok, dan arsiran daerah gugur.
+
+Belum dibandingkan berdampingan: chart (tanda, baris Tanda dan Label) di 05, 05b sampai 05f, dan isi tab "Dari mana peluangnya", "Hasil uji", "Arti tiap label".
+
+Sesudah perbaikan: `flutter analyze` bersih; `test/features/detail`, `test/desain`, `test/golden`, `test/kebijakan` 566 lulus, 13 dilewati.

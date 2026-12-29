@@ -20,7 +20,14 @@ enum TabPenjelasan {
 }
 
 class PenjelasanBuySell extends StatefulWidget {
-  const PenjelasanBuySell({required this.terkuat, super.key});
+  const PenjelasanBuySell({
+    required this.terkuat,
+    this.siang = false,
+    super.key,
+  });
+
+  /// Hari ini masih harga siang: kartu ketiga menambah dua butir (acuan 05).
+  final bool siang;
 
   /// Saham terkuat tidak punya "Dari mana peluangnya" (IN4).
   final bool terkuat;
@@ -50,8 +57,9 @@ class _PenjelasanState extends State<PenjelasanBuySell> {
             decoration: const BoxDecoration(
               border: Border(bottom: BorderSide(color: ZyColors.line)),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Wrap(
+              spacing: 22,
               children: [
                 for (final t in TabPenjelasan.values)
                   if (!widget.terkuat || t != TabPenjelasan.asal)
@@ -61,9 +69,7 @@ class _PenjelasanState extends State<PenjelasanBuySell> {
                       radius: 0,
                       onTap: () => setState(() => _tab = t),
                       builder: (context, hover, _) => Container(
-                        height: 34,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        alignment: Alignment.center,
+                        height: 36,
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(
@@ -74,10 +80,16 @@ class _PenjelasanState extends State<PenjelasanBuySell> {
                             ),
                           ),
                         ),
-                        child: Text(
-                          t.label,
-                          style: ZyText.isiTabel.copyWith(
-                            color: t == tab ? ZyColors.text : ZyColors.dim,
+                        // Tanpa `alignment`: di dalam Wrap itu membuat
+                        // tombol melebar satu baris penuh.
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(
+                            t.label,
+                            style: ZyText.isiTabel.copyWith(
+                              fontWeight: t == tab ? FontWeight.w600 : null,
+                              color: t == tab ? ZyColors.text : ZyColors.dim,
+                            ),
                           ),
                         ),
                       ),
@@ -89,7 +101,7 @@ class _PenjelasanState extends State<PenjelasanBuySell> {
             padding: const EdgeInsets.all(14),
             child: switch (tab) {
               TabPenjelasan.cara =>
-                widget.terkuat ? _caraTerkuat() : _caraTitik(),
+                widget.terkuat ? _caraTerkuat() : _caraTitik(widget.siang),
               TabPenjelasan.asal => _asal(),
               TabPenjelasan.uji => widget.terkuat ? _ujiTerkuat() : _ujiTitik(),
               TabPenjelasan.arti => _arti(),
@@ -103,8 +115,46 @@ class _PenjelasanState extends State<PenjelasanBuySell> {
 
 const TextStyle _isi = ZyText.isiTabel;
 
-Widget _kartu(List<String> judul, List<String> butir) => Container(
-  padding: const EdgeInsets.all(12),
+/// Gaya tag di judul kartu (acuan 05, 05g, 08).
+enum _Tag { beli, jual, beliPersen, jualPersen, netral }
+
+Widget _tag(String teks, _Tag gaya) {
+  final (warna, latar, garis) = switch (gaya) {
+    _Tag.beli => (ZyColors.bg0, ZyColors.up, null),
+    _Tag.jual => (ZyColors.bg0, ZyColors.tagNegFg, null),
+    _Tag.beliPersen => (ZyColors.up, ZyColors.tagSegarBg, ZyColors.up),
+    _Tag.jualPersen => (
+      ZyColors.tagNegFg,
+      ZyColors.tagNegBg,
+      ZyColors.tagNegFg,
+    ),
+    _Tag.netral => (ZyColors.text, Colors.transparent, ZyColors.dim),
+  };
+  return Container(
+    height: 16,
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    decoration: BoxDecoration(
+      color: latar,
+      borderRadius: BorderRadius.circular(2),
+      border: garis == null ? null : Border.all(color: garis),
+    ),
+    child: Center(
+      widthFactor: 1,
+      child: Text(
+        teks,
+        style: _isi.copyWith(
+          fontSize: 10,
+          height: 1,
+          fontWeight: FontWeight.w600,
+          color: warna,
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _kartu(List<Widget> judul, List<String> butir) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
   decoration: BoxDecoration(
     border: Border.all(color: ZyColors.line),
     borderRadius: BorderRadius.circular(3),
@@ -112,17 +162,22 @@ Widget _kartu(List<String> judul, List<String> butir) => Container(
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Wrap(
-        spacing: 8,
-        children: [
-          for (final j in judul)
-            Text(j, style: _isi.copyWith(fontWeight: FontWeight.w600)),
-        ],
-      ),
-      for (final b in butir)
+      Wrap(spacing: 7, children: judul),
+      for (final (i, b) in butir.indexed)
         Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text('•  $b', style: _isi),
+          padding: EdgeInsets.only(top: i == 0 ? 8 : 3),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(width: 17, child: Text('•', style: _isi)),
+              Expanded(
+                child: Text(
+                  b,
+                  style: _isi.copyWith(color: ZyColors.textBright),
+                ),
+              ),
+            ],
+          ),
         ),
     ],
   ),
@@ -140,9 +195,12 @@ Widget _tigaKartu(List<Widget> anak) => IntrinsicHeight(
   ),
 );
 
-Widget _caraTitik() => _tigaKartu([
+Widget _judulKartu(String teks) =>
+    Text(teks, style: _isi.copyWith(fontWeight: FontWeight.w600));
+
+Widget _caraTitik(bool siang) => _tigaKartu([
   _kartu(
-    ['▲ BUY', '▼ SELL'],
+    [_tag('▲ BUY', _Tag.beli), _tag('▼ SELL', _Tag.jual)],
     [
       'Titik terendah atau tertinggi dari 10 hari sebelum sampai 10 hari '
           'sesudahnya.',
@@ -153,7 +211,7 @@ Widget _caraTitik() => _tigaKartu([
     ],
   ),
   _kartu(
-    ['▲ BUY 75%', '▼ SELL 75%'],
+    [_tag('▲ BUY 75%', _Tag.beliPersen), _tag('▼ SELL 75%', _Tag.jualPersen)],
     [
       'Calon dasar atau puncak yang belum genap 10 hari.',
       'Persennya adalah peluang calon itu tetap menjadi dasar atau puncak, '
@@ -165,22 +223,24 @@ Widget _caraTitik() => _tigaKartu([
     ],
   ),
   _kartu(
-    ['Yang dipakai untuk memutuskan'],
+    [_judulKartu('Yang dipakai untuk memutuskan')],
     [
       'Lihat calonnya, bukan tanda penuh di masa lalu.',
       'Bandingkan potensi awal dengan potensi sekarang.',
       'Tiga centang di Keadaan sekarang memeriksa StochRSI, candle, dan MACD.',
-      'BUY atau SELL bergaris putus-putus tanpa isi berarti sementara: dari '
-          'harga siang, belum punya persen, dan bisa gugur sebelum bursa '
-          'tutup.',
-      'Lilin tanpa isi adalah hari ini yang belum selesai.',
+      if (siang) ...[
+        'BUY atau SELL bergaris putus-putus tanpa isi berarti sementara: dari '
+            'harga siang, belum punya persen, dan bisa gugur sebelum bursa '
+            'tutup.',
+        'Lilin tanpa isi adalah hari ini yang belum selesai.',
+      ],
     ],
   ),
 ]);
 
 Widget _caraTerkuat() => _tigaKartu([
   _kartu(
-    ['▲ BUY'],
+    [_tag('▲ BUY', _Tag.beli)],
     [
       'Tren naik: harga di atas MA50, MA50 di atas MA200, dan MA50 menanjak.',
       'Saham terkuat: kenaikan 60 harinya termasuk 20% teratas saham likuid.',
@@ -189,7 +249,7 @@ Widget _caraTerkuat() => _tigaKartu([
     ],
   ),
   _kartu(
-    ['▼ SELL'],
+    [_tag('▼ SELL', _Tag.jual)],
     [
       'StochRSI %K memotong %D ke bawah dari 80 ke atas.',
       'Harga sudah naik jauh, minimal 10% di atas MA20.',
@@ -198,7 +258,7 @@ Widget _caraTerkuat() => _tigaKartu([
     ],
   ),
   _kartu(
-    ['Tren patah'],
+    [_tag('Tren patah', _Tag.netral)],
     [
       'Harga tutup di bawah titik terendah 10 hari sebelumnya.',
       'Ini akhir dari satu BUY, digambar sebagai ujung bidang biru.',

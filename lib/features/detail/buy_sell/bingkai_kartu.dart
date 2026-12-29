@@ -135,8 +135,12 @@ class TagKartu extends StatelessWidget {
     required this.warna,
     this.latar = Colors.transparent,
     this.putus = false,
+    this.kecil = false,
     super.key,
   });
+
+  /// Tag 16 px di dalam tabel.
+  final bool kecil;
 
   final String teks;
   final Color warna;
@@ -147,15 +151,20 @@ class TagKartu extends StatelessWidget {
   Widget build(BuildContext context) => CustomPaint(
     foregroundPainter: GarisKotak(warna, putus: putus),
     child: Container(
-      height: 20,
+      height: kecil ? 16 : 20,
       color: latar,
-      alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Text(
-        teks,
-        style: ZyText.isiTabel.copyWith(
-          color: warna,
-          fontWeight: FontWeight.w600,
+      // Tanpa `alignment`: tag selebar teksnya, juga di dalam Align.
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          teks,
+          style: ZyText.isiTabel.copyWith(
+            fontSize: kecil ? 10 : null,
+            height: 1,
+            color: warna,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     ),

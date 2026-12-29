@@ -324,6 +324,12 @@ class _Jalur extends CustomPainter {
     }
     final warna = warnaSisi(buy ? SisiTitik.buy : SisiTitik.sell);
     final putus = Paint()..color = warna;
+    // Daerah gugur, di seberang garis titik (acuan 07).
+    final dasar = buy ? size.height - bawah : 0.0;
+    canvas.drawRect(
+      Rect.fromPoints(Offset(kiri, y(titik)), Offset(kiri + lebar, dasar)),
+      Paint()..color = warna.withValues(alpha: 0.06),
+    );
     for (var d = kiri; d < kiri + lebar; d += 7) {
       canvas.drawLine(Offset(d, y(titik)), Offset(d + 4, y(titik)), putus);
     }

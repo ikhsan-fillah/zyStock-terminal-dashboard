@@ -56,6 +56,8 @@ class TabBuySell extends ConsumerWidget {
     final titik = terkuat ? null : ref.watch(titikBalikProvider(kode));
     final hasil = terkuat ? ref.watch(terkuatProvider(kode)) : null;
     final bar = hasil?.bar ?? titik?.bar;
+    final acuan = ref.watch(tanggalAcuanProvider);
+    final hariIni = ref.watch(siangProvider.select((s) => s.hariIni));
     // BS1, ST1.
     final kurang = terkuat ? hasil == null : titik?.titik == null;
     final status = bar != null && kurang
@@ -131,7 +133,11 @@ class TabBuySell extends ConsumerWidget {
             },
           ),
         const SizedBox(height: 6),
-        PenjelasanBuySell(terkuat: terkuat),
+        PenjelasanBuySell(
+          terkuat: terkuat,
+          // LB1: hari siang bila penutupan hari ini belum masuk.
+          siang: acuan != null && kunciHari(acuan) < kunciHari(hariIni),
+        ),
       ],
     );
   }
@@ -270,6 +276,24 @@ Widget _kepalaBlok(
   ],
 );
 
+/// Dua angka berdampingan dengan garis atas, bawah, dan tengah (ukuran 08).
+Widget _duaPotensi(List<Widget> kolom) => Container(
+  padding: const EdgeInsets.symmetric(vertical: 8),
+  decoration: const BoxDecoration(
+    border: Border.symmetric(horizontal: BorderSide(color: ZyColors.line)),
+  ),
+  child: IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        kolom[0],
+        const VerticalDivider(width: 29, thickness: 1, color: ZyColors.line),
+        kolom[1],
+      ],
+    ),
+  ),
+);
+
 Widget _kolom(String judul, String nilai, String ket, {Color? warna}) =>
     Expanded(
       child: Column(
@@ -331,8 +355,8 @@ class _BlokSementara extends StatelessWidget {
                 buka,
                 putus: true,
               ),
-        Row(
-          children: t.gugur
+        _duaPotensi(
+          t.gugur
               ? [
                   _kolom(
                     'Harga sekarang',
@@ -434,23 +458,21 @@ class _BlokCalon extends StatelessWidget {
           'Lihat per hari',
           buka,
         ),
-        Row(
-          children: [
-            _kolom(
-              awal == null
-                  ? 'Potensi awal'
-                  : 'Potensi awal, ${tanggalSingkat(awal.tanggal)}',
-              persen(awal?.nilai.persen),
-              teksRentang(awal?.nilai.rentang),
-            ),
-            _kolom(
-              h == null ? 'Potensi sekarang' : 'Potensi tadi malam',
-              persen(kini?.persen),
-              teksRentang(kini?.rentang),
-              warna: warnaSisi(t.sisi),
-            ),
-          ],
-        ),
+        _duaPotensi([
+          _kolom(
+            awal == null
+                ? 'Potensi awal'
+                : 'Potensi awal, ${tanggalSingkat(awal.tanggal)}',
+            persen(awal?.nilai.persen),
+            teksRentang(awal?.nilai.rentang),
+          ),
+          _kolom(
+            h == null ? 'Potensi sekarang' : 'Potensi tadi malam',
+            persen(kini?.persen),
+            teksRentang(kini?.rentang),
+            warna: warnaSisi(t.sisi),
+          ),
+        ]),
         Column(
           children: [
             _baris('Gabungan semua saham', persen(kini?.gabungan)),
@@ -611,7 +633,7 @@ class _PerHari extends ConsumerWidget {
         (
           nama: 'MACD pudar',
           ket: 'Batang merah sudah dalam, lalu mulai memendek.',
-          warna: ZyColors.up,
+          warna: ZyColors.pitaPudar,
           aktif: [for (final m in t.macd) m == StatusMacd.memudar],
           mulai: null,
         ),
@@ -627,7 +649,7 @@ class _PerHari extends ConsumerWidget {
           ket:
               'Gerak harian minimal 4% dan volume minimal 1,5 kali biasanya '
               'dalam 20 hari terakhir.',
-          warna: ZyColors.accent,
+          warna: ZyColors.pitaDimainkan,
           aktif: t.dimainkan,
           mulai: null,
         ),
@@ -636,14 +658,14 @@ class _PerHari extends ConsumerWidget {
         (
           nama: 'Tren naik',
           ket: null,
-          warna: ZyColors.up,
+          warna: ZyColors.pitaPudar,
           aktif: h.trenNaik,
           mulai: null,
         ),
         (
           nama: 'Saham terkuat',
           ket: null,
-          warna: ZyColors.up,
+          warna: ZyColors.pitaPudar,
           aktif: [for (final x in h.terkuat) x == true],
           mulai: null,
         ),
@@ -674,7 +696,7 @@ class _PerHari extends ConsumerWidget {
         children: [
           for (final p in pita)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: EdgeInsets.only(bottom: p.ket == null ? 14 : 24),
               child: Semantics(
                 container: true,
                 excludeSemantics: true,
@@ -683,8 +705,16 @@ class _PerHari extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: 100,
-                      child: Text(p.nama, style: ZyText.catatan),
+                      width: 108,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: p.ket == null ? 0 : 8),
+                        child: Text(
+                          p.nama,
+                          style: ZyText.catatan.copyWith(
+                            color: ZyColors.textBright,
+                          ),
+                        ),
+                      ),
                     ),
                     Expanded(
                       child: Column(
@@ -706,31 +736,53 @@ class _PerHari extends ConsumerWidget {
                       ),
                     ),
                     SizedBox(
-                      width: 40,
-                      child: Text(
-                        p.aktif[b - 1] ? 'ya' : 'tidak',
-                        textAlign: TextAlign.right,
-                        style: ZyText.catatan,
+                      width: 52,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: p.ket == null ? 0 : 8),
+                        child: Text(
+                          p.aktif[b - 1] ? 'ya' : 'tidak',
+                          textAlign: TextAlign.right,
+                          style: ZyText.catatan,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.only(left: 100, right: 40),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (var i = 0; i < 5; i++)
-                  Text(
-                    tanggalSingkat(
-                      bar[a + ((banyak - 1) * i / 4).round()].tradeDate,
-                    ),
-                    style: ZyText.angkaKecil,
-                  ),
-              ],
-            ),
+          Row(
+            children: [
+              const SizedBox(width: 108),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, batas) {
+                    // Sampai 8 tanggal (ukuran 08), dikurangi bila sempit.
+                    final n = (batas.maxWidth / 56).floor().clamp(2, 8);
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (var i = 0; i < n; i++)
+                          Text(
+                            tanggalSingkat(
+                              bar[a + ((banyak - 1) * i / (n - 1)).round()]
+                                  .tradeDate,
+                            ),
+                            style: ZyText.angkaKecil,
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(
+                width: 52,
+                child: Text(
+                  'kini',
+                  textAlign: TextAlign.right,
+                  style: ZyText.keterangan,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -786,14 +838,20 @@ class _Riwayat extends StatelessWidget {
             const [],
           ).where((t) => t.jenis == JenisTanda.pasti).toList();
     semua.sort((a, b) => b.tanggal.compareTo(a.tanggal));
-    Widget isi(List<Widget> sel) => Row(
-      children: [
-        SizedBox(width: 64, child: sel[0]),
-        SizedBox(width: 56, child: sel[1]),
-        Expanded(child: sel[2]),
-        Expanded(child: sel[3]),
-        Expanded(flex: 2, child: sel[4]),
-      ],
+    // Lebar kolom dari ukuran 08.
+    Widget isi(List<Widget> sel) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: [
+          SizedBox(width: 60, child: sel[0]),
+          SizedBox(width: 50, child: sel[1]),
+          SizedBox(width: 50, child: sel[2]),
+          const SizedBox(width: 6),
+          SizedBox(width: 70, child: sel[3]),
+          const SizedBox(width: 8),
+          Expanded(child: sel[4]),
+        ],
+      ),
     );
     Text kanan(String t, [TextStyle? g]) => Text(
       t,
@@ -842,6 +900,10 @@ class _Riwayat extends StatelessWidget {
                         '${t.sisi == SisiTitik.buy ? '▲' : '▼'} '
                         '${namaSisi(t.sisi)}',
                         warna: warnaSisi(t.sisi),
+                        latar: t.sisi == SisiTitik.buy
+                            ? ZyColors.tagSegarBg
+                            : ZyColors.tagNegBg,
+                        kecil: true,
                       ),
                     ),
                     Text(

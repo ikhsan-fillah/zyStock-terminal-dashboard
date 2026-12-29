@@ -73,7 +73,14 @@ class KartuPotensi extends StatelessWidget {
       bagian: [
         DuaKolom(
           kiri: [
-            const Text('Potensi awal', style: ZyText.catatan),
+            // Gembok: angka malam pertama tidak berubah lagi (acuan 06).
+            const Row(
+              spacing: 6,
+              children: [
+                Icon(Icons.lock_outline, size: 13, color: ZyColors.dim),
+                Text('Potensi awal', style: ZyText.catatan),
+              ],
+            ),
             Text(_persen(awal?.nilai.persen), style: angka),
             Text(
               'rentang ${teksRentang(awal?.nilai.rentang)}',
