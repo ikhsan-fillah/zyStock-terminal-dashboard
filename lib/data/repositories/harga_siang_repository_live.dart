@@ -39,7 +39,8 @@ class HargaSiangRepositoryLive implements HargaSiangRepository {
   });
 
   @override
-  Future<PutaranSiang?> putaranTerakhir() => _baca(() async {
+  Future<PutaranSiang?> putaranTerakhir() =>
+      _baca<PutaranSiang?>(() async {
     final baris = await _klien
         .from(PutaranSiang.tabel)
         .select(PutaranSiang.kolomSelect)

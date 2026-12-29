@@ -67,6 +67,17 @@ KepalaSiang _kepala(FreshnessStatus status, {DateTime? sekarang}) =>
     );
 
 void main() {
+  test('SG4a: ^JKSE tidak dihitung sebagai saham', () {
+    final k = kepalaSiang(
+      status: FreshnessStatus.sebagian,
+      harga: [_harga(_wib(13, 38))],
+      putaran: [_putaran(belum: ['^JKSE', 'AAAA'], gagal: 2)],
+      hariIni: _hariIni,
+      sekarang: _wib(13, 50),
+    );
+    expect(k.keterangan, '1 saham belum terambil');
+  });
+
   test('kepala: lima status', () {
     expect(_kepala(FreshnessStatus.segar).keterangan, 'telat 12 menit');
     expect(_kepala(FreshnessStatus.segar).jam, '13.38');

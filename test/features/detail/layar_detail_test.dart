@@ -362,7 +362,13 @@ void main() {
         tester.getTopLeft(tag).dy,
         lessThan(tester.getTopLeft(find.text('Tutup vs MA20')).dy),
       );
-      expect(find.text('belum di-backtest'), findsOneWidget);
+      // LB8: keterangan Sinyal jadi tanggal penutupan; "belum di-backtest"
+      // pindah ke tooltip.
+      expect(find.textContaining('dari penutupan'), findsWidgets);
+      expect(
+        find.byTooltip('Aturan sinyal belum di-backtest.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Berita: mode sample menampilkan berita contoh (tag JUDUL CONTOH)',
@@ -649,7 +655,11 @@ void _tabBawah() {
       await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.jenuhBawah);
       await tekan(LogicalKeyboardKey.arrowRight);
+      expect(_tabAktif(tester), TabDetail.buySell); // LB10
+      await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.broker);
+      await tekan(LogicalKeyboardKey.arrowLeft);
+      expect(_tabAktif(tester), TabDetail.buySell); // LB10
       await tekan(LogicalKeyboardKey.arrowLeft);
       expect(_tabAktif(tester), TabDetail.jenuhBawah);
     });

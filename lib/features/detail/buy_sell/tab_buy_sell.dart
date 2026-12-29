@@ -52,7 +52,7 @@ class TabBuySell extends ConsumerWidget {
     final kode = ref.watch(sahamTerpilihProvider);
     final pilihan = ref.watch(pilihanTandaProvider);
     final terkuat = pilihan == PilihanTanda.terkuat;
-    final segar = ref.watch(kesegaranProvider(kode)).value?.status;
+    final segar = ref.watch(kesegaranProvider(kode)).value?.statusPanel;
     final titik = terkuat ? null : ref.watch(titikBalikProvider(kode));
     final hasil = terkuat ? ref.watch(terkuatProvider(kode)) : null;
     final bar = hasil?.bar ?? titik?.bar;

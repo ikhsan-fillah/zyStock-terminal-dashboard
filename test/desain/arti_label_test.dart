@@ -109,6 +109,32 @@ void _terlihat(WidgetTester tester, String id) {
   expect(e.top, lessThan(p.bottom), reason: id);
 }
 
+/// Kotak entri dari `docs/2026-12-29/buy-sell/ukuran/[artboard].md`, urutannya
+/// sama dengan daftar entri di app (LB11).
+List<KotakPanel> _entriBuySell(String artboard, TabArti tab) {
+  final pola = RegExp(r'^    - x1 y([\d.]+) 438×([\d.]+) ·');
+  final kotak = [
+    for (final baris in File(
+      'docs/2026-12-29/buy-sell/ukuran/$artboard.md',
+    ).readAsLinesSync())
+      if (pola.firstMatch(baris) case final m?)
+        // Baris tab (y44) bukan entri.
+        if (m.group(1) != '44')
+          Rect.fromLTWH(
+            1,
+            double.parse(m.group(1)!),
+            438,
+            double.parse(m.group(2)!),
+          ),
+  ];
+  final entri = entriArti[tab]!;
+  expect(kotak.length, entri.length, reason: artboard);
+  return [
+    for (final (i, e) in entri.indexed)
+      (panel: 'Entri ${e.id}', kotak: kotak[i], tinggiJudul: null),
+  ];
+}
+
 void main() {
   group('DD44 buka dan tutup', () {
     testWidgets('tombol di baris tab membuka dan menutup', (tester) async {
@@ -339,7 +365,15 @@ void main() {
         await _tekan(tester, find.byKey(Key('dd-arti-tab-${tab.name}')));
         final asal = tester.getTopLeft(_panel);
         final selisih = <String>[];
-        for (final p in bacaKotak(artboard)) {
+        // LB11: 04 dan 04b diganti paket BUY SELL; Angka tetap.
+        final daftar = tab == TabArti.angka
+            ? bacaKotak(artboard)
+            : [
+                for (final p in bacaKotak(artboard))
+                  if (!p.panel.startsWith('Entri ')) p,
+                ..._entriBuySell(artboard, tab),
+              ];
+        for (final p in daftar) {
           final cari = switch (p.panel) {
             'Judul' => find.descendant(
               of: _panel,

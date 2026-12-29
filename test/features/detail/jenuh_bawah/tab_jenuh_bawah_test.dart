@@ -484,7 +484,7 @@ void main() {
       pegangan.dispose();
     });
 
-    testWidgets('lima tab: panah kiri dan kanan berputar', (t) async {
+    testWidgets('enam tab: panah kiri dan kanan berputar', (t) async {
       await _bukaDetail(t, barContoh('ADRO'));
       await t.tap(_tab('Teknikal saham'));
       await t.pumpAndSettle();
@@ -496,7 +496,11 @@ void main() {
       await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(t), TabDetail.jenuhBawah);
       await tekan(LogicalKeyboardKey.arrowRight);
+      expect(_tabAktif(t), TabDetail.buySell); // LB10
+      await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(t), TabDetail.broker);
+      await tekan(LogicalKeyboardKey.arrowLeft);
+      expect(_tabAktif(t), TabDetail.buySell); // LB10
       await tekan(LogicalKeyboardKey.arrowLeft);
       expect(_tabAktif(t), TabDetail.jenuhBawah);
       await tekan(LogicalKeyboardKey.arrowLeft);

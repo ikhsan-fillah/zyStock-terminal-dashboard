@@ -293,12 +293,29 @@ void main() {
         'Tag Analisa swing': 'dd-saham-tag-swing',
       };
       final selisih = <String>[];
+      // LB2: kolom harga melebar dua baris; x dan lebar sel dari
+      // `docs/2026-12-29/buy-sell/ukuran/02-bar-saham-lima-status.md`.
+      const selBaru = {
+        'Harga': (98.8, 236.0),
+        'Sinyal': (334.8, 166.2),
+        'Big player': (501.0, 207.7),
+        'Ritel': (708.7, 207.8),
+        'Jenuh bawah': (916.5, 166.2),
+        'Perhatian': (1082.7, 199.4),
+        'Analisa swing': (1282.1, 157.9),
+      };
       for (final p in bacaKotak('02-bar-saham')) {
         final r = tester.getRect(find.byKey(Key(kunci[p.panel]!))).shift(-asal);
-        final k = p.kotak;
+        final tag = p.panel.startsWith('Tag ');
+        final sel = selBaru[p.panel.replaceFirst(RegExp('^(Sel|Tag) '), '')];
+        var k = p.kotak;
+        if (p.panel == 'Harga' || p.panel.startsWith('Sel ')) {
+          k = Rect.fromLTWH(sel!.$1, k.top, sel.$2, k.height);
+        } else if (tag) {
+          k = Rect.fromLTWH(sel!.$1 + 12, k.top, k.width, k.height);
+        }
         // Lebar tag mengikuti lebar glif ▲▼↗ di font cadangan, yang selisih
         // sampai 1,5 px dari Chrome; dicatat di laporan D3.
-        final tag = p.panel.startsWith('Tag ');
         if ((r.left - k.left).abs() > 1 ||
             (r.top - k.top).abs() > 1 ||
             (!tag && (r.width - k.width).abs() > 1) ||
@@ -399,7 +416,7 @@ void main() {
       expect(_diSel('harga', '…'), findsOneWidget);
       expect(_diSel('sinyal', '…'), findsOneWidget);
       expect(tester.getSize(_sel('bar')).height, 56);
-      expect(tester.getSize(_sel('sinyal')).width, closeTo(161.8, 1));
+      expect(tester.getSize(_sel('sinyal')).width, closeTo(166.2, 1));
     });
 
     testWidgets('galat: "-" dengan "gagal dibaca"', (tester) async {
@@ -421,7 +438,7 @@ void main() {
 
     testWidgets('DD102 basi: redup dan ditandai tanggalnya', (tester) async {
       await _buka(tester, data: _data(acuan: DateTime.utc(2026, 12, 28)));
-      expect(_diSel('harga', '◔ 23 Des'), findsOneWidget);
+      expect(_diSel('harga', '◔ Penutupan 23 Des'), findsOneWidget);
       expect(
         find.descendant(
           of: _sel('sinyal'),

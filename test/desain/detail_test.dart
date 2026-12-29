@@ -16,7 +16,6 @@ import 'package:zystock/data/models/freshness_row.dart';
 import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/repositories/harga_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/detail/panel_watchlist_detail.dart';
 import 'package:zystock/features/detail/tab_detail.dart';
 import 'package:zystock/features/shell/rute.dart';
@@ -387,9 +386,12 @@ void main() {
         tester.getRect(t('Resist terdekat (pivot)')).bottom,
         lessThan(tester.getRect(_k('dd-panel-kanan')).bottom),
       );
-      for (final s in ['belum di-backtest', 'Support terdekat (pivot)']) {
-        expect(t(s), findsOneWidget, reason: s);
-      }
+      expect(t('Support terdekat (pivot)'), findsOneWidget);
+      // LB8: keterangan jadi tanggal penutupan, sisanya di tooltip.
+      expect(
+        find.byTooltip('Aturan sinyal belum di-backtest.'),
+        findsOneWidget,
+      );
     });
   });
 

@@ -29,6 +29,7 @@ import '../swing/analisa_b/fake_analisa_b.dart';
 import 'fake_harga.dart';
 
 const _namaSumber = [
+  'Harga siang',
   'Harga',
   'ML',
   'Broker',
@@ -141,8 +142,9 @@ void main() {
       tester.getSize(find.byType(BarStatus)).height,
       kotak['Bar status']!.height,
     );
+    // LB1: "Harga siang" paling kiri.
     expect(
-      tester.getRect(_nama('Harga')).left,
+      tester.getRect(_nama('Harga siang')).left,
       closeTo(kotak['Sumber pertama']!.left, 1),
     );
     final versi = tester.getRect(find.textContaining('zyStock v'));
@@ -166,6 +168,7 @@ void main() {
   ) async {
     // Status dan keterangan sama dengan contoh di kanvas.
     final contoh = <Provider<StatusSumberAsync>, (FreshnessStatus, String)>{
+      statusSiangBarProvider: (FreshnessStatus.segar, '13.38'),
       statusHargaProvider: (FreshnessStatus.segar, '23 Des'),
       statusMlProvider: (FreshnessStatus.segar, '23 Des'),
       statusBrokerProvider: (FreshnessStatus.sebagian, '3 dari 4'),
@@ -183,13 +186,20 @@ void main() {
           ),
       ],
     );
-    final kotak = {
-      for (final k in bacaKotak('03-bar-status')) k.panel: k.kotak,
+    // x dari ukuran/03-bar-status-lima-status.md paket BUY SELL.
+    const kiri = {
+      'Harga siang': 12.0,
+      'Harga': 180.7,
+      'ML': 326.0,
+      'Broker': 456.1,
+      'Berita': 636.8,
+      'Analisa Claude': 782.8,
+      'Status swing': 967.1,
     };
-    for (final nama in _namaSumber.skip(1)) {
+    for (final nama in _namaSumber) {
       expect(
         tester.getRect(_nama(nama)).left,
-        closeTo(kotak['Sumber $nama']!.left, 1),
+        closeTo(kiri[nama]!, 1),
         reason: nama,
       );
     }

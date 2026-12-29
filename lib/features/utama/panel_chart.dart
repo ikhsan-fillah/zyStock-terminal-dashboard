@@ -181,7 +181,9 @@ class PanelChart extends ConsumerWidget {
               denganMacd: denganMacd,
               denganJenuh: denganJenuh,
               denganSiang: denganSiang,
-              lapisan: lapisan == null ? null : (s) => lapisan!(kode, s),
+              lapisan: this.lapisan == null
+                  ? null
+                  : (s) => this.lapisan!(kode, s),
               simpanTampilan: true, // DD40
               detail: BarisChartDetail(
                 awal: tombolAwal,

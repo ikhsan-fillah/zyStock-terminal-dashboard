@@ -110,7 +110,15 @@ void main() {
       'Tab IHSG': find.byKey(const ValueKey('tab-IHSG')),
     };
     for (final MapEntry(key: nama, value: cari) in ada.entries) {
-      _cocok(tester.getRect(cari), kotak[nama]!, nama);
+      // LB1: "Label dari penutupan" (ukuran 01-kepala-lima-status).
+      final k = kotak[nama]!;
+      _cocok(
+        tester.getRect(cari),
+        nama == 'Penutupan'
+            ? Rect.fromLTWH(1020.3, k.top, 224.9, k.height)
+            : k,
+        nama,
+      );
     }
     const geser = Offset(-_geserTanpaBuySell, 0);
     for (final (nama, kunci) in const [
@@ -195,7 +203,8 @@ void main() {
       matching: find.text(teks),
     );
     await _pasang(tester, penutupan: _rabu);
-    expect(diPenutupan('Penutupan'), findsOneWidget);
+    // LB1: selama kotak harga siang tampil.
+    expect(diPenutupan('Label dari penutupan'), findsOneWidget);
     expect(diPenutupan('Rab 23 Des 2026'), findsOneWidget);
     expect(
       find.byTooltip('Data akhir hari, bukan harga berjalan.'),
@@ -205,7 +214,7 @@ void main() {
     expect(find.text('IDX'), findsNothing);
 
     await _pasang(tester);
-    expect(diPenutupan('Penutupan'), findsOneWidget);
+    expect(diPenutupan('Label dari penutupan'), findsOneWidget);
     expect(diPenutupan('-'), findsOneWidget);
   });
 
@@ -299,8 +308,8 @@ void main() {
         .hitTestOnBinding(titik)
         .path
         .any((e) => _turunanDari(e.target, geser));
-    // Di antara kolom perintah dan "Penutupan".
-    expect(menggeser(const Offset(800, 20)), isTrue);
+    // Di antara kolom perintah dan kotak harga siang.
+    expect(menggeser(const Offset(700, 20)), isTrue);
     for (final kunci in const [
       'zoom-perkecil',
       'zoom-perbesar',

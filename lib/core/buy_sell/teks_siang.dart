@@ -2,6 +2,7 @@
 /// Murni Dart.
 library;
 
+import '../idx/kode_saham.dart';
 import '../../data/models/harga_siang.dart';
 import '../status/freshness_status.dart';
 import '../status/sumber_status.dart' show tanggalSingkat;
@@ -56,9 +57,12 @@ KepalaSiang kepalaSiang({
       if (p.diolah == null) continue;
       if (akhir == null || p.dikirim.isAfter(akhir.dikirim)) akhir = p;
     }
-    var n = akhir?.belum.length ?? 0;
-    if (n == 0) n = akhir?.gagal ?? 0;
-    keterangan = '$n saham belum terambil';
+    // SG4a. ^JKSE adalah IHSG, tidak dihitung sebagai saham.
+    final belum = akhir?.belum ?? const <String>[];
+    final n = belum.isEmpty
+        ? akhir?.gagal ?? 0
+        : belum.where((k) => k != kodeIhsgYahoo).length;
+    if (n > 0) keterangan = '$n saham belum terambil';
   }
   return (status: status, jam: jamWib(terbaru), keterangan: keterangan);
 }

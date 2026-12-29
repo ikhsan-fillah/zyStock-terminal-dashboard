@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/core/saham/arti_label.dart';
 
 /// Semua teks berkutip di berkas ukuran [nama], berurutan.
-List<String> _teksUkuran(String nama) {
+List<String> _teksUkuran(String nama, {String paket = '12-28/desain-desktop'}) {
   final pola = RegExp(r'"(.*)" · ');
   return [
     for (final baris in File(
-      'docs/2026-12-28/desain-desktop/ukuran/$nama.md',
+      'docs/2026-$paket/ukuran/$nama.md',
     ).readAsLinesSync())
       if (pola.firstMatch(baris) case final m?) m.group(1)!,
   ];
@@ -29,15 +29,27 @@ List<String> _teksApp(TabArti tab) => [
 ];
 
 void main() {
-  test('DD45: Label saham sama persis, tanpa BUY dan SELL', () {
-    final kanvas = _teksUkuran('04-arti-label');
-    final batas = kanvas.indexOf('BUY dan SELL');
-    expect(batas, greaterThan(0));
-    expect(_teksApp(TabArti.label), kanvas.sublist(0, batas));
+  // LB11: tab Label saham dan Status data memakai ukuran paket BUY SELL.
+  const bs = '12-29/buy-sell';
+
+  test('LB11: Label saham sama persis', () {
+    // LB11: dua tautan "Lihat di" sementara membuka tab BUY SELL; paket
+    // catatan-maju yang memakai teks kanvas.
+    const sementara = {
+      'BUY SELL, Sementara hari ini',
+      'BUY SELL, Calon hari ini',
+    };
+    expect(_teksApp(TabArti.label), [
+      for (final t in _teksUkuran('04-arti-label', paket: bs))
+        sementara.contains(t) ? 'Detail saham, tab BUY SELL' : t,
+    ]);
   });
 
-  test('DD45: Status data sama persis', () {
-    expect(_teksApp(TabArti.status), _teksUkuran('04b-arti-status-data'));
+  test('LB11: Status data sama persis', () {
+    expect(
+      _teksApp(TabArti.status),
+      _teksUkuran('04b-arti-status-data', paket: bs),
+    );
   });
 
   test('DD45: Angka sama persis', () {

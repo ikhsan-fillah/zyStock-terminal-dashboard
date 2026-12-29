@@ -12,7 +12,6 @@ import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/data/repositories/watchlist_repository_contoh.dart';
-import 'package:zystock/features/detail/layar_detail.dart';
 import 'package:zystock/features/detail/tab_detail.dart';
 import 'package:zystock/features/shell/rute.dart';
 import 'package:zystock/features/shell/tab_halaman.dart';
