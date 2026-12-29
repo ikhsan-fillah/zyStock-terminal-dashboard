@@ -88,6 +88,9 @@ enum TujuanArti {
 
   /// Detail saham, sub tab BUY SELL.
   buySellDetail,
+
+  /// Tab BUY SELL, sub tab Calon hari ini.
+  calonHariIni,
 }
 
 /// Satu entri Arti label.
@@ -153,8 +156,8 @@ const Map<TabArti, List<EntriArti>> entriArti = {
           'Belum punya persen. Persen dihitung sesudah penutupan, sekitar '
           '20.00 WIB. Bukan saran beli atau jual.',
       lihat: (
-        teks: 'Detail saham, tab BUY SELL',
-        tujuan: TujuanArti.buySellDetail,
+        teks: 'BUY SELL, Sementara hari ini',
+        tujuan: TujuanArti.calonHariIni,
       ),
     ),
     EntriArti(
@@ -276,8 +279,8 @@ const Map<TabArti, List<EntriArti>> entriArti = {
           'perubahannya tiap hari.',
       catatan: 'Bukan peluang untung. Baru pasti 10 hari bursa kemudian.',
       lihat: (
-        teks: 'Detail saham, tab BUY SELL',
-        tujuan: TujuanArti.buySellDetail,
+        teks: 'BUY SELL, Calon hari ini',
+        tujuan: TujuanArti.calonHariIni,
       ),
     ),
   ],

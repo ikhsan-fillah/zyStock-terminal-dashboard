@@ -22,10 +22,6 @@ import 'package:zystock/ui/tema/zy_theme.dart';
 
 import 'kotak_uji.dart';
 
-/// Lebar tab BUY SELL di kanvas; tanpa tab itu, yang di kanannya bergeser
-/// sebesar ini ke kiri (DD25).
-const double _geserTanpaBuySell = 91;
-
 Future<ProviderContainer> _pasang(
   WidgetTester tester, {
   double lebar = 1440,
@@ -120,7 +116,6 @@ void main() {
         nama,
       );
     }
-    const geser = Offset(-_geserTanpaBuySell, 0);
     for (final (nama, kunci) in const [
       ('Kelompok Saham', 'kelompok-saham'),
       ('Tab Belajar teknikal', 'tab-Belajar teknikal'),
@@ -129,18 +124,19 @@ void main() {
       // Kotak kanvas termasuk garis kanan 1 px.
       _cocok(
         tester.getRect(find.byKey(ValueKey(kunci))),
-        kotak[nama]!.shift(geser),
+        kotak[nama]!,
         nama,
       );
     }
   });
 
-  testWidgets('urutan tab, nama baru, tanpa BUY SELL; Arti label di kanan', (
+  testWidgets('urutan tab, nama baru, BUY SELL; Arti label di kanan', (
     tester,
   ) async {
     await _pasang(tester);
     const urutan = [
       'IHSG',
+      'BUY SELL',
       'Detail saham',
       'Analisa swing',
       'Berita',
@@ -155,7 +151,6 @@ void main() {
     ];
     expect(x, [...x]..sort());
     expect(_diTab('Teknikal'), findsNothing);
-    expect(_diTab('BUY SELL'), findsNothing);
     expect(
       tester.getRect(_diTab('Arti label')).left,
       greaterThan(tester.getRect(_diTab('Orbit')).right),
@@ -254,6 +249,7 @@ void main() {
       const ValueKey('zoom-perbesar'),
       const ValueKey('tombol-keluar'),
       const ValueKey('tab-IHSG'),
+      const ValueKey('tab-BUY SELL'),
       const ValueKey('tab-Detail saham'),
     ];
     for (final kunci in urutan) {

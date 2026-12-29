@@ -8,6 +8,9 @@ const String rutLogin = '/login';
 /// Rute tab IHSG.
 const String rutIhsg = '/ihsg';
 
+/// Rute tab BUY SELL (CM5). Nama rute USULAN.
+const String rutBuySell = '/buysell';
+
 /// Rute Detail saham.
 const String rutDetail = '/detail';
 

@@ -3,8 +3,6 @@
 /// tidak menghitung ulang (CM2). Null tetap null, 0 tetap 0.
 library;
 
-import '../../core/buy_sell/indikator_buy_sell.dart' show CekCalon;
-import '../../core/buy_sell/tabel_peluang.dart' show SisiTitik;
 import '../../core/buy_sell/titik_balik.dart';
 import 'json_helper.dart';
 

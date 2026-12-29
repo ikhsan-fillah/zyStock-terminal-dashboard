@@ -11,6 +11,7 @@ import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
+import '../buy_sell/data_calon.dart';
 import '../detail/tab_detail.dart';
 import '../ihsg/data_pemindai.dart' show mintaPemindaiProvider;
 import '../shell/rute.dart';
@@ -186,6 +187,13 @@ class _PanelArtiLabelState extends ConsumerState<PanelArtiLabel> {
         keDetail(TabDetail.analisa);
       case TujuanArti.buySellDetail:
         keDetail(TabDetail.buySell);
+      case TujuanArti.calonHariIni:
+        router.go(rutBuySell);
+        sesudah(
+          () => wadah
+              .read(subTabBuySellProvider.notifier)
+              .pilih(SubTabBuySell.calon),
+        );
       case TujuanArti.pemindaiIhsg:
         router.go(rutIhsg);
         sesudah(() => wadah.read(mintaPemindaiProvider.notifier).minta());

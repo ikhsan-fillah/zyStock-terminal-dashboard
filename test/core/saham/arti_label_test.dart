@@ -33,16 +33,7 @@ void main() {
   const bs = '12-29/buy-sell';
 
   test('LB11: Label saham sama persis', () {
-    // LB11: dua tautan "Lihat di" sementara membuka tab BUY SELL; paket
-    // catatan-maju yang memakai teks kanvas.
-    const sementara = {
-      'BUY SELL, Sementara hari ini',
-      'BUY SELL, Calon hari ini',
-    };
-    expect(_teksApp(TabArti.label), [
-      for (final t in _teksUkuran('04-arti-label', paket: bs))
-        sementara.contains(t) ? 'Detail saham, tab BUY SELL' : t,
-    ]);
+    expect(_teksApp(TabArti.label), _teksUkuran('04-arti-label', paket: bs));
   });
 
   test('LB11: Status data sama persis', () {

@@ -56,7 +56,17 @@ class TabHalaman extends StatelessWidget {
               ),
             ],
           ),
-          // DD25: tempat tab BUY SELL (paket Catatan maju).
+          // DD25, CM5.
+          _Kelompok(
+            children: [
+              _tab(
+                'BUY SELL',
+                rutBuySell,
+                bantalan: 18,
+                key: const ValueKey('tab-BUY SELL'),
+              ),
+            ],
+          ),
           _Kelompok(
             key: const ValueKey('kelompok-saham'),
             latar: ZyColors.panel,

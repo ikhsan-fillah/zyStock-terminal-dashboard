@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../bersama/data_siang.dart';
 import '../../../bersama/saham_terpilih.dart';
@@ -30,6 +31,8 @@ import 'data_buy_sell.dart';
 import 'kartu_potensi.dart';
 import 'lapisan_tanda.dart';
 import 'penjelasan_buy_sell.dart';
+import '../../shell/rute.dart';
+import '../../buy_sell/data_calon.dart';
 
 /// Banyak baris "Tanda sebelumnya". USULAN (mengikuti acuan 05).
 const int _barisRiwayat = 8;
@@ -95,6 +98,22 @@ class TabBuySell extends ConsumerWidget {
                 const SizedBox(width: 8),
                 ZyStatusTag(status),
               ],
+              const SizedBox(width: 12),
+              // LB10. Ke tab BUY SELL, sub tab Calon hari ini.
+              ZyFocusable(
+                key: const Key('bs-semua-calon'),
+                radius: 3,
+                onTap: () {
+                  ref
+                      .read(subTabBuySellProvider.notifier)
+                      .pilih(SubTabBuySell.calon);
+                  context.go(rutBuySell);
+                },
+                builder: (context, hover, fokus) => Text(
+                  'Semua calon hari ini',
+                  style: ZyText.isiTabel.copyWith(color: ZyColors.accent),
+                ),
+              ),
             ],
           ),
         ),

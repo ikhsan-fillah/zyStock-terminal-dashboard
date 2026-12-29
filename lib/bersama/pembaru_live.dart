@@ -37,6 +37,7 @@ import '../features/swing/data_swing.dart';
 import '../features/utama/chart/data_chart.dart';
 import '../features/utama/data_utama.dart';
 import '../features/utama/ml/data_ml.dart';
+import '../features/buy_sell/data_calon.dart';
 import '../features/utama/teknikal/data_teknikal.dart';
 import '../features/watchlist/data_universe.dart';
 import 'data_siang.dart';
@@ -116,6 +117,26 @@ final List<ProviderOrFamily> _sumberSesudahJobKondisi = [
   kekuatanHarianProvider,
 ];
 
+/// Menit WIB sesudahnya job `titik_siang` (sql/034, 21.46) sudah selesai, jadi
+/// tabel tab BUY SELL lengkap. USULAN.
+const int menitCalonWib = 21 * 60 + 48;
+
+bool _sesudahJobCalon(DateTime t) {
+  final w = t.toUtc().add(const Duration(hours: 7));
+  return w.hour * 60 + w.minute >= menitCalonWib;
+}
+
+final List<ProviderOrFamily> _sumberCalon = [
+  calonHarianProvider,
+  titikSiangProvider,
+  malamCatatanProvider,
+  terkuatCatatanProvider,
+  ringkasCatatanProvider,
+  ketepatanCatatanProvider,
+  hitungCatatanProvider,
+  halamanCatatanProvider,
+];
+
 /// Sumber yang tidak diamati Realtime, tetapi ikut dibaca ulang saat harinya
 /// berganti.
 final List<ProviderOrFamily> _sumberHarianSaja = [
@@ -132,6 +153,7 @@ final List<ProviderOrFamily> _sumberHarianSaja = [
   swingStatusDasarProvider,
   kekuatanHarianProvider,
   siangProvider,
+  ..._sumberCalon,
 ];
 
 /// Penanda "hari": berubah saat tanggal WIB berganti dan saat data hari ini
@@ -146,13 +168,22 @@ final penjagaJamProvider = Provider<void>((ref) {
   final jam = ref.watch(sumberJamProvider);
   var terakhir = _penandaHari(jam());
   var sudahSesudahJob = _sesudahJobKondisi(jam());
+  var sudahSesudahCalon = _sesudahJobCalon(jam());
   final pewaktu = Timer.periodic(selangPeriksaJam, (_) {
     final sekarang = jam();
     final kini = _penandaHari(sekarang);
     final sesudahJob = _sesudahJobKondisi(sekarang);
     final jobBaruLewat = sesudahJob && !sudahSesudahJob;
     sudahSesudahJob = sesudahJob;
+    final sesudahCalon = _sesudahJobCalon(sekarang);
+    final calonBaruLewat = sesudahCalon && !sudahSesudahCalon;
+    sudahSesudahCalon = sesudahCalon;
     if (kini == terakhir) {
+      if (calonBaruLewat) {
+        for (final p in _sumberCalon) {
+          ref.invalidate(p, asReload: true);
+        }
+      }
       if (jobBaruLewat) {
         for (final p in _sumberSesudahJobKondisi) {
           ref.invalidate(p, asReload: true);

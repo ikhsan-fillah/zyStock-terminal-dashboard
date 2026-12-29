@@ -109,7 +109,7 @@ void main() {
       expect(find.text('Keadaan sekarang'), findsOneWidget);
       expect(find.text('Keadaan per hari'), findsOneWidget);
       expect(find.text('Tanda sebelumnya'), findsOneWidget);
-      expect(find.text('Semua calon hari ini'), findsNothing);
+      expect(find.text('Semua calon hari ini'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   }
