@@ -53,6 +53,9 @@ import 'ml_repository_live.dart';
 import 'auth_repository.dart';
 import 'auth_repository_contoh.dart';
 import 'auth_repository_live.dart';
+import 'catatan_maju_repository.dart';
+import 'catatan_maju_repository_contoh.dart';
+import 'catatan_maju_repository_live.dart';
 import 'cek_koneksi_repository.dart';
 import 'cek_koneksi_repository_contoh.dart';
 import 'cek_koneksi_repository_live.dart';
@@ -134,6 +137,18 @@ final hargaSiangRepositoryProvider = Provider<HargaSiangRepository>((ref) {
     ),
     ModeData.live ||
     null => HargaSiangRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Repositori tab BUY SELL (CM1) sesuai mode.
+final catatanMajuRepositoryProvider = Provider<CatatanMajuRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => CatatanMajuRepositoryContoh(
+      ref.watch(muatContohSiangProvider),
+    ),
+    ModeData.live ||
+    null => CatatanMajuRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 

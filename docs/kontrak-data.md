@@ -244,3 +244,15 @@ Harga siang adalah harga Yahoo yang terlambat, bukan harga resmi penutupan. Volu
 - Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.
 - Nasib 59 saham lama di `price_history` dan cara backfill saham baru.
 - Apakah `ml-rev10` ditampilkan sama sekali.
+
+## 17. Tab BUY SELL: calon dan Catatan maju (SQL 030 dan 034, diterapkan)
+
+Baca-saja. Diisi server pukul 21.42 WIB (030) dan 21.46 WIB (034) hari kerja. Kolom lengkap: `docs/2026-12-29/catatan-maju/sql/`; yang dibaca app ada di `lib/data/models/catatan_maju.dart`.
+
+| Tabel atau view | Isi |
+|---|---|
+| `calon_harian` | titik berumur 1 sampai 9 hari bursa, semua saham aktif |
+| `titik_siang` | titik yang bisa menjadi BUY atau SELL baru besok; dipakai hanya bila `tanggal` = `ref_date` |
+| `catatan_maju` | catatan sinyal yang diikuti 15 hari bursa |
+| `catatan_maju_malam` | ringkasan tiap malam (status panel) |
+| `v_catatan_maju_ringkas`, `v_catatan_maju_ketepatan` | ringkasan; persen null sebelum 30 catatan |

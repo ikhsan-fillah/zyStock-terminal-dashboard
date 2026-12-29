@@ -64,6 +64,12 @@ flutter:
     - assets/contoh/harga_siang.json
     - assets/contoh/harga_siang_potret.json
     - assets/contoh/harga_siang_putaran.json
+    - assets/contoh/calon_harian.json
+    - assets/contoh/titik_siang.json
+    - assets/contoh/catatan_maju.json
+    - assets/contoh/catatan_maju_malam.json
+    - assets/contoh/v_catatan_maju_ringkas.json
+    - assets/contoh/v_catatan_maju_ketepatan.json
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).
   fonts:
