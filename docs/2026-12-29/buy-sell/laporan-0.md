@@ -61,6 +61,14 @@ Dihitung dari `ukuran/05` dan `05g` dan lebar tata letak di kode, **bukan diukur
 
 Dengan panel saham tertutup, ketiganya muat. Usul (USULAN, perlu putusan sebelum T6/T7): tombol Label turun ke baris kedua bila tidak muat, supaya semua terlihat; petunjuk kanan disembunyikan bila tidak muat dan isinya pindah ke tooltip. Alternatifnya gulir mendatar tanpa bilah seperti toolbar (DD63), dengan risiko tombol paling kanan tidak terlihat.
 
+## Putusan Ikhsan sesudah laporan (29 Des 2026, "sesuai saranmu")
+
+Mengikat untuk T5 sampai T7:
+
+- **Baris Label:** tombol turun ke baris kedua bila tidak muat, sehingga semuanya terlihat.
+- **Petunjuk "Klik tanda …":** disembunyikan bila tidak muat, isinya pindah ke tooltip.
+- **S/R, Fibo, dan Gap di chart:** tetap dihitung dari bar penutupan, tidak memakai bar hari ini (menjawab PERLU DICEK butir 2).
+
 ## PERLU DICEK
 
 1. **Jenuh bawah dan bar hari ini (T5).** `JenuhChart.susun` menandai garis support "berlaku" hanya bila sampai di bar terakhir. Bila diberi daftar tanggal yang memuat bar hari ini, garis yang berlaku, labelnya, dan kata kondisi untuk pembaca layar hilang. Penyusunan harus memakai tanggal penutupan saja.
