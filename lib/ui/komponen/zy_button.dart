@@ -15,6 +15,9 @@ enum ZyButtonVarian {
   /// Tombol lavender untuk aksi yang menjalankan Claude. Teksnya wajib
   /// menyebut Claude, supaya warna bukan satu-satunya penanda (aturan f).
   claude,
+
+  /// Tombol bergaris lavender tanpa isi ("Analisa naik tinggi", kanvas 07).
+  garisClaude,
 }
 
 /// Tombol zyStock. Tinggi 26 px (kecil: 20 px, sama dengan target klik
@@ -31,6 +34,7 @@ class ZyButton extends StatelessWidget {
     this.besar = false,
     this.penuh = false,
     this.rapat = false,
+    this.tinggi,
     this.selected,
     this.semanticLabel,
     super.key,
@@ -58,6 +62,9 @@ class ZyButton extends StatelessWidget {
   /// Bantalan kiri-kanan lebih sempit (6 px), untuk deretan chip di panel sempit.
   final bool rapat;
 
+  /// Tinggi khusus (kanvas: 28 px di halaman Analisa swing).
+  final double? tinggi;
+
   /// Status terpilih bila ini tombol toggle; null bila bukan.
   final bool? selected;
 
@@ -68,7 +75,8 @@ class ZyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final pilihan = selected != null;
     // DD15: tombol pilihan 22 sampai 26 px.
-    final tinggi = besar ? 30.0 : (kecil ? (pilihan ? 22.0 : 20.0) : 26.0);
+    final tinggiTombol =
+        tinggi ?? (besar ? 30.0 : (kecil ? (pilihan ? 22.0 : 20.0) : 26.0));
     return ZyFocusable(
       onTap: onPressed,
       selected: selected,
@@ -98,11 +106,13 @@ class ZyButton extends StatelessWidget {
         } else {
           latar = hover ? ZyColors.rowSel : ZyColors.bg0;
           teks = pilihan ? ZyColors.dim : ZyColors.textBright;
-          garis = ZyColors.lineControl;
+          garis = varian == ZyButtonVarian.garisClaude
+              ? ZyColors.naikTinggiGaris
+              : ZyColors.lineControl;
         }
 
         return Container(
-          height: tinggi,
+          height: tinggiTombol,
           padding: EdgeInsets.symmetric(
             horizontal: rapat ? 6 : (besar ? 14 : (kecil ? 8 : 12)),
           ),

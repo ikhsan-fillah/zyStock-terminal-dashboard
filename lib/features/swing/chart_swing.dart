@@ -27,8 +27,8 @@ import 'format_swing.dart';
 /// scroll mouse, seperti chart Detail).
 const int jumlahBarChartSwing = 45;
 
-/// Tinggi chart swing.
-const double tinggiChartSwing = 226;
+/// Tinggi chart swing: plot 300 (DD78) dan baris tanggal 16.
+const double tinggiChartSwing = 316;
 
 /// Lebar margin kanan untuk label garis level (TP2, TP1, Entry, SL).
 const double lebarSumbuChartSwing = 78;
@@ -142,7 +142,7 @@ class _ChartSwingState extends ConsumerState<ChartSwing> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             Listener(
               // Scroll di atas chart = zoom (naik: masuk, turun: keluar).
               onPointerSignal: (e) {
@@ -399,7 +399,7 @@ class PainterChartSwing extends CustomPainter {
       }
       _teks(
         canvas,
-        'ANALISA',
+        'Analisa',
         Offset(math.min(x + 4, lebarPlot - 50), 2),
         ZyColors.dim,
       );

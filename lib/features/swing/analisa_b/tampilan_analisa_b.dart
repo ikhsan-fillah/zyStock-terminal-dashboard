@@ -46,6 +46,7 @@ class TombolAnalisaClaude extends ConsumerWidget {
   const TombolAnalisaClaude({
     required this.kode,
     this.setelahAjukan,
+    this.tinggi,
     super.key,
   });
 
@@ -55,6 +56,9 @@ class TombolAnalisaClaude extends ConsumerWidget {
   /// Dipanggil sesudah permintaan diajukan, mis. berpindah ke halaman tempat
   /// konfirmasinya tampil.
   final VoidCallback? setelahAjukan;
+
+  /// Tinggi khusus (kepala panel Analisa: 28).
+  final double? tinggi;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,6 +79,7 @@ class TombolAnalisaClaude extends ConsumerWidget {
       label: label,
       varian: ZyButtonVarian.claude,
       kecil: true,
+      tinggi: tinggi,
       semanticLabel: berjalan
           ? 'Analisa dengan Claude mati: analisa lain sedang berjalan'
           : penuh

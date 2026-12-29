@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/swing/permintaan.dart';
 import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_button.dart';
+import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
@@ -38,8 +40,12 @@ class TombolSalinSwing extends ConsumerWidget {
     this.kecil = false,
     this.sesudah,
     this.varian = ZyButtonVarian.utama,
+    this.tinggi,
     super.key,
   });
+
+  /// Tinggi khusus (kepala panel Analisa: 28).
+  final double? tinggi;
 
   /// Tampilan tombol; sekunder bila sebaris dengan "Analisa dengan Claude".
   final ZyButtonVarian varian;
@@ -64,6 +70,7 @@ class TombolSalinSwing extends ConsumerWidget {
       label: label,
       varian: varian,
       kecil: kecil,
+      tinggi: tinggi,
       semanticLabel: '$label $kode ke clipboard',
       onPressed: periksa.bisaSalin && tanggal != null
           ? () {
@@ -141,12 +148,10 @@ class KartuMenunggu extends StatelessWidget {
   }
 }
 
-/// Pemeriksaan data sebelum jalan (gaya kanvas "ANALISA"): satu chip per
-/// sumber dengan ikon bentuk, nama, dan keterangan. Setelah kalimat disalin,
-/// kartu kecil berisi petunjuk, kalimat yang bisa digulir dan diblok, status
-/// penyalinan, dan (mode sample) tombol simulasi.
+/// DD79. Panel "Data yang dipakai": satu baris per sumber dengan ikon bentuk,
+/// nama, dan keterangan. IHSG tidak dianalisa, jadi isinya "-".
 class PemeriksaanData extends ConsumerWidget {
-  /// Membuat bagian untuk saham [kode] (bukan indeks).
+  /// Membuat panel untuk saham [kode].
   const PemeriksaanData({required this.kode, super.key});
 
   /// Kode saham.
@@ -154,55 +159,41 @@ class PemeriksaanData extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final periksa = ref.watch(pemeriksaanAnalisaBProvider(kode));
-    final menunggu = ref.watch(permintaanMenungguProvider(kode));
-    final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text(
-          'PEMERIKSAAN DATA',
-          style: TextStyle(
-            fontFamily: ZyText.sans,
-            fontFamilyFallback: ZyText.cadangan,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.6,
-            color: ZyColors.mute,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [for (final b in periksa.baris) _ChipPeriksa(baris: b)],
-        ),
-        if (!periksa.hargaAda) ...[
-          const SizedBox(height: 6),
-          Text(
-            pesanBelumBisaDianalisa(labelKode(kode)),
-            style: ZyText.catatan.copyWith(color: ZyColors.warn),
-          ),
+    final periksa = isIndeks(kode)
+        ? null
+        : ref.watch(pemeriksaanAnalisaBProvider(kode));
+    return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
+      judul: 'Data yang dipakai',
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (periksa == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 6),
+              child: Text(teksKosong, style: ZyText.isiTabelRapat),
+            )
+          else ...[
+            for (final b in periksa.baris) _BarisSumber(baris: b),
+            if (!periksa.hargaAda) ...[
+              const SizedBox(height: 6),
+              Text(
+                pesanBelumBisaDianalisa(labelKode(kode)),
+                style: ZyText.catatan.copyWith(color: ZyColors.warn),
+              ),
+            ],
+          ],
         ],
-        if (menunggu != null) ...[
-          const SizedBox(height: 6),
-          _KartuTempel(
-            permintaan: menunggu,
-            onSimulasi: sample && periksa.hargaAda
-                ? () => ref.read(simulasiSwingProvider.notifier).masukkan(kode)
-                : null,
-            tampilSimulasi: sample,
-          ),
-        ],
-      ],
+      ),
     );
   }
 }
 
-/// Satu chip: ikon bentuk, nama sumber, dan keterangan. Status dibedakan oleh
-/// ikon dan teks, bukan hanya warna (aturan e dan f).
-class _ChipPeriksa extends StatelessWidget {
-  const _ChipPeriksa({required this.baris});
+/// Satu baris sumber. Status dibedakan oleh ikon dan teks, bukan hanya warna
+/// (aturan e dan f).
+class _BarisSumber extends StatelessWidget {
+  const _BarisSumber({required this.baris});
 
   final BarisPeriksa baris;
 
@@ -214,44 +205,77 @@ class _ChipPeriksa extends StatelessWidget {
       FreshnessStatus.sebagian => ('◐', ZyColors.warn),
       FreshnessStatus.basi => ('◔', ZyColors.warn),
       FreshnessStatus.kosong ||
-      FreshnessStatus.dimatikan => ('○', ZyColors.mute),
-      null => ('…', ZyColors.mute),
+      FreshnessStatus.dimatikan => ('○', ZyColors.dim),
+      null => ('…', ZyColors.dim),
     };
+    final gaya = ZyText.isiTabel.copyWith(fontSize: 12);
     return Semantics(
       container: true,
       label:
           '${baris.label}: ${status?.label ?? 'memuat'}, ${baris.keterangan}',
       excludeSemantics: true,
       child: Container(
-        height: 22,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: ZyColors.bg1,
-          border: Border.all(color: ZyColors.line),
-          borderRadius: BorderRadius.circular(3),
+        constraints: const BoxConstraints(minHeight: 29),
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              ikon,
-              style: ZyText.isiTabelAngka.copyWith(color: warna, fontSize: 11),
-            ),
-            const SizedBox(width: 6),
-            Text(
               baris.label,
-              style: ZyText.isiTabel.copyWith(
-                color: ZyColors.textBright,
-                fontSize: 11,
-              ),
+              style: gaya.copyWith(color: ZyColors.textBright),
             ),
-            const SizedBox(width: 6),
-            Text(
-              baris.keterangan,
-              style: ZyText.isiTabel.copyWith(color: warna, fontSize: 11),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    ikon,
+                    style: ZyText.isiTabelAngka.copyWith(color: warna),
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Text(
+                      baris.keterangan,
+                      textAlign: TextAlign.right,
+                      style: gaya.copyWith(color: warna),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Kalimat permintaan yang baru disalin (dan tombol simulasi di mode sample).
+/// Tanpa permintaan yang menunggu, tidak memakai ruang.
+class KartuTempelSwing extends ConsumerWidget {
+  /// Membuat kartu untuk saham [kode].
+  const KartuTempelSwing({required this.kode, super.key});
+
+  /// Kode saham.
+  final String kode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final menunggu = ref.watch(permintaanMenungguProvider(kode));
+    if (menunggu == null) return const SizedBox.shrink();
+    final periksa = ref.watch(pemeriksaanAnalisaBProvider(kode));
+    final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: _KartuTempel(
+        permintaan: menunggu,
+        onSimulasi: sample && periksa.hargaAda
+            ? () => ref.read(simulasiSwingProvider.notifier).masukkan(kode)
+            : null,
+        tampilSimulasi: sample,
       ),
     );
   }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/format_angka.dart';
+import '../../../ui/komponen/zy_focusable.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/komponen/zy_toggle_group.dart';
 import '../../../ui/tema/zy_colors.dart';
@@ -36,8 +38,9 @@ final mintaSubTabSwingProvider =
       ({SubTabSwing tab, int nomor})?
     >(MintaSubTabSwingNotifier.new);
 
-/// Bar sub tab "Analisa | Jurnal dan evaluasi". Di sub tab Jurnal juga memuat
-/// pilihan sumber data dan tag HANYA BACA.
+/// DD74. Bilah sub tab "Analisa | Jurnal dan evaluasi" 38 px. Di kanannya
+/// keterangan (sub tab Analisa) atau pilihan sumber data dan tag HANYA BACA
+/// (Jurnal). Panah kiri dan kanan berpindah sub tab.
 class BarSubTabSwing extends ConsumerWidget {
   /// Membuat bar.
   const BarSubTabSwing({required this.tab, required this.onPilih, super.key});
@@ -49,29 +52,71 @@ class BarSubTabSwing extends ConsumerWidget {
   final ValueChanged<SubTabSwing> onPilih;
 
   /// Tinggi bar.
-  static const double tinggi = 32;
+  static const double tinggi = 38;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    Widget tombol(SubTabSwing t, String label) {
+      final aktif = t == tab;
+      return ZyFocusable(
+        selected: aktif,
+        radius: 0,
+        onTap: () => onPilih(t),
+        builder: (context, hover, _) => Container(
+          height: tinggi - 2,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: hover && !aktif ? ZyColors.rowSel : null,
+            border: Border(
+              bottom: BorderSide(
+                color: aktif ? ZyColors.accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Text(
+            label,
+            style: ZyText.isiTabel.copyWith(
+              fontSize: 13,
+              color: aktif ? ZyColors.text : ZyColors.dim,
+              fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ),
+      );
+    }
+
+    void geser() => onPilih(
+      tab == SubTabSwing.analisa ? SubTabSwing.jurnal : SubTabSwing.analisa,
+    );
+
     return Container(
       height: tinggi,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: const BoxDecoration(
-        color: ZyColors.bg1,
-        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      decoration: BoxDecoration(
+        color: ZyColors.panel,
+        border: Border.all(color: ZyColors.line),
+        borderRadius: BorderRadius.circular(3),
       ),
       child: Row(
         children: [
-          ZyToggleGroup<SubTabSwing>(
-            items: const [
-              ZyToggleItem(SubTabSwing.analisa, 'Analisa'),
-              ZyToggleItem(SubTabSwing.jurnal, 'Jurnal dan evaluasi'),
-            ],
-            value: tab,
-            onChanged: onPilih,
+          CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.arrowLeft): geser,
+              const SingleActivator(LogicalKeyboardKey.arrowRight): geser,
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                tombol(SubTabSwing.analisa, 'Analisa'),
+                const SizedBox(width: 4),
+                tombol(SubTabSwing.jurnal, 'Jurnal dan evaluasi'),
+              ],
+            ),
           ),
+          const SizedBox(width: 16),
           if (tab == SubTabSwing.jurnal) ...[
-            const SizedBox(width: 16),
             Text(
               'Sumber data',
               style: ZyText.catatan.copyWith(color: ZyColors.mute),
@@ -80,7 +125,17 @@ class BarSubTabSwing extends ConsumerWidget {
             const _PilihanSumber(),
             const Spacer(),
             const ZyTag(ZyTagVarian.info, label: 'HANYA BACA'),
-          ],
+          ] else
+            Expanded(
+              child: Text(
+                'Pilih saham, lalu baca rencana, chart, dan alasannya',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: ZyText.catatan.copyWith(fontSize: 11.5),
+              ),
+            ),
         ],
       ),
     );

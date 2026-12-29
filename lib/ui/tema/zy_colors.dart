@@ -57,6 +57,9 @@ abstract final class ZyColors {
   /// Garis tombol "Analisa naik tinggi".
   static const Color naikTinggiGaris = Color(0xFF6A5A9E);
 
+  /// Latar baris status analisa yang menuntut keputusan (kanvas 07).
+  static const Color statusSwingLatar = Color(0xFF1C1A12);
+
   /// Latar baris "TERSIMPAN".
   static const Color suksesLatar = Color(0xFF0F2119);
 

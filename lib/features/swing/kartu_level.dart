@@ -24,29 +24,9 @@ String teksRR(HasilRR rr) => switch (rr) {
   RRGalat(:final pesan) => pesan,
 };
 
-/// Lebar minimum agar kartu keputusan memakai tata letak lebar (kolom kiri
-/// "Keputusan Claude" di samping lima kotak level).
-///
-/// Di bawah ini lima kotak terlalu sempit: pada 640 angka seperti "5.475" dan
-/// "1:1,6" terpotong di kotak Zona entry dan R : R (lihat tangkapan layar
-/// Ikhsan 24 Nov 2026). Perkiraan kebutuhan: kolom kiri 160 + dua celah 24 +
-/// padding kartu 20 + lima kotak sekitar 625 + celah 24 = sekitar 855.
-const double _lebarLebar = 880;
-
-/// Lebar kolom kiri kartu keputusan.
-const double _lebarKiri = 160;
-
-BoxDecoration _kotakKartu() => BoxDecoration(
-  color: ZyColors.bg0,
-  border: Border.all(color: ZyColors.lineControl),
-  borderRadius: BorderRadius.circular(4),
-);
-
-BoxDecoration _kotakSel() => BoxDecoration(
-  color: ZyColors.bg1,
-  border: Border.all(color: ZyColors.line),
-  borderRadius: BorderRadius.circular(3),
-);
+/// Lebar minimum agar sel rencana berjajar satu baris (kanvas 07: 794). Di
+/// bawahnya angka di sel Zona entry dan R : R terpotong, jadi sel dibungkus.
+const double _lebarLebar = 750;
 
 /// Kolom kiri kartu keputusan: "Keputusan Claude", arah (▲ UP TREND, ◆
 /// SIDEWAYS, ▼ DOWN TREND), tingkat keyakinan ("Sedang–tinggi · 4/5"), dan 5
@@ -85,8 +65,8 @@ class KolomKeputusan extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Keputusan Claude', style: ZyText.catatan),
-          const SizedBox(height: 6),
+          Text('Arah', style: _gayaLabel),
+          const SizedBox(height: 7),
           Text(
             teksArah,
             style: ZyText.isiTabel.copyWith(
@@ -95,27 +75,30 @@ class KolomKeputusan extends StatelessWidget {
               color: a == null ? ZyColors.mute : warnaArah(a),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 7),
           Text(
             teksKeyakinan,
-            style: ZyText.isiTabelAngka.copyWith(color: ZyColors.text),
+            style: ZyText.isiTabel.copyWith(
+              fontSize: 11.5,
+              color: ZyColors.textBright,
+            ),
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              for (var i = 1; i <= jumlahTingkatKeyakinan; i++) ...[
-                if (i > 1) const SizedBox(width: 3),
-                Expanded(
-                  child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
+          const SizedBox(height: 12),
+          SizedBox(
+            width: 110,
+            child: Row(
+              children: [
+                for (var i = 1; i <= jumlahTingkatKeyakinan; i++) ...[
+                  if (i > 1) const SizedBox(width: 2.5),
+                  Expanded(
+                    child: Container(
+                      height: 5,
                       color: ada && i <= k ? ZyColors.accent : ZyColors.line,
-                      borderRadius: BorderRadius.circular(1),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),
@@ -123,7 +106,12 @@ class KolomKeputusan extends StatelessWidget {
   }
 }
 
-/// Satu sel level: label kecil di atas, isi di bawah, berlatar kotak.
+final TextStyle _gayaLabel = ZyText.catatan.copyWith(
+  fontSize: 11.5,
+  color: ZyColors.dim,
+);
+
+/// Satu sel rencana: label kecil di atas, isi di bawah.
 class _SelLevel extends StatelessWidget {
   const _SelLevel({required this.label, required this.isi});
 
@@ -132,24 +120,25 @@ class _SelLevel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: _kotakSel(),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: ZyText.catatan.copyWith(fontSize: 11)),
-          const SizedBox(height: 6),
-          isi,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: _gayaLabel,
+        ),
+        const SizedBox(height: 6),
+        isi,
+      ],
     );
   }
 }
 
-/// Kotak nilai hanya-baca (dua kotak R : R, atau level kosong).
+/// Kotak nilai hanya-baca (level yang belum lengkap).
 class _KotakNilai extends StatelessWidget {
   const _KotakNilai(this.teks, {this.warna = ZyColors.text});
 
@@ -159,8 +148,8 @@ class _KotakNilai extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 7),
       alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         color: ZyColors.bg0,
@@ -174,18 +163,16 @@ class _KotakNilai extends StatelessWidget {
         overflow: TextOverflow.clip,
         style: ZyText.isiTabelAngka.copyWith(
           color: warna,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
   }
 }
 
-/// Menyusun kartu keputusan gaya kanvas: kolom kiri "Keputusan Claude" dan di
-/// kanannya lima sel (zona entry, stop loss, TP 1, TP 2, R : R). Lebar cukup:
-/// satu baris, kolom kiri dipisah garis. Sempit: kolom kiri di atas, sel
-/// dibungkus.
+/// DD78. Sel rencana: Arah, Zona entry, Stop loss, TP 1, TP 2, R : R. Lebar
+/// cukup: satu baris bergaris pemisah (kanvas 07); sempit: dibungkus.
 Widget _susunKartu({
   required Widget kiri,
   required Widget zona,
@@ -195,62 +182,61 @@ Widget _susunKartu({
   required Widget rr,
 }) {
   return Container(
-    padding: const EdgeInsets.all(10),
-    decoration: _kotakKartu(),
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: ZyColors.line)),
+    ),
     child: LayoutBuilder(
       builder: (context, c) {
         if (c.maxWidth >= _lebarLebar) {
-          return IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  width: _lebarKiri,
-                  padding: const EdgeInsets.only(right: 12),
-                  decoration: const BoxDecoration(
-                    border: Border(right: BorderSide(color: ZyColors.line)),
-                  ),
-                  child: kiri,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(flex: 18, child: zona),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 10, child: stop),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 10, child: tp1),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 10, child: tp2),
-                      const SizedBox(width: 6),
-                      Expanded(flex: 17, child: rr),
-                    ],
-                  ),
-                ),
-              ],
+          final sel = [kiri, zona, stop, tp1, tp2, rr];
+          const bagian = [170, 172, 101, 101, 101, 147];
+          return ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 107),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < sel.length; i++)
+                    Expanded(
+                      flex: bagian[i],
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                        decoration: BoxDecoration(
+                          border: i == 0
+                              ? null
+                              : const Border(
+                                  left: BorderSide(color: ZyColors.rowLine),
+                                ),
+                        ),
+                        child: sel[i],
+                      ),
+                    ),
+                ],
+              ),
             ),
           );
         }
-        final lebar = (c.maxWidth - 12) / 3;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            kiri,
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                SizedBox(width: lebar * 2 + 6, child: zona),
-                SizedBox(width: lebar, child: stop),
-                SizedBox(width: lebar, child: tp1),
-                SizedBox(width: lebar, child: tp2),
-                SizedBox(width: lebar * 2 + 6, child: rr),
-              ],
-            ),
-          ],
+        final lebar = (c.maxWidth - 28 - 16) / 3;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              kiri,
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SizedBox(width: lebar * 2 + 8, child: zona),
+                  SizedBox(width: lebar, child: stop),
+                  SizedBox(width: lebar, child: tp1),
+                  SizedBox(width: lebar, child: tp2),
+                  SizedBox(width: lebar * 2 + 8, child: rr),
+                ],
+              ),
+            ],
+          ),
         );
       },
     ),
@@ -359,7 +345,7 @@ class _KartuLevelState extends ConsumerState<KartuLevel> {
       ZyTextField(
         label: _nama[i],
         labelTampak: false,
-        tinggi: 34,
+        tinggi: 32,
         warnaTeks: warna,
         controller: _kontrol[i],
         onChanged: (_) => _berubah(),
@@ -389,22 +375,27 @@ class _KartuLevelState extends ConsumerState<KartuLevel> {
       tp1: _nilai[3] ?? double.nan,
       tp2: _nilai[4] ?? double.nan,
     );
-    final Widget rrIsi = switch (rr) {
-      RRValid() => Row(
-        children: [
-          Expanded(child: _KotakNilai('1:${formatDesimal(rr.rr1, 1)}')),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text('/', style: ZyText.catatan),
-          ),
-          Expanded(child: _KotakNilai('1:${formatDesimal(rr.rr2, 1)}')),
-        ],
-      ),
-      RRGalat(:final pesan) => Text(
-        pesan,
-        style: ZyText.isiTabelRapat.copyWith(color: ZyColors.tagNegFg),
-      ),
-    };
+    final gayaRr = ZyText.isiTabelAngka.copyWith(
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
+    final Widget rrIsi = Padding(
+      padding: const EdgeInsets.only(top: 7),
+      child: switch (rr) {
+        RRValid() => Wrap(
+          spacing: 7,
+          children: [
+            Text('1:${formatDesimal(rr.rr1, 1)}', style: gayaRr),
+            Text('/', style: gayaRr.copyWith(color: ZyColors.dim)),
+            Text('1:${formatDesimal(rr.rr2, 1)}', style: gayaRr),
+          ],
+        ),
+        RRGalat(:final pesan) => Text(
+          pesan,
+          style: ZyText.isiTabelRapat.copyWith(color: ZyColors.tagNegFg),
+        ),
+      },
+    );
 
     final kartu = _susunKartu(
       kiri: KolomKeputusan(
@@ -418,21 +409,21 @@ class _KartuLevelState extends ConsumerState<KartuLevel> {
           children: [
             Expanded(child: _isian(0, ZyColors.accent)),
             const Padding(
-              padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
+              padding: EdgeInsets.fromLTRB(5, 8, 5, 0),
               child: Text('–', style: ZyText.catatan),
             ),
             Expanded(child: _isian(1, ZyColors.accent)),
           ],
         ),
       ),
-      stop: _SelLevel(label: 'Stop loss', isi: _isian(2, ZyColors.down)),
+      stop: _SelLevel(label: 'Stop loss', isi: _isian(2, ZyColors.tagNegFg)),
       tp1: _SelLevel(label: 'TP 1', isi: _isian(3, ZyColors.up)),
       tp2: _SelLevel(label: 'TP 2', isi: _isian(4, ZyColors.up)),
       rr: Semantics(
         container: true,
         label: 'R : R TP1 / TP2: ${teksRR(rr)}',
         excludeSemantics: true,
-        child: _SelLevel(label: 'R : R (TP1 / TP2)', isi: rrIsi),
+        child: _SelLevel(label: 'R : R ke TP 1 / TP 2', isi: rrIsi),
       ),
     );
 
@@ -441,21 +432,22 @@ class _KartuLevelState extends ConsumerState<KartuLevel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         kartu,
-        if (berubah) ...[
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              const TagDisesuaikan(),
-              const SizedBox(width: 8),
-              ZyButton(
-                label: 'Setel ulang ke saran Claude',
-                kecil: true,
-                onPressed: _setelUlang,
-              ),
-            ],
+        if (berubah)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                const TagDisesuaikan(),
+                const SizedBox(width: 8),
+                ZyButton(
+                  label: 'Setel ulang ke saran Claude',
+                  kecil: true,
+                  onPressed: _setelUlang,
+                ),
+              ],
+            ),
           ),
-        ],
       ],
     );
   }
@@ -501,7 +493,7 @@ class BarisLevelKosong extends StatelessWidget {
         stop: sel('Stop loss', angka(analisa.sl, ZyColors.down)),
         tp1: sel('TP 1', angka(analisa.tp1, ZyColors.up)),
         tp2: sel('TP 2', angka(analisa.tp2, ZyColors.up)),
-        rr: sel('R : R (TP1 / TP2)', const _KotakNilai(teksKosong)),
+        rr: sel('R : R ke TP 1 / TP 2', const _KotakNilai(teksKosong)),
       ),
     );
   }

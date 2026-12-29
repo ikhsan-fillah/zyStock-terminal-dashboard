@@ -167,7 +167,9 @@ void main() {
       p.toko.terpakai = 0;
       p.jam.maju(24 * 60 * 60);
       await tester.pumpAndSettle();
-      expect(find.text('0 dari 10'), findsOneWidget);
+      // DD79: tanpa permintaan hari ini panelnya tidak tampil.
+      expect(find.text('10 dari 10'), findsNothing);
+      expect(find.text('Permintaan hari ini'), findsNothing);
       expect(find.text('KUOTA PENUH'), findsNothing);
       await _tekan(tester, find.byType(TombolAnalisaClaude));
       expect(k.read(analisaBProvider), isA<AnalisaBKonfirmasi>());
@@ -181,7 +183,8 @@ void main() {
       p.jam.maju(60);
       await tester.pumpAndSettle();
       expect(find.text('GAGAL DIBACA'), findsNothing);
-      expect(find.text('0 dari 10'), findsOneWidget);
+      // DD79: terbaca 0, panelnya tidak tampil.
+      expect(find.text('Permintaan hari ini'), findsNothing);
     });
 
     // Pencacah hidup bersama app (footer juga memakai hitungan ini), bukan

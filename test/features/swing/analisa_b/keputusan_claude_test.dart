@@ -302,9 +302,11 @@ void main() {
 
       Future<void> tekan(WidgetTester tester, String teks) async {
         // Kode juga tampil di daftar kiri dan riwayat; yang ditekan selalu di
-        // kolom tengah (kartu atau dialog).
+        // tombol kartu (kolom kiri, DD76) atau dialog di kolom tengah.
         final f = find.descendant(
-          of: find.byType(LapisanAnalisaNaik),
+          of: find.byWidgetPredicate(
+            (w) => w is LapisanAnalisaNaik || w is KartuAnalisaNaik,
+          ),
           matching: find.text(teks),
         );
         await tester.ensureVisible(f.last);
@@ -347,9 +349,12 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('tanpa saham perlu keputusan: tombol mati', (tester) async {
+      // DD75: kotak keputusan hanya muncul bila ada saham yang perlu keputusan.
+      testWidgets('tanpa saham perlu keputusan: tombol tidak ada', (
+        tester,
+      ) async {
         final (k, _) = await pasang(tester, kosong: true);
-        await tekan(tester, 'Keputusan Claude');
+        expect(find.textContaining('Keputusan Claude'), findsNothing);
         expect(k.read(analisaNaikProvider), isA<NaikSiap>());
         expect(tester.takeException(), isNull);
       });

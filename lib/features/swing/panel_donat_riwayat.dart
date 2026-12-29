@@ -18,6 +18,7 @@ import '../../bersama/saham_terpilih.dart';
 import 'data_swing.dart';
 import 'donat_hasil.dart';
 import 'format_swing.dart';
+import 'jurnal/bar_sub_tab_swing.dart';
 
 export '../../core/swing/teks_swing.dart' show pesanMasihBerjalan, pesanNKecil;
 
@@ -38,7 +39,29 @@ class PanelDonatHasil extends ConsumerWidget {
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: 'Hasil analisa selesai',
-      aksi: const ZyTag(ZyTagVarian.info, label: 'USULAN'),
+      aksi: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const ZyTag(ZyTagVarian.info, label: 'USULAN'),
+          const SizedBox(width: 8),
+          ZyFocusable(
+            radius: 3,
+            semanticLabel: 'Buka jurnal dan evaluasi',
+            onTap: () => ref
+                .read(mintaSubTabSwingProvider.notifier)
+                .minta(SubTabSwing.jurnal),
+            builder: (context, hover, _) => Text(
+              'Buka jurnal',
+              style: ZyText.isiTabel.copyWith(
+                fontSize: 12.5,
+                color: ZyColors.accent,
+                decoration: hover ? TextDecoration.underline : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 14, 13, 0),
       child: ringkasan.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(8),
@@ -56,10 +79,10 @@ class PanelDonatHasil extends ConsumerWidget {
   }
 }
 
-/// Isi panel donat gaya kanvas: donat besar di tengah, legenda (kotak warna,
-/// nama, cacah, persen) di bawahnya. Tanpa analisa selesai donat menampilkan
-/// "-" dan ada status kosong. Peringatan amber hanya muncul bila n kecil
-/// (ambang USULAN); angka n ada di tengah donat.
+/// Isi panel donat (kanvas 07): donat di kiri dan empat baris hasil di
+/// kanannya, lalu keterangan. Tanpa analisa selesai donat menampilkan "-" dan
+/// ada status kosong. Peringatan amber hanya muncul bila n kecil (ambang
+/// USULAN); angka n ada di tengah donat.
 class IsiDonat extends StatelessWidget {
   /// Membuat isi untuk [ringkasan].
   const IsiDonat({required this.ringkasan, super.key});
@@ -71,25 +94,39 @@ class IsiDonat extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = ringkasan;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 4),
-        DonatHasil(ringkasan: r, ukuran: 190),
-        const SizedBox(height: 14),
-        SizedBox(width: 165, child: LegendaDonat(ringkasan: r)),
-        if (r.total == 0) ...[
-          const SizedBox(height: 10),
-          const ZyEmptyState(
-            judul: 'Belum ada analisa swing',
-            penjelasan:
-                'Belum ada hasil yang bisa dihitung. Donat terisi '
-                'setelah ada analisa yang selesai.',
-            status: FreshnessStatus.kosong,
+        Row(
+          children: [
+            DonatHasil(ringkasan: r, ukuran: 104),
+            const SizedBox(width: 20),
+            Expanded(child: LegendaDonat(ringkasan: r)),
+          ],
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(0, 14, 0, 12),
+          child: Text(
+            'Terlewat dan batal tidak dihitung karena tidak pernah masuk '
+            'posisi.',
+            style: ZyText.catatan,
           ),
-        ] else if (r.selesai > 0 && r.nKecil) ...[
-          const SizedBox(height: 10),
-          _KotakNKecil(n: r.selesai),
-        ],
+        ),
+        if (r.total == 0)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: ZyEmptyState(
+              judul: 'Belum ada analisa swing',
+              penjelasan:
+                  'Belum ada hasil yang bisa dihitung. Donat terisi '
+                  'setelah ada analisa yang selesai.',
+              status: FreshnessStatus.kosong,
+            ),
+          )
+        else if (r.selesai > 0 && r.nKecil)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _KotakNKecil(n: r.selesai),
+          ),
       ],
     );
   }
@@ -128,10 +165,10 @@ class _KotakNKecil extends StatelessWidget {
   }
 }
 
-/// Panel "Riwayat" gaya kanvas: tabel Tanggal, Kode, Arah, Status yang bisa
-/// digulir; di kanan header jumlah analisa. Kolom Status memakai tag yang sama
-/// dengan daftar saham; `swing_analisa.hasil` tidak ditampilkan di sini (donat
-/// tetap hanya menghitung hasil selesai).
+/// Panel "Riwayat" (kanvas 07): satu baris per analisa (tanggal, kode, arah,
+/// status) yang bisa digulir, dan kalimat penutup di bawahnya. Kolom status
+/// memakai tag yang sama dengan daftar saham; `swing_analisa.hasil` tidak
+/// ditampilkan di sini (donat tetap hanya menghitung hasil selesai).
 class PanelRiwayatSwing extends ConsumerWidget {
   /// Membuat panel.
   const PanelRiwayatSwing({super.key});
@@ -146,74 +183,62 @@ class PanelRiwayatSwing extends ConsumerWidget {
       judulKustom: Row(
         children: [
           const Text('Riwayat', style: ZyText.judulPanel),
-          const Spacer(),
+          const SizedBox(width: 8),
           Text(
-            jumlah == null
-                ? teksKosong
-                : '${formatInt(jumlah)} analisa · gulir',
-            style: ZyText.catatan.copyWith(color: ZyColors.mute),
+            jumlah == null ? teksKosong : '${formatInt(jumlah)} analisa',
+            style: ZyText.catatan.copyWith(fontSize: 11.5),
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      child: semua.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(8),
-          child: Text('Memuat…', style: ZyText.catatan),
-        ),
-        error: (_, _) => const ZyEmptyState(
-          judul: 'Riwayat gagal dibaca',
-          penjelasan: 'Riwayat analisa swing tidak bisa dibaca saat ini.',
-          status: FreshnessStatus.kosong,
-          tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
-        ),
-        data: (daftar) => daftar.isEmpty
-            ? const ZyEmptyState(
-                judul: 'Belum ada riwayat',
-                penjelasan: 'Belum ada analisa swing yang tercatat.',
-                status: FreshnessStatus.kosong,
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const _HeaderRiwayat(),
-                  for (final a in daftar) _BarisRiwayat(analisa: a),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-const double _lebarTanggal = 52;
-const double _lebarKode = 44;
-const double _lebarStatus = 120;
-
-class _HeaderRiwayat extends StatelessWidget {
-  const _HeaderRiwayat();
-
-  @override
-  Widget build(BuildContext context) {
-    final gaya = ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.5);
-    return SizedBox(
-      height: 22,
-      child: Row(
+      padding: EdgeInsets.zero,
+      isiPenuh: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: _lebarTanggal,
-            child: Text('TANGGAL', style: gaya, maxLines: 1, softWrap: false),
+          Expanded(
+            child: SingleChildScrollView(
+              child: semua.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('Memuat…', style: ZyText.catatan),
+                ),
+                error: (_, _) => const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: ZyEmptyState(
+                    judul: 'Riwayat gagal dibaca',
+                    penjelasan:
+                        'Riwayat analisa swing tidak bisa dibaca saat ini.',
+                    status: FreshnessStatus.kosong,
+                    tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+                  ),
+                ),
+                data: (daftar) => daftar.isEmpty
+                    ? const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: ZyEmptyState(
+                          judul: 'Belum ada riwayat',
+                          penjelasan: 'Belum ada analisa swing yang tercatat.',
+                          status: FreshnessStatus.kosong,
+                        ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final a in daftar) _BarisRiwayat(analisa: a),
+                        ],
+                      ),
+              ),
+            ),
           ),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: _lebarKode,
-            child: Text('KODE', style: gaya, maxLines: 1, softWrap: false),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: Text('ARAH', style: gaya)),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: _lebarStatus,
-            child: Text('STATUS', style: gaya, textAlign: TextAlign.right),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: ZyColors.line)),
+            ),
+            child: Text(
+              'Skenario untuk belajar, bukan saran investasi.',
+              style: ZyText.catatan.copyWith(fontSize: 11.5),
+            ),
           ),
         ],
       ),
@@ -231,11 +256,13 @@ class _BarisRiwayat extends ConsumerWidget {
     final terpilih = ref.watch(sahamTerpilihProvider) == analisa.ticker;
     final lihat = ref.watch(statusAnalisaSwingProvider(analisa.id));
     final arah = analisa.arah;
-    final teksArah = arah?.teksKecil ?? teksKosong;
+    final teksArah = arah == null
+        ? teksKosong
+        : '${arah.simbol} ${arah.label.toLowerCase()}';
     final warnaTeksArah = arah == null ? ZyColors.mute : warnaArah(arah);
     return ZyFocusable(
       selected: terpilih,
-      radius: 3,
+      radius: 0,
       semanticLabel:
           'Riwayat ${analisa.ticker} ${formatTanggal(analisa.tanggal)}, '
           'arah ${arah?.label ?? 'tidak ada'}, '
@@ -243,35 +270,32 @@ class _BarisRiwayat extends ConsumerWidget {
       onTap: () =>
           ref.read(sahamTerpilihProvider.notifier).pilih(analisa.ticker),
       builder: (context, hover, fokus) => Container(
-        height: 26,
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: terpilih
               ? ZyColors.rowSel
               : (hover ? ZyColors.bg1 : Colors.transparent),
-          border: const Border(top: BorderSide(color: ZyColors.rowLine)),
+          border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
         ),
         child: Row(
           children: [
             SizedBox(
-              width: _lebarTanggal,
+              width: 50,
               child: Text(
                 tanggalPendek(analisa.tanggal),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.clip,
-                style: ZyText.isiTabelAngka.copyWith(
-                  fontSize: 11.5,
-                  color: ZyColors.dim,
-                ),
+                style: ZyText.isiTabelAngka.copyWith(color: ZyColors.dim),
               ),
             ),
             const SizedBox(width: 8),
             SizedBox(
-              width: _lebarKode,
+              width: 46,
               child: Text(
                 labelKode(analisa.ticker),
                 style: ZyText.isiTabelAngka.copyWith(
-                  fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -283,20 +307,11 @@ class _BarisRiwayat extends ConsumerWidget {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.clip,
-                style: ZyText.isiTabel.copyWith(
-                  color: warnaTeksArah,
-                  fontSize: 11.5,
-                ),
+                style: ZyText.isiTabel.copyWith(color: warnaTeksArah),
               ),
             ),
             const SizedBox(width: 8),
-            SizedBox(
-              width: _lebarStatus,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: TagStatusSwing(lihat, levelBatal: analisa.levelBatal),
-              ),
-            ),
+            TagStatusSwing(lihat, levelBatal: analisa.levelBatal),
           ],
         ),
       ),

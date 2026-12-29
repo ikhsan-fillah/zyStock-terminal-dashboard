@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,25 +10,29 @@ import 'jurnal/bar_sub_tab_swing.dart';
 import 'jurnal/layar_jurnal.dart';
 import 'panel_donat_riwayat.dart';
 import 'panel_hasil_analisa.dart';
+import 'panel_minta_analisa.dart';
 
 /// Ukuran tata letak Analisa swing (Lampiran C.10), dalam piksel logis.
 abstract final class UkuranSwing {
-  /// Lebar kolom daftar saham.
-  static const double lebarDaftar = 300;
+  /// Lebar kolom "Pilih saham" (DD74).
+  static const double lebarDaftar = 280;
 
-  /// Lebar kolom kanan (donat dan riwayat).
-  static const double lebarKanan = 360;
+  /// Lebar kolom kanan (data, donat, riwayat).
+  static const double lebarKanan = 340;
 
-  /// Tinggi terkecil kolom kanan sebelum digulir: Riwayat tetap dapat tempat.
-  /// USULAN.
-  static const double tinggiKananMin = 580;
+  /// Tinggi kolom kanan terkecil agar Riwayat mengisi sisanya; di bawahnya
+  /// kolom digulir. USULAN.
+  static const double tinggiKananPenuh = 880;
+
+  /// Tinggi panel Riwayat bila kolom kanan digulir. USULAN.
+  static const double tinggiRiwayatPendek = 320;
 
   /// Jarak antarpanel.
   static const double jarak = 6;
 }
 
-/// Halaman Analisa swing untuk saham terpilih: daftar saham 300 | minta
-/// analisa dan hasil (fleksibel) | donat hasil selesai dan riwayat 360.
+/// Halaman Analisa swing untuk saham terpilih (DD74): pilih saham 280 | panel
+/// analisa (fleksibel) | data yang dipakai, hasil selesai, riwayat 340.
 ///
 /// Rute `/swing` memakai saham terpilih global (sama dengan Utama, Detail, dan
 /// bar perintah), bukan `/swing/:kode` seperti di panduan, supaya semua
@@ -63,7 +65,15 @@ class _LayarSwingState extends ConsumerState<LayarSwing> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BarSubTabSwing(tab: _tab, onPilih: _pilihTab),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            UkuranSwing.jarak,
+            UkuranSwing.jarak,
+            UkuranSwing.jarak,
+            0,
+          ),
+          child: BarSubTabSwing(tab: _tab, onPilih: _pilihTab),
+        ),
         Expanded(
           child: switch (_tab) {
             SubTabSwing.analisa => const _IsiAnalisa(),
@@ -97,14 +107,12 @@ class _IsiAnalisa extends ConsumerWidget {
           Expanded(
             child: LapisanAnalisaNaik(
               child: LapisanKonfirmasiAnalisaB(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const KartuAnalisaNaik(),
-                      const SizedBox(height: j),
-                      PanelAnalisa(kode: kode),
-                    ],
+                child: LayoutBuilder(
+                  builder: (context, batas) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: batas.maxHeight),
+                      child: PanelAnalisa(kode: kode),
+                    ),
                   ),
                 ),
               ),
@@ -113,24 +121,33 @@ class _IsiAnalisa extends ConsumerWidget {
           const SizedBox(width: j),
           SizedBox(
             width: UkuranSwing.lebarKanan,
-            // Di jendela pendek kolom ini digulir: bar saham mengambil 56 px
-            // dan panel Riwayat tidak boleh tergencet di bawah judulnya.
+            // Jendela tinggi: Riwayat mengisi sisanya (kanvas 07). Jendela
+            // pendek: kolom digulir dan Riwayat diberi tinggi tetap supaya
+            // tidak tergencet di bawah judulnya.
             child: LayoutBuilder(
-              builder: (context, batas) => SingleChildScrollView(
-                child: SizedBox(
-                  height: math.max(batas.maxHeight, UkuranSwing.tinggiKananMin),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      PanelPermintaanHariIni(),
-                      SizedBox(height: j),
-                      PanelDonatHasil(),
-                      SizedBox(height: j),
-                      Expanded(child: PanelRiwayatSwing()),
-                    ],
-                  ),
-                ),
-              ),
+              builder: (context, batas) {
+                final penuh = batas.maxHeight >= UkuranSwing.tinggiKananPenuh;
+                const riwayat = PanelRiwayatSwing();
+                final kolom = Column(
+                  mainAxisSize: penuh ? MainAxisSize.max : MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PemeriksaanData(kode: kode),
+                    const SizedBox(height: j),
+                    const PanelPermintaanHariIni(),
+                    const PanelDonatHasil(),
+                    const SizedBox(height: j),
+                    if (penuh)
+                      const Expanded(child: riwayat)
+                    else
+                      const SizedBox(
+                        height: UkuranSwing.tinggiRiwayatPendek,
+                        child: riwayat,
+                      ),
+                  ],
+                );
+                return penuh ? kolom : SingleChildScrollView(child: kolom);
+              },
             ),
           ),
         ],
