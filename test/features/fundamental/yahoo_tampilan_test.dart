@@ -187,7 +187,7 @@ void main() {
       find.bySemanticsLabel(RegExp(r'Q3 2026: .*, perkiraan')),
       findsOneWidget,
     );
-    expect(find.text('Pendapatan dan laba bersih · 5 kuartal'), findsOneWidget);
+    expect(find.text('Laba dan pendapatan, 5 kuartal'), findsOneWidget);
     expect(find.textContaining('Periode Yahoo: 2026-Q3'), findsOneWidget);
   });
 

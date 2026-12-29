@@ -43,8 +43,7 @@ class RingkasProfil extends StatelessWidget {
   Widget _isi(String kode, TampilanFundamental t) {
     final status = t.profile;
     final tanpa =
-        status == FreshnessStatus.kosong ||
-        status == FreshnessStatus.dimatikan;
+        status == FreshnessStatus.kosong || status == FreshnessStatus.dimatikan;
     final k = tanpa ? null : t.data.kepemilikan;
     final semua = tanpa ? const <Pemegang>[] : t.data.pemegang;
     final tampil = pemegangTampil(semua);

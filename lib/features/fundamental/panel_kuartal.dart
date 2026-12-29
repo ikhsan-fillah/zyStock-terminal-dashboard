@@ -16,6 +16,7 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/painter_chart.dart' show gambarTeks;
 import 'panel_status_fundamental.dart';
+import 'ringkas_fundamental.dart' show teksYoy;
 
 /// "2026-Q3" menjadi "Q3 2026"; bentuk lain apa adanya.
 String labelKuartal(String periodeKode) {
@@ -65,15 +66,24 @@ class PanelKuartal extends StatelessWidget {
   final List<KuartalLaba> kuartal;
 
   /// Tinggi grafik.
-  static const double tinggiGrafik = 240;
+  static const double tinggiGrafik = 312;
 
   @override
   Widget build(BuildContext context) {
     return PanelStatusFundamental(
       judul:
-          'Pendapatan dan laba bersih · '
+          'Laba dan pendapatan, '
           '${kuartal.isEmpty ? 8 : kuartal.length} kuartal',
       status: status,
+      keterangan: kuartal.isEmpty
+          ? null
+          : Text(
+              teksYoy(kuartal),
+              key: const ValueKey('yoy-halaman'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ZyText.isiTabelAngka,
+            ),
       kosong:
           'Belum ada laporan kuartalan untuk $kode. Tidak ada batang yang '
           'digambar dan tidak ada angka pengisi.',
@@ -85,8 +95,8 @@ class PanelKuartal extends StatelessWidget {
             children: [
               _Legenda(ZyColors.fundPendapatan, 'Pendapatan'),
               _Legenda(ZyColors.fundLaba, 'Laba bersih'),
-              _Legenda(ZyColors.fundRugi, 'Rugi (bertanda −)'),
-              _Legenda(ZyColors.warn, 'Margin laba bersih (dihitung app)'),
+              _Legenda(ZyColors.fundRugi, 'Laba negatif (−)'),
+              _Legenda(ZyColors.accent, 'Margin laba bersih (dihitung app)'),
             ],
           ),
           const SizedBox(height: 4),
@@ -131,7 +141,7 @@ class _Legenda extends StatelessWidget {
   );
 }
 
-/// Penggambar grafik kuartal: pita margin di atas, batang di bawahnya.
+/// Penggambar grafik kuartal: batang di atas, pita margin di bawahnya.
 class PainterKuartal extends CustomPainter {
   /// Membuat painter. [denganMargin] false (widget ringkas) hanya batang.
   const PainterKuartal(this.kuartal, {this.denganMargin = true});
@@ -142,7 +152,7 @@ class PainterKuartal extends CustomPainter {
   /// Kuartal urut naik.
   final List<KuartalLaba> kuartal;
 
-  static const double _tinggiMargin = 52;
+  static const double _tinggiMargin = 64;
   static const double _ruangLabel = 14;
   static const double _tinggiPeriode = 16;
   static const double _tinggiTanda = 12;
@@ -159,7 +169,10 @@ class PainterKuartal extends CustomPainter {
     final slot = size.width / kuartal.length;
     double tengah(int i) => (i + 0.5) * slot;
 
-    if (denganMargin) _gambarMargin(canvas, tengah);
+    final ruangMargin = denganMargin ? _tinggiMargin : 0.0;
+    if (denganMargin) {
+      _gambarMargin(canvas, tengah, size.height - _tinggiMargin);
+    }
 
     var maksPositif = 0.0, maksNegatif = 0.0;
     for (final q in kuartal) {
@@ -169,11 +182,12 @@ class PainterKuartal extends CustomPainter {
         maksNegatif = math.max(maksNegatif, -v);
       }
     }
-    final atas = (denganMargin ? _tinggiMargin : 0) + _ruangLabel;
+    const atas = _ruangLabel;
     // Ruang baris "perkiraan" di bawah nama kuartal, bila ada kuartal Yahoo.
     final tanda = kuartal.any((q) => q.perkiraan) ? _tinggiTanda : 0.0;
     final kaki = _tinggiPeriode + tanda;
-    final bawah = size.height - kaki - (maksNegatif > 0 ? _ruangLabel : 0);
+    final bawah =
+        size.height - ruangMargin - kaki - (maksNegatif > 0 ? _ruangLabel : 0);
     final rentang = maksPositif + maksNegatif;
     final skala = rentang <= 0 ? 0.0 : (bawah - atas) / rentang;
     final nol = atas + maksPositif * skala;
@@ -213,7 +227,7 @@ class PainterKuartal extends CustomPainter {
         canvas,
         labelKuartal(q.periodeKode),
         tengah(i),
-        size.height - kaki + _tinggiPeriode / 2,
+        size.height - ruangMargin - kaki + _tinggiPeriode / 2,
         _gaya,
         rata: 0,
       );
@@ -222,7 +236,7 @@ class PainterKuartal extends CustomPainter {
           canvas,
           'perkiraan',
           tengah(i),
-          size.height - _tinggiTanda / 2,
+          size.height - ruangMargin - _tinggiTanda / 2,
           _gaya,
           rata: 0,
         );
@@ -273,17 +287,18 @@ class PainterKuartal extends CustomPainter {
     );
   }
 
-  void _gambarMargin(Canvas canvas, double Function(int) tengah) {
+  void _gambarMargin(Canvas canvas, double Function(int) tengah, double dasar) {
     final margin = [for (final q in kuartal) q.margin];
     final ada = margin.nonNulls;
     if (ada.isEmpty) return;
     final lo = math.min(0.0, ada.reduce(math.min));
     final hi = math.max(0.0, ada.reduce(math.max));
     final rentang = hi - lo <= 0 ? 1.0 : hi - lo;
-    double y(double m) => 14 + (hi - m) / rentang * (_tinggiMargin - 18);
+    double y(double m) =>
+        dasar + 16 + (hi - m) / rentang * (_tinggiMargin - 20);
 
     final garis = Paint()
-      ..color = ZyColors.warn
+      ..color = ZyColors.accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final jalur = Path();
@@ -299,13 +314,13 @@ class PainterKuartal extends CustomPainter {
           ? jalur.lineTo(titik.dx, titik.dy)
           : jalur.moveTo(titik.dx, titik.dy);
       sedang = true;
-      canvas.drawCircle(titik, 2.5, Paint()..color = ZyColors.warn);
+      canvas.drawCircle(titik, 2.5, Paint()..color = ZyColors.accent);
       gambarTeks(
         canvas,
         teksPersenPecahan(m),
         titik.dx,
         titik.dy - 8,
-        _gaya.copyWith(color: ZyColors.warn),
+        _gaya.copyWith(color: ZyColors.accent),
         rata: 0,
       );
     }

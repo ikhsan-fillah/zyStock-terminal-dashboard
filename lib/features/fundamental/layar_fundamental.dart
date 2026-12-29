@@ -18,6 +18,7 @@ import '../../ui/komponen/zy_toggle_group.dart';
 import '../../ui/tema/zy_text.dart';
 import '../../bersama/saham_terpilih.dart';
 import 'data_fundamental.dart';
+import 'panel_kelengkapan.dart';
 import 'panel_kepemilikan.dart';
 import 'panel_kpi.dart';
 import 'panel_kuartal.dart';
@@ -29,17 +30,17 @@ abstract final class UkuranFundamental {
   /// Jarak antarpanel.
   static const double jarak = 6;
 
-  /// Tinggi baris grafik kuartal dan skala.
-  static const double tinggiBaris2 = 340;
+  /// Tinggi baris grafik kuartal dan valuasi (DD89).
+  static const double tinggiBaris2 = 424;
 
-  /// Lebar panel skala.
-  static const double lebarSkala = 460;
+  /// Lebar panel valuasi.
+  static const double lebarSkala = 400;
 
-  /// Tinggi baris kepemilikan.
-  static const double tinggiBaris3 = 370;
+  /// Tinggi baris pemegang dan kelengkapan.
+  static const double tinggiBaris3 = 350;
 
-  /// Lebar panel donat kepemilikan.
-  static const double lebarKepemilikan = 440;
+  /// Lebar panel kelengkapan laporan.
+  static const double lebarKelengkapan = 560;
 }
 
 /// Halaman Fundamental. Menampilkan saham terpilih global (PUTUSAN Ikhsan
@@ -143,6 +144,8 @@ class _Isi extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 PanelKpi(
+                  key: const ValueKey('fund-identitas'),
+                  kode: kode,
                   status: t.keystats,
                   snapshot: t.data.snapshot,
                   harga: harga,
@@ -155,6 +158,7 @@ class _Isi extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: PanelKuartal(
+                          key: const ValueKey('fund-kuartal'),
                           kode: kode,
                           status: t.kuartal,
                           kuartal: t.data.kuartal,
@@ -164,6 +168,7 @@ class _Isi extends ConsumerWidget {
                       SizedBox(
                         width: UkuranFundamental.lebarSkala,
                         child: PanelSkala(
+                          key: const ValueKey('fund-valuasi'),
                           status: t.keystats,
                           snapshot: t.data.snapshot,
                           harga: harga,
@@ -175,26 +180,39 @@ class _Isi extends ConsumerWidget {
                 const SizedBox(height: j),
                 SizedBox(
                   height: UkuranFundamental.tinggiBaris3,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: UkuranFundamental.lebarKepemilikan,
-                        child: PanelKepemilikan(
-                          kode: kode,
-                          status: t.profile,
-                          data: t.data,
-                        ),
-                      ),
-                      const SizedBox(width: j),
-                      Expanded(
-                        child: PanelPemegang(
-                          kode: kode,
-                          status: t.profile,
-                          pemegang: t.data.pemegang,
-                        ),
-                      ),
-                    ],
+                  child: LayoutBuilder(
+                    builder: (context, batas) {
+                      const l = UkuranFundamental.lebarKelengkapan;
+                      final lengkap = PanelKelengkapan(
+                        key: const ValueKey('fund-kelengkapan'),
+                        status: t.keystats,
+                        statusProfile: t.profile,
+                        data: t.data,
+                        sekarang: sekarang,
+                      );
+                      // Di jendela sempit dibagi menurut perbandingan
+                      // kanvas (U).
+                      final tetap = batas.maxWidth - l - j >= 800;
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            flex: 862,
+                            child: PanelPemegang(
+                              key: const ValueKey('fund-pemegang'),
+                              kode: kode,
+                              status: t.profile,
+                              data: t.data,
+                            ),
+                          ),
+                          const SizedBox(width: j),
+                          if (tetap)
+                            SizedBox(width: l, child: lengkap)
+                          else
+                            Expanded(flex: 560, child: lengkap),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: j),

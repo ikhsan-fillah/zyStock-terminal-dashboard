@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
 import '../../core/fundamental/fundamental_calc.dart';
 import '../../core/fundamental/fundamental_format.dart';
 import '../../core/fundamental/fundamental_sumber.dart';
@@ -33,7 +34,7 @@ class PanelSkala extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PanelStatusFundamental(
-      judul: 'Posisi pada skala',
+      judul: 'Valuasi dan profitabilitas',
       status: status,
       kosong: 'Tidak ada penanda yang digambar.',
       builder: (context) {
@@ -83,7 +84,23 @@ class PanelSkala extends StatelessWidget {
               teksRasio,
               perkiraan: yahoo,
             ),
-            const SizedBox(height: 4),
+            if (s != null && s.der == null)
+              Text(
+                'belum pasti: nol atau tidak ada data',
+                style: ZyText.catatan.copyWith(color: ZyColors.warn),
+              ),
+            const Divider(height: 12, color: ZyColors.rowLine),
+            _Baris(
+              'Dividend yield',
+              teksPersenPecahan(hitungYield(harga?.close, s?.dividenTtm)),
+            ),
+            _Baris('Ex-date dividen terakhir', formatTanggal(s?.dividenExDate)),
+            const SizedBox(height: 8),
+            const Text(
+              'Penanda hanya menunjukkan posisi di skala. Tidak ada label '
+              'bagus atau mahal, dan tidak ada skor.',
+              style: ZyText.catatan,
+            ),
             const Text(
               'Rentang tampilan (USULAN), bukan penilaian.',
               style: ZyText.catatan,
@@ -93,6 +110,24 @@ class PanelSkala extends StatelessWidget {
       },
     );
   }
+}
+
+class _Baris extends StatelessWidget {
+  const _Baris(this.label, this.nilai);
+
+  final String label;
+  final String nilai;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: ZyText.catatan)),
+        Text(nilai, style: ZyText.isiTabelAngka),
+      ],
+    ),
+  );
 }
 
 class _Skala extends StatelessWidget {
