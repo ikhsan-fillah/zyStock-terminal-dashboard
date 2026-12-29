@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_siang.dart';
 import '../../bersama/saham_terpilih.dart';
+import '../../core/buy_sell/indikator_buy_sell.dart' show kunciHari;
 import '../../core/buy_sell/teks_siang.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/pemindai.dart';
+import '../../core/status/freshness_status.dart';
 import '../../core/saham/bar_saham.dart';
 import '../../core/watchlist/universe.dart' show BarisUniverse, saringUniverse;
 import '../ihsg/data_pemindai.dart' show barisPemindaiProvider;
@@ -58,5 +60,19 @@ final hargaTampilProvider = Provider.family<HargaTampil, String>((ref, kode) {
     hariIni: siang.hariIni,
     sekarang: siang.sekarang,
     formatHarga: (h) => formatHargaKode(kode, h),
+  );
+});
+
+/// LB9. Apakah daftar saham menampilkan harga siang hari ini.
+final hargaSiangAktifProvider = Provider<bool>((ref) {
+  final acuan = ref.watch(tanggalAcuanProvider);
+  if (acuan == null) return false;
+  return ref.watch(
+    siangProvider.select(
+      (s) =>
+          kunciHari(acuan) < kunciHari(s.hariIni) &&
+          s.status != FreshnessStatus.kosong &&
+          s.status != FreshnessStatus.dimatikan,
+    ),
   );
 });

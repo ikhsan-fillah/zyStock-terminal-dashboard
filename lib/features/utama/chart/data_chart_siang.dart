@@ -54,7 +54,9 @@ final dataChartSiangProvider = FutureProvider.family<LapisanSiang, String>((
       ? penuh
       : DataChart.dari(kode, g.penutupan);
   return LapisanSiang(
-    data: g.adaHariIni ? DataChart.dari(kode, g.semua) : penutupan,
+    data: g.adaHariIni
+        ? DataChart.dari(kode, g.semua, adaHariIni: true)
+        : penutupan,
     penutupan: penutupan,
     adaHariIni: g.adaHariIni,
   );

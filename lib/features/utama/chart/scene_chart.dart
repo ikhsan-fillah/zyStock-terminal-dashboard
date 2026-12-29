@@ -45,12 +45,14 @@ HasilSr srJendelaChart(
   required int awal,
   required int jumlah,
 }) {
-  final bar = data.bar.sublist(awal, awal + jumlah);
+  // Hari ini tidak ikut: S/R dari harga penutupan.
+  final akhir = math.min(awal + jumlah, data.jumlahTutup);
+  final bar = data.bar.sublist(awal, math.max(awal, akhir));
   return hitungSupportResist(
     [for (final b in bar) b.high!],
     [for (final b in bar) b.low!],
     bar.isEmpty ? null : bar.last.close,
-    riwayat: jumlah,
+    riwayat: bar.length,
     maksLevel: maksLevelSrChart,
     sertakanRentang: true,
   );
@@ -178,11 +180,12 @@ class SceneChart {
       if (konfig.sr) {
         sr = srJendelaChart(data, awal: j.awal, jumlah: j.jumlah);
       }
-      if (konfig.fibo) {
+      final akhirFibo = math.min(j.awal + j.jumlah, data.jumlahTutup);
+      if (konfig.fibo && akhirFibo > j.awal) {
         fibo = hitungFibo(
-          tinggiBar.sublist(j.awal, j.awal + j.jumlah),
-          rendahBar.sublist(j.awal, j.awal + j.jumlah),
-          riwayat: j.jumlah,
+          tinggiBar.sublist(j.awal, akhirFibo),
+          rendahBar.sublist(j.awal, akhirFibo),
+          riwayat: akhirFibo - j.awal,
         );
       }
     }
@@ -191,8 +194,8 @@ class SceneChart {
     // sampai ujung jendela supaya tidak memakai masa depan.
     List<GapHarga>? gap;
     if (j.jumlah > 0 && konfig.gap) {
-      final akhir = j.awal + j.jumlah;
-      final semua = akhir == data.jumlah
+      final akhir = math.min(j.awal + j.jumlah, data.jumlahTutup);
+      final semua = akhir == data.jumlahTutup
           ? data.gap
           : cariGapHarga(
               tanggal: [for (final b in data.bar.take(akhir)) b.tradeDate],
@@ -293,6 +296,12 @@ class SceneChart {
 
   /// JB14. Garis support dan penanda jenuh bawah; null = tidak ditampilkan.
   final JenuhChart? jenuh;
+
+  /// Kolom hari ini di jendela (indeks jendela), null bila tidak ada.
+  int? get kolomHariIni =>
+      data.adaHariIni && jumlah > 0 && awal + jumlah == data.jumlah
+      ? jumlah - 1
+      : null;
 
   /// Indeks di [data] untuk indeks jendela [i].
   int global(int i) => awal + i;

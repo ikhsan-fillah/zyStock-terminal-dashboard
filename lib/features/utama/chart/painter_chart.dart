@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/format/format_tanggal.dart' show namaBulanSingkat;
 import '../../../core/chart/label_sumbu.dart';
 import '../../../core/chart/tata_letak_chart.dart';
 import '../../../core/format/format_angka.dart';
@@ -86,6 +87,17 @@ void garisPutus(
   for (var d = 0.0; d < total; d += panjang + jeda) {
     c.drawLine(a + arah * d, a + arah * math.min(d + panjang, total), p);
   }
+}
+
+/// LB4. Batang hari ini yang belum selesai: tanpa isi, garis tepi putus-putus.
+void kotakPutus(Canvas c, Rect r, Color warna) {
+  final p = Paint()
+    ..color = warna
+    ..strokeWidth = 1;
+  garisPutus(c, r.topLeft, r.topRight, p, panjang: 2, jeda: 2);
+  garisPutus(c, r.bottomLeft, r.bottomRight, p, panjang: 2, jeda: 2);
+  garisPutus(c, r.topLeft, r.bottomLeft, p, panjang: 2, jeda: 2);
+  garisPutus(c, r.topRight, r.bottomRight, p, panjang: 2, jeda: 2);
 }
 
 /// Menggambar deret [nilai] sebagai garis, memutus di bar bernilai null.
@@ -180,6 +192,29 @@ class PainterHarga extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final badan = Paint()..style = PaintingStyle.fill;
     final lebarBadan = s.petaX.lebarBadan;
+    // LB4. Latar tipis dan tulisan di kolom hari ini.
+    final hariIni = s.kolomHariIni;
+    if (hariIni != null) {
+      final x = s.petaX.xTengah(hariIni);
+      final t = s.data.bar[s.global(hariIni)].tradeDate;
+      canvas.drawRect(
+        Rect.fromLTRB(
+          x - s.petaX.slot / 2,
+          area.atas,
+          x + s.petaX.slot / 2,
+          area.bawah,
+        ),
+        Paint()..color = ZyColors.text.withValues(alpha: 0.06),
+      );
+      gambarTeks(
+        canvas,
+        '${t.day} ${namaBulanSingkat(t.month)}, belum tutup',
+        s.lebarPlot - 4,
+        area.atas + 8,
+        gayaSumbu,
+        rata: 1,
+      );
+    }
     for (var i = 0; i < s.jumlah; i++) {
       final b = s.data.bar[s.global(i)];
       final warna = warnaCandle(b.open!, b.close!);
@@ -200,10 +235,17 @@ class PainterHarga extends CustomPainter {
         bawah = tengah + 0.5;
       }
       badan.color = warna;
-      canvas.drawRect(
-        Rect.fromLTRB(x - lebarBadan / 2, atas, x + lebarBadan / 2, bawah),
-        badan,
+      final kotak = Rect.fromLTRB(
+        x - lebarBadan / 2,
+        atas,
+        x + lebarBadan / 2,
+        bawah,
       );
+      if (i == hariIni) {
+        kotakPutus(canvas, kotak, warna);
+      } else {
+        canvas.drawRect(kotak, badan);
+      }
     }
 
     if (s.konfig.ma50) {
@@ -289,7 +331,7 @@ class PainterVolume extends CustomPainter {
     if (area == null) return;
     gambarTeks(
       canvas,
-      'VOLUME (lot)',
+      s.data.adaHariIni ? 'VOLUME (lot), hari ini belum penuh' : 'VOLUME (lot)',
       0,
       area.atas - TataLetakChart.jarakAntarArea / 2,
       gayaJudulArea,
@@ -315,10 +357,17 @@ class PainterVolume extends CustomPainter {
           ? ZyColors.volDown
           : ZyColors.lineControl;
       final x = s.petaX.xTengah(i);
-      canvas.drawRect(
-        Rect.fromLTRB(x - lebar / 2, s.yVolume(v), x + lebar / 2, area.bawah),
-        cat,
+      final kotak = Rect.fromLTRB(
+        x - lebar / 2,
+        s.yVolume(v),
+        x + lebar / 2,
+        area.bawah,
       );
+      if (i == s.kolomHariIni) {
+        kotakPutus(canvas, kotak, cat.color);
+      } else {
+        canvas.drawRect(kotak, cat);
+      }
     }
     if (s.maksVolume > 0) {
       gambarTeks(
@@ -434,15 +483,17 @@ class PainterMacd extends CustomPainter {
       cat.color = h >= 0 ? ZyColors.volUp : ZyColors.volDown;
       final x = s.petaX.xTengah(i);
       final y = peta.y(h);
-      canvas.drawRect(
-        Rect.fromLTRB(
-          x - lebar / 2,
-          math.min(y, peta.nol),
-          x + lebar / 2,
-          math.max(y, peta.nol),
-        ),
-        cat,
+      final kotak = Rect.fromLTRB(
+        x - lebar / 2,
+        math.min(y, peta.nol),
+        x + lebar / 2,
+        math.max(y, peta.nol),
       );
+      if (i == s.kolomHariIni) {
+        kotakPutus(canvas, kotak, cat.color);
+      } else {
+        canvas.drawRect(kotak, cat);
+      }
     }
     _gambarGaris(
       canvas,

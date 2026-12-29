@@ -23,6 +23,8 @@ import '../orbit/penanda_orbit.dart';
 import '../utama/data_utama.dart';
 import '../utama/ringkasan_harga.dart';
 import '../utama/teks_ubah.dart';
+import '../bar_saham/data_bar_saham.dart';
+import '../ihsg/panel_pemindai.dart' show teksPersenArah, warnaArah;
 import '../watchlist/data_universe.dart';
 import '../watchlist/form_tambah.dart';
 import '../watchlist/tambah_watchlist.dart';
@@ -288,24 +290,25 @@ class _PanelState extends ConsumerState<PanelWatchlistDetail> {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     const gaya = ZyText.catatan;
+    final siang = ref.watch(hargaSiangAktifProvider);
     return Container(
       height: 22,
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.line)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          SizedBox(
+          const SizedBox(
             width: _kKode,
             child: Text('Kode', style: gaya),
           ),
-          SizedBox(
+          const SizedBox(
             width: _kLabel,
             child: Tooltip(
               message:
@@ -315,20 +318,24 @@ class _Header extends StatelessWidget {
               child: Text('Label', style: gaya),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             width: _kSpark,
             child: Text('20 hari', maxLines: 1, softWrap: false, style: gaya),
           ),
           Expanded(
-            child: Text('Tutup', style: gaya, textAlign: TextAlign.right),
+            child: Text(
+              siang ? 'Harga' : 'Tutup',
+              style: gaya,
+              textAlign: TextAlign.right,
+            ),
           ),
-          SizedBox(
+          const SizedBox(
             width: _kUbah,
             child: Text('Ubah', style: gaya, textAlign: TextAlign.right),
           ),
           // Kolom bintang tanpa judul.
-          SizedBox(width: _kBintang),
-          SizedBox(
+          const SizedBox(width: _kBintang),
+          const SizedBox(
             width: _kB,
             child: Text('B', style: gaya, textAlign: TextAlign.center),
           ),
@@ -387,11 +394,16 @@ class BarisWatchlistDetail extends ConsumerWidget {
     // JB16: dari data server; tanpa kondisi atau tanpa data dibiarkan kosong
     // (penanda, bukan nilai).
     final kondisi = ref.watch(kondisiSahamProvider(kode));
+    // LB9. Harga dan Ubah siang; label dan grafik tetap dari penutupan.
+    final t = backfill ? null : ref.watch(hargaTampilProvider(kode));
+    final siang = t?.siang ?? false;
+    final nilai = siang ? t!.harga : ringkasan?.tutup;
+    final teksHarga = nilai == null ? teksKosong : formatHargaKode(kode, nilai);
     final harga = backfill
         ? 'riwayat belum cukup, backfill'
-        : ringkasan == null
+        : nilai == null
         ? 'tidak ada data'
-        : 'tutup ${formatHargaKode(kode, ringkasan.tutup)}';
+        : '${siang ? 'harga' : 'tutup'} $teksHarga';
 
     return ZyFocusable(
       selected: terpilih,
@@ -478,9 +490,7 @@ class BarisWatchlistDetail extends ConsumerWidget {
                 child: ZyPas(
                   rata: Alignment.centerRight,
                   child: Text(
-                    ringkasan == null
-                        ? teksKosong
-                        : formatHargaKode(kode, ringkasan.tutup),
+                    teksHarga,
                     maxLines: 1,
                     softWrap: false,
                     style: ZyText.isiTabelAngka,
@@ -502,10 +512,19 @@ class BarisWatchlistDetail extends ConsumerWidget {
                       child: Align(
                         alignment: Alignment.centerRight,
                         // Perubahan 11 px (kanvas), supaya muat utuh.
-                        child: TeksUbah(
-                          ringkasan: ringkasan,
-                          gaya: ZyText.angkaKecil,
-                        ),
+                        child: siang
+                            ? Text(
+                                teksPersenArah(t!.ubah),
+                                maxLines: 1,
+                                softWrap: false,
+                                style: ZyText.angkaKecil.copyWith(
+                                  color: warnaArah(t.ubah),
+                                ),
+                              )
+                            : TeksUbah(
+                                ringkasan: ringkasan,
+                                gaya: ZyText.angkaKecil,
+                              ),
                       ),
                     ),
             ),

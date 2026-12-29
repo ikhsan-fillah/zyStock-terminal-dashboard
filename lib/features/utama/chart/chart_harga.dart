@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,7 @@ import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import '../../detail/jenuh_bawah/data_jenuh_bawah.dart';
 import 'baris_detail.dart';
+import 'data_chart_siang.dart';
 import 'data_chart.dart';
 import 'layer_crosshair.dart';
 import 'level_tampil.dart';
@@ -52,6 +55,7 @@ class ChartHarga extends ConsumerWidget {
     this.denganSrFibo = true,
     this.denganMacd = true,
     this.denganJenuh = false,
+    this.denganSiang = false,
     this.simpanTampilan = false,
     this.ringkas = false,
     this.detail,
@@ -66,6 +70,9 @@ class ChartHarga extends ConsumerWidget {
 
   /// JB14. Garis support dan penanda jenuh bawah. Hanya chart Detail.
   final bool denganJenuh;
+
+  /// SG10. Bar hari ini dari harga siang. Hanya chart Detail.
+  final bool denganSiang;
 
   /// Chip dan batas zoom (Detail: [zoomDetail]; IHSG: [zoomIhsg]).
   final PengaturanZoom pengaturanZoom;
@@ -105,53 +112,63 @@ class ChartHarga extends ConsumerWidget {
     final jenuh = denganJenuh
         ? ref.watch(hasilJenuhBawahProvider(kode)).value
         : null;
-    return ref
-        .watch(dataChartProvider(kode))
-        .when(
-          loading: () => _berbingkai(
-            KerangkaChart(nama: nama, tinggi: tinggi),
-          ),
-          error: (_, _) => _berbingkai(
-            GalatChart(
-              nama: nama,
-              cobaLagi: () => ref.invalidate(dataChartProvider(kode)),
+    final AsyncValue<DataChart> sumber;
+    if (denganSiang) {
+      final l = ref.watch(dataChartSiangProvider(kode));
+      sumber = l.hasValue
+          ? AsyncData(l.requireValue.data)
+          : l.hasError
+          ? AsyncError(l.error!, l.stackTrace!)
+          : const AsyncLoading();
+    } else {
+      sumber = ref.watch(dataChartProvider(kode));
+    }
+    return sumber.when(
+      skipLoadingOnReload: true,
+      loading: () => _berbingkai(KerangkaChart(nama: nama, tinggi: tinggi)),
+      error: (_, _) => _berbingkai(
+        GalatChart(
+          nama: nama,
+          cobaLagi: () => ref.invalidate(dataChartProvider(kode)),
+        ),
+      ),
+      data: (data) => data.kosong
+          ? _berbingkai(
+              ZyEmptyState(
+                judul: 'BELUM ADA RIWAYAT · $nama',
+                penjelasan:
+                    'Belum ada bar harga dengan OHLC lengkap untuk '
+                    '$nama. Aplikasi tidak menebak data yang belum ada.',
+                status: FreshnessStatus.kosong,
+              ),
+            )
+          : IsiChart(
+              detail: detail,
+              key: ValueKey(kode),
+              ringkas: ringkas,
+              data: data,
+              tinggi: tinggi,
+              denganBollinger: denganBollinger,
+              denganZoom: denganZoom,
+              selisihLebarPenuh: selisihLebarPenuh,
+              pengaturanZoom: pengaturanZoom,
+              denganSrFibo: denganSrFibo,
+              denganMacd: denganMacd,
+              jenuh: jenuh == null
+                  ? null
+                  : JenuhChart.susun(jenuh.hari, [
+                      // Kondisi hanya dari bar yang sudah tutup.
+                      for (final b in data.bar.take(data.jumlahTutup))
+                        b.tradeDate,
+                    ]),
+              onLevelTampil: (level) =>
+                  ref.read(levelTampilProvider.notifier).lapor(kode, level),
+              awal: simpanTampilan ? ref.read(tampilanChartProvider) : null,
+              onUbahTampilan: simpanTampilan
+                  ? ref.read(tampilanChartProvider.notifier).simpan
+                  : null,
             ),
-          ),
-          data: (data) => data.kosong
-              ? _berbingkai(
-                  ZyEmptyState(
-                    judul: 'BELUM ADA RIWAYAT · $nama',
-                    penjelasan:
-                        'Belum ada bar harga dengan OHLC lengkap untuk '
-                        '$nama. Aplikasi tidak menebak data yang belum ada.',
-                    status: FreshnessStatus.kosong,
-                  ),
-                )
-              : IsiChart(
-                  detail: detail,
-                  key: ValueKey(kode),
-                  ringkas: ringkas,
-                  data: data,
-                  tinggi: tinggi,
-                  denganBollinger: denganBollinger,
-                  denganZoom: denganZoom,
-                  selisihLebarPenuh: selisihLebarPenuh,
-                  pengaturanZoom: pengaturanZoom,
-                  denganSrFibo: denganSrFibo,
-                  denganMacd: denganMacd,
-                  jenuh: jenuh == null
-                      ? null
-                      : JenuhChart.susun(jenuh.hari, [
-                          for (final b in data.bar) b.tradeDate,
-                        ]),
-                  onLevelTampil: (level) =>
-                      ref.read(levelTampilProvider.notifier).lapor(kode, level),
-                  awal: simpanTampilan ? ref.read(tampilanChartProvider) : null,
-                  onUbahTampilan: simpanTampilan
-                      ? ref.read(tampilanChartProvider.notifier).simpan
-                      : null,
-                ),
-        );
+    );
   }
 
   /// DD102. Keadaan tanpa chart tetap berbingkai sama di Detail: toolbar
@@ -396,10 +413,11 @@ class _IsiChartState extends State<IsiChart> {
   void _laporkanLevel(SceneChart s) {
     final lapor = widget.onLevelTampil;
     if (lapor == null || !widget.denganZoom || !widget.denganSrFibo) return;
-    if (s.jumlah == 0) return;
+    final akhir = math.min(s.awal + s.jumlah, s.data.jumlahTutup);
+    if (akhir <= s.awal) return;
     final level = LevelTampil(
-      jumlahBar: s.jumlah,
-      tanggalAkhir: s.data.bar[s.awal + s.jumlah - 1].tradeDate,
+      jumlahBar: akhir - s.awal,
+      tanggalAkhir: s.data.bar[akhir - 1].tradeDate,
       sr: s.sr ?? srJendelaChart(s.data, awal: s.awal, jumlah: s.jumlah),
       disembunyikan: !s.konfig.sr,
     );
@@ -535,9 +553,7 @@ class _IsiChartState extends State<IsiChart> {
         LayoutBuilder(
           builder: (context, batas) {
             // Detail: gambar berjarak 12 di kiri dan 2 di kanan panel.
-            final lebar = detail == null
-                ? batas.maxWidth
-                : batas.maxWidth - 14;
+            final lebar = detail == null ? batas.maxWidth : batas.maxWidth - 14;
             final dua =
                 detail != null && _perluDuaBaris(detail, batas.maxWidth);
             final tinggi = widget.tinggi - (dua ? tambahBarisNilai : 0);
@@ -593,20 +609,22 @@ class _IsiChartState extends State<IsiChart> {
                     ),
                 ],
                 if (detail == null) SizedBox(height: widget.ringkas ? 7 : 6),
-                _gambarBerjarak(_AreaGambar(
-                  zoom: widget.denganZoom,
-                  onZoom: (masuk) => _ubah(
-                    rentangPenuh: widget.pengaturanZoom.zoom(
-                      _rentangPenuh,
-                      masuk: masuk,
+                _gambarBerjarak(
+                  _AreaGambar(
+                    zoom: widget.denganZoom,
+                    onZoom: (masuk) => _ubah(
+                      rentangPenuh: widget.pengaturanZoom.zoom(
+                        _rentangPenuh,
+                        masuk: masuk,
+                      ),
                     ),
+                    scene: scene,
+                    indeks: _indeks,
+                    posisi: _posisi,
+                    onHover: (e) => _hover(e, scene),
+                    onKeluar: _keluar,
                   ),
-                  scene: scene,
-                  indeks: _indeks,
-                  posisi: _posisi,
-                  onHover: (e) => _hover(e, scene),
-                  onKeluar: _keluar,
-                )),
+                ),
                 _gambarBerjarak(_CatatanKurang(scene: scene)),
               ],
             );
@@ -800,8 +818,7 @@ class _BarisRingkas extends StatelessWidget {
         final sorot = i != null && i < s.jumlah;
         final g = ada ? s.global(sorot ? i : s.jumlah - 1) : 0;
         final d = s.data;
-        String harga(double? v) =>
-            v == null ? teksKosong : formatDesimal(v, 0);
+        String harga(double? v) => v == null ? teksKosong : formatDesimal(v, 0);
         final gaya = ZyText.angkaKecil;
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -936,8 +953,9 @@ class _BarisNilai extends StatelessWidget {
       );
 
       // Hanya item yang muat utuh yang tampil di baris tingginya.
-      Widget sebaris(Widget w, double tinggi) =>
-          ClipRect(child: SizedBox(height: tinggi, child: w));
+      Widget sebaris(Widget w, double tinggi) => ClipRect(
+        child: SizedBox(height: tinggi, child: w),
+      );
 
       final isi = duaBaris
           ? Column(
@@ -1099,7 +1117,7 @@ class _AreaGambar extends StatelessWidget {
     final s = scene;
     final j = s.jenuh;
     if (j == null) return '';
-    final kini = j.kondisi[s.data.jumlah - 1];
+    final kini = j.kondisi[s.data.jumlahTutup - 1];
     final garis = j.garis.isNotEmpty && j.garis.last.berlaku
         ? ', garis support '
               '${formatHargaKode(s.data.kode, j.garis.last.support)}'

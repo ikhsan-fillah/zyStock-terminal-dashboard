@@ -103,6 +103,7 @@ class LayarDetail extends ConsumerWidget {
                     denganBollinger: true,
                     denganZoom: true,
                     denganJenuh: true, // JB14
+                    denganSiang: true, // SG10
                     tagHarga: tagJenuhHarga, // JB15
                     // Panel saham terbuka tidak mengecilkan candle: plot
                     // menyempit, jadi hari yang terlihat berkurang (4d).

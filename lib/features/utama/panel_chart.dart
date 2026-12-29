@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/data_siang.dart';
 import '../../bersama/saham_terpilih.dart';
+import '../../core/buy_sell/indikator_buy_sell.dart' show kunciHari;
 import '../../core/chart/zoom_chart.dart' show PengaturanZoom, zoomDetail;
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
@@ -22,6 +24,7 @@ import '../watchlist/belum_ada_riwayat.dart';
 import '../watchlist/data_watchlist.dart';
 import 'chart/baris_detail.dart';
 import 'chart/chart_harga.dart';
+import 'chart/data_chart_siang.dart';
 import 'data_utama.dart';
 import 'ringkasan_harga.dart';
 
@@ -46,6 +49,7 @@ class PanelChart extends ConsumerWidget {
     this.denganMacd = true,
     this.tagHarga,
     this.denganJenuh = false,
+    this.denganSiang = false,
     super.key,
   });
 
@@ -54,6 +58,9 @@ class PanelChart extends ConsumerWidget {
 
   /// JB14. Garis support dan penanda jenuh bawah di chart.
   final bool denganJenuh;
+
+  /// SG10. Bar hari ini dari harga siang.
+  final bool denganSiang;
 
   /// Chip dan batas zoom.
   final PengaturanZoom pengaturanZoom;
@@ -92,7 +99,30 @@ class PanelChart extends ConsumerWidget {
         !isIndeks(kode) &&
         ref.watch(statusRiwayatProvider(kode)) == StatusRiwayat.backfill;
     final tag = tagHarga?.call(ref, kode);
-    final daftarBar = bar.value;
+    // LB8. Baris harga di atas chart mengikuti bar hari ini.
+    final lapisan = denganSiang
+        ? ref.watch(dataChartSiangProvider(kode)).value
+        : null;
+    final hariIni = lapisan?.adaHariIni ?? false;
+    final daftarBar = hariIni ? lapisan!.data.bar : bar.value;
+    final ref28 = segar.value?.refDate;
+    final belumTransaksi =
+        denganSiang &&
+        !hariIni &&
+        ref28 != null &&
+        ref.watch(
+          siangProvider.select(
+            (s) =>
+                (s.status == FreshnessStatus.segar ||
+                    s.status == FreshnessStatus.sebagian ||
+                    s.status == FreshnessStatus.basi) &&
+                s.harga[kode] == null &&
+                kunciHari(ref28) < kunciHari(s.hariIni),
+          ),
+        );
+    final teksSiang = belumTransaksi
+        ? '${tanggalSingkat(ref28)}. Hari ini belum ada transaksi.'
+        : null;
     final info = backfill
         ? const _InfoSementara('Riwayat harga belum cukup')
         : bar.when(
@@ -103,7 +133,9 @@ class PanelChart extends ConsumerWidget {
             ),
             data: (daftar) => JudulHarga(
               kode: kode,
-              bar: daftar,
+              bar: hariIni ? lapisan!.data.bar : daftar,
+              belumTutup: hariIni,
+              teksPengganti: teksSiang,
               kesegaran: segar.value,
               tag: tag,
             ),
@@ -138,14 +170,17 @@ class PanelChart extends ConsumerWidget {
               denganSrFibo: denganSrFibo,
               denganMacd: denganMacd,
               denganJenuh: denganJenuh,
+              denganSiang: denganSiang,
               simpanTampilan: true, // DD40
               detail: BarisChartDetail(
                 awal: tombolAwal,
                 akhir: tombolAkhir,
                 info: info,
-                teksNilai: daftarBar == null
-                    ? ''
-                    : JudulHarga.teksNilai(kode, daftarBar),
+                teksNilai:
+                    teksSiang ??
+                    (daftarBar == null
+                        ? ''
+                        : JudulHarga.teksNilai(kode, daftarBar)),
                 lebarTambahan: tag == null ? 0 : 120,
               ),
             ),
@@ -182,8 +217,16 @@ class JudulHarga extends StatelessWidget {
     required this.bar,
     this.kesegaran,
     this.tag,
+    this.belumTutup = false,
+    this.teksPengganti,
     super.key,
   });
+
+  /// Bar terakhir adalah hari ini yang belum tutup.
+  final bool belumTutup;
+
+  /// LB8. Pengganti baris B T R P.
+  final String? teksPengganti;
 
   /// JB15. Tag kondisi jenuh bawah.
   final Widget? tag;
@@ -224,7 +267,7 @@ class JudulHarga extends StatelessWidget {
 
     final status = r == null ? FreshnessStatus.kosong : kesegaran?.statusPanel;
     final nilai = Text(
-      teksNilai(kode, bar),
+      teksPengganti ?? teksNilai(kode, bar),
       maxLines: 1,
       softWrap: false,
       style: ZyText.angkaKecil.copyWith(color: ZyColors.textBright),
@@ -258,7 +301,8 @@ class JudulHarga extends StatelessWidget {
           if (segar) ?tagStatus,
           Text(
             '${_kapital(terakhir?.source)} · '
-            '${formatTanggal(terakhir?.tradeDate)} · EOD',
+            '${formatTanggal(terakhir?.tradeDate)} · '
+            '${belumTutup ? 'belum tutup' : 'EOD'}',
             style: ZyText.catatan,
           ),
         ],

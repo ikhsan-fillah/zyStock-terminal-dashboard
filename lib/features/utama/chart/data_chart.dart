@@ -32,10 +32,15 @@ class DataChart {
     required this.bollingerAtas,
     required this.bollingerBawah,
     required this.gap,
+    required this.adaHariIni,
   });
 
   /// Menghitung dari [semua] bar (terlama dulu) milik [kode].
-  factory DataChart.dari(String kode, List<PriceBar> semua) {
+  factory DataChart.dari(
+    String kode,
+    List<PriceBar> semua, {
+    bool adaHariIni = false,
+  }) {
     final bar = [
       for (final b in semua)
         if (b.lengkap) b,
@@ -44,6 +49,8 @@ class DataChart {
     final m = macd(tutup);
     final st = stochRsi(tutup);
     final bb = bollinger(tutup);
+    // Gap hanya dari bar yang sudah tutup (keputusan 29 Des).
+    final tutupan = adaHariIni ? bar.sublist(0, bar.length - 1) : bar;
     return DataChart._(
       kode: kode,
       bar: bar,
@@ -59,12 +66,13 @@ class DataChart {
       bollingerAtas: bb.atas,
       bollingerBawah: bb.bawah,
       gap: cariGapHarga(
-        tanggal: [for (final b in bar) b.tradeDate],
-        buka: [for (final b in bar) b.open!],
-        tinggi: [for (final b in bar) b.high!],
-        rendah: [for (final b in bar) b.low!],
-        tutup: tutup,
+        tanggal: [for (final b in tutupan) b.tradeDate],
+        buka: [for (final b in tutupan) b.open!],
+        tinggi: [for (final b in tutupan) b.high!],
+        rendah: [for (final b in tutupan) b.low!],
+        tutup: [for (final b in tutupan) b.close!],
       ),
+      adaHariIni: adaHariIni,
     );
   }
 
@@ -111,8 +119,14 @@ class DataChart {
   /// sekali bersama indikator lain.
   final List<GapHarga> gap;
 
+  /// SG10. Bar terakhir adalah hari ini yang belum tutup.
+  final bool adaHariIni;
+
   /// Jumlah bar.
   int get jumlah => bar.length;
+
+  /// Jumlah bar yang sudah tutup.
+  int get jumlahTutup => adaHariIni ? jumlah - 1 : jumlah;
 
   /// Apakah tidak ada bar sama sekali.
   bool get kosong => bar.isEmpty;

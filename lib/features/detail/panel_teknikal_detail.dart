@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/data_siang.dart';
 import '../../bersama/saham_terpilih.dart';
+import '../../core/buy_sell/teks_siang.dart' show jamWib;
+import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
@@ -17,6 +20,7 @@ import '../../ui/tema/zy_text.dart';
 import '../ihsg/data_pemindai.dart' show sinyalSahamProvider;
 import '../ihsg/panel_pemindai.dart' show TagSinyal;
 import '../utama/chart/data_chart.dart';
+import '../utama/chart/data_chart_siang.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
 import '../utama/data_utama.dart';
 import '../utama/teknikal/data_teknikal.dart';
@@ -42,7 +46,16 @@ class PanelTeknikalDetail extends ConsumerWidget {
     final kode = ref.watch(sahamTerpilihProvider);
     final nama = labelKode(kode);
     final hasil = ref.watch(teknikalProvider(kode));
-    final status = ref.watch(kesegaranProvider(kode)).value?.statusPanel;
+    final kesegaran = ref.watch(kesegaranProvider(kode)).value;
+    final status = kesegaran?.statusPanel;
+    // LB8, HS13d. Indikator memakai bar hari ini bila ada.
+    final lapisan = ref.watch(dataChartSiangProvider(kode)).value;
+    final hariIni = lapisan?.adaHariIni ?? false;
+    final waktu = ref.watch(hargaSiangProvider(kode))?.waktuHarga;
+    final refDate = kesegaran?.refDate;
+    final dariPenutupan = refDate == null
+        ? null
+        : 'dari penutupan ${tanggalSingkat(refDate)}';
 
     return hasil.when(
       loading: () => const Padding(
@@ -59,7 +72,10 @@ class PanelTeknikalDetail extends ConsumerWidget {
           tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
         ),
       ),
-      data: (h) {
+      data: (tutupan) {
+        final h = hariIni
+            ? hitungTeknikalDariBar(kode, lapisan!.data.bar)
+            : tutupan;
         if (h == null) {
           return Padding(
             padding: const EdgeInsets.all(8),
@@ -73,16 +89,19 @@ class PanelTeknikalDetail extends ConsumerWidget {
           );
         }
         final r = h.ringkasan;
-        final d = ref.watch(dataChartProvider(kode)).value;
-        final sr = d == null || d.kosong
+        final penutupan = ref.watch(dataChartProvider(kode)).value;
+        final d = hariIni ? lapisan!.data : penutupan;
+        // Support dan resist tetap dari penutupan.
+        final dasar = hariIni ? lapisan!.penutupan : penutupan;
+        final sr = dasar == null || dasar.kosong
             ? null
             : hitungSupportResist(
-                [for (final b in d.bar) b.high!],
-                [for (final b in d.bar) b.low!],
-                d.bar.last.close,
+                [for (final b in dasar.bar) b.high!],
+                [for (final b in dasar.bar) b.low!],
+                dasar.bar.last.close,
               );
         final baris = <(String, SelTeknikal)>[
-          ('Tutup vs MA20', selTutupVsMa20(r)),
+          (hariIni ? 'Harga vs MA20' : 'Tutup vs MA20', selTutupVsMa20(r)),
           ('MA20 / MA50', _selNilaiMa(kode, r)),
           (
             'Stoch RSI %K / %D',
@@ -92,7 +111,10 @@ class PanelTeknikalDetail extends ConsumerWidget {
           ('Histogram', selHistogram(r)),
           ('Bollinger %B', selPersenB(r)),
           ('ATR 14', selAtr(kode, r)),
-          ('Volume vs rata-rata 20 hari', selVolume(r)),
+          if (hariIni)
+            ('Volume, hari belum penuh', _selVolumeBelumPenuh(r))
+          else
+            ('Volume vs rata-rata 20 hari', selVolume(r)),
           (
             'Support terdekat (pivot)',
             _selLevel(kode, sr?.support, ZyColors.supportSr),
@@ -108,12 +130,21 @@ class PanelTeknikalDetail extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Sinyal(sinyal: ref.watch(sinyalSahamProvider(kode))),
-              const SizedBox(
+              _Sinyal(
+                sinyal: ref.watch(sinyalSahamProvider(kode)),
+                keterangan: dariPenutupan ?? 'belum di-backtest',
+              ),
+              SizedBox(
                 height: 36,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Indikator', style: ZyText.judulPanel),
+                child: Row(
+                  children: [
+                    const Text('Indikator', style: ZyText.judulPanel),
+                    const Spacer(),
+                    if (hariIni && waktu != null)
+                      Text('sementara ${jamWib(waktu)}', style: ZyText.catatan)
+                    else if (dariPenutupan != null)
+                      Text(dariPenutupan, style: ZyText.catatan),
+                  ],
                 ),
               ),
               for (final (label, sel) in baris)
@@ -174,6 +205,13 @@ SelTeknikal _selNilaiMa(String kode, RingkasanTeknikal? r) {
   );
 }
 
+/// HS13d. Volume hari ini belum penuh: angkanya saja, tanpa kata atas atau
+/// bawah rata-rata.
+SelTeknikal _selVolumeBelumPenuh(RingkasanTeknikal? r) {
+  final s = selVolume(r);
+  return r?.volumeRasio == null ? s : SelTeknikal(teks: s.teks);
+}
+
 /// Level pivot terdekat: "5.575 ×4" (harga dan jumlah sentuhan).
 SelTeknikal _selLevel(String kode, List<LevelSr>? level, Color warna) {
   if (level == null) return const SelTeknikal.kosong('butuh riwayat bar');
@@ -188,9 +226,10 @@ SelTeknikal _selLevel(String kode, List<LevelSr>? level, Color warna) {
 /// Judul "Sinyal", tag, dan komponen skor dua kolom. Komponen yang tidak ada
 /// ditulis "-"; nilai nol sungguhan ditulis "0".
 class _Sinyal extends StatelessWidget {
-  const _Sinyal({required this.sinyal});
+  const _Sinyal({required this.sinyal, required this.keterangan});
 
   final SinyalSaham? sinyal;
+  final String keterangan;
 
   @override
   Widget build(BuildContext context) {
@@ -221,7 +260,10 @@ class _Sinyal extends StatelessWidget {
                 const SizedBox(width: 10),
                 Flexible(child: TagSinyal(sinyal: s)),
                 const Spacer(),
-                const Text('belum di-backtest', style: ZyText.catatan),
+                Tooltip(
+                  message: 'Aturan sinyal belum di-backtest.',
+                  child: Text(keterangan, style: ZyText.catatan),
+                ),
               ],
             ),
           ),
