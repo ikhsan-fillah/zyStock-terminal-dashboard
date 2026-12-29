@@ -1,5 +1,6 @@
 import 'dart:ui' show SemanticsRole, Tristate;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/services.dart';
@@ -119,6 +120,38 @@ Future<void> _bukaBrokerSummary(WidgetTester tester) async {
 }
 
 void main() {
+  // BS6. Klik mouse sungguhan: kursor diam dulu, tombol ditahan beberapa bingkai,
+  // tangan bergeser sedikit. Halaman yang bisa digulir tidak boleh merebutnya.
+  testWidgets('BS6: klik mouse pada tanda di chart membuka kartu', (t) async {
+    await _bukaDetail(t, ukuran: const Size(1440, 900));
+    final tanda = find
+        .byWidgetPredicate(
+          (w) => switch (w.key) {
+            ValueKey<String>(:final value) => value.startsWith('bs-tanda-'),
+            _ => false,
+          },
+        )
+        .last;
+    final m = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await m.addPointer(location: Offset.zero);
+    for (final geser in [0.0, 6.0]) {
+      final titik = t.getCenter(tanda);
+      await m.moveTo(titik);
+      await t.pump(const Duration(seconds: 1));
+      await m.down(titik);
+      await t.pump(const Duration(milliseconds: 120));
+      if (geser > 0) await m.moveTo(titik + Offset(geser, 0));
+      await t.pump();
+      await m.up();
+      await t.pumpAndSettle();
+      final tutup = find.byKey(const Key('bs-kartu-tutup'));
+      expect(tutup, findsOneWidget, reason: 'geser $geser');
+      await t.tap(tutup);
+      await t.pumpAndSettle();
+    }
+    await m.removePointer();
+  });
+
   _tabBawah();
   _n5();
   group('halaman Detail', () {

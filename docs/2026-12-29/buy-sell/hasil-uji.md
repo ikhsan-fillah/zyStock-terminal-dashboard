@@ -66,3 +66,7 @@ Sesudah itu sub tab (acuan 08 dan mode Saham terkuat 05g) dan dua kartu (06 dan 
 Belum dibandingkan berdampingan: chart (tanda, baris Tanda dan Label) di 05, 05b sampai 05f, dan isi tab "Dari mana peluangnya", "Hasil uji", "Arti tiap label".
 
 Sesudah perbaikan: `flutter analyze` bersih; `test/features/detail`, `test/desain`, `test/golden`, `test/kebijakan` 566 lulus, 13 dilewati.
+
+## Tanda di chart susah diklik (temuan Ikhsan, 29 Des malam)
+
+Sebab: begitu tombol mouse ditekan, gulir halaman Detail langsung menang (tidak ada pesaing di arena gestur) lalu mematikan sentuhan ke isinya, sehingga tanda menganggap kursor keluar dan klik batal. Tes lama mengeklik tanpa halaman yang bisa digulir. Diperbaiki dengan `EagerGestureRecognizer` di tanda. Tes baru "BS6: klik mouse pada tanda di chart membuka kartu" gagal sebelum perbaikan dan lulus sesudahnya.

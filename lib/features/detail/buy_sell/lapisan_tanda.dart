@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -566,13 +567,25 @@ class _TombolState extends ConsumerState<_Tombol> {
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
           onExit: (_) => _lepas(buka: false),
-          child: Listener(
+          // Tanpa klaim ini halaman yang bisa digulir langsung menang begitu
+          // tombol ditekan, lalu mematikan sentuhan ke isinya: klik batal.
+          child: RawGestureDetector(
+            gestures: {
+              EagerGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                    EagerGestureRecognizer.new,
+                    (_) {},
+                  ),
+            },
             behavior: HitTestBehavior.opaque,
-            onPointerDown: (_) => _tekan(),
-            onPointerUp: (_) => _lepas(buka: true),
-            onPointerCancel: (_) => _lepas(buka: false),
-            child: Center(
-              child: SizedBox(width: double.infinity, child: kotak),
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (_) => _tekan(),
+              onPointerUp: (_) => _lepas(buka: true),
+              onPointerCancel: (_) => _lepas(buka: false),
+              child: Center(
+                child: SizedBox(width: double.infinity, child: kotak),
+              ),
             ),
           ),
         ),
