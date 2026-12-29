@@ -1,0 +1,156 @@
+# Ukuran 03-bar-status-lima-status (artboard _Status5, 1440×170)
+
+Dibaca otomatis dari kanvas versi 1798532717-c607. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 1440×170 · latar bg0
+  - x0 y0 1440×28 · latar bg1 · garis atas 1 line · dalam 0px 12px
+    - x12 y7 60.3×15 "Harga siang" · sans 11.5/400 dim
+    - x78.3 y7 7.9×17 "●" · sans 13/400 up
+    - x93.3 y7 28.3×15 "segar" · sans 11.5/400 up
+    - x127.7 y7.5 33×14 "13.38" · mono 11/400 dim
+    - x180.7 y7 30.4×15 "Harga" · sans 11.5/400 dim
+    - x217.1 y7 7.9×17 "●" · sans 13/400 up
+    - x232.1 y7 28.3×15 "segar" · sans 11.5/400 up
+    - x266.4 y7.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x326 y7 15.1×15 "ML" · sans 11.5/400 dim
+    - x347.1 y7 7.9×17 "●" · sans 13/400 up
+    - x362.1 y7 28.3×15 "segar" · sans 11.5/400 up
+    - x396.5 y7.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x456.1 y7 34.5×15 "Broker" · sans 11.5/400 dim
+    - x496.6 y3 10.3×22 "◐" · sans 17/400 warn
+    - x511.6 y7 46.4×15 "sebagian" · sans 11.5/400 warn
+    - x563.9 y7.5 52.8×14 "3 dari 4" · mono 11/400 dim
+    - x636.8 y7 31.1×15 "Berita" · sans 11.5/400 dim
+    - x673.9 y7 7.9×17 "●" · sans 13/400 up
+    - x688.9 y7 28.3×15 "segar" · sans 11.5/400 up
+    - x723.2 y7.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x782.8 y7 76.4×15 "Analisa Claude" · sans 11.5/400 dim
+    - x865.2 y3 10.3×22 "◔" · sans 17/400 tagNegFg
+    - x880.2 y7 21.3×15 "basi" · sans 11.5/400 tagNegFg
+    - x907.5 y7.5 39.6×14 "27 Nov" · mono 11/400 dim
+    - x967.1 y7 65.6×15 "Status swing" · sans 11.5/400 dim
+    - x1038.7 y7 7.9×17 "●" · sans 13/400 up
+    - x1053.7 y7 28.3×15 "segar" · sans 11.5/400 up
+    - x1088 y7.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x1335.6 y7.5 92.4×14 "zyStock v0.1.0" · mono 11/400 dim
+  - x0 y34 1440×28 · latar bg1 · garis atas 1 line · dalam 0px 12px
+    - x12 y41 60.3×15 "Harga siang" · sans 11.5/400 dim
+    - x78.3 y37 10.3×22 "◐" · sans 17/400 warn
+    - x93.3 y41 46.4×15 "sebagian" · sans 11.5/400 warn
+    - x145.7 y41.5 33×14 "13.38" · mono 11/400 dim
+    - x198.7 y41 30.4×15 "Harga" · sans 11.5/400 dim
+    - x235.1 y41 7.9×17 "●" · sans 13/400 up
+    - x250.1 y41 28.3×15 "segar" · sans 11.5/400 up
+    - x284.4 y41.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x344 y41 15.1×15 "ML" · sans 11.5/400 dim
+    - x365.2 y41 7.9×17 "●" · sans 13/400 up
+    - x380.2 y41 28.3×15 "segar" · sans 11.5/400 up
+    - x414.5 y41.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x474.1 y41 34.5×15 "Broker" · sans 11.5/400 dim
+    - x514.6 y37 10.3×22 "◐" · sans 17/400 warn
+    - x529.6 y41 46.4×15 "sebagian" · sans 11.5/400 warn
+    - x582 y41.5 52.8×14 "3 dari 4" · mono 11/400 dim
+    - x654.8 y41 31.1×15 "Berita" · sans 11.5/400 dim
+    - x691.9 y41 7.9×17 "●" · sans 13/400 up
+    - x706.9 y41 28.3×15 "segar" · sans 11.5/400 up
+    - x741.2 y41.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x800.8 y41 76.4×15 "Analisa Claude" · sans 11.5/400 dim
+    - x883.3 y37 10.3×22 "◔" · sans 17/400 tagNegFg
+    - x898.3 y41 21.3×15 "basi" · sans 11.5/400 tagNegFg
+    - x925.6 y41.5 39.6×14 "27 Nov" · mono 11/400 dim
+    - x985.2 y41 65.6×15 "Status swing" · sans 11.5/400 dim
+    - x1056.7 y41 7.9×17 "●" · sans 13/400 up
+    - x1071.7 y41 28.3×15 "segar" · sans 11.5/400 up
+    - x1106.1 y41.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x1335.6 y41.5 92.4×14 "zyStock v0.1.0" · mono 11/400 dim
+  - x0 y68 1440×28 · latar bg1 · garis atas 1 line · dalam 0px 12px
+    - x12 y75 60.3×15 "Harga siang" · sans 11.5/400 dim
+    - x78.3 y71 10.3×22 "◔" · sans 17/400 tagNegFg
+    - x93.3 y75 21.3×15 "basi" · sans 11.5/400 tagNegFg
+    - x120.6 y75.5 33×14 "11.12" · mono 11/400 dim
+    - x173.6 y75 30.4×15 "Harga" · sans 11.5/400 dim
+    - x210 y75 7.9×17 "●" · sans 13/400 up
+    - x225 y75 28.3×15 "segar" · sans 11.5/400 up
+    - x259.4 y75.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x319 y75 15.1×15 "ML" · sans 11.5/400 dim
+    - x340.1 y75 7.9×17 "●" · sans 13/400 up
+    - x355.1 y75 28.3×15 "segar" · sans 11.5/400 up
+    - x389.4 y75.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x449 y75 34.5×15 "Broker" · sans 11.5/400 dim
+    - x489.5 y71 10.3×22 "◐" · sans 17/400 warn
+    - x504.5 y75 46.4×15 "sebagian" · sans 11.5/400 warn
+    - x556.9 y75.5 52.8×14 "3 dari 4" · mono 11/400 dim
+    - x629.7 y75 31.1×15 "Berita" · sans 11.5/400 dim
+    - x666.8 y75 7.9×17 "●" · sans 13/400 up
+    - x681.8 y75 28.3×15 "segar" · sans 11.5/400 up
+    - x716.2 y75.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x775.8 y75 76.4×15 "Analisa Claude" · sans 11.5/400 dim
+    - x858.2 y71 10.3×22 "◔" · sans 17/400 tagNegFg
+    - x873.2 y75 21.3×15 "basi" · sans 11.5/400 tagNegFg
+    - x900.5 y75.5 39.6×14 "27 Nov" · mono 11/400 dim
+    - x960.1 y75 65.6×15 "Status swing" · sans 11.5/400 dim
+    - x1031.7 y75 7.9×17 "●" · sans 13/400 up
+    - x1046.7 y75 28.3×15 "segar" · sans 11.5/400 up
+    - x1081 y75.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x1335.6 y75.5 92.4×14 "zyStock v0.1.0" · mono 11/400 dim
+  - x0 y102 1440×28 · latar bg1 · garis atas 1 line · dalam 0px 12px
+    - x12 y109 60.3×15 "Harga siang" · sans 11.5/400 dim
+    - x78.3 y109 7.9×17 "○" · sans 13/400 textBright
+    - x93.3 y109 37×15 "kosong" · sans 11.5/400 textBright
+    - x136.3 y109.5 6.6×14 "-" · mono 11/400 dim
+    - x162.9 y109 30.4×15 "Harga" · sans 11.5/400 dim
+    - x199.3 y109 7.9×17 "●" · sans 13/400 up
+    - x214.3 y109 28.3×15 "segar" · sans 11.5/400 up
+    - x248.6 y109.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x308.3 y109 15.1×15 "ML" · sans 11.5/400 dim
+    - x329.4 y109 7.9×17 "●" · sans 13/400 up
+    - x344.4 y109 28.3×15 "segar" · sans 11.5/400 up
+    - x378.7 y109.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x438.3 y109 34.5×15 "Broker" · sans 11.5/400 dim
+    - x478.8 y105 10.3×22 "◐" · sans 17/400 warn
+    - x493.8 y109 46.4×15 "sebagian" · sans 11.5/400 warn
+    - x546.2 y109.5 52.8×14 "3 dari 4" · mono 11/400 dim
+    - x619 y109 31.1×15 "Berita" · sans 11.5/400 dim
+    - x656.1 y109 7.9×17 "●" · sans 13/400 up
+    - x671.1 y109 28.3×15 "segar" · sans 11.5/400 up
+    - x705.4 y109.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x765 y109 76.4×15 "Analisa Claude" · sans 11.5/400 dim
+    - x847.5 y105 10.3×22 "◔" · sans 17/400 tagNegFg
+    - x862.5 y109 21.3×15 "basi" · sans 11.5/400 tagNegFg
+    - x889.8 y109.5 39.6×14 "27 Nov" · mono 11/400 dim
+    - x949.4 y109 65.6×15 "Status swing" · sans 11.5/400 dim
+    - x1020.9 y109 7.9×17 "●" · sans 13/400 up
+    - x1035.9 y109 28.3×15 "segar" · sans 11.5/400 up
+    - x1070.3 y109.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x1335.6 y109.5 92.4×14 "zyStock v0.1.0" · mono 11/400 dim
+  - x0 y136 1440×28 · latar bg1 · garis atas 1 line · dalam 0px 12px
+    - x12 y143 60.3×15 "Harga siang" · sans 11.5/400 dim
+    - x78.3 y143 7.9×17 "○" · sans 13/400 textBright
+    - x93.3 y143 51.3×15 "dimatikan" · sans 11.5/400 textBright
+    - x150.7 y143.5 6.6×14 "-" · mono 11/400 dim
+    - x177.3 y143 30.4×15 "Harga" · sans 11.5/400 dim
+    - x213.7 y143 7.9×17 "●" · sans 13/400 up
+    - x228.7 y143 28.3×15 "segar" · sans 11.5/400 up
+    - x263 y143.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x322.6 y143 15.1×15 "ML" · sans 11.5/400 dim
+    - x343.7 y143 7.9×17 "●" · sans 13/400 up
+    - x358.7 y143 28.3×15 "segar" · sans 11.5/400 up
+    - x393 y143.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x452.7 y143 34.5×15 "Broker" · sans 11.5/400 dim
+    - x493.2 y139 10.3×22 "◐" · sans 17/400 warn
+    - x508.2 y143 46.4×15 "sebagian" · sans 11.5/400 warn
+    - x560.5 y143.5 52.8×14 "3 dari 4" · mono 11/400 dim
+    - x633.3 y143 31.1×15 "Berita" · sans 11.5/400 dim
+    - x670.5 y143 7.9×17 "●" · sans 13/400 up
+    - x685.5 y143 28.3×15 "segar" · sans 11.5/400 up
+    - x719.8 y143.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x779.4 y143 76.4×15 "Analisa Claude" · sans 11.5/400 dim
+    - x861.8 y139 10.3×22 "◔" · sans 17/400 tagNegFg
+    - x876.8 y143 21.3×15 "basi" · sans 11.5/400 tagNegFg
+    - x904.1 y143.5 39.6×14 "27 Nov" · mono 11/400 dim
+    - x963.7 y143 65.6×15 "Status swing" · sans 11.5/400 dim
+    - x1035.3 y143 7.9×17 "●" · sans 13/400 up
+    - x1050.3 y143 28.3×15 "segar" · sans 11.5/400 up
+    - x1084.6 y143.5 39.6×14 "28 Des" · mono 11/400 dim
+    - x1335.6 y143.5 92.4×14 "zyStock v0.1.0" · mono 11/400 dim
