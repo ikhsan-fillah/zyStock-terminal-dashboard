@@ -127,15 +127,23 @@ Widget judulKolom(String t) => Text(
 
 /// Baris judul kolom.
 class KepalaTabel extends StatelessWidget {
-  const KepalaTabel(this.kolom, {this.tinggi = 31, super.key});
+  const KepalaTabel(
+    this.kolom, {
+    this.tinggi = 31,
+    this.ruangKanan = 0,
+    super.key,
+  });
 
   final List<Kolom> kolom;
   final double tinggi;
 
+  /// Ruang bilah gulir bila barisnya digulir di bawah judul (aturan h).
+  final double ruangKanan;
+
   @override
   Widget build(BuildContext context) => Container(
     height: tinggi,
-    padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+    padding: EdgeInsets.fromLTRB(12, 0, 12 + ruangKanan, 0),
     decoration: const BoxDecoration(
       border: Border(bottom: BorderSide(color: ZyColors.line)),
     ),

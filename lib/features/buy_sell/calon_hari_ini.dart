@@ -20,6 +20,7 @@ import '../../data/models/watchlist_item.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/tema/zy_colors.dart';
+import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import '../detail/buy_sell/bingkai_kartu.dart';
 import '../detail/buy_sell/data_buy_sell.dart' show tandaSementaraProvider;
@@ -150,7 +151,10 @@ class _Pilihan {
 }
 
 class CalonHariIni extends ConsumerStatefulWidget {
-  const CalonHariIni({super.key});
+  const CalonHariIni({required this.tinggiBaris, super.key});
+
+  /// Tinggi paling besar daftar baris calon; lebih dari itu digulir.
+  final double tinggiBaris;
 
   @override
   ConsumerState<CalonHariIni> createState() => _CalonHariIniState();
@@ -183,7 +187,24 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
     final baru = _urut[(kini < 0 ? 0 : kini + arah).clamp(0, _urut.length - 1)];
     setState(() => _dipilih = baru.id);
     _simpul(baru.id).requestFocus();
+    _perlihatkan(baru.id, arah);
     return KeyEventResult.handled;
+  }
+
+  /// Menggulir daftar tegak terdekat supaya baris [id] terlihat.
+  void _perlihatkan(String id, int arah) {
+    final c = _simpul(id).context;
+    final gulir = c == null ? null : Scrollable.maybeOf(c);
+    if (gulir == null ||
+        axisDirectionToAxis(gulir.axisDirection) != Axis.vertical) {
+      return;
+    }
+    gulir.position.ensureVisible(
+      c!.findRenderObject()!,
+      alignmentPolicy: arah > 0
+          ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+          : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    );
   }
 
   @override
@@ -704,7 +725,7 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  KepalaTabel([
+                  KepalaTabel(ruangKanan: ZyScrollBehavior.ruang, [
                     kol(judulKolom('Kode'), 84),
                     kol(judulKolom('Sinyal'), 76),
                     kol(
@@ -725,31 +746,46 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
                     ),
                     kol(judulKolom('Rp miliar\nper hari'), 66, true),
                   ], tinggi: 42),
-                  for (final c in ada) barisCalon(c),
-                  if (gugur.isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                  RuangGulirTetap(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: widget.tinggiBaris,
                       ),
-                      color: ZyColors.bg1,
-                      child: const Text.rich(
-                        TextSpan(
-                          text: 'Gugur sementara',
-                          style: ZyText.judulPanel,
+                      child: SingleChildScrollView(
+                        key: const Key('cm-gulir-calon'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            TextSpan(
-                              text:
-                                  '   titiknya ditembus hari ini, menunggu '
-                                  'kepastian dari penutupan',
-                              style: ZyText.keterangan,
-                            ),
+                            for (final c in ada) barisCalon(c),
+                            if (gugur.isNotEmpty) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                color: ZyColors.bg1,
+                                child: const Text.rich(
+                                  TextSpan(
+                                    text: 'Gugur sementara',
+                                    style: ZyText.judulPanel,
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            '   titiknya ditembus hari ini, menunggu '
+                                            'kepastian dari penutupan',
+                                        style: ZyText.keterangan,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              for (final c in gugur) barisCalon(c),
+                            ],
                           ],
                         ),
                       ),
                     ),
-                    for (final c in gugur) barisCalon(c),
-                  ],
+                  ),
                 ],
               ),
             ),

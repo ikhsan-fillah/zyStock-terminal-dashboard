@@ -62,12 +62,13 @@ class _TanpaTitik extends CatatanMajuRepositoryContoh {
 Future<void> _buka(
   WidgetTester t, {
   double lebar = 1440,
+  double tinggi = 1000,
   CatatanMajuRepositoryContoh? repo,
   List<TandaSiang> Function(String kode)? tanda,
   DateTime? sekarang,
   DateTime? refDate,
 }) async {
-  t.view.physicalSize = Size(lebar, 1000);
+  t.view.physicalSize = Size(lebar, tinggi);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   // Watchlist: semua kode calon contoh; dua di antaranya juga Broker.
@@ -182,6 +183,37 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(Key('cm-kartu-${baris.first}')), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('tabel calon bergulir sendiri, judul kolom tetap', (t) async {
+    await _buka(t, tinggi: 500);
+    final gulir = find.byKey(const Key('cm-gulir-calon'));
+    await t.ensureVisible(gulir);
+    await t.pumpAndSettle();
+    final baris = _kunci(t, 'cm-baris-');
+    final pertama = find.byKey(Key('cm-baris-${baris.first}'));
+    final judul = find.text('Harga titik');
+    final judulAwal = t.getTopLeft(judul).dy;
+    final barisAwal = t.getTopLeft(pertama).dy;
+    await t.drag(gulir, const Offset(0, -90));
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(pertama).dy, lessThan(barisAwal));
+    expect(t.getTopLeft(judul).dy, judulAwal);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('panah membawa baris terpilih tetap terlihat', (t) async {
+    await _buka(t, tinggi: 500);
+    final baris = _kunci(t, 'cm-baris-');
+    await _tekan(t, find.byKey(Key('cm-baris-${baris.first}')));
+    for (var i = 1; i < baris.length; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await t.pumpAndSettle();
+    }
+    final kotak = t.getRect(find.byKey(const Key('cm-gulir-calon')));
+    final akhir = t.getRect(find.byKey(Key('cm-baris-${baris.last}')));
+    expect(akhir.top, greaterThanOrEqualTo(kotak.top - 0.5));
+    expect(akhir.bottom, lessThanOrEqualTo(kotak.bottom + 0.5));
   });
 
   testWidgets('CM11: kartu sementara memakai tanda dari bar saham', (t) async {

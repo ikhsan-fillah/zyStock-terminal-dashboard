@@ -2,6 +2,8 @@
 /// Halaman ini tidak memakai bar saham.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,46 +38,47 @@ class LayarBuySell extends ConsumerWidget {
         ),
         child: Center(
           widthFactor: 1,
-          child: Text(
-            label,
-            style: sub == t ? ZyText.tabTerpilih : ZyText.tab,
-          ),
+          child: Text(label, style: sub == t ? ZyText.tabTerpilih : ZyText.tab),
         ),
       ),
     );
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            height: 38,
-            padding: const EdgeInsets.only(left: 10, right: 12),
-            decoration: BoxDecoration(
-              color: ZyColors.panel,
-              border: Border.all(color: ZyColors.line),
-              borderRadius: BorderRadius.circular(3),
-            ),
-            child: Row(
-              children: [
-                tab(SubTabBuySell.calon, 'Calon hari ini'),
-                tab(SubTabBuySell.catatan, 'Catatan maju'),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: sub == SubTabBuySell.calon
-                        ? const KepalaCalon()
-                        : const KepalaCatatan(),
+    return LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+        padding: const EdgeInsets.all(6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 38,
+              padding: const EdgeInsets.only(left: 10, right: 12),
+              decoration: BoxDecoration(
+                color: ZyColors.panel,
+                border: Border.all(color: ZyColors.line),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: Row(
+                children: [
+                  tab(SubTabBuySell.calon, 'Calon hari ini'),
+                  tab(SubTabBuySell.catatan, 'Catatan maju'),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: sub == SubTabBuySell.calon
+                          ? const KepalaCalon()
+                          : const KepalaCatatan(),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (sub == SubTabBuySell.calon)
-            const CalonHariIni()
-          else
-            const CatatanMajuTab(),
-        ],
+            if (sub == SubTabBuySell.calon)
+              // Baris calon bergulir di kotaknya sendiri; setinggi ini kotak
+              // berakhir di tepi bawah saat halaman masih di atas.
+              CalonHariIni(tinggiBaris: math.max(240.0, c.maxHeight - 170))
+            else
+              const CatatanMajuTab(),
+          ],
+        ),
       ),
     );
   }
