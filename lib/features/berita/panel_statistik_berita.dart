@@ -99,8 +99,12 @@ class PanelSentimenBerita extends ConsumerWidget {
     ];
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulLaman,
-      judul: 'Sentimen 5 hari · IHSG & watchlist',
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      judul: 'Sentimen 5 hari, IHSG dan saham broker',
+      aksi: Text(
+        'jumlah berita, bukan skor',
+        style: ZyText.catatan.copyWith(fontSize: 12.5),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
       child: PenjagaStatusBerita(
         isi: (context, semua, acuan) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,7 +154,7 @@ class _BarisSentimenSaham extends StatelessWidget {
           '${r.netral} netral, ${r.belumDinilai} belum dinilai',
       excludeSemantics: true,
       child: Container(
-        height: 44,
+        height: 47,
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
         ),
@@ -263,7 +267,7 @@ class PanelBeritaPerHari extends ConsumerWidget {
         : hari.fold<int>(0, (a, h) => a + (h.jumlah ?? 0));
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulLaman,
-      judul: 'Berita per hari · 5 hari bursa',
+      judul: 'Berita per hari',
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
       aksi: hari == null
           ? null
@@ -276,18 +280,15 @@ class PanelBeritaPerHari extends ConsumerWidget {
             ),
       judulKustom: Row(
         children: [
-          const Text(
-            'Berita per hari · 5 hari bursa',
-            style: ZyText.judulPanel,
-          ),
+          const Text('Berita per hari', style: ZyText.judulPanel),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
               switch (filter.saham.jenis) {
-                JenisFilterSaham.semua => 'SEMUA SAHAM',
+                JenisFilterSaham.semua => 'semua saham',
                 JenisFilterSaham.ihsg => 'IHSG',
-                JenisFilterSaham.kode => filter.saham.kode ?? 'SEMUA SAHAM',
-                JenisFilterSaham.kodeLain => 'KODE LAIN',
+                JenisFilterSaham.kode => filter.saham.kode ?? 'semua saham',
+                JenisFilterSaham.kodeLain => 'kode lain',
               },
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -405,7 +406,7 @@ class PanelKualitasBerita extends ConsumerWidget {
     final berita = ref.watch(beritaSemuaProvider);
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulLaman,
-      judul: 'Kualitas & kesegaran',
+      judul: 'Status pengambilan',
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       aksi: status.value == null ? null : ZyStatusTag(status.value!),
       child: switch ((status, berita)) {
@@ -475,7 +476,7 @@ class _Isi extends StatelessWidget {
           nilai: formatInt(semua.length),
         ),
         ZyKvRow(
-          label: 'Sumber berbeda',
+          label: 'Penerbit RSS',
           tinggi: 24,
           nilai: bersumber.isEmpty ? teksKosong : formatInt(bersumber.length),
         ),
@@ -491,7 +492,7 @@ class _Isi extends StatelessWidget {
           nilai: '${formatInt(bertag)} dari ${formatInt(semua.length)}',
         ),
         ZyKvRow(
-          label: 'Sudah dinilai sentimennya',
+          label: 'Sudah dinilai AI',
           tinggi: 24,
           nilai: '${formatInt(dinilai)} dari ${formatInt(semua.length)}',
           warnaNilai: dinilai < semua.length ? ZyColors.warn : ZyColors.up,

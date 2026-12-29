@@ -109,7 +109,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(LayarBerita),
-        matching: find.text('Berita'),
+        matching: find.text('Daftar berita'),
       ),
       findsOneWidget,
     );

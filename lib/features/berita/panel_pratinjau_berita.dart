@@ -23,12 +23,6 @@ const String keteranganHargaBerita =
 /// Pesan untuk berita tanpa kode saham.
 const String pesanTanpaHarga = 'Tidak ada harga yang dikaitkan.';
 
-/// Label kecil berhuruf kapital (gaya `.lb` di kanvas Berita).
-final TextStyle _gayaLabel = ZyText.catatan.copyWith(
-  fontWeight: FontWeight.w600,
-  letterSpacing: 0.63,
-);
-
 /// Isi pratinjau satu berita (kanvas Berita): judul, sumber dan waktu WIB,
 /// kode dan sentimen, cuplikan RSS (hanya bila ada, tanpa tag HTML), ringkasan
 /// AI (hanya bila ada, dengan tag USULAN), tombol buka tautan, dan harga di
@@ -62,8 +56,10 @@ class IsiPratinjauBerita extends ConsumerWidget {
                   border: Border.all(color: ZyColors.lineControl),
                 ),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   child: Text(
                     berita.source ?? teksKosong,
                     maxLines: 1,
@@ -105,12 +101,12 @@ class IsiPratinjauBerita extends ConsumerWidget {
         ),
         if (cuplikan != null) ...[
           const SizedBox(height: 12),
-          _Kotak(judul: 'CUPLIKAN RSS', isi: cuplikan),
+          _Kotak(judul: 'Cuplikan RSS', isi: cuplikan),
         ],
         if (berita.ringkasanAi != null) ...[
           const SizedBox(height: 8),
           _Kotak(
-            judul: 'RINGKASAN AI',
+            judul: 'Ringkasan AI',
             warnaJudul: ZyColors.ml,
             garis: ZyColors.lineControl,
             tag: const ZyTag(ZyTagVarian.kandidat, label: 'USULAN · MODEL AI'),
@@ -122,7 +118,7 @@ class IsiPratinjauBerita extends ConsumerWidget {
         ],
         const SizedBox(height: 10),
         ZyButton(
-          label: 'Buka di situs sumber ↗',
+          label: 'Buka di situs sumber',
           semanticLabel: 'Buka tautan berita di browser',
           penuh: true,
           onPressed: uri == null
@@ -138,7 +134,7 @@ class IsiPratinjauBerita extends ConsumerWidget {
             ),
           ),
         const SizedBox(height: 14),
-        Text('HARGA DI SEKITAR BERITA', style: _gayaLabel),
+        const Text('Harga di sekitar berita', style: ZyText.judulPanel),
         const SizedBox(height: 6),
         _HargaSekitar(berita: berita),
         const SizedBox(height: 4),
@@ -183,7 +179,6 @@ class _Kotak extends StatelessWidget {
               style: ZyText.catatan.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.6,
                 color: warnaJudul ?? ZyColors.mute,
               ),
             ),
