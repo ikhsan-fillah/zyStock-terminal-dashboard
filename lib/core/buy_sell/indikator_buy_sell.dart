@@ -9,6 +9,9 @@ import '../../data/models/price_bar.dart';
 import '../indikator/indikator.dart';
 import 'tabel_peluang.dart';
 
+/// Tanggal kalender sebagai angka, supaya zona waktu tidak menggeser hari.
+int kunciHari(DateTime t) => t.year * 10000 + t.month * 100 + t.day;
+
 /// %K dan %D yang sudah dibulatkan.
 typedef Stoch = ({List<double?> k, List<double?> d});
 

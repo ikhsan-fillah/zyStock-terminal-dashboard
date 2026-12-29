@@ -36,8 +36,7 @@ const int _penahan = 30;
 
 /// BS4b. Harga terendah saham turun dari Rp50 menjadi Rp1 pada 28 Sep 2026.
 /// Yang dibandingkan tanggal kalendernya, supaya zona waktu tidak menggeser.
-bool _sebelumAturanRp1(DateTime t) =>
-    t.year * 10000 + t.month * 100 + t.day < 20260928;
+bool _sebelumAturanRp1(DateTime t) => kunciHari(t) < 20260928;
 
 /// Asal persen: riwayat saham itu, atau gabungan semua saham.
 enum SumberPersen { saham, gabungan }
@@ -291,7 +290,7 @@ class HasilTitikBalik {
 }
 
 /// BS2. Daftar (indeks, sisi) dari semua tanda.
-List<(int, SisiTitik)> _cariTitik(List<double> tinggi, List<double> rendah) {
+List<(int, SisiTitik)> cariTitik(List<double> tinggi, List<double> rendah) {
   final n = rendah.length;
   final hasil = <(int, SisiTitik)>[];
   var cariBuy = true;
@@ -397,6 +396,10 @@ List<double?> _atr(List<PriceBar> bar) => atrWilder(
   [for (final b in bar) b.close!],
 );
 
+/// Rekam jejak saham itu pada malam bar [malam] (HS13i).
+RekamSaham rekamTitik(List<PriceBar> bar, SisiTitik sisi, int malam) =>
+    _rekam(_amati(bar, _atr(bar), sisi), malam);
+
 /// Indeks titik yang menjadi contoh BS4a untuk [sisi].
 List<int> contohTitik(List<PriceBar> bar, SisiTitik sisi) => [
   for (final c in _amati(bar, _atr(bar), sisi)) c.p,
@@ -411,7 +414,7 @@ HasilTitikBalik hitungTitikBalik(List<PriceBar> semua) {
   if (n >= minimalBarTitik) {
     final atr = _atr(bar);
     final contoh = {for (final s in SisiTitik.values) s: _amati(bar, atr, s)};
-    final tanda = _cariTitik(
+    final tanda = cariTitik(
       [for (final b in bar) b.high!],
       [for (final b in bar) b.low!],
     );
