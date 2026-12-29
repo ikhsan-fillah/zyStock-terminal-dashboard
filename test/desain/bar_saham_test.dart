@@ -628,9 +628,7 @@ void main() {
       expect(sesudah, greaterThanOrEqualTo(132));
     });
 
-    testWidgets('di halaman lain semua sel bisa ditekan (D4)', (
-      tester,
-    ) async {
+    testWidgets('di halaman lain semua sel bisa ditekan (D4)', (tester) async {
       await _buka(tester, rute: rutBerita);
       for (final id in _enam) {
         expect(tester.widget(_sel(id)), isA<ZyFocusable>(), reason: id);

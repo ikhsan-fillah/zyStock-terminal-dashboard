@@ -83,9 +83,7 @@ SwingAnalisa _panjang() {
     tp1: 2200,
     tp2: 2310,
     syaratBatal: teks,
-    argumen: [
-      for (final s in SumberArgumen.values) ArgumenSwing(s, teks),
-    ],
+    argumen: [for (final s in SumberArgumen.values) ArgumenSwing(s, teks)],
   );
 }
 
@@ -154,10 +152,6 @@ void main() {
     if (Platform.environment['ZY_GAMBAR_DESAIN'] != 'D9') return;
     final kunci = GlobalKey();
     await _buka(tester, kunciGambar: kunci);
-    await simpanGambar(
-      tester,
-      kunci,
-      '$_folderHasil/D9/07-swing-analisa.png',
-    );
+    await simpanGambar(tester, kunci, '$_folderHasil/D9/07-swing-analisa.png');
   });
 }

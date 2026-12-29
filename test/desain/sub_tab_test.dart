@@ -74,9 +74,8 @@ Future<ProviderContainer> _buka(
 }
 
 /// Panel ZyPanel yang judulnya diawali [judul].
-Finder _panel(String judul) => find.byWidgetPredicate(
-  (w) => w is ZyPanel && w.judul.startsWith(judul),
-);
+Finder _panel(String judul) =>
+    find.byWidgetPredicate((w) => w is ZyPanel && w.judul.startsWith(judul));
 
 /// Sama dengan kanvas dikurangi baris "Tanda" milik paket BUY SELL (DD60).
 void _sama(WidgetTester tester, Finder f, Rect kanvas, String alasan) {

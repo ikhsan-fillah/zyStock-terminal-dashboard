@@ -102,10 +102,7 @@ Future<ProviderContainer> _buka(
 
 const Map<String, KeadaanAnalisaB?> _keadaanLaptop = {
   '07c-swing-laptop-siap': null,
-  '07d-swing-laptop-konfirmasi': AnalisaBKonfirmasi(
-    'BBCA',
-    terpakaiHariIni: 2,
-  ),
+  '07d-swing-laptop-konfirmasi': AnalisaBKonfirmasi('BBCA', terpakaiHariIni: 2),
   '07e-swing-laptop-berjalan': AnalisaBBerjalan(
     ticker: 'BBCA',
     tahap: TahapAnalisaB.analisa,
@@ -171,9 +168,9 @@ void main() {
     testWidgets('DD81 ${e.key}: kolom laptop', (tester) async {
       await _buka(tester, kode: kode, keadaan: e.value, tinggi: 1800);
       final kanan = tester.getRect(find.byType(PanelPermintaanHariIni));
-      final kotak = bacaKotak(
-        e.key,
-      ).firstWhere((k) => k.panel == 'Permintaan hari ini').kotak;
+      final kotak = bacaKotak(e.key)
+          .firstWhere((k) => k.panel == 'Permintaan hari ini')
+          .kotak;
       expect(kanan.left, closeTo(kotak.left, 1));
       expect(kanan.top, closeTo(kotak.top, 1));
       expect(kanan.width, closeTo(kotak.width, 1));
@@ -199,11 +196,7 @@ void main() {
     if (Platform.environment['ZY_GAMBAR_DESAIN'] != 'D10') return;
     var kunci = GlobalKey();
     await _buka(tester, jurnal: true, tinggi: 1300, kunciGambar: kunci);
-    await simpanGambar(
-      tester,
-      kunci,
-      '$_folderHasil/D10/07b-swing-jurnal.png',
-    );
+    await simpanGambar(tester, kunci, '$_folderHasil/D10/07b-swing-jurnal.png');
     for (final e in _keadaanLaptop.entries) {
       await tester.pumpWidget(const SizedBox());
       kunci = GlobalKey();

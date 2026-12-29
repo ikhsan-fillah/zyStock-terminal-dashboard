@@ -298,10 +298,7 @@ void main() {
       final nilai = _di('dd-baris-nilai', find.textContaining('Vol '));
       expect(nilai, findsOneWidget);
       final ma = _di('dd-baris-nilai', find.textContaining('MA20 '));
-      expect(
-        tester.getCenter(ma).dy,
-        closeTo(tester.getCenter(nilai).dy, 4),
-      );
+      expect(tester.getCenter(ma).dy, closeTo(tester.getCenter(nilai).dy, 4));
       // Utuh dan satu baris.
       final p = tester.renderObject<RenderParagraph>(nilai);
       expect(

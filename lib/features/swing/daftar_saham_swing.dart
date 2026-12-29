@@ -247,7 +247,8 @@ class _BarisSaham extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final terpilih = ref.watch(sahamTerpilihProvider) == kode;
-    final analisa = ref.watch(swingTerbaruProvider(kode)).value;
+    final terbaru = ref.watch(swingTerbaruProvider(kode));
+    final analisa = terbaru.value;
     final lihatStatus = analisa == null
         ? null
         : ref.watch(statusAnalisaSwingProvider(analisa.id));
@@ -307,6 +308,11 @@ class _BarisSaham extends ConsumerWidget {
       sub = 'menunggu dijalankan manual';
       tag = const ZyTag(ZyTagVarian.sebagian, label: 'DIMINTA');
       ringkasUmur = 'diminta, menunggu dijalankan manual';
+    } else if (!terbaru.hasValue) {
+      // Belum terbaca atau gagal: bukan "belum pernah dianalisa" (aturan d).
+      sub = '-';
+      tag = const ZyTag(ZyTagVarian.kosong, label: '-');
+      ringkasUmur = 'data analisa belum terbaca';
     } else {
       sub = 'belum pernah dianalisa';
       tag = const ZyTag(ZyTagVarian.kosong, label: 'BELUM');

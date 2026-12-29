@@ -166,9 +166,7 @@ Future<ProviderContainer> _buka(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final data = <Override>[
-    harianSahamRepositoryProvider.overrideWithValue(
-      _Harian(daftar ?? _daftar),
-    ),
+    harianSahamRepositoryProvider.overrideWithValue(_Harian(daftar ?? _daftar)),
     kondisiJenuhRepositoryProvider.overrideWithValue(
       _Kondisi(kondisi ?? _kondisi),
     ),
@@ -352,10 +350,7 @@ void main() {
       expect(sebelum, greaterThan(400));
       await tester.tap(_k('dd-strip-naik'));
       await tester.pumpAndSettle();
-      expect(
-        tester.getRect(_k('dd-ihsg-pemindai')).top,
-        lessThan(sebelum),
-      );
+      expect(tester.getRect(_k('dd-ihsg-pemindai')).top, lessThan(sebelum));
       expect(tester.getRect(_k('dd-ihsg-pemindai')).bottom, lessThan(720));
     });
 
@@ -370,7 +365,10 @@ void main() {
         expect(_teksDi(kunci, '-'), findsWidgets, reason: kunci);
         expect(_di(kunci, find.textContaining('0')), findsNothing);
       }
-      expect(_teksDi('dd-ihsg-pemindai', 'Belum ada angka harian'), findsOneWidget);
+      expect(
+        _teksDi('dd-ihsg-pemindai', 'Belum ada angka harian'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('harga IHSG gagal: "-" dan tag, tanpa angka karangan', (
@@ -441,7 +439,10 @@ void main() {
       ]) {
         expect(_teksDi('dd-ihsg-teknikal', t), findsOneWidget, reason: t);
       }
-      expect(_di('dd-ihsg-swing', find.textContaining('ML IHSG')), findsNothing);
+      expect(
+        _di('dd-ihsg-swing', find.textContaining('ML IHSG')),
+        findsNothing,
+      );
     });
   });
 
@@ -516,11 +517,11 @@ void main() {
     ) async {
       final wadah = await _buka(tester);
       await _tekan(tester, _k('dd-chip-jenuh'));
+      expect(_teksDi('dd-ihsg-pemindai', kalimatKondisiJenuh), findsOneWidget);
       expect(
-        _teksDi('dd-ihsg-pemindai', kalimatKondisiJenuh),
-        findsOneWidget,
+        _di('dd-ihsg-pemindai', find.textContaining('IHSG ')),
+        findsWidgets,
       );
-      expect(_di('dd-ihsg-pemindai', find.textContaining('IHSG ')), findsWidgets);
       await _tekan(tester, _k('jenuh-GOTO'));
       expect(_rute(tester), rutDetail);
       expect(wadah.read(sahamTerpilihProvider), 'GOTO');
@@ -607,10 +608,7 @@ void main() {
           ),
         ],
       );
-      expect(
-        _teksDi('dd-ihsg-berita', 'Panel gagal dibaca'),
-        findsOneWidget,
-      );
+      expect(_teksDi('dd-ihsg-berita', 'Panel gagal dibaca'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -678,7 +676,10 @@ void main() {
             ),
           ],
         );
-        expect(_di('dd-ihsg-status', find.byType(ZyStatusTag)), findsNWidgets(6));
+        expect(
+          _di('dd-ihsg-status', find.byType(ZyStatusTag)),
+          findsNWidgets(6),
+        );
         expect(
           _teksDi('dd-ihsg-status', 'Harga dan teknikal IHSG'),
           findsOneWidget,

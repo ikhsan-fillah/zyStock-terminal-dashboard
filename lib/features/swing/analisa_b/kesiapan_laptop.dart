@@ -81,7 +81,7 @@ class KesiapanLaptop extends ConsumerWidget {
             children: [
               _Chip(label: 'Claude Code', nilai: claude.$2, status: claude.$1),
               _Chip(
-                label: 'ANTHROPIC_API_KEY',
+                label: 'Kunci API Anthropic',
                 nilai: adaKunci
                     ? 'terdeteksi, analisa ditahan'
                     : 'kosong, tanpa tagihan API',

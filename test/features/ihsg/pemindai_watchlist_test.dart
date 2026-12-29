@@ -144,8 +144,8 @@ void main() {
 
   group('WL12, WL14. ★ hanya berarti Watchlist', () {
     test('legenda Orbit memakai huruf B', () {
-      expect(PanelLegenda.butir, contains('B = saham Broker.'));
-      expect(PanelLegenda.butir.join(' '), isNot(contains('★')));
+      expect(PanelLegenda.butirSahamB, startsWith('B = saham B'));
+      expect(PanelLegenda.butirSahamB, isNot(contains('★')));
     });
 
     test('tidak ada ★ di lib/ di luar panel saham Detail', () {

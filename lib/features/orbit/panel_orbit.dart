@@ -445,6 +445,9 @@ class PanelLegenda extends ConsumerWidget {
   /// Membuat legenda.
   const PanelLegenda({super.key});
 
+  /// Butir tanda saham B; bukan bintang (DD96, WL12).
+  static const String butirSahamB = 'B = saham B, punya data broker';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
@@ -477,7 +480,7 @@ class PanelLegenda extends ConsumerWidget {
       // DD96: tanda saham B ditulis "B", bukan bintang.
       (
         Text('B', style: ZyText.isiTabelAngka.copyWith(color: ZyColors.warn)),
-        'B = saham B, punya data broker',
+        butirSahamB,
       ),
     ];
     return PanelKaca(

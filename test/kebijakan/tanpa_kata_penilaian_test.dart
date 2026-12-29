@@ -6,6 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// komentar pengembang, tidak di string yang tampil di UI.
 final RegExp _kata = RegExp(r'bagus|waspada', caseSensitive: false);
 
+/// USULAN: dua kalimat sangkalan yang diminta persis oleh desain desktop
+/// (DD45, DD91). Keduanya menyangkal penilaian, bukan menilai.
+const List<String> _sangkalan = [
+  'Tidak berarti bagus atau buruk.',
+  'bagus atau mahal, dan tidak ada skor.',
+];
+
 /// Literal string satu baris (tanda kutip tunggal atau ganda).
 final RegExp _literal = RegExp(r'''('([^'\\]|\\.)*'|"([^"\\]|\\.)*")''');
 
@@ -18,7 +25,9 @@ List<String> _pelanggaran(String sumber, String nama) {
     final b = baris[i].trimLeft();
     if (b.startsWith('//')) continue;
     for (final m in _literal.allMatches(baris[i])) {
-      if (_kata.hasMatch(m.group(0)!)) {
+      final teks = m.group(0)!;
+      if (_sangkalan.contains(teks.substring(1, teks.length - 1))) continue;
+      if (_kata.hasMatch(teks)) {
         hasil.add('$nama:${i + 1}: ${b.trim()}');
       }
     }
