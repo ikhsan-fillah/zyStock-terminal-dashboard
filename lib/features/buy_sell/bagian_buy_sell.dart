@@ -252,7 +252,10 @@ Widget tagGugur(SisiTitik s) => Container(
 String teksMiliar(double? rupiah) =>
     formatDesimal(rupiah == null ? null : rupiah / 1e9, 1);
 
-/// Kode saham dengan tanda ★ (Watchlist) dan B (Broker).
+/// CM7. Satu-satunya tulisan bintang di tab ini; artinya selalu Watchlist.
+const String bintangWatchlist = '★';
+
+/// Kode saham dengan tanda Watchlist dan B (Broker).
 Widget selKode(String kode, {required bool pilihan, required bool broker}) =>
     Row(
       mainAxisSize: MainAxisSize.min,
@@ -266,7 +269,7 @@ Widget selKode(String kode, {required bool pilihan, required bool broker}) =>
         ),
         if (pilihan) ...[
           const SizedBox(width: 6),
-          Text('★', style: ZyText.keterangan.copyWith(color: ZyColors.warn)),
+          Text(bintangWatchlist, style: ZyText.keterangan.copyWith(color: ZyColors.warn)),
         ],
         if (broker) ...[
           const SizedBox(width: 6),

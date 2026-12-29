@@ -791,7 +791,7 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
             spacing: 4,
             children: [
               tombol(
-                '★ Watchlist ${daftar.pilihan.length}',
+                '$bintangWatchlist Watchlist ${daftar.pilihan.length}',
                 lingkup == LingkupDaftar.watchlist,
                 () => daftarKe(LingkupDaftar.watchlist),
               ),

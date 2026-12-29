@@ -148,12 +148,15 @@ void main() {
       expect(PanelLegenda.butirSahamB, isNot(contains('★')));
     });
 
-    test('tidak ada ★ di lib/ di luar panel saham Detail', () {
+    test('tidak ada ★ di lib/ di luar panel saham Detail dan BUY SELL', () {
+      // CM7 (paket Catatan maju): tab BUY SELL memakai ★ dengan arti yang
+      // sama, Watchlist, lewat satu konstanta.
       final lain = [
         for (final f in Directory('lib').listSync(recursive: true))
           if (f is File &&
               f.path.endsWith('.dart') &&
-              !f.path.endsWith('panel_watchlist_detail.dart'))
+              !f.path.endsWith('panel_watchlist_detail.dart') &&
+              !f.path.endsWith('bagian_buy_sell.dart'))
             for (final (i, b) in f.readAsLinesSync().indexed)
               if (!b.trimLeft().startsWith('//') && b.contains('★'))
                 '${f.path}:${i + 1}',

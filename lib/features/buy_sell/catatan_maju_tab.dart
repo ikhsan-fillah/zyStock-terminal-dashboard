@@ -128,7 +128,7 @@ class _CatatanMajuTabState extends ConsumerState<CatatanMajuTab> {
             spacing: 4,
             children: [
               for (final (l, n) in const [
-                (LingkupDaftar.watchlist, '★ Watchlist'),
+                (LingkupDaftar.watchlist, '$bintangWatchlist Watchlist'),
                 (LingkupDaftar.semua, 'Semua saham'),
                 (LingkupDaftar.broker, 'Broker'),
               ])
