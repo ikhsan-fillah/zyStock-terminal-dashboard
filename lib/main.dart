@@ -10,6 +10,7 @@ import 'data/chat/model_chat_tersimpan.dart';
 import 'data/repositories/providers.dart';
 import 'data/repositories/providers_chat_hp.dart';
 import 'data/repositories/providers_laptop.dart';
+import 'core/buy_sell/saham_terkuat.dart';
 import 'data/watchlist/daftar_tersimpan.dart';
 import 'features/detail/buy_sell/data_buy_sell.dart';
 import 'features/watchlist/data_universe.dart';
@@ -58,6 +59,17 @@ Future<void> main() => jalankanZyStock(
       ),
       simpanPilihanTandaProvider.overrideWithValue(
         (p) => preferensi?.setString('tanda_bs', p.name),
+      ),
+      // ST9: label Saham terkuat yang dinyalakan.
+      labelAwalProvider.overrideWithValue({
+        for (final k
+            in preferensi?.getStringList('label_bs') ?? const <String>[])
+          ?LabelTerkuat.values.asNameMap()[k],
+      }),
+      simpanLabelProvider.overrideWithValue(
+        (l) => preferensi?.setStringList('label_bs', [
+          for (final x in l) x.name,
+        ]),
       ),
       modelChatAwalProvider.overrideWithValue(bacaModelChat(preferensi)),
       simpanModelChatProvider.overrideWithValue(

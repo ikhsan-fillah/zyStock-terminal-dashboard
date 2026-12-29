@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../bersama/data_siang.dart';
 import '../../../core/buy_sell/indikator_buy_sell.dart' show kunciHari;
+import '../../../core/buy_sell/saham_terkuat.dart';
 import '../../../core/buy_sell/siang.dart';
 import '../../../core/buy_sell/titik_balik.dart';
 import '../../../core/idx/kode_saham.dart';
@@ -88,6 +89,61 @@ final tandaSementaraProvider = Provider.family<List<TandaSiang>, String>((
     refDate: ref.watch(kesegaranProvider(kode)).value?.refDate,
     harga: harga,
     potret: ref.watch(potretSiangProvider(kode)).value ?? const [],
+    hariIni: hariIni,
+    status: status,
+  );
+});
+
+/// ST9. Label yang dinyalakan saat app dibuka; `main` menimpanya. Awalnya
+/// semua mati.
+final labelAwalProvider = Provider<Set<LabelTerkuat>>((ref) => const {});
+
+/// Penyimpan label; `main` menimpanya.
+final simpanLabelProvider = Provider<void Function(Set<LabelTerkuat>)>(
+  (ref) => (_) {},
+);
+
+class LabelNyalaNotifier extends Notifier<Set<LabelTerkuat>> {
+  @override
+  Set<LabelTerkuat> build() => ref.watch(labelAwalProvider);
+
+  void ganti(LabelTerkuat l) {
+    state = state.contains(l) ? ({...state}..remove(l)) : {...state, l};
+    ref.read(simpanLabelProvider)(state);
+  }
+}
+
+final labelNyalaProvider =
+    NotifierProvider<LabelNyalaNotifier, Set<LabelTerkuat>>(
+      LabelNyalaNotifier.new,
+    );
+
+/// Saham terkuat dari penutupan. Null bila bar belum 261 (ST1). Peringkat
+/// yang belum terbaca = kosong: BUY tidak digambar (ST10).
+final terkuatProvider = Provider.family<HasilSahamTerkuat?, String>((
+  ref,
+  kode,
+) {
+  final bar = ref.watch(barTutupProvider(kode));
+  if (bar == null) return null;
+  return hitungSahamTerkuat(
+    bar,
+    ref.watch(kekuatanHarianProvider(kode)).value ?? const {},
+  );
+});
+
+/// HS13a, HS13b. SELL Saham terkuat yang lahir di bar hari ini.
+final sellSementaraProvider = Provider.family<bool, String>((ref, kode) {
+  final bar = ref.watch(barTutupProvider(kode));
+  if (bar == null) return false;
+  final (harga, status, hariIni) = ref.watch(
+    siangProvider.select((s) => (s.harga[kode], s.status, s.hariIni)),
+  );
+  return sellTerkuatSementara(
+    bar: bar,
+    refDate: ref.watch(kesegaranProvider(kode)).value?.refDate,
+    harga: harga,
+    peringkat: ref.watch(kekuatanHarianProvider(kode)).value ?? const {},
     hariIni: hariIni,
     status: status,
   );

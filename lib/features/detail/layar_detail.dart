@@ -11,6 +11,7 @@ import '../../bersama/saham_terpilih.dart';
 import '../utama/panel_chart.dart';
 import '../watchlist/data_universe.dart';
 import 'buy_sell/baris_tanda.dart';
+import 'buy_sell/data_buy_sell.dart';
 import 'buy_sell/lapisan_tanda.dart';
 import 'panel_watchlist_detail.dart';
 import 'jenuh_bawah/tag_jenuh_harga.dart';
@@ -76,14 +77,29 @@ class LayarDetail extends ConsumerWidget {
     final tambah = ref.watch(chartBesarProvider)
         ? UkuranDetail.tambahPerbesar
         : 0.0;
+    final tanda = ref.watch(pilihanTandaProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(j),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: UkuranDetail.tinggiBaris1 + tambah,
-            child: Row(
+          LayoutBuilder(
+            builder: (context, batas) => SizedBox(
+              // LB3. Baris "Label" menambah tinggi baris 1, bukan mengecilkan
+              // chart.
+              height:
+                  UkuranDetail.tinggiBaris1 +
+                  tambah +
+                  (tanda != PilihanTanda.terkuat
+                      ? 0
+                      : tinggiBarisLabel(
+                          batas.maxWidth -
+                              (terbuka ? lebarWatchlistDetail + j : 0) -
+                              UkuranDetail.lebarKolomKanan -
+                              j,
+                          MediaQuery.textScalerOf(context),
+                        )),
+              child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (terbuka) ...const [
@@ -120,6 +136,7 @@ class LayarDetail extends ConsumerWidget {
                   child: _KananBisaDiminta(),
                 ),
               ],
+            ),
             ),
           ),
           const SizedBox(height: j),

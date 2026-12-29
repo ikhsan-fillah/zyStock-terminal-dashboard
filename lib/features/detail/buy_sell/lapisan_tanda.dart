@@ -1,5 +1,5 @@
-/// Tanda Titik balik di atas chart Detail (BS5, BS6, BS6a, IN6, LB4). Kartu
-/// dibuka sebagai dialog tanpa latar gelap.
+/// Tanda BUY SELL di atas chart Detail (BS5, BS6, BS6a, IN6, LB4, ST8, ST9).
+/// Kartu dibuka sebagai dialog tanpa latar gelap.
 library;
 
 import 'dart:async';
@@ -12,17 +12,20 @@ import '../../../bersama/data_siang.dart';
 import '../../../bersama/saham_terpilih.dart';
 import '../../../core/buy_sell/indikator_buy_sell.dart' show kunciHari;
 import '../../../core/buy_sell/letak_tanda.dart';
+import '../../../core/buy_sell/saham_terkuat.dart';
 import '../../../core/buy_sell/siang.dart';
 import '../../../core/buy_sell/titik_balik.dart';
 import '../../../core/format/format_angka.dart';
 import '../../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
+import '../../../data/models/price_bar.dart';
 import '../../utama/chart/scene_chart.dart';
 import 'bingkai_kartu.dart';
 import 'data_buy_sell.dart';
 import 'kartu_potensi.dart';
 import 'kartu_sementara.dart';
+import 'kartu_terkuat.dart';
 
 /// BS6a (U). Tekan lebih lama dari ini = melihat rentang, bukan membuka kartu.
 const Duration lamaTekanTahan = Duration(milliseconds: 300);
@@ -40,7 +43,19 @@ class DataTanda {
     required this.tanggal,
     required this.harga,
     this.titik,
+    this.terkuat = false,
+    this.sebab,
+    this.patah,
   });
+
+  /// Tanda Saham terkuat (tanpa persen).
+  final bool terkuat;
+
+  /// Sebab BUY atau SELL Saham terkuat.
+  final String? sebab;
+
+  /// Hari tren patah yang mengakhiri BUY itu (ST8).
+  final DateTime? patah;
 
   final JenisTanda jenis;
   final SisiTitik sisi;
@@ -67,6 +82,7 @@ class DataTanda {
     return switch (jenis) {
       JenisTanda.sementara =>
         '$s sementara $di. Belum punya persen. Buka kartu.',
+      _ when terkuat => '$s $di. $sebab. Buka kartu.',
       JenisTanda.gugur => '$s gugur $di. Buka kartu.',
       JenisTanda.calon => '$teks $di. Buka kartu.',
       JenisTanda.pasti => '$s $di. ${ketPasti(kode)} Buka kartu.',
@@ -128,26 +144,52 @@ class LapisanTanda extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(pilihanTandaProvider) != PilihanTanda.titikBalik) {
+    final pilihan = ref.watch(pilihanTandaProvider);
+    final s = scene;
+    if (pilihan == PilihanTanda.mati || s.jumlah == 0) {
       return const SizedBox.shrink();
     }
-    final titik = ref.watch(titikBalikProvider(kode))?.titik;
-    if (titik == null || scene.jumlah == 0) return const SizedBox.shrink();
-    final semua = susunTanda(titik, ref.watch(tandaSementaraProvider(kode)));
-    final s = scene;
+    // Kolom tiap tanggal di jendela.
     final indeks = {
       for (var i = 0; i < s.jumlah; i++)
         kunciHari(s.data.bar[s.global(i)].tradeDate): i,
     };
+    var tanda = const <DataTanda>[];
+    var label = const <({DateTime tanggal, LabelTerkuat label})>[];
+    CustomPainter bidang;
+    if (pilihan == PilihanTanda.titikBalik) {
+      final titik = ref.watch(titikBalikProvider(kode))?.titik;
+      if (titik == null) return const SizedBox.shrink();
+      tanda = susunTanda(titik, ref.watch(tandaSementaraProvider(kode)));
+      bidang = _Bidang(s, tanda);
+    } else {
+      final hasil = ref.watch(terkuatProvider(kode));
+      if (hasil == null) return const SizedBox.shrink();
+      tanda = susunTerkuat(
+        hasil,
+        ref.watch(sellSementaraProvider(kode)) ? s.data.bar.last : null,
+      );
+      final nyala = ref.watch(labelNyalaProvider);
+      label = [
+        for (final l in LabelTerkuat.values)
+          if (nyala.contains(l))
+            for (var i = 0; i < hasil.bar.length; i++)
+              if (hasil.mulai[l]![i] &&
+                  indeks.containsKey(kunciHari(hasil.bar[i].tradeDate)))
+                (tanggal: hasil.bar[i].tradeDate, label: l),
+      ];
+      bidang = _BidangTerkuat(s, hasil);
+    }
     final tampil = [
-      for (final t in semua)
+      for (final t in tanda)
         if (indeks.containsKey(kunciHari(t.tanggal))) t,
     ];
-    final area = s.tata.harga;
-    final gaya = ZyText.labelStatus;
+    // ST9. Lebih dari 130 candle: kode, bukan nama.
+    final pendek = s.jumlah > 130;
+    String teksLabel(LabelTerkuat l) => pendek ? l.kode : l.nama;
     double lebarTeks(String teks) {
       final p = TextPainter(
-        text: TextSpan(text: teks, style: gaya),
+        text: TextSpan(text: teks, style: ZyText.labelStatus),
         textDirection: TextDirection.ltr,
         textScaler: MediaQuery.textScalerOf(context),
       )..layout();
@@ -156,19 +198,24 @@ class LapisanTanda extends ConsumerWidget {
       return w;
     }
 
+    final area = s.tata.harga;
+    JangkarTanda jangkar(DateTime tanggal, bool diAtas, String teks) {
+      final i = indeks[kunciHari(tanggal)]!;
+      final b = s.data.bar[s.global(i)];
+      return (
+        x: s.petaX.xTengah(i),
+        y: s.petaHarga.y(diAtas ? b.high! : b.low!),
+        diAtas: diAtas,
+        lebar: lebarTeks(teks) + 14,
+      );
+    }
+
     final letak = letakTanda(
       [
         for (final t in tampil)
-          (
-            x: s.petaX.xTengah(indeks[kunciHari(t.tanggal)]!),
-            y: s.petaHarga.y(
-              t.sisi == SisiTitik.buy
-                  ? s.data.bar[s.global(indeks[kunciHari(t.tanggal)]!)].low!
-                  : s.data.bar[s.global(indeks[kunciHari(t.tanggal)]!)].high!,
-            ),
-            diAtas: t.sisi == SisiTitik.sell,
-            lebar: lebarTeks(t.teks) + 14,
-          ),
+          jangkar(t.tanggal, t.sisi == SisiTitik.sell, t.teks),
+        for (final l in label)
+          jangkar(l.tanggal, labelAtas(l.label), teksLabel(l.label)),
       ],
       lebarArea: s.lebarPlot,
       atasArea: area.atas,
@@ -189,10 +236,23 @@ class LapisanTanda extends ConsumerWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // BS5. Bidang tipis dari BUY sampai SELL berikutnya.
+        // BS5, ST8. Bidang tipis.
         Positioned.fill(
-          child: IgnorePointer(child: CustomPaint(painter: _Bidang(s, semua))),
+          child: IgnorePointer(child: CustomPaint(painter: bidang)),
         ),
+        for (final (i, l) in label.indexed)
+          Positioned(
+            left: letak[tampil.length + i].kiri,
+            top: letak[tampil.length + i].atas,
+            width: letak[tampil.length + i].lebar,
+            height: tinggiKotakTanda,
+            child: Semantics(
+              key: Key('bs-label-${l.label.kode}-${kunciHari(l.tanggal)}'),
+              label: '${l.label.nama}, ${tanggalSingkat(l.tanggal)}',
+              excludeSemantics: true,
+              child: _KotakLabel(teksLabel(l.label), labelAtas(l.label)),
+            ),
+          ),
         for (final (i, t) in tampil.indexed)
           Positioned(
             left: letak[i].kiri,
@@ -212,6 +272,115 @@ class LapisanTanda extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// ST9. P, KT, dan JS di atas candle; lainnya di bawah.
+bool labelAtas(LabelTerkuat l) =>
+    l == LabelTerkuat.p || l == LabelTerkuat.kt || l == LabelTerkuat.js;
+
+const Map<SebabBuy, String> namaSebabBuy = {
+  SebabBuy.volume: 'Volume bangun',
+  SebabBuy.tembus: 'Menembus',
+  SebabBuy.lanjut: 'Lanjut',
+};
+
+/// Tanda Saham terkuat. [hariIni] diisi bila ada SELL sementara (HS13b); BUY
+/// tidak punya versi sementara.
+List<DataTanda> susunTerkuat(HasilSahamTerkuat h, PriceBar? hariIni) => [
+  for (final b in h.buy)
+    DataTanda(
+      jenis: JenisTanda.pasti,
+      sisi: SisiTitik.buy,
+      tanggal: h.bar[b.indeks].tradeDate,
+      harga: h.bar[b.indeks].close!,
+      terkuat: true,
+      sebab: namaSebabBuy[b.sebab],
+      patah: h.trenPatah
+          .where((i) => i > b.indeks)
+          .map((i) => h.bar[i].tradeDate)
+          .firstOrNull,
+    ),
+  for (final i in h.sell)
+    DataTanda(
+      jenis: JenisTanda.pasti,
+      sisi: SisiTitik.sell,
+      tanggal: h.bar[i].tradeDate,
+      harga: h.bar[i].close!,
+      terkuat: true,
+      sebab: 'StochRSI turun',
+    ),
+  if (hariIni != null)
+    DataTanda(
+      jenis: JenisTanda.sementara,
+      sisi: SisiTitik.sell,
+      tanggal: hariIni.tradeDate,
+      harga: hariIni.close!,
+      terkuat: true,
+    ),
+];
+
+class _KotakLabel extends StatelessWidget {
+  const _KotakLabel(this.teks, this.atas);
+
+  final String teks;
+  final bool atas;
+
+  @override
+  Widget build(BuildContext context) {
+    final warna = atas ? ZyColors.warn : ZyColors.accent;
+    return CustomPaint(
+      foregroundPainter: GarisKotak(warna),
+      child: ColoredBox(
+        color: ZyColors.bg1,
+        child: Center(
+          child: Text(
+            teks,
+            maxLines: 1,
+            softWrap: false,
+            style: ZyText.labelStatus.copyWith(color: warna),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ST8. Bidang dari BUY sampai tren patah (atau bar terakhir bila berjalan).
+class _BidangTerkuat extends CustomPainter {
+  const _BidangTerkuat(this.s, this.h);
+
+  final SceneChart s;
+  final HasilSahamTerkuat h;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final indeks = {
+      for (var i = 0; i < s.data.jumlah; i++)
+        kunciHari(s.data.bar[i].tradeDate): i,
+    };
+    double x(int i) {
+      final g = indeks[kunciHari(h.bar[i].tradeDate)] ?? 0;
+      return ((g - s.awal) * s.petaX.slot + s.petaX.slot / 2).clamp(
+        0.0,
+        s.lebarPlot,
+      );
+    }
+
+    final area = s.tata.harga;
+    final cat = Paint()..color = ZyColors.accent.withValues(alpha: 0.06);
+    for (final b in h.buy) {
+      final akhir =
+          h.trenPatah.where((i) => i > b.indeks).firstOrNull ??
+          h.bar.length - 1;
+      canvas.drawRect(
+        Rect.fromLTRB(x(b.indeks), area.atas, x(akhir), area.bawah),
+        cat,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BidangTerkuat lama) => lama.s != s || lama.h != h;
 }
 
 class _Bidang extends CustomPainter {
@@ -403,7 +572,7 @@ class _TombolState extends ConsumerState<_Tombol> {
         excludeFromSemantics: true,
         message:
             '${namaSisi(t.sisi)} ${formatHargaKode(widget.kode, t.harga)}. '
-            '${t.ketPasti(widget.kode)}',
+            '${t.terkuat ? '${t.sebab}.' : t.ketPasti(widget.kode)}',
         child: hasil,
       );
     }
@@ -466,6 +635,20 @@ Future<void> bukaKartuTanda(
       ref.listen(sahamTerpilihProvider, (_, baru) {
         if (baru != kode) tutup();
       });
+      if (tanda.terkuat) {
+        final harga = ref.watch(hargaSiangProvider(kode));
+        return _diKanan(
+          tanda.jenis == JenisTanda.sementara && harga != null
+              ? KartuSementara(
+                  kode: kode,
+                  tanda: null,
+                  harga: harga,
+                  potret: const [],
+                  onTutup: tutup,
+                )
+              : KartuTerkuat(kode: kode, tanda: tanda, onTutup: tutup),
+        );
+      }
       final sementara = ref
           .watch(tandaSementaraProvider(kode))
           .where(
@@ -513,13 +696,15 @@ Future<void> bukaKartuTanda(
           ],
         );
       }
-      return Align(
-        alignment: Alignment.topRight,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
-          child: kartu,
-        ),
-      );
+      return _diKanan(kartu);
     },
+  ),
+);
+
+Widget _diKanan(Widget kartu) => Align(
+  alignment: Alignment.topRight,
+  child: Padding(
+    padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
+    child: kartu,
   ),
 );
