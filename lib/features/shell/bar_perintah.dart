@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:window_manager/window_manager.dart' show DragToMoveArea;
 
+import '../../bersama/data_siang.dart';
+import '../../core/buy_sell/indikator_buy_sell.dart' show kunciHari;
+import '../../core/buy_sell/teks_siang.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format/format_tanggal.dart';
+import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_command_bar.dart';
 import '../../ui/komponen/zy_tag.dart';
@@ -96,9 +100,18 @@ class _BarPerintahState extends ConsumerState<BarPerintah> {
     }
   }
 
+  /// Di bawah lebar ini kotak harga siang hanya menulis simbol dan jam; sisanya
+  /// di tooltip. USULAN.
+  static const double _lebarKepalaPenuh = 1180;
+
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(appConfigProvider).mode;
+    final siang = ref.watch(siangProvider);
+    final ringkas = MediaQuery.sizeOf(context).width < _lebarKepalaPenuh;
+    // LB1. Kotak hilang sesudah penutupan hari ini masuk.
+    final acuan = ref.watch(tanggalAcuanProvider);
+    final kotak = acuan == null || kunciHari(acuan) < kunciHari(siang.hariIni);
     final tanggal = ref.watch(tanggalAcuanProvider);
     final bingkai = _bingkai != null;
     return Container(
@@ -145,7 +158,20 @@ class _BarPerintahState extends ConsumerState<BarPerintah> {
               ),
             ),
             const SizedBox(width: 12),
-            _Penutupan(tanggal: tanggal),
+            if (kotak) ...[
+              _KotakSiang(
+                isi: kepalaSiang(
+                  status: siang.status,
+                  harga: siang.harga.values,
+                  putaran: siang.putaran,
+                  hariIni: siang.hariIni,
+                  sekarang: siang.sekarang,
+                ),
+                ringkas: ringkas,
+              ),
+              const SizedBox(width: 14),
+            ],
+            _Penutupan(tanggal: tanggal, label: kotak && !ringkas),
             const SizedBox(width: 14),
             const KontrolZoom(),
             const SizedBox(width: 14),
@@ -179,9 +205,12 @@ class _BarPerintahState extends ConsumerState<BarPerintah> {
 /// "Penutupan Rab 23 Des 2026" (DD24, USULAN): tanggal acuan kesegaran IHSG,
 /// "-" bila belum ada.
 class _Penutupan extends StatelessWidget {
-  const _Penutupan({required this.tanggal});
+  const _Penutupan({required this.tanggal, this.label = false});
 
   final DateTime? tanggal;
+
+  /// LB1: "Label dari penutupan" selama kotak harga siang tampil.
+  final bool label;
 
   @override
   Widget build(BuildContext context) {
@@ -193,12 +222,84 @@ class _Penutupan extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Penutupan',
+              label ? 'Label dari penutupan' : 'Penutupan',
               style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
             ),
             const SizedBox(width: 3), // satu spasi, seperti di kanvas
             Text(formatTanggalHari(tanggal), style: ZyText.isiTabelAngka),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// LB1. Kotak harga siang (acuan 01).
+class _KotakSiang extends StatelessWidget {
+  const _KotakSiang({required this.isi, required this.ringkas});
+
+  final KepalaSiang isi;
+  final bool ringkas;
+
+  @override
+  Widget build(BuildContext context) {
+    final warna = switch (isi.status) {
+      FreshnessStatus.segar => ZyColors.up,
+      FreshnessStatus.sebagian => ZyColors.warn,
+      FreshnessStatus.basi => ZyColors.tagNegFg,
+      FreshnessStatus.kosong ||
+      FreshnessStatus.dimatikan => ZyColors.textBright,
+    };
+    final jam = isi.jam;
+    final gaya = ZyText.isiTabel.copyWith(color: ZyColors.textBright);
+    final penuh = jam == null
+        ? isi.keterangan
+        : 'Harga $jam WIB, ${isi.keterangan}';
+    return Tooltip(
+      message:
+          '$penuh\nHarga dari Yahoo, sumbernya selalu telat sekitar 10 menit. '
+          'Watchlist diperbarui tiap 5 menit, saham lain tiap 10 menit.',
+      child: Semantics(
+        label: '${isi.status.label}. $penuh',
+        excludeSemantics: true,
+        child: Container(
+          key: const ValueKey('kepala-siang'),
+          height: 26,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: ZyColors.lineControl),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                isi.status.ikon,
+                style: ZyText.isiTabel.copyWith(color: warna),
+              ),
+              const SizedBox(width: 6),
+              if (jam == null)
+                Text(isi.keterangan, style: gaya)
+              else ...[
+                if (!ringkas) ...[
+                  Text('Harga', style: gaya),
+                  const SizedBox(width: 6),
+                ],
+                Text('$jam WIB', style: ZyText.isiTabelAngka),
+                if (!ringkas) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    isi.keterangan,
+                    style: ZyText.isiTabel.copyWith(
+                      color: isi.status == FreshnessStatus.segar
+                          ? ZyColors.dim
+                          : warna,
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          ),
         ),
       ),
     );

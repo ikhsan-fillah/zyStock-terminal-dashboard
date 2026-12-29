@@ -1,7 +1,7 @@
 /// Teks Arti label (DD44 sampai DD48). Satu-satunya tempat penjelasan label
 /// (DD46): panel, sel bar saham, dan halaman lain merujuk ke sini. Teksnya
-/// disalin persis dari `ukuran/04*.md` (DD45). Entri "BUY dan SELL" ditambahkan
-/// paket BUY SELL, bukan di sini. Dart murni.
+/// disalin persis dari `ukuran/04*.md` (DD45). Entri "Sementara", "BUY dan SELL", dan
+/// "Harga siang" dari paket BUY SELL (LB11). Dart murni.
 library;
 
 /// Tiga tab panel Arti label.
@@ -43,6 +43,18 @@ enum GayaTagArti {
 
   /// Tanda B.
   tandaB,
+
+  /// Hijau berlatar dan berbingkai (contoh tanda BUY).
+  naikTegas,
+
+  /// Merah berlatar dan berbingkai (contoh tanda SELL).
+  turunTegas,
+
+  /// Berbingkai hijau tanpa latar (tanda sementara BUY).
+  naikGaris,
+
+  /// Berbingkai merah tanpa latar (tanda sementara SELL).
+  turunGaris,
 }
 
 /// Satu tag contoh.
@@ -73,6 +85,9 @@ enum TujuanArti {
 
   /// Analisa swing, sub tab Jurnal dan evaluasi.
   jurnalSwing,
+
+  /// Detail saham, sub tab BUY SELL.
+  buySellDetail,
 }
 
 /// Satu entri Arti label.
@@ -123,6 +138,25 @@ const Map<String, String> keteranganSel = {
 /// Entri tiap tab, urut seperti kanvas.
 const Map<TabArti, List<EntriArti>> entriArti = {
   TabArti.label: [
+    EntriArti(
+      id: 'sementara',
+      judul: 'Sementara',
+      tag: [
+        (teks: '▲ BUY sementara', gaya: GayaTagArti.naikGaris),
+        (teks: '▼ SELL sementara', gaya: GayaTagArti.turunGaris),
+        (teks: '✕ BUY gugur', gaya: GayaTagArti.netral),
+      ],
+      isi:
+          'Tanda yang dihitung dari harga siang ini, sebelum bursa tutup. Bisa '
+          'gugur kapan saja. Sekali gugur, tidak muncul lagi hari itu.',
+      catatan:
+          'Belum punya persen. Persen dihitung sesudah penutupan, sekitar '
+          '20.00 WIB. Bukan saran beli atau jual.',
+      lihat: (
+        teks: 'Detail saham, tab BUY SELL',
+        tujuan: TujuanArti.buySellDetail,
+      ),
+    ),
     EntriArti(
       id: 'sinyal',
       judul: 'Sinyal',
@@ -228,8 +262,40 @@ const Map<TabArti, List<EntriArti>> entriArti = {
       catatan: 'Status selain MENUNGGU dan ENTRY meminta keputusanmu.',
       lihat: (teks: 'Analisa swing', tujuan: TujuanArti.analisaSwing),
     ),
+    EntriArti(
+      id: 'buysell',
+      judul: 'BUY dan SELL',
+      tag: [
+        (teks: '▲ BUY 57%', gaya: GayaTagArti.naikTegas),
+        (teks: '▼ SELL 71%', gaya: GayaTagArti.turunTegas),
+      ],
+      isi:
+          'Calon titik balik di chart. Persennya adalah peluang titik itu tetap '
+          'menjadi dasar atau puncak, dihitung dari riwayat saham itu. Klik '
+          'tandanya untuk melihat angka gabungan, potensi awal, dan '
+          'perubahannya tiap hari.',
+      catatan: 'Bukan peluang untung. Baru pasti 10 hari bursa kemudian.',
+      lihat: (
+        teks: 'Detail saham, tab BUY SELL',
+        tujuan: TujuanArti.buySellDetail,
+      ),
+    ),
   ],
   TabArti.status: [
+    EntriArti(
+      id: 'harga-siang',
+      judul: 'Harga siang',
+      tag: [
+        (teks: '● 13.38 WIB', gaya: GayaTagArti.naik),
+        (teks: '◐ SEBAGIAN', gaya: GayaTagArti.peringatan),
+        (teks: '◔ BASI', gaya: GayaTagArti.turun),
+      ],
+      isi:
+          'Harga hari ini dari Yahoo, selalu telat sekitar 10 menit di '
+          'sumbernya. Basi bila putaran terakhir lebih dari 30 menit lalu di '
+          'jam bursa.',
+      catatan: 'Saham yang belum ada transaksi hari ini ditulis "-".',
+    ),
     EntriArti(
       id: 'segar',
       judul: 'Segar',

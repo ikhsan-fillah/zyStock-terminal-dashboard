@@ -74,7 +74,7 @@ class TabHalaman extends StatelessWidget {
           ),
           _Kelompok(
             key: const ValueKey('tab-Belajar teknikal'),
-            // Nama "Belajar teknikal" USULAN (DD25).
+            // Nama "Belajar teknikal" (DD25, PUTUSAN 29 Des 2026).
             children: [_tab('Belajar teknikal', rutTeknikal, bantalan: 18)],
           ),
           _Kelompok(

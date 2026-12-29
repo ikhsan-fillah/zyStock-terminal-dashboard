@@ -77,6 +77,26 @@ const _isi = TextStyle(
         teks: ZyColors.warn,
         garis: ZyColors.warn,
       ),
+      GayaTagArti.naikTegas => (
+        latar: ZyColors.tagSegarBg,
+        teks: ZyColors.up,
+        garis: ZyColors.up,
+      ),
+      GayaTagArti.turunTegas => (
+        latar: ZyColors.tagNegBg,
+        teks: ZyColors.tagNegFg,
+        garis: ZyColors.tagNegFg,
+      ),
+      GayaTagArti.naikGaris => (
+        latar: Colors.transparent,
+        teks: ZyColors.up,
+        garis: ZyColors.up,
+      ),
+      GayaTagArti.turunGaris => (
+        latar: Colors.transparent,
+        teks: ZyColors.tagNegFg,
+        garis: ZyColors.tagNegFg,
+      ),
     };
 
 /// Isi panel. Dipasang shell hanya saat terbuka.
@@ -164,6 +184,9 @@ class _PanelArtiLabelState extends ConsumerState<PanelArtiLabel> {
         keDetail(TabDetail.jenuhBawah);
       case TujuanArti.analisaDetail:
         keDetail(TabDetail.analisa);
+      case TujuanArti.buySellDetail:
+        // Sub tab BUY SELL dipilih mulai T8.
+        router.go(rutDetail);
       case TujuanArti.pemindaiIhsg:
         router.go(rutIhsg);
         sesudah(() => wadah.read(mintaPemindaiProvider.notifier).minta());

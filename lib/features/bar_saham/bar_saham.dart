@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../bersama/saham_terpilih.dart';
+import '../../core/buy_sell/teks_siang.dart';
 import '../../core/berita/hari_bursa.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
@@ -52,7 +53,7 @@ abstract final class UkuranBarSaham {
   static const double lebarKode = 98.8;
 
   /// Lebar blok harga pada lebar penuh. Di bawahnya selebar isinya (USULAN).
-  static const double lebarHarga = 265;
+  static const double lebarHarga = 236;
 
   /// Lebar artboard.
   static const double lebarPenuh = 1440;
@@ -159,7 +160,13 @@ class _BarSahamState extends ConsumerState<BarSaham> {
         tanggal != null &&
         acuan != null &&
         selisihHariBursa(tanggal, acuan) > 0;
-    final harga = _Harga(kode: kode, baris: baris, memuat: memuat, basi: basi);
+    final harga = _Harga(
+      kode: kode,
+      baris: baris,
+      memuat: memuat,
+      basi: basi,
+      tampil: kode == null ? null : ref.watch(hargaTampilProvider(kode)),
+    );
     final data = _data(kode, baris, memuat: memuat, galat: galat, basi: basi);
 
     return CompositedTransformTarget(
@@ -695,40 +702,60 @@ class _Panah extends CustomPainter {
   bool shouldRepaint(_Panah lama) => false;
 }
 
-/// Harga tutup dan ubah harian; data basi diredupkan dan ditandai.
+/// Harga (LB2) dan ubah harian, dengan baris kedua berisi jam dan keadaan.
+/// Data basi diredupkan dan ditandai.
 class _Harga extends StatelessWidget {
   const _Harga({
     required this.kode,
     required this.baris,
     required this.memuat,
     required this.basi,
+    required this.tampil,
   });
 
   final String? kode;
   final BarisPemindai? baris;
   final bool memuat;
   final bool basi;
+  final HargaTampil? tampil;
 
   @override
   Widget build(BuildContext context) {
-    final tutup = baris?.tutup;
-    final teks = memuat
+    final t = tampil;
+    final siang = t?.siang ?? false;
+    final nilai = siang ? t!.harga : baris?.tutup;
+    final teks = !siang && memuat
         ? '…'
-        : tutup == null
+        : nilai == null
         ? teksKosong
-        : formatHargaKode(kode!, tutup);
-    final ubah = baris?.ubahPct;
+        : formatHargaKode(kode!, nilai);
+    final ubah = siang ? t!.ubah : baris?.ubahPct;
+    final penutupanBasi = !siang && basi;
+    final redup = penutupanBasi || (siang && t!.redup);
+    // Aturan e dan f: basi ditandai teks, bukan hanya redup.
+    final kedua = penutupanBasi
+        ? '◔ Penutupan ${tanggalSingkat(baris!.tanggal!)}'
+        : t?.baris;
+    final warnaKedua = penutupanBasi
+        ? ZyColors.warn
+        : switch (t?.nada) {
+            NadaBaris.peringatan => ZyColors.warn,
+            NadaBaris.basi => ZyColors.tagNegFg,
+            NadaBaris.biasa || null => ZyColors.dim,
+          };
     return Container(
       key: const Key('dd-saham-harga'),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: const BoxDecoration(
         border: Border(right: BorderSide(color: ZyColors.line)),
       ),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Opacity(
-            opacity: basi ? _redupBasi : 1,
+            opacity: redup ? _redupBasi : 1,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -737,10 +764,11 @@ class _Harga extends StatelessWidget {
                   key: const Key('dd-saham-tutup'),
                   style: ZyText.hargaBar,
                 ),
-                if (ubah != null) ...[
+                // SG5: saat harga siang tampil, ubah yang tidak ada "-".
+                if (ubah != null || (siang && nilai != null)) ...[
                   const SizedBox(width: 12),
                   Text(
-                    teksPersenArah(ubah),
+                    ubah == null ? teksKosong : teksPersenArah(ubah),
                     key: const Key('dd-saham-ubah'),
                     style: ZyText.ubahBar.copyWith(color: warnaArah(ubah)),
                   ),
@@ -748,16 +776,15 @@ class _Harga extends StatelessWidget {
               ],
             ),
           ),
-          // Aturan e dan f: basi ditandai teks, bukan hanya redup (USULAN).
-          if (basi) ...[
-            const SizedBox(width: 10),
+          if (kedua != null)
             Text(
-              '◔ ${tanggalSingkat(baris!.tanggal!)}',
-              semanticsLabel:
-                  'Angka basi, data ${tanggalSingkat(baris!.tanggal!)}',
-              style: ZyText.angkaKecil.copyWith(color: ZyColors.warn),
+              kedua,
+              key: const Key('dd-saham-baris'),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: ZyText.keterangan.copyWith(color: warnaKedua),
             ),
-          ],
         ],
       ),
     );

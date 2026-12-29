@@ -14,6 +14,7 @@ import '../../ui/tema/zy_text.dart';
 import '../ihsg/data_pemindai.dart' show barisPemindaiProvider;
 import '../ihsg/panel_pemindai.dart' show teksPersenArah, warnaArah;
 import '../watchlist/data_universe.dart';
+import 'data_bar_saham.dart';
 
 /// Ukuran pemilih (kanvas 02b).
 abstract final class UkuranPemilihSaham {
@@ -258,48 +259,58 @@ class _PanelPemilihSahamState extends ConsumerState<PanelPemilihSaham> {
       itemBuilder: (context, i) {
         final kode = tampil[i];
         final b = harian[kode];
-        final tutup = b?.tutup == null
-            ? teksKosong
-            : formatHargaKode(kode, b!.tutup);
-        final ubah = teksPersenArah(b?.ubahPct);
-        return ZyFocusable(
-          key: ValueKey('pilih-$kode'),
-          semanticLabel: '$kode, $tutup, $ubah',
-          selected: i == sorot,
-          radius: 0,
-          onTap: () => widget.onPilih(kode),
-          builder: (context, hover, fokus) => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: i == sorot || hover ? ZyColors.rowSel : null,
-              border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    kode,
-                    maxLines: 1,
-                    style: ZyText.isiPemilih.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+        // LB2: harga yang sama dengan bar saham.
+        return Consumer(
+          builder: (context, ref, _) {
+            final t = ref.watch(hargaTampilProvider(kode));
+            final nilai = t.siang ? t.harga : b?.tutup;
+            final persen = t.siang ? t.ubah : b?.ubahPct;
+            final tutup = nilai == null
+                ? teksKosong
+                : formatHargaKode(kode, nilai);
+            final ubah = teksPersenArah(persen);
+            return ZyFocusable(
+              key: ValueKey('pilih-$kode'),
+              semanticLabel: '$kode, $tutup, $ubah',
+              selected: i == sorot,
+              radius: 0,
+              onTap: () => widget.onPilih(kode),
+              builder: (context, hover, fokus) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: i == sorot || hover ? ZyColors.rowSel : null,
+                  border: const Border(
+                    bottom: BorderSide(color: ZyColors.rowLine),
                   ),
                 ),
-                Text(tutup, style: ZyText.isiPemilih),
-                SizedBox(
-                  width: UkuranPemilihSaham.lebarUbah,
-                  child: Text(
-                    ubah,
-                    maxLines: 1,
-                    textAlign: TextAlign.right,
-                    style: ZyText.isiPemilih.copyWith(
-                      color: warnaArah(b?.ubahPct),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        kode,
+                        maxLines: 1,
+                        style: ZyText.isiPemilih.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                  ),
+                    Text(tutup, style: ZyText.isiPemilih),
+                    SizedBox(
+                      width: UkuranPemilihSaham.lebarUbah,
+                      child: Text(
+                        ubah,
+                        maxLines: 1,
+                        textAlign: TextAlign.right,
+                        style: ZyText.isiPemilih.copyWith(
+                          color: warnaArah(persen),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );

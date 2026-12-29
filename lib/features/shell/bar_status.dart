@@ -9,7 +9,7 @@ import '../../bersama/data_status.dart';
 import 'baris_susut.dart';
 import 'item_claude_code.dart';
 
-/// Bar status 28 px (DD28): enam sumber (Harga, ML, Broker, Berita, Analisa
+/// Bar status 28 px (DD28): tujuh sumber (Harga siang, Harga, ML, Broker, Berita, Analisa
 /// Claude, Status swing), lalu status alat Claude Code (B5, selalu tampil) dan
 /// versi di ujung kanan.
 ///
@@ -39,6 +39,7 @@ class BarStatus extends ConsumerWidget {
   Widget _isi(WidgetRef ref, {required double lebar}) {
     final ringkas = lebar < lebarPenuh;
     final sumber = <(String, StatusSumberAsync)>[
+      ('Harga siang', ref.watch(statusSiangBarProvider)),
       ('Harga', ref.watch(statusHargaProvider)),
       ('ML', ref.watch(statusMlProvider)),
       ('Broker', ref.watch(statusBrokerProvider)),

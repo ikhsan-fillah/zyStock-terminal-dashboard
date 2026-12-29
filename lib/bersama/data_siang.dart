@@ -76,7 +76,6 @@ class SiangNotifier extends Notifier<DataSiang> {
   @override
   DataSiang build() {
     final jam = ref.watch(sumberJamProvider);
-    ref.watch(hargaSiangRepositoryProvider);
     Future.microtask(muat);
     return DataSiang(sekarang: jam());
   }
@@ -87,9 +86,10 @@ class SiangNotifier extends Notifier<DataSiang> {
   });
 
   Future<void> _muat() async {
-    final repo = ref.read(hargaSiangRepositoryProvider);
+    if (!ref.mounted) return;
     final sekarang = ref.read(sumberJamProvider)();
     try {
+      final repo = ref.read(hargaSiangRepositoryProvider);
       final putaran = await repo.putaranSejak(awalHariWib(sekarang));
       final harga = putaran == null ? null : await repo.harga();
       final terakhir = putaran == null ? null : await repo.putaranTerakhir();

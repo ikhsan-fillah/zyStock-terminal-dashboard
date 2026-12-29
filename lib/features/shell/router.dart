@@ -16,7 +16,7 @@ import '../ihsg/layar_ihsg.dart';
 import 'rute.dart';
 import 'shell_page.dart';
 
-/// Tab pembuka saat app dibuka: IHSG (DD27, USULAN; sebelumnya Orbit). Boleh
+/// Tab pembuka saat app dibuka: IHSG (DD27, PUTUSAN 29 Des 2026; sebelumnya Orbit). Boleh
 /// diganti hanya oleh uji. Alamat rute tidak berubah: `/` tetap Orbit.
 @visibleForTesting
 String rutAwalUji = rutIhsg;
