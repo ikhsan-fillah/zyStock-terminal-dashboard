@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'bootstrap.dart';
+import 'core/pemindai/saham_bergerak.dart' show batasGerakBawaan;
 import 'data/analisa_b/deteksi_claude.dart';
 import 'data/analisa_b/pengaturan_claude.dart';
 import 'data/chat/letak_chat_tersimpan.dart';
@@ -12,6 +13,7 @@ import 'data/repositories/providers_chat_hp.dart';
 import 'data/repositories/providers_laptop.dart';
 import 'core/buy_sell/saham_terkuat.dart';
 import 'data/watchlist/daftar_tersimpan.dart';
+import 'features/ihsg/data_bergerak.dart';
 import 'features/detail/buy_sell/data_buy_sell.dart';
 import 'features/watchlist/data_universe.dart';
 import 'features/chat/pilihan_model.dart';
@@ -51,6 +53,13 @@ Future<void> main() => jalankanZyStock(
       filterUniverseAwalProvider.overrideWithValue(bacaDaftarSaham(preferensi)),
       simpanFilterUniverseProvider.overrideWithValue(
         (f) => simpanDaftarSaham(preferensi, f),
+      ),
+      // LS9: batas terakhir Saham bergerak.
+      batasGerakAwalProvider.overrideWithValue(
+        preferensi?.getInt('batas_gerak') ?? batasGerakBawaan,
+      ),
+      simpanBatasGerakProvider.overrideWithValue(
+        (b) => preferensi?.setInt('batas_gerak', b),
       ),
       // IN1: pilihan tanda BUY SELL.
       pilihanTandaAwalProvider.overrideWithValue(

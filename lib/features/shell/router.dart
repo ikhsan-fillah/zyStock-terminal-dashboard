@@ -12,6 +12,7 @@ import '../../bersama/auth_provider.dart';
 import 'layar_cek.dart';
 import 'login_page.dart';
 import 'pengalihan.dart';
+import '../ihsg/halaman_bergerak.dart';
 import '../ihsg/layar_ihsg.dart';
 import '../buy_sell/halaman_buy_sell.dart';
 import 'rute.dart';
@@ -48,6 +49,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: rutIhsg,
             builder: (context, state) => const LayarIhsg(),
+          ),
+          // LS8. Di bawah tab IHSG.
+          GoRoute(
+            path: rutBergerak,
+            builder: (context, state) => const HalamanBergerak(),
           ),
           GoRoute(
             path: rutBuySell,

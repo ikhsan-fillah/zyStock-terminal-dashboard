@@ -28,7 +28,9 @@ class TabHalaman extends StatelessWidget {
         key: key,
         label: label,
         rute: rute,
-        aktif: lokasi == rute,
+        // LS8. Saham bergerak tetap menyalakan tab IHSG.
+        aktif: lokasi == rute || (rute == rutIhsg && lokasi == rutBergerak),
+        di: lokasi == rute,
         bantalan: bantalan,
       );
 
@@ -159,8 +161,12 @@ class _Tab extends StatelessWidget {
     required this.rute,
     required this.aktif,
     required this.bantalan,
+    required this.di,
     super.key,
   });
+
+  /// Sedang di rute itu sendiri, jadi menekannya tidak berpindah.
+  final bool di;
 
   final String label;
   final String rute;
@@ -172,7 +178,7 @@ class _Tab extends StatelessWidget {
     return ZyFocusable(
       selected: aktif,
       radius: 0,
-      onTap: aktif ? () {} : () => context.go(rute),
+      onTap: di ? () {} : () => context.go(rute),
       builder: (context, hover, fokus) => Container(
         height: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: bantalan),
