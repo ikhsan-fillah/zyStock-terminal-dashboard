@@ -252,6 +252,23 @@ class LapisanTanda extends ConsumerWidget {
         Positioned.fill(
           child: IgnorePointer(child: CustomPaint(painter: bidang)),
         ),
+        // Cahaya di candle yang ditandai, di bawah kotak tanda.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              key: const Key('bs-neon'),
+              painter: _Neon(s, [
+                for (final t in tampil)
+                  if (t.jenis != JenisTanda.gugur)
+                    (
+                      i: indeks[kunciHari(t.tanggal)]!,
+                      sisi: t.sisi,
+                      sementara: t.jenis == JenisTanda.sementara,
+                    ),
+              ]),
+            ),
+          ),
+        ),
         for (final (i, l) in label.indexed)
           Positioned(
             left: letak[tampil.length + i].kiri,
@@ -393,6 +410,54 @@ class _BidangTerkuat extends CustomPainter {
 
   @override
   bool shouldRepaint(_BidangTerkuat lama) => lama.s != s || lama.h != h;
+}
+
+/// Cahaya neon mengelilingi candle yang ditandai, sewarna sisinya, supaya
+/// jelas tanda itu milik candle mana. Tanda sementara hanya bercahaya, tanpa
+/// garis tegas. USULAN.
+class _Neon extends CustomPainter {
+  const _Neon(this.s, this.candle);
+
+  final SceneChart s;
+  final List<({int i, SisiTitik sisi, bool sementara})> candle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final setengah = s.petaX.lebarBadan / 2 + 3;
+    for (final c in candle) {
+      final b = s.data.bar[s.global(c.i)];
+      final x = s.petaX.xTengah(c.i);
+      final kotak = RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          x - setengah,
+          s.petaHarga.y(b.high!) - 3,
+          x + setengah,
+          s.petaHarga.y(b.low!) + 3,
+        ),
+        const Radius.circular(3),
+      );
+      final warna = warnaSisi(c.sisi);
+      canvas.drawRRect(
+        kotak,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5
+          ..color = warna
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      if (c.sementara) continue;
+      canvas.drawRRect(
+        kotak,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = warna,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Neon lama) => lama.s != s || lama.candle != candle;
 }
 
 class _Bidang extends CustomPainter {

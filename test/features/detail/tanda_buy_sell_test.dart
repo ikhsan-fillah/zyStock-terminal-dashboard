@@ -207,6 +207,37 @@ void main() {
     expect(baru.harian.first.nilai.rentang, lama.harian.first.nilai.rentang);
   });
 
+  // Kotak cahaya di sekeliling candle tanda pada indeks [i].
+  RRect neon(double lebar, int i) {
+    final sc = _scene(lebar);
+    final x = sc.petaX.xTengah(i - sc.awal);
+    final setengah = sc.petaX.lebarBadan / 2 + 3;
+    return RRect.fromRectAndRadius(
+      Rect.fromLTRB(
+        x - setengah,
+        sc.petaHarga.y(_semua[i].high!) - 3,
+        x + setengah,
+        sc.petaHarga.y(_semua[i].low!) + 3,
+      ),
+      const Radius.circular(3),
+    );
+  }
+
+  testWidgets('candle yang ditandai diberi cahaya neon', (t) async {
+    await _pasang(t, titik: [_titik(100)]);
+    expect(
+      find.byKey(const Key('bs-neon')),
+      paints
+        ..rrect(rrect: neon(900, 100), style: PaintingStyle.stroke)
+        ..rrect(rrect: neon(900, 100), style: PaintingStyle.stroke),
+    );
+  });
+
+  testWidgets('tanda gugur tidak diberi cahaya', (t) async {
+    await _pasang(t, titik: const [], sementara: [_sementara(gugur: true)]);
+    expect(find.byKey(const Key('bs-neon')), paintsNothing);
+  });
+
   testWidgets('tekan menampilkan rentang, lepas membuka kartu', (t) async {
     await _pasang(t, titik: [_titik(100)]);
     final g = await t.startGesture(t.getCenter(_tanda(100)));
