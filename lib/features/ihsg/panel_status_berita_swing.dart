@@ -105,7 +105,8 @@ class PanelStatusData extends ConsumerWidget {
                     '${b.status.keterangan}',
                 excludeSemantics: true,
                 child: Container(
-                  height: 43,
+                  // LS7. Tujuh baris harus muat di panel.
+                  height: 38,
                   decoration: const BoxDecoration(
                     border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
                   ),

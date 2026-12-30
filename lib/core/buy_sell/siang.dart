@@ -8,6 +8,7 @@ library;
 
 import '../../data/models/harga_siang.dart';
 import '../../data/models/price_bar.dart';
+import '../idx/kode_saham.dart';
 import '../indikator/indikator.dart';
 import '../status/freshness_status.dart';
 import 'indikator_buy_sell.dart';
@@ -57,7 +58,8 @@ BarSiang gabungBarSiang({
               high: harga.tinggi,
               low: harga.rendah,
               close: harga.harga,
-              volume: harga.volume,
+              // LS2. Volume IHSG dari Yahoo tidak dipakai.
+              volume: harga.kode == kodeIhsgYahoo ? null : harga.volume,
               source: 'yahoo',
               fetchedAt: harga.diambil,
             ),

@@ -6,13 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/broker/kategori_broker.dart'
     show ArahKategori, KategoriKelompok;
 import '../../core/broker/perhatian.dart' show AlasanPerhatian;
+import '../../core/buy_sell/teks_siang.dart' show jamWib;
 import '../../core/format/format_angka.dart';
 import '../../core/format/perubahan.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/daftar_jenuh.dart';
 import '../../core/pemindai/pemindai.dart';
+import '../../core/pemindai/pemindai_siang.dart';
 import '../../core/pemindai/sinyal.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../core/watchlist/universe.dart' show kolomPilihanAda;
 import '../../ui/komponen/penanda_jenuh.dart';
 import '../../ui/komponen/zy_change_text.dart';
@@ -25,8 +28,10 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/tooltip_chart.dart' show teksPerubahan;
+import '../utama/data_utama.dart' show tanggalAcuanProvider;
 import '../watchlist/data_universe.dart';
 import 'buka_detail.dart';
+import 'data_ihsg_siang.dart';
 import 'data_pemindai.dart';
 import 'tabel_jenuh.dart';
 
@@ -83,9 +88,17 @@ class PanelPemindai extends ConsumerWidget {
     final cari = ref.watch(cariKodeProvider);
     final urutan = ref.watch(urutanPemindaiProvider);
     final semua = data.value;
+    // LS1, LS5. Harga dan Ubah dari lapisan siang.
+    final gabung = ref.watch(pemindaiSiangProvider).value;
+    final refDate = ref.watch(tanggalAcuanProvider);
     final tampil = semua == null
         ? const <BarisPemindai>[]
-        : saringDanUrut(semua, filter: filter, cari: cari, urutan: urutan);
+        : saringDanUrut(
+            gabung?.baris ?? semua,
+            filter: filter,
+            cari: cari,
+            urutan: urutan,
+          );
     final ada = semua != null && semua.isNotEmpty;
     return SizedBox(
       height: tinggi,
@@ -98,6 +111,7 @@ class PanelPemindai extends ConsumerWidget {
         judulKustom: _Judulnya(
           nama: namaSaring(filter),
           jumlah: ada ? teksNdariN(tampil.length, semua.length) : null,
+          ket: ada ? keteranganSiang(gabung, refDate) : null,
         ),
         child: data.when(
           loading: () => const Padding(
@@ -125,7 +139,11 @@ class PanelPemindai extends ConsumerWidget {
                 Expanded(
                   child: filter == FilterPemindai.jenuh
                       ? TabelJenuh(semua: daftar)
-                      : _Tabel(tampil: tampil, urutan: urutan),
+                      : _Tabel(
+                          tampil: tampil,
+                          urutan: urutan,
+                          siang: gabung,
+                        ),
                 ),
               ],
             );
@@ -136,12 +154,29 @@ class PanelPemindai extends ConsumerWidget {
   }
 }
 
+/// LS5. Kalimat asal harga di judul Pemindai.
+String? keteranganSiang(PemindaiSiang? g, DateTime? refDate) {
+  if (g == null || refDate == null) return null;
+  final tutup = 'penutupan ${tanggalSingkat(refDate)}';
+  if (g.status == FreshnessStatus.kosong ||
+      g.status == FreshnessStatus.dimatikan) {
+    return 'Semua kolom dari $tutup';
+  }
+  final jam = g.jam;
+  if (jam == null) return null;
+  return 'Harga dan Ubah pukul ${jamWib(jam)}, kolom lain dari $tutup'
+      '${g.belumTerambil.isEmpty ? '' : '. ${FreshnessStatus.sebagian.ikon} belum terambil lagi'}';
+}
+
 /// Isi baris judul panel: judul, nama saringan dan jumlah, petunjuk, dan
 /// kolom cari.
 class _Judulnya extends StatelessWidget {
-  const _Judulnya({required this.nama, required this.jumlah});
+  const _Judulnya({required this.nama, required this.jumlah, this.ket});
 
   final String nama;
+
+  /// LS5. Asal harga; null bila tidak perlu ditulis.
+  final String? ket;
 
   /// "n dari N"; null bila datanya belum ada.
   final String? jumlah;
@@ -170,6 +205,18 @@ class _Judulnya extends StatelessWidget {
                     key: const Key('jumlah-pemindai'),
                     style: ZyText.keterangan,
                   ),
+                  if (ket != null)
+                    Flexible(
+                      flex: 3,
+                      child: Text(
+                        '. $ket',
+                        key: const Key('ket-pemindai'),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: ZyText.keterangan,
+                      ),
+                    ),
                 ],
               ),
       ),
@@ -429,7 +476,9 @@ const double _jarakTeks = 10;
 
 /// Judul kolom dan daftar barisnya.
 class _Tabel extends StatelessWidget {
-  const _Tabel({required this.tampil, required this.urutan});
+  const _Tabel({required this.tampil, required this.urutan, this.siang});
+
+  final PemindaiSiang? siang;
 
   final List<BarisPemindai> tampil;
   final UrutanPemindai urutan;
@@ -444,7 +493,13 @@ class _Tabel extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(urutan: urutan, lebar: lebar),
+          _Header(
+            urutan: urutan,
+            lebar: lebar,
+            judulHarga: siang?.jam == null
+                ? null
+                : 'Harga ${jamWib(siang!.jam!)}',
+          ),
           Expanded(
             child: tampil.isEmpty
                 ? const Padding(
@@ -458,8 +513,16 @@ class _Tabel extends StatelessWidget {
                     child: ListView.builder(
                       itemCount: tampil.length,
                       itemExtent: PanelPemindai.tinggiBaris,
-                      itemBuilder: (_, i) =>
-                          _Baris(baris: tampil[i], lebar: lebar),
+                      itemBuilder: (_, i) => _Baris(
+                        baris: tampil[i],
+                        lebar: lebar,
+                        belumTerambil:
+                            siang?.belumTerambil.contains(tampil[i].kode) ??
+                            false,
+                        redup:
+                            (siang?.siang ?? false) &&
+                            siang!.status == FreshnessStatus.basi,
+                      ),
                     ),
                   ),
           ),
@@ -470,7 +533,14 @@ class _Tabel extends StatelessWidget {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.urutan, required this.lebar});
+  const _Header({
+    required this.urutan,
+    required this.lebar,
+    this.judulHarga,
+  });
+
+  /// LS5. "Harga 13.38"; null = "Tutup".
+  final String? judulHarga;
 
   final UrutanPemindai urutan;
   final List<double> lebar;
@@ -505,6 +575,7 @@ class _Header extends ConsumerWidget {
                       )
                     : _Judul(
                         kolom: k,
+                        teks: k == KolomPemindai.tutup ? judulHarga : null,
                         aktif: urutan.kolom == k,
                         naik: urutan.naik,
                         kanan: _kananKolom(k),
@@ -526,7 +597,11 @@ class _Judul extends StatelessWidget {
     required this.naik,
     required this.kanan,
     required this.onTap,
+    this.teks,
   });
+
+  /// Pengganti judul bawaan.
+  final String? teks;
 
   final KolomPemindai kolom;
   final bool aktif;
@@ -541,14 +616,14 @@ class _Judul extends StatelessWidget {
     return ZyFocusable(
       radius: 2,
       selected: aktif,
-      semanticLabel: 'Urutkan menurut ${kolom.label}$arahKata',
+      semanticLabel: 'Urutkan menurut ${teks ?? kolom.label}$arahKata',
       onTap: onTap,
       builder: (context, hover, fokus) => Align(
         alignment: kanan ? Alignment.centerRight : Alignment.centerLeft,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            '${kolom.label}$panah',
+            '${teks ?? kolom.label}$panah',
             maxLines: 1,
             softWrap: false,
             style: ZyText.keterangan.copyWith(
@@ -680,7 +755,18 @@ class _SelPerhatian extends StatelessWidget {
 }
 
 class _Baris extends ConsumerWidget {
-  const _Baris({required this.baris, required this.lebar});
+  const _Baris({
+    required this.baris,
+    required this.lebar,
+    this.belumTerambil = false,
+    this.redup = false,
+  });
+
+  /// LS5. Ditandai ◐ dan warnanya redup.
+  final bool belumTerambil;
+
+  /// LS5. Harga basi: harga dan Ubah diredupkan.
+  final bool redup;
 
   final BarisPemindai baris;
   final List<double> lebar;
@@ -711,12 +797,16 @@ class _Baris extends ConsumerWidget {
       // Kosong = bukan saham Broker (ya/tidak, bukan data yang hilang).
       _teks(b.adaB ? 'B' : '', warna: ZyColors.warn, tebal: FontWeight.w600),
       _teks(
-        b.tutup == null ? teksKosong : formatHargaKode(b.kode, b.tutup),
+        b.tutup == null
+            ? teksKosong
+            : '${belumTerambil ? '${FreshnessStatus.sebagian.ikon} ' : ''}'
+                  '${formatHargaKode(b.kode, b.tutup)}',
+        warna: belumTerambil || redup ? ZyColors.dim : null,
         kanan: true,
       ),
       _teks(
         teksPersenArah(b.ubahPct),
-        warna: warnaArah(b.ubahPct),
+        warna: belumTerambil || redup ? ZyColors.dim : warnaArah(b.ubahPct),
         kanan: true,
       ),
       _teks(

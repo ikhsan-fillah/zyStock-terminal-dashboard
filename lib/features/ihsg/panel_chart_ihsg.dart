@@ -25,6 +25,8 @@ class PanelChartIhsg extends StatelessWidget {
       tinggi: tinggiGambar,
       ringkas: true,
       denganZoom: true,
+      // LS2. Candle hari ini bila IHSG punya harga siang.
+      denganSiang: true,
       pengaturanZoom: zoomIhsg,
       denganSrFibo: false,
       denganMacd: false,

@@ -91,6 +91,25 @@ class BarisPemindai {
   /// Apakah masuk Perhatian.
   bool get perhatian => alasan.isNotEmpty;
 
+  /// LS1. Salinan dengan harga dan Ubah lain. Alasan Perhatian dibekukan dari
+  /// angka penutupan, jadi label tidak ikut berubah.
+  BarisPemindai denganHarga(double? harga, double? ubah) => BarisPemindai(
+    kode: kode,
+    tanggal: tanggal,
+    tutup: harga,
+    ubahPct: ubah,
+    vsMa20Pct: vsMa20Pct,
+    vsMa50Pct: vsMa50Pct,
+    stochK: stochK,
+    volumeRasio: volumeRasio,
+    adaB: adaB,
+    adaWatchlist: adaWatchlist,
+    kategori: kategori,
+    sinyal: sinyal,
+    alasanServer: alasan,
+    jenuh: jenuh,
+  );
+
   /// Kondisi jenuh bawah dari server, hanya bila tanggalnya sama dengan
   /// [tanggal] dan terhitung (JB17). Null = belum dihitung, ditulis "-";
   /// ada tetapi tanpa kondisi = tidak ada kondisi.

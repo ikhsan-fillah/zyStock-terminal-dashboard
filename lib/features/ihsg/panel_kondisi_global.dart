@@ -21,6 +21,7 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
 import 'buka_detail.dart';
+import 'data_ihsg_siang.dart';
 import 'data_pasar.dart';
 import 'panel_pemindai.dart' show teksPersenArah, warnaArah;
 
@@ -39,6 +40,14 @@ class PanelKondisiPasar extends ConsumerWidget {
     final data = ref.watch(kondisiPasarProvider);
     final acuan = ref.watch(tanggalAcuanProvider);
     final k = data.value;
+    // LS1, LS3. Naik dan turun terbesar dari Ubah siang; sisanya penutupan.
+    final gabung = ref.watch(pemindaiSiangProvider).value;
+    final siang = gabung != null && gabung.siang
+        ? (
+            kondisi: hitungKondisiPasar(gabung.baris),
+            belum: gabung.tanpaTransaksi.length,
+          )
+        : null;
     final status = k == null || k.total == 0
         ? null
         : statusKondisiPasar(k, acuan: acuan);
@@ -74,7 +83,12 @@ class PanelKondisiPasar extends ConsumerWidget {
                     'yang belum tersedia.',
                 status: FreshnessStatus.kosong,
               )
-            : _Isi(k: k, acuan: acuan),
+            : _Isi(
+                k: k,
+                acuan: acuan,
+                terbesar: siang?.kondisi ?? k,
+                belum: siang?.belum,
+              ),
       ),
     );
   }
@@ -96,10 +110,19 @@ String? teksTanggalKondisi(KondisiPasar k, DateTime? acuan) {
 }
 
 class _Isi extends StatelessWidget {
-  const _Isi({required this.k, required this.acuan});
+  const _Isi({
+    required this.k,
+    required this.acuan,
+    required this.terbesar,
+    this.belum,
+  });
 
   final KondisiPasar k;
   final DateTime? acuan;
+  final KondisiPasar terbesar;
+
+  /// LS3. Null di luar jam harga siang.
+  final int? belum;
 
   /// "13", atau "13 dari 105 terisi" bila tidak semua saham terisi.
   String _hitung(int n, int terisi) => terisi < k.total
@@ -123,17 +146,30 @@ class _Isi extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Baris('Di atas MA20', _dari(k.diAtasMa20, k.terisiMa20)),
-        _Baris('Di atas MA50', _dari(k.diAtasMa50, k.terisiMa50)),
+        if (belum != null)
+          _Baris(
+            'Belum ada transaksi hari ini',
+            formatInt(belum!),
+            tinggi: 27,
+          ),
+        _Baris('Di atas MA20', _dari(k.diAtasMa20, k.terisiMa20),
+            tinggi: belum == null ? 30 : 27),
+        _Baris(
+          'Di atas MA50',
+          _dari(k.diAtasMa50, k.terisiMa50),
+          tinggi: belum == null ? 30 : 27,
+        ),
         _Baris(
           'Stoch RSI di atas 80',
           _hitung(k.stochAtas, k.terisiStoch),
           warna: ZyColors.down,
+          tinggi: belum == null ? 30 : 27,
         ),
         _Baris(
           'Stoch RSI di bawah 20',
           _hitung(k.stochBawah, k.terisiStoch),
           warna: ZyColors.up,
+          tinggi: belum == null ? 30 : 27,
         ),
         const SizedBox(height: 8),
         Row(
@@ -142,14 +178,14 @@ class _Isi extends StatelessWidget {
             Expanded(
               child: _Terbesar(
                 judul: 'Naik terbesar',
-                baris: k.naikTerbesar,
+                baris: terbesar.naikTerbesar,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _Terbesar(
                 judul: 'Turun terbesar',
-                baris: k.turunTerbesar,
+                baris: terbesar.turunTerbesar,
               ),
             ),
           ],
@@ -169,7 +205,14 @@ class _Isi extends StatelessWidget {
 }
 
 class _Baris extends StatelessWidget {
-  const _Baris(this.judul, this.nilai, {this.warna = ZyColors.text});
+  const _Baris(
+    this.judul,
+    this.nilai, {
+    this.warna = ZyColors.text,
+    this.tinggi = 30,
+  });
+
+  final double tinggi;
 
   final String judul;
   final String nilai;
@@ -181,7 +224,7 @@ class _Baris extends StatelessWidget {
     label: '$judul: $nilai',
     excludeSemantics: true,
     child: Container(
-      height: 30,
+      height: tinggi,
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
       ),

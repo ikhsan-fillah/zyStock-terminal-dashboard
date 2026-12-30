@@ -67,6 +67,61 @@ KepalaSiang kepalaSiang({
   return (status: status, jam: jamWib(terbaru), keterangan: keterangan);
 }
 
+/// LS7. Baris "Harga siang" di panel Status data.
+({FreshnessStatus status, String keterangan}) statusHargaSiang({
+  required FreshnessStatus status,
+  required Map<String, HargaSiang> harga,
+  required List<PutaranSiang> putaran,
+  required DateTime hariIni,
+  required DateTime? refDate,
+}) {
+  if (status == FreshnessStatus.dimatikan) {
+    return (
+      status: status,
+      keterangan: refDate == null
+          ? 'memakai penutupan'
+          : 'memakai penutupan ${tanggalSingkat(refDate)}',
+    );
+  }
+  final terbaru = waktuHargaTerbaru(
+    harga.values.where((h) => h.kode != kodeIhsgYahoo),
+    hariIni,
+  );
+  if (status == FreshnessStatus.kosong || terbaru == null) {
+    return (
+      status: FreshnessStatus.kosong,
+      keterangan: 'belum ada harga hari ini',
+    );
+  }
+  PutaranSiang? akhir;
+  for (final p in putaran) {
+    if (p.diolah == null) continue;
+    if (akhir == null || p.dikirim.isAfter(akhir.dikirim)) akhir = p;
+  }
+  final jamHarga = jamWib(terbaru);
+  if (status == FreshnessStatus.basi) {
+    return (status: status, keterangan: 'harga $jamHarga, belum bertambah');
+  }
+  final jamPutaran = akhir == null ? null : jamWib(akhir.dikirim);
+  if (status == FreshnessStatus.sebagian && akhir != null) {
+    // SG4a. IHSG ikut diminta, tetapi bukan saham.
+    final total =
+        akhir.diminta - (harga.containsKey(kodeIhsgYahoo) ? 1 : 0);
+    final gagal = akhir.belum.isEmpty
+        ? akhir.gagal ?? 0
+        : akhir.belum.where((k) => k != kodeIhsgYahoo).length;
+    return (
+      status: status,
+      keterangan: '${total - gagal} dari $total terambil, $jamPutaran',
+    );
+  }
+  return (
+    status: status,
+    keterangan:
+        'harga $jamHarga${jamPutaran == null ? '' : ', putaran $jamPutaran'}',
+  );
+}
+
 /// Warna baris kedua bar saham. Arti selalu ada di teks atau simbol.
 enum NadaBaris { biasa, peringatan, basi }
 

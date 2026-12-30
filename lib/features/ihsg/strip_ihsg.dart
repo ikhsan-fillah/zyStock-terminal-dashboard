@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../bersama/data_siang.dart';
+import '../../core/buy_sell/indikator_buy_sell.dart' show kunciHari;
+import '../../core/buy_sell/siang.dart' show ubahSiang;
+import '../../core/buy_sell/status_siang.dart' show teksUmurHarga;
+import '../../core/buy_sell/teks_siang.dart' show jamWib;
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/daftar_jenuh.dart';
 import '../../core/pemindai/jenuh_bawah.dart';
 import '../../core/pemindai/pemindai.dart';
+import '../../core/pemindai/pemindai_siang.dart';
+import '../../core/pemindai/saham_bergerak.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../core/teknikal/tren_pasar.dart';
 import '../../ui/komponen/penanda_jenuh.dart';
 import '../../ui/komponen/zy_focusable.dart';
@@ -14,9 +23,11 @@ import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
+import '../shell/rute.dart';
 import '../utama/data_utama.dart';
 import '../utama/ringkasan_harga.dart';
 import '../utama/teknikal/data_teknikal.dart';
+import 'data_ihsg_siang.dart';
 import 'data_pemindai.dart';
 import 'panel_pemindai.dart' show teksPersenArah, warnaArah;
 
@@ -35,6 +46,7 @@ class StripIhsg extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final daftar = ref.watch(barisPemindaiProvider).value;
+    final gabung = ref.watch(pemindaiSiangProvider).value;
     final ada = daftar != null && daftar.isNotEmpty;
     final ringkas = ringkasJenuh(daftar ?? const []);
     final filter = ref.watch(filterPemindaiProvider);
@@ -84,7 +96,11 @@ class StripIhsg extends ConsumerWidget {
           const _Sel(lebar: 1590, child: _Tren()),
           _Sel(
             lebar: 2630,
-            child: _Arah(daftar: ada ? daftar : null),
+            // LS3. Naik, tetap, turun dari Ubah siang.
+            child: _Arah(
+              daftar: ada ? gabung?.baris ?? daftar : null,
+              siang: gabung?.siang ?? false,
+            ),
           ),
           _Tombol(
             kunci: const Key('dd-strip-naik'),
@@ -124,6 +140,7 @@ class StripIhsg extends ConsumerWidget {
             warna: ZyColors.text,
             onTap: () => saring(FilterPemindai.perhatian),
           ),
+          const _Bergerak(),
         ],
       ),
     );
@@ -175,7 +192,26 @@ class _Nilai extends ConsumerWidget {
     final r = bar.value == null
         ? null
         : RingkasanHarga.dariBar(kodeIhsgYahoo, bar.value!);
-    final ubah = r?.perubahanTampil;
+    // LS2. Harga siang IHSG bila ada, selain itu penutupan.
+    final siang = ref.watch(siangProvider);
+    final refDate = ref.watch(tanggalAcuanProvider);
+    final h = siang.harga[kodeIhsgYahoo];
+    final pakai =
+        h != null &&
+        !h.janggal &&
+        kunciHari(h.tanggal) == kunciHari(siang.hariIni) &&
+        pakaiHargaSiang(
+          refDate: refDate,
+          hariIni: siang.hariIni,
+          status: siang.status,
+        );
+    final ubah = pakai ? ubahSiang(h) : r?.perubahanTampil;
+    final jam = pakai
+        ? '${jamWib(h.waktuHarga)} WIB, '
+              '${teksUmurHarga(h.waktuHarga, siang.sekarang)}'
+        : refDate == null
+        ? null
+        : 'Penutupan ${tanggalSingkat(refDate)}';
     final status = bar.hasError
         ? null
         : ref.watch(kesegaranProvider(kodeIhsgYahoo)).value?.statusPanel;
@@ -183,15 +219,22 @@ class _Nilai extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          formatHargaKode(kodeIhsgYahoo, r?.tutup),
-          style: const TextStyle(
-            fontFamily: ZyText.mono,
-            fontSize: 22,
-            fontWeight: FontWeight.w500,
-            color: ZyColors.text,
-            height: 1.3,
-          ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              formatHargaKode(kodeIhsgYahoo, pakai ? h.harga : r?.tutup),
+              style: const TextStyle(
+                fontFamily: ZyText.mono,
+                fontSize: 22,
+                fontWeight: FontWeight.w500,
+                color: ZyColors.text,
+                height: 1.3,
+              ),
+            ),
+            if (jam != null) Text(jam, style: ZyText.keterangan),
+          ],
         ),
         const SizedBox(width: 12),
         Text(
@@ -274,9 +317,12 @@ class _Tren extends ConsumerWidget {
 /// Jumlah naik, tetap, turun dengan batang proporsinya. Angkanya selalu
 /// ditulis, jadi batang bukan satu-satunya penanda (aturan f).
 class _Arah extends StatelessWidget {
-  const _Arah({required this.daftar});
+  const _Arah({required this.daftar, required this.siang});
 
   final List<BarisPemindai>? daftar;
+
+  /// Siang hari, yang belum transaksi disebut di Kondisi pasar, bukan "dari N".
+  final bool siang;
 
   static Widget _teks(String t, Color warna) =>
       Text(t, style: ZyText.isiTabelAngka.copyWith(color: warna));
@@ -300,7 +346,7 @@ class _Arah extends StatelessWidget {
         ],
       );
     }
-    final sebagian = arah.terisi < arah.total;
+    final sebagian = !siang && arah.terisi < arah.total;
     Widget batang(int n, Color warna) => n == 0
         ? const SizedBox.shrink()
         : Expanded(
@@ -337,6 +383,64 @@ class _Arah extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// LS4. "Watchlist bergerak 3%": jumlah yang sekarang melewati batas. Klik
+/// membuka Saham bergerak.
+class _Bergerak extends ConsumerWidget {
+  const _Bergerak();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final siang = ref.watch(siangProvider);
+    final pilihan = [
+      for (final b
+          in ref.watch(barisPemindaiProvider).value ?? const <BarisPemindai>[])
+        if (b.adaWatchlist) b.kode,
+    ];
+    final ada =
+        siang.status != FreshnessStatus.kosong &&
+        siang.status != FreshnessStatus.dimatikan;
+    final hasil = sahamBergerak(
+      kode: pilihan,
+      harga: siang.harga,
+      hariIni: siang.hariIni,
+      batas: batasGerakBawaan,
+    );
+    final naik = ada ? formatInt(hasil.naik.sekarang.length) : teksKosong;
+    final turun = ada ? formatInt(hasil.turun.sekarang.length) : teksKosong;
+    return _Bingkai(
+      kunci: const Key('dd-strip-bergerak'),
+      lebar: 1900,
+      aktif: false,
+      label:
+          'Watchlist bergerak $batasGerakBawaan persen: $naik naik, '
+          '$turun turun. Buka Saham bergerak',
+      onTap: () => context.go(rutBergerak),
+      child: _Label(
+        judul: 'Watchlist bergerak $batasGerakBawaan%',
+        isi: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '▲ $naik',
+              style: ZyText.isiTabelAngka.copyWith(color: ZyColors.up),
+            ),
+            const SizedBox(width: 9),
+            Text(
+              '▼ $turun',
+              style: ZyText.isiTabelAngka.copyWith(color: ZyColors.tagNegFg),
+            ),
+            const SizedBox(width: 14),
+            Text(
+              'Lihat',
+              style: ZyText.keterangan.copyWith(color: ZyColors.accent),
+            ),
+          ],
+        ),
       ),
     );
   }

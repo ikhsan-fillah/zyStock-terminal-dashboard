@@ -13,6 +13,7 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../../ui/tema_seluler/warna_peta_panas.dart';
 import 'buka_detail.dart';
+import 'data_ihsg_siang.dart';
 import 'data_pemindai.dart';
 import 'panel_pemindai.dart';
 
@@ -32,9 +33,12 @@ class PanelPetaPanas extends ConsumerWidget {
     final cari = ref.watch(cariKodeProvider);
     final terpilih = ref.watch(ubinTerpilihProvider);
     final semua = data.value;
+    // LS6. Ubah siang.
+    final gabung = ref.watch(pemindaiSiangProvider).value;
+    final tanpa = gabung?.tanpaTransaksi ?? const <String>{};
     final ubin = semua == null
         ? const <BarisPemindai>[]
-        : ubinPeta(semua, filter: filter, cari: cari);
+        : ubinPeta(gabung?.baris ?? semua, filter: filter, cari: cari);
     final ada = semua != null && semua.isNotEmpty;
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulIhsg,
@@ -66,7 +70,9 @@ class PanelPetaPanas extends ConsumerWidget {
           }
           final pilih = terpilih == null
               ? null
-              : daftar.where((b) => b.kode == terpilih).firstOrNull;
+              : (gabung?.baris ?? daftar)
+                    .where((b) => b.kode == terpilih)
+                    .firstOrNull;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -100,6 +106,7 @@ class PanelPetaPanas extends ConsumerWidget {
                                       baris: b,
                                       lebar: lebar,
                                       dipilih: b.kode == terpilih,
+                                      tanpaTransaksi: tanpa.contains(b.kode),
                                       onTap: () => ref
                                           .read(ubinTerpilihProvider.notifier)
                                           .pilih(b.kode),
@@ -111,7 +118,10 @@ class PanelPetaPanas extends ConsumerWidget {
                         ),
                 ),
               ),
-              _Ringkasan(baris: pilih),
+              _Ringkasan(
+                baris: pilih,
+                tanpaTransaksi: tanpa.contains(pilih?.kode),
+              ),
             ],
           );
         },
@@ -291,8 +301,10 @@ class _Ubin extends StatelessWidget {
     required this.lebar,
     required this.dipilih,
     required this.onTap,
+    this.tanpaTransaksi = false,
   });
 
+  final bool tanpaTransaksi;
   final BarisPemindai baris;
   final double lebar;
   final bool dipilih;
@@ -309,7 +321,9 @@ class _Ubin extends StatelessWidget {
       selected: dipilih,
       radius: 2,
       semanticLabel:
-          '${labelKode(b.kode)}, ubah $teks${b.adaB ? ', ikut koleksi broker' : ''}',
+          '${labelKode(b.kode)}, ubah $teks'
+          '${tanpaTransaksi ? ', belum ada transaksi hari ini' : ''}'
+          '${b.adaB ? ', ikut koleksi broker' : ''}',
       onTap: onTap,
       builder: (context, hover, fokus) => Container(
         width: lebar,
@@ -362,8 +376,9 @@ class _Ubin extends StatelessWidget {
 
 /// Baris bawah: ringkasan saham yang dipilih dan tautan ke Detail saham.
 class _Ringkasan extends ConsumerWidget {
-  const _Ringkasan({required this.baris});
+  const _Ringkasan({required this.baris, this.tanpaTransaksi = false});
 
+  final bool tanpaTransaksi;
   final BarisPemindai? baris;
 
   static String _posisi(String ma, double? pct) => pct == null
@@ -410,6 +425,7 @@ class _Ringkasan extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
+                    '${tanpaTransaksi ? 'belum ada transaksi hari ini · ' : ''}'
                     '${_posisi('MA20', b.vsMa20Pct)} · '
                     '${_posisi('MA50', b.vsMa50Pct)}',
                     maxLines: 1,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/data_siang.dart';
+import '../../core/buy_sell/teks_siang.dart' show jamWib;
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/indikator/sr_fibo.dart';
@@ -13,6 +15,7 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/data_chart.dart';
+import '../utama/chart/data_chart_siang.dart';
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
 import '../utama/teknikal/data_teknikal.dart';
@@ -33,9 +36,25 @@ class PanelTeknikalIhsg extends ConsumerWidget {
     final hasil = ref.watch(teknikalProvider(kodeIhsgYahoo));
     final segar = ref.watch(kesegaranProvider(kodeIhsgYahoo)).value;
     final status = segar?.statusPanel;
+    // LS2. Sebelum tutup, indikator memakai bar hari ini.
+    final lapisan = ref.watch(dataChartSiangProvider(kodeIhsgYahoo)).value;
+    final hariIni = lapisan?.adaHariIni ?? false;
+    final waktu = ref.watch(hargaSiangProvider(kodeIhsgYahoo))?.waktuHarga;
     return ZyPanel(
       tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Teknikal IHSG',
+      judulKustom: hariIni && waktu != null
+          ? Row(
+              children: [
+                const Text('Teknikal IHSG', style: ZyText.judulPanel),
+                const SizedBox(width: 9),
+                Text(
+                  'sementara ${jamWib(waktu)}',
+                  style: ZyText.keterangan,
+                ),
+              ],
+            )
+          : null,
       // DD101: kanvas menggambar keadaan segar, tanpa tag.
       aksi:
           status == null ||
@@ -59,7 +78,10 @@ class PanelTeknikalIhsg extends ConsumerWidget {
               'bisa dihitung.',
           tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
         ),
-        data: (h) {
+        data: (tutupan) {
+          final h = hariIni
+              ? hitungTeknikalDariBar(kodeIhsgYahoo, lapisan!.data.bar)
+              : tutupan;
           if (h == null) {
             return const ZyEmptyState(
               judul: 'Teknikal IHSG belum tersedia',
@@ -72,7 +94,11 @@ class PanelTeknikalIhsg extends ConsumerWidget {
           final isi = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, b) in _baris(ref, h).indexed)
+              for (final (i, b) in _baris(
+                ref,
+                h,
+                hariIni ? lapisan : null,
+              ).indexed)
                 _Baris(baris: b, garis: i < 7),
               const _BarisMl(),
             ],
@@ -85,15 +111,22 @@ class PanelTeknikalIhsg extends ConsumerWidget {
     );
   }
 
-  static List<_BarisIhsg> _baris(WidgetRef ref, HasilTeknikal h) {
+  static List<_BarisIhsg> _baris(
+    WidgetRef ref,
+    HasilTeknikal h,
+    LapisanSiang? siang,
+  ) {
     final r = h.ringkasan;
-    final d = ref.watch(dataChartProvider(kodeIhsgYahoo)).value;
-    final sr = d == null || d.kosong
+    final d =
+        siang?.data ?? ref.watch(dataChartProvider(kodeIhsgYahoo)).value;
+    // Support dan resist tetap dari penutupan.
+    final dasar = siang?.penutupan ?? d;
+    final sr = dasar == null || dasar.kosong
         ? null
         : hitungSupportResist(
-            [for (final b in d.bar) b.high!],
-            [for (final b in d.bar) b.low!],
-            d.bar.last.close,
+            [for (final b in dasar.bar) b.high!],
+            [for (final b in dasar.bar) b.low!],
+            dasar.bar.last.close,
           );
     final vsMa20 = selTutupVsMa20(r);
     final ma = selMa20VsMa50(r);
@@ -107,7 +140,11 @@ class PanelTeknikalIhsg extends ConsumerWidget {
     String level(List<LevelSr>? l) =>
         l == null || l.isEmpty ? teksKosong : formatDesimal(l.first.harga, 0);
     return [
-      ('Tutup vs MA20', vsMa20.teks, vsMa20.warna),
+      (
+        siang == null ? 'Tutup vs MA20' : 'Harga vs MA20',
+        vsMa20.teks,
+        vsMa20.warna,
+      ),
       (
         'MA20 / MA50',
         ma20 == null || ma50 == null
