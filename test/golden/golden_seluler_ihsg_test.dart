@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/data/repositories/log_berita_repository.dart';
 import 'package:zystock/data/repositories/berita_repository.dart';
 import 'package:zystock/data/models/news_item.dart';
+import 'package:zystock/features/seluler/layar_chart_penuh.dart';
 import 'package:zystock/features/seluler/data_teknikal_hp.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/seluler/detail_saham.dart';
@@ -27,7 +28,13 @@ import 'package:zystock/features/seluler/layar_detail_seluler.dart';
 import 'package:zystock/features/seluler/panel_saring_ihsg.dart';
 
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
+import 'package:zystock/features/seluler/panel_big_ritel_hp.dart';
+import 'package:zystock/features/seluler/panel_broker_summary_hp.dart';
 
+import 'package:zystock/core/pemindai/jenuh_bawah.dart';
+import 'package:zystock/features/seluler/panel_jenuh_hp.dart';
+
+import '../features/detail/jenuh_bawah/bantu_jenuh.dart';
 import '../features/seluler/pasang_seluler.dart';
 
 /// Mode contoh mengosongkan view kategori dan tidak menandai B, jadi golden
@@ -48,6 +55,10 @@ class _WatchlistB implements WatchlistRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('HP hanya membaca watchlist');
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) =>
+      throw UnimplementedError();
 }
 
 /// Broker contoh yang juga punya tangkapan 1M (contoh asli hanya Latest).
@@ -262,10 +273,12 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
-    await Scrollable.ensureVisible(tester.element(tombol), alignment: 0.3);
+    // Di tengah: di layar mendatar, 0,3 berada di bawah kepala menempel.
+    await Scrollable.ensureVisible(tester.element(tombol), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(tombol);
     await tester.pumpAndSettle();
+    expect(find.byType(LayarChartPenuh), findsOneWidget);
     await expectLater(
       find.byType(ZyStockSeluler),
       matchesGoldenFile('goldens/seluler_chart_844.png'),
@@ -313,15 +326,57 @@ void main() {
       tester,
     ) async {
       await bukaDetail(tester, const Size(360, 4000), skala: skala);
-      double tinggi(String label) => tester
-          .getSize(
-            find.descendant(
-              of: find.byType(ChipPil),
-              matching: find.text(label),
-            ),
-          )
-          .height;
-      expect(tinggi('Latest'), tinggi('7D'));
+      // Dua panel punya baris chip rentang: Broker summary dan Big player.
+      for (final panel in [BrokerSummaryHp, BigVsRitelHp]) {
+        double tinggi(String label) => tester
+            .getSize(
+              find.descendant(
+                of: find.descendant(
+                  of: find.byType(panel),
+                  matching: find.byType(ChipPil),
+                ),
+                matching: find.text(label),
+              ),
+            )
+            .height;
+        expect(tinggi('Latest'), tinggi('7D'), reason: '$panel');
+      }
+    });
+  }
+
+  // H3: bagian Jenuh bawah dengan bar contoh ADRO (harga nyata).
+  for (final (nama, kondisi) in const [
+    ('pantau', KondisiJenuh.pantau),
+    ('berbalik', KondisiJenuh.berbalik),
+    ('batal', KondisiJenuh.batal),
+  ]) {
+    testWidgets('golden Jenuh bawah $nama', (tester) async {
+      final bar = barBerakhir('ADRO', kondisi);
+      await pasangSeluler(
+        tester,
+        ukuran: const Size(390, 4000),
+        overrides: [
+          hargaRepositoryProvider.overrideWithValue(
+            HargaJenuh({'ADRO': bar, '^JKSE': barIhsg()}),
+          ),
+          waktuSekarangProvider.overrideWith(
+            (ref) => bar.last.tradeDate.add(const Duration(hours: 14)),
+          ),
+        ],
+      );
+      await tester.tap(tombolTab('Detail'));
+      await tester.pumpAndSettle();
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(LayarDetailSeluler)),
+      );
+      wadah.read(sahamTerpilihProvider.notifier).pilih('ADRO');
+      wadah.read(bagianDetailProvider.notifier).pilih(BagianDetail.jenuh);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byType(JenuhBawahHp),
+        matchesGoldenFile('goldens/seluler_jenuh_${nama}_390.png'),
+      );
     });
   }
 }

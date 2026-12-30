@@ -12,9 +12,9 @@ enum HasilTulisWatchlist {
   sudahAktif,
 }
 
-/// Repositori watchlist milik pengguna. Menulis hanya tiga hal (CLAUDE.md
-/// aturan b): menambah baris, menonaktifkan baris, dan mengubah penanda B milik sendiri. Tidak ada
-/// penghapusan sungguhan.
+/// Repositori watchlist milik pengguna. Menulis hanya empat hal (CLAUDE.md
+/// aturan b): menambah baris, menonaktifkan baris, mengubah penanda B, dan
+/// mengubah `pilihan`, semuanya milik sendiri. Tidak ada penghapusan sungguhan.
 abstract interface class WatchlistRepository {
   /// Baris watchlist urut kode. Bawaan hanya yang aktif.
   Future<List<WatchlistItem>> baca({bool hanyaAktif = true});
@@ -39,4 +39,11 @@ abstract interface class WatchlistRepository {
   ///
   /// Melempar `WatchlistGalat` bila gagal atau [kode] tidak ada di watchlist.
   Future<void> ubahBroker(String kode, {required bool nilai});
+
+  /// WL3. Mengubah `pilihan` (masuk atau keluar Watchlist) milik sendiri untuk
+  /// [kode]. Data saham tetap diambil; penanda B tidak berubah.
+  ///
+  /// Melempar `WatchlistGalat` bila gagal atau [kode] tidak ada di watchlist
+  /// aktif.
+  Future<void> ubahPilihan(String kode, {required bool nilai});
 }

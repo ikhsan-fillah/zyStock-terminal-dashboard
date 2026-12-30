@@ -1,5 +1,4 @@
-/// "Permintaan analisa" di tab Analisa (artboard 28) dan tombol "Analisa ulang"
-/// pada kartu Perlu keputusan.
+/// "Permintaan analisa" di tab Analisa (artboard 28).
 library;
 
 import 'package:flutter/material.dart';
@@ -23,37 +22,7 @@ import 'data_permintaan_hp.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'komponen_permintaan_hp.dart';
-import 'lembar_minta_analisa_hp.dart';
 import 'rute_seluler.dart';
-
-/// Tombol "Analisa ulang KODE"; nonaktif selama permintaannya berjalan.
-class TombolAnalisaUlang extends ConsumerWidget {
-  /// Membuat tombol.
-  const TombolAnalisaUlang(this.kode, {super.key});
-
-  /// Kode saham.
-  final String kode;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = permintaanTerbaru(
-      ref.watch(permintaanAnalisaProvider).value ?? const [],
-      kode,
-    );
-    final aktif = p != null && p.aktif;
-    return TombolPil(
-      label: !aktif
-          ? 'Analisa ulang $kode'
-          : p.status == StatusPermintaan.antre
-          ? 'Antre'
-          : 'Sedang dianalisa ulang',
-      latar: WarnaSeluler.permukaan2,
-      teks: WarnaSeluler.teks,
-      lebarPenuh: true,
-      onTekan: aktif ? null : () => bukaLembarMinta(context, kode),
-    );
-  }
-}
 
 /// Daftar permintaan 7 hari terakhir, jumlah hari ini, dan biaya bulan ini.
 class BagianPermintaanHp extends ConsumerWidget {
@@ -66,9 +35,7 @@ class BagianPermintaanHp extends ConsumerWidget {
     final semua = daftar.value;
     final sekarang = ref.watch(waktuSekarangProvider);
     final tarif = ref.watch(tarifAnalisaProvider);
-    final batas = sekarang.subtract(
-      const Duration(days: hariDaftarPermintaan),
-    );
+    final batas = sekarang.subtract(const Duration(days: hariDaftarPermintaan));
     final d = semua?.where((p) => p.dibuat.isAfter(batas)).toList();
 
     final petak = [

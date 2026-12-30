@@ -13,14 +13,17 @@ import 'layar_analisa_seluler.dart';
 import 'layar_atur_ihsg.dart';
 import 'layar_berita_saham.dart';
 import 'layar_chart_penuh.dart';
+import 'layar_chat_hp.dart';
 import 'layar_detail_seluler.dart';
 import 'layar_ihsg_seluler.dart';
 import 'layar_masuk.dart';
 import 'layar_pengaturan.dart';
 import 'layar_ringkasan.dart';
+import 'layar_riwayat_chat_hp.dart';
 import 'layar_peta_panas.dart';
 import 'layar_saring.dart';
 import 'rute_seluler.dart';
+import 'wadah_tab.dart';
 
 /// Router app HP.
 final routerSelulerProvider = Provider<GoRouter>((ref) {
@@ -35,8 +38,10 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
         pengalihanSeluler(ref.read(authProvider), state.matchedLocation),
     routes: [
       GoRoute(path: '/', redirect: (_, _) => rutIhsgSeluler),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, shell) => KerangkaSeluler(shell: shell),
+        navigatorContainerBuilder: (context, shell, anak) =>
+            WadahTab(shell: shell, anak: anak),
         // Urutan cabang = urutan tombol di dock.
         branches: [
           StatefulShellBranch(
@@ -67,6 +72,7 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                 path: rutDetailSeluler,
                 builder: (_, state) => LayarDetailSeluler(
                   bukaCari: state.uri.queryParameters['cari'] == '1',
+                  bukaAnalisa: state.uri.queryParameters['analisa'] == '1',
                 ),
                 routes: [
                   GoRoute(
@@ -95,13 +101,19 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const LayarChartPenuh(),
       ),
       GoRoute(
+        path: rutChatSeluler,
+        builder: (_, state) =>
+            LayarChatHp(kode: state.uri.queryParameters['kode']),
+      ),
+      GoRoute(
+        path: rutRiwayatChatSeluler,
+        builder: (_, _) => const LayarRiwayatChatHp(),
+      ),
+      GoRoute(
         path: rutPengaturanSeluler,
         builder: (_, _) => const LayarPengaturan(),
         routes: [
-          GoRoute(
-            path: 'kartu-ihsg',
-            builder: (_, _) => const LayarAturIhsg(),
-          ),
+          GoRoute(path: 'kartu-ihsg', builder: (_, _) => const LayarAturIhsg()),
         ],
       ),
     ],

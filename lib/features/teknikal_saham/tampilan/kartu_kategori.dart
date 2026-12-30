@@ -55,8 +55,8 @@ class KartuKategori extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                judul.toUpperCase(),
-                style: ZyText.panelJudul,
+                judul,
+                style: ZyText.judulPanel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -66,7 +66,8 @@ class KartuKategori extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        if (grafik != null) GrafikKartuWidget(grafik),
+        if (grafik != null)
+          GrafikKartuWidget(grafik, gaya: gayaKartu(kategori)),
         if (grafik != null) const SizedBox(height: 8),
         if (h is Cocok)
           for (final (i, k) in h.kondisi.indexed) ...[

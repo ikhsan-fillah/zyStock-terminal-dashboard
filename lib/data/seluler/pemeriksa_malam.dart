@@ -7,6 +7,7 @@ library;
 
 import 'dart:async';
 
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/berita/hari_bursa.dart';
 import '../../core/broker/kategori_broker.dart';
 import '../../core/broker/perhatian.dart';
@@ -188,6 +189,7 @@ class PemeriksaMalam {
     final jadwal = periksaJadwal(
       waktu,
       terakhirDikirim: pengaturan.ringkasanTerakhir,
+      menitMulai: pengaturan.jamRingkasan,
     );
     if (!uji) {
       if (!jadwal.jalan) return HasilPeriksa.bukanWaktunya;
@@ -340,6 +342,7 @@ class PemeriksaMalam {
     }
 
     final pantau = <AnalisaPantau>[];
+    final ambang = pengaturan.ambangMendekati;
     for (final a in analisa) {
       final id = a.id;
       if (id == null) continue;
@@ -348,7 +351,11 @@ class PemeriksaMalam {
       var tutup = angka[a.ticker]?.tutup;
       int? bar;
       final menunggu = st?.status == StatusSentuh.menungguEntry;
-      final butuhTutup = st?.mendekatiLevel == true && tutup == null;
+      // Ambang longgar (JR8) menghitung juga yang tidak ditandai server.
+      final butuhTutup =
+          tutup == null &&
+          (st?.mendekatiLevel == true ||
+              (ambang > ambangBawaan && st != null && _terbuka(st.status)));
       if (!lama && masuk(a.ticker) && (menunggu || butuhTutup)) {
         final riwayat = await _coba(
           'bar harga',
@@ -368,24 +375,29 @@ class PemeriksaMalam {
           }
         }
       }
-      pantau.add(
-        AnalisaPantau(
-          id: id,
-          kode: a.ticker,
-          status: st?.status,
-          mendekati: st?.mendekatiLevel == true && !tertinggal(a),
-          tutup: tutup,
-          zonaBawah: a.zonaBawah,
-          zonaAtas: a.zonaAtas,
-          sl: a.sl,
-          tp1: a.tp1,
-          tp2: a.tp2,
-          tp1SudahTersentuh: st?.tp1Tanggal != null,
-          barSetelahAcuan: bar,
-          digantikan: lama,
-          keluarAntrean: st?.keluarAntrean ?? false,
-        ),
+      final satu = AnalisaPantau(
+        id: id,
+        kode: a.ticker,
+        status: st?.status,
+        tutup: tutup,
+        zonaBawah: a.zonaBawah,
+        zonaAtas: a.zonaAtas,
+        sl: a.sl,
+        tp1: a.tp1,
+        tp2: a.tp2,
+        tp1SudahTersentuh: st?.tp1Tanggal != null,
+        barSetelahAcuan: bar,
+        digantikan: lama,
+        keluarAntrean: st?.keluarAntrean ?? false,
       );
+      final dekat =
+          mendekatiAmbang(
+            penanda: st?.mendekatiLevel == true,
+            persen: levelTerdekat(satu)?.persen,
+            ambang: ambang,
+          ) &&
+          !tertinggal(a);
+      pantau.add(satu.denganMendekati(dekat));
     }
 
     final saham = [
@@ -403,6 +415,7 @@ class PemeriksaMalam {
       aktif: pengaturan.bagianAktif,
       dibisukan: pengaturan.dibisukan.toSet(),
       sebelum: simpanan.keadaan(sesi.userId),
+      ambang: ambang,
     );
 
     if (uji) {
@@ -452,7 +465,9 @@ class PemeriksaMalam {
       diambilPada: waktu,
       generasi: generasi,
     );
-    tulis(KunciCache.swing(SwingRepository.batasAnalisa), [for (final a in analisa) swingKeJson(a)]);
+    tulis(KunciCache.swing(SwingRepository.batasAnalisa), [
+      for (final a in analisa) swingKeJson(a),
+    ]);
     tulis(KunciCache.statusSwing, [
       for (final x in status) statusSwingKeJson(x),
     ]);

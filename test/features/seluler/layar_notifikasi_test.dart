@@ -78,12 +78,19 @@ Future<void> _gulirKe(WidgetTester tester, Finder sasaran) async {
   await tester.pumpAndSettle();
 }
 
-Finder _saklar(String judul) => find.descendant(
-  of: find
-      .ancestor(of: find.text(judul), matching: find.byType(MergeSemantics))
-      .first,
-  matching: find.byType(Switch),
-);
+// "Mendekati level" punya dua aksi (ambang dan saklar), jadi saklarnya dicari
+// lewat kuncinya.
+Finder _saklar(String judul) => judul == 'Mendekati level'
+    ? find.byKey(const Key('saklar-mendekati'))
+    : find.descendant(
+        of: find
+            .ancestor(
+              of: find.text(judul),
+              matching: find.byType(MergeSemantics),
+            )
+            .first,
+        matching: find.byType(Switch),
+      );
 
 Future<void> _kePengaturan(WidgetTester tester) =>
     _tekan(tester, find.bySemanticsLabel('Pengaturan'));
@@ -108,10 +115,7 @@ void main() {
     final r = await _pasang(tester);
     await _kePengaturan(tester);
 
-    expect(
-      find.text('Tiap hari bursa, sekitar 21.45-22.15 WIB'),
-      findsOneWidget,
-    );
+    expect(find.text('Tiap hari bursa, 21.45 WIB'), findsOneWidget);
     await _tekan(tester, _saklar('Ringkasan malam'));
     expect(find.text('Ringkasan tiap malam bursa'), findsOneWidget);
     expect(

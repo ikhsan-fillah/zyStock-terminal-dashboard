@@ -35,14 +35,16 @@ Future<void> _pasangPanel(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: IsiPetaPanas(
-            kotak,
-            redup: redup,
-            onBuka: (k) => dibuka?.add(k),
-            onSemua: () => dibuka?.add('SEMUA'),
+    ProviderScope(
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: IsiPetaPanas(
+              kotak,
+              redup: redup,
+              onBuka: (k) => dibuka?.add(k),
+              onSemua: () => dibuka?.add('SEMUA'),
+            ),
           ),
         ),
       ),

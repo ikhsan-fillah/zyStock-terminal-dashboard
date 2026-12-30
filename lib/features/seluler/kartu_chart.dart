@@ -2,6 +2,8 @@
 /// baris OHLC dan tombol indikator.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,7 @@ import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../core/seluler/teks_ringkasan.dart';
+import '../../data/repositories/providers_chat_hp.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -18,8 +21,10 @@ import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/chart/data_chart.dart';
 import 'data_detail.dart';
+import 'data_jenuh_hp.dart';
 import 'grafik_candle.dart';
 import 'komponen_ihsg.dart';
+import 'tombol_tanya_hp.dart';
 
 /// Tinggi chart di kartu; panel MACD dan Stoch RSI menambah tinggi.
 double tinggiChartKartu(KonfigChart k) =>
@@ -47,7 +52,9 @@ class OhlcDetail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (data.kosong) return const SizedBox.shrink();
-    final silang = ref.watch(silangDetailProvider);
+    final silang =
+        ref.watch(susurDetailProvider) ??
+        ref.watch(silangDetailProvider); // SC2
     final geser = ref.watch(jendelaDetailProvider).jepit(data.jumlah).geser;
     final i = (silang ?? data.jumlah - 1 - geser).clamp(0, data.jumlah - 1);
     final b = data.bar[i];
@@ -182,6 +189,7 @@ class KartuChart extends ConsumerWidget {
     required this.label,
     required this.onPenuh,
     this.swing,
+    this.jenuh,
     this.gagalMuatLagi = false,
     this.memuatLagi = false,
     this.onCoba,
@@ -200,6 +208,9 @@ class KartuChart extends ConsumerWidget {
   /// Analisa swing untuk garis level.
   final SwingDetail? swing;
 
+  /// HJ3. Kondisi jenuh bawah untuk garis support.
+  final RingkasJenuhHp? jenuh;
+
   /// Bar lama gagal dimuat (data lama tetap tampil).
   final bool gagalMuatLagi;
 
@@ -213,8 +224,25 @@ class KartuChart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = hasil.data;
     final konfig = ref.watch(konfigDetailProvider);
-    final lebar = ref.watch(jendelaDetailProvider).jepit(data.jumlah).lebar;
+    final jendela = ref.watch(jendelaDetailProvider).jepit(data.jumlah);
+    final lebar = jendela.lebar;
+    final garis = jenuhChartHp(jenuh, [for (final b in data.bar) b.tradeDate]);
+    final support = jenuh?.kondisi == null ? null : jenuh?.support;
+    var supportKeluar = false;
+    if (support != null && !data.kosong) {
+      // Rentang sumbu tidak bergantung ukuran kanvas.
+      final sumbu = sceneCandle(
+        data: data,
+        konfig: konfig,
+        jendela: jendela,
+        ukuran: const Size(320, 262),
+        analisa: swing?.analisa,
+      ).petaHarga;
+      supportKeluar = support < sumbu.terendah || support > sumbu.tertinggi;
+    }
     void atur(KonfigChart k) => ref.read(konfigDetailProvider.notifier).atur(k);
+    final adaChat = ref.watch(chatHpTersediaProvider).value ?? false;
+    void tanya() => unawaited(bukaChatHp(context, data.kode));
     final tombol = [
       ('MA20', konfig.ma20, konfig.salin(ma20: !konfig.ma20)),
       ('MA50', konfig.ma50, konfig.salin(ma50: !konfig.ma50)),
@@ -245,10 +273,18 @@ class KartuChart extends ConsumerWidget {
                   child: Text(
                     'Candle harian, '
                     '${data.jumlah < lebar ? data.jumlah : lebar} bar',
-                    style: HurufSeluler.isi(17, berat: FontWeight.w800),
+                    // Berkeping "Tanya": ukuran artboard 36 agar muat.
+                    style: HurufSeluler.isi(
+                      adaChat ? 15 : 17,
+                      berat: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
+              if (adaChat && !teksBesar(context)) ...[
+                KepingTanyaChart(onTekan: tanya),
+                const SizedBox(width: 8),
+              ],
               TombolBulat(
                 ikon: JenisIkon.perbesar,
                 latar: WarnaSeluler.permukaan2,
@@ -257,12 +293,25 @@ class KartuChart extends ConsumerWidget {
               ),
             ],
           ),
+          if (adaChat && teksBesar(context)) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: KepingTanyaChart(onTekan: tanya),
+            ),
+          ],
           const SizedBox(height: 6),
           OhlcDetail(data),
           const SizedBox(height: 8),
           SizedBox(
             height: tinggiChartKartu(konfig),
-            child: GrafikCandle(hasil: hasil, label: label, swing: swing),
+            child: GrafikCandle(
+              hasil: hasil,
+              label: label,
+              swing: swing,
+              jenuh: garis,
+              susur: true, // SC1
+            ),
           ),
           if (memuatLagi) Text('Memuat bar lebih lama…', style: catatan),
           if (gagalMuatLagi) ...[
@@ -274,7 +323,10 @@ class KartuChart extends ConsumerWidget {
                 onTekan: onCoba,
               ),
           ],
-          if (konfig.ma20 || konfig.ma50 || zona != null) ...[
+          if (konfig.ma20 ||
+              konfig.ma50 ||
+              zona != null ||
+              support != null) ...[
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,
@@ -290,8 +342,15 @@ class KartuChart extends ConsumerWidget {
                   _Legenda(
                     teks:
                         'MA50 ${formatHargaKode(data.kode, ujung(data.ma50))}',
-                    warna: WarnaSeluler.kunyit,
+                    warna: WarnaSeluler.teks, // TT4
                     putus: true,
+                  ),
+                if (support != null)
+                  _Legenda(
+                    teks:
+                        'Support ${formatHargaKode(data.kode, support)}'
+                        '${supportKeluar ? ' (di luar chart)' : ''}',
+                    warna: WarnaSeluler.teks,
                   ),
                 if (zona != null)
                   Text(

@@ -14,6 +14,7 @@ import '../../core/chart/label_sumbu.dart';
 import '../../core/chart/tata_letak_chart.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/detail_saham.dart';
+import '../../core/seluler/garis_putus.dart';
 import '../../core/seluler/teks_ringkasan.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
@@ -57,7 +58,11 @@ class PelukisCandle extends CustomPainter {
     required this.scene,
     this.swing,
     this.skalaTeks = TextScaler.noScaling,
+    this.redup = false,
   });
+
+  /// SC2: candle setengah tampak selama susur.
+  final bool redup;
 
   /// Jendela yang digambar.
   final SceneChart scene;
@@ -110,19 +115,31 @@ class PelukisCandle extends CustomPainter {
     Paint cat, {
     bool putus = false,
   }) {
-    final jalur = Path();
-    var jalan = false;
+    // Deret dipecah di bar yang nilainya null: garisnya putus, tidak disambung.
+    final ruas = <List<TitikGaris>>[[]];
     for (var i = 0; i < scene.jumlah; i++) {
       final v = nilai[scene.global(i)];
       if (v == null) {
-        jalan = false;
+        ruas.add([]);
         continue;
       }
-      final x = scene.petaX.xTengah(i);
-      jalan ? jalur.lineTo(x, y(v)) : jalur.moveTo(x, y(v));
-      jalan = true;
+      ruas.last.add((x: scene.petaX.xTengah(i), y: y(v)));
     }
-    putus ? _putus(c, jalur, cat) : c.drawPath(jalur, cat);
+    // TT4: pola putus melekat pada data, tidak merayap saat chart digeser.
+    final asalX = scene.global(0) * scene.petaX.slot;
+    for (final titik in ruas) {
+      if (putus) {
+        for (final g in potonganPutus(titik, asalX: asalX)) {
+          c.drawLine(Offset(g.x1, g.y1), Offset(g.x2, g.y2), cat);
+        }
+      } else if (titik.isNotEmpty) {
+        final jalur = Path()..moveTo(titik.first.x, titik.first.y);
+        for (final t in titik.skip(1)) {
+          jalur.lineTo(t.x, t.y);
+        }
+        c.drawPath(jalur, cat);
+      }
+    }
   }
 
   /// Nilai terakhir deret di jendela, null bila belum terhitung.
@@ -188,11 +205,13 @@ class PelukisCandle extends CustomPainter {
       final b = s.data.bar[s.global(i)];
       final naik = b.close! > b.open!;
       final turun = b.close! < b.open!;
-      final warna = naik
+      final dasar = naik
           ? WarnaSeluler.naik
           : turun
           ? WarnaSeluler.turun
           : WarnaSeluler.teks2;
+      // SC2: selama susur candle diredupkan.
+      final warna = redup ? dasar.withValues(alpha: 0.5) : dasar;
       final x = s.petaX.xTengah(i);
       final yb = s.petaHarga.y(b.open!);
       final yt = s.petaHarga.y(b.close!);
@@ -228,14 +247,14 @@ class PelukisCandle extends CustomPainter {
         canvas,
         s.data.ma50,
         s.petaHarga.y,
-        _garis(WarnaSeluler.kunyit),
+        _garis(WarnaSeluler.teks), // TT4
         putus: true,
       );
       label(
         _ujung(s.data.ma50),
         'MA50',
         WarnaSeluler.permukaan2,
-        WarnaSeluler.kunyit,
+        WarnaSeluler.teks,
       );
     }
     if (s.konfig.ma20) {
@@ -245,6 +264,16 @@ class PelukisCandle extends CustomPainter {
         'MA20',
         WarnaSeluler.permukaan2,
         WarnaSeluler.lavender,
+      );
+    }
+
+    // HJ3: support jenuh bawah, hanya sepanjang hari kondisinya berlaku. Di
+    // luar sumbu tidak digambar (sudah disaring `garisJenuh`).
+    for (final g in s.garisJenuh) {
+      canvas.drawLine(
+        Offset(g.x1, g.y),
+        Offset(g.x2, g.y),
+        _garis(WarnaSeluler.teks, 2),
       );
     }
 
@@ -423,7 +452,10 @@ class PelukisCandle extends CustomPainter {
 
   @override
   bool shouldRepaint(PelukisCandle lama) =>
-      lama.scene != scene || lama.swing != swing || lama.skalaTeks != skalaTeks;
+      lama.redup != redup ||
+      lama.scene != scene ||
+      lama.swing != swing ||
+      lama.skalaTeks != skalaTeks;
 }
 
 /// Garis silang di bar yang sedang disentuh.
@@ -465,5 +497,37 @@ class PelukisSilang extends CustomPainter {
 
   @override
   bool shouldRepaint(PelukisSilang lama) =>
+      lama.scene != scene || lama.indeks != indeks;
+}
+
+/// SC2. Garis tegak putus-putus dan titik di harga tutup bar yang disusuri.
+class PelukisSusur extends CustomPainter {
+  /// Membuat pelukis. [indeks] relatif jendela.
+  const PelukisSusur(this.scene, this.indeks);
+
+  /// Jendela yang digambar.
+  final SceneChart scene;
+
+  /// Bar yang disusuri.
+  final int indeks;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = scene.petaX.xTengah(indeks);
+    _putus(
+      canvas,
+      Path()
+        ..moveTo(x, 0)
+        ..lineTo(x, scene.tata.labelTanggalAtas),
+      _garis(WarnaSeluler.teks, 1.5),
+      isi: 3,
+      jeda: 4,
+    );
+    final y = scene.petaHarga.y(scene.data.bar[scene.global(indeks)].close!);
+    canvas.drawCircle(Offset(x, y), 6, Paint()..color = WarnaSeluler.teks);
+  }
+
+  @override
+  bool shouldRepaint(PelukisSusur lama) =>
       lama.scene != scene || lama.indeks != indeks;
 }

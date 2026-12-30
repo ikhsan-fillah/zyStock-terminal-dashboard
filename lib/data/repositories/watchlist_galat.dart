@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/watchlist/riwayat.dart';
+
 /// Galat penulisan watchlist dengan pesan Indonesia yang siap ditampilkan.
 /// Penyebab asli disimpan di [penyebab], tidak ditelan.
 class WatchlistGalat implements Exception {
@@ -20,6 +22,10 @@ class WatchlistGalat implements Exception {
           'boleh mengubah watchlist.',
           penyebab: galat,
         );
+      }
+      // WL4. Pemicu `watchlist_batas_broker` (SQL 028).
+      if (kode == '23514') {
+        return WatchlistGalat(pesanBatasB, penyebab: galat);
       }
       if (kode == 'PGRST301' || galat.message.contains('JWT')) {
         return WatchlistGalat(

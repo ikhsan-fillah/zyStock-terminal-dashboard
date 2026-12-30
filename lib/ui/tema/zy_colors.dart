@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter/painting.dart';
 
+import '../../core/chart/nada_histogram.dart';
+
 /// Palet zyStock. Semua anggota statis dan konstan.
 abstract final class ZyColors {
   // Latar dan garis.
@@ -44,9 +46,35 @@ abstract final class ZyColors {
   /// Teks paling redup (catatan, sumber).
   static const Color mute = Color(0xFF7D8B9E);
 
+  // Desain desktop 28 Des (DD10). USULAN: nama token.
+  /// Teks tab yang tidak dipilih.
+  static const Color tabPasif = Color(0xFFA9B6C6);
+
+  /// Teks tab yang dipilih.
+  static const Color tabAktif = Color(0xFFFFFFFF);
+
+  /// Kotak di dalam panel swing.
+  static const Color kotakDalam = Color(0xFF0B1117);
+
+  /// Garis tombol "Analisa naik tinggi".
+  static const Color naikTinggiGaris = Color(0xFF6A5A9E);
+
+  /// Latar baris status analisa yang menuntut keputusan (kanvas 07).
+  static const Color statusSwingLatar = Color(0xFF1C1A12);
+
+  /// Latar baris "TERSIMPAN".
+  static const Color suksesLatar = Color(0xFF0F2119);
+
+  /// Garis baris "TERSIMPAN".
+  static const Color suksesGaris = Color(0xFF1F4A35);
+
   // Semantik.
   /// Naik.
   static const Color up = Color(0xFF3DD68C);
+
+  /// Pita "Keadaan per hari" tab BUY SELL (ukuran 08).
+  static const Color pitaPudar = Color(0xFF2E9E78);
+  static const Color pitaDimainkan = Color(0xFF4C82C4);
 
   /// Turun.
   static const Color down = Color(0xFFFF6B6B);
@@ -142,6 +170,55 @@ abstract final class ZyColors {
   /// Batang turun redup.
   static const Color volDown = Color(0xFF8F4343);
 
+  // Stoch RSI dan MACD seperti TradingView (30 Des 2026). WI10: rona garis
+  // dari gambar Ikhsan yang dicerahkan (USULAN), warna batang hasil ukur.
+  /// WI1. Garis %K.
+  static const Color stochK = Color(0xFF2E9B57);
+
+  /// WI1. Garis %D.
+  static const Color stochD = Color(0xFFDB3030);
+
+  /// WI2. Garis MACD.
+  static const Color macdGaris = Color(0xFF2F6FED);
+
+  /// WI2. Garis sinyal.
+  static const Color macdSinyal = Color(0xFFDB3030);
+
+  /// WI1, WI2. Tebal %K dan garis MACD.
+  static const double tebalGarisUtama = 1.8;
+
+  /// WI1, WI2. Tebal %D dan garis sinyal.
+  static const double tebalGarisKedua = 1.3;
+
+  /// WI3. Batang di atas nol, membesar.
+  static const Color histNaikKuat = Color(0xFF206559);
+
+  /// WI3. Batang di atas nol, mengecil.
+  static const Color histNaikPudar = Color(0xFF65827D);
+
+  /// WI3. Batang di bawah nol, membesar.
+  static const Color histTurunKuat = Color(0xFF8F3838);
+
+  /// WI3. Batang di bawah nol, mengecil.
+  static const Color histTurunPudar = Color(0xFF8D7576);
+
+  /// WI3. Warna batang untuk satu nada.
+  static Color histogram(NadaHistogram nada) => switch (nada) {
+    NadaHistogram.naikKuat => histNaikKuat,
+    NadaHistogram.naikPudar => histNaikPudar,
+    NadaHistogram.turunKuat => histTurunKuat,
+    NadaHistogram.turunPudar => histTurunPudar,
+  };
+
+  /// WI6. Garis batas 80 dan 20.
+  static const Color garisBatasStoch = Color(0xFF787B86);
+
+  /// WI6. Pita 20 sampai 80.
+  static const Color pitaStoch = Color(0xFF151D28);
+
+  /// DD50. Batang "tetap" di strip IHSG.
+  static const Color batangTetap = Color(0xFF4A5B70);
+
   // Panel statistik Berita (kanvas Berita).
   /// Segmen netral pada bar sentimen per saham.
   static const Color beritaNetral = Color(0xFF6E7F95);
@@ -183,6 +260,9 @@ abstract final class ZyColors {
 
   /// Irisan "Publik lainnya".
   static const Color donatSisa = beritaBatang;
+
+  /// Bayangan menu yang menutupi isi (pemilih saham): hitam 55%. USULAN.
+  static const Color bayanganMenu = Color(0x8C000000);
 
   // Tab Orbit (kanvas 3D, 1c).
   /// Latar kanvas Orbit.

@@ -1,20 +1,18 @@
 import 'dart:ui' show SemanticsRole, Tristate;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/ui/komponen/zy_button.dart';
-import 'package:zystock/ui/tema/zy_scroll_behavior.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
-import 'package:zystock/core/idx/kode_saham.dart';
 import 'package:zystock/data/models/ml_prediction.dart';
 import 'package:zystock/data/repositories/ml_repository.dart';
 import 'package:zystock/data/repositories/ml_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/detail/bar_cari_kode.dart';
 import 'package:zystock/features/detail/broker/panel_net_per_hari.dart';
 import 'package:zystock/features/swing/panel_swing_ringkas.dart';
 import 'package:zystock/features/detail/broker/panel_broker_summary.dart';
@@ -113,7 +111,47 @@ Finder _panel(String judulKapital) => find.ancestor(
       matching: find.byType(ZyPanel),
     );
 
+Finder _kunci(String k) => find.byKey(ValueKey(k));
+
+/// Membuka tab Broker summary panel kanan (DD65).
+Future<void> _bukaBrokerSummary(WidgetTester tester) async {
+  await tester.tap(_kunci('dd-tab-kanan-broker'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  // BS6. Klik mouse sungguhan: kursor diam dulu, tombol ditahan beberapa bingkai,
+  // tangan bergeser sedikit. Halaman yang bisa digulir tidak boleh merebutnya.
+  testWidgets('BS6: klik mouse pada tanda di chart membuka kartu', (t) async {
+    await _bukaDetail(t, ukuran: const Size(1440, 900));
+    final tanda = find
+        .byWidgetPredicate(
+          (w) => switch (w.key) {
+            ValueKey<String>(:final value) => value.startsWith('bs-tanda-'),
+            _ => false,
+          },
+        )
+        .last;
+    final m = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await m.addPointer(location: Offset.zero);
+    for (final geser in [0.0, 6.0]) {
+      final titik = t.getCenter(tanda);
+      await m.moveTo(titik);
+      await t.pump(const Duration(seconds: 1));
+      await m.down(titik);
+      await t.pump(const Duration(milliseconds: 120));
+      if (geser > 0) await m.moveTo(titik + Offset(geser, 0));
+      await t.pump();
+      await m.up();
+      await t.pumpAndSettle();
+      final tutup = find.byKey(const Key('bs-kartu-tutup'));
+      expect(tutup, findsOneWidget, reason: 'geser $geser');
+      await t.tap(tutup);
+      await t.pumpAndSettle();
+    }
+    await m.removePointer();
+  });
+
   _tabBawah();
   _n5();
   group('halaman Detail', () {
@@ -127,22 +165,22 @@ void main() {
         }
       }
 
-      ada(['CHART · BBCA', 'TEKNIKAL · BBCA', 'BROKER SUMMARY']);
+      ada(['Teknikal', 'Broker summary', 'Indikator']);
       // Bawaan: tab Broker.
       ada([
-        'BIG PLAYER VS RITEL',
-        'BROKER · NET PER HARI',
-        'BROKER FLOW · NET KUMULATIF',
+        'Big player vs ritel',
+        'Broker · net per hari',
+        'Broker flow · net kumulatif',
       ]);
-      expect(find.text('BERITA · BBCA'), findsNothing);
+      expect(find.text('Berita · BBCA'), findsNothing);
       await _bukaTab(tester, 'Analisa');
-      ada(['BERITA · BBCA', 'ML · RIWAYAT PREDIKSI · BBCA']);
+      ada(['Berita · BBCA', 'ML · riwayat prediksi · BBCA']);
       expect(find.byType(PanelSwingRingkas), findsOneWidget);
       // Hanya satu isi tab yang dibangun.
       expect(find.byType(PanelBigRitel), findsNothing);
       expect(find.byType(PanelNetPerHari), findsNothing);
       await _bukaTab(tester, 'Fundamental');
-      ada(['FUNDAMENTAL · RINGKAS']);
+      ada(['Fundamental · ringkas']);
       expect(find.byType(PanelMlRiwayat), findsNothing);
     });
 
@@ -156,40 +194,28 @@ void main() {
         expect(tinggi[t], greaterThan(0), reason: t);
       }
       // Tidak ada satu tinggi untuk semua tab, dan Teknikal saham (sembilan
-      // kartu) yang tertinggi.
+      // kartu 272, DD72) tumbuh jauh melewati tinggi terkecil.
       expect(tinggi.values.toSet().length, greaterThan(1));
-      expect(
-        tinggi['Teknikal saham'],
-        greaterThan(tinggi.values.where((h) => h != tinggi['Teknikal saham']).reduce((a, b) => a > b ? a : b)),
-      );
+      expect(tinggi['Teknikal saham'], greaterThan(46 + 3 * (6 + 272)));
       await _bukaTab(tester, 'Analisa');
       final area = _ukuran(tester, find.byType(PanelSwingRingkas)).height;
-      for (final j in ['ML · RIWAYAT PREDIKSI · BBCA', 'BERITA · BBCA']) {
+      for (final j in ['ML · riwayat prediksi · BBCA', 'Berita · BBCA']) {
         expect(_ukuran(tester, _panel(j)).height, area, reason: j);
       }
     });
 
-    testWidgets('tata letak kanvas 1440: baris 1 830, bilah tab 30, area selebar isi',
-        (tester) async {
+    // Ukuran baris 1 terhadap kanvas diperiksa di test/desain/detail_test.dart.
+    testWidgets('tata letak 1440: bilah tab 38, area selebar isi, jarak 6', (
+      tester,
+    ) async {
       // Cukup tinggi supaya halaman tidak bergulir (tanpa ruang bilah).
       await _bukaDetail(tester, ukuran: const Size(1440, 2600));
-      expect(_ukuran(tester, _panel('CHART · BBCA')).height, 830);
-      final teknikal = _ukuran(tester, _panel('TEKNIKAL · BBCA'));
-      expect(teknikal.width, 396);
-      expect(teknikal.height, lessThan(300));
-      final broker = _ukuran(tester, _panel('BROKER SUMMARY'));
-      expect(broker.width, 396);
-      expect(broker.height, 830 - teknikal.height - 6);
-      expect(_ukuran(tester, find.byType(BilahTabDetail)).height, 30);
+      expect(_ukuran(tester, find.byType(BilahTabDetail)).height, 38);
       expect(_ukuran(tester, find.byType(AreaTabDetail)).width, 1428);
-      // Jarak 6: baris 1 ke bilah, bilah ke area.
-      final bawahChart = tester.getRect(_panel('CHART · BBCA')).bottom;
+      final bawahChart = tester.getRect(_kunci('dd-panel-chart')).bottom;
       final bilah = tester.getRect(find.byType(BilahTabDetail));
       expect(bilah.top - bawahChart, 6);
       expect(tester.getRect(find.byType(AreaTabDetail)).top - bilah.bottom, 6);
-      // 1440 - 12 (padding) - 396 - 6 = 1026; watchlist terbuka (256 + 6)
-      // mengambil sebagian: 764 untuk chart.
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
     });
 
     testWidgets('TB1: dua baris; 1280, 1440, 1920, watchlist buka dan tutup', (
@@ -201,13 +227,13 @@ void main() {
         for (final watchlist in [true, false]) {
           final alasan = '$lebar watchlist $watchlist';
           if (!watchlist) {
-            await tester.tap(find.text('< Watchlist'));
+            await tester.tap(_kunci('dd-tombol-panel-saham'));
             await tester.pumpAndSettle();
           }
           final area = tester.getRect(find.byType(AreaTabDetail));
-          final big = tester.getRect(_panel('BIG PLAYER VS RITEL'));
-          final flow = tester.getRect(_panel('BROKER FLOW · NET KUMULATIF'));
-          final net = tester.getRect(_panel('BROKER · NET PER HARI'));
+          final big = tester.getRect(_panel('Big player vs ritel'));
+          final flow = tester.getRect(_panel('Broker flow · net kumulatif'));
+          final net = tester.getRect(_panel('Broker · net per hari'));
           expect(big.width, 500, reason: alasan);
           expect(big.left, area.left, reason: alasan);
           expect(flow.left - big.right, 6, reason: alasan);
@@ -219,7 +245,7 @@ void main() {
           // TB2: tidak ada area gulir di dalam panel net per hari.
           expect(
             find.descendant(
-              of: _panel('BROKER · NET PER HARI'),
+              of: _panel('Broker · net per hari'),
               matching: find.byType(Scrollable),
             ),
             findsNothing,
@@ -227,7 +253,7 @@ void main() {
           );
           expect(tester.takeException(), isNull, reason: alasan);
         }
-        await tester.tap(find.text('> Watchlist'));
+        await tester.tap(_kunci('dd-tombol-panel-saham'));
         await tester.pumpAndSettle();
       }
     });
@@ -236,7 +262,7 @@ void main() {
       tester,
     ) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
-      final flow = _panel('BROKER FLOW · NET KUMULATIF');
+      final flow = _panel('Broker flow · net kumulatif');
       Finder harga() => find.descendant(
         of: flow,
         matching: find.widgetWithText(ZyButton, 'Harga'),
@@ -262,11 +288,10 @@ void main() {
       final t = _ukuran(tester, find.byType(PanelSwingRingkas)).height;
       expect(_ukuran(tester, find.byType(AreaTabDetail)).height, greaterThan(t));
       expect(_ukuran(tester, find.byType(PanelSwingRingkas)), Size(480, t));
-      expect(_ukuran(tester, _panel('ML · RIWAYAT PREDIKSI · BBCA')),
+      expect(_ukuran(tester, _panel('ML · riwayat prediksi · BBCA')),
           Size(420, t));
-      // Kolom fleksibel: 516 dikurangi ruang bilah gulir halaman.
-      expect(_ukuran(tester, _panel('BERITA · BBCA')),
-          Size(516 - ZyScrollBehavior.ruang, t));
+      // Kolom fleksibel.
+      expect(_ukuran(tester, _panel('Berita · BBCA')), Size(516, t));
     });
 
     testWidgets('panel kalibrasi ML: di bawah riwayat prediksi, selebar kolom ML',
@@ -301,32 +326,32 @@ void main() {
         expect(tester.takeException(), isNull, reason: t);
       }
       // TB1: pada 1280 Big player tetap 500 dan Net per hari selebar area.
-      expect(_ukuran(tester, _panel('BIG PLAYER VS RITEL')).width, 500);
+      expect(_ukuran(tester, _panel('Big player vs ritel')).width, 500);
       expect(
-        _ukuran(tester, _panel('BROKER · NET PER HARI')).width,
+        _ukuran(tester, _panel('Broker · net per hari')).width,
         _ukuran(tester, find.byType(AreaTabDetail)).width,
       );
     });
 
     testWidgets('Bollinger tersedia di Detail, tidak di Orbit (Utama sementara)', (tester) async {
       await _bukaDetail(tester);
-      expect(find.text('BB'), findsOneWidget);
-      expect(find.textContaining('BB 20,2'), findsOneWidget);
+      expect(find.text('Bollinger'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^BB [0-9-]')), findsOneWidget);
       await tester.tap(find.text('Orbit'));
       await tester.pumpAndSettle();
-      expect(find.text('BB'), findsNothing);
-      expect(find.textContaining('BB 20,2'), findsNothing);
+      expect(find.text('Bollinger'), findsNothing);
+      expect(find.textContaining(RegExp(r'^BB [0-9-]')), findsNothing);
     });
 
     testWidgets('tombol BB menyalakan dan mematikan pita', (tester) async {
       await _bukaDetail(tester);
-      expect(find.textContaining('BB 20,2'), findsOneWidget);
-      await tester.tap(find.text('BB'));
+      expect(find.textContaining(RegExp(r'^BB [0-9-]')), findsOneWidget);
+      await tester.tap(find.text('Bollinger'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('BB 20,2'), findsNothing);
-      await tester.tap(find.text('BB'));
+      expect(find.textContaining(RegExp(r'^BB [0-9-]')), findsNothing);
+      await tester.tap(find.text('Bollinger'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('BB 20,2'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^BB [0-9-]')), findsOneWidget);
     });
 
     testWidgets('panel Teknikal punya baris sesuai revisi (Stoch RSI dan S/R pivot, tanpa RSI 14)', (tester) async {
@@ -337,7 +362,6 @@ void main() {
       );
       expect(baris, findsNWidgets(10));
       for (final l in [
-        'Sinyal (belum di-backtest)',
         'Tutup vs MA20',
         'MA20 / MA50',
         'Stoch RSI %K / %D',
@@ -345,8 +369,9 @@ void main() {
         'Histogram',
         'Bollinger %B',
         'ATR 14',
-        'Volume vs rata² 20h',
-        'Support/Resist terdekat (pivot)',
+        'Volume vs rata-rata 20 hari',
+        'Support terdekat (pivot)',
+        'Resist terdekat (pivot)',
       ]) {
         expect(
           find.descendant(of: find.byType(PanelTeknikalDetail), matching: find.text(l)),
@@ -356,15 +381,27 @@ void main() {
       }
     });
 
-    testWidgets('baris Sinyal: baris pertama, skor dari angka harian contoh',
+    testWidgets('Sinyal: tag di atas indikator, skor dari angka harian contoh',
         (tester) async {
       await _bukaDetail(tester);
-      final panel = find.byType(PanelTeknikalDetail);
-      final pertama = tester.widgetList<BarisTeknikal>(
-        find.descendant(of: panel, matching: find.byType(BarisTeknikal)),
-      ).first;
-      expect(pertama.label, 'Sinyal (belum di-backtest)');
-      expect(pertama.sel.teks, matches(RegExp(r'^[↗→↘] (NAIK|NETRAL|TURUN) [+−]?\d/\d$')));
+      final tag = find.descendant(
+        of: find.byType(PanelTeknikalDetail),
+        matching: find.textContaining(
+          RegExp(r'^[↗→↘] (NAIK|NETRAL|TURUN) [+−]?\d/\d$'),
+        ),
+      );
+      expect(tag, findsOneWidget);
+      expect(
+        tester.getTopLeft(tag).dy,
+        lessThan(tester.getTopLeft(find.text('Tutup vs MA20')).dy),
+      );
+      // LB8: keterangan Sinyal jadi tanggal penutupan; "belum di-backtest"
+      // pindah ke tooltip.
+      expect(find.textContaining('dari penutupan'), findsWidgets);
+      expect(
+        find.byTooltip('Aturan sinyal belum di-backtest.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Berita: mode sample menampilkan berita contoh (tag JUDUL CONTOH)',
@@ -397,28 +434,23 @@ void main() {
       expect(wadah.read(sahamTerpilihProvider), 'BBCA');
     });
 
-    testWidgets('IHSG terpilih: penjelasan, bukan Detail (indeks hanya di Utama)',
-        (tester) async {
+    testWidgets('IHSG tidak pernah bertahan di Detail: saham terakhir dipakai '
+        '(DD41)', (tester) async {
       await _bukaDetail(tester);
-      // Dipilih sesudah pilihan awal (mis. dari kolom Cari kode): tidak dibatalkan.
-      ProviderScope.containerOf(tester.element(find.byType(LayarDetail)))
-          .read(sahamTerpilihProvider.notifier)
-          .pilih('^JKSE');
+      final wadah = ProviderScope.containerOf(
+        tester.element(find.byType(LayarDetail)),
+      );
+      wadah.read(sahamTerpilihProvider.notifier).pilih('^JKSE');
       await tester.pumpAndSettle();
-      expect(find.text('Detail hanya untuk saham'), findsOneWidget);
-      expect(find.text(pesanDetailHanyaSaham), findsOneWidget);
-      expect(find.byType(BilahTabDetail), findsNothing);
-      expect(find.byType(AreaTabDetail), findsNothing);
-      // Kolom "Cari kode" hanya ada di keadaan ini, supaya bisa keluar dari IHSG.
-      expect(find.byType(BarCariKode), findsOneWidget);
+      expect(wadah.read(sahamTerpilihProvider), 'BBCA');
+      expect(find.byType(BilahTabDetail), findsOneWidget);
     });
   });
 
   group('watchlist Detail (N4)', () {
-    testWidgets('kolom Cari kode dan tab cepat lama dihapus; IHSG tidak ada',
+    testWidgets('watchlist ada di Detail; IHSG tidak ada',
         (tester) async {
       await _bukaDetail(tester);
-      expect(find.byType(BarCariKode), findsNothing);
       expect(find.byType(PanelWatchlistDetail), findsOneWidget);
       expect(
         find.descendant(
@@ -427,29 +459,37 @@ void main() {
       );
     });
 
-    testWidgets('urutan: ber-B dulu, lalu abjad; chip Semua n dan B n',
+    testWidgets('urutan abjad; chip Semua, Watchlist, Broker',
         (tester) async {
       await _bukaDetail(tester);
-      // Contoh: tidak ada B (kolom null) -> abjad murni.
       expect(find.text('Semua 13'), findsOneWidget);
-      expect(find.text('B 0'), findsOneWidget);
+      expect(find.text('Watchlist 0'), findsOneWidget);
+      expect(find.text('Broker 0/10'), findsOneWidget);
       final y = [
         for (final k in ['AALI', 'ADRO', 'BBCA', 'UNVR'])
-          tester.getTopLeft(find.text(k).first).dy,
+          tester
+              .getTopLeft(
+                find
+                    .descendant(
+                      of: find.byType(PanelWatchlistDetail),
+                      matching: find.text(k),
+                    )
+                    .first,
+              )
+              .dy,
       ];
       expect(y, [...y]..sort());
     });
 
-    testWidgets('klik B memberi B dan saham naik ke atas; chip B 1',
+    testWidgets('klik B memberi B; urutan tetap abjad (WL10); chip Broker 1',
         (tester) async {
       await _bukaDetail(tester);
       await tester.tap(_semantik('Beri penanda broker UNVR'));
       await tester.pumpAndSettle();
-      expect(find.text('B 1'), findsOneWidget);
       expect(find.text('Broker 1/10'), findsOneWidget);
       final unvr = tester.getTopLeft(find.text('UNVR').first).dy;
       final aali = tester.getTopLeft(find.text('AALI').first).dy;
-      expect(unvr, lessThan(aali));
+      expect(aali, lessThan(unvr));
     });
 
     testWidgets('B ke-11 ditolak dengan pesan batas 10', (tester) async {
@@ -458,24 +498,22 @@ void main() {
         await tester.tap(_semantik('Beri penanda broker $k'));
         await tester.pumpAndSettle();
       }
-      expect(find.text('B 10'), findsOneWidget);
+      expect(find.text('Broker 10/10'), findsOneWidget);
       await tester.tap(_semantik('Beri penanda broker MMIX'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Batas B 10 sudah tercapai'), findsOneWidget);
-      expect(find.text('B 10'), findsOneWidget);
+      expect(find.text('Broker 10/10'), findsOneWidget);
     });
 
-    testWidgets('satu tombol "< Watchlist"; menutup melebarkan chart',
+    testWidgets('satu tombol panel saham; menutup melebarkan chart (DD66)',
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2600));
-      expect(find.text('< Watchlist'), findsOneWidget);
-      expect(find.text('> Watchlist'), findsNothing);
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026 - 256 - 6);
-      await tester.tap(find.text('< Watchlist'));
+      expect(_kunci('dd-tombol-panel-saham'), findsOneWidget);
+      expect(_ukuran(tester, _kunci('dd-panel-chart')).width, 766);
+      await tester.tap(_kunci('dd-tombol-panel-saham'));
       await tester.pumpAndSettle();
       expect(find.byType(PanelWatchlistDetail), findsNothing);
-      expect(find.text('> Watchlist'), findsOneWidget);
-      expect(_ukuran(tester, _panel('CHART · BBCA')).width, 1026);
+      expect(_ukuran(tester, _kunci('dd-panel-chart')).width, 1052);
     });
 
     testWidgets('watchlist terbuka: ukuran candle tetap, hari terlihat berkurang',
@@ -485,12 +523,12 @@ void main() {
           .widget<Text>(find.byKey(const ValueKey('teks-hari-terlihat')))
           .data!;
       final buka = int.parse(terlihat().split(' ').first);
-      await tester.tap(find.text('< Watchlist'));
+      await tester.tap(_kunci('dd-tombol-panel-saham'));
       await tester.pumpAndSettle();
       final tutup = int.parse(terlihat().split(' ').first);
       expect(tutup, 90);
       expect(buka, lessThan(tutup));
-      expect(buka, closeTo(90 * 764 / 1026, 8));
+      expect(buka, closeTo(90 * 766 / 1052, 8));
     });
 
     testWidgets('kode tanpa data diterima dan langsung dipilih', (tester) async {
@@ -530,8 +568,7 @@ void main() {
 
     testWidgets('memilih keadaan mengubah panel Broker summary', (tester) async {
       await _bukaDetail(tester);
-      await tester.tap(find.text('BBCA').first);
-      await tester.pumpAndSettle();
+      await _bukaBrokerSummary(tester);
       expect(find.textContaining('LENGKAP'), findsOneWidget);
 
       for (final (tombol, tag) in [
@@ -540,6 +577,8 @@ void main() {
         ('Kosong', 'BELUM ADA DATA'),
         ('Bukan WL', 'BUKAN WATCHLIST BROKER'),
       ]) {
+        await tester.ensureVisible(find.text(tombol));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(tombol));
         await tester.pumpAndSettle();
         expect(
@@ -628,7 +667,7 @@ void _tabBawah() {
           .pilih('CUAN');
       await tester.pumpAndSettle();
       expect(_tabAktif(tester), TabDetail.analisa);
-      expect(find.text('BERITA · CUAN'), findsOneWidget);
+      expect(find.text('Berita · CUAN'), findsOneWidget);
     });
 
     testWidgets('panah kiri dan kanan berpindah tab dan berputar',
@@ -649,7 +688,11 @@ void _tabBawah() {
       await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.jenuhBawah);
       await tekan(LogicalKeyboardKey.arrowRight);
+      expect(_tabAktif(tester), TabDetail.buySell); // LB10
+      await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(tester), TabDetail.broker);
+      await tekan(LogicalKeyboardKey.arrowLeft);
+      expect(_tabAktif(tester), TabDetail.buySell); // LB10
       await tekan(LogicalKeyboardKey.arrowLeft);
       expect(_tabAktif(tester), TabDetail.jenuhBawah);
     });
@@ -681,6 +724,7 @@ void _n5() {
     testWidgets('rentang dibagi dua panel; 7D menulis "7D · -", bukan 0',
         (tester) async {
       await _bukaDetail(tester, ukuran: const Size(1440, 2000));
+      await _bukaBrokerSummary(tester);
       expect(find.text('7D · -'), findsNothing);
       final d7 = find.text('7D');
       expect(d7, findsNWidgets(2));

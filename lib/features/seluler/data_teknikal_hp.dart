@@ -29,8 +29,12 @@ enum BagianDetail {
   /// Panel broker.
   broker('Broker'),
 
-  /// Sembilan kategori teknikal.
-  teknikal('Teknikal saham');
+  /// Sembilan kategori teknikal. HJ2: labelnya dipendekkan supaya tiga
+  /// pilihan muat.
+  teknikal('Teknikal'),
+
+  /// HJ2. Kondisi jenuh bawah.
+  jenuh('Jenuh bawah');
 
   const BagianDetail(this.label);
 

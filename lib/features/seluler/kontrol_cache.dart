@@ -17,15 +17,19 @@ import '../detail/broker_flow/data_broker_flow.dart';
 import 'data_flow_hp.dart';
 import 'data_permintaan_hp.dart';
 import '../ihsg/data_pasar.dart' show ringkasanBrokerBProvider;
+import '../ihsg/data_pemindai.dart' show kondisiJenuhProvider;
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import '../swing/data_swing.dart';
+import '../utama/chart/data_chart.dart' show dataChartProvider;
 import '../utama/data_utama.dart';
 import '../utama/ml/data_ml.dart';
+import 'data_chat_hp.dart';
 import '../watchlist/data_universe.dart' show universeMentahProvider;
 import '../teknikal_saham/data_teknikal_saham.dart'
     show memoTeknikalSahamProvider;
 import 'data_detail.dart';
 import 'data_teknikal_hp.dart';
+import 'panel_rekap_ihsg.dart';
 import 'data_tab_ihsg.dart';
 
 /// Yang perlu diketahui UI tentang cache.
@@ -75,8 +79,12 @@ void bacaUlangKunci(WidgetRef ref, String kunci) {
       // panjang barnya, mengambil dari simpanan yang sama.
       final kode = bagian[1];
       ref.invalidate(barUtamaProvider(kode));
-      if (kode == kodeIhsgYahoo) ref.invalidate(barIhsgProvider);
+      if (kode == kodeIhsgYahoo) {
+        ref.invalidate(barIhsgProvider);
+        ref.invalidate(barRekapIhsgProvider);
+      }
       ref.invalidate(dataDetailProvider(kode));
+      ref.invalidate(dataChartProvider(kode));
       for (final s in daftarPasarGlobal) {
         if (s.simbol == kode) ref.invalidate(barisGlobalProvider(s));
       }
@@ -111,10 +119,13 @@ void akhiriSesiData(ProviderContainer wadah) {
     wadah.invalidate(swingDasarProvider);
     wadah.invalidate(swingStatusDasarProvider);
     wadah.invalidate(dataDetailProvider);
+    wadah.invalidate(dataChartProvider);
+    wadah.invalidate(kondisiJenuhProvider);
     wadah.invalidate(memoTeknikalSahamProvider);
     wadah.invalidate(hasilTeknikalHpProvider);
     _buangDataBrokerDanMl(wadah);
     _buangDataTabIhsg(wadah);
+    wadah.invalidate(chatHpHpProvider);
   } on StateError {
     // Seluruh app sedang dibongkar; tidak ada yang perlu dibersihkan.
   }
@@ -137,6 +148,7 @@ void _buangDataBrokerDanMl(ProviderContainer wadah) {
 /// Data tab IHSG yang tidak lewat cache berkas.
 void _buangDataTabIhsg(ProviderContainer wadah) {
   wadah.invalidate(barIhsgProvider);
+  wadah.invalidate(barRekapIhsgProvider);
   wadah.invalidate(barisGlobalProvider);
   wadah.invalidate(kategoriBrokerProvider);
   wadah.invalidate(ringkasanBrokerBProvider);
@@ -163,6 +175,9 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(swingStatusDasarProvider);
   wadah.invalidate(permintaanAnalisaProvider);
   wadah.invalidate(dataDetailProvider);
+  // Jenuh bawah memakai 1.300 bar dan hitungan server.
+  wadah.invalidate(dataChartProvider);
+  wadah.invalidate(kondisiJenuhProvider);
   _buangDataBrokerDanMl(wadah);
   _buangDataTabIhsg(wadah);
   // Tunggu data IHSG supaya indikator tarik tidak hilang terlalu cepat.

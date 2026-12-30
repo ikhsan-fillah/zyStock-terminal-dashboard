@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/core/chat/konstanta_chat.dart';
 import 'package:zystock/core/chat/letak_chat.dart';
 import 'package:zystock/core/chat/model_chat.dart';
@@ -22,7 +23,7 @@ void main() {
     final kotak = tester.getRect(wadahChat);
     expect(kotak.size, const Size(56, 56));
     expect(kotak.right, 1440 - 16);
-    expect(kotak.bottom, 900 - 26 - 16);
+    expect(kotak.bottom, 900 - BarStatus.tinggi - 16);
     expect(isianChat, findsNothing);
   });
 
@@ -36,7 +37,7 @@ void main() {
     final tengah = tester.getRect(wadahChat);
     expect(tengah.width, inExclusiveRange(56, 380));
     expect(tengah.right, 1440 - 16);
-    expect(tengah.bottom, 900 - 26 - 16);
+    expect(tengah.bottom, 900 - BarStatus.tinggi - 16);
     // Isinya sudah disusun pada ukuran akhir, hanya dipotong.
     expect(tester.getSize(find.byKey(const Key('isi-chat'))).width, 376);
     await tester.pumpAndSettle();
@@ -459,7 +460,7 @@ void main() {
     expect(k.left, greaterThanOrEqualTo(16));
     expect(k.top, greaterThanOrEqualTo(16));
     expect(k.right, lessThanOrEqualTo(520 - 16));
-    expect(k.bottom, lessThanOrEqualTo(480 - 26 - 16));
+    expect(k.bottom, lessThanOrEqualTo(480 - BarStatus.tinggi - 16));
     expect(tester.takeException(), isNull);
   });
 
@@ -511,7 +512,7 @@ void main() {
     expect(isianChat, findsNothing, reason: 'geser bukan klik');
     final k = tester.getRect(wadahChat);
     expect(k.left, 16);
-    expect(k.bottom, 900 - 26 - 16 - 200);
+    expect(k.bottom, 900 - BarStatus.tinggi - 16 - 200);
     expect(r.tersimpan.single, const LetakChat(kiri: true, naik: 200));
     await r.buka(tester);
     expect(tester.getRect(wadahChat).left, 16);

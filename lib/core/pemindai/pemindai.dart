@@ -22,6 +22,7 @@ class BarisPemindai {
     this.stochK,
     this.volumeRasio,
     this.adaB = false,
+    this.adaWatchlist = false,
     this.kategori,
     this.sinyal,
     this.alasanServer,
@@ -56,6 +57,9 @@ class BarisPemindai {
   /// Ber-B (ikut koleksi broker).
   final bool adaB;
 
+  /// WL13. Masuk Watchlist (saham pilihan sendiri).
+  final bool adaWatchlist;
+
   /// Sinyal arah dari server (K3); null = belum ada (ditulis "-").
   final SinyalSaham? sinyal;
 
@@ -87,6 +91,25 @@ class BarisPemindai {
   /// Apakah masuk Perhatian.
   bool get perhatian => alasan.isNotEmpty;
 
+  /// LS1. Salinan dengan harga dan Ubah lain. Alasan Perhatian dibekukan dari
+  /// angka penutupan, jadi label tidak ikut berubah.
+  BarisPemindai denganHarga(double? harga, double? ubah) => BarisPemindai(
+    kode: kode,
+    tanggal: tanggal,
+    tutup: harga,
+    ubahPct: ubah,
+    vsMa20Pct: vsMa20Pct,
+    vsMa50Pct: vsMa50Pct,
+    stochK: stochK,
+    volumeRasio: volumeRasio,
+    adaB: adaB,
+    adaWatchlist: adaWatchlist,
+    kategori: kategori,
+    sinyal: sinyal,
+    alasanServer: alasan,
+    jenuh: jenuh,
+  );
+
   /// Kondisi jenuh bawah dari server, hanya bila tanggalnya sama dengan
   /// [tanggal] dan terhitung (JB17). Null = belum dihitung, ditulis "-";
   /// ada tetapi tanpa kondisi = tidak ada kondisi.
@@ -98,14 +121,23 @@ enum FilterPemindai {
   /// Semua saham.
   semua('Semua'),
 
-  /// Ber-B.
-  b('B'),
+  /// WL13. Saham pilihan sendiri, tepat sesudah Semua.
+  watchlist('Watchlist'),
+
+  /// Ber-B (daftar Broker).
+  b('Broker'),
 
   /// JB18. Dalam kondisi jenuh bawah (Pantau, Berbalik, atau Batal).
   jenuh('Jenuh bawah'),
 
   /// Masuk Perhatian.
   perhatian('Perhatian'),
+
+  /// DD43. Sinyal terhitung berlabel NAIK.
+  sinyalNaik('Naik'),
+
+  /// DD43. Sinyal terhitung berlabel TURUN.
+  sinyalTurun('Turun'),
 
   /// BIG akumulasi konsisten.
   bigAkum('Big akum.'),
@@ -130,9 +162,12 @@ enum FilterPemindai {
         b.alasan.any((x) => x.jenis == j && x.arah == a);
     return switch (this) {
       FilterPemindai.semua => true,
+      FilterPemindai.watchlist => b.adaWatchlist,
       FilterPemindai.b => b.adaB,
       FilterPemindai.jenuh => b.jenuh?.kondisi != null,
       FilterPemindai.perhatian => b.perhatian,
+      FilterPemindai.sinyalNaik => _sinyal(b, LabelSinyal.naik),
+      FilterPemindai.sinyalTurun => _sinyal(b, LabelSinyal.turun),
       FilterPemindai.bigAkum => ada(JenisAlasan.big, ArahKategori.akumulasi),
       FilterPemindai.bigDist => ada(JenisAlasan.big, ArahKategori.distribusi),
       FilterPemindai.ritelAkum => ada(
@@ -146,6 +181,9 @@ enum FilterPemindai {
     };
   }
 }
+
+bool _sinyal(BarisPemindai b, LabelSinyal label) =>
+    (b.sinyal?.terhitung ?? false) && b.sinyal!.label == label;
 
 /// Kolom yang bisa diurutkan.
 enum KolomPemindai {

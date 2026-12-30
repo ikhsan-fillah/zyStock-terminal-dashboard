@@ -172,38 +172,53 @@ Future<void> _tekanSalin(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Panel tengah Analisa (DD77: kepalanya kode dan tanggal analisa).
+Finder _judulAnalisa() => find.byType(PanelAnalisa);
+
 void main() {
+  testWidgets('DD14: judul panel Analisa swing 35', (tester) async {
+    await _pasang(tester);
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel, isNotEmpty);
+    for (final p in panel) {
+      // DD77: panel tengah 47.
+      expect(
+        p.tinggiJudul,
+        p.judul.startsWith('Analisa ·') ? 47 : 35,
+        reason: p.judul,
+      );
+    }
+  });
+
   group('Analisa swing (mode sample, BBCA)', () {
-    testWidgets('tiga kolom: daftar 300 | tengah fleksibel | kanan 360', (
+    testWidgets('DD74: tiga kolom 280 | tengah fleksibel | 340', (
       tester,
     ) async {
       await _pasang(tester);
       Size ukuran(String judul) => tester.getSize(
         find.ancestor(of: find.text(judul), matching: find.byType(ZyPanel)),
       );
-      expect(ukuran('SAHAM').width, 300);
-      expect(ukuran('HASIL ANALISA SELESAI').width, 360);
-      expect(ukuran('RIWAYAT').width, 360);
-      // 1440 - 12 (padding) - 300 - 360 - 12 (jarak) = 756
-      expect(ukuran('ANALISA').width, 756);
+      expect(ukuran('Pilih saham').width, 280);
+      expect(ukuran('Hasil analisa selesai').width, 340);
+      expect(ukuran('Riwayat').width, 340);
+      // 1440 - 12 (padding) - 280 - 340 - 12 (jarak) = 796
+      expect(tester.getSize(_judulAnalisa()).width, 796);
     });
 
     testWidgets('judul panel dan pemeriksaan data berisi data nyata', (
       tester,
     ) async {
       await _pasang(tester);
-      expect(find.text('SAHAM'), findsOneWidget);
-      // Satu panel "ANALISA" (tidak ada lagi "Minta analisa" dan "Hasil
-      // analisa" terpisah); "Analisa naik tinggi" kini tombol di header
-      // (menggantikan "Salin permintaan").
-      expect(find.text('ANALISA'), findsOneWidget);
+      expect(find.text('Pilih saham'), findsOneWidget);
+      // Satu panel analisa; "Analisa naik tinggi" ada di kolom kiri (DD76).
+      expect(_judulAnalisa(), findsOneWidget);
       expect(find.text('MINTA ANALISA'), findsNothing);
       expect(find.text('HASIL ANALISA'), findsNothing);
       expect(_naikTinggi(), findsOneWidget);
       expect(find.text('BBCA'), findsWidgets);
-      expect(find.text('HASIL ANALISA SELESAI'), findsOneWidget);
-      expect(find.text('RIWAYAT'), findsOneWidget);
-      expect(find.text('PEMERIKSAAN DATA'), findsOneWidget);
+      expect(find.text('Hasil analisa selesai'), findsOneWidget);
+      expect(find.text('Riwayat'), findsOneWidget);
+      expect(find.text('Data yang dipakai'), findsOneWidget);
       for (final b in [
         'Harga harian (Yahoo)',
         'Skor ML model aktif',
@@ -255,7 +270,7 @@ void main() {
       tester,
     ) async {
       await _pasang(tester);
-      expect(find.text('Keputusan Claude'), findsOneWidget);
+      expect(find.text('Arah'), findsOneWidget);
       expect(find.textContaining('/5'), findsOneWidget);
       for (final k in [
         'Zona entry bawah',
@@ -266,12 +281,16 @@ void main() {
       ]) {
         expect(_kolom(k), findsOneWidget, reason: k);
       }
-      expect(find.text('R : R (TP1 / TP2)'), findsOneWidget);
-      expect(find.text('DASAR ARGUMEN'), findsOneWidget);
-      for (final t in ['TEKNIKAL', 'ML', 'BROKER · KONTEKS']) {
-        expect(find.text(t), findsOneWidget, reason: t);
+      expect(find.text('R : R ke TP 1 / TP 2'), findsOneWidget);
+      expect(find.text('Kenapa Claude memilih rencana ini'), findsOneWidget);
+      for (final t in ['Teknikal', 'ML', 'Broker']) {
+        expect(
+          find.descendant(of: _judulAnalisa(), matching: find.text(t)),
+          findsOneWidget,
+          reason: t,
+        );
       }
-      expect(find.text('BATAL BILA'), findsOneWidget);
+      expect(find.text('Batal bila'), findsOneWidget);
       expect(
         find.textContaining('Skenario, bukan saran investasi.'),
         findsOneWidget,
@@ -365,7 +384,7 @@ void main() {
         find.textContaining('Belum pernah ada analisa swing untuk BBRI'),
         findsNothing,
       );
-      expect(find.text('Keputusan Claude'), findsOneWidget);
+      expect(find.text('Arah'), findsOneWidget);
     });
   });
 
@@ -446,7 +465,7 @@ void main() {
         await tester.tap(find.text('CUAN').first);
         await tester.pumpAndSettle();
         expect(find.text('CUAN'), findsWidgets);
-        expect(find.text('ANALISA'), findsOneWidget);
+        expect(_judulAnalisa(), findsOneWidget);
         expect(find.textContaining('DISESUAIKAN'), findsNothing);
         await tester.tap(find.text('BBCA').first);
         await tester.pumpAndSettle();
@@ -485,12 +504,7 @@ void main() {
         findsOneWidget,
       );
       // Legenda memuat simbol dan teks, bukan hanya warna.
-      for (final k in [
-        'TP1 tercapai',
-        'TP2 tercapai',
-        'Sideways',
-        'Cut loss',
-      ]) {
+      for (final k in ['TP 1', 'TP 2', 'Sideways', 'Kena stop loss']) {
         expect(find.text(k), findsOneWidget, reason: k);
       }
       expect(find.text('50%'), findsOneWidget);
@@ -531,33 +545,26 @@ void main() {
       expect(find.text('0'), findsNothing);
     });
 
-    testWidgets('riwayat memuat Tanggal, Kode, Arah, Status dari data contoh', (
+    testWidgets('riwayat memuat tanggal, kode, arah, status dari data contoh', (
       tester,
     ) async {
       await _pasang(tester);
-      for (final h in ['TANGGAL', 'ARAH']) {
-        expect(find.text(h), findsOneWidget, reason: h);
-      }
+      final riwayat = find.byType(PanelRiwayatSwing);
+      Finder dalam(Finder f) => find.descendant(of: riwayat, matching: f);
+      expect(dalam(find.textContaining(RegExp(r'^\d+ analisa$'))), findsOneWidget);
       expect(
-        find.text('STATUS'),
-        findsNWidgets(2),
-        reason: 'daftar dan riwayat',
-      );
-      expect(find.text('BIAS'), findsNothing);
-      expect(find.text('HASIL'), findsNothing);
-      expect(
-        find.text('KODE'),
-        findsNWidgets(2),
-        reason: 'daftar saham dan riwayat',
-      );
-      expect(find.textContaining(RegExp(r'analisa . gulir$')), findsOneWidget);
-      expect(
-        find.textContaining(RegExp(r'^(▲ up trend|◆ sideways|▼ down trend)$')),
+        dalam(
+          find.textContaining(RegExp(r'^(▲ up trend|◆ sideways|▼ down trend)$')),
+        ),
         findsWidgets,
       );
-      // Kolom STATUS memuat tag status sentuhan, bukan hasil analisa.
-      expect(find.text('TERLEWAT'), findsWidgets);
+      // Status memuat tag status sentuhan, bukan hasil analisa.
+      expect(dalam(find.text('TERLEWAT')), findsWidgets);
       expect(find.textContaining(RegExp(r'^(berjalan|[✓✗] )')), findsNothing);
+      expect(
+        dalam(find.text('Skenario untuk belajar, bukan saran investasi.')),
+        findsOneWidget,
+      );
     });
   });
 
@@ -565,7 +572,7 @@ void main() {
     testWidgets('kolom cari menyaring daftar', (tester) async {
       await _pasang(tester);
       final daftar = find.ancestor(
-        of: find.text('SAHAM'),
+        of: find.text('Pilih saham'),
         matching: find.byType(ZyPanel),
       );
       Finder kode(String k) =>
@@ -649,7 +656,7 @@ void main() {
   });
 
   group('mode live jujur', () {
-    testWidgets('semua "belum ada": donat "-", tanpa riwayat, tanpa simulasi', (
+    testWidgets('semua "belum ada": susunan 07c, tanpa simulasi', (
       tester,
     ) async {
       await _pasang(tester, live: true);
@@ -658,7 +665,11 @@ void main() {
         find.textContaining('Belum pernah ada analisa swing untuk BBCA'),
         findsOneWidget,
       );
-      expect(find.text('Belum ada riwayat'), findsOneWidget);
+      // DD80: susunan 07c. Data diperiksa di tengah, kolom kanan berisi
+      // permintaan dan langkahnya.
+      expect(find.text('Pemeriksaan data'), findsOneWidget);
+      expect(find.text('Yang terjadi saat tombol ditekan'), findsOneWidget);
+      expect(find.text('Permintaan hari ini'), findsOneWidget);
       expect(find.textContaining('Simulasikan hasil masuk'), findsNothing);
       // Hanya tombol di kartu; panel analisa tidak punya judul keputusan.
       expect(
@@ -668,7 +679,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.text('BELUM'), findsWidgets);
+      expect(find.textContaining('Belum dianalisa ('), findsOneWidget);
       // Tombol salin tetap hidup: permintaan bisa dibawa ke Claude Code.
       final disalin = _clipboardTiruan(tester);
       await _tekanSalin(tester);
@@ -677,7 +688,7 @@ void main() {
   });
 
   group('panel ringkas di Utama', () {
-    testWidgets('sample BBCA: bias, tanggal, level, R:R, donat, tombol, Buka', (
+    testWidgets('sample BBCA: arah, tanggal, level, R:R, donat, tombol, Buka', (
       tester,
     ) async {
       final disalin = _clipboardTiruan(tester);
@@ -689,10 +700,10 @@ void main() {
           child: PanelSwingRingkas(),
         ),
       );
-      expect(find.text('ANALISA SWING · CLAUDE'), findsOneWidget);
-      expect(find.text('BBCA'), findsOneWidget);
+      expect(find.text('Analisa swing'), findsOneWidget);
       expect(find.text('MANUAL'), findsOneWidget);
-      expect(find.text('Buka'), findsOneWidget);
+      expect(find.text('Buka Analisa swing'), findsOneWidget);
+      expect(find.text('Analisa dengan Claude'), findsOneWidget);
       for (final k in [
         'Zona entry',
         'Stop loss',
@@ -702,10 +713,16 @@ void main() {
       ]) {
         expect(find.text(k), findsOneWidget, reason: k);
       }
-      expect(find.textContaining('Analisa per '), findsOneWidget);
+      expect(find.text('Keyakinan'), findsOneWidget);
+      // Kalimat permintaan dibuka bila diminta.
+      expect(find.text(_kalimatBbca), findsNothing);
+      await tester.tap(find.text('Lihat kalimat permintaan'));
+      await tester.pumpAndSettle();
       expect(find.text(_kalimatBbca), findsOneWidget);
 
-      await tester.tap(find.text('Salin permintaan analisa swing'));
+      await tester.ensureVisible(find.text('Salin permintaan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salin permintaan'));
       await tester.pumpAndSettle();
       expect(disalin(), _kalimatBbca);
       expect(find.textContaining('MENUNGGU · MANUAL'), findsOneWidget);
@@ -738,7 +755,8 @@ void main() {
         ),
       );
       expect(find.text('Analisa swing hanya untuk saham'), findsOneWidget);
-      expect(find.text('Salin permintaan analisa swing'), findsNothing);
+      expect(find.text('Salin permintaan'), findsNothing);
+      expect(find.text('Analisa dengan Claude'), findsNothing);
     });
   });
 

@@ -90,6 +90,10 @@ class _Watchlist implements WatchlistRepository {
 
   @override
   dynamic noSuchMethod(Invocation i) => throw StateError('HP hanya membaca');
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) =>
+      throw UnimplementedError();
 }
 
 class _Harga implements HargaRepository {
@@ -234,7 +238,10 @@ void main() {
     expect(r.notifikasi.terkirim, hasLength(1));
     expect(r.tersimpan.single.tanggal, _jumat);
     // Isi cache watchlist dan analisa (R9).
-    expect(r.cache.baca('u1', 'swing|${SwingRepository.batasAnalisa}'), isNotNull);
+    expect(
+      r.cache.baca('u1', 'swing|${SwingRepository.batasAnalisa}'),
+      isNotNull,
+    );
     expect(r.cache.baca('u1', 'swing_status'), isNotNull);
     expect(r.cache.baca('u1', 'watchlist|aktif'), isNotNull);
     expect(r.pengaturan.pemeriksaanTerakhir, isNotNull);
@@ -290,6 +297,48 @@ void main() {
       'Data Jum, 4 Des belum lengkap: harga',
     );
   });
+
+  test('jam ringkasan pilihan dipakai pemeriksa latar (JR1, JR2)', () async {
+    final r = await _rig();
+    await r.pengaturan.aturJamRingkasan(22 * 60 + 30);
+    expect(await r.jalankan(_wib(22, 0)), HasilPeriksa.bukanWaktunya);
+    r.ringkasan.brokerAda = false;
+    expect(await r.jalankan(_wib(22, 59)), HasilPeriksa.menungguData);
+    expect(await r.jalankan(_wib(23, 0)), HasilPeriksa.terkirim);
+  });
+
+  for (final (ambang, status, dekat) in [
+    (2.0, StatusSentuh.menungguEntry, false),
+    (4.0, StatusSentuh.menungguEntry, true),
+    // Sudah entry dan tidak ditandai server: harganya tetap harus diambil.
+    (3.0, StatusSentuh.entryTersentuh, true),
+  ]) {
+    test('ambang $ambang pada ${status.name} (JR8)', () async {
+      final r = await _rig();
+      await r.pengaturan.aturAmbangMendekati(ambang);
+      r.swing
+        ..status = status
+        ..analisa = [
+          SwingAnalisa(
+            id: '1',
+            ticker: 'MMIX',
+            tanggal: DateTime.utc(2026, 11, 23),
+            zonaBawah: 100,
+            zonaAtas: 107,
+            sl: 108,
+            tp1: 120,
+            tp2: 130,
+          ),
+        ];
+      await r.jalankan(_wib(22, 0));
+      final ringkasan = r.tersimpan.single;
+      expect(
+        ringkasan.bagian[BagianRingkasan.mendekati]?.map((b) => b.kode) ?? [],
+        dekat ? ['MMIX'] : isEmpty,
+      );
+      expect(ringkasan.ambang, ambang);
+    });
+  }
 
   test('broker belum masuk juga ditunggu', () async {
     final r = await _rig();

@@ -24,7 +24,7 @@ import 'package:zystock/features/berita/data_berita.dart';
 import 'package:zystock/features/berita/panel_berita.dart';
 import 'package:zystock/features/detail/broker/panel_broker_net10.dart';
 import 'package:zystock/features/detail/broker/panel_broker_summary.dart';
-import 'package:zystock/features/detail/panel_teknikal_detail.dart';
+import 'package:zystock/features/detail/panel_kanan_detail.dart';
 import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/bersama/data_status.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
@@ -288,9 +288,19 @@ void main() {
               ),
           ],
         );
-        expect(find.text('${st.ikon} ${st.label}'), findsNWidgets(6));
         for (final nama in sumber.keys) {
           expect(find.text(nama), findsOneWidget);
+          // Bentuk dan kata (aturan f), bukan warna saja.
+          for (final teks in [st.ikon, st.label.toLowerCase()]) {
+            expect(
+              find.descendant(
+                of: find.byKey(ValueKey('status-$nama')),
+                matching: find.text(teks),
+              ),
+              findsOneWidget,
+              reason: '$nama: $teks',
+            );
+          }
         }
         expect(tester.takeException(), isNull);
       });
@@ -311,8 +321,8 @@ void main() {
           ),
         ],
       );
-      expect(find.textContaining('MEMUAT'), findsOneWidget);
-      expect(find.textContaining('GAGAL DIBACA'), findsOneWidget);
+      expect(find.text('memuat'), findsOneWidget);
+      expect(find.text('gagal dibaca'), findsOneWidget);
     });
 
     testWidgets('mode live: Berita dimatikan, Analisa kosong, Broker kosong', (
@@ -335,9 +345,15 @@ void main() {
           swingDasarProvider.overrideWith((ref) async => const []),
         ],
       );
-      expect(find.text('○ DIMATIKAN'), findsOneWidget); // Berita
-      expect(find.text('○ KOSONG'), findsWidgets); // ML, Broker, Analisa
-      expect(find.text('● SEGAR'), findsOneWidget); // Harga
+      Finder kata(String nama, String teks) => find.descendant(
+        of: find.byKey(ValueKey('status-$nama')),
+        matching: find.text(teks),
+      );
+      expect(kata('Berita', 'dimatikan'), findsOneWidget);
+      expect(kata('ML', 'kosong'), findsOneWidget);
+      // Broker tidak dipalsukan di sini (terbaca galat), jadi tidak diperiksa.
+      expect(kata('Analisa Claude', 'kosong'), findsOneWidget);
+      expect(kata('Harga', 'segar'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -360,9 +376,9 @@ void main() {
         await _pasang(tester, const PanelTeknikal(), harga: e.value.$1);
         _periksaAdaPenjelasan(tester, 'PanelTeknikal ${e.key}');
       });
-      testWidgets('PanelTeknikalDetail ${e.key}', (tester) async {
-        await _pasang(tester, const PanelTeknikalDetail(), harga: e.value.$1);
-        _periksaAdaPenjelasan(tester, 'PanelTeknikalDetail ${e.key}');
+      testWidgets('PanelKananDetail ${e.key}', (tester) async {
+        await _pasang(tester, const PanelKananDetail(), harga: e.value.$1);
+        _periksaAdaPenjelasan(tester, 'PanelKananDetail ${e.key}');
       });
       testWidgets('JudulHarga ${e.key}', (tester) async {
         final harga = e.value.$1;

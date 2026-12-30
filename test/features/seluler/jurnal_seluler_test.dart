@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:zystock/bersama/data_status.dart' show waktuSekarangProvider;
+import 'package:zystock/core/seluler/donat_jurnal.dart';
 import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/core/swing/istilah_swing.dart';
 import 'package:zystock/core/swing/jurnal/baris_jurnal.dart';
@@ -16,6 +17,7 @@ import 'package:zystock/core/swing/status_sentuh.dart';
 import 'package:zystock/data/seluler/pengaturan_seluler.dart';
 import 'package:zystock/data/seluler/providers_seluler.dart';
 import 'package:zystock/features/seluler/data_jurnal_hp.dart';
+import 'package:zystock/features/seluler/donat_jurnal_hp.dart';
 import 'package:zystock/features/seluler/grafik_jurnal_hp.dart';
 import 'package:zystock/features/seluler/kelompok_jurnal_hp.dart';
 import 'package:zystock/features/seluler/layar_jurnal_hp.dart';
@@ -107,6 +109,19 @@ Finder _di(Type jenis, Finder f) =>
     find.descendant(of: find.byType(jenis), matching: f);
 
 void main() {
+  testWidgets('donat: sesudah win rate, sebelum kurva (DN1)', (tester) async {
+    await _buka(tester);
+    final r = RingkasanJurnal.dari(
+      _wadah(tester).read(jurnalProvider).value!.baris,
+    );
+    final selesai = irisanDonat(r).fold(0, (a, s) => a + s.jumlah);
+    expect(selesai, greaterThan(0));
+    expect(find.text('Hasil $selesai analisa'), findsOneWidget);
+    final y = tester.getTopLeft(find.byType(DonatJurnalHp)).dy;
+    expect(y, greaterThan(tester.getTopLeft(find.byType(PetakWinRate)).dy));
+    expect(y, lessThan(tester.getTopLeft(find.byType(KurvaEkuitasHp)).dy));
+  });
+
   testWidgets('angka HP sama dengan desktop untuk data contoh yang sama', (
     tester,
   ) async {
@@ -206,7 +221,8 @@ void main() {
       ],
     );
     expect(_di(PetakWinRate, find.text('-')), findsOneWidget);
-    expect(find.textContaining('0%'), findsNothing);
+    // "0%" yang berdiri sendiri; "100%" porsi donat bukan win rate.
+    expect(find.textContaining(RegExp(r'(?<![\d,])0%')), findsNothing);
     expect(find.textContaining('0,0%'), findsNothing);
     expect(find.textContaining('win rate belum bisa dihitung'), findsOneWidget);
     expect(_di(KurvaEkuitasHp, find.text('-')), findsOneWidget);
@@ -429,8 +445,9 @@ void main() {
   // banner sendiri.
   final keadaan = <String, (Override Function(), Finder Function())>{
     'basi': (
-      () =>
-          _isi(AsyncData(_data([_baris(StatusSentuh.slTersentuh)], basi: true))),
+      () => _isi(
+        AsyncData(_data([_baris(StatusSentuh.slTersentuh)], basi: true)),
+      ),
       () => find.textContaining('Evaluasi terakhir 10 Nov'),
     ),
     'sebagian': (

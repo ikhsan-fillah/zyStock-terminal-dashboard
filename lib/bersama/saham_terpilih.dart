@@ -8,8 +8,18 @@ class SahamTerpilihNotifier extends Notifier<String> {
   @override
   String build() => kodeIhsgYahoo;
 
+  String? _terakhir;
+
+  /// DD41. Saham (bukan indeks) terakhir yang dipilih selama app berjalan;
+  /// null bila belum ada.
+  String? get sahamTerakhir => _terakhir;
+
   /// Mengganti saham terpilih. [kode] diasumsikan sudah divalidasi.
-  void pilih(String kode) => state = kode;
+  void pilih(String kode) {
+    if (!isIndeks(state)) _terakhir = state;
+    if (!isIndeks(kode)) _terakhir = kode;
+    state = kode;
+  }
 }
 
 /// Kode saham terpilih.

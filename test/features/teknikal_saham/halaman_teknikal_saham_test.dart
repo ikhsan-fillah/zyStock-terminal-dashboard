@@ -9,7 +9,7 @@ import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/teknikal_saham/data_teknikal_saham.dart';
 import 'package:zystock/features/teknikal_saham/domain/model_hasil.dart';
 import 'package:zystock/features/teknikal_saham/tampilan/halaman_teknikal_saham.dart';
-import 'package:zystock/features/teknikal_saham/tampilan/kartu_kategori.dart';
+import 'package:zystock/features/teknikal_saham/tampilan/kartu_ringkas_teknikal.dart';
 import 'package:zystock/features/teknikal_saham/teks/teks_teknikal.dart';
 import 'package:zystock/features/utama/chart/data_chart.dart';
 
@@ -88,15 +88,12 @@ void main() {
       tester,
     ) async {
       await buka(tester, bar: jalan(205));
-      expect(find.text('TEKNIKAL SAHAM · BBCA'), findsOneWidget);
+      expect(find.bySemanticsLabel('Teknikal saham BBCA'), findsOneWidget);
       expect(find.textContaining('SEGAR'), findsOneWidget);
       expect(find.text('Data per 24 Jul'), findsOneWidget);
-      expect(find.text('RANGKUMAN'), findsOneWidget);
-      expect(find.text(kalimatTanpaBobot), findsOneWidget);
-      expect(find.text('KONDISI YANG AKTIF SEKARANG'), findsOneWidget);
-      expect(find.byType(KartuKategori), findsNWidgets(9));
+      expect(find.byType(KartuRingkasTeknikal), findsNWidgets(9));
       for (final k in KategoriTeknikal.values) {
-        expect(find.text(judulKategori(k).toUpperCase()), findsWidgets);
+        expect(find.text(judulKategori(k)), findsWidgets);
       }
       expect(
         find.textContaining(peringatanEdukatif, findRichText: true),
@@ -104,6 +101,15 @@ void main() {
       );
       // Tanpa tanggal hitung dan tanpa redup bila segar.
       expect(find.byKey(const ValueKey('tanggal-hitung')), findsNothing);
+      // Daftar kondisi aktif dibuka lewat tombol.
+      await tester.tap(find.text('Rincian kondisi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rangkuman'), findsOneWidget);
+      expect(find.text(kalimatTanpaBobot), findsOneWidget);
+      expect(find.text('KONDISI YANG AKTIF SEKARANG'), findsOneWidget);
+      await tester.tap(find.text('Tutup'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rangkuman'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -113,7 +119,7 @@ void main() {
       final r = h.ringkasan;
       expect(r.total, 9);
       for (final t in teksChipRingkasan(r)) {
-        expect(find.textContaining(t), findsOneWidget);
+        expect(find.bySemanticsLabel(t), findsOneWidget);
       }
       // Satu baris aktif per kategori Cocok.
       for (final cocok in h.aktif) {
@@ -163,7 +169,7 @@ void main() {
     ) async {
       final c = await buka(tester, bar: jalan(205), dimatikan: true);
       expect(find.textContaining('DIMATIKAN'), findsWidgets);
-      expect(find.byType(KartuKategori), findsNothing);
+      expect(find.byType(KartuRingkasTeknikal), findsNothing);
       expect(c.read(memoTeknikalSahamProvider).jumlah, 0);
     });
   });
@@ -212,10 +218,11 @@ void main() {
   });
 
   group('kolom dan ukuran', () {
-    test('breakpoint 1100 dan 800', () {
+    test('breakpoint 1260 dan 800', () {
       expect(kolomUntuk(1428), 3);
-      expect(kolomUntuk(1100), 3);
-      expect(kolomUntuk(1099), 2);
+      // DD72: tiga kolom sampai jendela 1280 (isi 1260).
+      expect(kolomUntuk(1260), 3);
+      expect(kolomUntuk(1259), 2);
       expect(kolomUntuk(800), 2);
       expect(kolomUntuk(799), 1);
     });
@@ -223,8 +230,8 @@ void main() {
     testWidgets('1440: tiga kolom, tanpa overflow', (tester) async {
       await buka(tester, bar: jalan(205));
       final kiri = [
-        for (final e in tester.widgetList(find.byType(KartuKategori)).indexed)
-          tester.getTopLeft(find.byType(KartuKategori).at(e.$1)),
+        for (final e in tester.widgetList(find.byType(KartuRingkasTeknikal)).indexed)
+          tester.getTopLeft(find.byType(KartuRingkasTeknikal).at(e.$1)),
       ];
       expect(kiri[0].dy, kiri[1].dy);
       expect(kiri[1].dy, kiri[2].dy);
@@ -235,7 +242,7 @@ void main() {
     for (final lebar in [1100.0, 900.0, 700.0]) {
       testWidgets('lebar ${lebar.toInt()}: tanpa overflow', (tester) async {
         await buka(tester, bar: jalan(205), lebar: lebar);
-        expect(find.byType(KartuKategori), findsNWidgets(9));
+        expect(find.byType(KartuRingkasTeknikal), findsNWidgets(9));
         expect(tester.takeException(), isNull);
       });
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/ui/komponen/zy_panel.dart';
 import 'package:zystock/core/swing/jurnal/ringkasan_jurnal.dart';
 import 'package:zystock/features/swing/jurnal/panel_kelompok_jurnal.dart';
 
@@ -7,6 +8,15 @@ import '../../../core/swing/jurnal/fixture_jurnal.dart';
 import 'pasang_jurnal.dart';
 
 void main() {
+  testWidgets('DD14: judul panel Jurnal 35', (tester) async {
+    await pasangJurnal(tester);
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel, isNotEmpty);
+    for (final p in panel) {
+      expect(p.tinggiJudul, 35, reason: p.judul);
+    }
+  });
+
   testWidgets('sub tab Jurnal: sumber, tag, banner, tile, dan tabel', (
     tester,
   ) async {
@@ -19,21 +29,21 @@ void main() {
     expect(find.text('CONTOH ILUSTRASI'), findsOneWidget);
     expect(find.text('SAMPEL KECIL'), findsOneWidget);
     for (final judul in [
-      'ANALISA',
-      'BERJALAN',
-      'TP1 TERCAPAI',
-      'TP2',
-      'KENA SL',
-      'TERLEWAT',
-      'LAINNYA',
-      'WIN RATE',
-      'R RATA-RATA',
+      'Analisa',
+      'Berjalan',
+      'TP1 tercapai',
+      'TP2 tercapai',
+      'Kena SL',
+      'Terlewat',
+      'Lainnya',
+      'Win rate',
+      'R rata-rata',
     ]) {
       expect(find.text(judul), findsWidgets, reason: judul);
     }
     expect(find.text('BELUM FINAL'), findsOneWidget);
-    expect(find.text('PER ARAH'), findsOneWidget);
-    expect(find.text('PER KEYAKINAN CLAUDE'), findsOneWidget);
+    expect(find.text('Per arah'), findsOneWidget);
+    expect(find.text('Per keyakinan Claude'), findsOneWidget);
     expect(find.text('5/5'), findsOneWidget);
   });
 

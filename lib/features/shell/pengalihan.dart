@@ -5,10 +5,10 @@ import 'rute.dart';
 /// Mengembalikan null bila tidak perlu dialihkan.
 ///
 /// - belum masuk: semua lokasi dialihkan ke /login;
-/// - sudah masuk: /login dialihkan ke /.
+/// - sudah masuk: /login dialihkan ke IHSG (DD27, USULAN).
 String? tentukanPengalihan(StatusAuth status, String lokasi) {
   return switch (status) {
     AuthKeluar() => lokasi == rutLogin ? null : rutLogin,
-    AuthMasuk() => lokasi == rutLogin ? rutOrbit : null,
+    AuthMasuk() => lokasi == rutLogin ? rutIhsg : null,
   };
 }

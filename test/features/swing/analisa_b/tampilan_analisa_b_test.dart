@@ -136,8 +136,9 @@ void main() {
         );
         expect(find.text('Analisa dengan Claude'), findsOneWidget);
         expect(find.text('Analisa naik tinggi'), findsOneWidget);
-        expect(find.text('Salin permintaan'), findsNothing);
-        expect(find.text('PERMINTAAN HARI INI'), findsOneWidget);
+        // DD77: "Salin permintaan" kembali di kepala panel.
+        expect(find.text('Salin permintaan'), findsOneWidget);
+        expect(find.text('Permintaan hari ini'), findsOneWidget);
         expect(find.text('2 dari 10'), findsOneWidget);
       });
 
@@ -153,7 +154,10 @@ void main() {
         expect(find.textContaining('Batas 3 menit'), findsOneWidget);
         expect(find.textContaining('kuota langganan Claude'), findsOneWidget);
         expect(find.textContaining('Hari ini 2 dari 10'), findsOneWidget);
-        expect(find.textContaining('bukan saran investasi'), findsOneWidget);
+        expect(
+          find.textContaining('skenario edukatif dan teknis'),
+          findsOneWidget,
+        );
         await _tekan(tester, find.text('Batal'));
         expect(k.read(analisaBProvider), isA<AnalisaBSiap>());
         expect(find.textContaining('Jalankan analisa BBCA'), findsNothing);

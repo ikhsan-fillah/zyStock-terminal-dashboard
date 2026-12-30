@@ -1,3 +1,6 @@
+import '../core/buy_sell/teks_siang.dart';
+import 'data_siang.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/broker/keadaan_broker.dart';
@@ -96,6 +99,20 @@ final statusSumberBeritaProvider = Provider<StatusSumberAsync>((ref) {
       status: s,
       diambilTerakhir: waktuAmbilTerakhir(semua),
     ),
+  );
+});
+
+/// Status "Harga siang" (LB1, acuan 03).
+final statusSiangBarProvider = Provider<StatusSumberAsync>((ref) {
+  final s = ref.watch(siangProvider);
+  final terbaru = waktuHargaTerbaru(s.harga.values, s.hariIni);
+  final status = s.status;
+  final tanpaJam =
+      terbaru == null ||
+      status == FreshnessStatus.kosong ||
+      status == FreshnessStatus.dimatikan;
+  return AsyncData(
+    SumberStatus(status: status, keterangan: tanpaJam ? '-' : jamWib(terbaru)),
   );
 });
 

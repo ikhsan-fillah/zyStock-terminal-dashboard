@@ -15,7 +15,7 @@ import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_peta_panas.dart';
-import 'data_tab_ihsg.dart' show kodeWatchlistBrokerProvider;
+import 'data_tab_ihsg.dart' show kodeWatchlistSayaProvider;
 import 'komponen_notifikasi.dart' show KepalaLayar;
 
 /// Layar Atur kartu tab IHSG.
@@ -122,15 +122,15 @@ class LayarAturIhsg extends ConsumerWidget {
 }
 
 /// Keterangan berisi angka yang sedang berlaku, memakai data yang sama dengan
-/// kartunya (jumlah saham berdata broker, jumlah kotak Peta panas). Hanya
+/// kartunya (jumlah saham pilihan, jumlah kotak Peta panas). Hanya
 /// kartu yang tampil yang dibaca, supaya layar ini tidak memicu pengambilan
 /// data kartu yang disembunyikan. Data belum terbaca atau gagal: kosong, dan
 /// baris memakai keterangan statisnya (bukan angka karangan, aturan d).
 Map<KartuTabIhsg, String> _keteranganHidup(WidgetRef ref, SusunanIhsg susunan) {
   final hasil = <KartuTabIhsg, String>{};
   if (susunan.tampilkah(KartuTabIhsg.watchlist)) {
-    final n = ref.watch(kodeWatchlistBrokerProvider).value?.length;
-    if (n != null) hasil[KartuTabIhsg.watchlist] = '$n saham berdata broker';
+    final n = ref.watch(kodeWatchlistSayaProvider).value?.length;
+    if (n != null) hasil[KartuTabIhsg.watchlist] = '$n saham pilihan';
   }
   if (susunan.tampilkah(KartuTabIhsg.petaPanas)) {
     final n = ref.watch(dataPetaPanasProvider).value?.kotak.length;

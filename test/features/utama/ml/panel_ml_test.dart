@@ -164,7 +164,7 @@ void main() {
       await _pasang(tester);
       await tester.pumpAndSettle();
 
-      expect(find.text('ML · BBCA'.toUpperCase()), findsOneWidget);
+      expect(find.text('ML · BBCA'), findsOneWidget);
       expect(find.text('MODEL AKTIF'), findsWidgets);
       expect(find.text(_produksi), findsOneWidget);
       expect(_t('Horizon 10 hari bursa · diperbarui 17 Nov 2026'), findsOneWidget);
@@ -333,7 +333,7 @@ void main() {
     testWidgets('market_signal kosong', (tester) async {
       final repo = await _pasang(tester, kode: '^JKSE');
       await tester.pumpAndSettle();
-      expect(find.text('ML · IHSG'.toUpperCase()), findsOneWidget);
+      expect(find.text('ML · IHSG'), findsOneWidget);
       expect(find.text('Belum ada model IHSG yang lolos gate'), findsOneWidget);
       expect(find.text('-'), findsNWidgets(4));
       expect(find.text('MODEL: -'), findsOneWidget);

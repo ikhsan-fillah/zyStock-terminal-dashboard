@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/idx/kode_saham.dart';
 import '../../../core/broker/cakupan_hari.dart';
 import '../../../core/broker/grafik_net.dart';
 import '../../../core/broker/sel_net.dart';
@@ -197,6 +198,7 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
         onKeyEvent: (_, e) => _tombol(e, tampil),
         child: ZyPanel(
           judul: 'Broker · net per hari',
+          judulKustom: JudulPanelKode('Broker · net per hari', labelKode(kode)),
           aksi: isi == null ? null : ZyStatusTag(statusNetPerHari(cakupan)),
           child: data.when(
             loading: () => const Text('Memuat…', style: ZyText.catatan),
@@ -275,14 +277,15 @@ class _PanelNetPerHariState extends ConsumerState<PanelNetPerHari> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        // DD69: jarak mengikuti kanvas 06 (panel 539).
+        const SizedBox(height: 10),
         const Divider(height: 1, thickness: 1, color: ZyColors.rowLine),
         const SizedBox(height: 10),
         for (final (n, baris) in _baris.indexed) ...[
-          if (n > 0) const SizedBox(height: 14),
+          if (n > 0) const SizedBox(height: 16),
           _susunBaris(baris, tampil, i),
         ],
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
         const Padding(
           padding: EdgeInsets.only(left: _lebarSumbu),
           child: Text(
@@ -366,7 +369,7 @@ class _Blok extends StatelessWidget {
                 isian.judul,
                 style: ZyText.isiTabel.copyWith(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   isian.satuan,

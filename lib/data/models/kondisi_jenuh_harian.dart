@@ -1,7 +1,7 @@
 /// Model baris `public.kondisi_jenuh_harian` (baca-saja). Tanpa Flutter.
 ///
-/// USULAN, BELUM DITERAPKAN: tabelnya datang dari
-/// `025_kondisi_jenuh_harian.sql` yang belum disetujui.
+/// Tabelnya datang dari `025_kondisi_jenuh_harian.sql` (disetujui dan
+/// diterapkan 25 Des 2026). Ambang di dalamnya tetap USULAN.
 library;
 
 import '../../core/pemindai/jenuh_bawah.dart';

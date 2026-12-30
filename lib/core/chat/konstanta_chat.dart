@@ -76,6 +76,15 @@ const String pathAsetSistemChat = 'assets/chat/sistem_chat.v2.txt';
 /// Salinan prompt sistem di folder kerja, untuk `--system-prompt-file`.
 const String namaBerkasSistemChat = 'sistem_chat.txt';
 
+/// CP10: tambahan teks sistem untuk pertanyaan dari HP (USULAN).
+const String pathAsetTambahanHp = 'assets/chat/tambahan_hp.v1.txt';
+
+/// CP10: berkas sistem tersendiri di folder kerja untuk pertanyaan dari HP.
+const String namaBerkasSistemChatHp = 'sistem_chat_hp.txt';
+
+/// CP10: jawaban untuk HP selalu memakai Sonnet (USULAN).
+const ModelClaudeChat modelChatHp = ModelClaudeChat.sonnet;
+
 /// CH4 (USULAN): batas waktu satu jawaban.
 const Duration batasWaktuChat = Duration(minutes: 3);
 

@@ -66,21 +66,23 @@ class PermintaanSwingNotifier extends Notifier<Map<String, PermintaanSwing>> {
 /// Permintaan yang pernah disalin, per kode.
 final permintaanSwingProvider =
     NotifierProvider<PermintaanSwingNotifier, Map<String, PermintaanSwing>>(
-  PermintaanSwingNotifier.new,
-);
+      PermintaanSwingNotifier.new,
+    );
 
 /// Permintaan [kode] yang MASIH menunggu hasil, atau null. Disetel ulang
 /// otomatis begitu terbaca analisa bertanggal sama atau lebih baru dari
 /// penutupan yang diminta.
-final permintaanMenungguProvider =
-    Provider.family<PermintaanSwing?, String>((ref, kode) {
+final permintaanMenungguProvider = Provider.family<PermintaanSwing?, String>((
+  ref,
+  kode,
+) {
   final p = ref.watch(permintaanSwingProvider)[kode];
   if (p == null) return null;
   final terbaru = ref.watch(swingTerbaruProvider(kode)).value?.tanggal;
   return permintaanMasihMenunggu(
-    tanggalAcuan: p.tanggalAcuan,
-    tanggalAnalisaTerbaru: terbaru,
-  )
+        tanggalAcuan: p.tanggalAcuan,
+        tanggalAnalisaTerbaru: terbaru,
+      )
       ? p
       : null;
 });

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_status.dart' show statusSwingProvider;
 import '../../bersama/saham_terpilih.dart';
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/berita/hari_bursa.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format/format_angka.dart';
@@ -29,12 +30,16 @@ import 'data_analisa_hp.dart';
 import 'data_detail.dart';
 import 'data_jurnal_hp.dart';
 import 'daftar_permintaan_hp.dart';
-import '../../data/models/permintaan_laptop.dart';
 import 'data_laptop_hp.dart';
 import 'data_permintaan_hp.dart';
 import 'kartu_laptop_hp.dart';
+import 'ringkas_proses_hp.dart';
+import 'geser_baris_hp.dart';
+import 'lembar_minta_analisa_hp.dart';
+import 'pesan_seluler.dart';
 import 'halaman_tab.dart';
 import 'gulir_tab.dart';
+import 'keadaan_notifikasi.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
@@ -180,9 +185,10 @@ class _DaftarAnalisa extends ConsumerWidget {
 
     final bagian = <Widget>[
       const SegmenAnalisaHp(),
+      ...ringkasProses(ref), // TG3
       // Analisa naik tinggi dikerjakan di laptop (PUTUSAN Ikhsan 18 Des 2026).
       if (ref.watch(permintaanLaptopRepositoryProvider) != null)
-        const KartuLaptopHp(jenis: JenisLaptop.naik),
+        const KartuNaikHp(),
       if (d == null && daftar.hasError)
         KartuKeadaan('Analisa swing gagal dibaca.', onCoba: coba)
       else if (d == null)
@@ -211,16 +217,7 @@ class _DaftarAnalisa extends ConsumerWidget {
             child: _Kartu([
               for (final b in d.perlu.take(maksBarisAnalisa))
                 if (bisaMinta)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Baris(b),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                        child: TombolAnalisaUlang(b.analisa.ticker),
-                      ),
-                    ],
-                  )
+                  _BarisUlang(b, key: ValueKey('ulang-${b.analisa.ticker}'))
                 else
                   _Baris(b),
             ]),
@@ -517,13 +514,14 @@ class _Petak extends StatelessWidget {
     final dekat = _KartuTekan(
       label: mendekati == null
           ? 'Jumlah mendekati level belum diketahui, lihat daftar'
-          : '${formatInt(mendekati)} mendekati level, 2% atau kurang, '
+          : '${formatInt(mendekati)} mendekati level, '
+                '${teksAmbang(daftar.ambang)} atau kurang, '
                 'lihat daftar',
       lembar: DaftarLembar.mendekati,
       radius: BentukSeluler.radiusKartu,
       child: petak(
         nilai: angka(mendekati),
-        keterangan: 'mendekati level, 2% atau kurang',
+        keterangan: 'mendekati level, ${teksAmbang(daftar.ambang)} atau kurang',
         latar: WarnaSeluler.lavender,
         warna: WarnaSeluler.dasar,
       ),
@@ -593,6 +591,37 @@ class _Kartu extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// G15 (GB3): baris perlu keputusan yang bisa ditarik ke kiri untuk analisa
+/// ulang di server. Barisnya tidak hilang; lembar konfirmasi dibuka dulu.
+class _BarisUlang extends ConsumerWidget {
+  const _BarisUlang(this.baris, {super.key});
+
+  final BarisAnalisaHp baris;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kode = baris.analisa.ticker;
+    final p = permintaanTerbaru(
+      ref.watch(permintaanAnalisaProvider).value ?? const [],
+      kode,
+    );
+    final isi = Material(color: WarnaSeluler.permukaan, child: _Baris(baris));
+    // Selagi permintaannya berjalan tidak ada yang bisa diulang.
+    if (p != null && p.aktif) return isi;
+    return GeserBaris(
+      label: 'Analisa ulang',
+      ikon: JenisIkon.kilau,
+      onJadi: () async {
+        final pesan = PesanSeluler.dari(context);
+        if (await bukaLembarMinta(context, kode)) {
+          pesan.tampilkan('Analisa ulang $kode dikirim');
+        }
+      },
+      child: isi,
+    );
+  }
 }
 
 /// Satu saham di daftar: kode, arah, satu kalimat, dan tag status.
@@ -786,7 +815,12 @@ class _KartuBerjalan extends ConsumerWidget {
                           );
                         },
                       ),
-                      if (s.mendekatiLevel == true) ...[
+                      if (dekatAmbang(
+                        a,
+                        s,
+                        tutup,
+                        ref.watch(ambangMendekatiProvider),
+                      )) ...[
                         const SizedBox(height: 14),
                         TandaMendekati(analisa: a, status: s, tutup: tutup),
                       ],

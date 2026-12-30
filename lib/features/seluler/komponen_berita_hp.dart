@@ -14,6 +14,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../berita/data_berita.dart';
 import '../berita/logika_berita.dart';
+import 'pesan_seluler.dart';
 
 /// Keterangan wajib di dekat label sentimen.
 const String catatanLabelSentimen =
@@ -34,18 +35,14 @@ Future<void> bukaTautanHp(
   Future<bool> Function(Uri) buka,
   Uri uri,
 ) async {
-  final pesan = ScaffoldMessenger.of(context);
+  final pesan = PesanSeluler.dari(context);
   var terbuka = false;
   try {
     terbuka = await buka(uri);
   } on Object {
     terbuka = false;
   }
-  if (!terbuka && pesan.mounted) {
-    pesan.showSnackBar(
-      const SnackBar(content: Text('Tautan tidak bisa dibuka.')),
-    );
-  }
+  if (!terbuka) pesan.tampilkan('Tautan tidak bisa dibuka.');
 }
 
 /// Membaca ulang semua sumber berita satu saham.

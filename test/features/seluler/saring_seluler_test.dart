@@ -33,12 +33,15 @@ Future<void> _pasang(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(const SizedBox());
+  // Barisnya sumber kartu mekar, jadi butuh ProviderScope seperti di app.
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: isi,
+    ProviderScope(
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: isi,
+          ),
         ),
       ),
     ),

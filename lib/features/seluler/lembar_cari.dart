@@ -14,7 +14,6 @@ import '../../core/seluler/teks_ringkasan.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
 import '../../data/seluler/providers_seluler.dart' show riwayatCariProvider;
-import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -26,6 +25,7 @@ import '../watchlist/data_universe.dart' show daftarUniverseProvider;
 import 'data_ihsg_seluler.dart';
 import 'data_tab_ihsg.dart';
 import 'komponen_ihsg.dart';
+import 'lembar_seluler.dart';
 
 /// Pesan bila pemeriksaan kode di server gagal.
 const String pesanGagalMemeriksa = 'Gagal memeriksa data. Coba lagi.';
@@ -33,20 +33,7 @@ const String pesanGagalMemeriksa = 'Gagal memeriksa data. Coba lagi.';
 /// Membuka lembar cari. Lembar ada di atas dock; tombol back menutupnya dulu.
 /// Hasilnya kode yang dipilih, atau null bila lembar ditutup tanpa memilih.
 Future<String?> bukaLembarCari(BuildContext context) =>
-    showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: WarnaSeluler.permukaan,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(BentukSeluler.radiusHero),
-        ),
-      ),
-      builder: (_) =>
-          const FractionallySizedBox(heightFactor: 0.92, child: LembarCari()),
-    );
+    bukaLembarSeluler<String>(context, builder: (_) => const LembarCari());
 
 /// Isi lembar cari.
 class LembarCari extends ConsumerStatefulWidget {
@@ -134,7 +121,7 @@ class _LembarCariState extends ConsumerState<LembarCari> {
       if (cari.isEmpty) ...[
         () => const _Judul('Watchlist saya'),
         () => _ChipWatchlist(
-          kode: ref.watch(kodeWatchlistBrokerProvider).value ?? const [],
+          kode: ref.watch(kodeWatchlistSayaProvider).value ?? const [],
           onPilih: _pilih,
         ),
         () => const _Judul('Terakhir dibuka'),
@@ -170,110 +157,89 @@ class _LembarCariState extends ConsumerState<LembarCari> {
         ),
     ];
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 10),
-          Center(
-            child: Container(
-              width: 44,
-              height: 5,
-              decoration: BoxDecoration(
-                color: WarnaSeluler.permukaan3,
-                borderRadius: BorderRadius.circular(3),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text('Pilih saham', style: HurufSeluler.judul(24)),
+                ),
               ),
-            ),
+              const TombolTutupLembar(),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text('Pilih saham', style: HurufSeluler.judul(30)),
-                  ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: TextField(
+            controller: _teks,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.search,
+            autocorrect: false,
+            enableSuggestions: false,
+            onChanged: _berubah,
+            onSubmitted: (_) => _buka(),
+            style: HurufSeluler.isi(19, berat: FontWeight.w700),
+            decoration: InputDecoration(
+              hintText: 'Cari kode',
+              hintStyle: HurufSeluler.isi(17, warna: WarnaSeluler.teks3),
+              filled: true,
+              fillColor: WarnaSeluler.dasar,
+              prefixIcon: const Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: IkonSeluler(
+                  JenisIkon.cari,
+                  ukuran: 20,
+                  warna: WarnaSeluler.teks2,
                 ),
-                TombolBulat(
-                  ikon: JenisIkon.silang,
-                  latar: WarnaSeluler.permukaan2,
-                  label: 'Tutup',
-                  onTekan: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: TextField(
-              controller: _teks,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.search,
-              autocorrect: false,
-              enableSuggestions: false,
-              onChanged: _berubah,
-              onSubmitted: (_) => _buka(),
-              style: HurufSeluler.isi(19, berat: FontWeight.w700),
-              decoration: InputDecoration(
-                hintText: 'Cari kode',
-                hintStyle: HurufSeluler.isi(17, warna: WarnaSeluler.teks3),
-                filled: true,
-                fillColor: WarnaSeluler.dasar,
-                prefixIcon: const Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: IkonSeluler(
-                    JenisIkon.cari,
-                    ukuran: 20,
-                    warna: WarnaSeluler.teks2,
-                  ),
-                ),
-                suffixIcon: cari.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Hapus isian',
-                        onPressed: () {
-                          _teks.clear();
-                          _berubah('');
-                        },
-                        icon: const IkonSeluler(
-                          JenisIkon.silang,
-                          ukuran: 18,
-                          warna: WarnaSeluler.teks2,
-                        ),
+              ),
+              suffixIcon: cari.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Hapus isian',
+                      onPressed: () {
+                        _teks.clear();
+                        _berubah('');
+                      },
+                      icon: const IkonSeluler(
+                        JenisIkon.silang,
+                        ukuran: 18,
+                        warna: WarnaSeluler.teks2,
                       ),
-                enabledBorder: _tepi(WarnaSeluler.permukaan3),
-                focusedBorder: _tepi(WarnaSeluler.lavender),
+                    ),
+              enabledBorder: _tepi(WarnaSeluler.permukaan3),
+              focusedBorder: _tepi(WarnaSeluler.lavender),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+          child: Semantics(
+            liveRegion: _galat != null,
+            child: Text(
+              _galat ?? 'Kode 4 huruf. Saham baru ditambah dari laptop.',
+              style: HurufSeluler.isi(
+                13,
+                berat: _galat == null ? FontWeight.w500 : FontWeight.w700,
+                warna: _galat == null ? WarnaSeluler.teks2 : WarnaSeluler.turun,
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
-            child: Semantics(
-              liveRegion: _galat != null,
-              child: Text(
-                _galat ?? 'Kode 4 huruf. Saham baru ditambah dari laptop.',
-                style: HurufSeluler.isi(
-                  13,
-                  berat: _galat == null ? FontWeight.w500 : FontWeight.w700,
-                  warna: _galat == null
-                      ? WarnaSeluler.teks2
-                      : WarnaSeluler.turun,
-                ),
-              ),
-            ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+            itemCount: baris.length,
+            itemBuilder: (_, i) => baris[i](),
           ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
-              itemCount: baris.length,
-              itemBuilder: (_, i) => baris[i](),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -317,7 +283,7 @@ class _Catatan extends StatelessWidget {
   );
 }
 
-/// Chip saham Watchlist saya (hanya yang berdata broker, UX1a).
+/// Chip saham Watchlist saya (saham berbintang, WL15).
 class _ChipWatchlist extends StatelessWidget {
   const _ChipWatchlist({required this.kode, required this.onPilih});
 

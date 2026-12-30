@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/ui/tema/zy_text.dart';
+import 'package:zystock/ui/komponen/zy_panel.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/pemindai/pemindai.dart';
 import 'package:zystock/core/pemindai/sinyal.dart';
@@ -9,6 +11,8 @@ import 'package:zystock/data/repositories/harian_saham_repository.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/ihsg/layar_ihsg.dart';
 import 'package:zystock/features/ihsg/panel_pemindai.dart';
+import 'package:zystock/features/ihsg/panel_status_berita_swing.dart';
+import 'package:zystock/features/ihsg/panel_teknikal_ihsg.dart';
 
 import '../shell/fake_harga.dart';
 
@@ -56,6 +60,23 @@ class _HarianGagal implements HarianSahamRepository {
 }
 
 void main() {
+  testWidgets('DD14: judul panel IHSG 31, Pemindai 37 dan 14 px', (
+    tester,
+  ) async {
+    await _buka(tester);
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel.length, greaterThanOrEqualTo(8));
+    for (final p in panel) {
+      final pemindai = p.judul == 'Pemindai saham';
+      expect(p.tinggiJudul, pemindai ? 37 : 31, reason: p.judul);
+      expect(
+        p.gayaJudul,
+        pemindai ? ZyText.judulPanelBesar : ZyText.judulPanel,
+        reason: p.judul,
+      );
+    }
+  });
+
   testWidgets('hero IHSG: chip 1B 3B 6B 1T, 3B terpilih, tanpa S/R dan MACD', (
     tester,
   ) async {
@@ -73,7 +94,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(const ValueKey('teks-hari-terlihat')))
           .data,
-      '63 hari bursa terlihat',
+      '63 hari bursa',
     );
   });
 
@@ -88,7 +109,7 @@ void main() {
     expect(n, greaterThan(126));
   });
 
-  testWidgets('strip Hari ini: tren, Stoch berkata, arah dari angka harian', (
+  testWidgets('strip: tren, naik tetap turun dari angka harian', (
     tester,
   ) async {
     await _buka(tester);
@@ -98,21 +119,33 @@ void main() {
       find.textContaining(RegExp(r'jenuh beli|jenuh jual|netral')),
       findsWidgets,
     );
-    expect(find.text('Naik / turun / tetap'), findsOneWidget);
+    // DD50. Stoch RSI %K pindah ke panel Teknikal IHSG.
+    expect(find.textContaining(RegExp(r'^▲ \d+ naik$')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\d+ tetap$')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^▼ \d+ turun$')), findsOneWidget);
     expect(find.textContaining('MENUNGGU DATA HARIAN'), findsNothing);
     expect(find.textContaining('▲ '), findsWidgets);
   });
 
   testWidgets('panel Teknikal IHSG: baris sesuai revisi', (tester) async {
     await _buka(tester);
-    expect(find.text('TEKNIKAL IHSG'), findsOneWidget);
+    // Nama yang sama juga jadi baris di panel Status data.
+    expect(
+      find.descendant(
+        of: find.byType(PanelTeknikalIhsg),
+        matching: find.text('Teknikal IHSG'),
+      ),
+      findsOneWidget,
+    );
     for (final l in [
       'Tutup vs MA20',
       'MA20 / MA50',
       'Stoch RSI %K / %D',
-      'Histogram MACD 12·26·9',
+      'MACD histogram',
       'ATR 14',
-      'Support/Resist terdekat (pivot)',
+      'Support terdekat (pivot)',
+      'Resist terdekat (pivot)',
+      'ML IHSG',
     ]) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
@@ -127,8 +160,9 @@ void main() {
       await tester.pumpAndSettle();
       // BBCA, BBRI.
       expect(find.text('2 dari 13'), findsNWidgets(2));
-      // Peta panas dan Kondisi pasar.
-      expect(find.text('BUKAN SELURUH BEI · 13 SAHAM'), findsNWidgets(2));
+      // Peta panas; Kondisi pasar menulis "N saham di zyStock" (DD53).
+      expect(find.text('BUKAN SELURUH BEI · 13 SAHAM'), findsOneWidget);
+      expect(find.text('13 saham di zyStock'), findsOneWidget);
     });
 
     testWidgets('klik judul kolom mengurutkan dan klik lagi membalik', (
@@ -163,8 +197,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(ubin);
       await tester.pumpAndSettle();
-      expect(find.text('Buka di Detail saham'), findsOneWidget);
-      expect(find.textContaining('vs MA20'), findsWidgets);
+      // DD58. Kartu saham di bawah peta.
+      expect(find.text('Buka Detail saham'), findsOneWidget);
+      expect(find.textContaining(RegExp('di (atas|bawah) MA20')), findsWidgets);
     });
 
     testWidgets(
@@ -210,7 +245,9 @@ void main() {
           ),
         ],
       );
-      await tester.ensureVisible(find.text('Sinyal'));
+      await tester.ensureVisible(
+        find.bySemanticsLabel(RegExp('Urutkan menurut Sinyal')),
+      );
       await tester.pumpAndSettle();
       expect(
         find.descendant(
@@ -259,17 +296,24 @@ void main() {
     testWidgets('sample: semua panel baru tampil', (tester) async {
       await _buka(tester);
       for (final j in [
-        'KONDISI PASAR',
-        'PASAR GLOBAL',
-        'STATUS DATA HARI INI',
-        'BERITA PASAR',
-        'ANALISA SWING DAN ML',
+        'Kondisi pasar',
+        'Pasar global dan kurs',
+        'Status data',
+        'Berita pasar',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
       }
-      expect(find.text('Naik · tetap · turun'), findsOneWidget);
+      // Status data juga punya baris bernama sama.
+      expect(
+        find.descendant(
+          of: find.byType(PanelSwingMlIhsg),
+          matching: find.text('Analisa swing'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Naik terbesar'), findsOneWidget);
       expect(find.text('Di atas MA20'), findsOneWidget);
-      expect(find.text('ML IHSG: Belum ada model aktif'), findsWidgets);
+      expect(find.text('belum ada model aktif'), findsWidgets);
     });
 
     testWidgets('live: kondisi pasar kosong, bukan 0', (tester) async {
@@ -285,9 +329,17 @@ void main() {
         ],
       );
       expect(find.text('Kondisi pasar menunggu data harian'), findsOneWidget);
-      expect(find.text('Naik · tetap · turun'), findsNothing);
+      expect(find.text('Naik terbesar'), findsNothing);
       expect(find.text('Broker summary'), findsOneWidget);
-      expect(find.text('gagal dibaca'), findsOneWidget);
+      // Status data, dan baris ML IHSG di Teknikal IHSG (DD54).
+      expect(
+        find.descendant(
+          of: find.byType(PanelTeknikalIhsg),
+          matching: find.text('gagal dibaca'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('gagal dibaca'), findsNWidgets(2));
     });
   });
 }

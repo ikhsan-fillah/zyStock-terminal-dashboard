@@ -1,30 +1,33 @@
-/// Net broker per hari (artboard 3): lima hari bursa terakhir. Penanda hari
-/// sama dengan desktop: "!" perlu cek (tetap dihitung), ○ bolong, × janggal
-/// (tidak dihitung). Hari bolong tidak pernah digambar sebagai 0.
-/// Desktop memakai tanda silang U+2715; huruf HP tidak memuatnya, jadi U+00D7.
+/// Net per hari (H2, HB5 sampai HB9): empat grafik bertumpuk untuk 5, 15, atau
+/// 30 hari bursa, dengan satu hari terpilih bersama. Hari bolong tidak pernah
+/// digambar atau ditulis sebagai 0.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/broker/cakupan_hari.dart';
+import '../../core/broker/grafik_net.dart';
 import '../../core/broker/info_data_hilang.dart';
 import '../../core/broker/sel_net.dart';
 import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
 import '../../core/seluler/broker_hp.dart';
 import '../../core/status/freshness_status.dart';
-import '../../data/models/broker_models.dart';
+import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../detail/broker/data_broker.dart';
 import '../utama/data_utama.dart';
+import 'data_broker_hp.dart';
+import 'grafik_net_hp.dart';
 import 'komponen_ihsg.dart';
 import 'panel_broker_summary_hp.dart';
 
-/// Arti penanda hari, sama dengan desktop.
-const String keteranganPenandaNet =
-    '! perlu cek, tetap dihitung. ○ hari bolong. × janggal, tidak dihitung.';
+/// Tinggi area tiap grafik.
+const double _tinggiGrafik = 104;
 
 TextStyle get _catatan =>
     HurufSeluler.isi(13, warna: WarnaSeluler.teks3, tinggi: 1.4);
@@ -42,6 +45,8 @@ class NetHarianHp extends ConsumerWidget {
     final data = ref.watch(netHarianProvider(kode));
     final acuanIhsg = ref.watch(tanggalAcuanProvider);
     final info = ref.watch(infoDataBrokerProvider(kode));
+    final hari = ref.watch(rentangNetHpProvider);
+    final sorot = ref.watch(sorotNetHpProvider);
     final isi = data.value;
     if (isi == null) {
       if (data.hasError) {
@@ -55,7 +60,7 @@ class NetHarianHp extends ConsumerWidget {
     final acuan = acuanIhsg ?? (isi.isEmpty ? null : isi.last.tanggal);
     final sel = isi.isEmpty || acuan == null
         ? const <SelNet>[]
-        : susunSelNet(isi, acuan, hariNetHp);
+        : susunSelNet(isi, acuan, hari);
     final cakupan = CakupanHari(
       terisi: [
         for (final s in sel)
@@ -65,9 +70,8 @@ class NetHarianHp extends ConsumerWidget {
     );
     final status = statusNetPerHari(cakupan);
     final tampil = selTampil(sel);
-    final adaAsing = sel.any(
-      (s) => s.data?.netAsingLot != null || (s.data?.asingJanggal ?? false),
-    );
+    final i = indeksSorot(tampil, sorot);
+    final pilih = ref.read(sorotNetHpProvider.notifier).pilih;
     final hilang = info.value;
 
     return KartuSeluler(
@@ -75,45 +79,46 @@ class NetHarianHp extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          JudulBroker('Net broker per hari, lot', kanan: TagStatus(status)),
-          const SizedBox(height: 4),
-          Text('$hariNetHp hari bursa terakhir', style: _catatan),
-          const SizedBox(height: 10),
-          if (status == FreshnessStatus.kosong)
+          JudulBroker('Net per hari', kanan: TagStatus(status)),
+          if (isi.isEmpty) ...[
+            const SizedBox(height: 10),
             Text(
-              isi.isEmpty
-                  ? 'Belum ada ringkasan broker harian untuk saham ini.'
-                  : 'Tidak ada hari yang bisa dihitung pada $hariNetHp hari '
-                        'terakhir.',
+              'Belum ada ringkasan broker harian untuk saham ini.',
               style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
             ),
-          if (isi.isNotEmpty) ...[
-            GrafikNetHp(
-              sel: tampil,
-              judul: 'Net semua broker',
-              nilai: (d) => d.netSemuaLot,
-              janggal: (d) => d.janggal,
+          ] else ...[
+            const SizedBox(height: 4),
+            Text(
+              '${cakupan.terisi} dari ${cakupan.total} hari terisi',
+              style: _catatan,
             ),
-            const SizedBox(height: 12),
-            if (adaAsing) ...[
-              Text(
-                'Net asing, lot',
-                style: HurufSeluler.isi(15, berat: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              GrafikNetHp(
-                sel: tampil,
-                judul: 'Net asing',
-                nilai: (d) => d.netAsingLot,
-                janggal: (d) => d.asingJanggal,
-              ),
-            ] else
-              Text(
-                'Net asing: $teksKosong (butuh tangkapan filter Foreign).',
-                style: _catatan,
-              ),
             const SizedBox(height: 10),
-            Text(keteranganPenandaNet, style: _catatan),
+            SegmenSeluler<int>(
+              pilihan: pilihanHariNetHp,
+              nilai: hari,
+              latar: WarnaSeluler.permukaan2,
+              label: (h) => '$h hari',
+              semantik: (h) => 'Net per hari $h hari',
+              onPilih: ref.read(rentangNetHpProvider.notifier).pilih,
+            ),
+            if (i != null) ...[
+              const SizedBox(height: 8),
+              _PindahHari(
+                tanggal: tampil[i].tanggal,
+                onMundur: i > 0 ? () => pilih(tampil[i - 1].tanggal) : null,
+                onMaju: i < tampil.length - 1
+                    ? () => pilih(tampil[i + 1].tanggal)
+                    : null,
+              ),
+              ..._grafik(tampil, i, pilih),
+            ],
+            if (status == FreshnessStatus.kosong) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Tidak ada hari yang bisa dihitung pada $hari hari terakhir.',
+                style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
+              ),
+            ],
           ],
           if (hilang != null) ...[
             const SizedBox(height: 6),
@@ -127,199 +132,258 @@ class NetHarianHp extends ConsumerWidget {
       ),
     );
   }
+
+  List<Widget> _grafik(
+    List<SelNet> tampil,
+    int i,
+    void Function(DateTime) pilih,
+  ) {
+    // HB7: dua grafik lot satu skala, dua grafik persen satu skala.
+    final lot = skalaBarisNet(tampil, [
+      SeriNetHp.semua.grafik,
+      SeriNetHp.asing.grafik,
+    ]);
+    final persen = skalaBarisNet(tampil, [
+      SeriNetHp.big.grafik,
+      SeriNetHp.ritel.grafik,
+    ]);
+    bool ada(SeriNetHp g) => tampil.any(
+      (s) =>
+          nilaiSelNet(s, g.grafik) != null || selJanggal(s, g.grafik.janggal),
+    );
+    return [
+      for (final g in SeriNetHp.values) ...[
+        const SizedBox(height: 12),
+        if (g != SeriNetHp.semua && !ada(g))
+          Text(
+            g == SeriNetHp.asing
+                ? 'Net asing: $teksKosong (butuh tangkapan filter Foreign).'
+                : '${g.judul}: $teksKosong',
+            style: _catatan,
+          )
+        else
+          _Seri(
+            key: ValueKey('net-seri-${g.name}'),
+            seri: g,
+            sel: tampil,
+            sorot: i,
+            skala: g.persen ? persen : lot,
+            onPilih: pilih,
+          ),
+      ],
+      const SizedBox(height: 4),
+      Row(
+        children: [
+          Expanded(child: Text(_pendek(tampil.first.tanggal), style: _catatan)),
+          Text(_pendek(tampil.last.tanggal), style: _catatan),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Text(teksSkalaNetHp(lot, persen), style: _catatan),
+      const SizedBox(height: 8),
+      const Wrap(
+        spacing: 18,
+        runSpacing: 6,
+        children: [
+          _Legenda('!', WarnaSeluler.kunyit, 'perlu cek, tetap dihitung'),
+          _Legenda('○', WarnaSeluler.teks2, 'hari bolong'),
+          _Legenda('×', WarnaSeluler.kunyit, 'janggal, tidak dihitung'),
+        ],
+      ),
+    ];
+  }
+
+  static String _pendek(DateTime t) => '${t.day} ${namaBulanSingkat(t.month)}';
 }
 
-/// Batang per hari di sekitar garis nol. Teks besar: daftar per hari.
-class GrafikNetHp extends StatelessWidget {
-  /// Membuat grafik.
-  const GrafikNetHp({
-    required this.sel,
-    required this.judul,
-    required this.nilai,
-    required this.janggal,
-    super.key,
+/// HB6 dan HB9: tanggal terpilih dengan panah yang berhenti di ujung.
+class _PindahHari extends StatelessWidget {
+  const _PindahHari({
+    required this.tanggal,
+    required this.onMundur,
+    required this.onMaju,
   });
 
-  /// Hari yang tampil.
-  final List<SelNet> sel;
+  final DateTime tanggal;
+  final VoidCallback? onMundur;
+  final VoidCallback? onMaju;
 
-  /// Nama seri untuk pembaca layar.
-  final String judul;
-
-  /// Angka seri.
-  final double? Function(NetHarianBroker) nilai;
-
-  /// Apakah harinya janggal untuk seri ini.
-  final bool Function(NetHarianBroker) janggal;
-
-  static const double _tinggiBatang = 90;
-
-  double? _angka(SelNet s) {
-    final d = s.data;
-    return d == null || janggal(d) ? null : nilai(d);
-  }
-
-  /// "○", "×", atau "-" bila tidak ada angka; null bila angkanya ada.
-  String? _tanda(SelNet s) {
-    final d = s.data;
-    if (d == null) return '○';
-    if (janggal(d)) return '×';
-    return nilai(d) == null ? teksKosong : null;
-  }
-
-  String _label(SelNet s) =>
-      '${labelHariNet(s.tanggal)}'
-      '${s.data != null && !s.data!.lengkap && !janggal(s.data!) ? ' !' : ''}';
-
-  @override
-  Widget build(BuildContext context) {
-    final suara = ringkasanNetHarian(
-      sel,
-      judul: judul,
-      nilai: nilai,
-      janggal: janggal,
-    );
-    final Widget isi;
-    if (teksBesar(context)) {
-      isi = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final s in sel)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 12,
-                children: [
-                  Text(_label(s), style: HurufSeluler.isi(15)),
-                  Text(
-                    _tanda(s) ?? '${teksNetHp(_angka(s))} lot',
-                    style: HurufSeluler.isi(15, berat: FontWeight.w700),
-                  ),
-                ],
-              ),
+  Widget _panah(String label, int putar, VoidCallback? onTekan) => Semantics(
+    container: true,
+    button: true,
+    enabled: onTekan != null,
+    label: label,
+    excludeSemantics: true,
+    onTap: onTekan,
+    child: InkResponse(
+      onTap: onTekan,
+      radius: 24,
+      child: SizedBox(
+        width: BentukSeluler.sentuhMinimum,
+        height: BentukSeluler.sentuhMinimum,
+        child: Center(
+          child: RotatedBox(
+            quarterTurns: putar,
+            child: IkonSeluler(
+              JenisIkon.lanjut,
+              ukuran: 20,
+              warna: onTekan == null
+                  ? WarnaSeluler.teks3.withValues(alpha: 0.4)
+                  : WarnaSeluler.teks,
             ),
-        ],
-      );
-    } else {
-      var atas = 0.0, bawah = 0.0;
-      for (final s in sel) {
-        final v = _angka(s) ?? 0;
-        if (v > atas) atas = v;
-        if (-v > bawah) bawah = -v;
-      }
-      final rentang = atas + bawah;
-      // Garis nol di tengah bila belum ada angka sama sekali.
-      final tinggiAtas = rentang == 0
-          ? _tinggiBatang / 2
-          : _tinggiBatang * atas / rentang;
-      final tinggiBawah = _tinggiBatang - tinggiAtas;
-      final tinggiTeks = MediaQuery.textScalerOf(context).scale(12) * 1.5;
-      isi = Row(
-        children: [
-          for (final s in sel)
-            Expanded(
-              child: _Kolom(
-                nilai: _angka(s),
-                tanda: _tanda(s),
-                label: _label(s),
-                bagian: rentang == 0
-                    ? 0
-                    : (_angka(s) ?? 0).abs() / rentang * _tinggiBatang,
-                tinggiAtas: tinggiAtas + tinggiTeks,
-                tinggiBawah: tinggiBawah + tinggiTeks,
-                tinggiTeks: tinggiTeks,
-              ),
-            ),
-        ],
-      );
-    }
-    return Semantics(
-      container: true,
-      image: true,
-      label: suara,
-      excludeSemantics: true,
-      child: isi,
-    );
-  }
-}
-
-class _Kolom extends StatelessWidget {
-  const _Kolom({
-    required this.nilai,
-    required this.tanda,
-    required this.label,
-    required this.bagian,
-    required this.tinggiAtas,
-    required this.tinggiBawah,
-    required this.tinggiTeks,
-  });
-
-  final double? nilai;
-  final String? tanda;
-  final String label;
-  final double bagian;
-  final double tinggiAtas;
-  final double tinggiBawah;
-  final double tinggiTeks;
-
-  Widget _teks(String t, {Color warna = WarnaSeluler.teks}) => SizedBox(
-    height: tinggiTeks,
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        t,
-        style: HurufSeluler.isi(12, berat: FontWeight.w700, warna: warna),
+          ),
+        ),
       ),
     ),
   );
 
-  Widget _batang(Color warna) => Container(
-    height: bagian < 3 ? 3 : bagian,
-    margin: const EdgeInsets.symmetric(horizontal: 8),
+  @override
+  Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: warna,
-      borderRadius: BorderRadius.circular(6),
+      color: WarnaSeluler.permukaan2,
+      borderRadius: BorderRadius.circular(28),
+    ),
+    child: Row(
+      children: [
+        _panah('Hari sebelumnya', 2, onMundur),
+        Expanded(
+          child: Text(
+            tanggalPanjangHp(tanggal),
+            textAlign: TextAlign.center,
+            style: HurufSeluler.isi(15, berat: FontWeight.w800),
+          ),
+        ),
+        _panah('Hari berikutnya', 0, onMaju),
+      ],
     ),
   );
+}
+
+/// Satu grafik: judul, nilai hari terpilih, dan batangnya.
+class _Seri extends StatelessWidget {
+  const _Seri({
+    required this.seri,
+    required this.sel,
+    required this.sorot,
+    required this.skala,
+    required this.onPilih,
+    super.key,
+  });
+
+  final SeriNetHp seri;
+  final List<SelNet> sel;
+  final int sorot;
+  final double skala;
+  final void Function(DateTime) onPilih;
 
   @override
   Widget build(BuildContext context) {
-    final v = nilai;
-    final naik = v != null && v >= 0;
+    final hari = sel[sorot];
+    final v = nilaiSelNet(hari, seri.grafik);
+    final warna = v == null || v == 0
+        ? WarnaSeluler.teks2
+        : (v > 0 ? WarnaSeluler.naik : WarnaSeluler.turun);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: tinggiAtas,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (tanda != null)
-                _teks(tanda!, warna: WarnaSeluler.teks3)
-              else if (naik) ...[
-                _teks(teksNetHp(v)),
-                if (v != 0) _batang(WarnaSeluler.naik),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 8,
+              children: [
+                Text(
+                  seri.judul,
+                  style: HurufSeluler.isi(15, berat: FontWeight.w800),
+                ),
+                Text(seri.satuan, style: _catatan),
               ],
-            ],
-          ),
-        ),
-        const Divider(height: 1, thickness: 1, color: WarnaSeluler.permukaan3),
-        SizedBox(
-          height: tinggiBawah,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (v != null && v < 0) ...[
-                _batang(WarnaSeluler.turun),
-                _teks(teksNetHp(v)),
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (v != null) ...[
+                  IkonSeluler(
+                    v > 0
+                        ? JenisIkon.trenNaik
+                        : v < 0
+                        ? JenisIkon.trenTurun
+                        : JenisIkon.netral,
+                    ukuran: 15,
+                    tebal: 2.6,
+                    warna: warna,
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                Text(
+                  teksNilaiNetHp(hari, seri),
+                  style: HurufSeluler.isi(
+                    15,
+                    berat: FontWeight.w800,
+                    warna: warna,
+                  ),
+                ),
               ],
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
-        _teks(label, warna: WarnaSeluler.teks3),
+        Semantics(
+          container: true,
+          image: true,
+          label: labelGrafikNetHp(hari, seri),
+          excludeSemantics: true,
+          child: LayoutBuilder(
+            builder: (_, batas) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // HB9: ketuk kolom. Kolomnya sempit pada 30 hari, jadi panah
+              // tetap ada.
+              onTapUp: (d) {
+                final k = (d.localPosition.dx / batas.maxWidth * sel.length)
+                    .floor()
+                    .clamp(0, sel.length - 1);
+                onPilih(sel[k].tanggal);
+              },
+              child: CustomPaint(
+                key: ValueKey('net-grafik-${seri.name}'),
+                size: Size(batas.maxWidth, _tinggiGrafik),
+                painter: PainterNetHp(
+                  nilai: [for (final s in sel) nilaiSelNet(s, seri.grafik)],
+                  tanda: [for (final s in sel) tandaNetHp(s, seri)],
+                  skala: skala,
+                  sorot: sorot,
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
+}
+
+class _Legenda extends StatelessWidget {
+  const _Legenda(this.simbol, this.warna, this.arti);
+
+  final String simbol;
+  final Color warna;
+  final String arti;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          simbol,
+          style: HurufSeluler.isi(13, berat: FontWeight.w800, warna: warna),
+        ),
+        const SizedBox(width: 7),
+        Flexible(child: Text(arti, style: _catatan)),
+      ],
+    ),
+  );
 }

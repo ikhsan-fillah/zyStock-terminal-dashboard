@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>zyStock Android, Detail, kepala menempel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1220;--s1:#171D31;--s2:#20273F;--s3:#2A3250;--line:#262D47;--tx:#EEF0F8;--t2:#A9B0C8;--t3:#98A0BA;--lav:#B8B2FF;--lav2:#D9D5FF;--kun:#F5C451;--up:#4BE3A0;--dn:#FF7A8A}
+body{margin:0;background:#0E1220}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.root{width:390px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--ink);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.45}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:28px;padding:0 16px 120px}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-optical-sizing:auto;letter-spacing:-.02em}
+.n{font-variant-numeric:tabular-nums lining-nums}
+.sb{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:700;color:var(--tx)}
+.sb svg{display:block}
+.top{display:flex;align-items:center;gap:8px;padding-top:4px}
+.rb{width:48px;height:48px;flex:none;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.rb.ink{background:var(--ink);color:var(--lav)}
+.rb.ink2{background:var(--ink);color:var(--kun)}
+.h2{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sech small{font-size:13px;color:var(--t3);font-weight:600}
+.card{background:var(--s1);border-radius:24px;padding:20px}
+.tile{background:var(--s1);border-radius:24px;padding:16px}
+.lav{background:var(--lav);color:var(--ink)}
+.kun{background:var(--kun);color:var(--ink)}
+.hero{border-radius:32px;padding:24px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;line-height:1}
+.t-lav{background:var(--lav);color:var(--ink)}
+.t-kun{background:var(--kun);color:var(--ink)}
+.t-up{background:rgba(75,227,160,.14);color:var(--up)}
+.t-dn{background:rgba(255,122,138,.14);color:var(--dn)}
+.t-mut{background:var(--s2);color:var(--t2)}
+.t-ink{background:var(--ink);color:var(--tx)}
+.t-line{border:1.5px solid rgba(14,18,32,.35);color:var(--ink)}
+.up{color:var(--up)}.dn{color:var(--dn)}.t2{color:var(--t2)}.t3{color:var(--t3)}
+.muted{opacity:.55}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.note{font-size:13px;color:var(--t3);text-align:center;padding:4px 12px}
+.seg{display:flex;padding:5px;background:var(--s1);border-radius:999px;gap:4px}
+.seg>*{flex:1;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--t2)}
+.seg .on{background:var(--tx);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;padding:0 16px;border-radius:999px;background:var(--s1);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--t2)}
+.chip.on{background:var(--lav);color:var(--ink)}
+.dock{position:absolute;left:16px;right:16px;bottom:18px;height:72px;border-radius:36px;background:rgba(32,39,63,.96);display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:6px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dock a{border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--t2)}
+.dock a.on{background:var(--lav);color:var(--ink)}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv b{font-size:13px;font-weight:600;color:var(--t3)}
+.kv span{font-size:18px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.rng>button{display:flex;align-items:center;justify-content:center}
+.tr{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;flex:none}
+.g{display:inline-block;width:.9em;height:.9em;vertical-align:-.08em;flex:none}
+.list{display:flex;flex-direction:column;background:var(--s1);border-radius:24px;overflow:hidden}
+.list>*{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 18px}
+.list>*+*{border-top:1px solid var(--line)}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--s3);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--t2)}
+.sw.on{background:var(--lav)}.sw.on::after{left:24px;background:var(--ink)}
+</style>
+</helmet>
+<div class="root" style="width:390px;height:844px;">
+<div class="sb" aria-hidden="true"><span class="n">20.34</span><span class="row" style="gap:6px"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="#EEF0F8"/></svg><svg width="15" height="12" viewBox="0 0 15 12"><path d="M7.5 11.5L0 3.2a11 11 0 0 1 15 0z" fill="#EEF0F8"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="#EEF0F8"/><rect x="2" y="2" width="14" height="8" rx="1.5" fill="#EEF0F8"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="#EEF0F8"/></svg></span></div>
+<div style="flex:none;background:rgba(14,18,32,.97);padding:6px 16px 12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative;z-index:2">
+<div class="row" style="gap:12px;height:48px">
+<div class="grow"><div class="row" style="gap:10px;align-items:baseline"><span class="d" style="font-size:24px;font-weight:800">BBCA</span><span class="d n" style="font-size:20px;font-weight:700">9.250</span><span class="n up" style="font-size:15px;font-weight:800"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> +1,37%</span></div><span class="row" style="gap:4px" role="img" aria-label="Saham 1 dari 5 di watchlist, geser untuk pindah"><span style="width:18px;height:7px;border-radius:999px;background:var(--lav)"></span><span style="width:7px;height:7px;border-radius:999px;background:var(--s3)"></span><span style="width:7px;height:7px;border-radius:999px;background:var(--s3)"></span><span style="width:7px;height:7px;border-radius:999px;background:var(--s3)"></span><span style="width:7px;height:7px;border-radius:999px;background:var(--s3)"></span><span class="n t3" style="font-size:12px;font-weight:700;margin-left:4px">1/5</span></span></div>
+<a href="Cari.dc.html" class="rb" style="width:44px;height:44px" aria-label="Ganti saham"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+</div>
+<nav aria-label="Lompat ke bagian" style="margin:0 -16px;padding:0 16px;display:flex;gap:8px;overflow-x:auto"><button class="chip" style="flex:none;height:40px;padding:0 14px;font-size:14px;background:var(--s2)" aria-current="false">Chart</button><button class="chip" style="flex:none;height:40px;padding:0 14px;font-size:14px;background:var(--s2)" aria-current="false">Analisa</button><button class="chip" style="flex:none;height:40px;padding:0 14px;font-size:14px;background:var(--s2)" aria-current="false">Teknikal</button><button class="chip on" style="flex:none;height:40px;padding:0 14px;font-size:14px" aria-current="true">Broker</button><button class="chip" style="flex:none;height:40px;padding:0 14px;font-size:14px;background:var(--s2)" aria-current="false">Berita</button><button class="chip" style="flex:none;height:40px;padding:0 14px;font-size:14px;background:var(--s2)" aria-current="false">ML</button></nav>
+</div>
+<main style="padding-top:20px">
+<section class="sec">
+<div class="sech"><h2 class="h2">Broker summary</h2><span class="tag" style="background:rgba(245,196,81,.16);color:var(--kun)"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg> 7 dari 10 terbaca</span></div>
+<div class="card" style="padding:16px 12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 4px">
+<button class="chip on" style="justify-content:center;height:40px;padding:0" aria-pressed="true">Latest</button><button class="chip" style="justify-content:center;height:40px;padding:0;background:var(--s2)">7D</button><button class="chip" style="justify-content:center;height:40px;padding:0;background:var(--s2)">1M</button><button class="chip" style="justify-content:center;height:40px;padding:0;background:var(--s2)">3M</button></div>
+<p class="t3 n" style="font-size:13px;font-weight:600;padding:0 6px">Latest = 5 Des 2026. 7D = 27 Nov sampai 5 Des.</p>
+<div class="row" style="padding:4px 4px 8px"><div class="seg grow" style="background:var(--s2);padding:4px"><button class="on" style="height:44px">Semua</button><button style="height:44px">Asing</button></div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;font-size:13px;font-weight:700;padding:0 4px"><span class="up" style="text-align:right"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7"/><path d="M14.5 7H21v6.5"/></svg> Beli teratas, lot</span><span class="dn"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l6 6 4-4L21 17"/><path d="M14.5 17H21v-6.5"/></svg> Jual teratas, lot</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center;height:40px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat">
+<div class="row" style="gap:8px;justify-content:flex-end"><span class="n t2" style="font-size:13px;font-weight:600">125,0 rb</span><span style="width:55px;height:22px;border-radius:8px 4px 4px 8px;background:var(--up)"></span><b class="d" style="width:28px;text-align:right;font-size:17px">AK</b></div>
+<div class="row" style="gap:8px"><b class="d" style="width:28px;font-size:17px">YP</b><span style="width:48px;height:22px;border-radius:4px 8px 8px 4px;background:var(--dn)"></span><span class="n t2" style="font-size:13px;font-weight:600">110,0 rb</span></div>
+</div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center;height:40px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat">
+<div class="row" style="gap:8px;justify-content:flex-end"><span class="n t2" style="font-size:13px;font-weight:600">98,0 rb</span><span style="width:43px;height:22px;border-radius:8px 4px 4px 8px;background:var(--up)"></span><b class="d" style="width:28px;text-align:right;font-size:17px">BK</b></div>
+<div class="row" style="gap:8px"><b class="d" style="width:28px;font-size:17px">PD</b><span style="width:38px;height:22px;border-radius:4px 8px 8px 4px;background:var(--dn)"></span><span class="n t2" style="font-size:13px;font-weight:600">87,0 rb</span></div>
+</div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center;height:40px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat">
+<div class="row" style="gap:8px;justify-content:flex-end"><span class="n t2" style="font-size:13px;font-weight:600">64,0 rb</span><span style="width:28px;height:22px;border-radius:8px 4px 4px 8px;background:var(--up)"></span><b class="d" style="width:28px;text-align:right;font-size:17px">ZP</b></div>
+<div class="row" style="gap:8px"><b class="d" style="width:28px;font-size:17px">XL</b><span style="width:23px;height:22px;border-radius:4px 8px 8px 4px;background:var(--dn)"></span><span class="n t2" style="font-size:13px;font-weight:600">52,0 rb</span></div>
+</div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center;height:40px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat">
+<div class="row" style="gap:8px;justify-content:flex-end"><span class="n t2" style="font-size:13px;font-weight:600">41,0 rb</span><span style="width:18px;height:22px;border-radius:8px 4px 4px 8px;background:var(--up)"></span><b class="d" style="width:28px;text-align:right;font-size:17px">CC</b></div>
+<div class="row" style="gap:8px"><b class="d" style="width:28px;font-size:17px">CP</b><span style="width:13px;height:22px;border-radius:4px 8px 8px 4px;background:var(--dn)"></span><span class="n t2" style="font-size:13px;font-weight:600">30,0 rb</span></div>
+</div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center;height:40px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat">
+<div class="row" style="gap:8px;justify-content:flex-end"><span class="n t2" style="font-size:13px;font-weight:600">23,5 rb</span><span style="width:10px;height:22px;border-radius:8px 4px 4px 8px;background:var(--up)"></span><b class="d" style="width:28px;text-align:right;font-size:17px">KZ</b></div>
+<div class="row" style="gap:8px"><b class="d" style="width:28px;font-size:17px">NI</b><span style="width:7px;height:22px;border-radius:4px 8px 8px 4px;background:var(--dn)"></span><span class="n t2" style="font-size:13px;font-weight:600">15,0 rb</span></div>
+</div>
+<div class="row" style="background:var(--s2);border-radius:16px;padding:12px 14px;margin-top:8px"><span class="grow" style="font-weight:700">Net asing</span><span class="d" style="font-size:20px;font-weight:700">-</span><span class="t3" style="font-size:13px">belum ada data</span></div>
+</div>
+</section>
+
+<section class="sec">
+<div class="sech"><h2 class="h2">BIG dan RITEL</h2><small>arah bersih per periode</small></div>
+<div class="card" style="padding:16px;display:grid;grid-template-columns:72px repeat(3,1fr);gap:10px;align-items:center;text-align:center">
+<span></span><b class="t3" style="font-size:13px">7D</b><b class="t3" style="font-size:13px">1M</b><b class="t3" style="font-size:13px">3M</b>
+<b style="text-align:left">BIG</b><span class="tag t-up" style="justify-content:center">Akum</span><span class="tag t-up" style="justify-content:center">Akum</span><span class="d" style="font-size:20px;font-weight:700">-</span>
+<b style="text-align:left">RITEL</b><span class="tag t-dn" style="justify-content:center">Dist</span><span class="d" style="font-size:20px;font-weight:700">-</span><span class="d" style="font-size:20px;font-weight:700">-</span>
+</div>
+<p class="t3" style="font-size:13px;padding:0 4px">"-" berarti periode itu belum dihitung.</p>
+</section>
+
+
+<p class="note">Saat digulir lewat kepala saham, kode, harga, dan perubahan menempel di atas. Chip mengikuti bagian yang sedang terlihat; ketuk untuk lompat. Data contoh.</p>
+</main>
+<nav class="dock" aria-label="Navigasi utama"><a href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>IHSG</a><a href="Detail.dc.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>Detail</a><a href="Analisa.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Analisa</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

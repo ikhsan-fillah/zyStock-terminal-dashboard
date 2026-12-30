@@ -72,6 +72,6 @@ void main() {
     await pasangJurnal(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('CONTOH'), findsWidgets);
-    expect(find.text('DISTRIBUSI R'), findsOneWidget);
+    expect(find.text('Distribusi R'), findsOneWidget);
   });
 }

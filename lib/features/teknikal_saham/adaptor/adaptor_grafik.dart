@@ -16,7 +16,8 @@ import '../../../core/format/format_angka.dart';
 import '../../../core/indikator/indikator.dart';
 import '../../../core/indikator/sr_fibo.dart' show levelFibo;
 import '../../../data/models/price_bar.dart';
-import '../../teknikal/logika_teknikal.dart' show DeretGrafik;
+import '../../teknikal/logika_teknikal.dart'
+    show DeretGrafik, jarakPanelBawahV2;
 import '../../teknikal/model_contoh.dart';
 import '../../teknikal/model_contoh_v2.dart';
 import '../domain/bantu_deret.dart';
@@ -52,6 +53,8 @@ class GrafikKartu {
     required this.deret,
     required this.legenda,
     required this.levelDiLuar,
+    this.histogram,
+    this.histogramSebelum,
   });
 
   /// Model grafik untuk painter.
@@ -65,6 +68,12 @@ class GrafikKartu {
 
   /// Banyak level yang tidak digambar karena di luar rentang tampilan.
   final int levelDiLuar;
+
+  /// WI3. Histogram MACD sejajar bar tampil; hanya kartu MACD. Diabaikan HP.
+  final List<double?>? histogram;
+
+  /// WI4. Histogram hari bursa sebelum bar pertama yang tampil.
+  final double? histogramSebelum;
 }
 
 /// Jumlah bar yang digambar untuk [kategori].
@@ -75,7 +84,13 @@ int jumlahBarUntuk(KategoriTeknikal kategori) =>
 
 /// Grafik untuk satu kartu; null bila kartu tidak bergambar ([DataKurang],
 /// [Galat], atau tanpa bar). [TidakAda] tetap bergambar (tanpa anotasi).
-GrafikKartu? adaptorGrafik(HasilTeknikalSaham h, KategoriTeknikal kategori) {
+/// [tinggiTotal] menciutkan tinggi grafik (kartu ringkas desktop, DD72);
+/// tanpa itu tinggi aslinya dipakai.
+GrafikKartu? adaptorGrafik(
+  HasilTeknikalSaham h,
+  KategoriTeknikal kategori, {
+  double? tinggiTotal,
+}) {
   final hasil = h.hasil[kategori];
   if (hasil == null || hasil is DataKurang || hasil is Galat) return null;
   final semua = h.bar;
@@ -95,6 +110,8 @@ GrafikKartu? adaptorGrafik(HasilTeknikalSaham h, KategoriTeknikal kategori) {
   GarisVolumeContoh? garisVolume;
   List<double?>? deretVolume;
   PanelBawah? panel;
+  List<double?>? histogram;
+  double? histogramSebelum;
   final deretPanel = <List<double?>>[];
   final legenda = <LegendaContoh>[];
 
@@ -188,6 +205,8 @@ GrafikKartu? adaptorGrafik(HasilTeknikalSaham h, KategoriTeknikal kategori) {
       denganVolume = true;
       final m = macd(tutup);
       final garisM = potong(m.garis), sinyal = potong(m.sinyal);
+      histogram = potong(m.histogram);
+      histogramSebelum = awal > 0 ? m.histogram[awal - 1] : null;
       deretPanel
         ..add(garisM)
         ..add(sinyal);
@@ -227,8 +246,8 @@ GrafikKartu? adaptorGrafik(HasilTeknikalSaham h, KategoriTeknikal kategori) {
             acuan: sinyal,
           ),
         ],
-        // Painter v2 menggambar batang dari nol ke atas saja, jadi histogram
-        // (bernilai negatif juga) tidak digambar; nilainya ada di baris kartu.
+        // `batang` model v2 hanya dari nol ke atas, jadi histogram (bisa
+        // negatif) dibawa di [GrafikKartu.histogram], bukan di sini.
         batang: null,
         lingkaran: lingkaran,
       );
@@ -331,12 +350,34 @@ GrafikKartu? adaptorGrafik(HasilTeknikalSaham h, KategoriTeknikal kategori) {
   final lebarLog = hi - lo;
   final skalaLog = lebarLog < 1e-6 ? 0.02 : lebarLog / (1 - 2 * ruangRentang);
 
+  final tinggiHarga = kategori == KategoriTeknikal.candlestick
+      ? tinggiHargaCandlestick
+      : tinggiHargaKartu;
+  final tinggiVolume = denganVolume ? tinggiVolumeKartu : 0.0;
+  var skala = 1.0;
+  if (tinggiTotal != null) {
+    final p = panel;
+    final jarak = p == null ? 0.0 : jarakPanelBawahV2;
+    skala =
+        (tinggiTotal - jarak) / (tinggiHarga + tinggiVolume + (p?.tinggi ?? 0));
+    if (p != null) {
+      panel = PanelBawah(
+        judul: p.judul,
+        tinggi: p.tinggi * skala,
+        min: p.min,
+        maks: p.maks,
+        acuanGaris: p.acuanGaris,
+        deret: p.deret,
+        batang: p.batang,
+        lingkaran: p.lingkaran,
+      );
+    }
+  }
+
   final grafik = GrafikContoh(
     judul: null,
-    tinggiHarga: kategori == KategoriTeknikal.candlestick
-        ? tinggiHargaCandlestick
-        : tinggiHargaKartu,
-    tinggiVolume: denganVolume ? tinggiVolumeKartu : 0,
+    tinggiHarga: tinggiHarga * skala,
+    tinggiVolume: tinggiVolume * skala,
     skalaLog: skalaLog,
     tengahLog: (hi + lo) / 2,
     barPemanasan: const [],
@@ -356,6 +397,8 @@ GrafikKartu? adaptorGrafik(HasilTeknikalSaham h, KategoriTeknikal kategori) {
     sumberLevel: null,
   );
   return GrafikKartu(
+    histogram: histogram,
+    histogramSebelum: histogramSebelum,
     grafik: grafik,
     deret: DeretGrafik(
       garis: deretGaris,

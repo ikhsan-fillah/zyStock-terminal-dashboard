@@ -123,7 +123,7 @@ void main() {
     testWidgets('lengkap: 10/10 broker, tag LENGKAP, tabel terisi, net semua',
         (tester) async {
       await _pasang(tester, panel: const PanelBrokerSummary());
-      expect(find.text('BROKER SUMMARY'), findsOneWidget);
+      expect(find.text('Broker summary'), findsOneWidget);
       expect(_t('LENGKAP'), findsOneWidget);
       expect(find.text('10/10 broker terbaca'), findsOneWidget);
       expect(find.text('Total beli = total jual ✓'), findsOneWidget);
@@ -261,7 +261,7 @@ void main() {
     testWidgets('dua grafik: net semua (atas) dan net asing (bawah)',
         (tester) async {
       await _pasang(tester, panel: const PanelBrokerNet10());
-      expect(find.text('BROKER · NET 10 HARI'), findsOneWidget);
+      expect(find.text('Broker · net 10 hari'), findsOneWidget);
       expect(find.text('Net semua broker · lot'), findsOneWidget);
       expect(find.text('Net broker asing · lot'), findsOneWidget);
       final atas = tester.getTopLeft(find.text('Net semua broker · lot')).dy;

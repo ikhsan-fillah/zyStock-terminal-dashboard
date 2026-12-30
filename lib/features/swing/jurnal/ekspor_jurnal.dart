@@ -18,7 +18,11 @@ typedef PenulisCsv = Future<String> Function(String nama, String isi);
 
 /// Menulis ke [folder]. Berkas yang sudah ada TIDAK ditimpa (bisa jadi sudah
 /// disunting di spreadsheet); nama diberi akhiran "-2", "-3", dan seterusnya.
-Future<String> tulisCsvKeFolder(Directory folder, String nama, String isi) async {
+Future<String> tulisCsvKeFolder(
+  Directory folder,
+  String nama,
+  String isi,
+) async {
   if (!await folder.exists()) {
     throw FileSystemException('Folder tidak ditemukan', folder.path);
   }

@@ -10,10 +10,12 @@ import '../../bersama/saham_terpilih.dart';
 import '../../core/config/app_config.dart';
 import '../../core/seluler/riwayat_cari.dart';
 import '../../core/seluler/susunan_ihsg.dart';
+import '../repositories/chat_hp_repository.dart';
 import '../repositories/harga_repository.dart';
 import '../repositories/harga_repository_contoh.dart';
 import '../repositories/harga_repository_live.dart';
 import '../repositories/providers.dart';
+import '../repositories/providers_chat_hp.dart';
 import '../repositories/swing_repository.dart';
 import '../repositories/swing_repository_contoh.dart';
 import '../repositories/swing_repository_live.dart';
@@ -22,6 +24,7 @@ import '../repositories/watchlist_repository_contoh.dart';
 import '../repositories/watchlist_repository_live.dart';
 import '../supabase/supabase_client_provider.dart';
 import 'cache_json.dart';
+import 'chat_hp_cache.dart';
 import 'lapisan_cache.dart';
 import 'pengaturan_seluler.dart';
 import 'pengirim_notifikasi.dart';
@@ -193,6 +196,12 @@ List<Override> overridePenyimpanan({
     final asal = ref.watch(watchlistAsalProvider);
     final lapisan = ref.watch(lapisanCacheProvider);
     return lapisan == null ? asal : WatchlistRepositoryCache(asal, lapisan);
+  }),
+  chatHpRepositoryProvider.overrideWith((ref) {
+    final asal = chatHpUntukMode(ref);
+    if (asal is! ChatHpRepositoryLive) return asal;
+    final lapisan = ref.watch(lapisanCacheProvider);
+    return lapisan == null ? asal : ChatHpRepositoryCache(asal, lapisan);
   }),
   swingRepositoryProvider.overrideWith((ref) {
     if (ref.watch(appConfigProvider).mode == ModeData.sample) {

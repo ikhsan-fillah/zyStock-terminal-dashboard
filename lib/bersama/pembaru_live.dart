@@ -37,8 +37,10 @@ import '../features/swing/data_swing.dart';
 import '../features/utama/chart/data_chart.dart';
 import '../features/utama/data_utama.dart';
 import '../features/utama/ml/data_ml.dart';
+import '../features/buy_sell/data_calon.dart';
 import '../features/utama/teknikal/data_teknikal.dart';
 import '../features/watchlist/data_universe.dart';
+import 'data_siang.dart';
 import 'jam.dart';
 
 /// Satu tabel yang diamati dan provider yang dibaca ulang bila isinya
@@ -97,7 +99,7 @@ const Duration selangPeriksaBerita = Duration(seconds: 60);
 /// Selang pemeriksaan pergantian hari pada app yang dibiarkan terbuka.
 const Duration selangPeriksaJam = Duration(minutes: 1);
 
-/// Menit WIB sesudahnya job `kondisi-jenuh-harian` (draf sql/025, 21.35) sudah
+/// Menit WIB sesudahnya job `kondisi-jenuh-harian` (sql/025, 21.35) sudah
 /// selesai. USULAN: ikut diubah bila jadwal job berubah.
 const int menitKondisiJenuhWib = 21 * 60 + 40;
 
@@ -111,6 +113,28 @@ bool _sesudahJobKondisi(DateTime t) {
 final List<ProviderOrFamily> _sumberSesudahJobKondisi = [
   kondisiJenuhProvider,
   barisPemindaiProvider,
+  // ST2: peringkat dihitung malam, sebelum jam ini.
+  kekuatanHarianProvider,
+];
+
+/// Menit WIB sesudahnya job `titik_siang` (sql/034, 21.46) sudah selesai, jadi
+/// tabel tab BUY SELL lengkap. USULAN.
+const int menitCalonWib = 21 * 60 + 48;
+
+bool _sesudahJobCalon(DateTime t) {
+  final w = t.toUtc().add(const Duration(hours: 7));
+  return w.hour * 60 + w.minute >= menitCalonWib;
+}
+
+final List<ProviderOrFamily> _sumberCalon = [
+  calonHarianProvider,
+  titikSiangProvider,
+  malamCatatanProvider,
+  terkuatCatatanProvider,
+  ringkasCatatanProvider,
+  ketepatanCatatanProvider,
+  hitungCatatanProvider,
+  halamanCatatanProvider,
 ];
 
 /// Sumber yang tidak diamati Realtime, tetapi ikut dibaca ulang saat harinya
@@ -127,6 +151,9 @@ final List<ProviderOrFamily> _sumberHarianSaja = [
   universeMentahProvider,
   watchlistProvider,
   swingStatusDasarProvider,
+  kekuatanHarianProvider,
+  siangProvider,
+  ..._sumberCalon,
 ];
 
 /// Penanda "hari": berubah saat tanggal WIB berganti dan saat data hari ini
@@ -141,13 +168,22 @@ final penjagaJamProvider = Provider<void>((ref) {
   final jam = ref.watch(sumberJamProvider);
   var terakhir = _penandaHari(jam());
   var sudahSesudahJob = _sesudahJobKondisi(jam());
+  var sudahSesudahCalon = _sesudahJobCalon(jam());
   final pewaktu = Timer.periodic(selangPeriksaJam, (_) {
     final sekarang = jam();
     final kini = _penandaHari(sekarang);
     final sesudahJob = _sesudahJobKondisi(sekarang);
     final jobBaruLewat = sesudahJob && !sudahSesudahJob;
     sudahSesudahJob = sesudahJob;
+    final sesudahCalon = _sesudahJobCalon(sekarang);
+    final calonBaruLewat = sesudahCalon && !sudahSesudahCalon;
+    sudahSesudahCalon = sesudahCalon;
     if (kini == terakhir) {
+      if (calonBaruLewat) {
+        for (final p in _sumberCalon) {
+          ref.invalidate(p, asReload: true);
+        }
+      }
       if (jobBaruLewat) {
         for (final p in _sumberSesudahJobKondisi) {
           ref.invalidate(p, asReload: true);
@@ -253,8 +289,23 @@ final pembaruLiveProvider = Provider<void>((ref) {
   });
 });
 
-/// Menyalakan [pembaruLiveProvider] dan [penjagaJamProvider] selama [child]
-/// tampil (shell setelah login).
+/// SG3. Pemeriksaan berkala harga siang (desktop saja). Jendela yang
+/// disembunyikan tidak memeriksa; mode sample tidak memeriksa.
+final pemeriksaSiangProvider = Provider<void>((ref) {
+  if (ref.watch(appConfigProvider).mode != ModeData.live) return;
+  final pewaktu = Timer.periodic(selangPeriksaSiang, (_) {
+    final hidup = WidgetsBinding.instance.lifecycleState;
+    if (hidup == AppLifecycleState.hidden ||
+        hidup == AppLifecycleState.paused) {
+      return;
+    }
+    unawaited(ref.read(siangProvider.notifier).periksa());
+  });
+  ref.onDispose(pewaktu.cancel);
+});
+
+/// Menyalakan [pembaruLiveProvider], [penjagaJamProvider], dan
+/// [pemeriksaSiangProvider] selama [child] tampil (shell setelah login).
 class PembaruData extends ConsumerWidget {
   /// Membuat pembungkus.
   const PembaruData({required this.child, super.key});
@@ -266,6 +317,7 @@ class PembaruData extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(pembaruLiveProvider);
     ref.watch(penjagaJamProvider);
+    ref.watch(pemeriksaSiangProvider);
     return child;
   }
 }

@@ -5,6 +5,8 @@ library;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/chat/gambar_chat.dart';
 import '../../core/chat/konstanta_chat.dart';
 
@@ -60,3 +62,7 @@ Future<HasilGambar> olahGambarChat(
     return const GambarDitolak(pesanBukanGambar);
   }
 }
+
+/// Pengolah gambar; tes widget menimpanya.
+final pengolahGambarChatProvider =
+    Provider<Future<HasilGambar> Function(Uint8List)>((_) => olahGambarChat);

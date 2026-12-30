@@ -48,6 +48,7 @@ class BannerJurnal extends StatelessWidget {
         ),
       if (r.total > 0 && r.nKecilWinRate)
         _Banner(
+          amber: true,
           tag: const ZyTag(ZyTagVarian.sebagian, label: 'SAMPEL KECIL'),
           teks: pesanSampelKecil(r),
         ),
@@ -80,18 +81,22 @@ class BannerJurnal extends StatelessWidget {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.tag, required this.teks});
+  const _Banner({required this.tag, required this.teks, this.amber = false});
 
   final Widget tag;
   final String teks;
 
+  /// Kotak peringatan (sampel kecil).
+  final bool amber;
+
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(minHeight: 30),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: ZyColors.bg1,
-        border: Border.all(color: ZyColors.line),
+        color: amber ? ZyColors.warnBoxBg : ZyColors.bg1,
+        border: Border.all(color: amber ? ZyColors.warnBoxLine : ZyColors.line),
         borderRadius: BorderRadius.circular(3),
       ),
       child: Row(
@@ -101,7 +106,9 @@ class _Banner extends StatelessWidget {
           Expanded(
             child: Text(
               teks,
-              style: ZyText.isiTabelRapat.copyWith(color: ZyColors.textBright),
+              style: ZyText.isiTabelRapat.copyWith(
+                color: amber ? ZyColors.warnBoxText : ZyColors.textBright,
+              ),
             ),
           ),
         ],
@@ -165,7 +172,12 @@ List<_Kpi> _susunKpi(DataJurnal data, RingkasanJurnal r) {
       warna: warna(r.tp1, ZyColors.up),
       tag: 'BELUM FINAL',
     ),
-    _Kpi('TP2', n(r.tp2), ket('final'), warna: warna(r.tp2, ZyColors.up)),
+    _Kpi(
+      'TP2 tercapai',
+      n(r.tp2),
+      ket('final'),
+      warna: warna(r.tp2, ZyColors.up),
+    ),
     _Kpi('Kena SL', n(r.sl), ket('final'), warna: warna(r.sl, ZyColors.down)),
     _Kpi(
       'Terlewat',
@@ -199,7 +211,7 @@ List<_Kpi> _susunKpi(DataJurnal data, RingkasanJurnal r) {
   ];
 }
 
-/// Sembilan tile ringkasan, satu baris.
+/// Sembilan angka ringkasan, satu panel setinggi 103 px (DD83).
 class TileRingkasanJurnal extends StatelessWidget {
   /// Membuat baris tile.
   const TileRingkasanJurnal({
@@ -217,24 +229,33 @@ class TileRingkasanJurnal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kpi = _susunKpi(data, ringkasan);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < kpi.length; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
-            Expanded(child: _Tile(kpi[i])),
+    return Container(
+      constraints: const BoxConstraints(minHeight: 103),
+      decoration: BoxDecoration(
+        color: ZyColors.panel,
+        border: Border.all(color: ZyColors.line),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < kpi.length; i++)
+              Expanded(child: _Tile(kpi[i], garis: i > 0)),
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile(this.kpi);
+  const _Tile(this.kpi, {required this.garis});
 
   final _Kpi kpi;
+
+  /// Garis kiri pemisah.
+  final bool garis;
 
   @override
   Widget build(BuildContext context) {
@@ -246,37 +267,37 @@ class _Tile extends StatelessWidget {
           '${tag == null ? '' : '. $tag'}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(
-          color: ZyColors.panel,
-          border: Border.all(color: ZyColors.line),
-          borderRadius: BorderRadius.circular(4),
+          border: garis
+              ? const Border(left: BorderSide(color: ZyColors.rowLine))
+              : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              kpi.label.toUpperCase(),
-              style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.6),
-            ),
-            const SizedBox(height: 3),
+            Text(kpi.label, style: ZyText.catatan.copyWith(fontSize: 11)),
             Text(
               kpi.nilai,
               style: ZyText.hargaBesar.copyWith(
-                fontSize: kpi.nilai.length > 7 ? 17 : 22,
+                fontSize: kpi.nilai.length > 7 ? 18 : 24,
                 height: 1.25,
                 color: kpi.warna ?? ZyColors.text,
               ),
             ),
             const SizedBox(height: 3),
-            if (tag != null) ...[
-              ZyTag(ZyTagVarian.sebagian, label: tag),
-              const SizedBox(height: 3),
-            ],
-            Text(
-              kpi.keterangan,
-              style: ZyText.catatan.copyWith(color: ZyColors.dim),
-            ),
+            // Tile bertag: keterangannya pindah ke tooltip supaya baris tetap
+            // 103 px.
+            if (tag == null)
+              Text(
+                kpi.keterangan,
+                style: ZyText.catatan.copyWith(color: ZyColors.dim),
+              )
+            else
+              Tooltip(
+                message: kpi.keterangan,
+                child: ZyTag(ZyTagVarian.sebagian, label: tag),
+              ),
           ],
         ),
       ),

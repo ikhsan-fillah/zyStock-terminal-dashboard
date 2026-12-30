@@ -33,6 +33,7 @@ void main() {
       'PriceBar': PriceBar.kolomSelect,
       'FreshnessRow': FreshnessRow.kolomSelect,
       'WatchlistItem': WatchlistItem.kolomSelect,
+      'WatchlistItem (cadangan)': WatchlistItem.kolomSelectLama,
       'MlPrediction': MlPrediction.kolomSelect,
       'MlModelInfo': MlModelInfo.kolomSelect,
       'MlCycle': MlCycle.kolomSelect,

@@ -39,3 +39,7 @@ final hasilJenuhBawahProvider = FutureProvider.family<HasilJenuh, String>((
   final data = await ref.watch(dataChartProvider(kode).future);
   return ref.read(memoJenuhBawahProvider).ambil(data.bar);
 }, retry: (_, _) => null);
+
+/// Tab dimatikan. USULAN: app belum punya pengaturan lokal per fitur, jadi ini
+/// hanya parameter yang bisa ditimpa (tes), sama dengan Teknikal saham.
+final jenuhBawahDimatikanProvider = Provider<bool>((ref) => false);

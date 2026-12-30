@@ -95,18 +95,26 @@ class _Dialog extends ConsumerWidget {
           explicitChildNodes: true,
           label: 'Konfirmasi analisa dengan Claude',
           child: Container(
-            constraints: const BoxConstraints(maxWidth: 620),
+            constraints: const BoxConstraints(maxWidth: 622),
+            // DD81, artboard 07d.
             decoration: BoxDecoration(
               color: ZyColors.panel,
-              border: Border.all(color: ZyColors.ml),
+              border: Border.all(color: ZyColors.chatTanyaGaris),
               borderRadius: BorderRadius.circular(6),
+              boxShadow: [
+                BoxShadow(
+                  color: ZyColors.bg0.withValues(alpha: 0.5),
+                  offset: const Offset(0, 12),
+                  blurRadius: 40,
+                ),
+              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -130,7 +138,7 @@ class _Dialog extends ConsumerWidget {
                 ),
                 const Divider(height: 1, thickness: 1, color: ZyColors.line),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -167,10 +175,23 @@ class _Dialog extends ConsumerWidget {
                                   'dan ditautkan sebagai analisa lama.',
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        'Hasilnya skenario edukatif dan teknis, bukan saran '
-                        'investasi. App harus tetap terbuka sampai selesai.',
-                        style: ZyText.catatan.copyWith(color: ZyColors.warn),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ZyColors.warnBoxBg,
+                          border: Border.all(color: ZyColors.warnBoxLine),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          'Hasilnya skenario edukatif dan teknis, bukan saran '
+                          'investasi. App harus tetap terbuka sampai selesai.',
+                          style: ZyText.catatan.copyWith(
+                            color: ZyColors.warnBoxText,
+                          ),
+                        ),
                       ),
                       if (penuh) ...[
                         const SizedBox(height: 6),
@@ -186,11 +207,11 @@ class _Dialog extends ConsumerWidget {
                 const Divider(height: 1, thickness: 1, color: ZyColors.line),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
+                    horizontal: 18,
+                    vertical: 12,
                   ),
                   child: Wrap(
-                    alignment: WrapAlignment.end,
+                    alignment: WrapAlignment.spaceBetween,
                     spacing: 8,
                     runSpacing: 8,
                     children: [
@@ -200,12 +221,22 @@ class _Dialog extends ConsumerWidget {
                         label: 'Salin permintaan (cara lama)',
                         sesudah: n.batalkanKonfirmasi,
                       ),
-                      ZyButton(label: 'Batal', onPressed: n.batalkanKonfirmasi),
-                      ZyButton(
-                        label: 'Jalankan analisa',
-                        varian: ZyButtonVarian.claude,
-                        semanticLabel: 'Jalankan analisa $nama dengan Claude',
-                        onPressed: penuh ? null : n.konfirmasi,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ZyButton(
+                            label: 'Batal',
+                            onPressed: n.batalkanKonfirmasi,
+                          ),
+                          ZyButton(
+                            label: 'Jalankan analisa',
+                            varian: ZyButtonVarian.claude,
+                            semanticLabel:
+                                'Jalankan analisa $nama dengan Claude',
+                            onPressed: penuh ? null : n.konfirmasi,
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -353,7 +384,7 @@ class _Baris extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 110, child: Text(label, style: ZyText.catatan)),
+        SizedBox(width: 150, child: Text(label, style: ZyText.catatan)),
         const SizedBox(width: 8),
         Expanded(child: child),
       ],

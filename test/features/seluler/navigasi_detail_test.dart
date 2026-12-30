@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/bersama/saham_terpilih.dart';
+import 'package:zystock/features/seluler/judul_menyusut_hp.dart';
 import 'package:zystock/features/seluler/dock_seluler.dart';
 import 'package:zystock/features/seluler/kartu_chart.dart';
 import 'package:zystock/features/seluler/layar_detail_seluler.dart';
@@ -119,9 +120,12 @@ void main() {
       await tester.drag(find.byType(KepalaSaham), const Offset(0, -500));
       await tester.pumpAndSettle();
       final bilah = find.byType(BilahDetailMenempel);
+      // JS3: kodenya judul yang menyusut ke dalam bilah, satu saja.
+      final judul = find.byKey(kunciJudulMenyusut);
+      expect(tester.widget<Text>(judul).data, 'BBCA');
       expect(
-        find.descendant(of: bilah, matching: find.text('BBCA')),
-        findsOneWidget,
+        tester.getCenter(judul).dy,
+        lessThan(tester.getBottomLeft(bilah).dy),
       );
       expect(
         find.descendant(of: bilah, matching: find.text('1/4')),
@@ -182,6 +186,69 @@ void main() {
       await tester.fling(find.byType(KepalaSaham), const Offset(300, 0), 1500);
       await tester.pumpAndSettle();
       expect(_wadah(tester).read(sahamTerpilihProvider), 'BBCA');
+    });
+
+    testWidgets('mengikuti jari; lewat 110 px pil tampil dan lepas pindah', (
+      tester,
+    ) async {
+      await _keDetail(tester, kode: 'BBCA');
+      final harga = find.byKey(const Key('harga-detail'));
+      final awal = tester.getTopLeft(harga).dx;
+      final jari = await tester.startGesture(
+        tester.getCenter(find.byType(KepalaSaham)),
+      );
+      await jari.moveBy(const Offset(-30, 0));
+      await jari.moveBy(const Offset(-50, 0));
+      await tester.pump();
+
+      expect(tester.getTopLeft(harga).dx, lessThan(awal - 30));
+      expect(find.textContaining('Lepas untuk pindah'), findsNothing);
+
+      await jari.moveBy(const Offset(-60, 0));
+      await tester.pump();
+      expect(find.textContaining('Lepas untuk pindah ke'), findsOneWidget);
+
+      await jari.up();
+      await tester.pumpAndSettle();
+      expect(_wadah(tester).read(sahamTerpilihProvider), isNot('BBCA'));
+      expect(tester.getTopLeft(harga).dx, awal);
+    });
+
+    testWidgets('geser yang dibatalkan sistem tidak pindah', (tester) async {
+      await _keDetail(tester, kode: 'BBCA');
+      final jari = await tester.startGesture(
+        tester.getCenter(find.byType(KepalaSaham)),
+      );
+      await jari.moveBy(const Offset(-30, 0));
+      await jari.moveBy(const Offset(-200, 0));
+      await tester.pump();
+
+      await jari.cancel();
+      await tester.pumpAndSettle();
+
+      expect(_wadah(tester).read(sahamTerpilihProvider), 'BBCA');
+    });
+
+    testWidgets('di ujung daftar tertahan karet dan kembali', (tester) async {
+      await _keDetail(tester, kode: 'BBCA');
+      final harga = find.byKey(const Key('harga-detail'));
+      final awal = tester.getTopLeft(harga).dx;
+      final jari = await tester.startGesture(
+        tester.getCenter(find.byType(KepalaSaham)),
+      );
+      await jari.moveBy(const Offset(30, 0));
+      await jari.moveBy(const Offset(270, 0));
+      await tester.pump();
+
+      final geser = tester.getTopLeft(harga).dx - awal;
+      expect(geser, greaterThan(0));
+      expect(geser, lessThan(48));
+      expect(find.textContaining('Lepas untuk pindah'), findsNothing);
+
+      await jari.up();
+      await tester.pumpAndSettle();
+      expect(_wadah(tester).read(sahamTerpilihProvider), 'BBCA');
+      expect(tester.getTopLeft(harga).dx, awal);
     });
 
     testWidgets('di ujung daftar tidak berputar balik', (tester) async {

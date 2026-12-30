@@ -3,6 +3,8 @@
 /// Data tidak ada ditulis "-" (aturan d).
 library;
 
+import 'dart:math' as math;
+
 import '../broker/kategori_broker.dart';
 import '../format/format_angka.dart';
 import '../format/perubahan.dart';
@@ -38,4 +40,12 @@ String teksZonaStochIntip(double? k) {
     ZonaStoch.jenuhBeli => 'Jenuh beli',
     ZonaStoch.jenuhJual => 'Jenuh jual',
   };
+}
+
+/// IT2. Jarak dari titik sentuh ([x], [y], relatif terhadap kartu) ke sudut
+/// kartu yang paling jauh. Jari-jari lingkaran = q x jarak ini.
+double jariIntip(double x, double y, double lebar, double tinggi) {
+  final dx = x.abs() > (x - lebar).abs() ? x : x - lebar;
+  final dy = y.abs() > (y - tinggi).abs() ? y : y - tinggi;
+  return math.sqrt(dx * dx + dy * dy);
 }

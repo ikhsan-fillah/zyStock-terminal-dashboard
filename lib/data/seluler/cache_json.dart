@@ -10,6 +10,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 /// Isi satu berkas cache.
 class EntriCache {
@@ -241,6 +242,61 @@ class CacheJson {
       // Gagal memangkas tidak boleh mengganggu pembacaan data.
     }
   }
+
+  File _berkasByte(String pemilik, String nama) =>
+      File('${_folder(pemilik).path}/g_${namaAman(nama)}');
+
+  /// Berkas biner milik [pemilik] (salinan gambar chat, CG7); ikut terhapus
+  /// oleh [hapusSemua]. Gagal menulis tidak melempar: cache hanya pelengkap.
+  void tulisByte(String pemilik, String nama, List<int> byte) {
+    try {
+      _folder(pemilik).createSync(recursive: true);
+      final tujuan = _berkasByte(pemilik, nama);
+      final sementara = File('${tujuan.path}.tmp')
+        ..writeAsBytesSync(byte, flush: true);
+      sementara.renameSync(tujuan.path);
+    } on Object {
+      // Tanpa salinan, gelembungnya bertuliskan "tidak ada di HP ini".
+    }
+  }
+
+  /// Isi berkas biner, atau null.
+  Uint8List? bacaByte(String pemilik, String nama) {
+    try {
+      final berkas = _berkasByte(pemilik, nama);
+      return berkas.existsSync() ? berkas.readAsBytesSync() : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Menghapus berkas biner [pemilik] yang tidak ada di [dipakai] dan terakhir
+  /// ditulis sebelum [sebelum].
+  void pangkasByte(
+    String pemilik,
+    Set<String> dipakai, {
+    required DateTime sebelum,
+  }) {
+    final simpan = {for (final n in dipakai) 'g_${namaAman(n)}'};
+    try {
+      final folder = _folder(pemilik);
+      if (!folder.existsSync()) return;
+      for (final berkas in folder.listSync().whereType<File>()) {
+        final nama = berkas.uri.pathSegments.last;
+        if (nama.startsWith('g_') &&
+            !simpan.contains(nama) &&
+            berkas.lastModifiedSync().isBefore(sebelum)) {
+          _hapusDiam(berkas);
+        }
+      }
+    } on Object {
+      // Disapu lagi pada pembacaan berikutnya.
+    }
+  }
+
+  /// Menghapus satu berkas biner.
+  void hapusByte(String pemilik, String nama) =>
+      _hapusDiam(_berkasByte(pemilik, nama));
 
   /// Menghapus seluruh cache (keluar akun). Melempar bila berkas tidak bisa
   /// dihapus, supaya tidak dianggap sudah bersih.

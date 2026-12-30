@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/shell/bar_status.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/data/repositories/providers.dart';
 import 'package:zystock/features/berita/layar_berita.dart';
 import 'package:zystock/features/detail/layar_detail.dart';
+import 'package:zystock/features/ihsg/layar_ihsg.dart';
+import 'package:zystock/features/ihsg/panel_chart_ihsg.dart';
 import 'package:zystock/features/swing/layar_swing.dart';
 import 'package:zystock/features/swing/panel_hasil_analisa.dart';
 
@@ -66,8 +69,9 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'buka aplikasi');
 
     // 1. Utama dibuka pada IHSG.
-    expect(find.text('CHART · IHSG'), findsOneWidget);
-    expect(find.text('KESEGARAN DATA'), findsOneWidget);
+    // DD52. Panel chart IHSG tanpa judul.
+    expect(find.byType(PanelChartIhsg), findsOneWidget);
+    expect(find.byType(BarStatus), findsOneWidget);
 
     // 2. Pilih BBCA.
     await _ketik(tester, 'BBCA');
@@ -77,7 +81,7 @@ void main() {
     // 3. Detail.
     await _ketik(tester, 'DETAIL BBCA');
     expect(find.byType(LayarDetail), findsOneWidget);
-    expect(find.text('TEKNIKAL · BBCA'), findsOneWidget);
+    expect(find.text('Indikator'), findsOneWidget);
 
     // 4. Swing, salin permintaan.
     await _ketik(tester, 'SWING BBCA');
@@ -101,7 +105,18 @@ void main() {
     // 5. Berita.
     await _ketik(tester, 'NEWS BBCA');
     expect(find.byType(LayarBerita), findsOneWidget);
-    expect(find.text('BERITA'), findsOneWidget);
+    // Judul panel; tab atas dan bar status juga menulis "Berita".
+    expect(
+      find.descendant(
+        of: find.byType(LayarBerita),
+        matching: find.text('Daftar berita'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull, reason: 'halaman berita');
+
+    // 6. Perintah IHSG.
+    await _ketik(tester, 'IHSG');
+    expect(find.byType(LayarIhsg), findsOneWidget);
   });
 }

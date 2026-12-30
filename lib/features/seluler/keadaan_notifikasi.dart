@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/seluler/ambang_mendekati.dart';
+import '../../core/seluler/jadwal_ringkasan.dart';
 import '../../core/config/app_config.dart';
 import '../../core/seluler/ringkasan_malam.dart';
 import '../../data/repositories/providers.dart';
@@ -10,6 +12,12 @@ import '../../data/seluler/pengaturan_seluler.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../data/seluler/ringkasan_contoh.dart';
 import '../../data/seluler/simpanan_ringkasan.dart';
+
+/// Ambang "mendekati level" yang berlaku (JR7 sampai JR9).
+final ambangMendekatiProvider = Provider<double>(
+  (ref) =>
+      ref.watch(pengaturanSelulerProvider)?.ambangMendekati ?? ambangBawaan,
+);
 
 /// Yang ditampilkan Ringkasan malam dan Pengaturan.
 class KeadaanNotifikasi {
@@ -23,7 +31,11 @@ class KeadaanNotifikasi {
     this.riwayat = const [],
     this.pemeriksaanTerakhir,
     this.dibaca,
+    this.jamRingkasan = menitMulaiPeriksa,
   });
+
+  /// Jam ringkasan pilihan, menit sejak tengah malam WIB (JR1).
+  final int jamRingkasan;
 
   /// Saklar induk.
   final bool induk;
@@ -86,6 +98,7 @@ class NotifikasiNotifier extends Notifier<KeadaanNotifikasi> {
       riwayat: _riwayat(),
       pemeriksaanTerakhir: p?.pemeriksaanTerakhir,
       dibaca: p?.ringkasanDibaca,
+      jamRingkasan: p?.jamRingkasan ?? menitMulaiPeriksa,
     );
   }
 
@@ -144,6 +157,18 @@ class NotifikasiNotifier extends Notifier<KeadaanNotifikasi> {
     await _p?.aturRingkasanMalam(nilai);
     _perbarui();
     await _jadwalkan();
+  }
+
+  /// Menyimpan jam ringkasan (JR5).
+  Future<void> aturJam(int menit) async {
+    await _p?.aturJamRingkasan(menit);
+    _perbarui();
+  }
+
+  /// Menyimpan ambang "mendekati level" (JR7).
+  Future<void> aturAmbang(double persen) async {
+    await _p?.aturAmbangMendekati(persen);
+    ref.invalidate(ambangMendekatiProvider);
   }
 
   /// Saklar isi.

@@ -47,7 +47,8 @@ Future<void> _tampilkan(WidgetTester tester, Finder f) async {
     150,
     scrollable: find.byType(Scrollable).first,
   );
-  await Scrollable.ensureVisible(tester.element(f), alignment: 0.3);
+  // Di tengah layar: tidak tertutup kepala kecil di atas maupun dock.
+  await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
   await tester.pumpAndSettle();
 }
 
@@ -55,7 +56,7 @@ void main() {
   testWidgets('kepala, chart, dan label pembaca layar', (tester) async {
     await _buka(tester);
     expect(find.text('BBCA'), findsWidgets);
-    expect(find.text('Nama emiten -'), findsOneWidget);
+    expect(find.textContaining('Nama emiten'), findsNothing); // JS5
     expect(find.byType(GrafikCandle), findsOneWidget);
     expect(find.text('Candle harian, 60 bar'), findsOneWidget);
     expect(
@@ -83,14 +84,14 @@ void main() {
     final tengah = tester.getCenter(find.byType(GrafikCandle));
     JendelaChart jendela() => wadah.read(jendelaDetailProvider);
 
+    // SC1: satu jari mendatar menyusur, bukan menggeser chart.
     await tester.timedDrag(
       find.byType(GrafikCandle),
       const Offset(160, 0),
       const Duration(milliseconds: 400),
     );
     await tester.pumpAndSettle();
-    expect(jendela().geser, greaterThan(0));
-    expect(jendela().lebar, 60);
+    expect(jendela(), const JendelaChart());
 
     // Geser tegak di atas chart tetap menggulir halaman, bukan chart.
     final geser = jendela().geser;
@@ -254,18 +255,20 @@ void main() {
         for (final status in FreshnessStatus.values) {
           final kosong = status == FreshnessStatus.kosong;
           await tester.pumpWidget(
-            MaterialApp(
-              theme: buatTemaSeluler(),
-              home: Scaffold(
-                body: SingleChildScrollView(
-                  child: KepalaSaham(
-                    kode: 'BBCA',
-                    ringkasan: RingkasanIhsg(
-                      status: status,
-                      tanggal: kosong ? null : jumat,
-                      tutup: kosong ? null : 12550,
-                      selisih: kosong ? null : -1250,
-                      persen: kosong ? null : -9.07,
+            ProviderScope(
+              child: MaterialApp(
+                theme: buatTemaSeluler(),
+                home: Scaffold(
+                  body: SingleChildScrollView(
+                    child: KepalaSaham(
+                      kode: 'BBCA',
+                      ringkasan: RingkasanIhsg(
+                        status: status,
+                        tanggal: kosong ? null : jumat,
+                        tutup: kosong ? null : 12550,
+                        selisih: kosong ? null : -1250,
+                        persen: kosong ? null : -9.07,
+                      ),
                     ),
                   ),
                 ),

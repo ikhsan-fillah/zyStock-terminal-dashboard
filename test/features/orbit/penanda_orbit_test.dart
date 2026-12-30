@@ -100,7 +100,7 @@ void main() {
     expect(find.textContaining('NETRAL'), findsNothing);
   });
 
-  testWidgets('baris watchlist tidak overflow di lebar 256 dan memuat tanda', (
+  testWidgets('baris watchlist tidak overflow di lebar 276 dan memuat tanda', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -109,9 +109,10 @@ void main() {
           // Riwayat kurang dari minimum: baris backfill, tanpa baca bar harga.
           baris: const BarisUniverse(kode: 'AAAA', nBars: 5),
           onB: () {},
+          onBintang: () {},
           onHapus: () {},
         ),
-        lebar: 256 - 16,
+        lebar: 276 - 16,
       ),
     );
     await tester.pumpAndSettle();

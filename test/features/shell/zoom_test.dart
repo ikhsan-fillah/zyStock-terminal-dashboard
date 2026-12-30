@@ -17,7 +17,7 @@ const _tab = [
   'Analisa swing',
   'Berita',
   'Fundamental',
-  'Teknikal',
+  'Belajar teknikal',
 ];
 
 final _nilai = find.byKey(const ValueKey('zoom-nilai'));
@@ -122,10 +122,12 @@ void main() {
         await _buka(tester, ukuran, awal: zoom);
         for (final nama in _tab) {
           await tester.tap(
-            find.descendant(
-              of: find.byType(TabHalaman),
-              matching: find.text(nama),
-            ),
+            find
+                .descendant(
+                  of: find.byType(TabHalaman),
+                  matching: find.text(nama),
+                )
+                .first, // 'IHSG' juga tertulis di kelompok Saham.
           );
           await _tunggu(tester);
           expect(tester.takeException(), isNull, reason: nama);

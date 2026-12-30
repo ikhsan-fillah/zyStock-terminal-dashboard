@@ -189,13 +189,30 @@ class PekerjaAntreanLaptop {
     // permintaan dari HP" yang dinyalakan pengguna di laptop ini, dan
     // permintaan dari HP itu sendiri. Penanda di bar status terlihat selama
     // Claude berjalan atas permintaan HP.
-    await _laporAman(
-      repo,
-      p.id,
-      tahap: TahapLaptop.analisa,
-      kemajuan: 'Claude menganalisa $kode',
-    );
-    await notifier.mulai(kode);
+    // AL7: tiap pergantian tahap dilaporkan sekali. Laporan dirantai supaya
+    // sampai di server menurut urutannya dan selesai sebelum permintaan ditutup.
+    var laporan = Future<void>.value();
+    TahapLaptop? terakhir;
+    final langganan = _ref.listen<KeadaanAnalisaB>(analisaBProvider, (_, s) {
+      if (s is! AnalisaBBerjalan) return;
+      final (tahap, teks) = switch (s.tahap) {
+        TahapAnalisaB.ambilData => (TahapLaptop.ambilData, 'Mengambil data'),
+        TahapAnalisaB.analisa => (TahapLaptop.analisa, 'Claude menganalisa'),
+        TahapAnalisaB.periksa => (TahapLaptop.periksa, 'Memeriksa hasil'),
+        TahapAnalisaB.simpan => (TahapLaptop.simpan, 'Menyimpan hasil'),
+      };
+      if (tahap == terakhir) return;
+      terakhir = tahap;
+      laporan = laporan.then(
+        (_) => _laporAman(repo, p.id, tahap: tahap, kemajuan: '$teks $kode'),
+      );
+    });
+    try {
+      await notifier.mulai(kode);
+      await laporan;
+    } finally {
+      langganan.close();
+    }
     final akhir = _ref.read(analisaBProvider);
     switch (akhir) {
       case AnalisaBSelesai():

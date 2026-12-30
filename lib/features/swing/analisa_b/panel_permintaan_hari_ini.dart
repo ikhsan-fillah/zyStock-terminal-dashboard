@@ -25,7 +25,10 @@ import 'keadaan_analisa_b.dart';
 /// pembacaan yang gagal ditangani [jumlahAnalisaBHariIniProvider] (G5).
 class PanelPermintaanHariIni extends ConsumerWidget {
   /// Membuat panel.
-  const PanelPermintaanHariIni({super.key});
+  const PanelPermintaanHariIni({this.selaluTampil = false, super.key});
+
+  /// DD81: di keadaan analisa laptop panel tampil juga saat 0.
+  final bool selaluTampil;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,55 +56,64 @@ class PanelPermintaanHariIni extends ConsumerWidget {
       _ => null,
     };
     final ticker = tickerAnalisaB(keadaan);
-    return ZyPanel(
-      judul: 'Permintaan hari ini',
-      aksi: Text(
-        '${formatInt(n)} dari $batasHarianAnalisaB',
-        style: ZyText.isiTabelAngka.copyWith(color: ZyColors.textBright),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (jumlah.isLoading && n == null)
-            const Text('Memuat jumlah…', style: ZyText.catatan)
-          else if (jumlah.hasError)
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
-            )
-          else if (n != null && n >= batasHarianAnalisaB)
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: ZyTag(ZyTagVarian.sebagian, label: 'KUOTA PENUH'),
-            ),
-          if (status != null && ticker != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Text(
-                    labelKode(ticker),
-                    style: ZyText.isiTabelAngka.copyWith(
-                      color: ZyColors.textBright,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ZyTag(status.$1, label: status.$2),
-                  const Spacer(),
-                  Text(status.$3, style: ZyText.isiTabelAngka),
-                ],
+    // DD79 (USULAN): panel hanya tampil bila hari ini ada permintaan, atau
+    // jumlahnya belum bisa dipastikan.
+    if (!selaluTampil && n == 0 && status == null && !jumlah.hasError) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: ZyPanel(
+        tinggiJudul: ZyPanel.tinggiJudulLaman,
+        judul: 'Permintaan hari ini',
+        aksi: Text(
+          '${formatInt(n)} dari $batasHarianAnalisaB',
+          style: ZyText.isiTabelAngka.copyWith(color: ZyColors.textBright),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (jumlah.isLoading && n == null)
+              const Text('Memuat jumlah…', style: ZyText.catatan)
+            else if (jumlah.hasError)
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+              )
+            else if (n != null && n >= batasHarianAnalisaB)
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: ZyTag(ZyTagVarian.sebagian, label: 'KUOTA PENUH'),
               ),
+            if (status != null && ticker != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Text(
+                      labelKode(ticker),
+                      style: ZyText.isiTabelAngka.copyWith(
+                        color: ZyColors.textBright,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ZyTag(status.$1, label: status.$2),
+                    const Spacer(),
+                    Text(status.$3, style: ZyText.isiTabelAngka),
+                  ],
+                ),
+              ),
+            Text(
+              keadaan is AnalisaBGagal && keadaan.mungkinTersimpan
+                  ? 'Batas $batasHarianAnalisaB analisa otomatis per hari (WIB). '
+                        'Yang belum pasti ikut dihitung bila ternyata tersimpan.'
+                  : 'Batas $batasHarianAnalisaB analisa otomatis per hari (WIB). '
+                        'Yang gagal tidak dihitung.',
+              style: ZyText.catatan,
             ),
-          Text(
-            keadaan is AnalisaBGagal && keadaan.mungkinTersimpan
-                ? 'Batas $batasHarianAnalisaB analisa otomatis per hari (WIB). '
-                      'Yang belum pasti ikut dihitung bila ternyata tersimpan.'
-                : 'Batas $batasHarianAnalisaB analisa otomatis per hari (WIB). '
-                      'Yang gagal tidak dihitung.',
-            style: ZyText.catatan,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

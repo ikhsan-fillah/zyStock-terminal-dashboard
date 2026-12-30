@@ -114,10 +114,16 @@ void main() {
     });
   });
 
-  test('arahGeser: kiri = berikut, kanan = sebelumnya, pelan diabaikan', () {
-    expect(arahGeser(-900), isTrue);
-    expect(arahGeser(900), isFalse);
-    expect(arahGeser(120), isNull);
-    expect(arahGeser(null), isNull);
+  test('arahGeser (KM8): lebih dari 110 px atau 700 px per detik', () {
+    // Jarak saja.
+    expect(arahGeser(-111, 0), isTrue);
+    expect(arahGeser(111, null), isFalse);
+    expect(arahGeser(-110, 0), isNull);
+    // Kecepatan saja.
+    expect(arahGeser(-20, -701), isTrue);
+    expect(arahGeser(20, 701), isFalse);
+    expect(arahGeser(-20, -700), isNull);
+    // Disentak balik ke arah semula: batal.
+    expect(arahGeser(-150, 900), isNull);
   });
 }

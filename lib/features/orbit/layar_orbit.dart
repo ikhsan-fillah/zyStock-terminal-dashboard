@@ -15,12 +15,13 @@ import 'orbit_state.dart';
 import 'orbit_view.dart';
 import 'panel_orbit.dart';
 
-/// Di bawah tinggi ini kepala panel dan catatannya tidak muat bersama daftar.
-const double _tinggiMinPanelPasar = 300;
+/// Di bawah tinggi ini Orbit pasar (minimal 300) dan kartu pilihan tidak muat
+/// bersama.
+const double _tinggiMinKolomKiri = 560;
 
 /// Tab Orbit (tab pertama, T4 sampai T12): IHSG sebagai matahari, saham
 /// sebagai planet 3D per sektor. Panel kaca melayang di atas kanvas (acuan
-/// 1440 x 900; lebar minimum jendela 1280, K9).
+/// 1440 x 900; lebar minimum jendela 1280, K9). DD93 sampai DD98.
 class LayarOrbit extends ConsumerStatefulWidget {
   /// Membuat layar. [kodeAwal] (deep link `?kode=`) dipilih setelah data siap.
   const LayarOrbit({this.kodeAwal, super.key});
@@ -98,8 +99,11 @@ class _IsiOrbit extends ConsumerWidget {
     final tanggal = data.tanggalPada(hariKe);
     return LayoutBuilder(
       builder: (context, c) {
-        const tepi = 8.0;
-        final tengah = (c.maxWidth - 360 - 330 - tepi * 4).clamp(320.0, 640.0);
+        // DD93: jarak 14 dari sisi dan bawah, 11 dari bawah kepala.
+        const tepi = 14.0;
+        const atas = 11.0;
+        const sisi = 360.0;
+        final tengah = (c.maxWidth - sisi * 2 - tepi * 4).clamp(320.0, 640.0);
         return Stack(
           children: [
             Positioned.fill(
@@ -110,41 +114,30 @@ class _IsiOrbit extends ConsumerWidget {
             ),
             Positioned(
               left: tepi,
-              top: tepi,
+              top: atas,
               bottom: tepi,
-              width: 360,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Flexible(
-                    child: LayoutBuilder(
-                      builder: (context, ruang) {
-                        final panel = PanelOrbitPasar(data: data);
-                        // Terlalu pendek untuk dibagi: seluruh panel digulir.
-                        return ruang.maxHeight < _tinggiMinPanelPasar
-                            ? SingleChildScrollView(child: panel)
-                            : panel;
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  KartuPilihan(data: data),
-                ],
-              ),
+              width: sisi,
+              child: _KolomKiri(data: data),
             ),
             Positioned(
               right: tepi,
-              top: tepi,
+              top: atas,
               bottom: tepi,
-              width: 330,
+              width: sisi,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Flexible(
-                    child: SingleChildScrollView(child: PanelLegenda()),
+                    child: SingleChildScrollView(
+                      child: PanelLegenda(key: ValueKey('orbit-cara')),
+                    ),
                   ),
                   const SizedBox(height: 6),
-                  PanelKondisiOrbit(data: data),
+                  PanelKondisiOrbit(
+                    key: const ValueKey('orbit-kondisi'),
+                    data: data,
+                  ),
                 ],
               ),
             ),
@@ -167,7 +160,11 @@ class _IsiOrbit extends ConsumerWidget {
               left: 0,
               right: 0,
               child: Center(
-                child: BarKontrolOrbit(data: data, lebar: tengah),
+                child: BarKontrolOrbit(
+                  key: const ValueKey('orbit-kontrol'),
+                  data: data,
+                  lebar: tengah,
+                ),
               ),
             ),
             if (status == FreshnessStatus.kosong)
@@ -190,6 +187,41 @@ class _IsiOrbit extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Kolom kiri: Orbit pasar di atas, kartu pilihan di bawah. Bila jendela
+/// terlalu pendek untuk keduanya, seluruh kolom digulir (DD97).
+class _KolomKiri extends StatelessWidget {
+  const _KolomKiri({required this.data});
+
+  final OrbitSnapshot data;
+
+  @override
+  Widget build(BuildContext context) {
+    final pasar = ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 464),
+      child: PanelOrbitPasar(key: const ValueKey('orbit-pasar'), data: data),
+    );
+    final kartu = KartuPilihan(key: const ValueKey('orbit-kartu'), data: data);
+    return LayoutBuilder(
+      builder: (context, ruang) => ruang.maxHeight < _tinggiMinKolomKiri
+          ? SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [pasar, const SizedBox(height: 6), kartu],
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(child: pasar),
+                const SizedBox(height: 6),
+                kartu,
+              ],
+            ),
     );
   }
 }

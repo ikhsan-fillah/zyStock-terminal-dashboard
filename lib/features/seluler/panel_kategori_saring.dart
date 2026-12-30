@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/broker/kategori_broker.dart';
 import '../../core/seluler/saring.dart';
 import '../../core/status/freshness_status.dart';
+import '../../ui/tema_seluler/tahan_intip.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
@@ -15,6 +16,7 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_saring.dart';
 import 'komponen_ihsg.dart';
 import 'lembar_intip.dart';
+import 'mekar_seluler.dart';
 
 /// Penjelasan huruf kategori.
 const String catatanKategori =
@@ -373,64 +375,74 @@ class _BarisKategori extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = sisi.dari(saham.kategori!);
     final kode = Text(saham.kode, style: HurufSeluler.judul(20));
-    return Semantics(
-      container: true,
-      button: true,
-      label:
-          '${saham.kode}, ${sisi.label}, '
-          '${[for (final r in RentangKategori.values) '${r.label} ${_kata(k.arah(r))}'].join(', ')}',
-      excludeSemantics: true,
-      onTap: () => onBuka(saham.kode),
-      onLongPress: () => tampilkanIntip(context, saham.kode),
-      child: InkWell(
+    return SumberMekar(
+      kode: saham.kode,
+      child: Semantics(
+        container: true,
+        button: true,
+        label:
+            '${saham.kode}, ${sisi.label}, '
+            '${[for (final r in RentangKategori.values) '${r.label} ${_kata(k.arah(r))}'].join(', ')}',
+        excludeSemantics: true,
         onTap: () => onBuka(saham.kode),
         onLongPress: () => tampilkanIntip(context, saham.kode),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 60),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-            child: teksBesar(context)
-                // Teks besar: kolom tidak muat, tiap rentang jadi satu baris.
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      kode,
-                      for (final r in RentangKategori.values)
-                        Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              r.label,
-                              style: HurufSeluler.isi(
-                                13,
-                                warna: WarnaSeluler.teks3,
+        child: TahanIntip(
+          onTahan: (t) => tampilkanIntip(context, saham.kode, titik: t),
+          child: InkWell(
+            onTap: () => onBuka(saham.kode),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 60),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
+                child: teksBesar(context)
+                    // Teks besar: kolom tidak muat, tiap rentang jadi satu baris.
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          kode,
+                          for (final r in RentangKategori.values)
+                            Wrap(
+                              spacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  r.label,
+                                  style: HurufSeluler.isi(
+                                    13,
+                                    warna: WarnaSeluler.teks3,
+                                  ),
+                                ),
+                                _Sel(k.arah(r)),
+                              ],
+                            ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          SizedBox(
+                            width: _lebarKode,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: kode,
+                            ),
+                          ),
+                          for (final r in RentangKategori.values)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                child: _Sel(k.arah(r), lebarPenuh: true),
                               ),
                             ),
-                            _Sel(k.arah(r)),
-                          ],
-                        ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      SizedBox(
-                        width: _lebarKode,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: kode,
-                        ),
+                        ],
                       ),
-                      for (final r in RentangKategori.values)
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: _Sel(k.arah(r), lebarPenuh: true),
-                          ),
-                        ),
-                    ],
-                  ),
+              ),
+            ),
           ),
         ),
       ),
@@ -485,40 +497,48 @@ class _BarisBelum extends StatelessWidget {
         : FreshnessStatus.sebagian;
     // Hari terisi menjelaskan mengapa huruf belum boleh dibaca.
     final sebab = k?.ketersediaan?.teksRentang.take(2).join(', ');
-    return Semantics(
-      container: true,
-      button: true,
-      label: [saham.kode, namaStatus(status), ?sebab].join(', '),
-      excludeSemantics: true,
-      onTap: () => onBuka(saham.kode),
-      onLongPress: () => tampilkanIntip(context, saham.kode),
-      child: InkWell(
+    return SumberMekar(
+      kode: saham.kode,
+      child: Semantics(
+        container: true,
+        button: true,
+        label: [saham.kode, namaStatus(status), ?sebab].join(', '),
+        excludeSemantics: true,
         onTap: () => onBuka(saham.kode),
         onLongPress: () => tampilkanIntip(context, saham.kode),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  runSpacing: 4,
+        child: TahanIntip(
+          onTahan: (t) => tampilkanIntip(context, saham.kode, titik: t),
+          child: InkWell(
+            onTap: () => onBuka(saham.kode),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(saham.kode, style: HurufSeluler.judul(20)),
-                    TagStatus(status),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        Text(saham.kode, style: HurufSeluler.judul(20)),
+                        TagStatus(status),
+                      ],
+                    ),
+                    if (sebab != null)
+                      Text(
+                        sebab,
+                        style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+                      ),
                   ],
                 ),
-                if (sebab != null)
-                  Text(
-                    sebab,
-                    style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
-                  ),
-              ],
+              ),
             ),
           ),
         ),

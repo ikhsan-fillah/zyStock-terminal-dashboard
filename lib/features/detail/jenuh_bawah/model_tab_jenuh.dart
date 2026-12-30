@@ -84,10 +84,13 @@ String teksSejakJenuh(
     final awalan = diperbarui ? 'diperbarui' : 'mulai';
     return '$awalan ${basi ? formatTanggal(h.mulai) : 'hari ini'}';
   }
-  return k == KondisiJenuh.pantau
-      ? 'hari ke-$umur dari $masaPantau'
-      : 'sejak $umur hari bursa lalu';
+  return teksUmurJenuh(k, umur);
 }
+
+/// Umur kondisi yang sudah lewat hari mulainya.
+String teksUmurJenuh(KondisiJenuh k, int umur) => k == KondisiJenuh.pantau
+    ? 'hari ke-$umur dari $masaPantau'
+    : 'sejak $umur hari bursa lalu';
 
 /// Apakah Pantau pada bar terakhir adalah pembaruan Pantau yang sudah ada.
 bool pantauDiperbarui(HasilJenuh hasil) {
@@ -113,6 +116,11 @@ typedef KelompokSyarat = ({
   List<BarisSyarat> baris,
 });
 
+/// Angka yang dipakai kelompok Pantau: hari terpenuhinya bila sudah, selain
+/// itu bar terakhir.
+NilaiJenuh nilaiPantauDipakai(HariJenuh h) =>
+    h.tanggalPantau != null && h.nilaiPantau != null ? h.nilaiPantau! : h.nilai;
+
 /// JB12. Dua kelompok syarat untuk hari [h] saham [kode]. Kelompok yang sudah
 /// terpenuhi memakai angka hari terpenuhinya; selain itu angka bar terakhir.
 List<KelompokSyarat> kelompokSyaratJenuh(
@@ -128,7 +136,7 @@ List<KelompokSyarat> kelompokSyaratJenuh(
 
   // Pantau.
   final pantauDipenuhi = h.tanggalPantau != null && h.nilaiPantau != null;
-  final p = pantauDipenuhi ? h.nilaiPantau! : h.nilai;
+  final p = nilaiPantauDipakai(h);
   final sp = h.syaratPantau;
   final jarak = p.supportCalon == null || p.supportCalon == 0
       ? null

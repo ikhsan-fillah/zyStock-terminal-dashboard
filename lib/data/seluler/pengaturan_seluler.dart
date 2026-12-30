@@ -2,6 +2,9 @@
 /// rahasia dan tidak ada data pasar. Tab terakhir sengaja tidak disimpan.
 library;
 
+import '../../core/seluler/ambang_mendekati.dart';
+import '../../core/seluler/jadwal_ringkasan.dart';
+
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,6 +64,9 @@ abstract final class KunciPengaturan {
   /// Jam ringkasan malam (A3).
   static const String notifJamRingkasan = 'seluler.notif.jam_ringkasan';
 
+  /// Ambang "mendekati level" dalam persen (JR7).
+  static const String notifAmbangMendekati = 'seluler.notif.ambang_mendekati';
+
   /// Penanda dedup notifikasi (A3).
   static const String notifTerakhirDiberitahu =
       'seluler.notif.terakhir_diberitahu';
@@ -87,6 +93,15 @@ abstract final class KunciPengaturan {
   /// Saklar "Beri tahu saat selesai", bawaan menyala.
   static const String analisaBeriTahu = 'seluler.analisa.beri_tahu';
 
+  /// Sakelar "Gerak penuh", bawaan menyala (GD8).
+  static const String gerakPenuh = 'seluler.gerak_penuh';
+
+  /// Sakelar "Getar", bawaan menyala (GD8).
+  static const String getar = 'seluler.getar';
+
+  /// Id jawaban chat terakhir yang sudah dibuka (CP22).
+  static const String chatDibaca = 'seluler.chatDibaca';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -104,6 +119,7 @@ abstract final class KunciPengaturan {
     notifFundamental,
     notifDibisukan,
     notifJamRingkasan,
+    notifAmbangMendekati,
     notifTerakhirDiberitahu,
     izinNotifDitanya,
     notifAnalisaBaru,
@@ -112,6 +128,9 @@ abstract final class KunciPengaturan {
     ringkasanDibaca,
     analisaDitunggu,
     analisaBeriTahu,
+    gerakPenuh,
+    getar,
+    chatDibaca,
   };
 }
 
@@ -191,6 +210,16 @@ class PengaturanSeluler {
 
   /// Penyimpanan di baliknya.
   final SharedPreferencesWithCache simpan;
+
+  /// CP22: id jawaban chat terakhir yang sudah dibuka, atau null.
+  String? get chatDibaca {
+    final nilai = simpan.get(KunciPengaturan.chatDibaca);
+    return nilai is String && nilai.isNotEmpty ? nilai : null;
+  }
+
+  /// Menyimpan id jawaban chat yang sudah dibuka.
+  Future<void> aturChatDibaca(String id) =>
+      simpan.setString(KunciPengaturan.chatDibaca, id);
 
   /// Kode saham terakhir di Detail, atau null. Isi yang bukan kode saham
   /// diabaikan.
@@ -284,6 +313,22 @@ class PengaturanSeluler {
   /// Menyimpan saklar induk.
   Future<void> aturRingkasanMalam(bool nilai) =>
       simpan.setBool(KunciPengaturan.notifRingkasanMalam, nilai);
+
+  /// Jam ringkasan pilihan, menit sejak tengah malam WIB (JR1).
+  int get jamRingkasan =>
+      menitDariTeks(simpan.get(KunciPengaturan.notifJamRingkasan));
+
+  /// Menyimpan jam ringkasan.
+  Future<void> aturJamRingkasan(int menit) =>
+      simpan.setString(KunciPengaturan.notifJamRingkasan, teksJam(menit));
+
+  /// Ambang "mendekati level" (JR7).
+  double get ambangMendekati =>
+      ambangDari(simpan.get(KunciPengaturan.notifAmbangMendekati));
+
+  /// Menyimpan ambang.
+  Future<void> aturAmbangMendekati(double persen) =>
+      simpan.setDouble(KunciPengaturan.notifAmbangMendekati, persen);
 
   /// Nilai saklar isi.
   bool saklar(SaklarRingkasan s) => _bool(s.kunci, bawaan: s.bawaan);
@@ -396,6 +441,20 @@ class PengaturanSeluler {
     KunciPengaturan.analisaDitunggu,
     [...analisaDitunggu.difference(id)],
   );
+
+  /// Sakelar "Gerak penuh".
+  bool get gerakPenuh => _bool(KunciPengaturan.gerakPenuh, bawaan: true);
+
+  /// Menyimpan sakelar "Gerak penuh".
+  Future<void> aturGerakPenuh(bool nilai) =>
+      simpan.setBool(KunciPengaturan.gerakPenuh, nilai);
+
+  /// Sakelar "Getar".
+  bool get getar => _bool(KunciPengaturan.getar, bawaan: true);
+
+  /// Menyimpan sakelar "Getar".
+  Future<void> aturGetar(bool nilai) =>
+      simpan.setBool(KunciPengaturan.getar, nilai);
 
   /// Izin notifikasi sudah pernah ditanyakan.
   bool get izinDitanya => _bool(KunciPengaturan.izinNotifDitanya);

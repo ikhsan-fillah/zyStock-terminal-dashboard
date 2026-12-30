@@ -365,7 +365,7 @@ class BarisModel extends StatelessWidget {
           if (kDebugMode && kandidat && gate != null)
             Text(
               'debug metrics.gate: ${_potong(jsonEncode(gate), 300)}',
-              style: ZyText.catatan.copyWith(fontSize: 10),
+              style: ZyText.catatan.copyWith(fontSize: 11),
             ),
         ],
       ),

@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/detail_saham.dart';
@@ -18,13 +19,14 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'keadaan_notifikasi.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import '../../core/seluler/istilah.dart';
 import 'lembar_istilah.dart';
 
 /// Kartu "Tangga level".
-class TanggaLevelHp extends StatelessWidget {
+class TanggaLevelHp extends ConsumerWidget {
   /// Membuat kartu.
   const TanggaLevelHp({
     required this.analisa,
@@ -43,7 +45,7 @@ class TanggaLevelHp extends StatelessWidget {
   final double? tutup;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final level = analisa.saran;
     final rr = level == null
         ? null
@@ -68,10 +70,11 @@ class TanggaLevelHp extends StatelessWidget {
         null => 'Level belum lengkap, R:R tidak dihitung.',
       },
     );
-    final jarak = s == null || s.mendekatiLevel != true
-        ? null
-        : jarakLevel(analisa, s, tutup);
-    final kotakDekat = s?.mendekatiLevel == true
+    final dekat =
+        s != null &&
+        dekatAmbang(analisa, s, tutup, ref.watch(ambangMendekatiProvider));
+    final jarak = dekat ? jarakLevel(analisa, s, tutup) : null;
+    final kotakDekat = dekat
         ? _Kotak(
             judul: jarak == null
                 ? 'Mendekati level'

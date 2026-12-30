@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/format/format_tanggal.dart' show namaBulanSingkat;
 import '../../../core/chart/label_sumbu.dart';
+import '../../../core/chart/nada_histogram.dart';
 import '../../../core/chart/tata_letak_chart.dart';
 import '../../../core/format/format_angka.dart';
 import '../../../core/idx/kode_saham.dart';
@@ -88,6 +90,44 @@ void garisPutus(
   }
 }
 
+/// LB4. Batang hari ini yang belum selesai: tanpa isi, garis tepi putus-putus.
+void kotakPutus(Canvas c, Rect r, Color warna) {
+  final p = Paint()
+    ..color = warna
+    ..strokeWidth = 1;
+  garisPutus(c, r.topLeft, r.topRight, p, panjang: 2, jeda: 2);
+  garisPutus(c, r.bottomLeft, r.bottomRight, p, panjang: 2, jeda: 2);
+  garisPutus(c, r.topLeft, r.bottomLeft, p, panjang: 2, jeda: 2);
+  garisPutus(c, r.topRight, r.bottomRight, p, panjang: 2, jeda: 2);
+}
+
+/// WI7. Judul area yang menyebut tiap garis dengan warnanya sendiri; nama dan
+/// tebal garis menjadi pembeda selain warna (aturan f).
+void _judulGaris(
+  Canvas canvas,
+  String judul,
+  List<(String, Color)> garis,
+  double yTengah,
+) {
+  final tp = TextPainter(
+    text: TextSpan(
+      text: judul,
+      style: gayaJudulArea,
+      children: [
+        for (final (nama, warna) in garis)
+          TextSpan(
+            text: '  ━ $nama',
+            style: TextStyle(color: warna),
+          ),
+      ],
+    ),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  tp.paint(canvas, Offset(0, yTengah - tp.height / 2));
+  tp.dispose();
+}
+
 /// Menggambar deret [nilai] sebagai garis, memutus di bar bernilai null.
 void _gambarGaris(
   Canvas canvas,
@@ -167,6 +207,29 @@ class PainterHarga extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final badan = Paint()..style = PaintingStyle.fill;
     final lebarBadan = s.petaX.lebarBadan;
+    // LB4. Latar tipis dan tulisan di kolom hari ini.
+    final hariIni = s.kolomHariIni;
+    if (hariIni != null) {
+      final x = s.petaX.xTengah(hariIni);
+      final t = s.data.bar[s.global(hariIni)].tradeDate;
+      canvas.drawRect(
+        Rect.fromLTRB(
+          x - s.petaX.slot / 2,
+          area.atas,
+          x + s.petaX.slot / 2,
+          area.bawah,
+        ),
+        Paint()..color = ZyColors.text.withValues(alpha: 0.06),
+      );
+      gambarTeks(
+        canvas,
+        '${t.day} ${namaBulanSingkat(t.month)}, belum tutup',
+        s.lebarPlot - 4,
+        area.atas + 8,
+        gayaSumbu,
+        rata: 1,
+      );
+    }
     for (var i = 0; i < s.jumlah; i++) {
       final b = s.data.bar[s.global(i)];
       final warna = warnaCandle(b.open!, b.close!);
@@ -187,10 +250,17 @@ class PainterHarga extends CustomPainter {
         bawah = tengah + 0.5;
       }
       badan.color = warna;
-      canvas.drawRect(
-        Rect.fromLTRB(x - lebarBadan / 2, atas, x + lebarBadan / 2, bawah),
-        badan,
+      final kotak = Rect.fromLTRB(
+        x - lebarBadan / 2,
+        atas,
+        x + lebarBadan / 2,
+        bawah,
       );
+      if (i == hariIni) {
+        kotakPutus(canvas, kotak, warna);
+      } else {
+        canvas.drawRect(kotak, badan);
+      }
     }
 
     if (s.konfig.ma50) {
@@ -276,7 +346,7 @@ class PainterVolume extends CustomPainter {
     if (area == null) return;
     gambarTeks(
       canvas,
-      'VOLUME (lot)',
+      s.data.adaHariIni ? 'VOLUME (lot), hari ini belum penuh' : 'VOLUME (lot)',
       0,
       area.atas - TataLetakChart.jarakAntarArea / 2,
       gayaJudulArea,
@@ -302,10 +372,17 @@ class PainterVolume extends CustomPainter {
           ? ZyColors.volDown
           : ZyColors.lineControl;
       final x = s.petaX.xTengah(i);
-      canvas.drawRect(
-        Rect.fromLTRB(x - lebar / 2, s.yVolume(v), x + lebar / 2, area.bawah),
-        cat,
+      final kotak = Rect.fromLTRB(
+        x - lebar / 2,
+        s.yVolume(v),
+        x + lebar / 2,
+        area.bawah,
       );
+      if (i == s.kolomHariIni) {
+        kotakPutus(canvas, kotak, cat.color);
+      } else {
+        canvas.drawRect(kotak, cat);
+      }
     }
     if (s.maksVolume > 0) {
       gambarTeks(
@@ -322,7 +399,9 @@ class PainterVolume extends CustomPainter {
   bool shouldRepaint(PainterVolume old) => old.scene != scene;
 }
 
-/// Area Stoch RSI 14/14/3/3: pita 20 sampai 80, %K ungu dan %D amber.
+/// Area Stoch RSI 14/14/3/3: pita 20 sampai 80, %K hijau yang lebih tebal dan
+/// %D merah (WI1), keduanya garis penuh. Nama di judul dan tebal garis menjadi
+/// pembeda selain warna (WI7, aturan f).
 ///
 /// Nama kelas dan `tata.rsi` tetap "Rsi" karena itu slot area chart; isinya
 /// Stoch RSI (permintaan Ikhsan 21 Nov 2026, mengikuti TradingView).
@@ -339,33 +418,52 @@ class PainterRsi extends CustomPainter {
     final area = s.tata.rsi;
     final peta = s.petaRsi;
     if (area == null || peta == null) return;
-    gambarTeks(
-      canvas,
-      'STOCH RSI 14 14 3 3',
-      0,
-      area.atas - TataLetakChart.jarakAntarArea / 2,
-      gayaJudulArea,
-    );
+    _judulGaris(canvas, 'Stoch RSI 14·14·3·3', const [
+      ('%K', ZyColors.stochK),
+      ('%D', ZyColors.stochD),
+    ], area.atas - TataLetakChart.jarakAntarArea / 2);
 
     final y70 = peta.y(80);
     final y30 = peta.y(20);
     canvas.drawRect(
       Rect.fromLTRB(0, y70, s.lebarPlot, y30),
-      Paint()..color = ZyColors.ml.withValues(alpha: 0.07),
+      Paint()..color = ZyColors.pitaStoch,
     );
+    // WI6. Garis 80 dan 20: putus 5, jeda 5.
     final putus = Paint()
-      ..color = ZyColors.ml.withValues(alpha: 0.4)
+      ..color = ZyColors.garisBatasStoch
       ..strokeWidth = 1;
-    garisPutus(canvas, Offset(0, y70), Offset(s.lebarPlot, y70), putus);
-    garisPutus(canvas, Offset(0, y30), Offset(s.lebarPlot, y30), putus);
+    for (final y in [y70, y30]) {
+      garisPutus(
+        canvas,
+        Offset(0, y),
+        Offset(s.lebarPlot, y),
+        putus,
+        panjang: 5,
+        jeda: 5,
+      );
+    }
     gambarTeks(canvas, '80', s.lebarPlot + 6, y70, gayaSumbu);
     gambarTeks(canvas, '20', s.lebarPlot + 6, y30, gayaSumbu);
 
     if (s.jumlah == 0) return;
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, area.atas, s.lebarPlot, area.tinggi));
-    _gambarGaris(canvas, s, s.data.stochK, peta.y, _catGaris(ZyColors.ml));
-    _gambarGaris(canvas, s, s.data.stochD, peta.y, _catGaris(ZyColors.warn));
+    // WI1. %D dulu supaya %K digambar di atasnya.
+    _gambarGaris(
+      canvas,
+      s,
+      s.data.stochD,
+      peta.y,
+      _catGaris(ZyColors.stochD, lebar: ZyColors.tebalGarisKedua),
+    );
+    _gambarGaris(
+      canvas,
+      s,
+      s.data.stochK,
+      peta.y,
+      _catGaris(ZyColors.stochK, lebar: ZyColors.tebalGarisUtama),
+    );
     canvas.restore();
   }
 
@@ -373,7 +471,8 @@ class PainterRsi extends CustomPainter {
   bool shouldRepaint(PainterRsi old) => old.scene != scene;
 }
 
-/// Area MACD 12/26/9: histogram, garis biru, sinyal amber.
+/// Area MACD 12/26/9: histogram empat warna (WI3), garis MACD biru dan sinyal
+/// merah yang lebih tipis (WI2).
 class PainterMacd extends CustomPainter {
   /// Membuat painter untuk [scene].
   const PainterMacd(this.scene);
@@ -387,13 +486,10 @@ class PainterMacd extends CustomPainter {
     final area = s.tata.macd;
     final peta = s.petaMacd;
     if (area == null || peta == null) return;
-    gambarTeks(
-      canvas,
-      'MACD 12 · 26 · 9',
-      0,
-      area.atas - TataLetakChart.jarakAntarArea / 2,
-      gayaJudulArea,
-    );
+    _judulGaris(canvas, 'MACD 12·26·9', const [
+      ('MACD', ZyColors.macdGaris),
+      ('sinyal', ZyColors.macdSinyal),
+    ], area.atas - TataLetakChart.jarakAntarArea / 2);
     canvas.drawLine(
       Offset(0, peta.nol),
       Offset(s.lebarPlot, peta.nol),
@@ -408,34 +504,42 @@ class PainterMacd extends CustomPainter {
     final cat = Paint()..style = PaintingStyle.fill;
     final lebar = s.petaX.lebarBadan;
     for (var i = 0; i < s.jumlah; i++) {
-      final h = s.data.macdHistogram[s.global(i)];
+      final g = s.global(i);
+      final h = s.data.macdHistogram[g];
       if (h == null) continue;
-      cat.color = h >= 0 ? ZyColors.volUp : ZyColors.volDown;
+      // WI4. Pembandingnya hari bursa sebelumnya dari deret penuh, jadi warna
+      // tidak berubah saat jendela digeser. WI5: batang hari ini hanya tepinya.
+      cat.color = ZyColors.histogram(
+        nadaHistogram(h, g > 0 ? s.data.macdHistogram[g - 1] : null),
+      );
       final x = s.petaX.xTengah(i);
       final y = peta.y(h);
-      canvas.drawRect(
-        Rect.fromLTRB(
-          x - lebar / 2,
-          math.min(y, peta.nol),
-          x + lebar / 2,
-          math.max(y, peta.nol),
-        ),
-        cat,
+      final kotak = Rect.fromLTRB(
+        x - lebar / 2,
+        math.min(y, peta.nol),
+        x + lebar / 2,
+        math.max(y, peta.nol),
       );
+      if (i == s.kolomHariIni) {
+        kotakPutus(canvas, kotak, cat.color);
+      } else {
+        canvas.drawRect(kotak, cat);
+      }
     }
-    _gambarGaris(
-      canvas,
-      s,
-      s.data.macdGaris,
-      peta.y,
-      _catGaris(ZyColors.accent),
-    );
+    // WI2. Sinyal dulu supaya garis MACD digambar di atasnya.
     _gambarGaris(
       canvas,
       s,
       s.data.macdSinyal,
       peta.y,
-      _catGaris(ZyColors.warn),
+      _catGaris(ZyColors.macdSinyal, lebar: ZyColors.tebalGarisKedua),
+    );
+    _gambarGaris(
+      canvas,
+      s,
+      s.data.macdGaris,
+      peta.y,
+      _catGaris(ZyColors.macdGaris, lebar: ZyColors.tebalGarisUtama),
     );
     canvas.restore();
   }

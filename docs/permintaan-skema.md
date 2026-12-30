@@ -200,3 +200,11 @@ Berkas: `docs/2026-12-24/jenuh-bawah-broker/sql/025_kondisi_jenuh_harian.sql` (d
 - Satu tabel baru `kondisi_jenuh_harian` (RLS, `authenticated` hanya `select`), dua fungsi (`hitung_kondisi_jenuh`, `isi_kondisi_jenuh_harian`), satu job pg_cron `kondisi-jenuh-harian` (21.35 WIB hari kerja). Aditif; tidak mengubah tabel lama.
 - App hanya membaca. Selama tabel belum ada, jumlahnya tampil "-" tanpa pesan galat.
 - PERLU DICEK sebelum diterapkan: ingest harga hari itu selesai sebelum 21.35 WIB.
+
+## T. Harga siang dan peringkat kekuatan (29 Des 2026, SUDAH DITERAPKAN)
+
+SQL 029 (27 Des), 031, 032, dan 033 (29 Des) sudah diterapkan; app desktop hanya membaca (kontrak data bagian 16). Tidak ada permintaan skema baru dari paket BUY SELL. Realtime tidak dipakai: app memeriksa `harga_siang_putaran` tiap 60 detik pada 09.05 sampai 16.45 WIB hari kerja.
+
+## U. Catatan maju dan titik siang (29 Des 2026, SUDAH DITERAPKAN)
+
+SQL 030 (28 Des) dan 034 (29 Des) sudah diterapkan; app desktop hanya membaca `calon_harian`, `catatan_maju`, `catatan_maju_malam`, `v_catatan_maju_ringkas`, `v_catatan_maju_ketepatan`, dan `titik_siang`. Tidak ada permintaan skema baru.

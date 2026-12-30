@@ -35,6 +35,10 @@ class _TandaiGagal implements WatchlistRepository {
 
   @override
   Future<void> nonaktifkan(String kode) async => throw UnimplementedError();
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) =>
+      throw UnimplementedError();
 }
 
 void main() {

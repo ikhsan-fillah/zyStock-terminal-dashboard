@@ -28,6 +28,12 @@ const String rutPetaPanasSeluler = '/ihsg/peta';
 /// Chart layar penuh (di luar kerangka tab, jadi tanpa dock).
 const String rutChartSeluler = '/chart';
 
+/// Chat dengan Claude lewat laptop, di luar kerangka tab (tanpa dock).
+const String rutChatSeluler = '/chat';
+
+/// Riwayat chat, dibuka dari layar chat.
+const String rutRiwayatChatSeluler = '/riwayat-chat';
+
 /// Semua berita saham terpilih (artboard 19), di dalam tab Detail.
 const String rutBeritaSeluler = '/detail/berita';
 

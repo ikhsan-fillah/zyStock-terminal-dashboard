@@ -8,7 +8,6 @@ import 'package:zystock/data/repositories/permintaan_analisa_repository.dart';
 import 'package:zystock/features/seluler/data_permintaan_hp.dart';
 import 'package:zystock/features/seluler/layar_detail_seluler.dart';
 import 'package:zystock/features/seluler/panel_minta_analisa_hp.dart';
-import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
 
 import 'pasang_seluler.dart';
 
@@ -95,10 +94,8 @@ Future<void> _gulirKe(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
-/// Tombol di Detail; panel ML juga menyebut "analisa Claude".
-final Finder _tombolMinta = find.byWidgetPredicate(
-  (w) => w is TombolPil && w.label.endsWith('Claude'),
-);
+// G12 (AL1): tombol minta kini tombol "Di server".
+final Finder _tombolMinta = find.byKey(const Key('minta-server'));
 
 /// Menunggu satu putaran pantau.
 Future<void> _pantau(WidgetTester tester) async {
@@ -186,9 +183,9 @@ void main() {
     await _pantau(tester);
     await tester.pumpAndSettle();
     expect(find.textContaining('urutan level salah'), findsOneWidget);
-    // Satu tombol saja: "Coba lagi" menggantikan tombol minta.
+    // G12 (AL1, AL9): "Coba lagi" di kartu gagal, kedua tombol tetap ada.
     await _gulirKe(tester, find.text('Coba lagi'));
-    expect(_tombolMinta, findsNothing);
+    await _gulirKe(tester, _tombolMinta);
   });
 
   testWidgets('batalkan selagi antre', (tester) async {

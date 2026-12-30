@@ -13,6 +13,7 @@ import 'bentuk_seluler.dart';
 import 'huruf_seluler.dart';
 import 'penanda_arah.dart';
 import 'warna_peta_panas.dart';
+import 'tahan_intip.dart';
 import 'warna_seluler.dart';
 
 /// Tebal bingkai Watchlist saya.
@@ -37,7 +38,7 @@ class KotakPetaPanas extends StatelessWidget {
   final VoidCallback? onTekan;
 
   /// Tekan lama.
-  final VoidCallback? onTekanLama;
+  final ValueChanged<Offset?>? onTekanLama;
 
   /// Tinggi kotak.
   final double tinggi;
@@ -95,7 +96,7 @@ class KotakPetaPanas extends StatelessWidget {
       label: '${kotak.kode}, $kata',
       excludeSemantics: true,
       onTap: onTekan,
-      onLongPress: onTekanLama,
+      onLongPress: onTekanLama == null ? null : () => onTekanLama!(null),
       child: SizedBox(
         height: tinggi,
         child: Material(
@@ -110,15 +111,17 @@ class KotakPetaPanas extends StatelessWidget {
                 : BorderSide.none,
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTekan,
-            onLongPress: onTekanLama,
-            child: warna == null
-                ? CustomPaint(
-                    foregroundPainter: const _GarisPutus(),
-                    child: Center(child: isi),
-                  )
-                : Center(child: isi),
+          child: TahanIntip(
+            onTahan: onTekanLama,
+            child: InkWell(
+              onTap: onTekan,
+              child: warna == null
+                  ? CustomPaint(
+                      foregroundPainter: const _GarisPutus(),
+                      child: Center(child: isi),
+                    )
+                  : Center(child: isi),
+            ),
           ),
         ),
       ),

@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/status/freshness_status.dart';
+import '../../../core/saham/arti_label.dart';
 import '../../../core/swing/jurnal/ringkasan_jurnal.dart';
+import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_empty_state.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_text.dart';
+import '../../arti_label/data_arti_label.dart';
 import 'data_jurnal.dart';
+import 'panel_catatan_jurnal.dart';
 import 'panel_berjalan_jurnal.dart';
 import 'panel_grafik_jurnal.dart';
 import 'panel_kelompok_jurnal.dart';
@@ -31,9 +35,8 @@ class LayarJurnal extends ConsumerWidget {
         .watch(jurnalProvider)
         .when(
           skipLoadingOnReload: true,
-          loading: () => const Center(
-            child: Text('Memuat…', style: ZyText.catatan),
-          ),
+          loading: () =>
+              const Center(child: Text('Memuat…', style: ZyText.catatan)),
           // Galat baca BUKAN "tidak ada data".
           error: (_, _) => const Padding(
             padding: EdgeInsets.all(_jarak),
@@ -112,8 +115,39 @@ class _IsiJurnal extends StatelessWidget {
           ),
           const SizedBox(height: _jarak),
           PanelRiwayatJurnal(data: data, onBukaAnalisa: onBukaAnalisa),
+          const SizedBox(height: _jarak),
+          const PanelCatatanJurnal(),
+          const SizedBox(height: _jarak),
+          const _PenjelasanAngka(),
         ],
       ),
+    );
+  }
+}
+
+/// DD47. Membuka tab Angka di panel Arti label.
+class _PenjelasanAngka extends ConsumerWidget {
+  const _PenjelasanAngka();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ZyButton(
+          label: 'Buka penjelasan angka',
+          kecil: true,
+          tinggi: 26,
+          onPressed: () =>
+              ref.read(artiLabelProvider.notifier).pilihTab(TabArti.angka),
+        ),
+        const Text(
+          'Definisi angka dan lima status panel.',
+          style: ZyText.catatan,
+        ),
+      ],
     );
   }
 }

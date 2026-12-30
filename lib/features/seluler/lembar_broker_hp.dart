@@ -16,6 +16,7 @@ import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'data_flow_hp.dart';
+import 'lembar_seluler.dart';
 
 /// Keterangan filter Asing (PUTUSAN 25 Nov 2026, sama dengan desktop).
 const String catatanAsingFlow =
@@ -26,21 +27,9 @@ Future<PilihanFlow?> bukaLembarBroker(
   BuildContext context, {
   required SeriBrokerFlow seri,
   required PilihanFlow pilihan,
-}) => showModalBottomSheet<PilihanFlow>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: WarnaSeluler.permukaan,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(
-      top: Radius.circular(BentukSeluler.radiusHero),
-    ),
-  ),
-  builder: (_) => FractionallySizedBox(
-    heightFactor: 0.92,
-    child: LembarBroker(seri: seri, awal: pilihan),
-  ),
+}) => bukaLembarSeluler<PilihanFlow>(
+  context,
+  builder: (_) => LembarBroker(seri: seri, awal: pilihan),
 );
 
 /// Isi lembar.
@@ -101,11 +90,11 @@ class _LembarState extends ConsumerState<LembarBroker> {
     );
     final redup = HurufSeluler.isi(13, warna: WarnaSeluler.teks3);
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         BentukSeluler.tepi,
-        12,
+        4,
         BentukSeluler.tepi,
-        BentukSeluler.tepi + media.viewInsets.bottom + media.padding.bottom,
+        BentukSeluler.tepi,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,15 +132,7 @@ class _LembarState extends ConsumerState<LembarBroker> {
                               ],
                             ),
                           ),
-                          IconButton(
-                            tooltip: 'Tutup',
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: IconButton.styleFrom(
-                              backgroundColor: WarnaSeluler.permukaan2,
-                              minimumSize: const Size.square(48),
-                            ),
-                            icon: const IkonSeluler(JenisIkon.silang),
-                          ),
+                          const TombolTutupLembar(),
                         ],
                       ),
                     const SizedBox(height: 14),

@@ -98,6 +98,26 @@ void main() {
     expect(waktu[potongan.last]! - waktu[potongan.first]!, greaterThan(150));
   });
 
+  test('berkas sistem tersendiri bila diminta (CP10)', () async {
+    final penjalan = _buat();
+    await penjalan
+        .jalankan(
+          const PermintaanChat(
+            teks: 'MODE:sukses\nPertanyaan:\nx',
+            teksSistem: 'Dari HP.',
+            idSesi: '11111111-1111-4111-8111-111111111111',
+            lanjutkan: false,
+            namaBerkasSistem: namaBerkasSistemChatHp,
+          ),
+        )
+        .drain<void>();
+    final l = _laporan('sukses');
+    final args = (l['args'] as List).cast<String>();
+    final sistem = args[args.indexOf('--system-prompt-file') + 1];
+    expect(sistem, endsWith(namaBerkasSistemChatHp));
+    expect(l['sistem'], 'Dari HP.');
+  });
+
   test('argumen, folder kerja, prompt sistem, dan bentuk stdin', () async {
     final penjalan = _buat();
     await penjalan.jalankan(_minta('sukses')).drain<void>();

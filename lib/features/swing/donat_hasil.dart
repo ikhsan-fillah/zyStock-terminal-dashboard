@@ -128,8 +128,8 @@ class _PainterDonat extends CustomPainter {
       lama.ringkasan.cutLoss != ringkasan.cutLoss;
 }
 
-/// Legenda donat: simbol, nama hasil, cacah, dan persen. Warna hanya
-/// pelengkap simbol dan teks.
+/// Baris hasil di samping donat (kanvas 07): nama, persen, cacah. "Kena stop
+/// loss" berwarna merah bila lebih dari 0; namanya tetap tertulis.
 class LegendaDonat extends StatelessWidget {
   /// Membuat legenda.
   const LegendaDonat({required this.ringkasan, super.key});
@@ -137,50 +137,47 @@ class LegendaDonat extends StatelessWidget {
   /// Ringkasan hasil.
   final RingkasanHasil ringkasan;
 
+  static String _nama(HasilSwing h) => switch (h) {
+    HasilSwing.tp1 => 'TP 1',
+    HasilSwing.tp2 => 'TP 2',
+    HasilSwing.sideways => 'Sideways',
+    HasilSwing.cutLoss => 'Kena stop loss',
+    // Tidak ada di [urutanDonat].
+    HasilSwing.berjalan => h.label,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final ada = ringkasan.selesai > 0;
+    final gaya = ZyText.isiTabel.copyWith(fontSize: 12, color: ZyColors.dim);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final h in urutanDonat)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2.5),
+          Container(
+            height: 26,
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+            ),
             child: Row(
               children: [
-                // Kotak warna 10 px seperti kanvas; namanya ada di teks.
-                Container(width: 10, height: 10, color: warnaHasil(h)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    namaHasilLegenda(h),
-                    style: ZyText.isiTabel.copyWith(
-                      color: ZyColors.textBright,
-                      fontSize: 11.5,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 26,
-                  child: Text(
-                    ringkasan.selesai == 0
-                        ? teksKosong
-                        : formatInt(ringkasan.cacah(h)),
-                    textAlign: TextAlign.right,
+                Expanded(child: Text(_nama(h), style: gaya)),
+                if (ada) ...[
+                  Text(
+                    '${formatDesimal(ringkasan.persen(h), 0)}%',
                     style: ZyText.isiTabelAngka.copyWith(
-                      fontSize: 11.5,
-                      color: ZyColors.dim,
+                      fontSize: 10.5,
+                      color: ZyColors.mute,
                     ),
                   ),
-                ),
-                SizedBox(
-                  width: 42,
-                  child: Text(
-                    ringkasan.selesai == 0
-                        ? teksKosong
-                        : '${formatDesimal(ringkasan.persen(h), 0)}%',
-                    textAlign: TextAlign.right,
-                    style: ZyText.isiTabelAngka.copyWith(fontSize: 11.5),
+                  const SizedBox(width: 10),
+                ],
+                Text(
+                  ada ? formatInt(ringkasan.cacah(h)) : teksKosong,
+                  style: ZyText.isiTabelAngka.copyWith(
+                    color: h == HasilSwing.cutLoss && ringkasan.cacah(h) > 0
+                        ? ZyColors.tagNegFg
+                        : ZyColors.text,
                   ),
                 ),
               ],

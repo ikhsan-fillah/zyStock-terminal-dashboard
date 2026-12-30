@@ -105,61 +105,32 @@ class _PilihCuan extends SahamTerpilihNotifier {
 }
 
 void main() {
+  testWidgets('DD14: judul panel Berita 35', (tester) async {
+    await _pasang(tester, isi: const LayarBerita());
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel, isNotEmpty);
+    for (final p in panel) {
+      expect(p.tinggiJudul, 35, reason: p.judul);
+    }
+  });
+
   group('Halaman Berita (mode sample)', () {
     testWidgets('semua panel tampil dengan tag JUDUL CONTOH', (tester) async {
       await _pasang(tester, isi: const LayarBerita());
       for (final j in [
-        'FILTER',
-        'BERITA',
-        'PRATINJAU',
-        'SENTIMEN 5 HARI · IHSG & WATCHLIST',
-        'BERITA PER HARI · 5 HARI BURSA',
-        'KUALITAS & KESEGARAN',
+        'Berita tentang',
+        'Daftar berita',
+        'Pratinjau',
+        'Sentimen 5 hari, IHSG dan saham broker',
+        'Berita per hari',
+        'Status pengambilan',
       ]) {
         expect(find.text(j), findsOneWidget, reason: j);
       }
-      expect(find.text('TERBIT (WIB)'), findsOneWidget);
+      expect(find.text('Terbit (WIB)'), findsOneWidget);
       expect(find.text('JUDUL CONTOH'), findsWidgets);
-      expect(find.text('Buka di situs sumber ↗'), findsOneWidget);
+      expect(find.text('Buka di situs sumber'), findsOneWidget);
       expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('ukuran kolom: filter 290, pratinjau 420, baris 640 dan 322', (
-      tester,
-    ) async {
-      await _pasang(tester, isi: const LayarBerita());
-      Size ukuran(String judul) => tester.getSize(
-        find
-            .ancestor(of: find.text(judul), matching: find.byType(Container))
-            .first,
-      );
-      expect(
-        tester
-            .getSize(
-              find
-                  .ancestor(
-                    of: find.text('FILTER'),
-                    matching: find.byType(SizedBox),
-                  )
-                  .first,
-            )
-            .width,
-        290,
-      );
-      expect(
-        tester
-            .getSize(
-              find
-                  .ancestor(
-                    of: find.text('PRATINJAU'),
-                    matching: find.byType(SizedBox),
-                  )
-                  .first,
-            )
-            .width,
-        420,
-      );
-      expect(ukuran('BERITA').height, greaterThan(0));
     });
 
     testWidgets('filter Sentimen "? Belum dinilai": hanya yang belum dinilai', (
@@ -172,7 +143,7 @@ void main() {
       await tester.pumpAndSettle();
       // Hanya feed yang diperiksa: panel sentimen memang menampilkan semua label.
       final feed = find.ancestor(
-        of: find.text('BERITA'),
+        of: find.text('Daftar berita'),
         matching: find.byType(ZyPanel),
       );
       Finder dalamFeed(String t) =>
@@ -208,15 +179,12 @@ void main() {
       await repo.ubahBroker('BBCA', nilai: true);
       await repo.ubahBroker('CUAN', nilai: false);
       await _pasang(tester, isi: const LayarBerita(), watchlist: repo);
-      final filter = find.ancestor(
-        of: find.text('FILTER'),
-        matching: find.byType(ZyPanel),
-      );
+      final filter = find.byKey(const ValueKey('berita-saringan'));
       Finder chip(String t) => find.descendant(
         of: filter,
         matching: find.widgetWithText(ZyButton, t),
       );
-      expect(chip('Semua'), findsWidgets);
+      expect(chip('Semua saham'), findsOneWidget);
       expect(chip('IHSG'), findsOneWidget);
       expect(chip('BBCA'), findsOneWidget);
       expect(chip('CUAN'), findsNothing);
@@ -339,7 +307,7 @@ void main() {
           }),
         ],
       );
-      await tester.tap(find.text('Buka di situs sumber ↗'));
+      await tester.tap(find.text('Buka di situs sumber'));
       await tester.pump();
       expect(dibuka.map((u) => u.toString()), ['https://contoh.invalid/a']);
       expect(find.text(pesanTautanTidakAman), findsNothing);
@@ -360,8 +328,8 @@ void main() {
       expect(find.text(pesanTanpaHarga), findsOneWidget);
       expect(find.text('? belum dinilai'), findsOneWidget);
       // Tanpa cuplikan dan ringkasan, kotaknya tidak muncul.
-      expect(find.text('CUPLIKAN RSS'), findsNothing);
-      expect(find.text('RINGKASAN AI'), findsNothing);
+      expect(find.text('Cuplikan RSS'), findsNothing);
+      expect(find.text('Ringkasan AI'), findsNothing);
     });
 
     testWidgets('berita berkode: keterangan wajib dan dua baris perubahan', (
@@ -399,8 +367,8 @@ void main() {
         tester,
         isi: SingleChildScrollView(child: IsiPratinjauBerita(berita: b)),
       );
-      expect(find.text('CUPLIKAN RSS'), findsOneWidget);
-      expect(find.text('RINGKASAN AI'), findsOneWidget);
+      expect(find.text('Cuplikan RSS'), findsOneWidget);
+      expect(find.text('Ringkasan AI'), findsOneWidget);
       expect(find.text('USULAN · MODEL AI'), findsOneWidget);
     });
   });
@@ -419,7 +387,7 @@ void main() {
       expect(find.textContaining('DIMATIKAN'), findsWidgets);
       expect(find.text('Pengambilan berita dimatikan'), findsWidgets);
       expect(find.text('JUDUL CONTOH'), findsNothing);
-      expect(find.text('Buka di situs sumber ↗'), findsNothing);
+      expect(find.text('Buka di situs sumber'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

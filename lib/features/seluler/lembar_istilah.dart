@@ -5,25 +5,19 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../core/pemindai/jenuh_bawah.dart';
 import '../../core/seluler/istilah.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
+import '../../ui/tema_seluler/penanda_jenuh_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'lembar_seluler.dart';
 
 /// Membuka lembar penjelasan dengan [istilah] di atas.
 Future<void> tampilkanIstilah(BuildContext context, Istilah istilah) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: WarnaSeluler.permukaan,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(BentukSeluler.radiusHero),
-        ),
-      ),
+    bukaLembarSeluler<void>(
+      context,
       builder: (_) => LembarIstilah(awal: istilah),
     );
 
@@ -34,8 +28,12 @@ class TombolInfoIstilah extends StatelessWidget {
   const TombolInfoIstilah(
     this.istilah, {
     this.warna = WarnaSeluler.teks3,
+    this.ikon = JenisIkon.info,
     super.key,
   });
+
+  /// Ikon tombol; "?" untuk HJ14.
+  final JenisIkon ikon;
 
   /// Istilah yang dijelaskan.
   final Istilah istilah;
@@ -47,6 +45,7 @@ class TombolInfoIstilah extends StatelessWidget {
   Widget build(BuildContext context) {
     void buka() => tampilkanIstilah(context, istilah);
     return Semantics(
+      container: true,
       button: true,
       label: 'Penjelasan ${istilah.judul}',
       excludeSemantics: true,
@@ -56,9 +55,7 @@ class TombolInfoIstilah extends StatelessWidget {
         child: InkResponse(
           onTap: buka,
           radius: 24,
-          child: Center(
-            child: IkonSeluler(JenisIkon.info, ukuran: 20, warna: warna),
-          ),
+          child: Center(child: IkonSeluler(ikon, ukuran: 20, warna: warna)),
         ),
       ),
     );
@@ -172,62 +169,47 @@ class _LembarIstilahState extends State<LembarIstilah> {
       for (final i in Istilah.values)
         if (i != _atas) i,
     ];
-    final tinggiMaks = MediaQuery.sizeOf(context).height * 0.9;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: tinggiMaks),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          BentukSeluler.tepi,
-          12,
-          BentukSeluler.tepi,
-          28,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: WarnaSeluler.permukaan3,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        BentukSeluler.tepi,
+        4,
+        BentukSeluler.tepi,
+        28,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Atas(_atas),
+          const SizedBox(height: 20),
+          Semantics(
+            header: true,
+            child: Text(
+              'Istilah lain',
+              style: HurufSeluler.judul(20, berat: FontWeight.w700),
             ),
-            const SizedBox(height: 12),
-            _Atas(_atas),
-            const SizedBox(height: 20),
-            Semantics(
-              header: true,
-              child: Text(
-                'Istilah lain',
-                style: HurufSeluler.judul(20, berat: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Material(
-              color: WarnaSeluler.dasar,
-              borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (var n = 0; n < lain.length; n++) ...[
-                    if (n > 0)
-                      const Divider(height: 1, color: WarnaSeluler.garis),
-                    _BarisLain(
-                      lain[n],
-                      terbuka: _terbuka.contains(lain[n]),
-                      onTekan: () => setState(() {
-                        if (!_terbuka.remove(lain[n])) _terbuka.add(lain[n]);
-                      }),
-                    ),
-                  ],
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: WarnaSeluler.dasar,
+            borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var n = 0; n < lain.length; n++) ...[
+                  if (n > 0)
+                    const Divider(height: 1, color: WarnaSeluler.garis),
+                  _BarisLain(
+                    lain[n],
+                    terbuka: _terbuka.contains(lain[n]),
+                    onTekan: () => setState(() {
+                      if (!_terbuka.remove(lain[n])) _terbuka.add(lain[n]);
+                    }),
+                  ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -257,34 +239,56 @@ class _Atas extends StatelessWidget {
                 ),
               ),
             ),
-            Semantics(
-              button: true,
-              label: 'Tutup',
-              excludeSemantics: true,
-              onTap: () => Navigator.of(context).maybePop(),
-              child: SizedBox.square(
-                dimension: BentukSeluler.sentuhMinimum,
-                child: Material(
-                  color: WarnaSeluler.permukaan2,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: const Center(
-                      child: IkonSeluler(
-                        JenisIkon.silang,
-                        ukuran: 22,
-                        warna: WarnaSeluler.teks,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const TombolTutupLembar(),
           ],
         ),
         const SizedBox(height: 12),
         Text(istilah.penjelasan, style: HurufSeluler.isi(16)),
+        if (istilah.kondisiJenuh.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _ArtiKondisi(istilah.kondisiJenuh),
+        ],
+        if (istilah.kotak case final k?) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: WarnaSeluler.permukaan2,
+              borderRadius: BorderRadius.circular(BentukSeluler.radiusDalam),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  k.judul,
+                  style: HurufSeluler.isi(15, berat: FontWeight.w800),
+                ),
+                Text(
+                  k.isi,
+                  style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (istilah.peringatan case final teks?) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: WarnaSeluler.lavender,
+              borderRadius: BorderRadius.circular(BentukSeluler.radiusDalam),
+            ),
+            child: Text(
+              teks,
+              style: HurufSeluler.isi(
+                15,
+                berat: FontWeight.w800,
+                warna: WarnaSeluler.dasar,
+              ),
+            ),
+          ),
+        ],
         if (zona.isNotEmpty) ...[
           const SizedBox(height: 12),
           Row(
@@ -328,6 +332,62 @@ class _Atas extends StatelessWidget {
       ],
     );
   }
+}
+
+/// HJ14. Ikon, kata, dan arti tiap kondisi.
+class _ArtiKondisi extends StatelessWidget {
+  const _ArtiKondisi(this.isi);
+
+  final List<({KondisiJenuh kondisi, String arti})> isi;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: WarnaSeluler.dasar,
+      borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
+    ),
+    child: Column(
+      children: [
+        for (final (n, e) in isi.indexed) ...[
+          if (n > 0) const Divider(height: 1, color: WarnaSeluler.garis),
+          MergeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IkonJenuh(e.kondisi, ukuran: 28),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          e.kondisi.kata,
+                          style: HurufSeluler.isi(
+                            16,
+                            berat: FontWeight.w800,
+                            warna: e.kondisi.warnaHp,
+                          ),
+                        ),
+                        Text(
+                          e.arti,
+                          style: HurufSeluler.isi(
+                            15,
+                            warna: WarnaSeluler.teks2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 /// Satu istilah lain: judul yang bisa dibuka dan ditutup.
@@ -385,7 +445,14 @@ class _BarisLain extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
           child: Text(
-            [istilah.penjelasan, ?istilah.catatan].join(' '),
+            [
+              istilah.penjelasan,
+              for (final e in istilah.kondisiJenuh)
+                '${e.kondisi.kata}: ${e.arti}',
+              if (istilah.kotak case final k?) '${k.judul}: ${k.isi}',
+              ?istilah.peringatan,
+              ?istilah.catatan,
+            ].join(' '),
             style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
           ),
         ),

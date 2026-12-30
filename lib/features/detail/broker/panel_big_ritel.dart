@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/idx/kode_saham.dart';
 import '../../../core/broker/kategori_broker.dart';
 import '../../../core/broker/top5_kelompok.dart';
 import '../../../core/format/format_angka.dart';
@@ -92,6 +93,7 @@ class PanelBigRitel extends ConsumerWidget {
     );
     return ZyPanel(
       judul: 'Big player vs ritel',
+      judulKustom: JudulPanelKode('Big player vs ritel', labelKode(kode)),
       // Broker terbaca belum semua: sebagian (Putusan Ikhsan 24 Des 2026).
       aksi: adaData
           ? ZyStatusTag(

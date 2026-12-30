@@ -29,13 +29,11 @@ import '../tab_detail.dart' show UkuranTabDetail;
 import 'data_jenuh_bawah.dart';
 import 'model_tab_jenuh.dart';
 
+export 'data_jenuh_bawah.dart' show jenuhBawahDimatikanProvider;
+
 /// JB12. Lebar kolom kiri dan kanan; tengah mengisi sisa.
 const double _lebarKondisi = 392;
 const double _lebarRiwayat = 480;
-
-/// Tab dimatikan. USULAN: app belum punya pengaturan lokal per fitur, jadi ini
-/// hanya parameter yang bisa ditimpa (tes), sama dengan Teknikal saham.
-final jenuhBawahDimatikanProvider = Provider<bool>((ref) => false);
 
 /// Isi tab Jenuh bawah untuk saham terpilih.
 class TabJenuhBawah extends ConsumerWidget {
@@ -212,7 +210,8 @@ class _PanelKondisi extends StatelessWidget {
         // Sisa tinggi tab sesudah header, garis tepi, dan padding, supaya
         // kalimat JB11 ada di dasar panel.
         constraints: const BoxConstraints(
-          minHeight: UkuranTabDetail.tinggiArea - ZyPanel.tinggiHeader - 2 - 24,
+          minHeight:
+              UkuranTabDetail.tinggiArea - ZyPanel.tinggiJudulBawaan - 2 - 24,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

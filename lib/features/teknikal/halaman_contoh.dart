@@ -250,7 +250,7 @@ class _Kepala extends StatelessWidget {
           children: [
             Text(
               label,
-              style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.8),
+              style: ZyText.catatan.copyWith(fontSize: 11, letterSpacing: 0.8),
             ),
             const ZyTag(
               ZyTagVarian.sebagian,
@@ -361,10 +361,7 @@ class _PanelSumber extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            judul.toUpperCase(),
-            style: ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.8),
-          ),
+          Text(judul, style: ZyText.judulPanel), // DD92
           const SizedBox(height: 2),
           for (final s in sumber) ...[
             const SizedBox(height: 8),

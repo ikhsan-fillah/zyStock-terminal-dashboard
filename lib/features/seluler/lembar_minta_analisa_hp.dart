@@ -17,7 +17,6 @@ import '../../data/repositories/permintaan_analisa_repository.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
-import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../detail/broker/data_broker.dart';
@@ -28,23 +27,18 @@ import '../utama/ml/data_ml.dart';
 import 'data_detail.dart';
 import 'data_ihsg_seluler.dart';
 import 'data_permintaan_hp.dart';
+import 'lembar_seluler.dart';
+import 'pesan_seluler.dart';
 
-/// Membuka lembar untuk [kode].
-void bukaLembarMinta(BuildContext context, String kode) {
-  showModalBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: WarnaSeluler.permukaan,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(BentukSeluler.radiusHero),
-      ),
-    ),
-    builder: (_) => LembarMintaAnalisa(kode: kode),
-  );
-}
+/// Membuka lembar untuk [kode]. Selesai sesudah lembar tertutup, bernilai
+/// true bila permintaannya terkirim.
+Future<bool> bukaLembarMinta(BuildContext context, String kode) async =>
+    await bukaLembarSeluler<bool>(
+      context,
+      sampaiTertutup: true,
+      builder: (_) => LembarMintaAnalisa(kode: kode),
+    ) ??
+    false;
 
 /// Isi lembar konfirmasi.
 class LembarMintaAnalisa extends ConsumerStatefulWidget {
@@ -69,7 +63,7 @@ class _LembarMintaState extends ConsumerState<LembarMintaAnalisa> {
       _mengirim = true;
       _galat = null;
     });
-    final pesan = ScaffoldMessenger.of(context);
+    final pesan = PesanSeluler.dari(context);
     var beri = bisaNotif && _beriTahu;
     if (beri) {
       final pengirim = ref.read(pengirimNotifikasiProvider)!;
@@ -81,12 +75,8 @@ class _LembarMintaState extends ConsumerState<LembarMintaAnalisa> {
       }
       if (!boleh) {
         beri = false;
-        pesan.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Notifikasi belum diizinkan; hasil hanya tampil di app.',
-            ),
-          ),
+        pesan.tampilkan(
+          'Notifikasi belum diizinkan; hasil hanya tampil di app.',
         );
       }
     }
@@ -95,7 +85,7 @@ class _LembarMintaState extends ConsumerState<LembarMintaAnalisa> {
       await ref
           .read(permintaanAnalisaProvider.notifier)
           .kirim(widget.kode, beriTahu: beri);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop(true);
     } on KirimGagal catch (e) {
       if (mounted) {
         setState(() {
@@ -107,15 +97,13 @@ class _LembarMintaState extends ConsumerState<LembarMintaAnalisa> {
   }
 
   Future<void> _salin(DateTime tanggal) async {
-    final pesan = ScaffoldMessenger.of(context);
+    final pesan = PesanSeluler.dari(context);
     final lembar = Navigator.of(context);
     final ok = await salinKeClipboard(
       bangunKalimatPermintaan(widget.kode, tanggal),
     );
     lembar.pop();
-    pesan.showSnackBar(
-      SnackBar(content: Text(ok ? 'Kalimat disalin.' : 'Gagal menyalin.')),
-    );
+    pesan.tampilkan(ok ? 'Kalimat disalin.' : 'Gagal menyalin.');
   }
 
   RingkasanIhsg? _ringkasan() {
@@ -173,7 +161,7 @@ class _LembarMintaState extends ConsumerState<LembarMintaAnalisa> {
     const antar = SizedBox(height: 16);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,12 +179,7 @@ class _LembarMintaState extends ConsumerState<LembarMintaAnalisa> {
                 ),
               ),
               const SizedBox(width: 8),
-              TombolBulat(
-                ikon: JenisIkon.silang,
-                label: 'Tutup',
-                latar: WarnaSeluler.permukaan2,
-                onTekan: () => Navigator.of(context).pop(),
-              ),
+              const TombolTutupLembar(),
             ],
           ),
           const SizedBox(height: 4),

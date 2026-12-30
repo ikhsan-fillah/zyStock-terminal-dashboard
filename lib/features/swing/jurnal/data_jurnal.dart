@@ -141,9 +141,7 @@ List<BarisJurnal> susunBarisJurnal(
   Iterable<SwingAnalisa> analisa,
   Map<String, SwingStatus> statusPerId,
   DateTime hariAcuan,
-) => [
-  for (final a in analisa) _baris(a, statusPerId[a.id], hariAcuan),
-];
+) => [for (final a in analisa) _baris(a, statusPerId[a.id], hariAcuan)];
 
 BarisJurnal _baris(SwingAnalisa a, SwingStatus? s, DateTime hariAcuan) =>
     BarisJurnal.susun(

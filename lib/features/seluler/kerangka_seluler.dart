@@ -17,16 +17,25 @@ import 'package:go_router/go_router.dart';
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/pembaru_live.dart';
 import '../../core/berita/hari_bursa.dart' show perluUnduhUlang;
+import '../../data/repositories/providers_chat_hp.dart';
 import '../../data/seluler/pengirim_notifikasi.dart';
 import '../../data/seluler/providers_seluler.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import 'data_analisa_hp.dart' show lencanaAnalisaProvider;
 import 'dock_seluler.dart';
+import '../../data/models/permintaan_analisa.dart';
+import '../../data/models/permintaan_laptop.dart';
+import 'data_laptop_hp.dart';
+import 'gerak_getar.dart';
+import 'terbang_hp.dart';
 import 'gulir_tab.dart';
 import 'keadaan_notifikasi.dart';
 import 'kontrol_cache.dart';
 import 'rute_seluler.dart';
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
+import 'pesan_seluler.dart';
+import 'mekar_seluler.dart';
+import 'tombol_tanya_hp.dart';
 
 /// Kerangka tiga tab.
 class KerangkaSeluler extends ConsumerStatefulWidget {
@@ -108,8 +117,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
       unawaited(
         ref.read(notifikasiProvider.notifier).aturBisu(tujuan.kode, bisu: true),
       );
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${tujuan.kode} dibisukan.')));
+      PesanSeluler.dari(context).tampilkan('${tujuan.kode} dibisukan.');
     }
     GoRouter.of(context).go(rutRingkasanSeluler);
   }
@@ -184,13 +192,49 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     final ruangDock =
         BentukSeluler.tinggiDock + BentukSeluler.bawahDock + bawahAman;
 
+    // TG5: getar "sukses" sekali per permintaan, di tab mana pun.
+    ref.listen(permintaanAnalisaProvider, (_, baru) {
+      final d = baru.value ?? const [];
+      ref
+          .read(getarSelesaiProvider)
+          .serap(
+            aktif: [
+              for (final p in d)
+                if (p.aktif) p.id,
+            ],
+            selesai: [
+              for (final p in d)
+                if (p.status == StatusPermintaan.selesai) p.id,
+            ],
+          );
+    });
+    ref.listen(permintaanLaptopProvider, (_, baru) {
+      final d = baru.value ?? const [];
+      ref
+          .read(getarSelesaiProvider)
+          .serap(
+            aktif: [
+              for (final p in d)
+                if (p.aktif) p.id,
+            ],
+            selesai: [
+              for (final p in d)
+                if (p.status == StatusLaptop.selesai) p.id,
+            ],
+          );
+    });
+
     return PopScope(
       canPop: shell.currentIndex == 0,
       onPopInvokedWithResult: (sudah, _) {
         if (sudah) return;
         // Dari Rincian analisa kembali ke daftarnya, bukan ke IHSG.
         final rincian = shell.shellRouteContext.routerState.uri;
-        if (rincian.path == rutAnalisaSeluler &&
+        if (rincian.path == rutDetailSeluler &&
+            ref.read(mekarProvider) != null) {
+          // KM6: tombol kembali menjalankan mundur ke kartu asal.
+          ref.read(mekarProvider.notifier).mundur();
+        } else if (rincian.path == rutAnalisaSeluler &&
             rincian.queryParameters.containsKey('kode')) {
           shell.goBranch(shell.currentIndex, initialLocation: true);
         } else {
@@ -216,6 +260,13 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
               child: DockSeluler(
                 aktif: shell.currentIndex,
                 perluKeputusanAnalisa: ref.watch(lencanaAnalisaProvider),
+                gerak: ref.watch(sakelarGerakPenuhProvider),
+                kunciAnalisa: kunciTabAnalisa,
+                pantulAnalisa: ref.watch(pantulAnalisaProvider),
+                // DK4: hanya bila fitur chat tersedia (CP3).
+                tombolKanan: ref.watch(chatHpTersediaProvider).value ?? false
+                    ? TombolTanyaDock(shell: shell)
+                    : null,
                 onPilih: (i) {
                   final aktif = i == shell.currentIndex;
                   // Ketuk tab aktif: kembali ke akar tab dan gulir ke atas.
@@ -223,9 +274,11 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
                     unawaited(
                       gulirKeAtas(
                         ref.read(pengendaliGulirTabProvider(i)),
-                        animasi: !MediaQuery.disableAnimationsOf(context),
+                        animasi: gerakPenuh(context, ref),
                       ),
                     );
+                  } else {
+                    ref.read(getarProvider)(JenisGetar.pilih); // GD5
                   }
                   shell.goBranch(i, initialLocation: aktif);
                 },

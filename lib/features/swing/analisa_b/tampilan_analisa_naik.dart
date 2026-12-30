@@ -18,7 +18,6 @@ import '../../../core/pemindai/kandidat_naik.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/swing/analisa_b/konstanta_analisa_b.dart';
 import '../../../ui/komponen/zy_button.dart';
-import '../../../ui/komponen/zy_panel.dart';
 import '../../../ui/komponen/zy_tag.dart';
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
@@ -31,51 +30,98 @@ import 'keadaan_analisa_b.dart';
 import 'keadaan_analisa_naik.dart';
 import 'kunci_batch_analisa_b.dart';
 
-/// Kartu tetap di atas kolom tengah halaman Analisa swing. Tidak terikat ke
-/// saham terpilih, jadi tetap tampil saat IHSG terpilih (bawaan).
-class KartuAnalisaNaik extends StatelessWidget {
-  /// Membuat kartu.
+/// DD75, DD76. Bagian di kolom kiri Analisa swing: kotak "n analisa perlu
+/// keputusan" dengan "Keputusan Claude (n)" (hanya bila n lebih dari 0), lalu
+/// "Analisa naik tinggi". Alur dan dialognya tidak berubah.
+class KartuAnalisaNaik extends ConsumerWidget {
+  /// Membuat bagian.
   const KartuAnalisaNaik({super.key});
 
   @override
-  Widget build(BuildContext context) => const ZyPanel(
-    judul: 'ANALISA NAIK TINGGI DAN KEPUTUSAN',
-    child: Column(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dasar = ref.watch(swingStatusDasarProvider);
+    final n = {for (final a in ref.watch(antreanSwingProvider)) a.ticker}
+        .length;
+    Widget baris(String teks, Color warna) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: Text(teks, style: ZyText.isiTabelRapat.copyWith(color: warna)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _BarisAksi(
-          teks:
-              'Tampilkan 5 saham Big akum. atau bersinyal Orbit NAIK, pilih '
-              'mana yang dianalisa Claude, lalu pilih 0 sampai 5 hasil untuk '
-              'disimpan.',
-          tombol: TombolAnalisaNaik(),
-        ),
-        SizedBox(height: 8),
-        _BarisAksi(
-          teks:
-              'Tampilkan saham yang perlu keputusan, pilih mana yang dibuatkan '
-              'analisa baru oleh Claude, lalu pilih hasil yang menggantikan '
-              'rencana lama.',
-          tombol: TombolKeputusanClaude(),
+        // Status yang belum terbaca atau gagal dibaca tidak disamakan dengan
+        // "tidak ada yang perlu keputusan" (aturan d).
+        if (dasar.hasError)
+          baris('Status swing gagal dibaca', ZyColors.tagNegFg)
+        else if (!dasar.hasValue)
+          baris('Perlu keputusan: $teksKosong', ZyColors.dim)
+        else if (n > 0)
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: const BoxDecoration(
+              color: ZyColors.bg1,
+              border: Border(
+                top: BorderSide(color: ZyColors.line),
+                bottom: BorderSide(color: ZyColors.line),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  label: 'Perlu keputusan: ${formatInt(n)} saham',
+                  excludeSemantics: true,
+                  child: SizedBox(
+                    height: 23,
+                    child: Row(
+                      children: [
+                        Text(
+                          formatInt(n),
+                          style: ZyText.isiTabelAngka.copyWith(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: ZyColors.warn,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'analisa perlu keputusan',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ZyText.isiTabel.copyWith(fontSize: 12.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const TombolKeputusanClaude(),
+              ],
+            ),
+          ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: ZyColors.line)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const TombolAnalisaNaik(),
+              const SizedBox(height: 6),
+              Text(
+                'Menawarkan 5 saham dengan Big akum atau sinyal naik.',
+                style: ZyText.catatan.copyWith(fontSize: 11.5, height: 1.45),
+              ),
+            ],
+          ),
         ),
       ],
-    ),
-  );
-}
-
-class _BarisAksi extends StatelessWidget {
-  const _BarisAksi({required this.teks, required this.tombol});
-
-  final String teks;
-  final Widget tombol;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(child: Text(teks, style: ZyText.catatan)),
-      const SizedBox(width: 12),
-      tombol,
-    ],
-  );
+    );
+  }
 }
 
 /// Tombol "Keputusan Claude" dengan jumlah saham yang perlu keputusan. Mati
@@ -95,6 +141,8 @@ class TombolKeputusanClaude extends ConsumerWidget {
     return ZyButton(
       label: n == 0 ? 'Keputusan Claude' : 'Keputusan Claude (${formatInt(n)})',
       varian: ZyButtonVarian.claude,
+      penuh: true,
+      tinggi: 28,
       semanticLabel: sibuk
           ? 'Keputusan Claude mati: ada analisa lain yang berjalan'
           : n == 0
@@ -123,7 +171,9 @@ class TombolAnalisaNaik extends ConsumerWidget {
     final mati = tunggal || batch;
     return ZyButton(
       label: 'Analisa naik tinggi',
-      varian: ZyButtonVarian.claude,
+      varian: ZyButtonVarian.garisClaude,
+      penuh: true,
+      tinggi: 28,
       semanticLabel: mati
           ? 'Analisa naik tinggi mati: ada analisa lain yang berjalan'
           : 'Analisa naik tinggi: tampilkan lima saham Big akum atau sinyal '

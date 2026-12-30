@@ -12,6 +12,7 @@ import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart'
     show tanggalSingkat, teksTertinggal;
 import '../../ui/komponen/zy_empty_state.dart';
+import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/komponen/zy_panel.dart';
 import '../../ui/komponen/zy_sparkline.dart';
 import '../../ui/komponen/zy_status_tag.dart';
@@ -19,15 +20,17 @@ import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/data_utama.dart';
+import 'buka_detail.dart';
+import 'data_ihsg_siang.dart';
 import 'data_pasar.dart';
 import 'panel_pemindai.dart' show teksPersenArah, warnaArah;
 
 /// Teks "a dari t" untuk hitungan yang bergantung pada kolom terisi.
 String teksDariTerisi(int n, int terisi) => '$n dari $terisi terisi';
 
-/// Panel Kondisi pasar (N10): naik, tetap, turun; di atas MA20 dan MA50; Stoch
-/// RSI di atas 80 dan di bawah 20; tiga naik dan tiga turun terbesar. Dihitung
-/// dari saham yang terisi, BUKAN seluruh BEI.
+/// DD53. Panel Kondisi pasar: jumlah di atas MA20 dan MA50, Stoch RSI di atas
+/// 80 dan di bawah 20, tiga naik dan tiga turun terbesar. Dihitung dari saham
+/// yang terisi di zyStock, BUKAN seluruh BEI. Naik, tetap, turun ada di strip.
 class PanelKondisiPasar extends ConsumerWidget {
   /// Membuat panel.
   const PanelKondisiPasar({super.key});
@@ -37,21 +40,34 @@ class PanelKondisiPasar extends ConsumerWidget {
     final data = ref.watch(kondisiPasarProvider);
     final acuan = ref.watch(tanggalAcuanProvider);
     final k = data.value;
+    // LS1, LS3. Naik dan turun terbesar dari Ubah siang; sisanya penutupan.
+    final gabung = ref.watch(pemindaiSiangProvider).value;
+    final siang = gabung != null && gabung.siang
+        ? (
+            kondisi: hitungKondisiPasar(gabung.baris),
+            belum: gabung.tanpaTransaksi.length,
+          )
+        : null;
+    final status = k == null || k.total == 0
+        ? null
+        : statusKondisiPasar(k, acuan: acuan);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
       judul: 'Kondisi pasar',
-      aksi: k == null || k.total == 0
+      aksi: status == null
           ? null
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ZyTag(
-                  ZyTagVarian.info,
-                  label: 'BUKAN SELURUH BEI · ${k.total} SAHAM',
-                ),
-                const SizedBox(width: 4),
-                ZyStatusTag(statusKondisiPasar(k, acuan: acuan)),
+                Text('${k!.total} saham di zyStock', style: ZyText.keterangan),
+                // DD101: kanvas menggambar keadaan segar, tanpa tag.
+                if (status != FreshnessStatus.segar) ...[
+                  const SizedBox(width: 6),
+                  ZyStatusTag(status),
+                ],
               ],
             ),
+      padding: const EdgeInsets.fromLTRB(12, 5, 12, 8),
       child: data.when(
         loading: () => const Text('Memuat…', style: ZyText.catatan),
         error: (_, _) => const ZyEmptyState(
@@ -67,7 +83,12 @@ class PanelKondisiPasar extends ConsumerWidget {
                     'yang belum tersedia.',
                 status: FreshnessStatus.kosong,
               )
-            : _Isi(k: k, acuan: acuan),
+            : _Isi(
+                k: k,
+                acuan: acuan,
+                terbesar: siang?.kondisi ?? k,
+                belum: siang?.belum,
+              ),
       ),
     );
   }
@@ -89,40 +110,66 @@ String? teksTanggalKondisi(KondisiPasar k, DateTime? acuan) {
 }
 
 class _Isi extends StatelessWidget {
-  const _Isi({required this.k, required this.acuan});
+  const _Isi({
+    required this.k,
+    required this.acuan,
+    required this.terbesar,
+    this.belum,
+  });
 
   final KondisiPasar k;
   final DateTime? acuan;
+  final KondisiPasar terbesar;
+
+  /// LS3. Null di luar jam harga siang.
+  final int? belum;
+
+  /// "13", atau "13 dari 105 terisi" bila tidak semua saham terisi.
+  String _hitung(int n, int terisi) => terisi < k.total
+      ? (terisi == 0 ? teksKosong : teksDariTerisi(n, terisi))
+      : formatInt(n);
+
+  /// "17 dari 109"; "-" bila tak satu pun terisi.
+  String _dari(int n, int terisi) => terisi == 0
+      ? teksKosong
+      : (terisi < k.total ? teksDariTerisi(n, terisi) : '$n dari $terisi');
 
   @override
   Widget build(BuildContext context) {
+    // Tanggal hanya ditulis bila ada yang tidak beres (basi atau sebagian).
+    final t = k.tanggalTerbaru;
+    final tertinggal =
+        t != null && acuan != null && selisihHariBursa(t, acuan!) > 0;
+    final catatan = tertinggal || k.terisiTanggal < k.total
+        ? teksTanggalKondisi(k, acuan)
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (teksTanggalKondisi(k, acuan) case final teks?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              teks,
-              key: const ValueKey('tanggal-kondisi'),
-              style: ZyText.catatan,
-            ),
+        if (belum != null)
+          _Baris(
+            'Belum ada transaksi hari ini',
+            formatInt(belum!),
+            tinggi: 27,
           ),
-        if (k.terisiUbah > 0) _BarProporsi(k: k),
+        _Baris('Di atas MA20', _dari(k.diAtasMa20, k.terisiMa20),
+            tinggi: belum == null ? 30 : 27),
         _Baris(
-          'Naik · tetap · turun',
-          '▲ ${k.naik} · ◆ ${k.tetap} · ▼ ${k.turun}'
-              '${k.terisiUbah < k.total ? ' (dari ${k.terisiUbah} terisi)' : ''}',
+          'Di atas MA50',
+          _dari(k.diAtasMa50, k.terisiMa50),
+          tinggi: belum == null ? 30 : 27,
         ),
-        _Baris('Di atas MA20', teksDariTerisi(k.diAtasMa20, k.terisiMa20)),
-        _Baris('Di atas MA50', teksDariTerisi(k.diAtasMa50, k.terisiMa50)),
         _Baris(
           'Stoch RSI di atas 80',
-          teksDariTerisi(k.stochAtas, k.terisiStoch),
+          _hitung(k.stochAtas, k.terisiStoch),
+          warna: ZyColors.down,
+          tinggi: belum == null ? 30 : 27,
         ),
         _Baris(
           'Stoch RSI di bawah 20',
-          teksDariTerisi(k.stochBawah, k.terisiStoch),
+          _hitung(k.stochBawah, k.terisiStoch),
+          warna: ZyColors.up,
+          tinggi: belum == null ? 30 : 27,
         ),
         const SizedBox(height: 8),
         Row(
@@ -130,126 +177,138 @@ class _Isi extends StatelessWidget {
           children: [
             Expanded(
               child: _Terbesar(
-                judul: 'Tiga naik terbesar',
-                baris: k.naikTerbesar,
+                judul: 'Naik terbesar',
+                baris: terbesar.naikTerbesar,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _Terbesar(
-                judul: 'Tiga turun terbesar',
-                baris: k.turunTerbesar,
+                judul: 'Turun terbesar',
+                baris: terbesar.turunTerbesar,
               ),
             ),
           ],
         ),
+        if (catatan != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              catatan,
+              key: const ValueKey('tanggal-kondisi'),
+              style: ZyText.catatan,
+            ),
+          ),
       ],
     );
   }
 }
 
-/// Bar proporsi naik, tetap, turun. Lebar segmen sebanding jumlah; angkanya
-/// ada di baris di bawahnya, jadi bar bukan satu-satunya penanda (aturan f).
-class _BarProporsi extends StatelessWidget {
-  const _BarProporsi({required this.k});
-
-  final KondisiPasar k;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget segmen(int n, Color warna) => n == 0
-        ? const SizedBox.shrink()
-        : Expanded(
-            flex: n,
-            child: Container(height: 10, color: warna),
-          );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: Row(
-            children: [
-              segmen(k.naik, ZyColors.up),
-              segmen(k.tetap, ZyColors.mute),
-              segmen(k.turun, ZyColors.down),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Baris extends StatelessWidget {
-  const _Baris(this.judul, this.nilai);
+  const _Baris(
+    this.judul,
+    this.nilai, {
+    this.warna = ZyColors.text,
+    this.tinggi = 30,
+  });
+
+  final double tinggi;
 
   final String judul;
   final String nilai;
+  final Color warna;
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     label: '$judul: $nilai',
     excludeSemantics: true,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Container(
+      height: tinggi,
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+      ),
       child: Row(
         children: [
-          Expanded(child: Text(judul, style: ZyText.catatan)),
-          Text(nilai, style: ZyText.isiTabelAngka),
+          Expanded(
+            child: Text(
+              judul,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ZyText.isiTabel.copyWith(color: ZyColors.dim),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            nilai,
+            style: ZyText.isiTabelAngka.copyWith(
+              color: nilai == teksKosong ? ZyColors.dim : warna,
+            ),
+          ),
         ],
       ),
     ),
   );
 }
 
-class _Terbesar extends StatelessWidget {
+/// DD53. Tiga saham; menekan satu membuka Detail saham.
+class _Terbesar extends ConsumerWidget {
   const _Terbesar({required this.judul, required this.baris});
 
   final String judul;
   final List<BarisPemindai> baris;
 
   @override
-  Widget build(BuildContext context) {
-    final teks = baris.isEmpty
-        ? teksKosong
-        : baris
-              .map((b) => '${b.kode} ${teksPersenArah(b.ubahPct)}')
-              .join(' · ');
-    return Semantics(
-      container: true,
-      label: '$judul: $teks',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(judul.toUpperCase(), style: ZyText.panelJudul),
-          const SizedBox(height: 2),
-          if (baris.isEmpty)
-            const Text(teksKosong, style: ZyText.catatan)
-          else
-            for (final b in baris)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(labelKode(b.kode), style: ZyText.isiTabel),
-                    ),
-                    Text(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(height: 18, child: Text(judul, style: ZyText.keterangan)),
+      if (baris.isEmpty)
+        const SizedBox(
+          height: 30,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(teksKosong, style: ZyText.isiTabelAngka),
+          ),
+        ),
+      for (final b in baris)
+        ZyFocusable(
+          key: Key('dd-kondisi-${b.kode}'),
+          radius: 2,
+          semanticLabel:
+              '${labelKode(b.kode)} ${teksPersenArah(b.ubahPct)}. '
+              'Buka di Detail saham',
+          onTap: () => bukaDetailSaham(context, ref, b.kode),
+          builder: (context, hover, fokus) => Container(
+            height: 30,
+            decoration: BoxDecoration(
+              color: hover ? ZyColors.rowSel : null,
+              border: const Border(
+                bottom: BorderSide(color: ZyColors.rowLine),
+              ),
+            ),
+            child: Row(
+              children: [
+                Text(labelKode(b.kode), style: ZyText.isiTabelAngka),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
                       teksPersenArah(b.ubahPct),
                       style: ZyText.isiTabelAngka.copyWith(
                         color: warnaArah(b.ubahPct),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-        ],
-      ),
-    );
-  }
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 /// Panel Pasar global (N10): hanya simbol yang sudah di-ingest. Baris tanpa
@@ -264,8 +323,10 @@ class PanelPasarGlobal extends ConsumerWidget {
     final acuan = ref.watch(tanggalAcuanProvider);
     final baris = data.value;
     return ZyPanel(
-      judul: 'Pasar global',
+      tinggiJudul: ZyPanel.tinggiJudulIhsg,
+      judul: 'Pasar global dan kurs',
       aksi: baris == null ? null : ZyStatusTag(statusPasarGlobal(baris, acuan)),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
       child: data.when(
         loading: () => const Text('Memuat…', style: ZyText.catatan),
         error: (_, _) => const ZyEmptyState(
@@ -299,42 +360,57 @@ class _BarisGlobalTile extends StatelessWidget {
       container: true,
       label: '${b.simbol.nama}: tutup $tutup, ubah $ubah, tanggal $tgl',
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+      // Baris 43 px. Lebar sebanding kanvas, jadi tidak meluber saat sempit.
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 43),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+        ),
         child: Row(
           children: [
-            Expanded(child: Text(b.simbol.nama, style: ZyText.isiTabel)),
-            SizedBox(
-              width: 64,
-              child: b.deret.length < 2
-                  ? const Text(
-                      teksKosong,
-                      textAlign: TextAlign.center,
-                      style: ZyText.catatan,
-                    )
-                  : ZySparkline(
-                      nilai: b.deret,
-                      semanticLabel:
-                          '${b.simbol.nama}: ${b.deret.length} penutupan '
-                          'terakhir',
-                      lebar: 56,
-                    ),
-            ),
-            SizedBox(
-              width: 80,
+            Expanded(
+              flex: 110,
               child: Text(
-                tutup,
-                textAlign: TextAlign.right,
-                style: ZyText.isiTabelAngka,
+                b.simbol.nama,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: ZyText.isiTabel.copyWith(color: ZyColors.textBright),
               ),
             ),
-            SizedBox(
-              width: 92,
-              child: Text(
-                ubah,
-                textAlign: TextAlign.right,
-                style: ZyText.isiTabelAngka.copyWith(
-                  color: warnaArah(b.ubahPct),
+            Expanded(
+              flex: 50,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: b.deret.length < 2
+                    ? const Text(teksKosong, style: ZyText.catatan)
+                    : ZySparkline(
+                        nilai: b.deret,
+                        semanticLabel:
+                            '${b.simbol.nama}: ${b.deret.length} penutupan '
+                            'terakhir',
+                        lebar: 44,
+                      ),
+              ),
+            ),
+            Expanded(
+              flex: 76,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(tutup, style: ZyText.isiTabelAngka),
+              ),
+            ),
+            Expanded(
+              flex: 78,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  ubah,
+                  style: ZyText.angkaKecil.copyWith(
+                    color: warnaArah(b.ubahPct),
+                  ),
                 ),
               ),
             ),

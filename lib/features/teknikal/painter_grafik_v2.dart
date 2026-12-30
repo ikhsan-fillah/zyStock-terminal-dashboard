@@ -12,6 +12,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 
+import '../../core/chart/nada_histogram.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'logika_teknikal.dart';
@@ -119,10 +120,61 @@ void _garis(Canvas c, Offset a, Offset b, Paint cat, [PolaPutus? pola]) =>
       pola,
     );
 
+/// WI1, WI2. Gaya pengganti untuk dua garis panel bawah: keduanya garis
+/// penuh, garis pertama digambar di atas garis kedua.
+class GayaDuaGaris {
+  /// Membuat gaya.
+  const GayaDuaGaris({
+    required this.warna1,
+    required this.tebal1,
+    required this.warna2,
+    required this.tebal2,
+    this.warnaAcuan,
+  });
+
+  /// Warna dan tebal garis pertama (%K atau MACD).
+  final Color warna1;
+  final double tebal1;
+
+  /// Warna dan tebal garis kedua (%D atau sinyal).
+  final Color warna2;
+  final double tebal2;
+
+  /// WI6. Warna garis acuan panel; null memakai warna bawaan.
+  final Color? warnaAcuan;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GayaDuaGaris &&
+      other.warna1 == warna1 &&
+      other.tebal1 == tebal1 &&
+      other.warna2 == warna2 &&
+      other.tebal2 == tebal2 &&
+      other.warnaAcuan == warnaAcuan;
+
+  @override
+  int get hashCode => Object.hash(warna1, tebal1, warna2, tebal2, warnaAcuan);
+}
+
 /// Painter satu grafik versi 2.
 class PainterGrafikV2 extends CustomPainter {
   /// Membuat painter untuk [grafik] dengan [deret] hasil `hitungDeretGrafik`.
-  PainterGrafikV2({required this.grafik, required this.deret});
+  PainterGrafikV2({
+    required this.grafik,
+    required this.deret,
+    this.gaya,
+    this.histogram,
+    this.histogramSebelum,
+  });
+
+  /// Gaya dua garis panel bawah; null menggambar menurut [grafik].
+  final GayaDuaGaris? gaya;
+
+  /// WI3. Histogram sejajar bar, digambar dari garis nol; null tanpa batang.
+  final List<double?>? histogram;
+
+  /// WI4. Nilai histogram sebelum bar pertama.
+  final double? histogramSebelum;
 
   /// Grafik yang digambar.
   final GrafikContoh grafik;
@@ -374,9 +426,16 @@ class PainterGrafikV2 extends CustomPainter {
     final panel = grafik.panelBawah;
     if (panel == null) return;
     final atas = grafik.tinggiHarga + grafik.tinggiVolume + jarakPanelBawahV2;
+    // Rentang tegak diperlebar bila histogram melewati min atau maks.
+    var min = panel.min, maks = panel.maks;
+    for (final v in histogram ?? const <double?>[]) {
+      if (v == null) continue;
+      min = math.min(min, v);
+      maks = math.max(maks, v);
+    }
     final skala = SkalaY(
-      min: panel.min,
-      maks: panel.maks,
+      min: min,
+      maks: maks,
       atas: atas,
       tinggi: panel.tinggi,
     );
@@ -384,7 +443,7 @@ class PainterGrafikV2 extends CustomPainter {
       Rect.fromLTWH(0, atas, size.width, panel.tinggi),
       Paint()..color = latarPanelBawahV2,
     );
-    final catAcuan = _cat(ZyColors.mute, 1);
+    final catAcuan = _cat(gaya?.warnaAcuan ?? ZyColors.mute, 1);
     for (final a in panel.acuanGaris) {
       final y = skala.y(a.nilai);
       _garis(c, Offset(0, y), Offset(size.width, y), catAcuan, const [3, 3]);
@@ -420,15 +479,23 @@ class PainterGrafikV2 extends CustomPainter {
         );
       }
     }
-    for (final (i, d) in panel.deret.indexed) {
-      _deret(
-        c,
-        deret.panel[i],
-        sx,
-        skala.y,
-        _cat(warnaContoh(d.warna), 1.5),
-        d.putus,
-      );
+    _batangHistogram(c, sx, skala);
+    final g = gaya;
+    if (g != null && panel.deret.length == 2) {
+      // Garis kedua dulu supaya garis pertama di atasnya.
+      _deret(c, deret.panel[1], sx, skala.y, _cat(g.warna2, g.tebal2));
+      _deret(c, deret.panel[0], sx, skala.y, _cat(g.warna1, g.tebal1));
+    } else {
+      for (final (i, d) in panel.deret.indexed) {
+        _deret(
+          c,
+          deret.panel[i],
+          sx,
+          skala.y,
+          _cat(warnaContoh(d.warna), 1.5),
+          d.putus,
+        );
+      }
     }
     final catLingkaran = _cat(ZyColors.text, 1.4);
     for (final l in panel.lingkaran) {
@@ -437,9 +504,36 @@ class PainterGrafikV2 extends CustomPainter {
     _teks(c, panel.judul, 4, atas + 12, ZyColors.mute, halo: false);
   }
 
+  /// WI3, WI4. Batang histogram dari garis nol ke atas dan ke bawah.
+  void _batangHistogram(Canvas c, SkalaX sx, SkalaY skala) {
+    final nilai = histogram;
+    if (nilai == null) return;
+    final badan = sx.lebarBadan;
+    final y0 = skala.y(0);
+    for (final (i, v) in nilai.indexed) {
+      if (v == null) continue;
+      final x = sx.x(i);
+      final y = skala.y(v);
+      final sebelum = i > 0 ? nilai[i - 1] : histogramSebelum;
+      c.drawRect(
+        Rect.fromLTRB(
+          x - badan / 2,
+          math.min(y, y0),
+          x + badan / 2,
+          math.max(y, y0),
+        ),
+        Paint()..color = ZyColors.histogram(nadaHistogram(v, sebelum)),
+      );
+    }
+  }
+
   /// Gambar ulang hanya bila grafik atau deretnya berganti; perubahan ukuran
   /// sudah memicu gambar ulang sendiri.
   @override
   bool shouldRepaint(PainterGrafikV2 old) =>
-      !identical(old.grafik, grafik) || !identical(old.deret, deret);
+      !identical(old.grafik, grafik) ||
+      !identical(old.deret, deret) ||
+      old.gaya != gaya ||
+      !identical(old.histogram, histogram) ||
+      old.histogramSebelum != histogramSebelum;
 }

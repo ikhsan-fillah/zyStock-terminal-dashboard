@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/pemindai/daftar_jenuh.dart';
 import '../../core/seluler/saring.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
@@ -24,6 +25,7 @@ import '../watchlist/data_universe.dart' show universeMentahProvider;
 import 'data_saring.dart';
 import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
+import 'panel_jenuh_saring.dart';
 import 'panel_kategori_saring.dart';
 import 'panel_saring_ihsg.dart';
 import 'rute_seluler.dart';
@@ -44,9 +46,19 @@ class LayarSaring extends ConsumerWidget {
     final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
     final media = MediaQuery.of(context);
 
+    // HJ9 dan HJ10.
+    final jenuhAktif = ref.watch(saringJenuhProvider);
+    final keadaanJenuh = ref.watch(keadaanJenuhHpProvider);
+
     final String keterangan;
     final List<Widget> isi;
-    if (pilihan.broker) {
+    if (jenuhAktif) {
+      final t = keadaanJenuh.tanggal;
+      keterangan = t == null
+          ? 'Jenuh bawah'
+          : 'Jenuh bawah, data ${tanggalSingkat(t)}';
+      isi = const [IsiDaftarJenuh()];
+    } else if (pilihan.broker) {
       final saham = ref.watch(sahamBProvider);
       final ringkasan = ref.watch(ringkasanBrokerBProvider).value;
       final broker = ringkasan == null ? null : statusBrokerB(ringkasan, acuan);
@@ -105,7 +117,10 @@ class LayarSaring extends ConsumerWidget {
     }
 
     final bagian = <Widget>[
-      _Kepala(keterangan),
+      _Kepala(
+        keterangan,
+        status: jenuhAktif && !keadaanJenuh.memuat ? keadaanJenuh.status : null,
+      ),
       if (contoh)
         const Align(
           alignment: Alignment.centerLeft,
@@ -114,10 +129,16 @@ class LayarSaring extends ConsumerWidget {
       BarisChipSaring(
         jumlah: d == null || d.terisiPada(0).isEmpty ? null : hitungSaring(d),
         pilihan: pilihan,
-        onPilih: ref.read(pilihanSaringProvider.notifier).pilih,
+        onPilih: (p) {
+          ref.read(saringJenuhProvider.notifier).atur(false);
+          ref.read(pilihanSaringProvider.notifier).pilih(p);
+        },
+        jenuhAktif: jenuhAktif,
+        jumlahJenuh: keadaanJenuh.ringkas?.jumlah,
+        onJenuh: () => ref.read(saringJenuhProvider.notifier).atur(true),
       ),
       ...isi,
-      const BarisIstilah([Istilah.akumDist, Istilah.sahamB]),
+      if (!jenuhAktif) const BarisIstilah([Istilah.akumDist, Istilah.sahamB]),
     ];
 
     return SafeArea(
@@ -145,9 +166,10 @@ class LayarSaring extends ConsumerWidget {
 }
 
 class _Kepala extends StatelessWidget {
-  const _Kepala(this.keterangan);
+  const _Kepala(this.keterangan, {this.status});
 
   final String keterangan;
+  final FreshnessStatus? status;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -181,6 +203,7 @@ class _Kepala extends StatelessWidget {
           ],
         ),
       ),
+      if (status case final s?) TagStatus(s),
     ],
   );
 }

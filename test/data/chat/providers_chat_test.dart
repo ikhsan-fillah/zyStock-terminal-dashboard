@@ -48,4 +48,15 @@ void main() {
     String rata(String s) => s.replaceAll('\r\n', '\n').trim();
     expect(rata(teks), rata(paket));
   });
+
+  test('teks sistem HP = sistem chat ditambah tambahan HP (CP10)', () async {
+    final c = wadah('sample');
+    final hp = await c.read(teksSistemChatHpProvider.future);
+    final dasar = await c.read(teksSistemChatProvider.future);
+    final tambahan = File(
+      'docs/2026-12-25/hp-gerak-chat/aset/tambahan_hp.v1.txt',
+    ).readAsStringSync();
+    String rata(String s) => s.replaceAll('\r\n', '\n').trim();
+    expect(rata(hp), '${rata(dasar)}\n\n${rata(tambahan)}');
+  });
 }

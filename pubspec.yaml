@@ -23,6 +23,9 @@ dependencies:
   window_manager: ^0.6.0
   pasteboard: 0.6.2
   file_selector: 1.1.0
+  motor: 2.0.0
+  # Gambar chat di HP (CG1): Galeri dan Kamera. Tidak menambah izin.
+  image_picker: 1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -56,6 +59,17 @@ flutter:
     - assets/analisa_b/sistem_swing.v3.txt
     - assets/analisa_b/skema_swing.v1.json
     - assets/chat/sistem_chat.v2.txt
+    - assets/chat/tambahan_hp.v1.txt
+    # DATA CONTOH harga siang (mode sample).
+    - assets/contoh/harga_siang.json
+    - assets/contoh/harga_siang_potret.json
+    - assets/contoh/harga_siang_putaran.json
+    - assets/contoh/calon_harian.json
+    - assets/contoh/titik_siang.json
+    - assets/contoh/catatan_maju.json
+    - assets/contoh/catatan_maju_malam.json
+    - assets/contoh/v_catatan_maju_ringkas.json
+    - assets/contoh/v_catatan_maju_ketepatan.json
 
   # Fonta dibundel lokal (tanpa google_fonts / unduhan saat jalan).
   fonts:

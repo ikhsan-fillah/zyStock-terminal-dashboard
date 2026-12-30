@@ -1,6 +1,6 @@
 /// Bilah tab dan isi tab di bawah chart Detail (revisi 25 Nov 2026, D1):
 /// Broker, Analisa, Fundamental, Teknikal saham (1 Des 2026), dan Jenuh bawah
-/// (JB12). Hanya satu isi tab yang dibangun pada satu
+/// (JB12), dan BUY SELL (IN2). Hanya satu isi tab yang dibangun pada satu
 /// waktu, dan pergantian tab tidak membangun ulang baris chart di atasnya.
 library;
 
@@ -25,6 +25,7 @@ import '../teknikal_saham/tampilan/halaman_teknikal_saham.dart';
 import 'broker/panel_big_ritel.dart';
 import 'broker/panel_net_per_hari.dart';
 import 'broker_flow/panel_broker_flow.dart';
+import 'buy_sell/tab_buy_sell.dart';
 import 'jenuh_bawah/data_jenuh_bawah.dart';
 import 'jenuh_bawah/tab_jenuh_bawah.dart';
 import 'panel_ml_riwayat.dart';
@@ -51,7 +52,14 @@ enum TabDetail {
   ),
 
   /// JB12. Kondisi jenuh bawah. Labelnya diberi simbol bila ada kondisi.
-  jenuhBawah('Jenuh bawah', 'StochRSI dan MACD jenuh bawah di dekat support');
+  jenuhBawah(
+    'Jenuh bawah',
+    // DD68.
+    'StochRSI dan MACD jenuh bawah di dekat support, bukan sinyal beli',
+  ),
+
+  /// IN2, LB10. Tab keenam.
+  buySell('BUY SELL', 'Calon dasar dan puncak, potensi awal, dan cara membacanya');
 
   const TabDetail(this.label, this.petunjuk);
 
@@ -92,10 +100,71 @@ final mintaTampilTabProvider = NotifierProvider<MintaTampilTabNotifier, int>(
   MintaTampilTabNotifier.new,
 );
 
+/// DD65. Tab panel kanan baris 1.
+enum TabKanan {
+  /// Sinyal dan indikator (bawaan).
+  teknikal('Teknikal'),
+
+  /// Broker summary.
+  broker('Broker summary');
+
+  const TabKanan(this.label);
+
+  /// Label tab.
+  final String label;
+}
+
+/// DD65. Tab panel kanan; diingat selama app terbuka.
+class TabKananNotifier extends Notifier<TabKanan> {
+  @override
+  TabKanan build() => TabKanan.teknikal;
+
+  /// Mengganti tab.
+  void pilih(TabKanan tab) => state = tab;
+}
+
+/// Tab panel kanan terpilih.
+final tabKananProvider = NotifierProvider<TabKananNotifier, TabKanan>(
+  TabKananNotifier.new,
+);
+
+/// DD61. Chart diperbesar (baris 1 bertambah tinggi); diingat selama app
+/// terbuka.
+class ChartBesarNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Perbesar atau kecilkan.
+  void balik() => state = !state;
+}
+
+/// Apakah chart Detail sedang diperbesar.
+final chartBesarProvider = NotifierProvider<ChartBesarNotifier, bool>(
+  ChartBesarNotifier.new,
+);
+
+/// DD35. Membuka tab Teknikal di panel kanan (sel Sinyal bar saham). Naik tiap
+/// kali diminta supaya panel juga digulirkan ke layar.
+class MintaTeknikalNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Meminta tab Teknikal ditampilkan.
+  void minta() {
+    ref.read(tabKananProvider.notifier).pilih(TabKanan.teknikal);
+    state++;
+  }
+}
+
+/// Permintaan menampilkan panel Teknikal.
+final mintaTeknikalProvider = NotifierProvider<MintaTeknikalNotifier, int>(
+  MintaTeknikalNotifier.new,
+);
+
 /// Ukuran area tab (kanvas 25 Nov 2026), piksel logis.
 abstract final class UkuranTabDetail {
-  /// Tinggi bilah tab.
-  static const double tinggiBilah = 30;
+  /// DD67. Tinggi bilah tab, termasuk garis tepinya.
+  static const double tinggiBilah = 38;
 
   /// Tinggi terkecil isi tab. Tab yang isinya lebih panjang tumbuh melewatinya
   /// (3 Des 2026); panel yang dirancang mengisi tinggi memakai angka ini.
@@ -119,6 +188,10 @@ abstract final class UkuranTabDetail {
 
   /// Lebar panel ML riwayat (tab Analisa).
   static const double lebarMl = 420;
+
+  /// Lebar terkecil panel Berita (tab Analisa); di bawahnya dua panel lain
+  /// menyempit sebanding. USULAN.
+  static const double lebarBeritaMin = 320;
 
   /// Lebar panel Profil ringkas (tab Fundamental).
   static const double lebarProfil = 560;
@@ -174,9 +247,11 @@ class _BilahTabDetailState extends ConsumerState<BilahTabDetail> {
     });
     return Container(
       height: UkuranTabDetail.tinggiBilah,
-      decoration: const BoxDecoration(
-        color: ZyColors.bg1,
-        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: ZyColors.panel,
+        border: Border.all(color: ZyColors.line),
+        borderRadius: BorderRadius.circular(3),
       ),
       child: Row(
         children: [
@@ -255,14 +330,14 @@ class _TombolTab extends StatelessWidget {
       radius: 0,
       onTap: onTap,
       builder: (context, hover, _) => Container(
-        height: UkuranTabDetail.tinggiBilah - 1,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: UkuranTabDetail.tinggiBilah - 2,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: hover && !aktif ? ZyColors.rowSel : null,
           border: Border(
             bottom: BorderSide(
-              color: aktif ? ZyColors.accent : ZyColors.bg1,
+              color: aktif ? ZyColors.accent : Colors.transparent,
               width: 2,
             ),
           ),
@@ -278,8 +353,9 @@ class _TombolTab extends StatelessWidget {
       // JB10. Simbol selalu berkata bagi pembaca layar.
       semanticsLabel: k == null ? null : '${tab.label}, ${k.kata}',
       style: ZyText.isiTabel.copyWith(
+        fontSize: 13,
         color: aktif ? ZyColors.text : ZyColors.dim,
-        fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
+        fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
       ),
     );
     // Tooltip di dalam tombol: anak TabBar harus berperan tab.
@@ -306,6 +382,7 @@ class AreaTabDetail extends ConsumerWidget {
       TabDetail.fundamental => const _TabFundamental(),
       TabDetail.teknikalSaham => const HalamanTeknikalSaham(),
       TabDetail.jenuhBawah => const TabJenuhBawah(),
+      TabDetail.buySell => const TabBuySell(),
     };
   }
 }
@@ -344,23 +421,46 @@ class _TabBroker extends StatelessWidget {
   }
 }
 
+/// DD70. Lebar panel Analisa swing dan ML untuk area selebar [total]: 480 dan
+/// 420, menyempit sebanding bila Berita tidak lagi mendapat
+/// [UkuranTabDetail.lebarBeritaMin].
+(double, double) lebarTabAnalisa(double total) {
+  const tetap = UkuranTabDetail.lebarSwing + UkuranTabDetail.lebarMl;
+  final sisa =
+      total - UkuranTabDetail.lebarBeritaMin - 2 * UkuranTabDetail.jarak;
+  final skala = sisa >= tetap ? 1.0 : sisa / tetap;
+  return (
+    UkuranTabDetail.lebarSwing * skala,
+    UkuranTabDetail.lebarMl * skala,
+  );
+}
+
 class _TabAnalisa extends StatelessWidget {
   const _TabAnalisa();
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BarisSamaTinggi(
-          jarak: UkuranTabDetail.jarak,
-          tinggiMinimum: UkuranTabDetail.tinggiArea,
-          lebar: [UkuranTabDetail.lebarSwing, UkuranTabDetail.lebarMl, null],
-          children: [PanelSwingRingkas(), PanelMlRiwayat(), PanelBerita()],
-        ),
-        SizedBox(height: UkuranTabDetail.jarak),
-        _BarisKalibrasi(),
-      ],
+    return LayoutBuilder(
+      builder: (context, batas) {
+        final (swing, ml) = lebarTabAnalisa(batas.maxWidth);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BarisSamaTinggi(
+              jarak: UkuranTabDetail.jarak,
+              tinggiMinimum: UkuranTabDetail.tinggiArea,
+              lebar: [swing, ml, null],
+              children: const [
+                PanelSwingRingkas(),
+                PanelMlRiwayat(),
+                PanelBerita(),
+              ],
+            ),
+            const SizedBox(height: UkuranTabDetail.jarak),
+            _BarisKalibrasi(kiri: swing, lebar: ml),
+          ],
+        );
+      },
     );
   }
 }
@@ -371,20 +471,21 @@ class _TabAnalisa extends StatelessWidget {
 /// isinya berubah tinggi saat data selesai dimuat, dan anak baris itu diberi
 /// tinggi tegas sehingga pertumbuhannya tidak dikabarkan ke induk.
 class _BarisKalibrasi extends StatelessWidget {
-  const _BarisKalibrasi();
+  const _BarisKalibrasi({required this.kiri, required this.lebar});
+
+  /// Lebar kolom Analisa swing di kirinya.
+  final double kiri;
+
+  /// Lebar kolom ML.
+  final double lebar;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.only(
-        left: UkuranTabDetail.lebarSwing + UkuranTabDetail.jarak,
-      ),
+    return Padding(
+      padding: EdgeInsets.only(left: kiri + UkuranTabDetail.jarak),
       child: Align(
         alignment: Alignment.topLeft,
-        child: SizedBox(
-          width: UkuranTabDetail.lebarMl,
-          child: PanelKalibrasiMl(),
-        ),
+        child: SizedBox(width: lebar, child: const PanelKalibrasiMl()),
       ),
     );
   }

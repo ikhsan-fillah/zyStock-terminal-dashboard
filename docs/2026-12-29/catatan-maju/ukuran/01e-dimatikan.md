@@ -1,0 +1,480 @@
+# Ukuran 01e-dimatikan (artboard BuySellSiang, 1440×1590)
+
+Dibaca otomatis dari kanvas versi 1798532717-c607. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 1440×1590 · latar bg0
+  - x0 y0 1440×1590 · latar bg0
+    - x0 y0 1440×40 · latar bg1 · dalam 0px 12px
+      - x12 y10.5 78×19 "zyStock" · mono 15/600 accent
+      - x104 y6.5 470×27 · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+        - x115 y12.5 7.2×15 ">" · mono 12/400 accent
+        - ISIAN x130.2 y11.5 418.2×17 "[isian] Kode atau perintah, mis. BBCA atau SWING BBCA" · mono 12/400 text
+        - x556.4 y13 6.6×14 "/" · mono 11/400 dim
+      - x714.3 y7 167.2×26 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+        - x725.3 y11.5 7.9×17 "○" · sans 13/400 textBright
+        - x739.1 y12.5 119.3×15 "Harga siang dimatikan" · sans 12/400 textBright
+      - x895.5 y12.5 114.1×15 "Label dari penutupan" · sans 12/400 dim
+      - x1012.4 y12.5 108×15 "Sen 28 Des 2026" · mono 12/400 text
+      - x1134.4 y12 110.8×16 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1140.4 y13.5 98.8×13 "CONTOH TAMPILAN" · sans 10/600 warn spasi 0.4px
+      - TOMBOL x1259.2 y8 26×24 "−" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+      - x1289.2 y13 38×14 "115%" · mono 11/400 textBright
+      - TOMBOL x1331.2 y8 26×24 "+" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+      - TOMBOL x1371.2 y8 56.8×24 "Keluar" · sans 12/400 textBright · garis 1 lineControl · sudut 3px · dalam 0px 10px
+    - x0 y40 1440×36 · latar bg1 · garis atas 1 rowLine, bawah 1 line
+      - x0 y41 70.8×34 · garis kanan 1 line
+        - x20 y50 29.8×16 "IHSG" · sans 12.5/400 tabPasif
+      - x70.8 y41 92.9×34 · garis kanan 1 line
+        - TOMBOL x70.8 y41 91.9×34 · garis dalam bawah 2 accent · dalam 0px 18px
+          - x88.8 y50 55.9×16 "BUY SELL" · sans 12.5/600 tabAktif
+      - x163.7 y41 463.2×34 · latar panel · garis kanan 1 line
+        - x163.7 y41 92.6×34 "Saham" · sans 11.5/400 dim
+          - x220.3 y50 30×16 "UNVR" · mono 12.5/600 accent
+        - x270.3 y50 73.3×16 "Detail saham" · sans 12.5/400 tabPasif
+        - x371.5 y50 76.4×16 "Analisa swing" · sans 12.5/400 tabPasif
+        - x476 y50 33.8×16 "Berita" · sans 12.5/400 tabPasif
+        - x537.8 y50 74.1×16 "Fundamental" · sans 12.5/400 tabPasif
+      - x626.9 y41 124.1×34 · garis kanan 1 line
+        - x644.9 y50 87.1×16 "Belajar teknikal" · sans 12.5/400 tabPasif
+      - x751 y41 65.2×34 · garis kanan 1 line
+        - x769 y50 28.2×16 "Orbit" · sans 12.5/400 tabPasif
+      - TOMBOL x1331.3 y41 96.7×34 "Arti label" · sans 12.5/400 text
+        - GAMBAR x1343.3 y50.5 15×15: 1× circle isi=- garis=accent 1.4px; 1× path isi=- garis=accent 1.4px
+    - x6 y82 1428×38 · latar panel · garis 1 line · sudut 3px · dalam 0px 12px 0px 10px
+      - x17 y83 110.9×36 "Calon hari ini" · sans 13/600 text · garis bawah 2 accent · dalam 0px 16px
+      - TOMBOL x131.9 y83 109.4×36 "Catatan maju" · sans 13/400 dim · garis 
+      - x1147.9 y93.5 182.3×15 "Calon dihitung 28 Des, 21.42 WIB" · sans 12/400 dim
+      - x1340.2 y93 80.8×16 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x1346.2 y94.5 68.8×13 "○ DIMATIKAN" · sans 10/600 textBright spasi 0.4px
+    - TOMBOL x12 y130 106.8×26 · latar rowSel · garis 1 accent · sudut 3px · dalam 0px 11px
+      - x24 y135.5 82.8×15 "★ Watchlist 39" · sans 12/400 text
+    - TOMBOL x122.8 y130 100×26 · garis 1 lineControl · sudut 3px · dalam 0px 11px
+      - x134.8 y135.5 76×15 "Semua saham" · sans 12/400 textBright
+    - TOMBOL x226.9 y130 60×26 · garis 1 lineControl · sudut 3px · dalam 0px 11px
+      - x238.9 y135.5 36×15 "Broker" · sans 12/400 textBright
+    - TOMBOL x304.9 y130 98.9×26 · latar rowSel · garis 1 accent · sudut 3px · dalam 0px 11px
+      - x316.9 y135.5 74.9×15 "BUY dan SELL" · sans 12/400 text
+    - TOMBOL x407.8 y130 79×26 · garis 1 lineControl · sudut 3px · dalam 0px 11px
+      - x419.8 y135.5 55×15 "▲ BUY 20" · sans 12/400 textBright
+    - TOMBOL x490.9 y130 74.7×26 · garis 1 lineControl · sudut 3px · dalam 0px 11px
+      - x502.9 y135.5 50.7×15 "▼ SELL 9" · sans 12/400 textBright
+    - x1111 y135.5 43.1×15 "Urutkan" · sans 12/400 dim
+    - TOMBOL x1172.1 y130 111.9×26 · latar rowSel · garis 1 accent · sudut 3px · dalam 0px 11px
+      - x1184.1 y135.5 87.9×15 "Potensi tertinggi" · sans 12/400 text
+    - TOMBOL x1288 y130 84.4×26 · garis 1 lineControl · sudut 3px · dalam 0px 11px
+      - x1300 y135.5 60.4×15 "Paling baru" · sans 12/400 textBright
+    - TOMBOL x1376.4 y130 51.6×26 · garis 1 lineControl · sudut 3px · dalam 0px 11px
+      - x1388.4 y135.5 27.6×15 "Kode" · sans 12/400 textBright
+    - x6 y166 1050×149.2 · latar panel · garis 1 line · sudut 3px
+      - x7 y167 1048×35 · garis bawah 1 line · dalam 0px 12px
+        - x19 y176 106.3×16 "Sementara hari ini" · sans 12.5/600 text
+        - x797.1 y176.5 245.9×15 "Watchlist tiap 5 menit, saham lain tiap 10 menit" · sans 11.5/400 dim
+      - x23 y222 450.7×16 "Harga siang sedang dimatikan. BUY dan SELL tetap dihitung sesudah penutupan." · sans 12.5/400 textBright
+      - x7 y258 1048×56.2 "Titik kemarin masih menjadi harga terendah atau tertinggi, jadi bisa menjadi BUY atau SELL malam ini. Belum punya persen, dan bisa gugur sebelum bursa tutup." · sans 12/400 textBright · garis atas 1 line · dalam 9px 12px
+        - x19 y287.6 683.2×15 "Garis kecil di batang jarak menandai 0,5 kali gerak wajar. Lewat dari itu, tanda jarang gugur. Ini tidak berarti harganya akan naik." · sans 12/400 dim
+    - x6 y321.2 1050×1194.8 · latar panel · garis 1 line · sudut 3px
+      - x7 y322.2 1048×35 · garis bawah 1 line · dalam 0px 12px
+        - x19 y331.2 101.4×16 "Calon tadi malam" · sans 12.5/600 text
+        - x129.4 y331.7 238.9×15 "29 masih ada, dari 22 dari 39 saham Watchlist" · sans 11.5/400 dim
+      - x7 y357.2 1048×42 · garis bawah 1 line · dalam 0px 12px 6px
+        - x19 y378.2 84×14 "Kode" · sans 11.5/400 dim
+        - x103 y378.2 76×14 "Sinyal" · sans 11.5/400 dim
+        - x179 y364.2 148×28 "Potensi … tadi malam" · sans 11.5/400 dim
+        - x327 y364.2 140×14 "awal … tadi malam" · sans 11.5/400 dim
+          - x343.6 y363.2 7×15 "○" · sans 11.5/400 text
+          - x382.8 y363.2 7×15 "●" · sans 11.5/400 text
+        - x327 y378.2 17.6×14 "0%" · sans 11.5/400 dim
+        - x435.6 y378.2 31.4×14 "100%" · sans 11.5/400 dim
+        - x489 y364.2 62×28 "Potensi … awal" · sans 11.5/400 dim
+        - x551 y378.2 58×14 "Hari ke" · sans 11.5/400 dim
+        - x609 y378.2 116×14 "Harga titik" · sans 11.5/400 dim
+        - x769.2 y377.2 29.8×15 "Tutup" · sans 11.5/400 dim
+        - x799 y378.2 82×14 "Jarak" · sans 11.5/400 dim
+        - x881 y378.2 96×14 "Tanda" · sans 11.5/400 dim
+        - x977 y364.2 66×28 "Rp miliar … per hari" · sans 11.5/400 dim
+      - TOMBOL x7 y399.2 1048×30 · latar rowSel · garis bawah 1 rowLine · garis dalam kiri 2 accent · dalam 0px 12px
+        - x19 y405.7 30×16 "BRPT" · mono 12.5/600 text
+        - x55 y406.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y405.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y407.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y404.7 25.2×18 "96%" · mono 14/600 up
+        - x217 y407.7 46.2×14 "90–100%" · mono 11/400 dim
+        - GAMBAR x327 y405.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=up garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=up garis=-
+        - x489 y405.2 23.4×17 "43%" · mono 13/400 text
+        - x551 y406.2 7.2×15 "8" · mono 12/400 text
+        - x609 y406.2 21.6×15 "575" · mono 12/400 text
+        - x644.4 y407.2 39.6×14 "14 Des" · mono 11/400 dim
+        - x777.4 y406.2 21.6×15 "665" · mono 12/400 text
+        - x823.4 y406.2 57.6×15 "▲ +15,7%" · mono 12/400 up
+        - x899 y406.2 33.2×15 "✓✓✕" · mono 12/400 text spasi 3.84px
+        - x1007 y406.2 36×15 "340,2" · mono 12/400 textBright
+      - TOMBOL x7 y429.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y435.7 30×16 "IRSX" · mono 12.5/600 text
+        - x55 y436.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y435.9 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x109 y437.4 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x179 y434.7 25.2×18 "92%" · mono 14/600 tagNegFg
+        - x217 y437.7 46.2×14 "85–100%" · mono 11/400 dim
+        - GAMBAR x327 y435.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=tagNegFg garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=tagNegFg garis=-
+        - x489 y435.2 23.4×17 "35%" · mono 13/400 text
+        - x551 y436.2 7.2×15 "6" · mono 12/400 text
+        - x609 y436.2 21.6×15 "278" · mono 12/400 text
+        - x644.4 y437.2 39.6×14 "16 Des" · mono 11/400 dim
+        - x777.4 y436.2 21.6×15 "226" · mono 12/400 text
+        - x823.4 y436.2 57.6×15 "▼ −18,7%" · mono 12/400 tagNegFg
+        - x899 y436.2 22.1×15 "✓✕" · mono 12/400 text spasi 3.84px
+        - x1014.2 y436.2 28.8×15 "13,2" · mono 12/400 textBright
+      - TOMBOL x7 y459.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y465.7 30×16 "MINA" · mono 12.5/600 text
+        - x55 y466.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y465.9 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x109 y467.4 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x179 y464.7 25.2×18 "90%" · mono 14/600 tagNegFg
+        - x217 y467.7 39.6×14 "80–95%" · mono 11/400 dim
+        - GAMBAR x327 y465.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=tagNegFg garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=tagNegFg garis=-
+        - x489 y465.2 23.4×17 "58%" · mono 13/400 text
+        - x551 y466.2 7.2×15 "4" · mono 12/400 text
+        - x609 y466.2 21.6×15 "172" · mono 12/400 text
+        - x644.4 y467.2 39.6×14 "18 Des" · mono 11/400 dim
+        - x777.4 y466.2 21.6×15 "146" · mono 12/400 text
+        - x823.4 y466.2 57.6×15 "▼ −15,1%" · mono 12/400 tagNegFg
+        - x899 y466.2 22.1×15 "✓✓" · mono 12/400 text spasi 3.84px
+        - x1021.4 y466.2 21.6×15 "7,3" · mono 12/400 textBright
+      - TOMBOL x7 y489.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y495.7 30×16 "MINA" · mono 12.5/600 text
+        - x55 y496.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y495.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y497.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y494.7 25.2×18 "89%" · mono 14/600 up
+        - x217 y497.7 46.2×14 "80–100%" · mono 11/400 dim
+        - GAMBAR x327 y495.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=up garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=up garis=-
+        - x489 y495.2 23.4×17 "81%" · mono 13/400 text
+        - x551 y496.2 7.2×15 "9" · mono 12/400 text
+        - x609 y496.2 21.6×15 "136" · mono 12/400 text
+        - x644.4 y497.2 39.6×14 "11 Des" · mono 11/400 dim
+        - x777.4 y496.2 21.6×15 "146" · mono 12/400 text
+        - x830.6 y496.2 50.4×15 "▲ +7,4%" · mono 12/400 up
+        - x899 y496.2 33.2×15 "✓✓✕" · mono 12/400 text spasi 3.84px
+        - x1021.4 y496.2 21.6×15 "7,3" · mono 12/400 textBright
+      - TOMBOL x7 y519.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y525.7 30×16 "BUVA" · mono 12.5/600 text
+        - x55 y526.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y525.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y527.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y524.7 25.2×18 "87%" · mono 14/600 up
+        - x217 y527.7 46.2×14 "75–100%" · mono 11/400 dim
+        - GAMBAR x327 y525.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=up garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=up garis=-
+        - x489 y525.2 23.4×17 "42%" · mono 13/400 text
+        - x551 y526.2 7.2×15 "6" · mono 12/400 text
+        - x609 y526.2 21.6×15 "266" · mono 12/400 text
+        - x644.4 y527.2 39.6×14 "16 Des" · mono 11/400 dim
+        - x777.4 y526.2 21.6×15 "306" · mono 12/400 text
+        - x823.4 y526.2 57.6×15 "▲ +15,0%" · mono 12/400 up
+        - x899 y526.2 33.2×15 "✕✓✕" · mono 12/400 text spasi 3.84px
+        - x1014.2 y526.2 28.8×15 "46,7" · mono 12/400 textBright
+      - TOMBOL x7 y549.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y555.7 30×16 "CUAN" · mono 12.5/600 text
+        - x55 y556.7 11.5×14 "★" · sans 11/400 warn
+        - x72.5 y556.2 15×15 "B" · sans 10/600 warn spasi 0.4px · latar tagSebagianBg · sudut 2px · dalam 0px 4px
+        - x103 y555.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y557.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y554.7 25.2×18 "84%" · mono 14/600 up
+        - x217 y557.7 39.6×14 "65–95%" · mono 11/400 dim
+        - GAMBAR x327 y555.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=up garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=up garis=-
+        - x489 y555.2 23.4×17 "28%" · mono 13/400 text
+        - x551 y556.2 7.2×15 "7" · mono 12/400 text
+        - x609 y556.2 21.6×15 "302" · mono 12/400 text
+        - x644.4 y557.2 39.6×14 "15 Des" · mono 11/400 dim
+        - x777.4 y556.2 21.6×15 "338" · mono 12/400 text
+        - x823.4 y556.2 57.6×15 "▲ +11,9%" · mono 12/400 up
+        - x899 y556.2 33.2×15 "✓✓✕" · mono 12/400 text spasi 3.84px
+        - x1014.2 y556.2 28.8×15 "61,0" · mono 12/400 textBright
+      - TOMBOL x7 y579.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y585.7 30×16 "COCO" · mono 12.5/600 text
+        - x55 y586.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y585.9 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x109 y587.4 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x179 y584.7 25.2×18 "81%" · mono 14/600 tagNegFg
+        - x217 y587.7 39.6×14 "65–95%" · mono 11/400 dim
+        - x263.6 y587.7 48.4×14 "gabungan" · sans 11/400 warn
+        - GAMBAR x327 y585.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=tagNegFg garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=tagNegFg garis=-
+        - x489 y585.2 23.4×17 "75%" · mono 13/400 text
+        - x551 y586.2 7.2×15 "2" · mono 12/400 text
+        - x609 y586.2 14.4×15 "79" · mono 12/400 text
+        - x637.2 y587.2 39.6×14 "22 Des" · mono 11/400 dim
+        - x784.6 y586.2 14.4×15 "63" · mono 12/400 text
+        - x823.4 y586.2 57.6×15 "▼ −20,3%" · mono 12/400 tagNegFg
+        - x899 y586.2 22.1×15 "✓✓" · mono 12/400 text spasi 3.84px
+        - x1014.2 y586.2 28.8×15 "10,1" · mono 12/400 textBright
+      - TOMBOL x7 y609.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y615.7 30×16 "INPC" · mono 12.5/600 text
+        - x55 y616.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y615.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y617.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y614.7 25.2×18 "78%" · mono 14/600 up
+        - x217 y617.7 39.6×14 "60–90%" · mono 11/400 dim
+        - x263.6 y617.7 48.4×14 "gabungan" · sans 11/400 warn
+        - GAMBAR x327 y615.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=up garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=up garis=-
+        - x489 y615.2 23.4×17 "26%" · mono 13/400 text
+        - x551 y616.2 7.2×15 "6" · mono 12/400 text
+        - x609 y616.2 21.6×15 "101" · mono 12/400 text
+        - x644.4 y617.2 39.6×14 "16 Des" · mono 11/400 dim
+        - x777.4 y616.2 21.6×15 "110" · mono 12/400 text
+        - x830.6 y616.2 50.4×15 "▲ +8,9%" · mono 12/400 up
+        - x899 y616.2 33.2×15 "✓✓✕" · mono 12/400 text spasi 3.84px
+        - x1021.4 y616.2 21.6×15 "0,8" · mono 12/400 warn
+      - … 7 lagi dengan bentuk sama, geser 0 px mendatar dan 30 px menurun: INPC ★ ▼ SELL 75%60–90%gabungan 75% 1 baru 128 23 Des 110 ▼ −14,1% ✕✓ 0,8 ‖ PPRI ★ ▲ BUY 65%55–80%gabungan 42% 7 62 15 Des 67 ▲ +8,1% ✕✕✕ 5,2 ‖ BIPI ★ ▲ BUY 64%55–80% 41% 7 71 15 Des 75 ▲ +5,6% ✓✕✕ 24,7 ‖ FOLK ★ ▼ SELL 62%45–80%gabungan 62% 1 baru 90 23 Des 76 ▼ −15,6% ✓✓ 5,5 ‖ COCO ★ ▲ BUY 53%30–70%gabungan 79% 4 57 18 Des 63 ▲ +10,5% ✓✓✕ 10,1 ‖ BUVA ★ ▼ SELL 47%30–60% 29% 2 330 22 Des 306 ▼ −7,3% ✓✓ 46,7 ‖ BULL ★ ▲ BUY 46%25–55% 58% 5 202 17 Des 206 ▲ +2,0% ✓✕✕ 31,4
+      - TOMBOL x7 y849.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y855.7 30×16 "CUAN" · mono 12.5/600 text
+        - x55 y856.7 11.5×14 "★" · sans 11/400 warn
+        - x72.5 y856.2 15×15 "B" · sans 10/600 warn spasi 0.4px · latar tagSebagianBg · sudut 2px · dalam 0px 4px
+        - x103 y855.9 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x109 y857.4 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x179 y854.7 25.2×18 "43%" · mono 14/600 tagNegFg
+        - x217 y857.7 39.6×14 "25–55%" · mono 11/400 dim
+        - GAMBAR x327 y855.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=tagNegFg garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=tagNegFg garis=-
+        - x489 y855.2 23.4×17 "43%" · mono 13/400 text
+        - x551 y856.2 7.2×15 "1" · mono 12/400 text
+        - x558.2 y856.2 36×15 "baru" · mono 12/400 dim
+        - x609 y856.2 21.6×15 "370" · mono 12/400 text
+        - x644.4 y857.2 39.6×14 "23 Des" · mono 11/400 dim
+        - x777.4 y856.2 21.6×15 "338" · mono 12/400 text
+        - x830.6 y856.2 50.4×15 "▼ −8,6%" · mono 12/400 tagNegFg
+        - x899 y856.2 22.1×15 "✕✕" · mono 12/400 text spasi 3.84px
+        - x1014.2 y856.2 28.8×15 "61,0" · mono 12/400 textBright
+      - TOMBOL x7 y879.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y885.7 30×16 "CDIA" · mono 12.5/600 text
+        - x55 y886.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y885.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y887.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y884.7 25.2×18 "37%" · mono 14/600 up
+        - x217 y887.7 39.6×14 "25–50%" · mono 11/400 dim
+        - GAMBAR x327 y885.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=up garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=up garis=-
+        - x489 y885.2 23.4×17 "35%" · mono 13/400 text
+        - x551 y886.2 7.2×15 "7" · mono 12/400 text
+        - x609 y886.2 21.6×15 "322" · mono 12/400 text
+        - x644.4 y887.2 39.6×14 "15 Des" · mono 11/400 dim
+        - x777.4 y886.2 21.6×15 "328" · mono 12/400 text
+        - x830.6 y886.2 50.4×15 "▲ +1,9%" · mono 12/400 up
+        - x899 y886.2 33.2×15 "✓✓✕" · mono 12/400 text spasi 3.84px
+        - x1014.2 y886.2 28.8×15 "18,7" · mono 12/400 textBright
+      - TOMBOL x7 y909.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y915.7 30×16 "WIFI" · mono 12.5/600 text
+        - x55 y916.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y915.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y917.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y914.7 25.2×18 "32%" · mono 14/600 up
+        - x217 y917.7 39.6×14 "20–45%" · mono 11/400 dim
+        - GAMBAR x327 y915.7 140×16: 1× rect isi=lineControl garis=-; 2× rect isi=up garis=-; 1× circle isi=panel garis=text 1.5px; 1× circle isi=up garis=-
+        - x489 y915.2 23.4×17 "26%" · mono 13/400 text
+        - x551 y916.2 7.2×15 "6" · mono 12/400 text
+        - x609 y916.2 21.6×15 "685" · mono 12/400 text
+        - x644.4 y917.2 39.6×14 "16 Des" · mono 11/400 dim
+        - x777.4 y916.2 21.6×15 "695" · mono 12/400 text
+        - x830.6 y916.2 50.4×15 "▲ +1,5%" · mono 12/400 up
+        - x899 y916.2 33.2×15 "✓✓✕" · mono 12/400 text spasi 3.84px
+        - x1014.2 y916.2 28.8×15 "40,4" · mono 12/400 textBright
+      - … 8 lagi dengan bentuk sama, geser 0 px mendatar dan 30 px menurun: ARCI ★ ▲ BUY 32%10–50% 28% 2 800 22 Des 805 ▲ +0,6% ✕✕✕ 23,0 ‖ BRPT ★ ▼ SELL 30%20–40% 30% 1 baru 720 23 Des 665 ▼ −7,6% ✕✕ 340,2 ‖ FOLK ★ ▲ BUY 30%15–40%gabungan 42% 5 73 17 Des 76 ▲ +4,1% ✕✕✕ 5,5 ‖ DATA ★ ▲ BUY 30%15–40% 26% 5 690 17 Des 700 ▲ +1,4% ✓✕✕ 0,6 ‖ BRMS ★ ▲ BUY 29%10–45% 26% 2 224 22 Des 226 ▲ +0,9% ✕✕✕ 342,6 ‖ SOCI ★ ▲ BUY 29%15–40% 40% 5 336 17 Des 336 0% ✓✕✕ 1,7 ‖ NCKL ★ ▲ BUY 27%10–40% 24% 2 655 22 Des 660 ▲ +0,8% ✕✕✕ 20,1 ‖ PADA ★ ▲ BUY 22%10–30% 32% 5 63 17 Des 65 ▲ +3,2% ✓✕✕ 0,6
+      - TOMBOL x7 y1179.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y1185.7 30×16 "BNBR" · mono 12.5/600 text
+        - x55 y1186.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y1185.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y1187.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y1184.7 8.4×18 "-" · mono 14/600 up
+        - x327 y1186.2 114.9×15 "Harga di bawah Rp50" · sans 12/400 dim
+        - x489 y1185.2 7.8×17 "-" · mono 13/400 text
+        - x551 y1186.2 7.2×15 "5" · mono 12/400 text
+        - x609 y1186.2 14.4×15 "38" · mono 12/400 text
+        - x637.2 y1187.2 39.6×14 "17 Des" · mono 11/400 dim
+        - x784.6 y1186.2 14.4×15 "38" · mono 12/400 text
+        - x866.6 y1186.2 14.4×15 "0%" · mono 12/400 dim
+        - x899 y1186.2 33.2×15 "✓✓✕" · mono 12/400 text spasi 3.84px
+        - x1014.2 y1186.2 28.8×15 "12,9" · mono 12/400 textBright
+      - TOMBOL x7 y1209.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y1215.7 30×16 "ELTY" · mono 12.5/600 text
+        - x55 y1216.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y1215.9 46.1×16 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x109 y1217.4 34.1×13 "▲ BUY" · sans 10/600 up spasi 0.4px
+        - x179 y1214.7 8.4×18 "-" · mono 14/600 up
+        - x327 y1216.2 114.9×15 "Harga di bawah Rp50" · sans 12/400 dim
+        - x489 y1215.2 7.8×17 "-" · mono 13/400 text
+        - x551 y1216.2 7.2×15 "5" · mono 12/400 text
+        - x609 y1216.2 14.4×15 "15" · mono 12/400 text
+        - x637.2 y1217.2 39.6×14 "17 Des" · mono 11/400 dim
+        - x784.6 y1216.2 14.4×15 "16" · mono 12/400 text
+        - x830.6 y1216.2 50.4×15 "▲ +6,7%" · mono 12/400 up
+        - x899 y1216.2 33.2×15 "✕✕✕" · mono 12/400 text spasi 3.84px
+        - x1021.4 y1216.2 21.6×15 "2,0" · mono 12/400 warn
+      - TOMBOL x7 y1239.2 1048×30 · garis bawah 1 rowLine · garis dalam kiri 2  · dalam 0px 12px
+        - x19 y1245.7 30×16 "NETV" · mono 12.5/600 text
+        - x55 y1246.7 11.5×14 "★" · sans 11/400 warn
+        - x103 y1245.9 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x109 y1247.4 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x179 y1244.7 8.4×18 "-" · mono 14/600 tagNegFg
+        - x327 y1246.2 114.9×15 "Harga di bawah Rp50" · sans 12/400 dim
+        - x489 y1245.2 7.8×17 "-" · mono 13/400 text
+        - x551 y1246.2 7.2×15 "6" · mono 12/400 text
+        - x609 y1246.2 14.4×15 "35" · mono 12/400 text
+        - x637.2 y1247.2 39.6×14 "16 Des" · mono 11/400 dim
+        - x784.6 y1246.2 14.4×15 "25" · mono 12/400 text
+        - x823.4 y1246.2 57.6×15 "▼ −28,6%" · mono 12/400 tagNegFg
+        - x899 y1246.2 22.1×15 "✕✕" · mono 12/400 text spasi 3.84px
+        - x1021.4 y1246.2 21.6×15 "1,3" · mono 12/400 warn
+      - x7 y1421.6 1048×93.4 "Potensi adalah peluang titik ini tetap menjadi dasar atau puncak, bukan peluang untung. Angkanya dihitung dari riwayat saham itu sendiri. Persennya tidak dihitung ulang siang hari. Klik baris untuk angka gabungannya." · sans 12/400 textBright · garis atas 1 line · dalam 9px 12px
+        - x19 y1469.8 1012.1×33.6 "Tanda: StochRSI berbalik, candle penuh (hanya BUY), dan MACD memudar. ✓ terpenuhi, ✕ belum. Angka Rp miliar kuning berarti di bawah Rp5 miliar: tampil di sini, tetapi tidak ikut Catatan maju. "gabungan" berarti riwayat saham itu belum cukup." · sans 12/400 dim
+    - x1062 y166 372×683.4 · latar bg1 · garis 1 beritaBatang · sudut 3px
+      - x1063 y167 370×43 · garis bawah 1 line · dalam 0px 6px 0px 14px
+        - x1077 y178.5 36×19 "BRPT" · mono 15/600 text
+        - x1123 y178 79.3×20 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+          - x1129 y180.5 67.3×15 "▲ BUY 96%" · sans 12/600 up
+        - x1212.3 y180.5 48.3×15 "hari ke-8" · sans 12/400 dim
+      - x1063 y210 370×111 · garis bawah 1 line
+        - x1077 y222 157×15 "Potensi awal" · sans 12/400 dim
+          - GAMBAR x1077 y223.5 10×12: 1× path isi=- garis=textBright 1.3px
+        - x1077 y239 48.6×35 "43%" · mono 27/500 text
+        - x1077 y276 157×15 "rentang" · sans 12/400 textBright
+          - x1121.4 y276 50.4×15 "25%–60%" · mono 12/400 textBright
+        - x1077 y293 140.3×15 "15 Des, tidak berubah lagi" · sans 12/400 dim
+        - x1248 y210 185×110 · garis kiri 1 line · dalam 12px 14px
+          - x1263 y222 92×15 "Potensi sekarang" · sans 12/400 dim
+          - x1263 y239 48.6×35 "96%" · mono 27/500 up
+          - x1320.6 y255 57.6×15 "+53 poin" · mono 12/400 textBright
+          - x1263 y276 41.5×15 "rentang" · sans 12/400 textBright
+          - x1307.4 y276 57.6×15 "90%–100%" · mono 12/400 textBright
+          - x1263 y293 151×15 "28 Des, dihitung tiap malam" · sans 12/400 dim
+      - x1063 y321 370×62.4 · latar #131B24! · garis bawah 1 line · dalam 10px 14px 11px
+        - x1077 y335 132.6×15 "Gabungan semua saham" · sans 12/400 text
+        - x1390.2 y331 28.8×20 "96%" · mono 16/500 text
+        - x1077 y355 202.6×15 "Dari 121 titik BUY BRPT, 49 bertahan." · sans 12/400 textBright
+      - GAMBAR x1063 y383.4 370×124: 3× line garis=#1E2833! 1px; 8× rect isi=up garis=-; 1× line garis=text 1.2px putus 4px, 3px; 1× polyline isi=- garis=up 1.8px; 1× circle isi=bg1 garis=text 1.6px; 7× circle isi=up garis=up 1.6px
+        - teks di gambar: 0% | 50% | 100% | awal 43% | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | pasti
+      - x1063 y507.4 370×27 · garis atas 1 line · dalam 0px 14px
+        - x1077 y513.9 32×15 "Hari" · sans 11.5/400 dim
+        - x1109 y513.9 54×15 "Tanggal" · sans 11.5/400 dim
+        - x1163 y513.9 48×15 "Tutup" · sans 11.5/400 dim
+        - x1211 y513.9 56×15 "Potensi" · sans 11.5/400 dim
+        - x1267 y513.9 68×15 "Gabungan" · sans 11.5/400 dim
+        - x1335 y513.9 84×15 "Rentang" · sans 11.5/400 dim
+      - x1063 y534.4 370×22 · latar #131B24! · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y538.4 7.2×15 "1" · mono 12/400 dim
+        - x1109 y538.4 43.2×15 "15 Des" · mono 12/400 text
+        - x1189.4 y538.4 21.6×15 "620" · mono 12/400 text
+        - x1245.4 y538.4 21.6×15 "43%" · mono 12/600 text
+        - x1313.4 y538.4 21.6×15 "42%" · mono 12/400 textBright
+        - x1368.6 y538.4 50.4×15 "25%–60%" · mono 12/400 textBright
+      - x1063 y556.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y560.4 7.2×15 "2" · mono 12/400 dim
+        - x1109 y560.4 43.2×15 "16 Des" · mono 12/400 text
+        - x1189.4 y560.4 21.6×15 "600" · mono 12/400 text
+        - x1245.4 y560.4 21.6×15 "30%" · mono 12/600 text
+        - x1313.4 y560.4 21.6×15 "29%" · mono 12/400 textBright
+        - x1368.6 y560.4 50.4×15 "10%–45%" · mono 12/400 textBright
+      - x1063 y578.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y582.4 7.2×15 "3" · mono 12/400 dim
+        - x1109 y582.4 43.2×15 "17 Des" · mono 12/400 text
+        - x1189.4 y582.4 21.6×15 "605" · mono 12/400 text
+        - x1245.4 y582.4 21.6×15 "50%" · mono 12/600 text
+        - x1313.4 y582.4 21.6×15 "49%" · mono 12/400 textBright
+        - x1368.6 y582.4 50.4×15 "30%–60%" · mono 12/400 textBright
+      - x1063 y600.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y604.4 7.2×15 "4" · mono 12/400 dim
+        - x1109 y604.4 43.2×15 "18 Des" · mono 12/400 text
+        - x1189.4 y604.4 21.6×15 "610" · mono 12/400 text
+        - x1245.4 y604.4 21.6×15 "54%" · mono 12/600 text
+        - x1313.4 y604.4 21.6×15 "53%" · mono 12/400 textBright
+        - x1368.6 y604.4 50.4×15 "30%–70%" · mono 12/400 textBright
+      - x1063 y622.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y626.4 7.2×15 "5" · mono 12/400 dim
+        - x1109 y626.4 43.2×15 "21 Des" · mono 12/400 text
+        - x1189.4 y626.4 21.6×15 "640" · mono 12/400 text
+        - x1245.4 y626.4 21.6×15 "74%" · mono 12/600 text
+        - x1313.4 y626.4 21.6×15 "73%" · mono 12/400 textBright
+        - x1368.6 y626.4 50.4×15 "55%–90%" · mono 12/400 textBright
+      - x1063 y644.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y648.4 7.2×15 "6" · mono 12/400 dim
+        - x1109 y648.4 43.2×15 "22 Des" · mono 12/400 text
+        - x1189.4 y648.4 21.6×15 "700" · mono 12/400 text
+        - x1245.4 y648.4 21.6×15 "95%" · mono 12/600 text
+        - x1313.4 y648.4 21.6×15 "95%" · mono 12/400 textBright
+        - x1361.4 y648.4 57.6×15 "85%–100%" · mono 12/400 textBright
+      - x1063 y666.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y670.4 7.2×15 "7" · mono 12/400 dim
+        - x1109 y670.4 43.2×15 "23 Des" · mono 12/400 text
+        - x1189.4 y670.4 21.6×15 "665" · mono 12/400 text
+        - x1245.4 y670.4 21.6×15 "93%" · mono 12/600 text
+        - x1313.4 y670.4 21.6×15 "93%" · mono 12/400 textBright
+        - x1361.4 y670.4 57.6×15 "85%–100%" · mono 12/400 textBright
+      - x1063 y688.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+        - x1077 y692.4 7.2×15 "8" · mono 12/400 dim
+        - x1109 y692.4 43.2×15 "28 Des" · mono 12/400 text
+        - x1189.4 y692.4 21.6×15 "665" · mono 12/400 text
+        - x1245.4 y692.4 21.6×15 "96%" · mono 12/600 up
+        - x1313.4 y692.4 21.6×15 "96%" · mono 12/400 textBright
+        - x1361.4 y692.4 57.6×15 "90%–100%" · mono 12/400 textBright
+      - x1063 y710.4 370×138 · garis atas 1 line · dalam 11px 14px 12px
+        - x1077 y723.4 313.4×33 "Titik terendah 575, 14 Des. Calon gugur bila harga turun di bawahnya." · sans 12/400 text
+        - x1077 y763.4 301.3×33 "Potensi adalah peluang titik ini tetap menjadi dasar atau puncak, bukan peluang untung." · sans 12/400 dim
+        - TOMBOL x1077 y808.4 169.4×28 "Buka Detail saham" · sans 12.5/600 chatLencanaTeks · latar accent · sudut 3px · dalam 0px 13px
+          - x1201.5 y813 31.9×18.8 "BRPT" · sans 12.5/600 chatLencanaTeks
+    - x1062 y855.4 372×268 · latar panel · garis 1 line · sudut 3px
+      - x1063 y856.4 370×35 · garis bawah 1 line · dalam 0px 12px
+        - x1075 y865.4 85.4×16 "Saham terkuat" · sans 12.5/600 text
+        - x1169.4 y865.9 98.2×15 "tidak punya persen" · sans 11.5/400 dim
+      - x1063 y891.4 370×75 · garis bawah 1 rowLine · dalam 10px 12px
+        - x1075 y902.4 321.4×51 "Siang hari hanya SELL yang bisa muncul sebagai sementara. BUY menunggu harga penutupan. Tanda terakhir dari penutupan:" · sans 12/400 textBright
+      - x1063 y966.4 370×30 · garis bawah 1 rowLine · dalam 0px 12px
+        - x1075 y973.4 28.8×15 "AMMN" · mono 12/600 text
+        - x1133 y973.1 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x1139 y974.6 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x1207 y973.4 36×15 "8 Des" · mono 12/400 dim
+        - x1385 y973.4 36×15 "3.690" · mono 12/400 text
+      - x1063 y996.4 370×30 · garis bawah 1 rowLine · dalam 0px 12px
+        - x1075 y1003.4 28.8×15 "WIFI" · mono 12/600 text
+        - x1133 y1003.1 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x1139 y1004.6 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x1207 y1003.4 36×15 "4 Des" · mono 12/400 dim
+        - x1399.4 y1003.4 21.6×15 "885" · mono 12/400 text
+      - x1063 y1026.4 370×30 · garis bawah 1 rowLine · dalam 0px 12px
+        - x1075 y1033.4 28.8×15 "TPIA" · mono 12/600 text
+        - x1133 y1033.1 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x1139 y1034.6 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x1207 y1033.4 36×15 "4 Des" · mono 12/400 dim
+        - x1385 y1033.4 36×15 "1.400" · mono 12/400 text
+      - x1063 y1056.4 370×30 · garis bawah 1 rowLine · dalam 0px 12px
+        - x1075 y1063.4 28.8×15 "RAJA" · mono 12/600 text
+        - x1133 y1063.1 49.2×16 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+          - x1139 y1064.6 37.2×13 "▼ SELL" · sans 10/600 tagNegFg spasi 0.4px
+        - x1207 y1063.4 36×15 "4 Des" · mono 12/400 dim
+        - x1399.4 y1063.4 21.6×15 "488" · mono 12/400 text
+      - x1063 y1086.4 370×36 "Keuntungannya belum terbukti." · sans 12/400 dim
+    - x0 y1522 1440×28 · latar bg1 · garis atas 1 line · dalam 0px 12px
+      - x12 y1529 60.3×15 "Harga siang" · sans 11.5/400 dim
+      - x78.3 y1529 7.9×17 "○" · sans 13/400 textBright
+      - x93.3 y1529 51.3×15 "dimatikan" · sans 11.5/400 textBright
+      - x150.7 y1529.5 6.6×14 "-" · mono 11/400 dim
+      - x177.3 y1529 30.4×15 "Harga" · sans 11.5/400 dim
+      - x213.7 y1529 7.9×17 "●" · sans 13/400 up
+      - x228.7 y1529 28.3×15 "segar" · sans 11.5/400 up
+      - x263 y1529.5 39.6×14 "28 Des" · mono 11/400 dim
+      - x322.6 y1529 15.1×15 "ML" · sans 11.5/400 dim
+      - x343.7 y1529 7.9×17 "●" · sans 13/400 up
+      - x358.7 y1529 28.3×15 "segar" · sans 11.5/400 up
+      - x393 y1529.5 39.6×14 "28 Des" · mono 11/400 dim
+      - x452.7 y1529 34.5×15 "Broker" · sans 11.5/400 dim
+      - x493.2 y1525 10.3×22 "◐" · sans 17/400 warn
+      - x508.2 y1529 46.4×15 "sebagian" · sans 11.5/400 warn
+      - x560.5 y1529.5 52.8×14 "3 dari 4" · mono 11/400 dim
+      - x633.3 y1529 31.1×15 "Berita" · sans 11.5/400 dim
+      - x670.5 y1529 7.9×17 "●" · sans 13/400 up
+      - x685.5 y1529 28.3×15 "segar" · sans 11.5/400 up
+      - x719.8 y1529.5 39.6×14 "28 Des" · mono 11/400 dim
+      - x779.4 y1529 76.4×15 "Analisa Claude" · sans 11.5/400 dim
+      - x861.8 y1525 10.3×22 "◔" · sans 17/400 tagNegFg
+      - x876.8 y1529 21.3×15 "basi" · sans 11.5/400 tagNegFg
+      - x904.1 y1529.5 39.6×14 "27 Nov" · mono 11/400 dim
+      - x963.7 y1529 65.6×15 "Status swing" · sans 11.5/400 dim
+      - x1035.3 y1529 7.9×17 "●" · sans 13/400 up
+      - x1050.3 y1529 28.3×15 "segar" · sans 11.5/400 up
+      - x1084.6 y1529.5 39.6×14 "28 Des" · mono 11/400 dim
+      - x1335.6 y1529.5 92.4×14 "zyStock v0.1.0" · mono 11/400 dim

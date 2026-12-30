@@ -141,6 +141,10 @@ class _WatchlistTiruan implements WatchlistRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('HP hanya membaca watchlist');
+
+  @override
+  Future<void> ubahPilihan(String kode, {required bool nilai}) =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -514,7 +518,7 @@ void main() {
       }
 
       await buka();
-      await gulirKe(tester, find.text('2 saham berdata broker'));
+      await gulirKe(tester, find.text('2 saham pilihan'));
       await buka(galat: const SocketException('tidak ada jaringan'));
       expect(
         find.textContaining(RegExp(r'^OFFLINE · diambil ')),

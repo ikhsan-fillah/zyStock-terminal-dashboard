@@ -77,9 +77,9 @@ void main() {
     });
 
     test('kolom arah memakai arah; tanpa arah "-"', () {
-      expect(teksArahSingkat(ArahSwing.naik), '▲ Naik');
-      expect(teksArahSingkat(ArahSwing.sideways), '◆ Sideways');
-      expect(teksArahSingkat(ArahSwing.turun), '▼ Turun');
+      expect(teksArahSingkat(ArahSwing.naik), '▲ up trend');
+      expect(teksArahSingkat(ArahSwing.sideways), '◆ sideways');
+      expect(teksArahSingkat(ArahSwing.turun), '▼ down trend');
       expect(teksArahSingkat(null), '-');
     });
   });

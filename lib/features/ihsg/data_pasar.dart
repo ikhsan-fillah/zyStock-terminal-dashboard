@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/data_siang.dart';
 import '../../bersama/jam.dart';
 import '../../core/berita/hari_bursa.dart';
 import '../../core/broker/info_data_hilang.dart';
+import '../../core/buy_sell/teks_siang.dart' show statusHargaSiang;
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/kondisi_pasar.dart';
 import '../../core/pemindai/pemindai.dart';
@@ -220,7 +222,23 @@ final statusDataIhsgProvider = Provider<AsyncValue<List<BarisStatusData>>>((
     final brokerAsync = ref.watch(ringkasanBrokerBProvider);
     final brokerB = brokerAsync.value;
     final perluCek = ref.watch(perluCekBrokerBProvider).value;
+    final siang = ref.watch(siangProvider);
+    final hargaSiang = statusHargaSiang(
+      status: siang.status,
+      harga: siang.harga,
+      putaran: siang.putaran,
+      hariIni: siang.hariIni,
+      refDate: acuan,
+    );
     return [
+      // LS7.
+      (
+        sumber: 'Harga siang',
+        status: SumberStatus(
+          status: hargaSiang.status,
+          keterangan: hargaSiang.keterangan,
+        ),
+      ),
       (sumber: 'Harga IHSG (Yahoo)', status: harga),
       (sumber: 'Teknikal IHSG', status: harga),
       (sumber: 'Angka harian saham', status: saham),

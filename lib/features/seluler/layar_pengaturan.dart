@@ -13,6 +13,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/seluler/ambang_mendekati.dart';
+import '../../core/seluler/jadwal_ringkasan.dart';
 import '../../core/seluler/waktu_wib.dart';
 import '../../data/repositories/providers.dart';
 import '../../data/seluler/pengaturan_seluler.dart';
@@ -25,10 +27,13 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'gerak_getar.dart';
 import 'keadaan_notifikasi.dart';
 import 'keluar_akun.dart';
 import 'komponen_notifikasi.dart';
+import 'lembar_jam_ambang.dart';
 import 'rute_seluler.dart';
+import 'pesan_seluler.dart';
 
 /// Commit yang dibangun: `--dart-define=GIT_COMMIT=...` (R25).
 const String _commit = String.fromEnvironment('GIT_COMMIT');
@@ -104,16 +109,10 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
   }
 
   Future<void> _salinLog() async {
-    final pesan = ScaffoldMessenger.of(context);
+    final pesan = PesanSeluler.dari(context);
     final isi = ref.read(berkasSelulerProvider)?.catatan.baca() ?? '';
     if (isi.isNotEmpty) await Clipboard.setData(ClipboardData(text: isi));
-    pesan.showSnackBar(
-      SnackBar(
-        content: Text(
-          isi.isEmpty ? 'Belum ada galat tercatat.' : 'Log disalin.',
-        ),
-      ),
-    );
+    pesan.tampilkan(isi.isEmpty ? 'Belum ada galat tercatat.' : 'Log disalin.');
   }
 
   @override
@@ -165,7 +164,8 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
                             ),
                           ),
                           Text(
-                            'Tiap hari bursa, sekitar 21.45-22.15 WIB',
+                            'Tiap hari bursa, '
+                            '${teksJam(keadaan.jamRingkasan)} WIB',
                             style: HurufSeluler.isi(
                               15,
                               warna: WarnaSeluler.dasar,
@@ -198,15 +198,17 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
             ),
             const _Judul('Isi ringkasan'),
             _Kelompok([
+              _BarisJam(keadaan.jamRingkasan),
               saklar(
                 SaklarRingkasan.statusLevel,
                 'Status level swing',
                 'Menunggu, entry, TP, SL, batal',
               ),
-              saklar(
-                SaklarRingkasan.mendekati,
-                'Mendekati level',
-                'Jarak 2% atau kurang',
+              _BarisMendekati(
+                ambang: ref.watch(ambangMendekatiProvider),
+                nilai: keadaan.nyala(SaklarRingkasan.mendekati),
+                onUbah: (v) =>
+                    notifikasi.aturSaklar(SaklarRingkasan.mendekati, v),
               ),
               saklar(
                 SaklarRingkasan.bigRitel,
@@ -334,6 +336,22 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
               _BarisNilai.teks(
                 'Data diperbarui',
                 teksWaktuPengaturan(_dataDiperbarui()),
+              ),
+            ]),
+            // GD8
+            const _Judul('Gerak dan getar'),
+            _Kelompok([
+              _BarisSaklar(
+                judul: 'Gerak penuh',
+                keterangan: 'Mati berarti hasil akhir langsung tampil',
+                nilai: ref.watch(sakelarGerakPenuhProvider),
+                onUbah: ref.read(sakelarGerakPenuhProvider.notifier).atur,
+              ),
+              _BarisSaklar(
+                judul: 'Getar',
+                keterangan: 'Satu kejadian, satu getar',
+                nilai: ref.watch(sakelarGetarProvider),
+                onUbah: ref.read(sakelarGetarProvider.notifier).atur,
               ),
             ]),
             const _Judul('Lainnya'),
@@ -506,6 +524,128 @@ class _BarisSaklar extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Jam ringkasan (JR1): ketuk membuka roda.
+class _BarisJam extends StatelessWidget {
+  const _BarisJam(this.menit);
+
+  final int menit;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => bukaLembarJam(context),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Expanded(
+                child: _Teks(
+                  'Jam ringkasan',
+                  'Paling awal ${teksJam(menitMulaiPeriksa)} WIB, '
+                      'dipilih dengan roda',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                teksJam(menit),
+                style: HurufSeluler.isi(
+                  16,
+                  berat: FontWeight.w800,
+                  warna: WarnaSeluler.lavender,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const RotatedBox(
+                quarterTurns: 2,
+                child: IkonSeluler(
+                  JenisIkon.kembali,
+                  ukuran: 16,
+                  warna: WarnaSeluler.teks3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// "Mendekati level": teksnya membuka penggeser ambang, saklarnya terpisah.
+class _BarisMendekati extends StatelessWidget {
+  const _BarisMendekati({
+    required this.ambang,
+    required this.nilai,
+    required this.onUbah,
+  });
+
+  final double ambang;
+  final bool nilai;
+  final ValueChanged<bool> onUbah;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: MergeSemantics(
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              onTap: () => bukaLembarAmbang(context),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 0, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _Teks('Mendekati level', null),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: 'Jarak '),
+                          TextSpan(
+                            text: '${teksAmbang(ambang)} atau kurang',
+                            style: const TextStyle(
+                              color: WarnaSeluler.lavender,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const TextSpan(text: ', ketuk untuk mengubah'),
+                        ],
+                      ),
+                      style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Padding(
+        padding: const EdgeInsets.only(right: 18),
+        child: Semantics(
+          label: 'Mendekati level',
+          child: Switch(
+            key: const Key('saklar-mendekati'),
+            value: nilai,
+            activeThumbColor: WarnaSeluler.dasar,
+            activeTrackColor: WarnaSeluler.lavender,
+            inactiveThumbColor: WarnaSeluler.teks2,
+            inactiveTrackColor: WarnaSeluler.permukaan3,
+            trackOutlineColor: const WidgetStatePropertyAll(
+              WarnaSeluler.permukaan3,
+            ),
+            onChanged: onUbah,
+          ),
+        ),
+      ),
+    ],
   );
 }
 

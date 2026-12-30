@@ -12,6 +12,7 @@ import 'package:zystock/core/seluler/saring.dart';
 import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/features/seluler/data_intip.dart';
 import 'package:zystock/features/seluler/data_tab_ihsg.dart';
+import 'package:zystock/features/seluler/gerak_getar.dart';
 import 'package:zystock/features/seluler/lembar_intip.dart';
 import 'package:zystock/features/seluler/lembar_istilah.dart';
 import 'package:zystock/features/seluler/panel_broker_summary_hp.dart';
@@ -55,7 +56,7 @@ List<Override> _data(
 }) => [
   kartuSahamProvider('BBCA').overrideWithValue(k),
   stochSahamProvider('BBCA').overrideWithValue(AsyncData(stoch)),
-  kodeWatchlistBrokerProvider.overrideWithValue(AsyncData(saya)),
+  kodeWatchlistSayaProvider.overrideWithValue(AsyncData(saya)),
 ];
 
 Future<GoRouter> _pasang(
@@ -175,6 +176,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(IsiIntip), findsNothing);
 
+      // Tirai di atas kartu (IT4).
+      await buka();
+      await tester.tapAt(const Offset(180, 40));
+      await tester.pumpAndSettle();
+      expect(find.byType(IsiIntip), findsNothing);
+
       await buka();
       await tester.tapAt(const Offset(180, 780));
       await tester.pumpAndSettle();
@@ -203,6 +210,111 @@ void main() {
         tester.element(find.text('LAYAR DETAIL')),
       );
       expect(c.read(sahamTerpilihProvider), 'BBCA');
+    });
+
+    Future<List<JenisGetar>> pasangGetar(WidgetTester tester) async {
+      final getar = <JenisGetar>[];
+      await _pasang(
+        tester,
+        const KartuSahamView('BBCA'),
+        overrides: [
+          ..._data(_kartu(kategori: _kategori)),
+          getarProvider.overrideWithValue(getar.add),
+        ],
+      );
+      return getar;
+    }
+
+    testWidgets('IT1: terbuka di 330 ms, belum di 310 ms, satu getar', (
+      tester,
+    ) async {
+      final getar = await pasangGetar(tester);
+      final jari = await tester.startGesture(
+        tester.getCenter(find.byType(KartuSahamView)),
+      );
+      await tester.pump(const Duration(milliseconds: 310));
+      expect(find.byType(IsiIntip), findsNothing);
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump();
+      expect(find.byType(IsiIntip), findsOneWidget);
+      expect(getar, [JenisGetar.jadi]);
+
+      // Melepas jari tidak membuka Detail.
+      await jari.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(IsiIntip), findsOneWidget);
+      expect(find.text('LAYAR DETAIL'), findsNothing);
+      expect(getar, [JenisGetar.jadi]);
+    });
+
+    testWidgets('IT1: bergerak 9 px membatalkan', (tester) async {
+      await pasangGetar(tester);
+      final jari = await tester.startGesture(
+        tester.getCenter(find.byType(KartuSahamView)),
+      );
+      await jari.moveBy(const Offset(9, 0));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(IsiIntip), findsNothing);
+      await jari.cancel();
+    });
+
+    testWidgets('IT2: mekar sebagai lingkaran dari titik sentuh', (
+      tester,
+    ) async {
+      await pasangGetar(tester);
+      final pojok =
+          tester.getTopLeft(find.byType(KartuSahamView)) + const Offset(30, 10);
+      final jari = await tester.startGesture(pojok);
+      await tester.pump(const Duration(milliseconds: 330));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 60));
+
+      final bingkai = find.byKey(kunciBingkaiIntip);
+      final klip = tester.widget<ClipPath>(bingkai);
+      final kotak = tester.renderObject<RenderBox>(bingkai);
+      final bentuk = klip.clipper!.getClip(kotak.size);
+      final jauh = Offset(kotak.size.width - 40, kotak.size.height - 40);
+      expect(bentuk.contains(kotak.globalToLocal(pojok)), isTrue);
+      expect(bentuk.contains(jauh), isFalse);
+
+      await jari.up();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ClipPath>(bingkai)
+            .clipper!
+            .getClip(kotak.size)
+            .contains(jauh),
+        isTrue,
+      );
+    });
+
+    testWidgets('GD6: versi diam langsung tampil penuh dan langsung hilang', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pasangGetar(tester);
+      await tester.longPress(find.byType(KartuSahamView));
+      await tester.pump();
+
+      final bingkai = find.byKey(kunciBingkaiIntip);
+      final kotak = tester.renderObject<RenderBox>(bingkai);
+      final bentuk = tester
+          .widget<ClipPath>(bingkai)
+          .clipper!
+          .getClip(kotak.size);
+      expect(
+        bentuk.contains(Offset(kotak.size.width - 40, kotak.size.height - 40)),
+        isTrue,
+      );
+      await tester.tap(find.text('Tutup'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(IsiIntip), findsNothing);
     });
 
     testWidgets('data tidak ada ditulis "-", bukan 0', (tester) async {

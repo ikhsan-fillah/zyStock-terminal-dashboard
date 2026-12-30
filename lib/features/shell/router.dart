@@ -12,17 +12,18 @@ import '../../bersama/auth_provider.dart';
 import 'layar_cek.dart';
 import 'login_page.dart';
 import 'pengalihan.dart';
+import '../ihsg/halaman_bergerak.dart';
 import '../ihsg/layar_ihsg.dart';
+import '../buy_sell/halaman_buy_sell.dart';
 import 'rute.dart';
 import 'shell_page.dart';
 
-/// Hanya untuk uji: rute awal router. Selalu [rutOrbit] di aplikasi; uji
-/// yang tidak menguji Orbit memulai dari tab lain (Orbit 3D tidak dirancang
-/// untuk lebar uji yang sempit).
+/// Tab pembuka saat app dibuka: IHSG (DD27, PUTUSAN 29 Des 2026; sebelumnya Orbit). Boleh
+/// diganti hanya oleh uji. Alamat rute tidak berubah: `/` tetap Orbit.
 @visibleForTesting
-String rutAwalUji = rutOrbit;
+String rutAwalUji = rutIhsg;
 
-/// Router aplikasi. Belum masuk dialihkan ke /login, sudah masuk ke /.
+/// Router aplikasi. Belum masuk dialihkan ke /login, sudah masuk ke IHSG.
 /// Halaman utama berada di dalam shell (bar perintah, tab, bar status);
 /// login dan rute debug berada di luar shell.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -48,6 +49,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: rutIhsg,
             builder: (context, state) => const LayarIhsg(),
+          ),
+          // LS8. Di bawah tab IHSG.
+          GoRoute(
+            path: rutBergerak,
+            builder: (context, state) => const HalamanBergerak(),
+          ),
+          GoRoute(
+            path: rutBuySell,
+            builder: (context, state) => const LayarBuySell(),
           ),
           GoRoute(
             path: rutDetail,

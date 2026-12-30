@@ -1,0 +1,497 @@
+{
+ "_": "Nilai acuan dari rumus di kanvas (layar 390 x 844). Toleransi tes 0,01.",
+ "karet": [
+  {
+   "d": 0,
+   "m": 90,
+   "hasil": 0
+  },
+  {
+   "d": 50,
+   "m": 90,
+   "hasil": 21.0638
+  },
+  {
+   "d": -50,
+   "m": 90,
+   "hasil": -21.0638
+  },
+  {
+   "d": 200,
+   "m": 30,
+   "hasil": 23.5714
+  },
+  {
+   "d": -80,
+   "m": 36,
+   "hasil": -19.8
+  },
+  {
+   "d": 40,
+   "m": 14,
+   "hasil": 8.5556
+  }
+ ],
+ "judul_menyusut": [
+  {
+   "gulir": -20,
+   "diam": false,
+   "t": 0,
+   "x": 14,
+   "y": 98,
+   "skala": 1.0,
+   "opasitas_harga_kecil": 0
+  },
+  {
+   "gulir": 0,
+   "diam": false,
+   "t": 0,
+   "x": 14,
+   "y": 98,
+   "skala": 1.0,
+   "opasitas_harga_kecil": 0
+  },
+  {
+   "gulir": 45,
+   "diam": false,
+   "t": 0.3,
+   "x": 32.0,
+   "y": 75.8,
+   "skala": 0.784,
+   "opasitas_harga_kecil": 0
+  },
+  {
+   "gulir": 75,
+   "diam": false,
+   "t": 0.5,
+   "x": 44.0,
+   "y": 61.0,
+   "skala": 0.64,
+   "opasitas_harga_kecil": 0
+  },
+  {
+   "gulir": 90,
+   "diam": false,
+   "t": 0.6,
+   "x": 50.0,
+   "y": 53.6,
+   "skala": 0.568,
+   "opasitas_harga_kecil": 0
+  },
+  {
+   "gulir": 120,
+   "diam": false,
+   "t": 0.8,
+   "x": 62.0,
+   "y": 38.8,
+   "skala": 0.424,
+   "opasitas_harga_kecil": 0.5
+  },
+  {
+   "gulir": 150,
+   "diam": false,
+   "t": 1,
+   "x": 74,
+   "y": 24,
+   "skala": 0.28,
+   "opasitas_harga_kecil": 1
+  },
+  {
+   "gulir": 400,
+   "diam": false,
+   "t": 1,
+   "x": 74,
+   "y": 24,
+   "skala": 0.28,
+   "opasitas_harga_kecil": 1
+  },
+  {
+   "gulir": 80,
+   "diam": true,
+   "t": 0,
+   "x": 14,
+   "y": 98,
+   "skala": 1.0,
+   "opasitas_harga_kecil": 0
+  },
+  {
+   "gulir": 83,
+   "diam": true,
+   "t": 1,
+   "x": 74,
+   "y": 24,
+   "skala": 0.28,
+   "opasitas_harga_kecil": 1
+  },
+  {
+   "gulir": 150,
+   "diam": true,
+   "t": 1,
+   "x": 74,
+   "y": 24,
+   "skala": 0.28,
+   "opasitas_harga_kecil": 1
+  }
+ ],
+ "kartu_mekar": {
+  "kartu": {
+   "x": 16,
+   "y": 300,
+   "w": 358,
+   "h": 150
+  },
+  "layar": [
+   390,
+   844
+  ],
+  "langkah": [
+   {
+    "q": 0,
+    "dx": 0,
+    "kiri": 16,
+    "atas": 300,
+    "kanan": 16,
+    "bawah": 394,
+    "radius": 24,
+    "skala_detail": 1.0,
+    "opasitas_hantu": 1,
+    "opasitas_isi": 0,
+    "skala_belakang": 1.0,
+    "radius_belakang": 0,
+    "redup": 0.0
+   },
+   {
+    "q": 0.08,
+    "dx": 0,
+    "kiri": 14.72,
+    "atas": 276.0,
+    "kanan": 14.72,
+    "bawah": 362.48,
+    "radius": 22.08,
+    "skala_detail": 1.0,
+    "opasitas_hantu": 0.8,
+    "opasitas_isi": 0,
+    "skala_belakang": 0.994,
+    "radius_belakang": 10.88,
+    "redup": 0.048
+   },
+   {
+    "q": 0.25,
+    "dx": 0,
+    "kiri": 12.0,
+    "atas": 225.0,
+    "kanan": 12.0,
+    "bawah": 295.5,
+    "radius": 18.0,
+    "skala_detail": 1.0,
+    "opasitas_hantu": 0.375,
+    "opasitas_isi": 0.4857,
+    "skala_belakang": 0.9812,
+    "radius_belakang": 34,
+    "redup": 0.15
+   },
+   {
+    "q": 0.5,
+    "dx": 0,
+    "kiri": 8.0,
+    "atas": 150.0,
+    "kanan": 8.0,
+    "bawah": 197.0,
+    "radius": 12.0,
+    "skala_detail": 1.0,
+    "opasitas_hantu": 0,
+    "opasitas_isi": 1,
+    "skala_belakang": 0.9625,
+    "radius_belakang": 34,
+    "redup": 0.3
+   },
+   {
+    "q": 1,
+    "dx": 0,
+    "kiri": 0,
+    "atas": 0,
+    "kanan": 0,
+    "bawah": 0,
+    "radius": 0,
+    "skala_detail": 1.0,
+    "opasitas_hantu": 0,
+    "opasitas_isi": 1,
+    "skala_belakang": 0.925,
+    "radius_belakang": 34,
+    "redup": 0.6
+   },
+   {
+    "q": 1,
+    "dx": 65,
+    "kiri": 0,
+    "atas": 0,
+    "kanan": 0,
+    "bawah": 0,
+    "radius": 36,
+    "skala_detail": 0.9883,
+    "opasitas_hantu": 0,
+    "opasitas_isi": 1,
+    "skala_belakang": 0.9375,
+    "radius_belakang": 34,
+    "redup": 0.5
+   },
+   {
+    "q": 1,
+    "dx": 130,
+    "kiri": 0,
+    "atas": 0,
+    "kanan": 0,
+    "bawah": 0,
+    "radius": 36,
+    "skala_detail": 0.9767,
+    "opasitas_hantu": 0,
+    "opasitas_isi": 1,
+    "skala_belakang": 0.95,
+    "radius_belakang": 34,
+    "redup": 0.4
+   }
+  ]
+ },
+ "terbang": {
+  "tombol": {
+   "x": 16,
+   "y": 500,
+   "w": 174,
+   "h": 76
+  },
+  "tab": {
+   "x": 190,
+   "y": 754,
+   "w": 90,
+   "h": 72
+  },
+  "langkah": [
+   {
+    "t": 0,
+    "lebar": 174,
+    "tinggi": 76,
+    "pusat_x": 103.0,
+    "pusat_y": 538.0,
+    "teks_tampak": true
+   },
+   {
+    "t": 0.17,
+    "lebar": 133.0,
+    "tinggi": 60.0,
+    "pusat_x": 103.0,
+    "pusat_y": 538.0,
+    "teks_tampak": true
+   },
+   {
+    "t": 0.34,
+    "lebar": 92,
+    "tinggi": 44,
+    "pusat_x": 120.3827,
+    "pusat_y": 508.18,
+    "teks_tampak": true
+   },
+   {
+    "t": 0.5,
+    "lebar": 92,
+    "tinggi": 44,
+    "pusat_x": 143.2187,
+    "pusat_y": 512.5,
+    "teks_tampak": true
+   },
+   {
+    "t": 0.72,
+    "lebar": 92,
+    "tinggi": 44,
+    "pusat_x": 179.791,
+    "pusat_y": 585.32,
+    "teks_tampak": true
+   },
+   {
+    "t": 0.86,
+    "lebar": 57.0,
+    "tinggi": 33.0,
+    "pusat_x": 206.1827,
+    "pusat_y": 671.98,
+    "teks_tampak": false
+   },
+   {
+    "t": 1,
+    "lebar": 22,
+    "tinggi": 22,
+    "pusat_x": 235.0,
+    "pusat_y": 790.0,
+    "teks_tampak": false
+   }
+  ]
+ },
+ "busur": [
+  {
+   "nama": "Cari saham",
+   "sudut": 208,
+   "dx": -132.4421,
+   "dy": -70.4207
+  },
+  {
+   "nama": "Minta analisa",
+   "sudut": 239,
+   "dx": -77.2557,
+   "dy": -128.5751
+  },
+  {
+   "nama": "Tanya Claude",
+   "sudut": 270,
+   "dx": -0.0,
+   "dy": -150.0
+  }
+ ],
+ "busur_kena": [
+  {
+   "x": 0,
+   "y": 0,
+   "kena": null
+  },
+  {
+   "x": 0,
+   "y": -150,
+   "kena": "Tanya Claude"
+  },
+  {
+   "x": -77,
+   "y": -128,
+   "kena": "Minta analisa"
+  },
+  {
+   "x": -132,
+   "y": -70,
+   "kena": "Cari saham"
+  },
+  {
+   "x": -105,
+   "y": -100,
+   "kena": "Minta analisa"
+  },
+  {
+   "x": 0,
+   "y": -105,
+   "kena": "Tanya Claude"
+  },
+  {
+   "x": 0,
+   "y": -103,
+   "kena": null
+  }
+ ],
+ "kalender_tingkat": [
+  {
+   "persen": null,
+   "tingkat": null
+  },
+  {
+   "persen": 0,
+   "tingkat": 4
+  },
+  {
+   "persen": 0.004,
+   "tingkat": 4
+  },
+  {
+   "persen": 0.39,
+   "tingkat": 5
+  },
+  {
+   "persen": 0.4,
+   "tingkat": 6
+  },
+  {
+   "persen": -0.4,
+   "tingkat": 2
+  },
+  {
+   "persen": 0.79,
+   "tingkat": 6
+  },
+  {
+   "persen": 0.8,
+   "tingkat": 7
+  },
+  {
+   "persen": 1.49,
+   "tingkat": 7
+  },
+  {
+   "persen": 1.5,
+   "tingkat": 8
+  },
+  {
+   "persen": -1.5,
+   "tingkat": 0
+  },
+  {
+   "persen": -3,
+   "tingkat": 0
+  }
+ ],
+ "kalender_tingkat_ket": "0 = petaLatarTurunSangat ... 4 = petaLatarDatar ... 8 = petaLatarNaikSangat; null = tidak ada data",
+ "roda_batas": [
+  {
+   "jam": "21.45",
+   "batas": "22.15"
+  },
+  {
+   "jam": "22.00",
+   "batas": "22.30"
+  },
+  {
+   "jam": "23.15",
+   "batas": "23.45"
+  },
+  {
+   "jam": "23.30",
+   "batas": "23.59"
+  }
+ ],
+ "donat": [
+  {
+   "nama": "TP kena",
+   "jumlah": 8,
+   "dari": -90,
+   "sampai": 47.1429,
+   "persen": 38
+  },
+  {
+   "nama": "SL kena",
+   "jumlah": 6,
+   "dari": 47.1429,
+   "sampai": 150.0,
+   "persen": 29
+  },
+  {
+   "nama": "Batal",
+   "jumlah": 3,
+   "dari": 150.0,
+   "sampai": 201.4286,
+   "persen": 14
+  },
+  {
+   "nama": "Terlewat",
+   "jumlah": 2,
+   "dari": 201.4286,
+   "sampai": 235.7143,
+   "persen": 10
+  },
+  {
+   "nama": "Kedaluwarsa",
+   "jumlah": 2,
+   "dari": 235.7143,
+   "sampai": 270.0,
+   "persen": 10
+  },
+  {
+   "nama": "Ambigu",
+   "jumlah": 0,
+   "dari": 270.0,
+   "sampai": 270.0,
+   "persen": 0
+  }
+ ]
+}

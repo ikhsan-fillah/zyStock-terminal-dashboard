@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/format_angka.dart';
 import '../../../core/berita/hari_bursa.dart';
 import '../../../core/idx/kode_saham.dart';
 import '../../../core/status/freshness_status.dart';
 import '../../../core/status/sumber_status.dart';
+import '../../../ui/komponen/zy_button.dart';
 import '../../../ui/komponen/zy_empty_state.dart';
 import '../../../ui/komponen/zy_honest_warning.dart';
 import '../../../ui/komponen/zy_panel.dart';
@@ -14,14 +16,16 @@ import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import '../../../bersama/data_status.dart';
 import '../../../bersama/saham_terpilih.dart';
+import '../adaptor/adaptor_grafik.dart' show jumlahBarKartu;
 import '../data_teknikal_saham.dart';
 import '../domain/model_hasil.dart';
 import '../teks/teks_teknikal.dart';
-import 'kartu_kategori.dart';
+import 'kartu_ringkas_teknikal.dart';
 import 'tag_arah.dart';
 
-/// Lebar isi di bawah ini menjadi 2 kolom. USULAN (1100).
-const double lebarDuaKolom = 1100;
+/// DD72. Lebar isi di bawah ini menjadi 2 kolom. USULAN: 1260 piksel isi,
+/// yaitu jendela 1280.
+const double lebarDuaKolom = 1260;
 
 /// Lebar isi di bawah ini menjadi 1 kolom. USULAN (800).
 const double lebarSatuKolom = 800;
@@ -33,9 +37,9 @@ int kolomUntuk(double lebar) => lebar >= lebarDuaKolom
     ? 2
     : 1;
 
-/// Isi sub tab "Teknikal saham" (7l dan 7m) untuk saham terpilih: tag status
-/// dan tanggal, panel Rangkuman, sembilan kartu, dan peringatan tetap di
-/// bawah. Tinggi mengikuti isi (permintaan Ikhsan 3 Des 2026); halaman Detail
+/// Isi sub tab "Teknikal saham" (DD72) untuk saham terpilih: baris ringkasan,
+/// sembilan kartu ringkas, dan peringatan tetap di bawah. Daftar kondisi aktif
+/// dan isi lengkap tiap kartu dibuka lewat "Rincian" (DD6). Halaman Detail
 /// yang menggulir, bukan panel ini.
 class HalamanTeknikalSaham extends ConsumerWidget {
   /// Membuat halaman.
@@ -82,6 +86,11 @@ class HalamanTeknikalSaham extends ConsumerWidget {
       );
     }
 
+    // Ada hasil: tanpa panel luar (kanvas 06f).
+    final hasilAda = dimatikan
+        ? null
+        : ref.watch(hasilTeknikalSahamProvider(kode)).value;
+    if (hasilAda != null) return badan;
     return ZyPanel(
       judul: judul,
       aksi: aksi,
@@ -133,7 +142,7 @@ class _Dimatikan extends StatelessWidget {
   );
 }
 
-/// Isi bergulir ditambah peringatan tetap di bawah.
+/// Baris ringkasan, kartu, dan peringatan tetap.
 class _IsiHalaman extends StatelessWidget {
   const _IsiHalaman({required this.hasil, required this.sekarang});
 
@@ -145,52 +154,171 @@ class _IsiHalaman extends StatelessWidget {
     final basi = hasil.status == FreshnessStatus.basi;
     return LayoutBuilder(
       builder: (context, batas) {
-        const jarak = 12.0;
-        final lebar = batas.maxWidth - 2 * jarak;
-        final kolom = kolomUntuk(lebar);
+        const jarak = 6.0;
+        final kolom = kolomUntuk(batas.maxWidth);
         final kartu = [
           for (final k in KategoriTeknikal.values)
-            KartuKategori(
+            KartuRingkasTeknikal(
               hasil: hasil,
               kategori: k,
               tanggalHitung: basi ? hasil.tanggalBarTerakhir : null,
               diredupkan: basi,
             ),
         ];
-        return Padding(
-          padding: const EdgeInsets.all(jarak),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Rangkuman(hasil: hasil),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _BarisRingkasan(hasil: hasil, sekarang: sekarang),
+            for (var i = 0; i < kartu.length; i += kolom) ...[
               const SizedBox(height: jarak),
-              for (var i = 0; i < kartu.length; i += kolom) ...[
-                if (i > 0) const SizedBox(height: jarak),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var j = 0; j < kolom; j++) ...[
-                      if (j > 0) const SizedBox(width: jarak),
-                      Expanded(
-                        child: i + j < kartu.length
-                            ? kartu[i + j]
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var j = 0; j < kolom; j++) ...[
+                    if (j > 0) const SizedBox(width: jarak),
+                    Expanded(
+                      child: i + j < kartu.length
+                          ? kartu[i + j]
+                          : const SizedBox.shrink(),
+                    ),
                   ],
-                ),
-              ],
-              const SizedBox(height: jarak),
-              const ZyHonestWarning(
-                judul: 'EDUKATIF',
-                pesan: peringatanEdukatif,
+                ],
               ),
             ],
-          ),
+            const SizedBox(height: jarak),
+            const ZyHonestWarning(judul: 'EDUKATIF', pesan: peringatanEdukatif),
+          ],
         );
       },
     );
   }
+}
+
+/// DD72. Baris 46 px: jumlah arah sembilan kategori, tanggal dan status data,
+/// serta tautan daftar kondisi aktif.
+class _BarisRingkasan extends StatelessWidget {
+  const _BarisRingkasan({required this.hasil, required this.sekarang});
+
+  final HasilTeknikalSaham hasil;
+  final DateTime sekarang;
+
+  static const String _bukanSaran =
+      'Bukan skor dan bukan saran beli atau jual. Pola bisa salah '
+      'terdeteksi.';
+
+  @override
+  Widget build(BuildContext context) {
+    final r = hasil.ringkasan;
+    final chip = teksChipRingkasan(r);
+    final judul = const Text(
+      '9 kategori, $jumlahBarKartu hari bursa terakhir',
+      style: ZyText.judulPanel,
+    );
+    final hitungan = [
+      _Hitungan('▲ Naik', r.naik, ZyColors.up, chip[0]),
+      _Hitungan('▼ Turun', r.turun, ZyColors.tagNegFg, chip[1]),
+      _Hitungan('◆ Netral', r.netral, ZyColors.textBright, chip[2]),
+      _Hitungan('? Data kurang', r.dataKurang, ZyColors.warn, chip[3]),
+      _Hitungan('- Tidak ada', r.tidakAda, ZyColors.dim, chip[4]),
+    ];
+    const bukanSaran = Tooltip(
+      message: _bukanSaran,
+      child: Text(
+        _bukanSaran,
+        textAlign: TextAlign.right,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: ZyText.catatan,
+      ),
+    );
+    final ekor = [
+      ZyButton(
+        label: 'Rincian kondisi',
+        kecil: true,
+        onPressed: () => showDialog<void>(
+          context: context,
+          builder: (context) => DialogTeknikal(
+            label: 'Rincian kondisi ${labelKode(hasil.kode)}',
+            child: _Rangkuman(hasil: hasil),
+          ),
+        ),
+      ),
+      _TagStatus(hasil: hasil, sekarang: sekarang),
+    ];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'Teknikal saham ${labelKode(hasil.kode)}',
+      child: Container(
+        key: const ValueKey('baris-ringkasan-teknikal'),
+        constraints: const BoxConstraints(minHeight: 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: ZyColors.panel,
+          border: Border.all(color: ZyColors.line),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: LayoutBuilder(
+          builder: (context, batas) => batas.maxWidth < 1100
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [judul, ...hitungan, ...ekor, bukanSaran],
+                  ),
+                )
+              : SizedBox(
+                  height: 44,
+                  child: Row(
+                    children: [
+                      judul,
+                      for (final h in hitungan) ...[
+                        const SizedBox(width: 12),
+                        h,
+                      ],
+                      const SizedBox(width: 20),
+                      const Expanded(child: bukanSaran),
+                      for (final w in ekor) ...[const SizedBox(width: 10), w],
+                    ],
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Hitungan extends StatelessWidget {
+  const _Hitungan(this.label, this.jumlah, this.warna, this.ucap);
+
+  final String label;
+  final int jumlah;
+  final Color warna;
+  final String ucap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: ucap,
+    excludeSemantics: true,
+    child: Text.rich(
+      TextSpan(
+        style: ZyText.isiTabel.copyWith(color: warna),
+        children: [
+          TextSpan(text: '$label '),
+          TextSpan(
+            text: formatInt(jumlah),
+            style: ZyText.isiTabelAngka.copyWith(
+              color: warna,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Panel Rangkuman: lima chip, kalimat tanpa bobot, dan kondisi aktif.
@@ -213,7 +341,7 @@ class _Rangkuman extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('RANGKUMAN', style: ZyText.panelJudul),
+          const Text('Rangkuman', style: ZyText.judulPanel),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

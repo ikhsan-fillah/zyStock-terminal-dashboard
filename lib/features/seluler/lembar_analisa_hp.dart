@@ -6,9 +6,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/teks_ringkasan.dart';
-import '../../ui/tema_seluler/bentuk_seluler.dart';
+import '../../ui/tema_seluler/tahan_intip.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -18,21 +19,13 @@ import 'data_detail.dart';
 import 'komponen_analisa_hp.dart';
 import 'komponen_ihsg.dart';
 import 'lembar_intip.dart';
+import 'lembar_seluler.dart';
 
 /// Membuka lembar dengan chip [awal] terpilih. [pembuka] adalah konteks layar
 /// Analisa, dipakai untuk pindah halaman setelah lembar tertutup.
 void bukaLembarAnalisa(BuildContext pembuka, DaftarLembar awal) {
-  showModalBottomSheet<void>(
-    context: pembuka,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: WarnaSeluler.permukaan,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(BentukSeluler.radiusHero),
-      ),
-    ),
+  bukaLembarSeluler<void>(
+    pembuka,
     builder: (_) => LembarAnalisa(awal: awal, pembuka: pembuka),
   );
 }
@@ -76,7 +69,7 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
 
     return ListView(
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,25 +80,17 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text(
-                      _pilihan.label,
-                      style: HurufSeluler.judul(24),
-                    ),
+                    child: Text(_pilihan.label, style: HurufSeluler.judul(24)),
                   ),
                   Text(
-                    _keteranganLembar(_pilihan),
+                    _keteranganLembar(_pilihan, d?.ambang ?? ambangBawaan),
                     style: HurufSeluler.isi(14, warna: WarnaSeluler.teks2),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            TombolBulat(
-              ikon: JenisIkon.silang,
-              label: 'Tutup',
-              latar: WarnaSeluler.permukaan2,
-              onTekan: () => Navigator.of(context).pop(),
-            ),
+            const TombolTutupLembar(),
           ],
         ),
         const SizedBox(height: 12),
@@ -155,11 +140,11 @@ class _LembarAnalisaState extends ConsumerState<LembarAnalisa> {
   }
 }
 
-String _keteranganLembar(DaftarLembar p) => switch (p) {
-  DaftarLembar.perlu =>
-    'Rencana yang sudah berakhir dan menunggu keputusanmu.',
+String _keteranganLembar(DaftarLembar p, double ambang) => switch (p) {
+  DaftarLembar.perlu => 'Rencana yang sudah berakhir dan menunggu keputusanmu.',
   DaftarLembar.aktif => 'Rencana yang masih berjalan.',
-  DaftarLembar.mendekati => 'Harga 2% atau kurang dari zona entry, SL, atau TP.',
+  DaftarLembar.mendekati =>
+    'Harga ${teksAmbang(ambang)} atau kurang dari zona entry, SL, atau TP.',
   DaftarLembar.tanpaStatus => 'Analisa yang statusnya belum tercatat.',
 };
 
@@ -191,60 +176,73 @@ class _BarisLembar extends ConsumerWidget {
       warna: perlu ? WarnaSeluler.dasar : WarnaSeluler.teks2,
     );
     final besar = teksBesar(context);
+    void intip(Offset? titik) {
+      final lembar = Navigator.of(context);
+      tampilkanIntip(
+        pembuka,
+        a.ticker,
+        titik: titik,
+        sebelumBukaDetail: lembar.pop,
+      );
+    }
+
     return MergeSemantics(
       child: Semantics(
         button: true,
         onLongPressHint: 'Intip',
-        child: InkWell(
-          onTap: () {
-            Navigator.of(context).pop();
-            bukaRincian(pembuka, ref, a.ticker);
-          },
-          onLongPress: () {
-            final lembar = Navigator.of(context);
-            tampilkanIntip(pembuka, a.ticker, sebelumBukaDetail: lembar.pop);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text(a.ticker, style: HurufSeluler.judul(20)),
-                          ArahHp(a.arah),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _keterangan,
-                        style: HurufSeluler.isi(15, warna: WarnaSeluler.teks2),
-                      ),
-                      if (!baris.terbaru)
+        onLongPress: () => intip(null),
+        child: TahanIntip(
+          onTahan: intip,
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).pop();
+              bukaRincian(pembuka, ref, a.ticker);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 10,
+                          children: [
+                            Text(a.ticker, style: HurufSeluler.judul(20)),
+                            ArahHp(a.arah),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
                         Text(
-                          'Analisa lama, bukan yang terbaru.',
+                          _keterangan,
                           style: HurufSeluler.isi(
-                            13,
-                            warna: WarnaSeluler.teks3,
+                            15,
+                            warna: WarnaSeluler.teks2,
                           ),
                         ),
-                      if (besar) ...[const SizedBox(height: 6), tag],
-                    ],
+                        if (!baris.terbaru)
+                          Text(
+                            'Analisa lama, bukan yang terbaru.',
+                            style: HurufSeluler.isi(
+                              13,
+                              warna: WarnaSeluler.teks3,
+                            ),
+                          ),
+                        if (besar) ...[const SizedBox(height: 6), tag],
+                      ],
+                    ),
                   ),
-                ),
-                if (!besar) ...[const SizedBox(width: 10), tag],
-                const SizedBox(width: 8),
-                const IkonSeluler(
-                  JenisIkon.lanjut,
-                  ukuran: 18,
-                  warna: WarnaSeluler.teks3,
-                ),
-              ],
+                  if (!besar) ...[const SizedBox(width: 10), tag],
+                  const SizedBox(width: 8),
+                  const IkonSeluler(
+                    JenisIkon.lanjut,
+                    ukuran: 18,
+                    warna: WarnaSeluler.teks3,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

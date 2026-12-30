@@ -6,20 +6,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../bersama/saham_terpilih.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/tab_ihsg.dart';
 import '../../core/seluler/teks_ringkasan.dart' show namaStatusPendek;
 import '../../core/status/freshness_status.dart';
 import '../../core/swing/status_sentuh.dart';
+import '../../ui/tema_seluler/tahan_intip.dart';
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/penanda_arah.dart';
+import '../../core/seluler/jenuh_hp.dart';
+import '../../ui/tema_seluler/penanda_jenuh_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
+import 'data_jenuh_hp.dart';
 import 'data_tab_ihsg.dart';
 import 'grafik_ihsg.dart' show PelukisGaris;
 import 'halaman_tab.dart' show BagianBerbutir;
@@ -27,6 +30,8 @@ import 'komponen_ihsg.dart';
 import 'lembar_cari.dart';
 import 'lembar_intip.dart';
 import 'rute_seluler.dart';
+import 'mekar_seluler.dart';
+import 'panel_saring_ihsg.dart' show bukaDetail;
 
 /// Bagian watchlist.
 class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
@@ -37,7 +42,7 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
   /// terlihat tidak dibangun dan tidak mengambil datanya (REV8).
   @override
   List<Widget> butir(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistBrokerProvider);
+    final kode = ref.watch(kodeWatchlistSayaProvider);
     final daftar = kode.value;
     if (daftar == null || daftar.isEmpty) {
       return [build(context, ref)];
@@ -53,7 +58,7 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistBrokerProvider);
+    final kode = ref.watch(kodeWatchlistSayaProvider);
     final daftar = kode.value;
     final Widget isi;
     if (daftar == null) {
@@ -66,12 +71,12 @@ class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
     } else if (daftar.isEmpty) {
       // Keadaan pertama kali (artboard 2, PUTUSAN 13 Des 2026). HP hanya
       // membaca: tidak ada tombol tambah watchlist, hanya jalan ke saham lain.
-      // Menambah saham ke watchlist saja tidak cukup; tanda B yang menentukan.
+      // WL15. Yang menentukan bintang di app desktop, bukan tanda B.
       isi = KartuKeadaan(
-        'Bagian ini hanya menampilkan saham yang ikut koleksi broker, yaitu '
-        'yang bertanda B di watchlist terminal desktop. Sesudah ditandai, '
-        'tarik ke bawah untuk menyegarkan. Saham lain ada di Peta panas.',
-        judul: 'Belum ada saham berdata broker',
+        'Bagian ini menampilkan saham yang kamu pilih dengan bintang di app '
+        'desktop. Sesudah dibintangi, tarik ke bawah untuk menyegarkan. Saham '
+        'lain ada di Peta panas.',
+        judul: 'Watchlist masih kosong',
         aksi: [
           TombolPil(
             label: 'Buka Cari',
@@ -113,20 +118,19 @@ Future<void> _cariSaham(BuildContext context) async {
   if (kode != null && context.mounted) context.go(rutDetailSeluler);
 }
 
-/// Label jumlah di kepala bagian; N dari data (UX1a, PUTUSAN D11-1).
-String _label(int n) => '$n saham berdata broker';
+/// Label jumlah di kepala bagian; N dari data (UX1a, WL15).
+String _label(int n) => '$n saham pilihan';
 
 /// Keterangan di sel terakhir bila jumlah kartu ganjil (UX1a).
-const String _keteranganBroker =
-    'Hanya saham dengan data broker. Saham lain ada di Peta panas. '
-    'Ubah daftar lewat terminal desktop.';
+const String _keteranganDaftar =
+    'Saham yang diberi bintang di app desktop. Saham lain ada di Peta panas.';
 
 /// Baris kartu: dua kolom, atau satu kolom saat teks besar. Jumlah ganjil
 /// menyisakan sel terakhir (dua kolom) atau baris tambahan (satu kolom) untuk
-/// [_keteranganBroker]; jumlah genap tanpa keterangan.
+/// [_keteranganDaftar]; jumlah genap tanpa keterangan.
 List<Widget> _baris(BuildContext context, List<String> daftar) {
   final kolom = teksBesar(context) ? 1 : 2;
-  const catatan = _KeteranganBroker();
+  const catatan = _KeteranganDaftar();
   if (kolom == 1) {
     return [
       for (final k in daftar) KartuSahamView(k),
@@ -143,13 +147,13 @@ List<Widget> _baris(BuildContext context, List<String> daftar) {
 }
 
 /// Keterangan asal daftar; bukan kartu saham.
-class _KeteranganBroker extends StatelessWidget {
-  const _KeteranganBroker();
+class _KeteranganDaftar extends StatelessWidget {
+  const _KeteranganDaftar();
 
   @override
   Widget build(BuildContext context) => KartuSeluler(
     child: Text(
-      _keteranganBroker,
+      _keteranganDaftar,
       style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
     ),
   );
@@ -203,10 +207,7 @@ class KartuSahamView extends ConsumerWidget {
     final harga = k.memuat ? '…' : formatHarga(tanpaAngka ? null : k.tutup);
     final arah = tanpaAngka ? null : ArahHarga.dari(k.persen);
 
-    void buka() {
-      ref.read(sahamTerpilihProvider.notifier).pilih(kode);
-      context.go(rutDetailSeluler);
-    }
+    void buka() => bukaDetail(context, ref, kode);
 
     void intip() => tampilkanIntip(context, kode);
 
@@ -322,6 +323,8 @@ class KartuSahamView extends ConsumerWidget {
       ),
     );
 
+    // HJ13: hanya saham yang punya kondisi.
+    final jenuh = ref.watch(kondisiKartuHpProvider(kode));
     final label = [
       kode,
       tanpaAngka ? sebab : 'harga $harga',
@@ -331,7 +334,19 @@ class KartuSahamView extends ConsumerWidget {
       if (perlu) 'Perlu keputusan',
       big,
       ritel,
+      if (jenuh != null) '${jenuh.kondisi.kata} ${teksHariJenuh(jenuh.umur)}',
     ].nonNulls.join(', ');
+
+    final isiKartu = jenuh == null
+        ? isi
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              isi,
+              _StripJenuh(kode, jenuh, gelap: perlu),
+            ],
+          );
 
     const radius = BorderRadius.all(Radius.circular(BentukSeluler.radiusKartu));
     final kartu = Material(
@@ -342,18 +357,72 @@ class KartuSahamView extends ConsumerWidget {
           : WarnaSeluler.permukaan,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: buka, onLongPress: intip, child: isi),
+      child: TahanIntip(
+        onTahan: (t) => tampilkanIntip(context, kode, titik: t),
+        child: InkWell(onTap: buka, child: isiKartu),
+      ),
     );
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: buka,
-      onLongPress: intip,
-      child: kosong && !perlu
-          ? CustomPaint(foregroundPainter: const GarisPutus(), child: kartu)
-          : kartu,
+    return SumberMekar(
+      kode: kode,
+      child: Semantics(
+        container: true,
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        onTap: buka,
+        onLongPress: intip,
+        child: kosong && !perlu
+            ? CustomPaint(foregroundPainter: const GarisPutus(), child: kartu)
+            : kartu,
+      ),
+    );
+  }
+}
+
+/// HJ13. Baris kondisi di dasar kartu. [gelap] dipakai di kartu kuning
+/// "Perlu keputusan" supaya blok Pantau tidak melebur.
+class _StripJenuh extends StatelessWidget {
+  const _StripJenuh(this.kode, this.jenuh, {required this.gelap});
+
+  final String kode;
+  final KondisiKartuHp jenuh;
+  final bool gelap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = jenuh.kondisi;
+    final latar = gelap ? WarnaSeluler.dasar : k.warnaHp;
+    final tinta = gelap ? k.warnaHp : k.teksDiBlok;
+    return Container(
+      key: ValueKey('jenuh-strip-$kode'),
+      color: latar,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IkonJenuh(k, warna: tinta),
+              const SizedBox(width: 8),
+              Text(
+                k.kata,
+                style: HurufSeluler.isi(
+                  14,
+                  berat: FontWeight.w800,
+                  warna: tinta,
+                ),
+              ),
+            ],
+          ),
+          Text(
+            teksHariJenuh(jenuh.umur),
+            style: HurufSeluler.isi(13, berat: FontWeight.w800, warna: tinta),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -227,18 +227,18 @@ void main() {
       'daftar memakai tag status; tanpa baris status "Belum dievaluasi"',
       (tester) async {
         await _pasang(tester);
-        Finder tagDaftar(String t) => _dalamPanel('SAHAM', find.text(t));
+        Finder tagDaftar(String t) => _dalamPanel('Pilih saham', find.text(t));
         expect(tagDaftar('TERLEWAT'), findsOneWidget, reason: 'BBCA');
         expect(tagDaftar('BATAL · KENA SL'), findsOneWidget, reason: 'CUAN');
         expect(tagDaftar('TP1'), findsOneWidget, reason: 'MMIX');
         expect(tagDaftar('Belum dievaluasi'), findsOneWidget, reason: 'DOOH');
         // Tag "N HARI" digantikan; teks bawahnya tetap.
         expect(
-          _dalamPanel('SAHAM', find.textContaining(' HARI')),
+          _dalamPanel('Pilih saham', find.textContaining(' HARI')),
           findsNothing,
         );
         expect(
-          _dalamPanel('SAHAM', find.textContaining('hari bursa lalu')),
+          _dalamPanel('Pilih saham', find.textContaining('hari bursa lalu')),
           findsWidgets,
         );
       },
@@ -252,18 +252,18 @@ void main() {
             ? 'BATAL · KENA SL'
             : s.tag;
         expect(
-          _dalamPanel('RIWAYAT', find.text(teks)),
+          _dalamPanel('Riwayat', find.text(teks)),
           findsWidgets,
           reason: 'Riwayat memuat ${s.tag}',
         );
       }
       expect(
-        _dalamPanel('RIWAYAT', find.text('Belum dievaluasi')),
+        _dalamPanel('Riwayat', find.text('Belum dievaluasi')),
         findsWidgets,
       );
       // Daftar dan Riwayat: tag yang sama untuk analisa terbaru BBCA.
-      expect(_dalamPanel('SAHAM', find.text('TERLEWAT')), findsOneWidget);
-      expect(_dalamPanel('RIWAYAT', find.text('TERLEWAT')), findsWidgets);
+      expect(_dalamPanel('Pilih saham', find.text('TERLEWAT')), findsOneWidget);
+      expect(_dalamPanel('Riwayat', find.text('TERLEWAT')), findsWidgets);
     });
 
     testWidgets('status gagal dibaca: tag galat, bukan "Belum dievaluasi"', (
@@ -277,7 +277,7 @@ void main() {
           ),
         ],
       );
-      expect(_dalamPanel('SAHAM', find.text('GAGAL DIBACA')), findsWidgets);
+      expect(_dalamPanel('Pilih saham', find.text('GAGAL DIBACA')), findsWidgets);
       expect(find.text('Belum dievaluasi'), findsNothing);
       expect(find.text('Status swing gagal dibaca'), findsOneWidget);
     });
@@ -374,7 +374,7 @@ void main() {
       expect(
         find.descendant(
           of: daftar,
-          matching: find.textContaining(
+          matching: find.bySemanticsLabel(
             RegExp(r'^Perlu keputusan: \d+ saham$'),
           ),
         ),

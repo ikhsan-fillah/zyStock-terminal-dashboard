@@ -20,22 +20,24 @@ import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_scroll_behavior.dart';
 import '../../ui/tema/zy_text.dart';
 import '../utama/chart/data_chart.dart';
+import 'buka_detail.dart';
 import 'data_pemindai.dart';
 import 'panel_pemindai.dart';
 
-/// Lebar tiap kolom sebagai bobot (flex), menurut urutan [KolomJenuh]. USULAN.
+/// Lebar tiap kolom sebagai bobot (flex), dari lebar di kanvas 05b. Kolom B
+/// tidak digambar di kanvas tetapi dipertahankan (DD57).
 const Map<KolomJenuh, int> _bobot = {
-  KolomJenuh.kode: 6,
-  KolomJenuh.b: 3,
-  KolomJenuh.kondisi: 10,
-  KolomJenuh.sejak: 9,
-  KolomJenuh.tutup: 7,
-  KolomJenuh.ubah: 8,
-  KolomJenuh.stoch: 9,
-  KolomJenuh.support: 7,
-  KolomJenuh.jarak: 7,
-  KolomJenuh.syarat: 23,
-  KolomJenuh.catatan: 12,
+  KolomJenuh.kode: 80,
+  KolomJenuh.b: 32,
+  KolomJenuh.kondisi: 132,
+  KolomJenuh.sejak: 122,
+  KolomJenuh.tutup: 84,
+  KolomJenuh.ubah: 110,
+  KolomJenuh.stoch: 118,
+  KolomJenuh.support: 98,
+  KolomJenuh.jarak: 98,
+  KolomJenuh.syarat: 350,
+  KolomJenuh.catatan: 178,
 };
 
 bool _rataKanan(KolomJenuh k) => switch (k) {
@@ -55,9 +57,9 @@ Widget _kolom(KolomJenuh k, Widget isi) => Expanded(
   ),
 );
 
-/// JB18. Tabel Pemindai saat chip "Jenuh bawah" aktif: baris keterangan
-/// (status, IHSG, kalimat JB11), judul kolom, dan daftar setinggi daftar
-/// Pemindai biasa.
+/// JB18, DD57. Tabel Pemindai saat chip "Jenuh bawah" aktif: baris keterangan
+/// (status, IHSG, kalimat JB11), judul kolom, dan daftar yang mengisi sisa
+/// tinggi panel. Menekan satu baris membuka Detail saham.
 class TabelJenuh extends ConsumerWidget {
   /// Membuat tabel dari [semua] baris Pemindai.
   const TabelJenuh({required this.semua, super.key});
@@ -73,8 +75,6 @@ class TabelJenuh extends ConsumerWidget {
     final ringkas = ringkasJenuh(semua);
     final tampil = urutJenuh(semua, cari: cari, urutan: urutan);
     final acuan = hariBursaSeharusnya(ref.watch(waktuSekarangProvider));
-    const tinggi = PanelPemindai.barisTerlihat * PanelPemindai.tinggiBaris;
-
     final Widget isi;
     if (kondisi.hasError) {
       isi = const ZyEmptyState(
@@ -100,8 +100,7 @@ class TabelJenuh extends ConsumerWidget {
             padding: const EdgeInsets.only(right: ZyScrollBehavior.ruang),
             child: _Kepala(urutan: urutan),
           ),
-          SizedBox(
-            height: tinggi,
+          Expanded(
             child: tampil.isEmpty
                 ? Center(
                     child: Text(
@@ -128,8 +127,7 @@ class TabelJenuh extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Keterangan(semua: semua, ringkas: ringkas, galat: kondisi.hasError),
-        const SizedBox(height: 4),
-        isi,
+        Expanded(child: isi),
       ],
     );
   }
@@ -158,7 +156,13 @@ class _Keterangan extends ConsumerWidget {
     final tanggal = tanggalJenuh(semua);
     // Kosong dan gagal sudah bertag di keadaan kosongnya.
     final bertag = !galat && ringkas.ada;
-    return Wrap(
+    return Container(
+      constraints: const BoxConstraints(minHeight: 31),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: ZyColors.line)),
+      ),
+      child: Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 14,
@@ -189,8 +193,9 @@ class _Keterangan extends ConsumerWidget {
               ),
           ],
         ),
-        const Text(kalimatKondisiJenuh, style: ZyText.catatan),
+        const Text(kalimatKondisiJenuh, style: ZyText.keterangan),
       ],
+      ),
     );
   }
 }
@@ -204,7 +209,8 @@ class _Kepala extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       key: const ValueKey('kepala-jenuh'),
-      height: 24,
+      height: PanelPemindai.tinggiKepala,
+      padding: const EdgeInsets.only(left: 12),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZyColors.line)),
       ),
@@ -244,7 +250,7 @@ class _Judul extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final panah = aktif ? (naik ? ' ▲' : ' ▼') : '';
+    final panah = aktif ? (naik ? ' ↑' : ' ↓') : '';
     final arahKata = aktif ? (naik ? ', menaik' : ', menurun') : '';
     return ZyFocusable(
       radius: 2,
@@ -261,8 +267,9 @@ class _Judul extends StatelessWidget {
           softWrap: false,
           overflow: TextOverflow.ellipsis,
           style: ZyText.catatan.copyWith(
-            color: aktif || hover ? ZyColors.text : ZyColors.dim,
-            fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
+            color: aktif
+                ? ZyColors.accent
+                : (hover ? ZyColors.text : ZyColors.mute),
           ),
         ),
       ),
@@ -270,7 +277,7 @@ class _Judul extends StatelessWidget {
   }
 }
 
-class _BarisJenuh extends StatelessWidget {
+class _BarisJenuh extends ConsumerWidget {
   const _BarisJenuh({required this.baris, required this.acuan});
 
   final BarisPemindai baris;
@@ -340,13 +347,22 @@ class _BarisJenuh extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context, WidgetRef ref) => ZyFocusable(
     key: ValueKey('jenuh-${baris.kode}'),
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
-    ),
-    child: Row(
-      children: [for (final k in KolomJenuh.values) _kolom(k, _isi(k))],
+    radius: 0,
+    anakTetapTerbaca: true,
+    semanticLabel: 'Buka ${labelKode(baris.kode)} di Detail saham',
+    onTap: () => bukaDetailSaham(context, ref, baris.kode),
+    builder: (context, hover, fokus) => Container(
+      height: PanelPemindai.tinggiBaris,
+      padding: const EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(
+        color: hover ? ZyColors.rowSel : null,
+        border: const Border(bottom: BorderSide(color: ZyColors.rowLine)),
+      ),
+      child: Row(
+        children: [for (final k in KolomJenuh.values) _kolom(k, _isi(k))],
+      ),
     ),
   );
 }

@@ -50,3 +50,11 @@ final teksSistemChatProvider = FutureProvider<String>(
   // Tanpa pengulangan: kiriman chat tidak boleh tertahan puluhan detik.
   retry: (_, _) => null,
 );
+
+/// CP10: prompt sistem untuk pertanyaan dari HP.
+final teksSistemChatHpProvider = FutureProvider<String>((ref) async {
+  final baca = ref.watch(penyediaAsetChatProvider);
+  final dasar = await baca(pathAsetSistemChat);
+  final tambahan = await baca(pathAsetTambahanHp);
+  return '${dasar.trim()}\n\n${tambahan.trim()}';
+}, retry: (_, _) => null);

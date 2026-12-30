@@ -3,8 +3,8 @@
 /// dengan warna dan ukuran HP. Painter desktop tidak dipakai karena terikat
 /// tema desktop.
 ///
-/// Stoch RSI dan MACD hanya menggambar panel indikatornya. Garis kunyit selalu
-/// putus-putus supaya warna bukan satu-satunya pembeda (aturan f). Tanpa
+/// Stoch RSI dan MACD hanya menggambar panel indikatornya. Garis kunyit dan MA50
+/// selalu putus-putus supaya warna bukan satu-satunya pembeda (aturan f). Tanpa
 /// gerakan: angka ada di baris kartu.
 library;
 
@@ -29,17 +29,27 @@ const double _tinggiVolume = 36;
 bool hanyaPanelHp(KategoriTeknikal k) =>
     k == KategoriTeknikal.stochRsi || k == KategoriTeknikal.macd;
 
-/// Warna garis HP untuk token warna grafik.
-Color warnaGarisHp(WarnaContoh w) => switch (w) {
+/// Warna garis HP untuk token warna grafik. [ma50]: garis ini MA50, yang di HP
+/// berwarna teks, bukan kunyit (TT4).
+Color warnaGarisHp(WarnaContoh w, {bool ma50 = false}) => switch (w) {
   WarnaContoh.accent || WarnaContoh.ml => WarnaSeluler.lavender,
-  WarnaContoh.warn => WarnaSeluler.kunyit,
+  WarnaContoh.warn => ma50 ? WarnaSeluler.teks : WarnaSeluler.kunyit,
   WarnaContoh.up => WarnaSeluler.naik,
   WarnaContoh.down => WarnaSeluler.turun,
   WarnaContoh.text => WarnaSeluler.teks,
   WarnaContoh.mute => WarnaSeluler.teks3,
 };
 
-/// Garis kunyit putus-putus.
+/// Warna garis [w] di kartu [k]. Kunyit hanya untuk sinyal MACD dan %D
+/// (TT6). MA50 jadi teks (TT4); garis tengah Bollinger dan rata-rata volume
+/// jadi teks2 (TT4; warnanya USULAN).
+Color warnaKartuHp(KategoriTeknikal k, WarnaContoh w) =>
+    w == WarnaContoh.warn &&
+        (k == KategoriTeknikal.bollinger || k == KategoriTeknikal.volumeAtr)
+    ? WarnaSeluler.teks2
+    : warnaGarisHp(w, ma50: k == KategoriTeknikal.ma);
+
+/// Garis warn (dan MA50) putus-putus.
 bool putusHp(WarnaContoh w) => w == WarnaContoh.warn;
 
 /// Grafik satu kartu beserta legendanya.
@@ -78,6 +88,7 @@ class GrafikTeknikalHp extends StatelessWidget {
                   data: data,
                   hanyaPanel: hanyaPanelHp(kategori),
                   histogram: kategori == KategoriTeknikal.macd,
+                  kategori: kategori,
                 ),
               ),
             ),
@@ -97,8 +108,9 @@ class GrafikTeknikalHp extends StatelessWidget {
                   CustomPaint(
                     size: const Size(16, 6),
                     painter: _ContohGaris(
-                      warnaGarisHp(l.warna),
+                      warnaKartuHp(kategori, l.warna),
                       putus: putusHp(l.warna),
+                      ma50: kategori == KategoriTeknikal.ma,
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -117,14 +129,24 @@ class GrafikTeknikalHp extends StatelessWidget {
   );
 }
 
-void _jalur(Canvas c, Path path, Paint cat, {required bool putus}) {
+/// Isi dan jeda garis putus: MA50 6 dan 5 (TT4), selain itu 4 dan 3.
+(double, double) _polaPutus({required bool ma50}) => ma50 ? (6, 5) : (4, 3);
+
+void _jalur(
+  Canvas c,
+  Path path,
+  Paint cat, {
+  required bool putus,
+  bool ma50 = false,
+}) {
   if (!putus) {
     c.drawPath(path, cat);
     return;
   }
+  final (isi, jeda) = _polaPutus(ma50: ma50);
   for (final m in path.computeMetrics()) {
-    for (var d = 0.0; d < m.length; d += 7) {
-      c.drawPath(m.extractPath(d, math.min(d + 4, m.length)), cat);
+    for (var d = 0.0; d < m.length; d += isi + jeda) {
+      c.drawPath(m.extractPath(d, math.min(d + isi, m.length)), cat);
     }
   }
 }
@@ -136,10 +158,11 @@ Paint _cat(Color warna, [double tebal = 1.4]) => Paint()
   ..isAntiAlias = true;
 
 class _ContohGaris extends CustomPainter {
-  const _ContohGaris(this.warna, {required this.putus});
+  const _ContohGaris(this.warna, {required this.putus, this.ma50 = false});
 
   final Color warna;
   final bool putus;
+  final bool ma50;
 
   @override
   void paint(Canvas canvas, Size size) => _jalur(
@@ -149,11 +172,12 @@ class _ContohGaris extends CustomPainter {
       ..lineTo(size.width, size.height / 2),
     _cat(warna, 2),
     putus: putus,
+    ma50: ma50 && putus,
   );
 
   @override
   bool shouldRepaint(_ContohGaris lama) =>
-      lama.warna != warna || lama.putus != putus;
+      lama.warna != warna || lama.putus != putus || lama.ma50 != ma50;
 }
 
 /// Pelukis grafik kartu.
@@ -163,7 +187,14 @@ class PelukisTeknikalHp extends CustomPainter {
     required this.data,
     required this.hanyaPanel,
     required this.histogram,
+    required this.kategori,
   });
+
+  /// Kategori kartu; menentukan warna garis warn.
+  final KategoriTeknikal kategori;
+
+  /// Garis warn di kartu ini adalah MA50 (TT4).
+  bool get ma50 => kategori == KategoriTeknikal.ma;
 
   /// Hasil adaptor.
   final GrafikKartu data;
@@ -279,8 +310,9 @@ class PelukisTeknikalHp extends CustomPainter {
         data.deret.garis[i],
         sx,
         sy.y,
-        _cat(warnaGarisHp(garis.warna)),
+        _cat(warnaKartuHp(kategori, garis.warna)),
         putus: putusHp(garis.warna),
+        ma50: ma50 && putusHp(garis.warna),
       );
     }
     for (final l in g.lingkaran) {
@@ -316,7 +348,15 @@ class PelukisTeknikalHp extends CustomPainter {
       );
     }
     if (rata != null) {
-      _deret(c, rata, sx, y, _cat(WarnaSeluler.kunyit), putus: true);
+      // Kartu Volume: warnanya sama dengan legendanya.
+      _deret(
+        c,
+        rata,
+        sx,
+        y,
+        _cat(warnaKartuHp(KategoriTeknikal.volumeAtr, WarnaContoh.warn)),
+        putus: true,
+      );
     }
   }
 
@@ -399,6 +439,7 @@ class PelukisTeknikalHp extends CustomPainter {
     double Function(double) y,
     Paint cat, {
     required bool putus,
+    bool ma50 = false,
   }) {
     final path = Path();
     var terputus = true;
@@ -410,7 +451,7 @@ class PelukisTeknikalHp extends CustomPainter {
       terputus ? path.moveTo(sx.x(i), y(v)) : path.lineTo(sx.x(i), y(v));
       terputus = false;
     }
-    _jalur(c, path, cat, putus: putus);
+    _jalur(c, path, cat, putus: putus, ma50: ma50);
   }
 
   /// Label di atas garisnya: tepi kanan, atau bergeser ke kiri bila menimpa
@@ -449,5 +490,6 @@ class PelukisTeknikalHp extends CustomPainter {
   bool shouldRepaint(PelukisTeknikalHp lama) =>
       !identical(lama.data, data) ||
       lama.hanyaPanel != hanyaPanel ||
-      lama.histogram != histogram;
+      lama.histogram != histogram ||
+      lama.ma50 != ma50;
 }

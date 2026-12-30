@@ -58,8 +58,17 @@ abstract final class WarnaSeluler {
   /// Latar tag "sebagian" (16%).
   static const Color kunyitTipis = Color(0x29F5C451);
 
-  /// Latar dock mengambang (96%).
-  static const Color dock = Color(0xF520273F);
+  /// HU1. Jenuh bawah "Berbalik" dan latar tipisnya.
+  static const Color berbalik = Color(0xFF7CC0FF);
+
+  /// Latar tipis "Berbalik" (16%).
+  static const Color berbalikTipis = Color(0x297CC0FF);
+
+  /// HU1. Jenuh bawah "Batal" dan latar tipisnya.
+  static const Color batal = Color(0xFFC3C9DB);
+
+  /// Latar tipis "Batal" (16%).
+  static const Color batalTipis = Color(0x29C3C9DB);
 
   /// Bayangan dock (45%).
   static const Color bayanganDock = Color(0x73000000);
@@ -128,6 +137,41 @@ abstract final class WarnaSeluler {
 
   /// Peta panas naikSangat: teks.
   static const Color petaTeksNaikSangat = Color(0xFF0E1220);
+
+  // TT2: warna baru paket gerak dan chat. Biru Berbalik sudah ada di atas.
+
+  /// Ungu, hanya tombol Tanya dan chat.
+  static const Color ungu = Color(0xFFC27BFF);
+
+  /// Gelembung pertanyaan chat.
+  static const Color unguGelap = Color(0xFF46287A);
+
+  /// Isi ungu di chat.
+  static const Color unguIsi = Color(0xFF2E2458);
+
+  /// Teks di atas isi ungu.
+  static const Color unguTeks = Color(0xFFDCCBFF);
+
+  /// Gradien tepi kotak tulis chat.
+  static const Color unguTerang = Color(0xFFF0A6FF);
+
+  /// Gradien tepi kotak tulis chat.
+  static const Color unguSedang = Color(0xFFC26BFF);
+
+  /// Gradien tepi kotak tulis chat.
+  static const Color unguTua = Color(0xFF9A7BFF);
+
+  /// Isi kaca dock dan lembar bawah (TT3).
+  static const Color kaca = Color(0xB820273F);
+
+  /// Tepi kaca.
+  static const Color tepiKaca = Color(0x17FFFFFF);
+
+  /// Bayangan kaca.
+  static const Color bayanganKaca = Color(0x5204060D);
+
+  /// Latar kotak peringatan.
+  static const Color latarPeringatan = Color(0xFF2B2618);
 
   /// Garis broker di Broker flow (indeks palet 0 sampai 7). Tiga pertama dari
   /// kanvas; sisanya tambahan. Big memakai [lavender], Ritel [kunyit].

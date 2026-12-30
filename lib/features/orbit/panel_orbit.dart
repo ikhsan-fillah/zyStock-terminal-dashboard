@@ -22,6 +22,8 @@ import '../shell/rute.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../utama/chart/data_chart.dart';
 import '../../core/idx/kode_saham.dart';
+import '../../core/config/app_config.dart';
+import '../../data/repositories/providers.dart';
 import 'orbit_painter.dart' show warnaSektor;
 import 'orbit_state.dart';
 
@@ -52,7 +54,7 @@ class PanelKaca extends StatelessWidget {
       label: semanticLabel,
       child: Container(
         width: lebar,
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: ZyColors.orbitKaca,
           border: Border.all(color: ZyColors.line),
@@ -87,11 +89,11 @@ class _Chip extends StatelessWidget {
           border: Border.all(
             color: aktif ? ZyColors.accent : ZyColors.lineControl,
           ),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(3), // DD15
         ),
         child: Text(
           label,
-          style: ZyText.catatan.copyWith(
+          style: ZyText.keterangan.copyWith(
             color: aktif ? ZyColors.text : ZyColors.dim,
           ),
         ),
@@ -146,7 +148,7 @@ class _PanelOrbitPasarState extends ConsumerState<PanelOrbitPasar> {
     final jumlah = hitungFilter(d, k);
     final belum = d.belumAdaDataPada(k);
     return PanelKaca(
-      lebar: 330,
+      lebar: 360,
       semanticLabel: 'Orbit pasar',
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -154,7 +156,7 @@ class _PanelOrbitPasarState extends ConsumerState<PanelOrbitPasar> {
         children: [
           Row(
             children: [
-              const Text('ORBIT PASAR', style: ZyText.panelJudul),
+              const Text('Orbit pasar', style: ZyText.judulPanel),
               const Spacer(),
               Text(
                 '${aktif.length} / ${terisi.length}',
@@ -368,7 +370,7 @@ class _DaftarSaham extends ConsumerWidget {
         final idx = tata.indexWhere((x) => x.id == sektor.id);
         final penanda = [
           if (h.volumeTinggi) '≈',
-          if (saham.adaB) '★',
+          if (saham.adaB) 'B', // WL12
           if (h.arahBig == ArahKategori.akumulasi) '▲',
           if (h.arahBig == ArahKategori.distribusi) '▼',
           if (h.sinyal?.label == LabelSinyal.naik) '↗',
@@ -403,7 +405,9 @@ class _DaftarSaham extends ConsumerWidget {
                 SizedBox(
                   width: 52,
                   child: Text(
-                    '${saham.adaB ? '★' : ''}${saham.kode}',
+                    '${saham.adaB ? 'B ' : ''}${saham.kode}', // WL12
+                    maxLines: 1,
+                    softWrap: false,
                     style: ZyText.isiTabelAngka,
                   ),
                 ),
@@ -436,53 +440,107 @@ class _DaftarSaham extends ConsumerWidget {
   }
 }
 
-/// Panel Legenda (kanan atas), daftar PUTUSAN 4.14.
-class PanelLegenda extends StatelessWidget {
+/// Panel "Cara membaca" (kanan atas), versi pendek kanvas 10-orbit (DD95).
+class PanelLegenda extends ConsumerWidget {
   /// Membuat legenda.
   const PanelLegenda({super.key});
 
-  static const List<String> butir = [
-    'Matahari = IHSG; cahaya hijau atau merah mengikuti ubah.',
-    'Planet hijau naik, merah turun; ukuran = volume terhadap rata-rata 20 hari.',
-    'Benang makin tebal dan terang = ubah harian makin besar; hanya '
-        'penghubung visual, bukan korelasi.',
-    'Benang putus-putus mengalir = volume 2× rata-rata 20 hari atau lebih.',
-    'Jarak dari matahari = |harga vs MA20|; dekat = harga dekat rata-rata '
-        '20 harinya; cincin ±5, ±10, ±15%.',
-    'Cincin tipis di planet dan gugus = sektor (nama sektor di kapsul).',
-    '★ = saham B (watchlist broker).',
-    '↗ / ↘ di daftar = Sinyal naik / turun (skor aturan, belum di-backtest, '
-        'bukan prediksi); filter menyorot saham itu.',
-    '▲ / ▼ di label = big player akumulasi / distribusi konsisten 7D dan 1M; '
-        'hanya saham watchlist broker.',
-  ];
+  /// Butir tanda saham B; bukan bintang (DD96, WL12).
+  static const String butirSahamB = 'B = saham B, punya data broker';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
+    final butir = <(Widget, String)>[
+      (
+        const _Bulat(20, ZyColors.orbitLatar, garis: ZyColors.up),
+        'Tengah: IHSG, hijau naik, merah turun',
+      ),
+      (const _Bulat(10, ZyColors.up), 'Titik: saham. Besar titik = volume'),
+      (
+        const SizedBox(
+          width: 20,
+          height: 2,
+          child: ColoredBox(color: ZyColors.up),
+        ),
+        'Garis makin terang = ubah harian makin besar',
+      ),
+      (
+        const Text('- - -', maxLines: 1, style: ZyText.catatan),
+        'Garis bergerak = volume ≥ 2× rata-rata',
+      ),
+      (
+        const _Bulat(11, Colors.transparent, garis: ZyColors.mute),
+        'Jarak dari IHSG = selisih harga dengan MA20',
+      ),
+      (
+        const _Bulat(11, ZyColors.dim, garis: ZyColors.ml),
+        'Warna tepi titik = sektor${contoh ? ' (kelompok contoh)' : ''}',
+      ),
+      // DD96: tanda saham B ditulis "B", bukan bintang.
+      (
+        Text('B', style: ZyText.isiTabelAngka.copyWith(color: ZyColors.warn)),
+        butirSahamB,
+      ),
+    ];
     return PanelKaca(
-      lebar: 330,
-      semanticLabel: 'Legenda',
+      lebar: 360,
+      semanticLabel: 'Cara membaca',
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('LEGENDA', style: ZyText.panelJudul),
-          const SizedBox(height: 6),
-          for (var i = 0; i < butir.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text('${i + 1}. ${butir[i]}', style: ZyText.catatan),
+          const Text('Cara membaca', style: ZyText.judulPanel),
+          const SizedBox(height: 8),
+          for (final (tanda, teks) in butir)
+            SizedBox(
+              height: 25,
+              child: Row(
+                children: [
+                  SizedBox(width: 24, child: Center(child: tanda)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      teks,
+                      maxLines: 2,
+                      style: ZyText.catatan.copyWith(
+                        fontSize: 11.5,
+                        color: ZyColors.textBright,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          const SizedBox(height: 4),
-          const Text(
-            'Seret untuk memutar · scroll untuk zoom · klik saham, sektor, '
-            'atau IHSG untuk terbang ke sana',
-            style: ZyText.catatan,
+          const Divider(height: 12, color: ZyColors.line),
+          Text(
+            'Seret untuk memutar, gulir untuk zoom, klik saham atau sektor '
+            'untuk mendekat.',
+            style: ZyText.catatan.copyWith(fontSize: 11),
           ),
         ],
       ),
     );
   }
+}
+
+class _Bulat extends StatelessWidget {
+  const _Bulat(this.ukuran, this.isi, {this.garis});
+
+  final double ukuran;
+  final Color isi;
+  final Color? garis;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: ukuran,
+    height: ukuran,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: isi,
+      border: garis == null ? null : Border.all(color: garis!, width: 1.5),
+    ),
+  );
 }
 
 /// Kartu pilihan (kiri bawah): IHSG atau saham terpilih.
@@ -562,6 +620,7 @@ class _KartuIhsg extends ConsumerWidget {
               ),
             ],
           ),
+          Text(formatPenutupan(tgl), style: ZyText.catatan),
           const SizedBox(height: 6),
           ZyKvRow(label: 'Tutup', nilai: _angka(h?.tutup, 2)),
           ZyKvRow(
@@ -572,13 +631,10 @@ class _KartuIhsg extends ConsumerWidget {
           ZyKvRow(label: 'Support terdekat (pivot)', nilai: sisi(sr?.support)),
           ZyKvRow(label: 'Resist terdekat (pivot)', nilai: sisi(sr?.resist)),
           const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ZyButton(
-              label: 'Buka chart IHSG lengkap →',
-              kecil: true,
-              onPressed: () => context.go(rutIhsg),
-            ),
+          ZyButton(
+            label: 'Buka halaman IHSG',
+            penuh: true,
+            onPressed: () => context.go(rutIhsg),
           ),
         ],
       ),
@@ -718,7 +774,7 @@ class PanelKondisiOrbit extends ConsumerWidget {
     final m = kd.total;
     String dari(int n) => m == 0 ? teksKosong : '$n dari $m';
     return PanelKaca(
-      lebar: 330,
+      lebar: 360,
       semanticLabel: 'Kondisi pasar',
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -726,12 +782,9 @@ class PanelKondisiOrbit extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Text('KONDISI PASAR', style: ZyText.panelJudul),
+              const Text('Kondisi pasar', style: ZyText.judulPanel),
               const Spacer(),
-              Text(
-                m == 0 ? teksKosong : 'dari $m saham',
-                style: ZyText.catatan,
-              ),
+              ZyTag(ZyTagVarian.info, label: m == 0 ? teksKosong : '$m saham'),
             ],
           ),
           const SizedBox(height: 8),
@@ -740,7 +793,7 @@ class PanelKondisiOrbit extends ConsumerWidget {
           ZyKvRow(label: 'Di atas MA20', nilai: dari(kd.diAtasMa20)),
           ZyKvRow(label: 'Di atas MA50', nilai: dari(kd.diAtasMa50)),
           ZyKvRow(
-            label: 'Volume 2× rata-rata 20 hari atau lebih',
+            label: 'Volume ≥ 2× rata-rata 20 hari',
             nilai: dari(kd.volumeTinggi),
           ),
           ZyKvRow(label: 'Perlu perhatian', nilai: dari(kd.perhatian)),
@@ -786,13 +839,28 @@ class _BatangProporsi extends StatelessWidget {
               ? 'Naik, tetap, turun: tidak ada data'
               : 'Naik ${k.naik}, tetap ${k.tetap}, turun ${k.turun}',
           excludeSemantics: true,
-          child: Text(
-            total == 0
-                ? teksKosong
-                : '▲ ${k.naik} naik · ◆ ${k.tetap} tetap · ▼ ${k.turun} turun'
+          child: total == 0
+              ? const Text(teksKosong, style: ZyText.isiTabelAngka)
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '▲ naik ${k.naik}',
+                      style: ZyText.isiTabelAngka.copyWith(color: ZyColors.up),
+                    ),
+                    Text(
+                      '◆ tetap ${k.tetap}'
                       '${k.adaUbah < k.total ? ' (dari ${k.adaUbah} terisi)' : ''}',
-            style: ZyText.isiTabelAngka,
-          ),
+                      style: ZyText.isiTabelAngka.copyWith(color: ZyColors.dim),
+                    ),
+                    Text(
+                      '▼ turun ${k.turun}',
+                      style: ZyText.isiTabelAngka.copyWith(
+                        color: ZyColors.down,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ],
     );

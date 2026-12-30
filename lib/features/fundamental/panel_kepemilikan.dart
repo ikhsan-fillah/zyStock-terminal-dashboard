@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../core/format/format_angka.dart';
+import '../../core/format/format_tanggal.dart';
 import '../../core/fundamental/fundamental_format.dart';
 import '../../core/fundamental/fundamental_tampilan.dart';
 import '../../core/status/freshness_status.dart';
@@ -27,81 +28,61 @@ List<Pemegang> pemegangTampil(List<Pemegang> semua) => [
     if (p.persen == null || p.persen! > batasPemegang) p,
 ];
 
-/// Panel donat dan angka kepemilikan.
-class PanelKepemilikan extends StatelessWidget {
-  /// Membuat panel.
-  const PanelKepemilikan({
-    required this.kode,
-    required this.status,
-    required this.data,
-    super.key,
-  });
+/// Donat dan angka kepemilikan, bagian kiri panel pemegang (DD90).
+class _IsiKepemilikan extends StatelessWidget {
+  const _IsiKepemilikan({required this.data});
 
-  /// Kode saham.
-  final String kode;
-
-  /// Status Profile.
-  final FreshnessStatus status;
-
-  /// Data saham.
   final DataFundamental data;
 
   @override
   Widget build(BuildContext context) {
-    return PanelStatusFundamental(
-      judul: 'Kepemilikan',
-      status: status,
-      kosong: 'Belum ada data pemegang saham untuk $kode.',
-      builder: (context) {
-        final k = data.kepemilikan;
-        final irisan = irisanKepemilikan([
-          for (final p in data.pemegang) p.persen,
-        ]);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(child: Donat(irisan: irisan)),
-            if (irisan == null)
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Text(
-                  'Donat tidak digambar: data pemegang tidak lengkap atau '
-                  'jumlahnya melebihi 100%.',
-                  textAlign: TextAlign.center,
-                  style: ZyText.catatan,
-                ),
-              ),
-            const SizedBox(height: 8),
-            ZyKvRow(
-              label: 'Jumlah pemegang saham',
-              nilai: formatInt(k?.jumlahPemegang),
-            ),
-            ZyKvRow(
-              label: 'Perubahan jumlah pemegang',
-              nilai: teksPerubahanPemegang(
-                k?.jumlahPemegang,
-                k?.jumlahPemegangPerubahan,
+    final k = data.kepemilikan;
+    final irisan = irisanKepemilikan([for (final p in data.pemegang) p.persen]);
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(child: Donat(irisan: irisan, ukuran: 130, tebal: 20)),
+          if (irisan == null)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                'Donat tidak digambar: data pemegang tidak lengkap atau '
+                'jumlahnya melebihi 100%.',
+                textAlign: TextAlign.center,
+                style: ZyText.catatan,
               ),
             ),
-            ZyKvRow(
-              label: 'Total pemegang >1%',
-              nilai: teksPersenPecahan(irisan?.total),
+          const SizedBox(height: 8),
+          ZyKvRow(
+            label: 'Jumlah pemegang saham',
+            nilai: formatInt(k?.jumlahPemegang),
+          ),
+          ZyKvRow(
+            label: 'Perubahan jumlah pemegang',
+            nilai: teksPerubahanPemegang(
+              k?.jumlahPemegang,
+              k?.jumlahPemegangPerubahan,
             ),
-            ZyKvRow(
-              label: 'Publik lainnya (sisa 100%)',
-              nilai: teksPersenPecahan(irisan?.sisa),
-            ),
-            ZyKvRow(
-              label: 'Publik (Profile)',
-              nilai: teksPersenPecahan(k?.persenPublik),
-            ),
-            ZyKvRow(
-              label: 'Free float (Keystats)',
-              nilai: teksPersenPecahan(data.snapshot?.freeFloat),
-            ),
-          ],
-        );
-      },
+          ),
+          ZyKvRow(
+            label: 'Total pemegang >1%',
+            nilai: teksPersenPecahan(irisan?.total),
+          ),
+          ZyKvRow(
+            label: 'Publik lainnya (sisa 100%)',
+            nilai: teksPersenPecahan(irisan?.sisa),
+          ),
+          ZyKvRow(
+            label: 'Publik (Profile)',
+            nilai: teksPersenPecahan(k?.persenPublik),
+          ),
+          ZyKvRow(
+            label: 'Free float (Keystats)',
+            nilai: teksPersenPecahan(data.snapshot?.freeFloat),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -232,7 +213,7 @@ class PanelPemegang extends StatelessWidget {
   const PanelPemegang({
     required this.kode,
     required this.status,
-    required this.pemegang,
+    required this.data,
     super.key,
   });
 
@@ -242,67 +223,99 @@ class PanelPemegang extends StatelessWidget {
   /// Status Profile.
   final FreshnessStatus status;
 
-  /// Semua baris pemegang, urut persen menurun.
-  final List<Pemegang> pemegang;
+  /// Data saham; pemegang urut persen menurun.
+  final DataFundamental data;
 
-  /// Tinggi area daftar (digulir bila lebih panjang).
-  static const double tinggiDaftar = 280;
+  /// Lebar kolom donat dan angka.
+  static const double lebarKiri = 300;
 
   @override
   Widget build(BuildContext context) {
-    final tampil = pemegangTampil(pemegang);
+    final tampil = pemegangTampil(data.pemegang);
+    final diperbarui = data.kepemilikan?.tanggalUpdate;
     return PanelStatusFundamental(
       judul: 'Pemegang saham di atas 1%',
       status: status,
+      keterangan: diperbarui == null
+          ? null
+          : Text(
+              'diperbarui ${formatTanggal(diperbarui)}',
+              style: ZyText.catatan,
+            ),
       kosong:
           'Belum ada data pemegang saham untuk $kode. Tidak ada baris yang '
           'diisi.',
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Lurus dengan daftar, yang selalu menyisihkan ruang bilah.
-          Padding(
-            padding: const EdgeInsets.only(right: ZyScrollBehavior.ruang),
-            child: _baris(
-            warna: null,
-            nama: 'Pemegang >1% · ${tampil.length}',
-            persen: '%',
-            saham: 'Jumlah saham (lembar)',
-            mom: 'Δ MoM',
-            gaya: ZyText.catatan,
-          ),
-          ),
-          SizedBox(
-            height: tinggiDaftar,
-            child: tampil.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Tidak ada pemegang di atas 1% pada data ini.',
-                      style: ZyText.catatan,
+      builder: (context) => SizedBox(
+        height: 300,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: lebarKiri,
+              padding: const EdgeInsets.only(right: 10),
+              decoration: const BoxDecoration(
+                border: Border(right: BorderSide(color: ZyColors.rowLine)),
+              ),
+              child: _IsiKepemilikan(data: data),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Lurus dengan daftar, yang selalu menyisihkan ruang bilah.
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      right: ZyScrollBehavior.ruang,
                     ),
-                  )
-                : RuangGulirTetap(child: ListView.builder(
-                    key: const ValueKey('daftar-pemegang'),
-                    itemCount: tampil.length,
-                    itemExtent: 26,
-                    itemBuilder: (context, i) {
-                      final p = tampil[i];
-                      return _baris(
-                        warna: p.persen == null ? null : warnaPemegang(i),
-                        nama: p.nama,
-                        persen: teksPersenPecahan(p.persen),
-                        saham: formatInt(p.jumlahSaham),
-                        mom: teksPerubahanMom(p.perubahanMom),
-                        gaya: ZyText.isiTabelAngka,
-                      );
-                    },
-                  ),),
-          ),
-          const Text(
-            'Δ MoM ditulis apa adanya dari sumber: satuan belum dipastikan.',
-            style: ZyText.catatan,
-          ),
-        ],
+                    child: _baris(
+                      warna: null,
+                      nama: 'Pemegang >1% · ${tampil.length}',
+                      persen: '%',
+                      saham: 'Saham (lembar)',
+                      mom: 'Δ MoM',
+                      gaya: ZyText.catatan,
+                    ),
+                  ),
+                  Expanded(
+                    child: tampil.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'Tidak ada pemegang di atas 1% pada data ini.',
+                              style: ZyText.catatan,
+                            ),
+                          )
+                        : RuangGulirTetap(
+                            child: ListView.builder(
+                              key: const ValueKey('daftar-pemegang'),
+                              itemCount: tampil.length,
+                              itemExtent: 26,
+                              itemBuilder: (context, i) {
+                                final p = tampil[i];
+                                return _baris(
+                                  warna: p.persen == null
+                                      ? null
+                                      : warnaPemegang(i),
+                                  nama: p.nama,
+                                  persen: teksPersenPecahan(p.persen),
+                                  saham: formatInt(p.jumlahSaham),
+                                  mom: teksPerubahanMom(p.perubahanMom),
+                                  gaya: ZyText.isiTabelAngka,
+                                );
+                              },
+                            ),
+                          ),
+                  ),
+                  const Text(
+                    'Δ MoM ditulis apa adanya dari sumber: satuan belum '
+                    'dipastikan.',
+                    style: ZyText.catatan,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -341,9 +354,9 @@ class PanelPemegang extends StatelessWidget {
                 style: gaya,
               ),
             ),
-            kanan(persen, 70),
-            kanan(saham, 160),
-            kanan(mom, 90),
+            kanan(persen, 60),
+            kanan(saham, 115),
+            kanan(mom, 95),
           ],
         ),
       ),

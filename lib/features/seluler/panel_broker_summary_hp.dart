@@ -175,7 +175,7 @@ class _Kartu extends ConsumerWidget {
     final isi = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ChipRentang(
+        ChipRentangHp(
           nilai: rentang,
           onPilih: ref.read(rentangBrokerProvider.notifier).pilih,
         ),
@@ -236,15 +236,27 @@ class _Kartu extends ConsumerWidget {
 
 /// Chip rentang (artboard 3): terpilih berlatar lavender. Teks besar: chip
 /// turun baris, tidak dikecilkan.
-class _ChipRentang extends StatelessWidget {
-  const _ChipRentang({required this.nilai, required this.onPilih});
+class ChipRentangHp extends StatelessWidget {
+  /// Membuat chip.
+  const ChipRentangHp({
+    required this.nilai,
+    required this.onPilih,
+    this.semantik = 'Rentang',
+    super.key,
+  });
 
+  /// Rentang terpilih.
   final RentangBroker nilai;
+
+  /// Dipanggil saat dipilih.
   final ValueChanged<RentangBroker> onPilih;
+
+  /// Awalan nama pembaca layar, supaya dua baris chip bisa dibedakan.
+  final String semantik;
 
   Widget _chip(RentangBroker r) => ChipPil(
     label: r.label,
-    semantik: 'Rentang ${r.label}',
+    semantik: '$semantik ${r.label}',
     terpilih: r == nilai,
     latar: WarnaSeluler.permukaan2,
     onTekan: () => onPilih(r),

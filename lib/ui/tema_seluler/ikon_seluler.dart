@@ -81,12 +81,60 @@ enum JenisIkon {
 
   /// Centang: baris terpilih.
   centang,
+
+  /// Tanda tanya: arti istilah.
+  tanya,
 
   /// Lingkaran berhuruf "i": penjelasan istilah (UX4b).
   info,
 
   /// Kurung siku ke kanan: bisa diketuk untuk melihat isinya.
   lanjut,
+
+  /// Panah ke kanan atas: membuka halaman rincian.
+  buka,
+
+  /// Panah ke atas: kembali ke atas (DK7).
+  keAtas,
+
+  /// Awan: analisa di server (AL1).
+  awan,
+
+  /// Laptop: analisa di laptop.
+  laptop,
+
+  /// Ponsel: ujung jalur ke laptop.
+  ponsel,
+
+  /// Jam: waktu berjalan.
+  jam,
+
+  /// Kilau: analisa ulang.
+  kilau,
+
+  /// Gelembung percakapan: chat (DK3).
+  obrolan,
+
+  /// Gelembung bercentang: jawaban siap.
+  obrolanSiap,
+
+  /// Panah ke kiri atas menurut artboard: pertanyaan contoh.
+  sarankan,
+
+  /// Kurung siku ke bawah: tutup atau pilih.
+  turun,
+
+  /// Jam bulat: riwayat chat.
+  riwayat,
+
+  /// Tempat sampah: hapus chat (GB5).
+  sampah,
+
+  /// Bingkai gambar: lampiran (CG1).
+  gambar,
+
+  /// Kamera.
+  kamera,
 }
 
 /// Menggambar [jenis] dengan warna [warna] (bawaan: warna teks sekitar).
@@ -309,6 +357,22 @@ class _PelukisIkon extends CustomPainter {
         ..moveTo(16.9, 7.1)
         ..lineTo(18.7, 5.3),
     ],
+    JenisIkon.keAtas => [
+      Path()
+        ..moveTo(12, 19)
+        ..lineTo(12, 5)
+        ..moveTo(6, 11)
+        ..lineTo(12, 5)
+        ..lineTo(18, 11),
+    ],
+    JenisIkon.buka => [
+      Path()
+        ..moveTo(7, 17)
+        ..lineTo(17, 7)
+        ..moveTo(8, 7)
+        ..lineTo(17, 7)
+        ..lineTo(17, 16),
+    ],
     JenisIkon.lanjut => [
       Path()
         ..moveTo(9, 5)
@@ -410,6 +474,16 @@ class _PelukisIkon extends CustomPainter {
         ..lineTo(9.5, 17)
         ..lineTo(19, 7.5),
     ],
+    JenisIkon.tanya => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),
+      Path()
+        ..moveTo(9.4, 9.6)
+        ..cubicTo(9.6, 6.4, 14.6, 6.4, 14.6, 9.6)
+        ..cubicTo(14.6, 11.8, 12, 11.6, 12, 13.6),
+      Path()
+        ..moveTo(12, 16.8)
+        ..lineTo(12.01, 16.8),
+    ],
     JenisIkon.info => [
       Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 9)),
       Path()
@@ -431,7 +505,147 @@ class _PelukisIkon extends CustomPainter {
         ..arcToPoint(const Offset(16, 8), radius: const Radius.circular(4))
         ..lineTo(16, 11),
     ],
+    JenisIkon.awan => [
+      Path()
+        ..moveTo(7, 18.5)
+        ..lineTo(17.5, 18.5)
+        ..arcToPoint(
+          const Offset(18.1, 10.55),
+          radius: const Radius.circular(4),
+          clockwise: false,
+        )
+        ..arcToPoint(
+          const Offset(6.2, 11.6),
+          radius: const Radius.circular(6.2),
+          clockwise: false,
+        )
+        ..arcToPoint(
+          const Offset(7, 18.5),
+          radius: const Radius.circular(3.5),
+          clockwise: false,
+        )
+        ..close(),
+    ],
+    JenisIkon.laptop => [
+      Path()
+        ..addRRect(RRect.fromLTRBR(5, 5, 19, 15, const Radius.circular(1.5)))
+        ..moveTo(2.5, 19)
+        ..lineTo(21.5, 19),
+    ],
+    JenisIkon.ponsel => [
+      Path()
+        ..addRRect(RRect.fromLTRBR(7, 3, 17, 21, const Radius.circular(2.5)))
+        ..moveTo(11, 18)
+        ..lineTo(13, 18),
+    ],
+    JenisIkon.obrolan => [_gelembung()],
+    JenisIkon.obrolanSiap => [
+      _gelembung(),
+      Path()
+        ..moveTo(8.5, 10.8)
+        ..lineTo(10.9, 13.1)
+        ..lineTo(15.5, 8.5),
+    ],
+    JenisIkon.sarankan => [
+      Path()
+        ..moveTo(7, 17)
+        ..lineTo(7, 8)
+        ..lineTo(16, 8)
+        ..moveTo(7, 8)
+        ..lineTo(18, 19),
+    ],
+    JenisIkon.turun => [
+      Path()
+        ..moveTo(7, 10)
+        ..lineTo(12, 15)
+        ..lineTo(17, 10),
+    ],
+    JenisIkon.riwayat => [
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 8)),
+      Path()
+        ..moveTo(12, 7.5)
+        ..lineTo(12, 12)
+        ..lineTo(15, 14),
+    ],
+    JenisIkon.sampah => [
+      Path()
+        ..moveTo(5, 7)
+        ..lineTo(19, 7)
+        ..moveTo(10, 7)
+        ..lineTo(10, 5)
+        ..lineTo(14, 5)
+        ..lineTo(14, 7),
+      Path()
+        ..moveTo(7, 7)
+        ..lineTo(8, 19)
+        ..lineTo(16, 19)
+        ..lineTo(17, 7),
+    ],
+    JenisIkon.gambar => [
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(3.5, 4.5, 17, 15),
+          const Radius.circular(3),
+        ),
+      ),
+      Path()..addOval(Rect.fromCircle(center: const Offset(9, 10), radius: 1.6)),
+      Path()
+        ..moveTo(5, 18)
+        ..lineTo(10, 13)
+        ..lineTo(13, 16)
+        ..lineTo(16, 13.5)
+        ..lineTo(20.5, 17),
+    ],
+    JenisIkon.kamera => [
+      Path()
+        ..moveTo(4, 8)
+        ..lineTo(7.5, 8)
+        ..lineTo(9.5, 5.5)
+        ..lineTo(14.5, 5.5)
+        ..lineTo(16.5, 8)
+        ..lineTo(20, 8)
+        ..lineTo(20, 19)
+        ..lineTo(4, 19)
+        ..close(),
+      Path()..addOval(Rect.fromCircle(center: const Offset(12, 13), radius: 3.5)),
+    ],
+    JenisIkon.kilau => [
+      Path()
+        ..moveTo(12, 4)
+        ..lineTo(13.8, 9.2)
+        ..lineTo(19, 11)
+        ..lineTo(13.8, 12.8)
+        ..lineTo(12, 18)
+        ..lineTo(10.2, 12.8)
+        ..lineTo(5, 11)
+        ..lineTo(10.2, 9.2)
+        ..close(),
+      Path()
+        ..moveTo(19, 16)
+        ..lineTo(19, 20)
+        ..moveTo(17, 18)
+        ..lineTo(21, 18),
+    ],
+    JenisIkon.jam => [
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 8.5)),
+      Path()
+        ..moveTo(12, 7.5)
+        ..lineTo(12, 12)
+        ..lineTo(15, 14),
+    ],
   };
+
+  // M4 5h16v11.5H11.5L7 20.5v-4H4z
+  static Path _gelembung() => Path()
+    ..moveTo(4, 5)
+    ..lineTo(20, 5)
+    ..lineTo(20, 16.5)
+    ..lineTo(11.5, 16.5)
+    ..lineTo(7, 20.5)
+    ..lineTo(7, 16.5)
+    ..lineTo(4, 16.5)
+    ..close();
 
   static Path _kelopak() => Path()
     ..moveTo(2, 12)

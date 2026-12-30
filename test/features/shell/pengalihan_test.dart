@@ -17,7 +17,7 @@ void main() {
   });
 
   group('sudah login -> /', () {
-    test('dari /login', () => expect(tentukanPengalihan(masuk, rutLogin), '/'));
+    test('dari /login', () => expect(tentukanPengalihan(masuk, rutLogin), rutIhsg));
     test('di /', () => expect(tentukanPengalihan(masuk, '/'), isNull));
     test('di /cek tetap',
         () => expect(tentukanPengalihan(masuk, rutCek), isNull));

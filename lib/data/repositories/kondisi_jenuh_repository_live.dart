@@ -10,9 +10,8 @@ import 'kondisi_jenuh_repository.dart';
 /// Implementasi live [KondisiJenuhRepository]: SELECT baca-saja ke
 /// `kondisi_jenuh_harian`.
 ///
-/// USULAN, BELUM DITERAPKAN: nama tabel dan kolom mengikuti
-/// `025_kondisi_jenuh_harian.sql`. Selama SQL itu belum diterapkan, tabelnya
-/// tidak ada dan hasilnya daftar kosong (JB17).
+/// Nama tabel dan kolom mengikuti `025_kondisi_jenuh_harian.sql` (diterapkan
+/// 25 Des 2026). Bila tabelnya tidak ada, hasilnya daftar kosong (JB17).
 class KondisiJenuhRepositoryLive implements KondisiJenuhRepository {
   /// Membuat repositori dari [klien].
   const KondisiJenuhRepositoryLive(this._klien);

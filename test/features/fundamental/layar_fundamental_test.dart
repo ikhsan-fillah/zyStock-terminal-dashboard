@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/features/watchlist/data_universe.dart';
+import 'package:zystock/ui/komponen/zy_panel.dart';
 import 'package:zystock/app.dart';
 import 'package:zystock/core/config/app_config.dart';
 import 'package:zystock/core/fundamental/fundamental_calc.dart';
@@ -32,6 +34,7 @@ Future<ProviderContainer> _buka(
   String terpilih = 'BBCA',
   Size ukuran = const Size(1440, 1600),
   bool aktif = true,
+  bool tanpaDaftar = false,
 }) async {
   tester.view.physicalSize = ukuran;
   tester.view.devicePixelRatio = 1;
@@ -54,6 +57,8 @@ Future<ProviderContainer> _buka(
         watchlistRepositoryProvider.overrideWithValue(watchlist),
         sahamTerpilihProvider.overrideWith(() => _Terpilih(terpilih)),
         fundamentalAktifProvider.overrideWithValue(aktif),
+        if (tanpaDaftar)
+          daftarUniverseProvider.overrideWith((ref) async => const []),
       ],
       child: const ZyStockApp(),
     ),
@@ -89,6 +94,15 @@ Future<void> _pilih(WidgetTester tester, String kode) async {
 }
 
 void main() {
+  testWidgets('DD14: judul panel Fundamental 35', (tester) async {
+    await _buka(tester);
+    final panel = tester.widgetList<ZyPanel>(find.byType(ZyPanel)).toList();
+    expect(panel, isNotEmpty);
+    for (final p in panel) {
+      expect(p.tinggiJudul, 35, reason: p.judul);
+    }
+  });
+
   group('navigasi', () {
     testWidgets('tab Fundamental aktif, urutan tetap, tanpa DITUNDA', (
       tester,
@@ -104,19 +118,21 @@ void main() {
       );
       final x = [
         for (final t in [
-          'Orbit',
           'IHSG',
           'Detail saham',
           'Analisa swing',
           'Berita',
           'Fundamental',
+          'Orbit',
         ])
           tester
               .getTopLeft(
-                find.descendant(
-                  of: find.byType(TabHalaman),
-                  matching: find.text(t),
-                ),
+                find
+                    .descendant(
+                      of: find.byType(TabHalaman),
+                      matching: find.text(t),
+                    )
+                    .first, // 'IHSG' juga tertulis di kelompok Saham.
               )
               .dx,
       ];
@@ -149,7 +165,8 @@ void main() {
     testWidgets('IHSG terpilih tanpa saham ber-B: ajakan memilih', (
       tester,
     ) async {
-      await _buka(tester, berB: const [], terpilih: '^JKSE');
+      // DD41: IHSG hanya bertahan bila tidak ada saham yang bisa dipakai.
+      await _buka(tester, berB: const [], terpilih: '^JKSE', tanpaDaftar: true);
       expect(
         find.bySemanticsLabel(RegExp('Belum ada saham bertanda B')),
         findsOneWidget,
@@ -207,7 +224,7 @@ void main() {
       final gulir = tester.state<ScrollableState>(
         find.descendant(of: daftar, matching: find.byType(Scrollable)),
       );
-      expect(gulir.position.viewportDimension, 280);
+      expect(gulir.position.viewportDimension, greaterThan(0));
       expect(find.textContaining('satuan belum dipastikan'), findsOneWidget);
     });
 

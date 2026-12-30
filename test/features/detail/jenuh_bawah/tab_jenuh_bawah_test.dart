@@ -155,7 +155,7 @@ void main() {
       final bar = barBerakhir('GOTO', KondisiJenuh.pantau);
       final h = hitungJenuhBawah(bar).terakhir!;
       await _pasang(t, bar, kode: 'GOTO');
-      expect(find.text('KONDISI SEKARANG · GOTO'), findsOneWidget);
+      expect(find.text('Kondisi sekarang · GOTO'), findsOneWidget);
       expect(find.text('◇ Pantau'), findsWidgets);
       expect(find.text('hari ke-${h.umurBar} dari 5'), findsOneWidget);
       expect(
@@ -169,10 +169,10 @@ void main() {
         'Support',
         'Tutup',
         'Jarak ke support',
-        'SYARAT',
+        'Syarat',
         'Pantau',
         'Berbalik',
-        'RIWAYAT 60 HARI BURSA',
+        'Riwayat 60 hari bursa',
         'Mulai',
         'Kondisi',
         'Lama',
@@ -223,7 +223,7 @@ void main() {
       // Support dan jarak tidak ada: "-", bukan 0.
       expect(
         find.descendant(
-          of: _panel('KONDISI SEKARANG · BBRI'),
+          of: _panel('Kondisi sekarang · BBRI'),
           matching: find.text('-'),
         ),
         findsNWidgets(2),
@@ -341,7 +341,7 @@ void main() {
 
     testWidgets('kosong: saham dengan 120 bar', (t) async {
       await _pasang(t, barContoh('ADRO').sublist(300));
-      expect(find.text('JENUH BAWAH · ADRO'), findsOneWidget);
+      expect(find.text('Jenuh bawah · ADRO'), findsOneWidget);
       expect(find.text('Jenuh bawah belum dihitung'), findsOneWidget);
       expect(find.text('Butuh 286 hari data, baru ada 120.'), findsOneWidget);
       expect(find.textContaining('KOSONG'), findsOneWidget);
@@ -394,9 +394,9 @@ void main() {
 
   testWidgets('ukuran: 392, sisa, 480, tinggi terkecil 420', (t) async {
     await _pasang(t, barContoh('ADRO'));
-    final kiri = t.getSize(_panel('KONDISI SEKARANG · ADRO'));
-    final tengah = t.getSize(_panel('SYARAT'));
-    final kanan = t.getSize(_panel('RIWAYAT 60 HARI BURSA'));
+    final kiri = t.getSize(_panel('Kondisi sekarang · ADRO'));
+    final tengah = t.getSize(_panel('Syarat'));
+    final kanan = t.getSize(_panel('Riwayat 60 hari bursa'));
     expect(kiri.width, 392);
     expect(kanan.width, 480);
     expect(tengah.width, 1268 - 392 - 480 - 12);
@@ -420,7 +420,7 @@ void main() {
     testWidgets('tab kelima; label memuat simbol dan berkata', (t) async {
       final pegangan = t.ensureSemantics();
       await _bukaDetail(t, barBerakhir('GOTO', KondisiJenuh.pantau));
-      expect(TabDetail.values.last, TabDetail.jenuhBawah);
+      expect(TabDetail.values.last, TabDetail.buySell);
       expect(_tab('◇ Jenuh bawah'), findsOneWidget);
       final data = t.getSemantics(_tab('◇ Jenuh bawah')).getSemanticsData();
       expect(data.role, SemanticsRole.tab);
@@ -446,7 +446,8 @@ void main() {
       expect(find.byType(TabJenuhBawah), findsOneWidget);
       expect(
         t.widget<Text>(find.byKey(const ValueKey('petunjuk-tab-detail'))).data,
-        'StochRSI dan MACD jenuh bawah di dekat support',
+        // DD68 (desain desktop) menambah kalimat "bukan sinyal beli".
+        'StochRSI dan MACD jenuh bawah di dekat support, bukan sinyal beli',
       );
       expect(t.takeException(), isNull);
     });
@@ -483,7 +484,7 @@ void main() {
       pegangan.dispose();
     });
 
-    testWidgets('lima tab: panah kiri dan kanan berputar', (t) async {
+    testWidgets('enam tab: panah kiri dan kanan berputar', (t) async {
       await _bukaDetail(t, barContoh('ADRO'));
       await t.tap(_tab('Teknikal saham'));
       await t.pumpAndSettle();
@@ -495,7 +496,11 @@ void main() {
       await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(t), TabDetail.jenuhBawah);
       await tekan(LogicalKeyboardKey.arrowRight);
+      expect(_tabAktif(t), TabDetail.buySell); // LB10
+      await tekan(LogicalKeyboardKey.arrowRight);
       expect(_tabAktif(t), TabDetail.broker);
+      await tekan(LogicalKeyboardKey.arrowLeft);
+      expect(_tabAktif(t), TabDetail.buySell); // LB10
       await tekan(LogicalKeyboardKey.arrowLeft);
       expect(_tabAktif(t), TabDetail.jenuhBawah);
       await tekan(LogicalKeyboardKey.arrowLeft);

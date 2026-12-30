@@ -19,13 +19,15 @@ const List<String> _judulKolom = [
   'SL',
   'Lewat',
   'Win',
-  'R rata²',
+  'R rata-rata',
 ];
 
-const List<double> _lebarKolom = [36, 44, 36, 36, 44, 56, 84];
+const List<double> _lebarKolom = [40, 46, 40, 36, 46, 66, 76];
 
-/// Tinggi panel: header, judul kolom, dan lima baris.
-const double tinggiPanelKelompok = ZyPanel.tinggiHeader + 22 + 5 * 26 + 10;
+const double _selaKolom = 6;
+
+/// Tinggi panel Per arah dan Per keyakinan (DD83).
+const double tinggiPanelKelompok = 204;
 
 /// Isi sel satu baris kelompok. [adaData] false (jurnal kosong): semua "-".
 /// Kelompok tanpa analisa: cacah "0" (nol sungguhan), rasio "-". Kelompok
@@ -59,6 +61,7 @@ class PanelPerArah extends StatelessWidget {
     return _PanelKelompok(
       judul: 'Per arah',
       kolomPertama: 'Arah',
+      tinggiBaris: 41,
       data: data,
       baris: [
         for (final e in per.entries)
@@ -82,6 +85,7 @@ class PanelPerKeyakinan extends StatelessWidget {
     return _PanelKelompok(
       judul: 'Per keyakinan Claude',
       kolomPertama: 'Keyakinan',
+      tinggiBaris: 28,
       data: data,
       baris: [
         for (final e in per.entries) ('${e.key}/5', ZyColors.text, e.value),
@@ -96,8 +100,10 @@ class _PanelKelompok extends StatelessWidget {
     required this.kolomPertama,
     required this.data,
     required this.baris,
+    required this.tinggiBaris,
   });
 
+  final double tinggiBaris;
   final String judul;
   final String kolomPertama;
   final DataJurnal data;
@@ -105,26 +111,28 @@ class _PanelKelompok extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gayaJudul = ZyText.catatan.copyWith(fontSize: 10, letterSpacing: 0.5);
+    final gayaJudul = ZyText.catatan.copyWith(fontSize: 11);
     return ZyPanel(
+      tinggiJudul: ZyPanel.tinggiJudulLaman,
       judul: judul,
       aksi: TagPanelJurnal(status: data.status, contoh: data.contoh),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 22,
+            height: 25,
             child: Row(
               children: [
-                Expanded(
-                  child: Text(kolomPertama.toUpperCase(), style: gayaJudul),
-                ),
+                Expanded(child: Text(kolomPertama, style: gayaJudul)),
                 for (var i = 0; i < _judulKolom.length; i++)
-                  SizedBox(
+                  Container(
                     width: _lebarKolom[i],
+                    margin: const EdgeInsets.only(left: _selaKolom),
                     child: Text(
-                      _judulKolom[i].toUpperCase(),
+                      _judulKolom[i],
+                      maxLines: 1,
+                      softWrap: false,
                       style: gayaJudul,
                       textAlign: TextAlign.right,
                     ),
@@ -138,6 +146,7 @@ class _PanelKelompok extends StatelessWidget {
               warnaLabel: warna,
               sel: selKelompok(r, adaData: data.baris.isNotEmpty),
               redup: r.total == 0,
+              tinggi: tinggiBaris,
             ),
         ],
       ),
@@ -151,7 +160,10 @@ class _Baris extends StatelessWidget {
     required this.warnaLabel,
     required this.sel,
     required this.redup,
+    required this.tinggi,
   });
+
+  final double tinggi;
 
   final String label;
   final Color warnaLabel;
@@ -172,7 +184,7 @@ class _Baris extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       child: Container(
-        height: 26,
+        height: tinggi,
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: ZyColors.rowLine)),
         ),
@@ -191,8 +203,9 @@ class _Baris extends StatelessWidget {
               ),
             ),
             for (var i = 0; i < sel.length; i++)
-              SizedBox(
+              Container(
                 width: _lebarKolom[i],
+                margin: const EdgeInsets.only(left: _selaKolom),
                 child: Text(
                   sel[i],
                   maxLines: 1,

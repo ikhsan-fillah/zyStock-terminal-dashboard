@@ -120,7 +120,7 @@ void main() {
       tester,
     ) async {
       await _pasang(tester);
-      expect(find.text('BROKER FLOW · NET KUMULATIF'), findsOneWidget);
+      expect(find.text('Broker flow · net kumulatif'), findsOneWidget);
       expect(find.text('15 hari · 28 Okt – 17 Nov'), findsOneWidget);
       expect(find.textContaining('SEGAR'), findsWidgets);
       final chip = _chip(tester);
@@ -136,6 +136,17 @@ void main() {
       expect(s.kanan!.selang, s.kiri.selang);
       expect(s.kiri.tanda, contains(0));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('DD15: chip broker bersudut 3', (tester) async {
+      await _pasang(tester);
+      final chip = tester.widget<Container>(
+        find.byKey(ValueKey('chip-${_chip(tester).first}')),
+      );
+      expect(
+        (chip.decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(3),
+      );
     });
 
     testWidgets('× menghapus garis; semua dihapus: ajakan memilih', (

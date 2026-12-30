@@ -1,0 +1,186 @@
+# Ukuran 02-bar-saham-lima-status (artboard _Bar5, 1440×310)
+
+Dibaca otomatis dari kanvas versi 1798532717-c607. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 1440×310 · latar bg0
+  - x0 y0 1440×56 · latar panel · garis bawah 1 line
+    - TOMBOL x0 y0 98.8×55 · latar rowSel · garis kanan 1 line · dalam 0px 12px 0px 14px
+      - x14 y13 52.8×29 "UNVR" · mono 22/600 text
+      - GAMBAR x75.8 y24.5 10×6: 1× path isi=- garis=dim 1.5px
+    - x98.8 y0 236×55 · garis kanan 1 line · dalam 0px 14px
+      - x112.8 y4.5 66×29 "1.430" · mono 22/500 text
+      - x190.8 y11 62.4×17 "▲ +3,25%" · mono 13/400 up
+      - x112.8 y32.5 134.1×15 "13.38 WIB, telat 12 menit" · sans 11.5/400 dim
+    - TOMBOL x334.8 y0 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x346.8 y8.5 30.8×15 "Sinyal" · sans 11.5/400 dim
+      - x346.8 y26.5 97.9×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x352.8 y28.5 85.9×15 "→ NETRAL −1/6" · sans 11.5/600 textBright
+    - TOMBOL x501 y0 207.7×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x513 y8.5 51.3×15 "Big player" · sans 11.5/400 dim
+      - x513 y26.5 4.6×19 · sudut 2px
+        - x513 y28.5 4.6×15 "-" · sans 11.5/600 dim
+      - x523.6 y28.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x708.7 y0 207.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x720.7 y8.5 23.7×15 "Ritel" · sans 11.5/400 dim
+      - x720.7 y26.5 4.6×19 · sudut 2px
+        - x720.7 y28.5 4.6×15 "-" · sans 11.5/600 dim
+      - x731.4 y28.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x916.5 y0 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x928.5 y8.5 68.7×15 "Jenuh bawah" · sans 11.5/400 dim
+      - x928.5 y26.5 4.6×19 · sudut 2px
+        - x928.5 y28.5 4.6×15 "-" · sans 11.5/600 dim
+      - x939.1 y28.5 115.2×15 "tidak dalam kondisi ini" · sans 11.5/400 dim
+    - TOMBOL x1082.7 y0 199.4×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1094.7 y8.5 49.5×15 "Perhatian" · sans 11.5/400 dim
+      - x1094.7 y26.5 81.1×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1100.7 y28.5 69.1×15 "Stoch RSI <5" · sans 11.5/600 warn
+    - TOMBOL x1282.1 y0 157.9×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1294.1 y8.5 70.3×15 "Analisa swing" · sans 11.5/400 dim
+      - x1294.1 y26.5 4.6×19 · sudut 2px
+        - x1294.1 y28.5 4.6×15 "-" · sans 11.5/600 dim
+      - x1304.7 y28.5 81.5×15 "belum dianalisa" · sans 11.5/400 dim
+  - x0 y62 1440×56 · latar panel · garis bawah 1 line
+    - TOMBOL x0 y62 98.8×55 · garis kanan 1 line · dalam 0px 12px 0px 14px
+      - x14 y75 52.8×29 "UNVR" · mono 22/600 text
+      - GAMBAR x75.8 y86.5 10×6: 1× path isi=- garis=dim 1.5px
+    - x98.8 y62 236×55 · garis kanan 1 line · dalam 0px 14px
+      - x112.8 y66.5 66×29 "1.410" · mono 22/500 text
+      - x190.8 y73 62.4×17 "▲ +1,81%" · mono 13/400 up
+      - x112.8 y94.5 170.8×15 "◐ 11.58 WIB, belum terambil lagi" · sans 11.5/400 warn
+    - TOMBOL x334.8 y62 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x346.8 y70.5 30.8×15 "Sinyal" · sans 11.5/400 dim
+      - x346.8 y88.5 97.9×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x352.8 y90.5 85.9×15 "→ NETRAL −1/6" · sans 11.5/600 textBright
+    - TOMBOL x501 y62 207.7×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x513 y70.5 51.3×15 "Big player" · sans 11.5/400 dim
+      - x513 y88.5 4.6×19 · sudut 2px
+        - x513 y90.5 4.6×15 "-" · sans 11.5/600 dim
+      - x523.6 y90.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x708.7 y62 207.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x720.7 y70.5 23.7×15 "Ritel" · sans 11.5/400 dim
+      - x720.7 y88.5 4.6×19 · sudut 2px
+        - x720.7 y90.5 4.6×15 "-" · sans 11.5/600 dim
+      - x731.4 y90.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x916.5 y62 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x928.5 y70.5 68.7×15 "Jenuh bawah" · sans 11.5/400 dim
+      - x928.5 y88.5 4.6×19 · sudut 2px
+        - x928.5 y90.5 4.6×15 "-" · sans 11.5/600 dim
+      - x939.1 y90.5 115.2×15 "tidak dalam kondisi ini" · sans 11.5/400 dim
+    - TOMBOL x1082.7 y62 199.4×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1094.7 y70.5 49.5×15 "Perhatian" · sans 11.5/400 dim
+      - x1094.7 y88.5 81.1×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1100.7 y90.5 69.1×15 "Stoch RSI <5" · sans 11.5/600 warn
+    - TOMBOL x1282.1 y62 157.9×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1294.1 y70.5 70.3×15 "Analisa swing" · sans 11.5/400 dim
+      - x1294.1 y88.5 4.6×19 · sudut 2px
+        - x1294.1 y90.5 4.6×15 "-" · sans 11.5/600 dim
+      - x1304.7 y90.5 81.5×15 "belum dianalisa" · sans 11.5/400 dim
+  - x0 y124 1440×56 · latar panel · garis bawah 1 line
+    - TOMBOL x0 y124 98.8×55 · garis kanan 1 line · dalam 0px 12px 0px 14px
+      - x14 y137 52.8×29 "UNVR" · mono 22/600 text
+      - GAMBAR x75.8 y148.5 10×6: 1× path isi=- garis=dim 1.5px
+    - x98.8 y124 236×55 · garis kanan 1 line · dalam 0px 14px
+      - x112.8 y128.5 66×29 "1.410" · mono 22/500 text
+      - x190.8 y135 62.4×17 "▲ +1,81%" · mono 13/400 up
+      - x112.8 y156.5 175.2×15 "◔ 11.12 WIB, telat 2 jam 38 menit" · sans 11.5/400 tagNegFg
+    - TOMBOL x334.8 y124 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x346.8 y132.5 30.8×15 "Sinyal" · sans 11.5/400 dim
+      - x346.8 y150.5 97.9×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x352.8 y152.5 85.9×15 "→ NETRAL −1/6" · sans 11.5/600 textBright
+    - TOMBOL x501 y124 207.7×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x513 y132.5 51.3×15 "Big player" · sans 11.5/400 dim
+      - x513 y150.5 4.6×19 · sudut 2px
+        - x513 y152.5 4.6×15 "-" · sans 11.5/600 dim
+      - x523.6 y152.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x708.7 y124 207.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x720.7 y132.5 23.7×15 "Ritel" · sans 11.5/400 dim
+      - x720.7 y150.5 4.6×19 · sudut 2px
+        - x720.7 y152.5 4.6×15 "-" · sans 11.5/600 dim
+      - x731.4 y152.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x916.5 y124 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x928.5 y132.5 68.7×15 "Jenuh bawah" · sans 11.5/400 dim
+      - x928.5 y150.5 4.6×19 · sudut 2px
+        - x928.5 y152.5 4.6×15 "-" · sans 11.5/600 dim
+      - x939.1 y152.5 115.2×15 "tidak dalam kondisi ini" · sans 11.5/400 dim
+    - TOMBOL x1082.7 y124 199.4×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1094.7 y132.5 49.5×15 "Perhatian" · sans 11.5/400 dim
+      - x1094.7 y150.5 81.1×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1100.7 y152.5 69.1×15 "Stoch RSI <5" · sans 11.5/600 warn
+    - TOMBOL x1282.1 y124 157.9×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1294.1 y132.5 70.3×15 "Analisa swing" · sans 11.5/400 dim
+      - x1294.1 y150.5 4.6×19 · sudut 2px
+        - x1294.1 y152.5 4.6×15 "-" · sans 11.5/600 dim
+      - x1304.7 y152.5 81.5×15 "belum dianalisa" · sans 11.5/400 dim
+  - x0 y186 1440×56 · latar panel · garis bawah 1 line
+    - TOMBOL x0 y186 98.8×55 · garis kanan 1 line · dalam 0px 12px 0px 14px
+      - x14 y199 52.8×29 "UNVR" · mono 22/600 text
+      - GAMBAR x75.8 y210.5 10×6: 1× path isi=- garis=dim 1.5px
+    - x98.8 y186 236×55 · garis kanan 1 line · dalam 0px 14px
+      - x112.8 y190.5 66×29 "1.385" · mono 22/500 text
+      - x190.8 y197 62.4×17 "▲ +0,36%" · mono 13/400 up
+      - x112.8 y218.5 94.9×15 "Penutupan 28 Des" · sans 11.5/400 dim
+    - TOMBOL x334.8 y186 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x346.8 y194.5 30.8×15 "Sinyal" · sans 11.5/400 dim
+      - x346.8 y212.5 97.9×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x352.8 y214.5 85.9×15 "→ NETRAL −1/6" · sans 11.5/600 textBright
+    - TOMBOL x501 y186 207.7×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x513 y194.5 51.3×15 "Big player" · sans 11.5/400 dim
+      - x513 y212.5 4.6×19 · sudut 2px
+        - x513 y214.5 4.6×15 "-" · sans 11.5/600 dim
+      - x523.6 y214.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x708.7 y186 207.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x720.7 y194.5 23.7×15 "Ritel" · sans 11.5/400 dim
+      - x720.7 y212.5 4.6×19 · sudut 2px
+        - x720.7 y214.5 4.6×15 "-" · sans 11.5/600 dim
+      - x731.4 y214.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x916.5 y186 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x928.5 y194.5 68.7×15 "Jenuh bawah" · sans 11.5/400 dim
+      - x928.5 y212.5 4.6×19 · sudut 2px
+        - x928.5 y214.5 4.6×15 "-" · sans 11.5/600 dim
+      - x939.1 y214.5 115.2×15 "tidak dalam kondisi ini" · sans 11.5/400 dim
+    - TOMBOL x1082.7 y186 199.4×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1094.7 y194.5 49.5×15 "Perhatian" · sans 11.5/400 dim
+      - x1094.7 y212.5 81.1×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1100.7 y214.5 69.1×15 "Stoch RSI <5" · sans 11.5/600 warn
+    - TOMBOL x1282.1 y186 157.9×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1294.1 y194.5 70.3×15 "Analisa swing" · sans 11.5/400 dim
+      - x1294.1 y212.5 4.6×19 · sudut 2px
+        - x1294.1 y214.5 4.6×15 "-" · sans 11.5/600 dim
+      - x1304.7 y214.5 81.5×15 "belum dianalisa" · sans 11.5/400 dim
+  - x0 y248 1440×56 · latar panel · garis bawah 1 line
+    - TOMBOL x0 y248 98.8×55 · garis kanan 1 line · dalam 0px 12px 0px 14px
+      - x14 y261 52.8×29 "UNVR" · mono 22/600 text
+      - GAMBAR x75.8 y272.5 10×6: 1× path isi=- garis=dim 1.5px
+    - x98.8 y248 236×55 · garis kanan 1 line · dalam 0px 14px
+      - x112.8 y252.5 66×29 "1.385" · mono 22/500 text
+      - x190.8 y259 62.4×17 "▲ +0,36%" · mono 13/400 up
+      - x112.8 y280.5 94.9×15 "Penutupan 28 Des" · sans 11.5/400 dim
+    - TOMBOL x334.8 y248 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x346.8 y256.5 30.8×15 "Sinyal" · sans 11.5/400 dim
+      - x346.8 y274.5 97.9×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x352.8 y276.5 85.9×15 "→ NETRAL −1/6" · sans 11.5/600 textBright
+    - TOMBOL x501 y248 207.7×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x513 y256.5 51.3×15 "Big player" · sans 11.5/400 dim
+      - x513 y274.5 4.6×19 · sudut 2px
+        - x513 y276.5 4.6×15 "-" · sans 11.5/600 dim
+      - x523.6 y276.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x708.7 y248 207.8×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x720.7 y256.5 23.7×15 "Ritel" · sans 11.5/400 dim
+      - x720.7 y274.5 4.6×19 · sudut 2px
+        - x720.7 y276.5 4.6×15 "-" · sans 11.5/600 dim
+      - x731.4 y276.5 79.3×15 "bukan saham B" · sans 11.5/400 dim
+    - TOMBOL x916.5 y248 166.2×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x928.5 y256.5 68.7×15 "Jenuh bawah" · sans 11.5/400 dim
+      - x928.5 y274.5 4.6×19 · sudut 2px
+        - x928.5 y276.5 4.6×15 "-" · sans 11.5/600 dim
+      - x939.1 y276.5 115.2×15 "tidak dalam kondisi ini" · sans 11.5/400 dim
+    - TOMBOL x1082.7 y248 199.4×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1094.7 y256.5 49.5×15 "Perhatian" · sans 11.5/400 dim
+      - x1094.7 y274.5 81.1×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x1100.7 y276.5 69.1×15 "Stoch RSI <5" · sans 11.5/600 warn
+    - TOMBOL x1282.1 y248 157.9×55 · garis kanan 1 rowLine · dalam 0px 12px
+      - x1294.1 y256.5 70.3×15 "Analisa swing" · sans 11.5/400 dim
+      - x1294.1 y274.5 4.6×19 · sudut 2px
+        - x1294.1 y276.5 4.6×15 "-" · sans 11.5/600 dim
+      - x1304.7 y276.5 81.5×15 "belum dianalisa" · sans 11.5/400 dim

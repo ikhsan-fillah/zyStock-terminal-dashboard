@@ -105,8 +105,156 @@ abstract final class ZyText {
     height: 1.3,
   );
 
-  /// Judul panel (11, tebal 600, jarak huruf 0,07em). Teksnya dikapitalkan
-  /// oleh pemanggil (lihat ZyPanel).
+  // Desain desktop 28 Des (DD11, DD12). USULAN: nama gaya.
+
+  /// Judul panel desktop (12,5, tebal 600), ditulis seperti kalimat.
+  static const TextStyle judulPanel = TextStyle(
+    fontFamily: sans,
+    fontFamilyFallback: cadangan,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    height: 1.3,
+  );
+
+  /// Judul "Pemindai saham" saja (14, tebal 600).
+  static const TextStyle judulPanelBesar = TextStyle(
+    fontFamily: sans,
+    fontFamilyFallback: cadangan,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    height: 1.3,
+  );
+
+  /// Keterangan di samping judul dan label kecil (11,5).
+  static const TextStyle keterangan = TextStyle(
+    fontFamily: sans,
+    fontFamilyFallback: cadangan,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.dim,
+    height: 1.3,
+  );
+
+  /// Tab utama yang tidak dipilih (12,5).
+  static const TextStyle tab = TextStyle(
+    fontFamily: sans,
+    fontFamilyFallback: cadangan,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.tabPasif,
+    height: 1.3,
+  );
+
+  /// Tab utama yang dipilih (12,5, tebal 600).
+  static const TextStyle tabTerpilih = TextStyle(
+    fontFamily: sans,
+    fontFamilyFallback: cadangan,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.tabAktif,
+    height: 1.3,
+  );
+
+  /// Tag di bar saham (11,5, tebal 600). Warnanya menurut tag.
+  static const TextStyle labelStatus = TextStyle(
+    fontFamily: sans,
+    fontFamilyFallback: cadangan,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+  );
+
+  /// Kode saham di bar saham (22, mono tebal).
+  static const TextStyle kodeBar = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Harga di bar saham (22, mono).
+  static const TextStyle hargaBar = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 22,
+    fontWeight: FontWeight.w500,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Ubah harian di bar saham (13, mono).
+  static const TextStyle ubahBar = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Angka, kode, dan kolom cari di pemilih saham (12,5, mono).
+  static const TextStyle isiPemilih = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Nama app di bar perintah (15, mono tebal).
+  static const TextStyle namaApp = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.accent,
+    height: 1.3,
+  );
+
+  /// Angka dan tanggal pendamping (11, mono redup).
+  static const TextStyle angkaKecil = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    color: ZyColors.dim,
+    fontFeatures: _tabular,
+    height: 1.3,
+  );
+
+  /// Kode di ubin Peta panas (11, mono tebal; kanvas 05). Warna diberi ubin.
+  static const TextStyle ubinKode = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.25,
+  );
+
+  /// Persen di ubin Peta panas (10,5, mono tebal; kanvas 05).
+  static const TextStyle ubin = TextStyle(
+    fontFamily: mono,
+    fontFamilyFallback: cadangan,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    color: ZyColors.text,
+    fontFeatures: _tabular,
+    height: 1.25,
+  );
+
+  /// Label seksi di dalam panel (11, tebal 600, jarak huruf 0,07em). Judul
+  /// panel memakai [judulPanel].
   static const TextStyle panelJudul = TextStyle(
     fontFamily: sans,
     fontFamilyFallback: cadangan,
@@ -117,11 +265,11 @@ abstract final class ZyText {
     height: 1.2,
   );
 
-  /// Catatan dan sumber (10,5, sans).
+  /// Catatan dan sumber (11, sans).
   static const TextStyle catatan = TextStyle(
     fontFamily: sans,
     fontFamilyFallback: cadangan,
-    fontSize: 10.5,
+    fontSize: 11, // DD17
     fontWeight: FontWeight.w400,
     color: ZyColors.mute,
     height: 1.3,

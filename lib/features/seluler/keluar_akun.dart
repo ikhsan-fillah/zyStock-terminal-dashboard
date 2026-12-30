@@ -13,6 +13,7 @@ import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import 'pesan_seluler.dart';
 
 /// Menanyakan konfirmasi lalu keluar.
 Future<void> keluarAkun(BuildContext context) async {
@@ -23,7 +24,7 @@ Future<void> keluarAkun(BuildContext context) async {
   if (yakin != true || !context.mounted) return;
   // Diambil sebelum menunggu: layar ini hilang begitu sesi berakhir.
   final wadah = ProviderScope.containerOf(context, listen: false);
-  final pesan = ScaffoldMessenger.of(context);
+  final pesan = PesanSeluler.dari(context);
   var cacheBersih = true;
   // Penanda dinaikkan SEBELUM cache dihapus (lihat `PenandaKeluar`).
   wadah.read(berkasSelulerProvider)?.penanda.naikkan();
@@ -54,13 +55,9 @@ Future<void> keluarAkun(BuildContext context) async {
   // Data di memori dibuang kerangka saat ia hilang (`akhiriSesiData`).
   await wadah.read(authProvider.notifier).keluar();
   if (!cacheBersih) {
-    pesan.showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Sudah keluar, tetapi data tersimpan gagal dihapus. Hapus data app '
-          'di pengaturan HP.',
-        ),
-      ),
+    pesan.tampilkan(
+      'Sudah keluar, tetapi data tersimpan gagal dihapus. Hapus data app '
+      'di pengaturan HP.',
     );
   }
 }

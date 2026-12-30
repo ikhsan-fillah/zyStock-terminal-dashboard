@@ -54,6 +54,6 @@ Semua aturan arah, ambang, dan pembagian syarat berstatus **USULAN** (aturan m) 
 1. Model menyimpan kunci enum; teks (`nama`, label, kalimat) ada di `teks/`.
 2. Batas body sangat kecil 5% (bukan 10%) dan puncak-dasar dari kombinasi pivot; keduanya disetujui Ikhsan.
 3. Persilangan Stoch RSI, MACD, dan MA menjadi baris ukuran (bukan kondisi keempat), supaya maksimal tiga kondisi terjaga.
-4. Histogram MACD tidak digambar: `PainterGrafikV2` menggambar batang panel bawah dari nol ke atas saja, dan painter tidak boleh diubah. Nilai histogram ada di baris kartu.
+4. Histogram MACD (WI3, 30 Des 2026) digambar di kartu desktop dari garis nol ke atas dan ke bawah: adaptor membawanya di `GrafikKartu.histogram` dan `histogramSebelum`, lalu `GrafikKartuWidget` meneruskannya bersama parameter `gaya`. HP mengabaikan kedua field itu (WI9).
 5. Kartu S/R memakai level swing app, bukan pivot klasik 7l; label tab "Teknikal saham" (D4), bukan "Teknikal" seperti di bilah 7l.
 6. Sub tab ini mengikuti panjang isinya di dalam halaman Detail yang menggulir (tanpa batas bawah); tab Broker, Analisa, dan Fundamental mengikuti isinya, minimal 420 px.

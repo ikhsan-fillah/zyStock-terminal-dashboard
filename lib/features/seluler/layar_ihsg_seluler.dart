@@ -27,6 +27,7 @@ import 'panel_ihsg.dart';
 import 'panel_pasar_ihsg.dart';
 import 'panel_peta_panas_ihsg.dart';
 import 'panel_saring_ihsg.dart';
+import 'panel_rekap_ihsg.dart';
 import 'panel_teknikal_ihsg.dart';
 import 'panel_watchlist_ihsg.dart';
 
@@ -105,6 +106,10 @@ List<Widget> susunKartuTabIhsg(SusunanIhsg susunan, {required Widget hero}) {
         hasil.add(const BagianSaring());
       case KartuTabIhsg.teknikal:
         hasil.add(const BagianTeknikalIhsg());
+      case KartuTabIhsg.rekapIhsg:
+        hasil.add(const BagianRekapIhsg());
+      case KartuTabIhsg.kalenderBursa:
+        hasil.add(const BagianKalenderBursa());
       case KartuTabIhsg.statusData:
         hasil.add(const BagianStatusData());
       case KartuTabIhsg.swing:

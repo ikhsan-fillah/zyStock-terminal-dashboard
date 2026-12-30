@@ -32,9 +32,14 @@ Hanya 44 saham universe, saham watchlist aktif, dan 11 simbol makro yang diperba
 
 ## 2. `watchlist`
 
-Policy: pemilik saja (`user_id = auth.uid()`). Kolom: `id, user_id, ticker, is_active, note, created_at`.
+Policy: pemilik saja (`user_id = auth.uid()`). Kolom: `id, user_id, ticker, is_active, note, created_at, broker_collect, pilihan`.
+
+- `broker_collect` (boolean, sejak 22 Nov 2026): data broker saham ini dikumpulkan; paling banyak 10 per pengguna.
+- `pilihan` (boolean, bawaan `false`): saham pilihan pengguna (Watchlist). Tidak memengaruhi cron mana pun.
+  SQL: `zyStock-machine-learning/sql/028_watchlist_pilihan.sql`, diterapkan Ikhsan 27 Des 2026 (menurut catatan paket; tidak diperiksa ulang dari app). SQL yang sama menambah pemicu `watchlist_batas_broker` (kode `23514`).
+- Tiga daftar di app: Semua saham = `is_active`; Watchlist = `is_active` dan `pilihan`; Broker = `is_active` dan `broker_collect`.
 Saham aktif di sini otomatis di-ingest harian dan diberi prediksi **kalau riwayat harganya cukup** (lihat batasan di bawah).
-Watchlist saat ini: BBCA, CUAN, DOOH, MMIX.
+Jumlah per 27 Des 2026: Semua saham 154, Watchlist 39, Broker 7.
 
 Batasan penting: saham baru hanya di-ingest 1 bulan per hari. Sebelum prediksi muncul, riwayat harus diisi (kira-kira 2 tahun lebih
 aman) lewat mode `ingest` pada `market-ml` (`range: "5y"`). Aplikasi harus menangani keadaan "belum ada prediksi" untuk saham baru.
@@ -221,8 +226,33 @@ Kolom `jumlah_bar` dan `dihitung_pada` tidak dibaca. RLS: `authenticated` hanya 
 
 Aturan pakai (JB17): baris dipakai hanya bila `terhitung` dan `tanggal` sama dengan tanggal saham itu di `v_orbit_harian`; selain itu "belum dihitung" ("-"), bukan "tidak ada kondisi". Tabel belum ada = daftar kosong. Galat baca tidak menggagalkan Pemindai.
 
+## 16. Harga siang dan peringkat kekuatan (baca-saja, desktop)
+
+SQL 029, 031, 032 (dan 033) SUDAH DITERAPKAN. Nama kolom dari `docs/2026-12-29/buy-sell/sql/`.
+
+| Tabel | Kolom yang dibaca |
+|---|---|
+| `harga_siang` | `kode, tanggal, waktu_harga, buka, tinggi, rendah, harga, volume, tutup_kemarin, persen, janggal, diambil` |
+| `harga_siang_potret` | `kode, waktu_harga, tinggi, rendah, harga, volume` |
+| `harga_siang_putaran` | `id, dikirim, diolah, diminta, berhasil, hari_ini, gagal, belum, lingkup` |
+| `kekuatan_harian` | `tanggal, peringkat` (disaring `kode`) |
+
+Harga siang adalah harga Yahoo yang terlambat, bukan harga resmi penutupan. Volume dalam LEMBAR. Tabel yang belum ada = harga siang dimatikan; galat baca mempertahankan data terakhir.
+
 ## Hal yang belum diputuskan
 
 - Apakah app membaca langsung tabel (disarankan, RLS sudah ada) atau lewat view per layar. View `v_price_freshness` adalah contoh pertama.
 - Nasib 59 saham lama di `price_history` dan cara backfill saham baru.
 - Apakah `ml-rev10` ditampilkan sama sekali.
+
+## 17. Tab BUY SELL: calon dan Catatan maju (SQL 030 dan 034, diterapkan)
+
+Baca-saja. Diisi server pukul 21.42 WIB (030) dan 21.46 WIB (034) hari kerja. Kolom lengkap: `docs/2026-12-29/catatan-maju/sql/`; yang dibaca app ada di `lib/data/models/catatan_maju.dart`.
+
+| Tabel atau view | Isi |
+|---|---|
+| `calon_harian` | titik berumur 1 sampai 9 hari bursa, semua saham aktif |
+| `titik_siang` | titik yang bisa menjadi BUY atau SELL baru besok; dipakai hanya bila `tanggal` = `ref_date` |
+| `catatan_maju` | catatan sinyal yang diikuti 15 hari bursa |
+| `catatan_maju_malam` | ringkasan tiap malam (status panel) |
+| `v_catatan_maju_ringkas`, `v_catatan_maju_ketepatan` | ringkasan; persen null sebelum 30 catatan |
