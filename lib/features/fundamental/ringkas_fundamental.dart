@@ -195,7 +195,7 @@ class _Kpi extends StatelessWidget {
         Text(
           tanpa || harga == null
               ? 'Rasio harga: $teksKosong'
-              : 'dihitung dari penutupan ${formatTanggal(harga!.tanggal)}',
+              : teksAcuanHarga(harga!),
           style: ZyText.catatan,
         ),
       ],

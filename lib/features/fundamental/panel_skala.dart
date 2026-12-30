@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/buy_sell/teks_siang.dart' show jamWib;
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/fundamental/fundamental_calc.dart';
@@ -7,6 +8,7 @@ import '../../core/fundamental/fundamental_format.dart';
 import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/fundamental/fundamental_tampilan.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../data/models/fundamental_models.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
@@ -43,6 +45,14 @@ class PanelSkala extends StatelessWidget {
         final r = rentangSkala;
         final s = snapshot;
         final yahoo = s?.perkiraan ?? false;
+        // FS3. Di bawah skala yang ikut harga.
+        final h = harga;
+        String? ket(double? Function(double) hitung) {
+          if (h?.waktuSiang == null) return null;
+          final tutup = hitung(h!.penutupan!);
+          return 'sementara, harga ${jamWib(h.waktuSiang!)}. Penutupan '
+              '${tanggalSingkat(h.tanggal)} ${teksRasio(tutup)}';
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -59,6 +69,7 @@ class PanelSkala extends StatelessWidget {
               r.per,
               teksRasio,
               perkiraan: yahoo,
+              ket: ket((c) => hitungPer(c, s?.epsTtm)),
             ),
             _Skala(
               'PBV',
@@ -67,6 +78,7 @@ class PanelSkala extends StatelessWidget {
               r.pbv,
               teksRasio,
               perkiraan: yahoo,
+              ket: ket((c) => hitungPbv(c, s?.nilaiBukuPerSaham)),
             ),
             _Skala(
               'ROE (TTM)',
@@ -75,6 +87,7 @@ class PanelSkala extends StatelessWidget {
               r.roe,
               (v) => v == null ? teksKosong : '${formatInt(v * 100)}%',
               perkiraan: yahoo,
+              ket: 'dari laporan, tidak ikut harga',
             ),
             _Skala(
               'DER',
@@ -92,7 +105,11 @@ class PanelSkala extends StatelessWidget {
             const Divider(height: 12, color: ZyColors.rowLine),
             _Baris(
               'Dividend yield',
-              teksPersenPecahan(hitungYield(harga?.close, s?.dividenTtm)),
+              teksPersenPecahan(hitungYield(harga?.close, s?.dividenTtm)) +
+                  (h?.waktuSiang != null &&
+                          hitungYield(h!.close, s?.dividenTtm) != null
+                      ? ', sementara'
+                      : ''),
             ),
             _Baris('Ex-date dividen terakhir', formatTanggal(s?.dividenExDate)),
             const SizedBox(height: 8),
@@ -138,8 +155,10 @@ class _Skala extends StatelessWidget {
     this.rentang,
     this.teksUjung, {
     this.perkiraan = false,
+    this.ket,
   });
 
+  final String? ket;
   final bool perkiraan;
   final String label;
   final double? nilai;
@@ -159,7 +178,9 @@ class _Skala extends StatelessWidget {
     final tandai = perkiraan && nilai != null;
     return Semantics(
       container: true,
-      label: '$label: $teks$luar${tandai ? ' perkiraan' : ''}',
+      label:
+          '$label: $teks$luar${tandai ? ' perkiraan' : ''}'
+          '${ket == null ? '' : '. $ket'}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -211,6 +232,7 @@ class _Skala extends StatelessWidget {
                 Text(teksUjung(rentang.maks), style: ZyText.catatan),
               ],
             ),
+            if (ket != null) Text(ket!, style: ZyText.catatan),
           ],
         ),
       ),

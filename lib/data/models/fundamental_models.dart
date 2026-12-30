@@ -317,6 +317,9 @@ class HargaAcuan {
     required this.close,
     required this.tanggal,
     this.basi = false,
+    this.waktuSiang,
+    this.penutupan,
+    this.catatan,
   });
 
   /// Dari bar harga (terlama dulu) dan baris kesegaran. Null bila tidak ada bar
@@ -333,8 +336,18 @@ class HargaAcuan {
     );
   }
 
-  /// Harga penutupan.
+  /// FS1. Harga yang dipakai rasio: penutupan, atau harga siang bila
+  /// [waktuSiang] terisi.
   final double close;
+
+  /// Waktu harga siang; null = [close] adalah penutupan.
+  final DateTime? waktuSiang;
+
+  /// FS3. Penutupan [tanggal], hanya diisi bersama [waktuSiang].
+  final double? penutupan;
+
+  /// FS4. Mengapa harga siang tidak dipakai.
+  final String? catatan;
 
   /// Tanggal bursa.
   final DateTime tanggal;

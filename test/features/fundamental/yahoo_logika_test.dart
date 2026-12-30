@@ -132,8 +132,8 @@ void main() {
     test('saham laporan USD: PER "-" dengan alasan, PBV diberi catatan', () {
       final k = _kpi(_snap(source: 'yahoo-timeseries-kurs', eps: null));
       expect(k['PER (TTM)']!.nilai, '-');
-      expect(k['PER (TTM)']!.ket, 'laporan USD: EPS dikosongkan');
-      expect(k['PBV']!.ket, 'harga ÷ nilai buku · dikonversi kurs');
+      expect(k['PER (TTM)']!.ket, 'laporan USD, EPS dikosongkan');
+      expect(k['PBV']!.ket, contains('dikonversi kurs'));
     });
 
     test('tag perkiraan hanya pada angka Yahoo yang ada', () {

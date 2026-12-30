@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../core/buy_sell/teks_siang.dart' show jamWib;
 import '../../core/format/format_angka.dart';
 import '../../core/format/format_tanggal.dart';
 import '../../core/fundamental/fundamental_calc.dart';
 import '../../core/fundamental/fundamental_format.dart';
 import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/status/freshness_status.dart';
+import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../data/models/fundamental_models.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';
@@ -30,23 +32,35 @@ List<Kpi> susunKpi(FundamentalSnapshot? snapshot, HargaAcuan? harga) {
     ket: ket,
     perkiraan: yahoo && nilai != teksKosong,
   );
+  // FS3, FS5. Angka yang ikut harga menyebut harganya; "-" menyebut sebabnya.
+  Kpi ikutHarga(String label, String nilai, String sebab, {String? tambah}) =>
+      kpi(
+        label,
+        nilai,
+        nilai == teksKosong || harga == null
+            ? sebab
+            : '${teksHargaKpi(harga)}${tambah == null ? '' : ' · $tambah'}',
+      );
   return [
-    kpi(
+    ikutHarga(
       'PER (TTM)',
       teksRasio(hitungPer(close, eps)),
       kurs && eps == null
-          ? 'laporan USD: EPS dikosongkan'
-          : eps != null && eps < 0
+          ? 'laporan USD, EPS dikosongkan'
+          : eps == null
+          ? 'laba 12 bulan belum lengkap'
+          : eps < 0
           ? 'laba 12 bulan negatif'
           : (eps == 0 ? 'EPS tidak positif' : 'harga ÷ EPS 12 bulan'),
     ),
-    kpi(
+    ikutHarga(
       'PBV',
       teksRasio(hitungPbv(close, s?.nilaiBukuPerSaham)),
-      kurs ? 'harga ÷ nilai buku · dikonversi kurs' : 'harga ÷ nilai buku',
+      'harga ÷ nilai buku',
+      tambah: kurs ? 'dikonversi kurs' : null,
     ),
     kpi('ROE (TTM)', teksPersenPecahan(s?.roeTtm), 'laba 12 bulan ÷ ekuitas'),
-    kpi(
+    ikutHarga(
       'Kapitalisasi',
       teksKapitalisasi(hitungKapitalisasi(close, s?.sahamBeredar)),
       'harga × saham beredar',
@@ -56,15 +70,27 @@ List<Kpi> susunKpi(FundamentalSnapshot? snapshot, HargaAcuan? harga) {
       teksPersenPecahan(s?.freeFloat),
       yahoo ? 'tidak tersedia dari Yahoo' : 'acuan Keystats',
     ),
-    kpi(
+    ikutHarga(
       'Dividend yield',
       teksPersenPecahan(hitungYield(close, s?.dividenTtm)),
-      s?.dividenExDate == null
-          ? 'dividen 12 bulan'
-          : 'dividen 12 bulan · ex ${formatTanggal(s!.dividenExDate)}',
+      'belum pasti: nol atau tidak ada data',
+      tambah: s?.dividenExDate == null
+          ? null
+          : 'ex ${formatTanggal(s!.dividenExDate)}',
     ),
   ];
 }
+
+/// FS3. "sementara, harga 13.38" atau "penutupan 28 Des".
+String teksHargaKpi(HargaAcuan harga) => harga.waktuSiang == null
+    ? 'penutupan ${tanggalSingkat(harga.tanggal)}'
+    : 'sementara, harga ${jamWib(harga.waktuSiang!)}';
+
+/// FS3, FS4. Kalimat asal harga di kepala.
+String teksAcuanHarga(HargaAcuan harga) => harga.waktuSiang != null
+    ? 'dihitung dari harga ${jamWib(harga.waktuSiang!)} WIB, sementara'
+    : '${harga.catatan == null ? '' : '${harga.catatan}, '}'
+          'dihitung dari penutupan ${formatTanggal(harga.tanggal)}';
 
 /// Tag "perkiraan" untuk angka dari Yahoo (teks, bukan warna saja).
 const Widget tagPerkiraan = ZyTag(ZyTagVarian.info, label: 'PERKIRAAN');
@@ -101,7 +127,7 @@ class PanelKpi extends StatelessWidget {
         ? '-'
         : harga == null
         ? 'harga belum ada, rasio harga ditulis -'
-        : 'dihitung dari penutupan ${formatTanggal(harga!.tanggal)}';
+        : teksAcuanHarga(harga!);
     final sumber = !tanpa && snapshot != null
         ? 'TTM · ${keteranganSumber(snapshot!.source, snapshot!.periodeKode, snapshot!.capturedAt)}'
         : null;

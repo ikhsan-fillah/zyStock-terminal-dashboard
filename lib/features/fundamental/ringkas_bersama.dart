@@ -82,7 +82,7 @@ class MuatRingkas extends ConsumerWidget {
               sekarang: ref.watch(sekarangFundamentalProvider),
               aktif: ref.watch(fundamentalAktifProvider),
             ),
-            ref.watch(hargaAcuanProvider(kode)),
+            ref.watch(hargaFundamentalProvider(kode)),
           ),
         );
   }

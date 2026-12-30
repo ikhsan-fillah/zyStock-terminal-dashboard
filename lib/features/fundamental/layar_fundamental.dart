@@ -139,7 +139,7 @@ class _Isi extends ConsumerWidget {
               aktif: ref.watch(fundamentalAktifProvider),
               paksa: ref.watch(paksaFundamentalProvider),
             );
-            final harga = ref.watch(hargaAcuanProvider(kode));
+            final harga = ref.watch(hargaFundamentalProvider(kode));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

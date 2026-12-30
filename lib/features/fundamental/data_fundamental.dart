@@ -3,6 +3,10 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bersama/data_siang.dart';
+import '../../core/buy_sell/indikator_buy_sell.dart' show kunciHari;
+import '../../core/pemindai/pemindai_siang.dart' show pakaiHargaSiang;
+
 import '../../bersama/jam.dart';
 import '../../core/config/app_config.dart';
 import '../../core/config/fitur.dart';
@@ -38,6 +42,45 @@ final hargaAcuanProvider = Provider.family<HargaAcuan?, String>(
     ref.watch(kesegaranProvider(kode)).value,
   ),
 );
+
+/// FS1, FS2. Harga rasio halaman Fundamental dan sub tab Detail: harga siang
+/// bila ada, selain itu penutupan.
+final hargaFundamentalProvider = Provider.family<HargaAcuan?, String>((
+  ref,
+  kode,
+) {
+  final tutup = ref.watch(hargaAcuanProvider(kode));
+  if (tutup == null) return null;
+  final siang = ref.watch(siangProvider);
+  if (!pakaiHargaSiang(
+    refDate: ref.watch(tanggalAcuanProvider),
+    hariIni: siang.hariIni,
+    status: siang.status,
+  )) {
+    return tutup;
+  }
+  final h = siang.harga[kode];
+  final adaHariIni =
+      h != null && kunciHari(h.tanggal) == kunciHari(siang.hariIni);
+  if (adaHariIni && !h.janggal) {
+    return HargaAcuan(
+      close: h.harga,
+      tanggal: tutup.tanggal,
+      basi: siang.status == FreshnessStatus.basi,
+      waktuSiang: h.waktuHarga,
+      penutupan: tutup.close,
+    );
+  }
+  // FS4.
+  return HargaAcuan(
+    close: tutup.close,
+    tanggal: tutup.tanggal,
+    basi: tutup.basi,
+    catatan: adaHariIni
+        ? 'harga siang janggal'
+        : 'belum ada transaksi hari ini',
+  );
+});
 
 /// Waktu acuan umur data. Live memakai jam komputer (umur pengambilan, bukan
 /// tanggal bursa); sample memakai tanggal data contoh supaya hasilnya tetap.
