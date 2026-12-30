@@ -14,7 +14,8 @@ Cabang `fitur/harga-siang-20261229`. Belum di-push.
 - Jumlah tes: perkiraan di laporan-0 4.832, ditambah 22 tes baru paket ini.
 - Golden yang diperbarui: `ihsg_segar.png`, `ihsg_kosong.png`, `ihsg_basi.png` (keterangan
   penutupan di angka IHSG, sel "Watchlist bergerak 3%", keterangan asal harga di Pemindai).
-- Build release: BELUM. `zystock.exe` sedang berjalan dari folder build.
+- Build release: jadi (30 Des 10.33), `build/windows/x64/runner/Release/zystock.exe`.
+  Sel strip baru ada di `data/app.so`. Belum dijalankan.
 
 ## Selesai
 
