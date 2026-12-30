@@ -14,6 +14,7 @@ import 'dart:ui' show PointMode;
 
 import 'package:flutter/rendering.dart';
 
+import '../../core/chart/nada_histogram.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
 import 'logika_teknikal.dart';
@@ -404,7 +405,8 @@ class PainterKartu extends CustomPainter {
     List<double?> k,
     List<double?> d,
   ) {
-    final batas = _garis(ZyColors.mute, 1);
+    // WI6. Warna garis batas.
+    final batas = _garis(ZyColors.garisBatasStoch, 1);
     for (final v in const [80.0, 20.0]) {
       final y = si.y(v);
       _putus(
@@ -426,10 +428,17 @@ class PainterKartu extends CustomPainter {
         halo: false,
       );
     }
-    for (final r in _ruas(d, sx, si.y)) {
-      _polyPutus(c, r, _garis(ZyColors.warn, 1.5), panjang: 4, jeda: 2);
-    }
-    _penuh(c, _ruas(k, sx, si.y), _garis(ZyColors.accent, 1.5));
+    // WI1. %D dulu supaya %K digambar di atasnya.
+    _penuh(
+      c,
+      _ruas(d, sx, si.y),
+      _garis(ZyColors.stochD, ZyColors.tebalGarisKedua),
+    );
+    _penuh(
+      c,
+      _ruas(k, sx, si.y),
+      _garis(ZyColors.stochK, ZyColors.tebalGarisUtama),
+    );
     _lingkaran(c, k, sx, si.y, 4.5);
     _divergensi(c, sx, sy, si, u, k, '%K');
   }
@@ -479,17 +488,25 @@ class PainterKartu extends CustomPainter {
           x + badan / 2,
           math.max(y, y0),
         ),
+        // WI3, WI4. Sebelum bar pertama tidak ada nilai, jadi nadanya kuat.
         Paint()
-          ..color = (h >= 0 ? ZyColors.up : ZyColors.down).withValues(
-            alpha: 0.55,
+          ..color = ZyColors.histogram(
+            nadaHistogram(h, i > 0 ? histogram[i - 1] : null),
           ),
       );
     }
     if (!hanyaHistogram) {
-      _penuh(c, _ruas(garis, sx, si.y), _garis(ZyColors.accent, 1.3));
-      for (final r in _ruas(sinyal, sx, si.y)) {
-        _polyPutus(c, r, _garis(ZyColors.warn, 1.3), panjang: 3, jeda: 2);
-      }
+      // WI2. Sinyal dulu supaya garis MACD digambar di atasnya.
+      _penuh(
+        c,
+        _ruas(sinyal, sx, si.y),
+        _garis(ZyColors.macdSinyal, ZyColors.tebalGarisKedua),
+      );
+      _penuh(
+        c,
+        _ruas(garis, sx, si.y),
+        _garis(ZyColors.macdGaris, ZyColors.tebalGarisUtama),
+      );
       _lingkaran(c, garis, sx, si.y, 4);
       _divergensi(c, sx, sy, si, u, garis, 'MACD');
     }

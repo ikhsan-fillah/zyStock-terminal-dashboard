@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter/painting.dart';
 
+import '../../core/chart/nada_histogram.dart';
+
 /// Palet zyStock. Semua anggota statis dan konstan.
 abstract final class ZyColors {
   // Latar dan garis.
@@ -167,6 +169,52 @@ abstract final class ZyColors {
 
   /// Batang turun redup.
   static const Color volDown = Color(0xFF8F4343);
+
+  // Stoch RSI dan MACD seperti TradingView (30 Des 2026). WI10: rona garis
+  // dari gambar Ikhsan yang dicerahkan (USULAN), warna batang hasil ukur.
+  /// WI1. Garis %K.
+  static const Color stochK = Color(0xFF2E9B57);
+
+  /// WI1. Garis %D.
+  static const Color stochD = Color(0xFFDB3030);
+
+  /// WI2. Garis MACD.
+  static const Color macdGaris = Color(0xFF2F6FED);
+
+  /// WI2. Garis sinyal.
+  static const Color macdSinyal = Color(0xFFDB3030);
+
+  /// WI1, WI2. Tebal %K dan garis MACD.
+  static const double tebalGarisUtama = 1.8;
+
+  /// WI1, WI2. Tebal %D dan garis sinyal.
+  static const double tebalGarisKedua = 1.3;
+
+  /// WI3. Batang di atas nol, membesar.
+  static const Color histNaikKuat = Color(0xFF206559);
+
+  /// WI3. Batang di atas nol, mengecil.
+  static const Color histNaikPudar = Color(0xFF65827D);
+
+  /// WI3. Batang di bawah nol, membesar.
+  static const Color histTurunKuat = Color(0xFF8F3838);
+
+  /// WI3. Batang di bawah nol, mengecil.
+  static const Color histTurunPudar = Color(0xFF8D7576);
+
+  /// WI3. Warna batang untuk satu nada.
+  static Color histogram(NadaHistogram nada) => switch (nada) {
+    NadaHistogram.naikKuat => histNaikKuat,
+    NadaHistogram.naikPudar => histNaikPudar,
+    NadaHistogram.turunKuat => histTurunKuat,
+    NadaHistogram.turunPudar => histTurunPudar,
+  };
+
+  /// WI6. Garis batas 80 dan 20.
+  static const Color garisBatasStoch = Color(0xFF787B86);
+
+  /// WI6. Pita 20 sampai 80.
+  static const Color pitaStoch = Color(0xFF151D28);
 
   /// DD50. Batang "tetap" di strip IHSG.
   static const Color batangTetap = Color(0xFF4A5B70);

@@ -849,10 +849,10 @@ class _BarisRingkas extends StatelessWidget {
             ],
             if (konfig.rsi && ada && sorot) ...[
               const SizedBox(width: 11),
-              Text(
-                'Stoch %K ${formatDesimal(d.stochK[g], 1)} '
-                '%D ${formatDesimal(d.stochD[g], 1)}',
-                style: gaya.copyWith(color: ZyColors.ml),
+              _teksStoch(
+                formatDesimal(d.stochK[g], 1),
+                formatDesimal(d.stochD[g], 1),
+                gaya,
               ),
             ],
             const SizedBox(width: 11),
@@ -885,6 +885,23 @@ class _BarisRingkas extends StatelessWidget {
     );
   }
 }
+
+/// Nilai Stoch RSI: %K dan %D masing-masing berwarna garisnya (WI1).
+Widget _teksStoch(String k, String d, TextStyle gaya) => Text.rich(
+  TextSpan(
+    children: [
+      TextSpan(
+        text: 'Stoch %K $k ',
+        style: const TextStyle(color: ZyColors.stochK),
+      ),
+      TextSpan(
+        text: '%D $d',
+        style: const TextStyle(color: ZyColors.stochD),
+      ),
+    ],
+  ),
+  style: gaya,
+);
 
 /// DD64. Baris nilai halaman Detail: [info] (O H L C, volume, keterangan) di
 /// kiri, legenda MA dan jumlah hari di kanan. Saat kursor di atas grafik, MA
@@ -920,15 +937,22 @@ class _BarisNilai extends StatelessWidget {
 
       final nilaiSorot = [
         if (sorot && s.konfig.rsi)
-          Text(
-            'Stoch %K ${angka(d.stochK[g], 1)} %D ${angka(d.stochD[g], 1)}',
-            style: gaya.copyWith(color: ZyColors.ml),
-          ),
+          _teksStoch(angka(d.stochK[g], 1), angka(d.stochD[g], 1), gaya),
         if (sorot && s.konfig.macd)
-          Text(
-            'MACD ${angka(d.macdGaris[g], 2)} '
-            'Sinyal ${angka(d.macdSinyal[g], 2)} '
-            'Hist ${angka(d.macdHistogram[g], 2)}',
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: 'MACD ${angka(d.macdGaris[g], 2)} ',
+                  style: const TextStyle(color: ZyColors.macdGaris),
+                ),
+                TextSpan(
+                  text: 'Sinyal ${angka(d.macdSinyal[g], 2)} ',
+                  style: const TextStyle(color: ZyColors.macdSinyal),
+                ),
+                TextSpan(text: 'Hist ${angka(d.macdHistogram[g], 2)}'),
+              ],
+            ),
             style: gaya.copyWith(color: ZyColors.accent),
           ),
       ];
@@ -1031,17 +1055,26 @@ class _Legenda extends StatelessWidget {
             ),
           if (s.konfig.rsi)
             _ItemLegenda(
-              ZyColors.ml,
+              ZyColors.stochK,
               'Stoch RSI 14',
               '%K ${angka(d.stochK[g], 1)}  %D ${angka(d.stochD[g], 1)}',
+              bagian: [
+                ('%K ${angka(d.stochK[g], 1)}  ', ZyColors.stochK),
+                ('%D ${angka(d.stochD[g], 1)}', ZyColors.stochD),
+              ],
             ),
           if (s.konfig.macd)
             _ItemLegenda(
-              ZyColors.accent,
+              ZyColors.macdGaris,
               'MACD',
               '${angka(d.macdGaris[g], 2)}  '
                   'Sinyal ${angka(d.macdSinyal[g], 2)}  '
                   'Hist ${angka(d.macdHistogram[g], 2)}',
+              bagian: [
+                ('${angka(d.macdGaris[g], 2)}  ', ZyColors.macdGaris),
+                ('Sinyal ${angka(d.macdSinyal[g], 2)}  ', ZyColors.macdSinyal),
+                ('Hist ${angka(d.macdHistogram[g], 2)}', ZyColors.dim),
+              ],
             ),
         ];
         return Semantics(
@@ -1059,12 +1092,20 @@ class _Legenda extends StatelessWidget {
   }
 }
 
+final TextStyle _gayaLegenda = ZyText.isiTabelAngka.copyWith(
+  fontSize: 11,
+  color: ZyColors.dim,
+);
+
 class _ItemLegenda extends StatelessWidget {
-  const _ItemLegenda(this.warna, this.nama, this.nilai);
+  const _ItemLegenda(this.warna, this.nama, this.nilai, {this.bagian});
 
   final Color warna;
   final String nama;
   final String nilai;
+
+  /// Potongan [nilai] yang warnanya mengikuti garis masing-masing.
+  final List<(String, Color)>? bagian;
 
   @override
   Widget build(BuildContext context) {
@@ -1073,15 +1114,30 @@ class _ItemLegenda extends StatelessWidget {
       children: [
         Container(width: 10, height: 2, color: warna),
         const SizedBox(width: 5),
-        Text(
-          '$nama $nilai',
-          maxLines: 1,
-          softWrap: false,
-          style: ZyText.isiTabelAngka.copyWith(
-            fontSize: 11,
-            color: ZyColors.dim,
+        // Satu warna: Text biasa. Stoch dan MACD: tiap garis berwarna sendiri.
+        if (bagian case final b?)
+          Text.rich(
+            TextSpan(
+              text: '$nama ',
+              children: [
+                for (final (teks, w) in b)
+                  TextSpan(
+                    text: teks,
+                    style: TextStyle(color: w),
+                  ),
+              ],
+            ),
+            maxLines: 1,
+            softWrap: false,
+            style: _gayaLegenda,
+          )
+        else
+          Text(
+            '$nama $nilai',
+            maxLines: 1,
+            softWrap: false,
+            style: _gayaLegenda,
           ),
-        ),
       ],
     );
   }
@@ -1156,22 +1212,27 @@ class _AreaGambar extends StatelessWidget {
     final atas = lapisan;
     // Scroll di atas chart = zoom (naik: masuk, turun: keluar).
     return Listener(
-        onPointerSignal: !zoom
-            ? null
-            : (e) {
-                if (e is PointerScrollEvent && e.scrollDelta.dy != 0) {
-                  GestureBinding.instance.pointerSignalResolver.register(
-                    e,
-                    (_) => onZoom(e.scrollDelta.dy < 0),
-                  );
-                }
-              },
+      onPointerSignal: !zoom
+          ? null
+          : (e) {
+              if (e is PointerScrollEvent && e.scrollDelta.dy != 0) {
+                GestureBinding.instance.pointerSignalResolver.register(
+                  e,
+                  (_) => onZoom(e.scrollDelta.dy < 0),
+                );
+              }
+            },
       child: atas == null
           ? gambar
           : SizedBox(
               width: ukuran.width,
               height: ukuran.height,
-              child: Stack(children: [gambar, Positioned.fill(child: atas)]),
+              child: Stack(
+                children: [
+                  gambar,
+                  Positioned.fill(child: atas),
+                ],
+              ),
             ),
     );
   }
@@ -1182,46 +1243,46 @@ class _AreaGambar extends StatelessWidget {
       label: _ringkasan,
       excludeSemantics: true,
       child: MouseRegion(
-          key: const ValueKey('area-gambar-chart'),
-          cursor: SystemMouseCursors.precise,
-          onHover: onHover,
-          onExit: (_) => onKeluar(),
-          child: SizedBox(
-            width: ukuran.width,
-            height: ukuran.height,
-            child: Stack(
-              children: [
-                RepaintBoundary(
-                  child: Stack(
-                    children: [
-                      for (final painter in <CustomPainter>[
-                        PainterHarga(scene),
-                        PainterOverlaySr(scene),
-                        PainterJenuh(scene),
-                        PainterVolume(scene),
-                        PainterRsi(scene),
-                        PainterMacd(scene),
-                        PainterSumbuTanggal(scene),
-                      ])
-                        Positioned.fill(child: CustomPaint(painter: painter)),
-                    ],
-                  ),
+        key: const ValueKey('area-gambar-chart'),
+        cursor: SystemMouseCursors.precise,
+        onHover: onHover,
+        onExit: (_) => onKeluar(),
+        child: SizedBox(
+          width: ukuran.width,
+          height: ukuran.height,
+          child: Stack(
+            children: [
+              RepaintBoundary(
+                child: Stack(
+                  children: [
+                    for (final painter in <CustomPainter>[
+                      PainterHarga(scene),
+                      PainterOverlaySr(scene),
+                      PainterJenuh(scene),
+                      PainterVolume(scene),
+                      PainterRsi(scene),
+                      PainterMacd(scene),
+                      PainterSumbuTanggal(scene),
+                    ])
+                      Positioned.fill(child: CustomPaint(painter: painter)),
+                  ],
                 ),
-                Positioned.fill(
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: PainterCrosshair(
-                        scene: scene,
-                        indeks: indeks,
-                        posisi: posisi,
-                      ),
+              ),
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: PainterCrosshair(
+                      scene: scene,
+                      indeks: indeks,
+                      posisi: posisi,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+      ),
     );
   }
 }

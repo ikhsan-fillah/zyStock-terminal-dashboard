@@ -53,6 +53,8 @@ class GrafikKartu {
     required this.deret,
     required this.legenda,
     required this.levelDiLuar,
+    this.histogram,
+    this.histogramSebelum,
   });
 
   /// Model grafik untuk painter.
@@ -66,6 +68,12 @@ class GrafikKartu {
 
   /// Banyak level yang tidak digambar karena di luar rentang tampilan.
   final int levelDiLuar;
+
+  /// WI3. Histogram MACD sejajar bar tampil; hanya kartu MACD. Diabaikan HP.
+  final List<double?>? histogram;
+
+  /// WI4. Histogram hari bursa sebelum bar pertama yang tampil.
+  final double? histogramSebelum;
 }
 
 /// Jumlah bar yang digambar untuk [kategori].
@@ -102,6 +110,8 @@ GrafikKartu? adaptorGrafik(
   GarisVolumeContoh? garisVolume;
   List<double?>? deretVolume;
   PanelBawah? panel;
+  List<double?>? histogram;
+  double? histogramSebelum;
   final deretPanel = <List<double?>>[];
   final legenda = <LegendaContoh>[];
 
@@ -195,6 +205,8 @@ GrafikKartu? adaptorGrafik(
       denganVolume = true;
       final m = macd(tutup);
       final garisM = potong(m.garis), sinyal = potong(m.sinyal);
+      histogram = potong(m.histogram);
+      histogramSebelum = awal > 0 ? m.histogram[awal - 1] : null;
       deretPanel
         ..add(garisM)
         ..add(sinyal);
@@ -234,8 +246,8 @@ GrafikKartu? adaptorGrafik(
             acuan: sinyal,
           ),
         ],
-        // Painter v2 menggambar batang dari nol ke atas saja, jadi histogram
-        // (bernilai negatif juga) tidak digambar; nilainya ada di baris kartu.
+        // `batang` model v2 hanya dari nol ke atas, jadi histogram (bisa
+        // negatif) dibawa di [GrafikKartu.histogram], bukan di sini.
         batang: null,
         lingkaran: lingkaran,
       );
@@ -385,6 +397,8 @@ GrafikKartu? adaptorGrafik(
     sumberLevel: null,
   );
   return GrafikKartu(
+    histogram: histogram,
+    histogramSebelum: histogramSebelum,
     grafik: grafik,
     deret: DeretGrafik(
       garis: deretGaris,

@@ -88,7 +88,11 @@ class KartuRingkasTeknikal extends StatelessWidget {
                 child: OverflowBox(
                   alignment: Alignment.topLeft,
                   maxHeight: double.infinity,
-                  child: GrafikKartuWidget(grafik, denganLegenda: false),
+                  child: GrafikKartuWidget(
+                    grafik,
+                    denganLegenda: false,
+                    gaya: gayaKartu(kategori),
+                  ),
                 ),
               ),
             ),
@@ -212,10 +216,7 @@ class _TagRingkas extends StatelessWidget {
     final k = h;
     if (k is! Cocok) {
       return switch (k) {
-        DataKurang() => const ZyTag(
-          ZyTagVarian.sebagian,
-          label: 'DATA KURANG',
-        ),
+        DataKurang() => const ZyTag(ZyTagVarian.sebagian, label: 'DATA KURANG'),
         Galat() => const ZyTag(ZyTagVarian.kosong, label: 'KOSONG'),
         _ => const ZyTag(ZyTagVarian.info, label: 'TIDAK ADA'),
       };
