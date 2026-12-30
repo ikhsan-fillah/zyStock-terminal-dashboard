@@ -193,8 +193,8 @@ Gambar di `acuan/`, letak dan warna di `ukuran/`. Kanvas: https://claude.ai/arti
 - Candle, volume, dan histogram MACD hari ini tanpa isi, garis tepi putus-putus; kolomnya diberi latar tipis dan tulisan "29 Des, belum tutup". Judul volume: "VOLUME (lot), hari ini belum penuh".
 - **Sementara** (PUTUSAN 29 Des 15.07): kotak transparan bergaris putus-putus berisi "BUY" atau "SELL" saja, tanpa kata "sementara" dan tanpa persen. Saat kartunya terbuka garisnya penuh dan bercahaya. SELL Saham terkuat sementara di candle hari ini.
 - **Gugur**: abu-abu "✕ BUY" atau "✕ SELL", tanpa persen di chart.
-- Letak tanda sementara di candle titiknya, yaitu hari bursa terakhir, bukan di candle hari ini.
-- Label pembaca layar menyebut lengkap: "BUY sementara di 1.370, 28 Des. Belum punya persen. Buka kartu."
+- (PUTUSAN 30 Des 09.37, LS-a) Tanda baru hari ini, baik masih berlaku maupun sudah gugur, digambar di candle hari ini: BUY di bawah rendah hari ini, SELL di atas tinggi hari ini. Titik, harga, dan isi kartunya tetap dari candle titiknya. (LS-d) Calon tadi malam dan tanda pasti tetap di candle titiknya, termasuk calon lama yang gugur hari ini.
+- (LS-f) Label pembaca layar menyebut lengkap: "BUY sementara, muncul hari ini. Titik 1.370, 28 Des. Belum punya persen. Buka kartu."
 
 **LB5. Kartu potensi** (acuan 06) untuk tanda pasti dan calon: BS6a. Satu komponen, dipakai lagi oleh tab BUY SELL di paket `catatan-maju`. Buat dengan masukan berupa data biasa, bukan membaca provider chart langsung.
 

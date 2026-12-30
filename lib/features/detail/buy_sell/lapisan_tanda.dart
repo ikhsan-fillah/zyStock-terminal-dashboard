@@ -47,6 +47,7 @@ class DataTanda {
     this.terkuat = false,
     this.sebab,
     this.patah,
+    this.tanggalCandle,
   });
 
   /// Tanda Saham terkuat (tanpa persen).
@@ -62,6 +63,14 @@ class DataTanda {
   final SisiTitik sisi;
   final DateTime tanggal;
   final double harga;
+
+  /// LS-a. Tanggal candle tempat tanda digambar bila bukan candle titiknya.
+  /// [tanggal] dan [harga] tetap milik titik: dipakai mencari kartu, kunci
+  /// widget, dan daftar "Tanda sebelumnya" (LS-c).
+  final DateTime? tanggalCandle;
+
+  /// Tanggal candle untuk letak, jangkar, dan neon.
+  DateTime get tanggalGambar => tanggalCandle ?? tanggal;
 
   /// Null untuk tanda baru hari ini.
   final TitikBalik? titik;
@@ -81,6 +90,11 @@ class DataTanda {
     final s = namaSisi(sisi);
     final di = 'di ${formatHargaKode(kode, harga)}, ${tanggalSingkat(tanggal)}';
     return switch (jenis) {
+      // LS-f. Tanda baru hari ini; harga dan tanggalnya milik titik.
+      JenisTanda.sementara when !terkuat =>
+        '$s sementara, muncul hari ini. Titik '
+            '${formatHargaKode(kode, harga)}, ${tanggalSingkat(tanggal)}. '
+            'Belum punya persen. Buka kartu.',
       JenisTanda.sementara =>
         '$s sementara $di. Belum punya persen. Buka kartu.',
       _ when terkuat => '$s $di. $sebab. Buka kartu.',
@@ -101,8 +115,13 @@ class DataTanda {
 }
 
 /// Menggabungkan titik balik penutupan dengan tanda sementara. Yang sementara
-/// menimpa titik di tanggal dan sisi yang sama bila baru atau gugur.
-List<DataTanda> susunTanda(List<TitikBalik> titik, List<TandaSiang> sementara) {
+/// menimpa titik di tanggal dan sisi yang sama bila baru atau gugur. Tanda baru
+/// (LS-a) digambar di candle [hariIni]; calon lama tetap di titiknya (LS-d).
+List<DataTanda> susunTanda(
+  List<TitikBalik> titik,
+  List<TandaSiang> sementara, {
+  DateTime? hariIni,
+}) {
   String kunci(SisiTitik s, DateTime t) => '${s.name}${kunciHari(t)}';
   final timpa = {
     for (final t in sementara)
@@ -124,6 +143,7 @@ List<DataTanda> susunTanda(List<TitikBalik> titik, List<TandaSiang> sementara) {
         sisi: t.sisi,
         tanggal: t.tanggalTitik,
         harga: t.hargaTitik,
+        tanggalCandle: t.baru ? hariIni : null,
         titik: t.baru
             ? null
             : titik
@@ -172,7 +192,11 @@ class LapisanTanda extends ConsumerWidget {
     if (pilihan == PilihanTanda.titikBalik) {
       final titik = ref.watch(titikBalikProvider(kode))?.titik;
       if (titik == null) return const SizedBox.shrink();
-      tanda = susunTanda(titik, ref.watch(tandaSementaraProvider(kode)));
+      tanda = susunTanda(
+        titik,
+        ref.watch(tandaSementaraProvider(kode)),
+        hariIni: s.data.adaHariIni ? s.data.bar.last.tradeDate : null,
+      );
       bidang = _Bidang(s, tanda);
     } else {
       final hasil = ref.watch(terkuatProvider(kode));
@@ -194,7 +218,7 @@ class LapisanTanda extends ConsumerWidget {
     }
     final tampil = [
       for (final t in tanda)
-        if (indeks.containsKey(kunciHari(t.tanggal))) t,
+        if (indeks.containsKey(kunciHari(t.tanggalGambar))) t,
     ];
     // ST9. Lebih dari 130 candle: kode, bukan nama.
     final pendek = s.jumlah > 130;
@@ -225,7 +249,7 @@ class LapisanTanda extends ConsumerWidget {
     final letak = letakTanda(
       [
         for (final t in tampil)
-          jangkar(t.tanggal, t.sisi == SisiTitik.sell, t.teks),
+          jangkar(t.tanggalGambar, t.sisi == SisiTitik.sell, t.teks),
         for (final l in label)
           jangkar(l.tanggal, labelAtas(l.label), teksLabel(l.label)),
       ],
@@ -259,9 +283,10 @@ class LapisanTanda extends ConsumerWidget {
               key: const Key('bs-neon'),
               painter: _Neon(s, [
                 for (final t in tampil)
+                  // LS-b. Neon ikut ke candle tempat tandanya.
                   if (t.jenis != JenisTanda.gugur)
                     (
-                      i: indeks[kunciHari(t.tanggal)]!,
+                      i: indeks[kunciHari(t.tanggalGambar)]!,
                       sisi: t.sisi,
                       sementara: t.jenis == JenisTanda.sementara,
                     ),

@@ -232,6 +232,9 @@ Widget _caraTitik(bool siang) => _tigaKartu([
         'BUY atau SELL bergaris putus-putus tanpa isi berarti sementara: dari '
             'harga siang, belum punya persen, dan bisa gugur sebelum bursa '
             'tutup.',
+        // LS-a, LS-e.
+        'Tanda sementara ada di candle hari ini, hari tandanya muncul. '
+            'Sesudah penutupan, tandanya pindah ke candle dasar atau puncaknya.',
         'Lilin tanpa isi adalah hari ini yang belum selesai.',
       ],
     ],

@@ -13,6 +13,8 @@ import 'package:zystock/core/buy_sell/letak_tanda.dart';
 import 'package:zystock/core/buy_sell/siang.dart';
 import 'package:zystock/core/buy_sell/titik_balik.dart';
 import 'package:zystock/core/chart/rentang_chart.dart';
+import 'package:zystock/core/format/format_angka.dart';
+import 'package:zystock/core/status/sumber_status.dart' show tanggalSingkat;
 import 'package:zystock/data/models/harga_siang.dart';
 import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/features/detail/buy_sell/data_buy_sell.dart';
@@ -38,8 +40,24 @@ List<PriceBar> _bar(int n) => [
 final _semua = _bar(120);
 final _data = DataChart.dari(_kode, _semua);
 
-SceneChart _scene(double lebar) => SceneChart.buat(
-  data: _data,
+/// Bar hari ini (belum selesai) di kolom sesudah [_semua], harganya sengaja
+/// jauh dari candle titik supaya letaknya bisa dibedakan.
+final _hariIni = PriceBar(
+  ticker: _kode,
+  tradeDate: _semua.last.tradeDate.add(const Duration(days: 1)),
+  open: 1090,
+  high: 1130,
+  low: 1070,
+  close: 1100,
+  volume: 500000,
+);
+final _dataHariIni = DataChart.dari(_kode, [
+  ..._semua,
+  _hariIni,
+], adaHariIni: true);
+
+SceneChart _scene(double lebar, [DataChart? data]) => SceneChart.buat(
+  data: data ?? _data,
   rentang: RentangChart.h90,
   konfig: const KonfigChart(sr: true),
   ukuran: ui.Size(lebar, 494),
@@ -70,12 +88,17 @@ TitikBalik _titik(int i, {int umur = 4, double? harga, NilaiPeluang? nilai}) {
   );
 }
 
-TandaSiang _sementara({bool gugur = false}) => TandaSiang(
-  sisi: SisiTitik.buy,
-  indeks: 119,
-  tanggalTitik: _semua.last.tradeDate,
-  hargaTitik: _semua.last.low!,
-  baru: true,
+TandaSiang _sementara({
+  bool gugur = false,
+  SisiTitik sisi = SisiTitik.buy,
+  bool baru = true,
+  int i = 119,
+}) => TandaSiang(
+  sisi: sisi,
+  indeks: i,
+  tanggalTitik: _semua[i].tradeDate,
+  hargaTitik: _semua[i].low!,
+  baru: baru,
   gugur: gugur,
   jamGugur: gugur ? '10.05' : null,
   jarak: 1.39,
@@ -117,12 +140,13 @@ Future<void> _pasang(
   int potret = 3,
   double lebar = 900,
   PilihanTanda pilihan = PilihanTanda.titikBalik,
+  DataChart? data,
 }) async {
   tester.view
     ..physicalSize = Size(lebar, 900)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final scene = _scene(lebar);
+  final scene = _scene(lebar, data);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -312,7 +336,9 @@ void main() {
       expect(find.text('BUY'), findsOneWidget);
       expect(find.textContaining('sementara'), findsNothing);
       expect(
-        find.bySemanticsLabel(RegExp('BUY sementara di .*Belum punya persen')),
+        find.bySemanticsLabel(
+          RegExp('BUY sementara, muncul hari ini.*Belum punya persen'),
+        ),
         findsOneWidget,
       );
       await t.tap(_tanda(119));
@@ -348,6 +374,125 @@ void main() {
       }
       expect(t.takeException(), isNull);
     }
+  });
+
+  group('LS: letak tanda sementara', () {
+    final sc = _scene(900, _dataHariIni);
+    final xHariIni = sc.petaX.xTengah(120 - sc.awal);
+    double y(double harga) => sc.petaHarga.y(harga);
+    RRect neonHariIni() => RRect.fromRectAndRadius(
+      Rect.fromLTRB(
+        xHariIni - sc.petaX.lebarBadan / 2 - 3,
+        y(_hariIni.high!) - 3,
+        xHariIni + sc.petaX.lebarBadan / 2 + 3,
+        y(_hariIni.low!) + 3,
+      ),
+      const Radius.circular(3),
+    );
+    Finder sell(int i) =>
+        find.byKey(Key('bs-tanda-sell-${kunciHari(_semua[i].tradeDate)}'));
+    // Kotak tanda ada di kolom [x] dan di sisi luar candle. Jarak persisnya
+    // urusan `letakTanda`, yang boleh menggesernya menjauhi candle lain.
+    void diKolom(Rect r, double x) =>
+        expect(r.left <= x && x <= r.right, true, reason: '$r, x $x');
+    void diBawah(Rect r, double low) =>
+        expect(r.center.dy, greaterThan(y(low)));
+    void diAtas(Rect r, double high) => expect(r.center.dy, lessThan(y(high)));
+
+    // Candle titik (110) sengaja jauh dari kolom hari ini.
+    testWidgets('BUY sementara di candle hari ini, di bawah low-nya', (
+      t,
+    ) async {
+      await _pasang(
+        t,
+        titik: const [],
+        sementara: [_sementara(i: 110)],
+        data: _dataHariIni,
+      );
+      final r = t.getRect(_tanda(110));
+      diKolom(r, xHariIni);
+      diBawah(r, _hariIni.low!);
+    });
+
+    testWidgets('SELL sementara di candle hari ini, di atas high-nya', (
+      t,
+    ) async {
+      await _pasang(
+        t,
+        titik: const [],
+        sementara: [_sementara(sisi: SisiTitik.sell, i: 110)],
+        data: _dataHariIni,
+      );
+      final r = t.getRect(sell(110));
+      diKolom(r, xHariIni);
+      diAtas(r, _hariIni.high!);
+    });
+
+    testWidgets('neon hanya di candle hari ini', (t) async {
+      await _pasang(
+        t,
+        titik: const [],
+        sementara: [_sementara()],
+        data: _dataHariIni,
+      );
+      final neon = find.byKey(const Key('bs-neon'));
+      expect(neon, paints..rrect(rrect: neonHariIni()));
+      expect(neon, paintsExactlyCountTimes(#drawRRect, 1));
+    });
+
+    testWidgets('tanda baru yang gugur di candle hari ini tanpa neon', (
+      t,
+    ) async {
+      await _pasang(
+        t,
+        titik: const [],
+        sementara: [_sementara(gugur: true, i: 110)],
+        data: _dataHariIni,
+      );
+      final r = t.getRect(_tanda(110));
+      diKolom(r, xHariIni);
+      diBawah(r, _hariIni.low!);
+      expect(find.byKey(const Key('bs-neon')), paintsNothing);
+    });
+
+    testWidgets('calon tadi malam dan calon lama gugur tidak berpindah', (
+      t,
+    ) async {
+      await _pasang(
+        t,
+        titik: [_titik(90), _titik(100)],
+        sementara: [_sementara(gugur: true, baru: false, i: 100)],
+        data: _dataHariIni,
+      );
+      for (final i in [90, 100]) {
+        final r = t.getRect(_tanda(i));
+        expect(r.center.dx, closeTo(sc.petaX.xTengah(i - sc.awal), 1));
+        diBawah(r, _semua[i].low!);
+      }
+    });
+
+    testWidgets('ucapan dan kartu tetap menyebut titiknya', (t) async {
+      await _pasang(
+        t,
+        titik: const [],
+        sementara: [_sementara()],
+        data: _dataHariIni,
+      );
+      final titik = _semua.last;
+      final harga = formatHargaKode(_kode, titik.low!);
+      final tanggal = tanggalSingkat(titik.tradeDate);
+      expect(
+        find.bySemanticsLabel(
+          'BUY sementara, muncul hari ini. Titik $harga, $tanggal. '
+          'Belum punya persen. Buka kartu.',
+        ),
+        findsOneWidget,
+      );
+      await t.tap(_tanda(119));
+      await t.pumpAndSettle();
+      expect(find.text('▲ BUY sementara'), findsOneWidget);
+      expect(find.textContaining('$harga, $tanggal'), findsWidgets);
+    });
   });
 
   testWidgets('Mati: tidak ada tanda', (t) async {
