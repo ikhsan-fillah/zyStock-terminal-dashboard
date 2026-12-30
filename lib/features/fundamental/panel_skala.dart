@@ -112,7 +112,7 @@ class PanelSkala extends StatelessWidget {
                       : ''),
             ),
             _Baris('Ex-date dividen terakhir', formatTanggal(s?.dividenExDate)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             const Text(
               'Penanda hanya menunjukkan posisi di skala. Tidak ada label '
               'bagus atau mahal, dan tidak ada skor.',
@@ -183,7 +183,8 @@ class _Skala extends StatelessWidget {
           '${ket == null ? '' : '. $ket'}',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        // FS3. Dirapatkan supaya keterangan harga tetap muat.
+        padding: const EdgeInsets.symmetric(vertical: 1),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

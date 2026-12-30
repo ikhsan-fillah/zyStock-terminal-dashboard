@@ -52,8 +52,22 @@ void main() {
               as List)
         HargaSiang.fromJson(b as Map<String, dynamic>),
     ];
+    // Harapan dihitung atas Watchlist (39 saham), yang daftarnya tidak ikut di
+    // data contoh. Watchlist di sini = saham yang disebut harapan; sisi, urutan,
+    // dan batas tiap saham tetap diperiksa.
+    final milik = {
+      for (final v in harapan.values)
+        for (final sisi in (v as Map).values)
+          for (final daftar in (sisi as Map).values)
+            for (final x in daftar as List) (x as List).first as String,
+    };
+    expect(milik.length, lessThanOrEqualTo(39));
+    final watchlist = [
+      for (final h in harga)
+        if (milik.contains(h.kode)) h,
+    ];
     for (final batas in pilihanBatasGerak) {
-      final g = _gerak(harga, batas);
+      final g = _gerak(watchlist, batas);
       for (final (nama, sisi) in [('naik', g.naik), ('turun', g.turun)]) {
         for (final (jenis, daftar) in [
           ('sekarang', sisi.sekarang),

@@ -5,7 +5,6 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../core/format/format_angka.dart';
-import '../../core/format/format_tanggal.dart';
 import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/fundamental/fundamental_tampilan.dart';
 import '../../core/idx/kode_saham.dart';

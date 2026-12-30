@@ -47,6 +47,8 @@ List<Kpi> susunKpi(FundamentalSnapshot? snapshot, HargaAcuan? harga) {
       teksRasio(hitungPer(close, eps)),
       kurs && eps == null
           ? 'laporan USD, EPS dikosongkan'
+          : s == null
+          ? 'harga ÷ EPS 12 bulan'
           : eps == null
           ? 'laba 12 bulan belum lengkap'
           : eps < 0
@@ -73,7 +75,7 @@ List<Kpi> susunKpi(FundamentalSnapshot? snapshot, HargaAcuan? harga) {
     ikutHarga(
       'Dividend yield',
       teksPersenPecahan(hitungYield(close, s?.dividenTtm)),
-      'belum pasti: nol atau tidak ada data',
+      s == null ? 'dividen 12 bulan' : 'belum pasti: nol atau tidak ada data',
       tambah: s?.dividenExDate == null
           ? null
           : 'ex ${formatTanggal(s!.dividenExDate)}',

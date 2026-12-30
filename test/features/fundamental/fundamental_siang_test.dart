@@ -64,6 +64,12 @@ void main() {
     );
   });
 
+  test('tanpa data sama sekali tidak menyebut sebab', () {
+    final k = {for (final x in susunKpi(null, _siang)) x.label: x};
+    expect(k['PER (TTM)']!.ket, 'harga ÷ EPS 12 bulan');
+    expect(k['Dividend yield']!.ket, 'dividen 12 bulan');
+  });
+
   test('FS5: alasan PER "-"', () {
     expect(
       _kpi(_siang, eps: null)['PER (TTM)']!.ket,
