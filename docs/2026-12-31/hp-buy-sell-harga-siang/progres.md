@@ -13,6 +13,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M7 | selesai | `git log --grep "^m7:"` | detail_siang_fundamental_hp_test (bagian lompat, batang kosong). Tes lama detail_navigasi_test dan navigasi_detail_test (jumlah bagian lompat bertambah) disesuaikan di Z2 |
 | M8 | selesai | `git log --grep "^m8:"` | buy_sell_hp_test (pembagian calon, bagian penjelasan, angka kotak). Perbandingan jumlah dengan contoh/siang/harapan.json, tiga lingkup, dan golden belum ditulis |
 | M9 | selesai | `git log --grep "^m9:"` | kartu_potensi_hp_test (enam keadaan, alamat, muat). Tes titik hilang, kembali ke asal, dan catatan 0/29/30/300+ di layar belum ditulis |
+| M10 | selesai | `git log --grep "^m10:"` | bergerak_hp_test (sisi pertama, kalimat). Isi 2/3/5/10% sudah diuji tes saham_bergerak yang ada. Tes layar (lihat lainnya, jam kosong, saham di dua sisi, pilihan bertahan) belum ditulis |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -53,6 +54,8 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M9: Grafik 60 hari memakai garis penutupan dengan OHLC saat disusur, bukan candle.
 - M9: Spanduk 'Data contoh' tidak masuk app (MM2).
 - M9: Baris catatan diketuk membuka Detail saham.
+- M10: Logika tanda dan pesan sebagian dipindah dari halaman desktop ke data_bergerak.dart; pelukis jalur ke jalur_gerak.dart; kalimat ke teks_bergerak.dart. Tampilan desktop tidak berubah.
+- M10: Saat basi pesan di HP tanpa ikon status (tag status sudah di kepala).
 
 ## PERLU DICEK
 - M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
@@ -63,3 +66,4 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M7: tes layar lima status, susur lalu lepas, dan StripSwing tidak berubah saat harga siang masuk
 - M8: tes perbandingan dengan contoh catatan maju dan golden
 - M9: tes layar kartu (titik hilang, kembali ke asal) dan catatan kosong/baru mulai
+- M10: tes layar Saham bergerak

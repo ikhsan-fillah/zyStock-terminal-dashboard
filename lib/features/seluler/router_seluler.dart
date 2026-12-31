@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../bersama/auth_provider.dart';
 import 'kerangka_seluler.dart';
 import '../../core/buy_sell/tabel_peluang.dart' show SisiTitik;
+import 'layar_bergerak_hp.dart';
 import 'layar_buy_sell_hp.dart';
 import 'layar_kartu_potensi_hp.dart';
 import 'layar_penjelasan_buy_sell_hp.dart';
@@ -91,7 +92,7 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'bergerak',
-                    builder: (_, _) => const _Sementara('Saham bergerak'),
+                    builder: (_, _) => const LayarBergerakHp(),
                   ),
                   GoRoute(
                     path: 'saham',

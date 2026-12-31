@@ -53,6 +53,9 @@ String alamatKartu(
 /// Rute Saham bergerak (MG2).
 const String rutBergerakSeluler = '/ihsg/bergerak';
 
+/// MX1. Pengaturan notifikasi jam bursa.
+const String rutNotifikasiSeluler = '/pengaturan/notifikasi';
+
 /// Rute Daftar saham (MD3).
 const String rutDaftarSahamSeluler = '/ihsg/saham';
 
