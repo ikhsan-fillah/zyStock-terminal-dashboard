@@ -518,7 +518,7 @@ class LayarKartuPotensiHp extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _terkuat(BuildContext context, WidgetRef ref, DateTime hari) {
+  List<Widget> _terkuat(BuildContext context, WidgetRef ref, int hari) {
     final h = ref.watch(terkuatProvider(kode));
     if (h == null) return const [KartuTunggu(tinggi: 200)];
     final d = susunTerkuat(h, null)

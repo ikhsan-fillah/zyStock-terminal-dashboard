@@ -18,7 +18,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../fundamental/data_fundamental.dart';
 import '../fundamental/susun_kpi.dart';
-import 'komponen_ihsg.dart' show teksBesar;
+import 'komponen_ihsg.dart' show KartuKeadaan, KartuTunggu, teksBesar;
 import 'panel_indikator_siang_hp.dart';
 
 /// Laba satu kuartal dalam triliun, mis. ("Q3 '26", 1,2).

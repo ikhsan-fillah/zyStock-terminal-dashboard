@@ -1,5 +1,6 @@
 // M8: pembagian calon (MH3, MH6) dan teks Cara membaca (MJ2, MJ3).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zystock/core/buy_sell/indikator_buy_sell.dart';
 import 'package:zystock/core/buy_sell/tabel_peluang.dart';
 import 'package:zystock/data/models/catatan_maju.dart';
 import 'package:zystock/data/models/harga_siang.dart';

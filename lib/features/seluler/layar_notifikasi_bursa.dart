@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../bersama/data_siang.dart';
+import '../../bersama/jam.dart';
 import '../../core/buy_sell/teks_siang.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/pemindai/saham_bergerak.dart';
@@ -19,7 +20,6 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
-import '../utama/data_utama.dart';
 import 'data_tab_ihsg.dart';
 import 'keadaan_notifikasi.dart';
 import 'komponen_notifikasi.dart';

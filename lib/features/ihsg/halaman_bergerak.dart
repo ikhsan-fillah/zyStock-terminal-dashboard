@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../bersama/data_siang.dart';
 import '../../core/buy_sell/tabel_peluang.dart' show SisiTitik;
+import '../../core/buy_sell/status_siang.dart' show teksUmurHarga;
 import '../../core/buy_sell/teks_siang.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';

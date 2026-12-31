@@ -17,6 +17,7 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/chart/data_chart_siang.dart';
+import '../utama/data_utama.dart';
 import 'data_detail.dart';
 
 /// Harga siang satu saham, atau null bila yang berlaku penutupan.

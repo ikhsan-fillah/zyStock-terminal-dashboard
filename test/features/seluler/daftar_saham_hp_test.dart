@@ -1,4 +1,6 @@
 // M2: Daftar saham di HP (MD1 sampai MD10).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,7 +87,7 @@ void main() {
     // MD10: Watchlist untuk geser di Detail tidak ikut pilihan.
     expect(wadah.read(kodeWatchlistSayaProvider).value, ['BMRI']);
 
-    bukaLembarCari(tester.element(find.byType(LayarDaftarSaham)));
+    unawaited(bukaLembarCari(tester.element(find.byType(LayarDaftarSaham))));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Buka BMRI'), findsOneWidget);
     expect(wadah.read(pilihanDaftarProvider), LingkupDaftar.watchlist);
