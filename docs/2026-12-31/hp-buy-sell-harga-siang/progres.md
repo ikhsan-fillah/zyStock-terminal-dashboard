@@ -9,6 +9,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M3 | selesai | `git log --grep "^m3:"` | tab_ihsg_siang_test; jumlah kartu di 4 tes lama dinaikkan ke 13 |
 | M4 | selesai | `git log --grep "^m4:"` | peta_saring_siang_test (tes lama peta_panas/saring yang memakai hero lama, chip 'Watchlist saya', dan daftar halaman Saring disesuaikan di Z2) |
 | M5 | selesai | `git log --grep "^m5:"` | chart_indikator_hp_test (nilai BBCA/UNVR vs desktop memakai DataChart yang sama, tidak dihitung ulang; tes lama yang memakai tombol MA/Stoch, 6 tombol, atau konfig awal disesuaikan di Z2, golden berubah) |
+| M6 | selesai | `git log --grep "^m6:"` | tanda_chart_hp_test (area sentuh, tumpang tindih, teks tanda). Tes daftar di tahap yang butuh data contoh (jenis sama desktop, gerakan di layar, golden) belum ditulis |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -33,8 +34,13 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M5: Tinggi chart kartu 262 + volume 60 + MACD 82 + Stoch 70.
 - M5: Delapan tombol di chart penuh digeser mendatar dalam satu baris (menu Tanda ditambahkan di M6).
 - M5: Kunci simpan baru: seluler.indikator_chart.
+- M6: susunan_tanda.dart baru tanpa tema; lapisan_tanda dan kartu_potensi mengekspornya lagi.
+- M6: Buka kartu potensi dan Cara membaca sementara membuka halaman BUY SELL; diganti di M8/M9.
+- M6: Bidang tipis antara BUY dan SELL (BS5, ST8) desktop tidak digambar di HP karena MT tidak menyebutnya.
+- M6: Di chart penuh, pilihan tanda dibuka lewat tombol Tanda (lembar bawah).
 
 ## PERLU DICEK
 - M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
 
 ## Belum dikerjakan dan alasannya
+- M6: tes perbandingan dengan desktop dari data contoh dan golden Titik balik/Saham terkuat/siang (dipertimbangkan di Z2)

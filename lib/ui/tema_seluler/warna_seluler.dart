@@ -90,6 +90,12 @@ abstract final class WarnaSeluler {
   /// Level support S/R (gambar 06).
   static const Color supportSr = Color(0xFF4FD1C5);
 
+  /// MT4. Neon di belakang candle bertanda BUY.
+  static const Color neonBuy = Color(0xFF14FFA0);
+
+  /// MT4. Neon di belakang candle bertanda SELL.
+  static const Color neonSell = Color(0xFFFF2E57);
+
   static const Color naikTipis = Color(0x244BE3A0);
 
   /// Latar tag turun (14%).

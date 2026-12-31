@@ -17,8 +17,10 @@ import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/chart/data_chart.dart';
+import '../detail/buy_sell/data_buy_sell.dart' hide JendelaChart;
 import 'data_detail.dart';
 import 'grafik_candle.dart';
+import 'tanda_chart.dart';
 import 'kartu_chart.dart';
 import 'komponen_ihsg.dart';
 import 'rute_seluler.dart';
@@ -85,6 +87,22 @@ class LayarChartPenuh extends ConsumerWidget {
             onTekan: () =>
                 ref.read(konfigDetailProvider.notifier).atur(baru),
           ),
+      if (!isIndeks(kode))
+        TombolIndikator(
+          label: 'Tanda',
+          nyala: ref.watch(pilihanTandaProvider) != PilihanTanda.mati,
+          onTekan: () => showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: WarnaSeluler.permukaan,
+            builder: (context) => const SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(16),
+                child: PilihanTandaHp(),
+              ),
+            ),
+          ),
+        ),
     ];
     // Satu baris yang digeser ke samping, supaya chart tetap tinggi.
     final kontrol = SingleChildScrollView(
@@ -105,6 +123,14 @@ class LayarChartPenuh extends ConsumerWidget {
             label: labelChart(data),
             swing: swing,
             penuh: true,
+          );
+
+    // MT6. Strip di bawah chart; bisa digulir bila layar pendek.
+    final strip = data == null
+        ? const SizedBox.shrink()
+        : ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 150),
+            child: SingleChildScrollView(child: StripTandaHp(data)),
           );
 
     return Scaffold(
@@ -145,6 +171,7 @@ class LayarChartPenuh extends ConsumerWidget {
                           kontrol,
                           const SizedBox(height: 8),
                           Expanded(child: chart),
+                          strip,
                         ],
                       ),
                     ),
@@ -170,6 +197,7 @@ class LayarChartPenuh extends ConsumerWidget {
                   Expanded(
                     child: ColoredBox(color: WarnaSeluler.dasar, child: chart),
                   ),
+                  strip,
                 ],
               );
             },

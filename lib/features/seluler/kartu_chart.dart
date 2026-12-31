@@ -22,7 +22,9 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/chart/data_chart.dart';
 import 'data_detail.dart';
 import 'data_jenuh_hp.dart';
+import '../../core/idx/kode_saham.dart';
 import 'grafik_candle.dart';
+import 'tanda_chart.dart';
 import 'komponen_ihsg.dart';
 import 'tombol_tanya_hp.dart';
 
@@ -356,6 +358,7 @@ class KartuChart extends ConsumerWidget {
               susur: true, // SC1
             ),
           ),
+          StripTandaHp(data), // MT6
           if (memuatLagi) Text('Memuat bar lebih lama…', style: catatan),
           if (gagalMuatLagi) ...[
             Text('Bar lebih lama gagal dimuat.', style: catatan),
@@ -424,6 +427,11 @@ class KartuChart extends ConsumerWidget {
               );
             },
           ),
+          // BT4: indeks tanpa tanda.
+          if (!isIndeks(data.kode)) ...[
+            const SizedBox(height: 12),
+            const PilihanTandaHp(),
+          ],
         ],
       ),
     );

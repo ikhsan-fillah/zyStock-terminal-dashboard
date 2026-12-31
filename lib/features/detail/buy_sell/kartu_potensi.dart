@@ -10,17 +10,14 @@ import '../../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../../ui/tema/zy_colors.dart';
 import '../../../ui/tema/zy_text.dart';
 import 'bingkai_kartu.dart';
+import 'susunan_tanda.dart';
 
-/// "BUY" atau "SELL".
-String namaSisi(SisiTitik s) => s == SisiTitik.buy ? 'BUY' : 'SELL';
+export 'susunan_tanda.dart' show namaSisi, teksRentang, teksUbahPasti;
 
 Color warnaSisi(SisiTitik s) =>
     s == SisiTitik.buy ? ZyColors.up : ZyColors.down;
 
 String _persen(int? p) => p == null ? teksKosong : '$p%';
-
-String teksRentang((int, int)? r) =>
-    r == null ? teksKosong : '${r.$1}%–${r.$2}%';
 
 class KartuPotensi extends StatelessWidget {
   const KartuPotensi({
@@ -207,12 +204,6 @@ class KartuPotensi extends StatelessWidget {
     );
   }
 }
-
-/// IN6. "saat itu sudah naik 9,0%".
-String teksUbahPasti(double? persen) => persen == null
-    ? teksKosong
-    : 'saat itu sudah ${persen < 0 ? 'turun' : 'naik'} '
-          '${formatDesimal(persen.abs(), 1)}%';
 
 class _Tabel extends StatelessWidget {
   const _Tabel(this.harian, this.warna);
