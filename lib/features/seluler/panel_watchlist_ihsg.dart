@@ -1,12 +1,17 @@
-/// "Watchlist saya" (R1): kartu dua kolom, hanya dibaca (K3). Ketuk membuka
-/// Detail saham itu; tekan lama membuka Intip (UX4a).
+/// "Daftar saham" (R1, MD1): kartu dua kolom atau baris harga siang, hanya
+/// dibaca (K3). Ketuk membuka Detail saham itu; tekan lama membuka Intip
+/// (UX4a).
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/buy_sell/teks_siang.dart' show jamWib;
 import '../../core/format/format_angka.dart';
+import '../../core/seluler/daftar_saham.dart';
+import '../../core/status/sumber_status.dart' show tanggalSingkat;
+import '../../data/models/catatan_maju.dart' show LingkupDaftar;
 import '../../core/seluler/tab_ihsg.dart';
 import '../../core/seluler/teks_ringkasan.dart' show namaStatusPendek;
 import '../../core/status/freshness_status.dart';
@@ -22,6 +27,9 @@ import '../../ui/tema_seluler/penanda_jenuh_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
+import 'baris_saham_hari.dart';
+import 'data_daftar_saham.dart';
+import 'segmen_daftar.dart';
 import 'data_jenuh_hp.dart';
 import 'data_tab_ihsg.dart';
 import 'grafik_ihsg.dart' show PelukisGaris;
@@ -33,80 +41,141 @@ import 'rute_seluler.dart';
 import 'mekar_seluler.dart';
 import 'panel_saring_ihsg.dart' show bukaDetail;
 
-/// Bagian watchlist.
+/// Bagian "Daftar saham" (MD1, MD8): pilihan daftar, paling banyak lima
+/// saham, lalu tombol ke halaman daftar. Kunci kartunya tetap `watchlist`.
 class BagianWatchlist extends ConsumerWidget implements BagianBerbutir {
   /// Membuat bagian.
   const BagianWatchlist({super.key});
 
-  /// Di tab IHSG bagian ini dipecah per baris kartu supaya kartu yang belum
-  /// terlihat tidak dibangun dan tidak mengambil datanya (REV8).
+  /// MD8 (USULAN). Baris paling banyak di tab IHSG.
+  static const int maksBaris = 5;
+
+  /// Dipecah per baris kartu supaya kartu yang belum terlihat tidak dibangun
+  /// dan tidak mengambil datanya (REV8).
   @override
   List<Widget> butir(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistSayaProvider);
-    final daftar = kode.value;
-    if (daftar == null || daftar.isEmpty) {
-      return [build(context, ref)];
+    final daftar = ref.watch(pilihanDaftarProvider);
+    final kode = ref.watch(kodeDaftarProvider(daftar));
+    final jam = ref.watch(jamSiangProvider);
+    final acuan = ref.watch(tanggalAcuanProvider);
+    final semua = kode.value;
+
+    final List<Widget> isi;
+    if (semua == null) {
+      isi = [
+        kode.hasError && !kode.isLoading
+            ? KartuKeadaan(
+                'Daftar saham gagal dimuat.',
+                onCoba: () => ref.invalidate(watchlistProvider),
+              )
+            : const KartuTunggu(),
+      ];
+    } else if (semua.isEmpty) {
+      isi = [_kosong(context, ref, daftar)];
+    } else if (jam != null) {
+      // Siang: paling bergerak dulu, dengan garis hari ini.
+      final urut = urutDaftar(
+        ref.watch(butirDaftarProvider(daftar)),
+        UrutDaftar.bergerak,
+      ).take(maksBaris).toList();
+      isi = [
+        Material(
+          color: WarnaSeluler.permukaan,
+          borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < urut.length; i++) ...[
+                if (i > 0)
+                  const Divider(height: 1, color: WarnaSeluler.permukaan2),
+                BarisSahamHari(urut[i]),
+              ],
+            ],
+          ),
+        ),
+      ];
+    } else {
+      isi = _baris(context, semua.take(maksBaris).toList());
     }
+
     return [
       KepalaBagianIhsg(
-        judul: 'Watchlist saya',
-        keterangan: _label(daftar.length),
+        judul: 'Daftar saham',
+        keterangan: jam != null
+            ? 'harga ${jamWib(jam)}'
+            : acuan == null
+            ? null
+            : tanggalSingkat(acuan),
       ),
-      ..._baris(context, daftar),
+      const SegmenDaftar(),
+      Text(
+        keteranganDaftar(daftar),
+        style: HurufSeluler.isi(13, warna: WarnaSeluler.teks2),
+      ),
+      ...isi,
+      TombolPil(
+        label: 'Buka daftar saham',
+        latar: WarnaSeluler.permukaan2,
+        teks: WarnaSeluler.teks,
+        lebarPenuh: true,
+        onTekan: () => context.go(rutDaftarSahamSeluler),
+      ),
     ];
   }
 
+  Widget _kosong(BuildContext context, WidgetRef ref, LingkupDaftar daftar) =>
+      switch (daftar) {
+        // MD6.
+        LingkupDaftar.broker => KartuKeadaan(
+          'Nyalakan data broker sebuah saham dari laptop, paling banyak 10.',
+          judul: 'Belum ada saham Broker',
+          aksi: [
+            TombolPil(
+              label: 'Lihat Watchlist',
+              onTekan: () => ref
+                  .read(pilihanDaftarProvider.notifier)
+                  .pilih(LingkupDaftar.watchlist),
+            ),
+          ],
+        ),
+        // WL15. Yang menentukan bintang di app desktop, bukan tanda B.
+        LingkupDaftar.watchlist => KartuKeadaan(
+          'Bagian ini menampilkan saham yang kamu pilih dengan bintang di app '
+          'desktop. Sesudah dibintangi, tarik ke bawah untuk menyegarkan. '
+          'Saham lain ada di Peta panas.',
+          judul: 'Watchlist masih kosong',
+          aksi: [
+            TombolPil(
+              label: 'Buka Cari',
+              ikon: JenisIkon.cari,
+              onTekan: () => _cariSaham(context),
+            ),
+            TombolPil(
+              label: 'Buka Peta panas',
+              latar: WarnaSeluler.permukaan2,
+              teks: WarnaSeluler.teks,
+              onTekan: () => context.go(rutPetaPanasSeluler),
+            ),
+          ],
+        ),
+        LingkupDaftar.semua => const KartuKeadaan(
+          'Belum ada saham aktif.',
+          judul: 'Daftar masih kosong',
+        ),
+      };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kode = ref.watch(kodeWatchlistSayaProvider);
-    final daftar = kode.value;
-    final Widget isi;
-    if (daftar == null) {
-      isi = kode.hasError && !kode.isLoading
-          ? KartuKeadaan(
-              'Watchlist gagal dimuat.',
-              onCoba: () => ref.invalidate(watchlistProvider),
-            )
-          : const KartuTunggu();
-    } else if (daftar.isEmpty) {
-      // Keadaan pertama kali (artboard 2, PUTUSAN 13 Des 2026). HP hanya
-      // membaca: tidak ada tombol tambah watchlist, hanya jalan ke saham lain.
-      // WL15. Yang menentukan bintang di app desktop, bukan tanda B.
-      isi = KartuKeadaan(
-        'Bagian ini menampilkan saham yang kamu pilih dengan bintang di app '
-        'desktop. Sesudah dibintangi, tarik ke bawah untuk menyegarkan. Saham '
-        'lain ada di Peta panas.',
-        judul: 'Watchlist masih kosong',
-        aksi: [
-          TombolPil(
-            label: 'Buka Cari',
-            ikon: JenisIkon.cari,
-            onTekan: () => _cariSaham(context),
-          ),
-          TombolPil(
-            label: 'Buka Peta panas',
-            latar: WarnaSeluler.permukaan2,
-            teks: WarnaSeluler.teks,
-            onTekan: () => context.go(rutPetaPanasSeluler),
-          ),
+    final bagian = butir(context, ref);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < bagian.length; i++) ...[
+          if (i > 0) const SizedBox(height: BentukSeluler.antarKartu),
+          bagian[i],
         ],
-      );
-    } else {
-      final baris = _baris(context, daftar);
-      isi = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < baris.length; i++) ...[
-            if (i > 0) const SizedBox(height: BentukSeluler.antarKartu),
-            baris[i],
-          ],
-        ],
-      );
-    }
-    return BagianIhsg(
-      judul: 'Watchlist saya',
-      keterangan: daftar == null ? null : _label(daftar.length),
-      child: isi,
+      ],
     );
   }
 }
@@ -118,12 +187,8 @@ Future<void> _cariSaham(BuildContext context) async {
   if (kode != null && context.mounted) context.go(rutDetailSeluler);
 }
 
-/// Label jumlah di kepala bagian; N dari data (UX1a, WL15).
-String _label(int n) => '$n saham pilihan';
-
 /// Keterangan di sel terakhir bila jumlah kartu ganjil (UX1a).
-const String _keteranganDaftar =
-    'Saham yang diberi bintang di app desktop. Saham lain ada di Peta panas.';
+const String _keteranganDaftar = 'Isi daftar diubah dari laptop.';
 
 /// Baris kartu: dua kolom, atau satu kolom saat teks besar. Jumlah ganjil
 /// menyisakan sel terakhir (dua kolom) atau baris tambahan (satu kolom) untuk

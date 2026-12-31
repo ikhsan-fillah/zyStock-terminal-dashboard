@@ -25,6 +25,9 @@ const String rutSaringSeluler = '/ihsg/saring';
 /// Peta panas layar lengkap (UX2d), anak tab IHSG seperti Saring saham.
 const String rutPetaPanasSeluler = '/ihsg/peta';
 
+/// Rute Daftar saham (MD3).
+const String rutDaftarSahamSeluler = '/ihsg/saham';
+
 /// Chart layar penuh (di luar kerangka tab, jadi tanpa dock).
 const String rutChartSeluler = '/chart';
 

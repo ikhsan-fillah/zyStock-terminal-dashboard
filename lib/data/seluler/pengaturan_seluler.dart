@@ -15,6 +15,7 @@ import '../../core/seluler/ringkasan_malam.dart';
 import '../../core/seluler/susunan_ihsg.dart';
 import '../../core/swing/istilah_swing.dart';
 import '../../core/swing/jurnal/saring_jurnal.dart';
+import '../models/catatan_maju.dart' show LingkupDaftar;
 
 /// Daftar kunci yang diizinkan (PUTUSAN 7 Des 2026). Kunci lain ditolak paket dengan
 /// [ArgumentError].
@@ -102,6 +103,9 @@ abstract final class KunciPengaturan {
   /// Id jawaban chat terakhir yang sudah dibuka (CP22).
   static const String chatDibaca = 'seluler.chatDibaca';
 
+  /// Daftar saham yang dipilih: Broker, Watchlist, atau Semua (MD1).
+  static const String daftarSaham = 'seluler.daftar_saham';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -131,6 +135,7 @@ abstract final class KunciPengaturan {
     gerakPenuh,
     getar,
     chatDibaca,
+    daftarSaham,
   };
 }
 
@@ -210,6 +215,18 @@ class PengaturanSeluler {
 
   /// Penyimpanan di baliknya.
   final SharedPreferencesWithCache simpan;
+
+  /// MD1. Nilai yang tidak dikenal kembali ke Broker.
+  LingkupDaftar get pilihanDaftar =>
+      _enumBernama(
+        LingkupDaftar.values,
+        simpan.get(KunciPengaturan.daftarSaham),
+      ) ??
+      LingkupDaftar.broker;
+
+  /// Menyimpan daftar yang dipilih.
+  Future<void> simpanPilihanDaftar(LingkupDaftar d) =>
+      simpan.setString(KunciPengaturan.daftarSaham, d.name);
 
   /// CP22: id jawaban chat terakhir yang sudah dibuka, atau null.
   String? get chatDibaca {
