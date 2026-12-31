@@ -18,6 +18,8 @@ class KotakPeta {
     required this.persen,
     this.watchlistSaya = false,
     this.adaB = false,
+    this.belumTerambil = false,
+    this.janggal = false,
   });
 
   /// Kode saham.
@@ -31,6 +33,12 @@ class KotakPeta {
 
   /// Saham B (daftar Broker).
   final bool adaB;
+
+  /// MP4. Harganya dari putaran sebelumnya.
+  final bool belumTerambil;
+
+  /// MU6. Harga janggal: [persen] null dan tidak ikut dihitung.
+  final bool janggal;
 
   /// Persen dibulatkan seperti yang ditulis di kotak; null bila tidak ada.
   double? get persenTampil => bulatkanUntukTampil(persen, 2);

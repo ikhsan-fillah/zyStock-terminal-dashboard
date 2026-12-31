@@ -27,6 +27,7 @@ import 'komponen_ihsg.dart';
 import 'kontrol_cache.dart';
 import 'panel_jenuh_saring.dart';
 import 'panel_kategori_saring.dart';
+import 'panel_saring_daftar.dart';
 import 'panel_saring_ihsg.dart';
 import 'rute_seluler.dart';
 import '../../core/seluler/istilah.dart';
@@ -52,6 +53,7 @@ class LayarSaring extends ConsumerWidget {
 
     final String keterangan;
     final List<Widget> isi;
+    FreshnessStatus? statusLabel;
     if (jenuhAktif) {
       final t = keadaanJenuh.tanggal;
       keterangan = t == null
@@ -98,16 +100,20 @@ class LayarSaring extends ConsumerWidget {
       final tanggal = d.tanggalAcuan;
       keterangan = tanggal == null
           ? '-'
-          : '${d.terisiPada(0).length} saham, ${tanggalSingkat(tanggal)}'
-                '${status == FreshnessStatus.segar ? '' : ', '
-                          '${namaStatus(status)}'}';
+          : 'Label dari penutupan ${tanggalSingkat(tanggal)}';
+      statusLabel = status;
       isi = [
-        DaftarSaham(
-          daftarSaring(d, pilihan),
-          pilihan: pilihan,
-          redup: status == FreshnessStatus.basi,
-          onBuka: (kode) => bukaDetail(context, ref, kode),
-        ),
+        if (status == FreshnessStatus.dimatikan)
+          const KartuKeadaan('Sumber data ini sedang dimatikan.')
+        else if (status == FreshnessStatus.kosong)
+          const KartuKeadaan('Angka harian saham belum tersedia.')
+        else
+          // MR1, MR2.
+          IsiSaringSinyal(
+            d,
+            pilihan: pilihan,
+            redup: status == FreshnessStatus.basi,
+          ),
         Text(
           catatanSaring,
           textAlign: TextAlign.center,
@@ -119,7 +125,9 @@ class LayarSaring extends ConsumerWidget {
     final bagian = <Widget>[
       _Kepala(
         keterangan,
-        status: jenuhAktif && !keadaanJenuh.memuat ? keadaanJenuh.status : null,
+        status: jenuhAktif
+            ? (keadaanJenuh.memuat ? null : keadaanJenuh.status)
+            : statusLabel,
       ),
       if (contoh)
         const Align(

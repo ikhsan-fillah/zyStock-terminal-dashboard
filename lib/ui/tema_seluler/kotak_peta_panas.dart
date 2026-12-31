@@ -45,13 +45,20 @@ class KotakPetaPanas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warna = warnaPetaPanas(kotak.persen);
+    // MU6: harga janggal digambar netral, tanpa persen.
+    final warna = kotak.janggal
+        ? TingkatPetaPanas.datar.warna
+        : warnaPetaPanas(kotak.persen);
     final arah = ArahHarga.dari(kotak.persen);
     final persen = formatPersen(kotak.persen, 2);
     final tinta = warna?.teks ?? WarnaSeluler.teks3;
-    final kata = arah == null
+    final kata = kotak.janggal
+        ? 'harga janggal, menunggu penutupan'
+        : arah == null
         ? 'tidak ada data'
-        : '${arah.kata} $persen${kotak.watchlistSaya ? ', Watchlist saya' : ''}';
+        : '${arah.kata} $persen'
+              '${kotak.belumTerambil ? ', belum terambil' : ''}'
+              '${kotak.watchlistSaya ? ', Watchlist saya' : ''}';
     final skala = MediaQuery.textScalerOf(context);
     final isi = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -69,13 +76,22 @@ class KotakPetaPanas extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
+              // MP4.
+              if (kotak.belumTerambil) ...[
+                Text('◐', style: HurufSeluler.isi(10, warna: tinta)),
+                const SizedBox(width: 2),
+              ],
               if (arah != null) ...[
                 PenandaArah(arah, ukuran: skala.scale(12), warna: tinta),
                 const SizedBox(width: 2),
               ],
               Flexible(
                 child: Text(
-                  arah == null ? teksKosong : persen,
+                  kotak.janggal
+                      ? 'janggal'
+                      : arah == null
+                      ? teksKosong
+                      : persen,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: HurufSeluler.isi(
@@ -120,7 +136,10 @@ class KotakPetaPanas extends StatelessWidget {
                       foregroundPainter: const _GarisPutus(),
                       child: Center(child: isi),
                     )
-                  : Center(child: isi),
+                  : Opacity(
+                      opacity: kotak.belumTerambil ? 0.6 : 1,
+                      child: Center(child: isi),
+                    ),
             ),
           ),
         ),

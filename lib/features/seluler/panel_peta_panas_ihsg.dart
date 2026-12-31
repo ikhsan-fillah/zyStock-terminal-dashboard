@@ -13,6 +13,7 @@ import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../ui/tema_seluler/bentuk_seluler.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/kotak_peta_panas.dart';
 import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_peta_panas.dart';
@@ -24,6 +25,7 @@ import 'lembar_intip.dart';
 import 'panel_saring_ihsg.dart' show bukaDetail;
 import 'rute_seluler.dart';
 import 'mekar_seluler.dart';
+import '../../core/seluler/waktu_wib.dart' show jamWib;
 
 /// Kartu keadaan untuk status yang tidak punya angka, atau null.
 Widget? kartuKeadaanPeta(FreshnessStatus status) => switch (status) {
@@ -58,20 +60,185 @@ class BagianPetaPanas extends ConsumerWidget {
     }
     final kartu = kartuKeadaanPeta(d.status);
     final tanggal = d.tanggal;
+    final jam = d.jam;
     return BagianIhsg(
       judul: 'Peta panas',
-      keterangan: kartu != null || tanggal == null
+      keterangan: jam != null
+          ? 'harga ${jamWib(jam)}'
+          : kartu != null || tanggal == null
           ? null
           : '${d.kotak.length} saham, ${tanggalSingkat(tanggal)}',
       status: d.status == FreshnessStatus.segar ? null : d.status,
       child:
           kartu ??
+          (jam != null
+              ? _RingkasSiang(
+                  d.kotak,
+                  redup: d.status == FreshnessStatus.basi,
+                  onSemua: () => context.go(rutPetaPanasSeluler),
+                )
+              : null) ??
           IsiPetaPanas(
             d.kotak,
             redup: d.status == FreshnessStatus.basi,
             onBuka: (kode) => bukaDetail(context, ref, kode),
             onSemua: () => context.go(rutPetaPanasSeluler),
           ),
+    );
+  }
+}
+
+/// Ringkasan siang di tab IHSG (artboard 02): sembilan batang.
+class _RingkasSiang extends StatelessWidget {
+  const _RingkasSiang(this.kotak, {required this.redup, required this.onSemua});
+
+  final List<KotakPeta> kotak;
+  final bool redup;
+  final VoidCallback onSemua;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = ringkasPeta(kotak);
+    final judul = r.turun > r.naik
+        ? '${r.turun} turun, ${r.naik} naik'
+        : '${r.naik} naik, ${r.turun} turun';
+    return Opacity(
+      opacity: redup ? 0.6 : 1,
+      child: KartuSeluler(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              button: true,
+              label: '$judul, buka peta ${kotak.length} saham',
+              excludeSemantics: true,
+              onTap: onSemua,
+              child: InkWell(
+                onTap: onSemua,
+                child: SizedBox(
+                  height: BentukSeluler.sentuhMinimum,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          judul,
+                          style: HurufSeluler.isi(16, berat: FontWeight.w800),
+                        ),
+                      ),
+                      Text('›', style: HurufSeluler.judul(22)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            BatangPeta(hitungTingkat(kotak), tinta: WarnaSeluler.teks),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// MP2. Label batang, urut [TingkatPetaPanas].
+const List<String> labelBatangPeta = [
+  '−5,5',
+  '−3,5',
+  '−1,5',
+  '<0',
+  '0',
+  '>0',
+  '1,5',
+  '3,5',
+  '5,5',
+];
+
+/// MP2, MP3. Sembilan batang. Dengan [onPilih], batang berisi bisa diketuk;
+/// batang 0 tidak.
+class BatangPeta extends StatelessWidget {
+  /// Membuat batang.
+  const BatangPeta(
+    this.jumlah, {
+    required this.tinta,
+    this.pilih,
+    this.onPilih,
+    super.key,
+  });
+
+  /// Jumlah per tingkat.
+  final List<int> jumlah;
+
+  /// Warna angka.
+  final Color tinta;
+
+  /// Tingkat yang sedang menyaring.
+  final TingkatPetaPanas? pilih;
+
+  /// Ketuk batang.
+  final ValueChanged<TingkatPetaPanas>? onPilih;
+
+  @override
+  Widget build(BuildContext context) {
+    var maks = 1;
+    for (final n in jumlah) {
+      if (n > maks) maks = n;
+    }
+    final skala = MediaQuery.textScalerOf(context);
+    final gaya = HurufSeluler.isi(11, berat: FontWeight.w700, warna: tinta);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final t in TingkatPetaPanas.values)
+          Expanded(child: _batang(t, jumlah[t.index], maks, gaya, skala)),
+      ],
+    );
+  }
+
+  Widget _batang(
+    TingkatPetaPanas t,
+    int n,
+    int maks,
+    TextStyle gaya,
+    TextScaler skala,
+  ) {
+    final aktif = onPilih != null && n > 0;
+    Widget teks(String s) => SizedBox(
+      height: skala.scale(16),
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(s, style: gaya)),
+    );
+    return Semantics(
+      container: true,
+      button: aktif,
+      selected: pilih == t,
+      label: '$n saham ${t.keterangan}',
+      excludeSemantics: true,
+      onTap: aktif ? () => onPilih!(t) : null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: aktif ? () => onPilih!(t) : null,
+        child: Opacity(
+          opacity: pilih == null || pilih == t ? 1 : 0.45,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                teks('$n'),
+                const SizedBox(height: 4),
+                Container(
+                  height: n == 0 ? 4 : 10 + 74 * n / maks,
+                  decoration: BoxDecoration(
+                    color: t.latar,
+                    borderRadius: BorderRadius.circular(n == 0 ? 2 : 8),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                teks(labelBatangPeta[t.index]),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

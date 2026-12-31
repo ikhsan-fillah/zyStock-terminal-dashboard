@@ -7,6 +7,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M1 | selesai | `git log --grep "^m1:"` | daftar_saham_test, notifikasi_bursa_test, harga_siang_hp_test |
 | M2 | selesai | `git log --grep "^m2:"` | daftar_saham_hp_test (tes lama yang mencari 'Watchlist saya'/'saham pilihan' disesuaikan di Z2) |
 | M3 | selesai | `git log --grep "^m3:"` | tab_ihsg_siang_test; jumlah kartu di 4 tes lama dinaikkan ke 13 |
+| M4 | selesai | `git log --grep "^m4:"` | peta_saring_siang_test (tes lama peta_panas/saring yang memakai hero lama, chip 'Watchlist saya', dan daftar halaman Saring disesuaikan di Z2) |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -22,6 +23,10 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M3: Saring siang (MI8): dua baris Sinyal naik dan turun seperti gambar 02; chip lain tetap ada di halaman Saring. Basi, kosong, dimatikan memakai tampilan chip lama.
 - M3: Saat harga hari ini belum ada (02d): mode tetap malam, ditambah pesan dan bar Pasar dari penutupan.
 - M3: Kunci simpan baru: seluler.batas_gerak, seluler.tanda_bs, seluler.label_bs.
+- M4: Peta panas: chip filter 'Watchlist saya' diganti segmen Broker/Watchlist/Semua; chip Saham B, sektor, pencarian, urutan, dan legenda dipertahankan.
+- M4: Batang peta lebarnya sekitar 36 dp (kurang dari 44) karena sembilan batang harus sebaris; tingginya cukup.
+- M4: Saring: daftar baru (ringkasan, segmen, urutan, enam batang) hanya untuk Sinyal naik/turun/Perhatian; Akum, Dist, dan Jenuh bawah tetap seperti sebelumnya. Perhatian menulis alasannya di bawah batang.
+- M4: Ringkasan peta di tab IHSG memakai sembilan batang hanya pada siang; malam tetap tampilan lama.
 
 ## PERLU DICEK
 

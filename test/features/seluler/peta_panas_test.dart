@@ -93,6 +93,7 @@ AsyncValue<DataPetaPanas> _data({
   kotak: kotak ?? _kotak,
   tanggal: DateTime(2026, 12, 4),
   status: status,
+  jam: null,
 ));
 
 void main() {
