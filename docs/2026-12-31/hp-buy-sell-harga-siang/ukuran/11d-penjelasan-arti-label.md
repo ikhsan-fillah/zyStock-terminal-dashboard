@@ -1,0 +1,169 @@
+# Ukuran 11d-penjelasan-arti-label (artboard PenjelasanBuySellHp, 390×1997)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1960 · latar dasar
+  - x0 y0 390×1960 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y55.7 302×24.6 "Cara membaca BUY SELL" · isi 17/800 teks
+    - x18 y117 287.6×151.2 "Persen itu peluang titiknya bertahan, bukan peluang untung." · judul 34/800 teks spasi -1.02px
+    - x16 y294.9 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y299.9 172×48 · latar teks · sudut 999px
+        - x72.9 y313 68.2×21.8 "Titik balik" · isi 15/700 dasar
+      - TOMBOL x197 y299.9 172×48 · sudut 999px
+        - x230.2 y313 105.7×21.8 "Saham terkuat" · isi 15/700 teks2
+    - TOMBOL x-46 y362.9 138.3×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x-32 y374.7 110.3×20.3 "Membaca tanda" · isi 14/700 teks2
+    - TOMBOL x100.3 y362.9 106.6×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x114.3 y374.7 78.6×20.3 "Asal persen" · isi 14/700 teks2
+    - TOMBOL x214.9 y362.9 78.5×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x228.9 y374.7 50.5×20.3 "Hasil uji" · isi 14/700 teks2
+    - TOMBOL x301.4 y362.9 88.4×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x315.4 y374.7 60.4×20.3 "Arti label" · isi 14/700 dasar
+    - x16 y434.9 358×65.3 "Label adalah keterangan keadaan, bukan BUY atau SELL. Hampir semua hasilnya mirip saham lain, jadi awalnya mati." · isi 15/400 teks2
+    - x16 y524.1 358×1221 · latar permukaan · sudut 24px
+      - x34 y540.1 40×26 · latar permukaan · garis 1 #5E9FD6! · sudut 8px · dalam 0px 9px
+        - x49.8 y546.6 8.4×13 "S" · isi 13/800 #9CD0FF!
+      - x84 y541.8 118.9×22 "Dekat support" · isi 17/700 teks
+      - x254.5 y544.7 101.5×16 "di bawah candle" · isi 13/600 teks3
+      - x34 y575.1 289.6×19 "Harga 0–3% di atas titik terendah 20 hari." · isi 15/400 teks2
+      - x34 y606.9 70.9×16 "2010–2022" · isi 13/700 teks3
+      - x34 y625.7 44.4×16 "▲ … %" · isi 13/700 naik
+        - x49.2 y625.7 15.6×16 "26" · isi 13/700 naik
+      - x83 y625.7 44.4×16 "▼ … %" · isi 13/700 turun
+        - x98.2 y625.7 15.6×16 "27" · isi 13/700 turun
+      - x199 y606.9 70.9×16 "2023–2026" · isi 13/700 teks3
+      - x199 y625.7 44.4×16 "▲ … %" · isi 13/700 naik
+        - x214.2 y625.7 15.6×16 "29" · isi 13/700 naik
+      - x248 y625.7 44.4×16 "▼ … %" · isi 13/700 turun
+        - x263.2 y625.7 15.6×16 "33" · isi 13/700 turun
+      - x16 y659.6 358×136.4 · garis atas 1 garis · dalam 16px 18px
+        - x34 y676.6 40×26 · latar permukaan · garis 1 #5E9FD6! · sudut 8px · dalam 0px 9px
+          - x51.4 y683.1 5.2×13 "J" · isi 13/800 #9CD0FF!
+        - x84 y678.2 47.3×22 "Jenuh" · isi 17/700 teks
+        - x254.5 y681.1 101.5×16 "di bawah candle" · isi 13/600 teks3
+        - x34 y711.6 188.1×19 "Stoch RSI %K di bawah 20." · isi 15/400 teks2
+        - x34 y743.3 70.9×16 "2010–2022" · isi 13/700 teks3
+        - x34 y762.2 44.4×16 "▲ … %" · isi 13/700 naik
+          - x49.2 y762.2 15.6×16 "28" · isi 13/700 naik
+        - x83 y762.2 44.4×16 "▼ … %" · isi 13/700 turun
+          - x98.2 y762.2 15.6×16 "27" · isi 13/700 turun
+        - x199 y743.3 70.9×16 "2023–2026" · isi 13/700 teks3
+        - x199 y762.2 44.4×16 "▲ … %" · isi 13/700 naik
+          - x214.2 y762.2 15.6×16 "30" · isi 13/700 naik
+        - x248 y762.2 44.4×16 "▼ … %" · isi 13/700 turun
+          - x263.2 y762.2 15.6×16 "34" · isi 13/700 turun
+      - x16 y796 358×158.2 · garis atas 1 garis · dalam 16px 18px
+        - x34 y813 40×26 · latar permukaan · garis 1 #5E9FD6! · sudut 8px · dalam 0px 9px
+          - x49.5 y819.5 8.9×13 "K" · isi 13/800 #9CD0FF!
+        - x84 y814.7 82.4×22 "K berbalik" · isi 17/700 teks
+        - x254.5 y817.6 101.5×16 "di bawah candle" · isi 13/600 teks3
+        - x34 y848 312.8×40.8 "%K memotong %D ke atas setelah berada di bawah 20." · isi 15/400 teks2
+        - x34 y901.5 70.9×16 "2010–2022" · isi 13/700 teks3
+        - x34 y920.3 44.4×16 "▲ … %" · isi 13/700 naik
+          - x49.2 y920.3 15.6×16 "27" · isi 13/700 naik
+        - x83 y920.3 44.4×16 "▼ … %" · isi 13/700 turun
+          - x98.2 y920.3 15.6×16 "28" · isi 13/700 turun
+        - x199 y901.5 70.9×16 "2023–2026" · isi 13/700 teks3
+        - x199 y920.3 44.4×16 "▲ … %" · isi 13/700 naik
+          - x214.2 y920.3 15.6×16 "32" · isi 13/700 naik
+        - x248 y920.3 44.4×16 "▼ … %" · isi 13/700 turun
+          - x263.2 y920.3 15.6×16 "34" · isi 13/700 turun
+      - x16 y954.2 358×158.2 · garis atas 1 garis · dalam 16px 18px
+        - x34 y971.2 40×26 · latar permukaan · garis 1 #5E9FD6! · sudut 8px · dalam 0px 9px
+          - x47.2 y977.7 13.6×13 "JP" · isi 13/800 #9CD0FF!
+        - x84 y972.9 91.3×22 "Jebol palsu" · isi 17/700 teks
+        - x254.5 y975.8 101.5×16 "di bawah candle" · isi 13/600 teks3
+        - x34 y1006.2 271.2×40.8 "Support 20 hari jebol, lalu candle hijau menutup di atasnya lagi dalam 1–5 hari." · isi 15/400 teks2
+        - x34 y1059.7 70.9×16 "2010–2022" · isi 13/700 teks3
+        - x34 y1078.5 44.4×16 "▲ … %" · isi 13/700 naik
+          - x49.2 y1078.5 15.6×16 "22" · isi 13/700 naik
+        - x83 y1078.5 44.4×16 "▼ … %" · isi 13/700 turun
+          - x98.2 y1078.5 15.6×16 "30" · isi 13/700 turun
+        - x199 y1059.7 70.9×16 "2023–2026" · isi 13/700 teks3
+        - x199 y1078.5 44.4×16 "▲ … %" · isi 13/700 naik
+          - x214.2 y1078.5 15.6×16 "28" · isi 13/700 naik
+        - x248 y1078.5 44.4×16 "▼ … %" · isi 13/700 turun
+          - x263.2 y1078.5 15.6×16 "35" · isi 13/700 turun
+      - x16 y1112.4 358×158.2 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1129.4 40×26 · latar permukaan · garis 1 #5E9FD6! · sudut 8px · dalam 0px 9px
+          - x49.2 y1135.9 9.6×13 "D" · isi 13/800 #9CD0FF!
+        - x84 y1131 87.7×22 "Divergensi" · isi 17/700 teks
+        - x254.5 y1134 101.5×16 "di bawah candle" · isi 13/600 teks3
+        - x34 y1164.4 295.6×40.8 "Harga membuat titik terendah baru, tetapi histogram MACD tidak ikut lebih rendah." · isi 15/400 teks2
+        - x34 y1217.9 70.9×16 "2010–2022" · isi 13/700 teks3
+        - x34 y1236.7 44.4×16 "▲ … %" · isi 13/700 naik
+          - x49.2 y1236.7 15.6×16 "28" · isi 13/700 naik
+        - x83 y1236.7 44.4×16 "▼ … %" · isi 13/700 turun
+          - x98.2 y1236.7 15.6×16 "29" · isi 13/700 turun
+        - x199 y1217.9 70.9×16 "2023–2026" · isi 13/700 teks3
+        - x199 y1236.7 44.4×16 "▲ … %" · isi 13/700 naik
+          - x214.2 y1236.7 15.6×16 "30" · isi 13/700 naik
+        - x248 y1236.7 44.4×16 "▼ … %" · isi 13/700 turun
+          - x263.2 y1236.7 15.6×16 "35" · isi 13/700 turun
+      - x16 y1270.6 358×179.9 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1287.6 40×26 · latar permukaan · garis 1 #B58A36! · sudut 8px · dalam 0px 9px
+          - x49.8 y1294.1 8.4×13 "P" · isi 13/800 kunyit
+        - x84 y1289.2 61.1×22 "Puncak" · isi 17/700 teks
+        - x270 y1292.1 86×16 "di atas candle" · isi 13/600 teks3
+        - x34 y1322.6 303.7×62.5 "Harga sempat 15% di atas MA20 dan mencetak titik tertinggi 20 hari, lalu tutup di bawah titik terendah kemarin." · isi 15/400 teks2
+        - x34 y1397.8 70.9×16 "2010–2022" · isi 13/700 teks3
+        - x34 y1416.7 44.4×16 "▲ … %" · isi 13/700 naik
+          - x49.2 y1416.7 15.6×16 "47" · isi 13/700 naik
+        - x83 y1416.7 44.4×16 "▼ … %" · isi 13/700 turun
+          - x98.2 y1416.7 15.6×16 "39" · isi 13/700 turun
+        - x199 y1397.8 70.9×16 "2023–2026" · isi 13/700 teks3
+        - x199 y1416.7 44.4×16 "▲ … %" · isi 13/700 naik
+          - x214.2 y1416.7 15.6×16 "48" · isi 13/700 naik
+        - x248 y1416.7 44.4×16 "▼ … %" · isi 13/700 turun
+          - x263.2 y1416.7 15.6×16 "50" · isi 13/700 turun
+      - x16 y1450.5 358×158.2 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1467.5 40×26 · latar permukaan · garis 1 #B58A36! · sudut 8px · dalam 0px 9px
+          - x45.9 y1474 16.1×13 "KT" · isi 13/800 kunyit
+        - x84 y1469.2 58.2×22 "K turun" · isi 17/700 teks
+        - x270 y1472.1 86×16 "di atas candle" · isi 13/600 teks3
+        - x34 y1502.5 313.9×40.8 "%K memotong %D ke bawah setelah berada di atas 80." · isi 15/400 teks2
+        - x34 y1556 70.9×16 "2010–2022" · isi 13/700 teks3
+        - x34 y1574.8 44.4×16 "▲ … %" · isi 13/700 naik
+          - x49.2 y1574.8 15.6×16 "29" · isi 13/700 naik
+        - x83 y1574.8 44.4×16 "▼ … %" · isi 13/700 turun
+          - x98.2 y1574.8 15.6×16 "26" · isi 13/700 turun
+        - x199 y1556 70.9×16 "2023–2026" · isi 13/700 teks3
+        - x199 y1574.8 44.4×16 "▲ … %" · isi 13/700 naik
+          - x214.2 y1574.8 15.6×16 "31" · isi 13/700 naik
+        - x248 y1574.8 44.4×16 "▼ … %" · isi 13/700 turun
+          - x263.2 y1574.8 15.6×16 "34" · isi 13/700 turun
+      - x16 y1608.7 358×136.4 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1625.7 40×26 · latar permukaan · garis 1 #B58A36! · sudut 8px · dalam 0px 9px
+          - x47.2 y1632.2 13.6×13 "JS" · isi 13/800 kunyit
+        - x84 y1627.4 113.3×22 "Jebol support" · isi 17/700 teks
+        - x270 y1630.3 86×16 "di atas candle" · isi 13/600 teks3
+        - x34 y1660.7 302.3×19 "Harga tutup di bawah titik terendah 20 hari." · isi 15/400 teks2
+        - x34 y1692.4 70.9×16 "2010–2022" · isi 13/700 teks3
+        - x34 y1711.3 44.4×16 "▲ … %" · isi 13/700 naik
+          - x49.2 y1711.3 15.6×16 "29" · isi 13/700 naik
+        - x83 y1711.3 44.4×16 "▼ … %" · isi 13/700 turun
+          - x98.2 y1711.3 15.6×16 "29" · isi 13/700 turun
+        - x199 y1692.4 70.9×16 "2023–2026" · isi 13/700 teks3
+        - x199 y1711.3 44.4×16 "▲ … %" · isi 13/700 naik
+          - x214.2 y1711.3 15.6×16 "32" · isi 13/700 naik
+        - x248 y1711.3 44.4×16 "▼ … %" · isi 13/700 turun
+          - x263.2 y1711.3 15.6×16 "34" · isi 13/700 turun
+    - x16 y1769.1 358×37.7 "▲ ▼: peluang harga sempat naik atau turun 10% dalam 3 minggu setelah label muncul." · isi 13/400 teks3
+    - x16 y1834.8 358×45.7 "Data riset hampir tidak memuat saham yang sudah keluar dari bursa, jadi hasil sebenarnya bisa lebih buruk." · isi 13/400 teks3
+    - x0 y1830 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1870 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1878 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1886.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1878 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1886.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1878 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1886.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1870 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1885.3 24×24: 1× path isi=- garis=dasar 2.4px

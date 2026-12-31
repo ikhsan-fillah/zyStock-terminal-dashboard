@@ -1,0 +1,67 @@
+# Ukuran 11-penjelasan-tanda (artboard PenjelasanBuySellHp, 390×1759)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1960 · latar dasar
+  - x0 y0 390×1960 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y55.7 302×24.6 "Cara membaca BUY SELL" · isi 17/800 teks
+    - x18 y117 287.6×151.2 "Persen itu peluang titiknya bertahan, bukan peluang untung." · judul 34/800 teks spasi -1.02px
+    - x16 y294.9 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y299.9 172×48 · latar teks · sudut 999px
+        - x72.9 y313 68.2×21.8 "Titik balik" · isi 15/700 dasar
+      - TOMBOL x197 y299.9 172×48 · sudut 999px
+        - x230.2 y313 105.7×21.8 "Saham terkuat" · isi 15/700 teks2
+    - TOMBOL x16 y362.9 138.3×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x30 y374.7 110.3×20.3 "Membaca tanda" · isi 14/700 dasar
+    - TOMBOL x162.3 y362.9 106.6×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x176.3 y374.7 78.6×20.3 "Asal persen" · isi 14/700 teks2
+    - TOMBOL x276.9 y362.9 78.5×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x290.9 y374.7 50.5×20.3 "Hasil uji" · isi 14/700 teks2
+    - TOMBOL x363.4 y362.9 88.4×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x377.4 y374.7 60.4×20.3 "Arti label" · isi 14/700 teks2
+    - x16 y434.9 358×714.6 · latar permukaan · sudut 24px · dalam 2px 18px
+      - GAMBAR x58 y458.6 44×64: 1× path isi=#14FFA0! garis=#14FFA0! 11px; 1× path isi=#14FFA0! garis=#14FFA0! 5px; 1× path isi=- garis=naik 2px; 1× path isi=naik garis=naik 0px
+      - x48.8 y530.6 62.3×26 "▲ BUY" · isi 13/800 dasar · latar naik · garis 1 tembus · sudut 8px · dalam 0px 9px
+      - x47.3 y564.6 65.5×26 "▼ SELL" · isi 13/800 dasar · latar turun · garis 1 tembus · sudut 8px · dalam 0px 9px
+      - x142 y454.9 214×24.6 "Tanda penuh" · isi 17/800 teks
+      - x142 y485.5 214×108.8 "Titik terendah atau tertinggi dari 10 hari sebelum sampai 10 hari sesudahnya. Letaknya tepat, tetapi baru pasti 10 hari bursa kemudian." · isi 15/400 teks2
+      - x34 y612.3 322×225.9 · garis atas 1 garis · dalam 18px 0px
+        - x32.9 y695.7 94.2×26 "▲ BUY 75%" · isi 13/800 naik · latar #173A38! · garis 1 naik · sudut 8px · dalam 0px 9px
+        - x31.3 y729.7 97.4×26 "▼ SELL 75%" · isi 13/800 turun · latar #40263A! · garis 1 turun · sudut 8px · dalam 0px 9px
+        - x142 y631.3 214×24.6 "Calon" · isi 17/800 teks
+        - x142 y661.9 214×108.8 "Belum genap 10 hari. Persennya adalah peluang calon itu tetap menjadi dasar atau puncak, dihitung dari riwayat saham itu sendiri." · isi 15/400 teks2
+        - x142 y776.7 214×43.5 "Calon hilang kalau harga menembusnya." · isi 15/400 teks2
+      - x34 y838.2 322×176.4 · garis atas 1 garis · dalam 18px 0px
+        - GAMBAR x58 y877.8 44×64: 1× path isi=- garis=naik 2px; 1× path isi=permukaan garis=naik 2px
+        - x48.8 y949.8 62.3×26 "▲ BUY" · isi 13/800 naik · garis 1 naik · sudut 8px · dalam 0px 9px
+        - x142 y857.2 214×24.6 "Sementara" · isi 17/800 teks
+        - x142 y887.8 214×108.8 "Dari harga siang. Belum punya persen dan bisa gugur sebelum bursa tutup. Candle tanpa isi adalah hari ini yang belum selesai." · isi 15/400 teks2
+      - x34 y1014.5 322×132.9 · garis atas 1 garis · dalam 18px 0px
+        - x49.8 y1068.5 60.4×26 "✕ BUY" · isi 13/800 batal · latar permukaan3 · garis 1 tembus · sudut 8px · dalam 0px 9px
+        - x142 y1033.5 214×24.6 "Gugur" · isi 17/800 teks
+        - x142 y1064.2 214×65.3 "Titiknya sudah ditembus hari ini, menunggu kepastian dari penutupan." · isi 15/400 teks2
+    - x16 y1173.4 358×26.4 "Saat memutuskan" · judul 24/700 teks spasi -0.48px
+    - x16 y1211.8 358×289 · latar permukaan · sudut 24px
+      - x16 y1211.8 358×71.5 "Lihat calonnya, bukan tanda penuh di masa lalu." · isi 15/400 teks
+      - x16 y1283.3 358×72.5 "Bandingkan potensi awal dengan potensi sekarang." · isi 15/400 teks · garis atas 1 garis · dalam 14px 18px
+      - x16 y1355.8 358×72.5 "Tiga centang di kartu memeriksa Stoch RSI, candle, dan MACD." · isi 15/400 teks · garis atas 1 garis · dalam 14px 18px
+      - x16 y1428.3 358×72.5 "Ketuk tanda untuk ringkasannya, tahan untuk melihat rentang." · isi 15/400 teks · garis atas 1 garis · dalam 14px 18px
+    - x16 y1512.8 358×56.5 "BUY muncul lagi sebelum SELL kalau dasar barunya lebih rendah. SELL muncul lagi kalau puncak barunya lebih tinggi." · isi 13/400 teks3
+    - x16 y1597.4 358×45.7 "Data riset hampir tidak memuat saham yang sudah keluar dari bursa, jadi hasil sebenarnya bisa lebih buruk." · isi 13/400 teks3
+    - x0 y1830 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1870 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1878 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1886.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1878 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1886.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1878 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1886.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1870 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1885.3 24×24: 1× path isi=- garis=dasar 2.4px

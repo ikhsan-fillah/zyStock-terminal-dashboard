@@ -1,0 +1,114 @@
+# Ukuran 11c-penjelasan-hasil-uji (artboard PenjelasanBuySellHp, 390×1598)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1960 · latar dasar
+  - x0 y0 390×1960 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y55.7 302×24.6 "Cara membaca BUY SELL" · isi 17/800 teks
+    - x18 y117 287.6×151.2 "Persen itu peluang titiknya bertahan, bukan peluang untung." · judul 34/800 teks spasi -1.02px
+    - x16 y294.9 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y299.9 172×48 · latar teks · sudut 999px
+        - x72.9 y313 68.2×21.8 "Titik balik" · isi 15/700 dasar
+      - TOMBOL x197 y299.9 172×48 · sudut 999px
+        - x230.2 y313 105.7×21.8 "Saham terkuat" · isi 15/700 teks2
+    - TOMBOL x16 y362.9 138.3×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x30 y374.7 110.3×20.3 "Membaca tanda" · isi 14/700 teks2
+    - TOMBOL x162.3 y362.9 106.6×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x176.3 y374.7 78.6×20.3 "Asal persen" · isi 14/700 teks2
+    - TOMBOL x276.9 y362.9 78.5×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x290.9 y374.7 50.5×20.3 "Hasil uji" · isi 14/700 dasar
+    - TOMBOL x363.4 y362.9 88.4×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x377.4 y374.7 60.4×20.3 "Arti label" · isi 14/700 teks2
+    - x16 y434.9 358×65.3 "Beli saat potensi BUY mencapai 90%, jual saat SELL 90%. Harga buka esok harinya, setelah biaya." · isi 15/400 teks2
+    - x16 y524.1 358×190.5 · latar kunyit · sudut 32px · dalam 20px 22px
+      - x38 y544.1 314×99 "Sekitar 1 dari 3 transaksi yang untung" · judul 30/800 dasar spasi -0.6px
+      - x38 y651.1 314×43.5 "Titiknya bisa tepat, tetapi untungnya belum tentu." · isi 15/600 dasar
+    - x16 y738.6 358×570.3 · latar permukaan · sudut 24px
+      - x34 y755.6 104.7×19 "Saham tenang" · isi 15/800 teks
+      - x34 y786.8 70.5×16 "2010–2022" · isi 13/600 teks3
+      - x120 y789.3 124×12 · latar permukaan3 · sudut 999px
+        - x120 y789.3 42.2×12 · latar teks · sudut 999px
+      - x252 y784.4 40×21.8 "%" · isi 15/700 teks
+        - x258.3 y785.4 18×19 "34" · isi 15/700 teks
+      - x313.6 y786.8 42.4×16 "−1,0%" · isi 13/700 turun
+      - x34 y816.6 70.5×16 "2023–2026" · isi 13/600 teks3
+      - x120 y819 124×12 · latar permukaan3 · sudut 999px
+        - x120 y819 34.7×12 · latar teks · sudut 999px
+      - x252 y814.1 40×21.8 "%" · isi 15/700 teks
+        - x258.3 y815.1 18×19 "28" · isi 15/700 teks
+      - x313.6 y816.6 42.4×16 "−1,7%" · isi 13/700 turun
+      - x16 y851.9 358×114.3 · garis atas 1 garis · dalam 16px 18px
+        - x34 y869.9 145.2×19 "Semua saham ramai" · isi 15/800 teks
+        - x34 y901.1 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x120 y903.5 124×12 · latar permukaan3 · sudut 999px
+          - x120 y903.5 43.4×12 · latar teks · sudut 999px
+        - x252 y898.6 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y899.6 18×19 "35" · isi 15/700 teks
+        - x313.6 y901.1 42.4×16 "−0,2%" · isi 13/700 turun
+        - x34 y930.8 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x120 y933.3 124×12 · latar permukaan3 · sudut 999px
+          - x120 y933.3 40.9×12 · latar teks · sudut 999px
+        - x252 y928.4 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y929.4 18×19 "33" · isi 15/700 teks
+        - x313.6 y930.8 42.4×16 "−0,4%" · isi 13/700 turun
+      - x16 y966.1 358×114.3 · garis atas 1 garis · dalam 16px 18px
+        - x34 y984.1 106.8×19 "Saham terkuat" · isi 15/800 teks
+        - x34 y1015.3 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x120 y1017.8 124×12 · latar permukaan3 · sudut 999px
+          - x120 y1017.8 43.4×12 · latar teks · sudut 999px
+        - x252 y1012.9 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y1013.9 18×19 "35" · isi 15/700 teks
+        - x313.6 y1015.3 42.4×16 "+1,5%" · isi 13/700 naik
+        - x34 y1045.1 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x120 y1047.5 124×12 · latar permukaan3 · sudut 999px
+          - x120 y1047.5 43.4×12 · latar teks · sudut 999px
+        - x252 y1042.6 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y1043.6 18×19 "35" · isi 15/700 teks
+        - x313.6 y1045.1 42.4×16 "+1,1%" · isi 13/700 naik
+      - x16 y1080.4 358×114.3 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1098.4 135.2×19 "Sedang dimainkan" · isi 15/800 teks
+        - x34 y1129.6 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x120 y1132 124×12 · latar permukaan3 · sudut 999px
+          - x120 y1132 47.1×12 · latar teks · sudut 999px
+        - x252 y1127.1 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y1128.1 18×19 "38" · isi 15/700 teks
+        - x313.6 y1129.6 42.4×16 "+1,2%" · isi 13/700 naik
+        - x34 y1159.3 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x120 y1161.8 124×12 · latar permukaan3 · sudut 999px
+          - x120 y1161.8 42.2×12 · latar teks · sudut 999px
+        - x252 y1156.9 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y1157.9 18×19 "34" · isi 15/700 teks
+        - x313.6 y1159.3 42.4×16 "+1,1%" · isi 13/700 naik
+      - x16 y1194.6 358×114.3 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1212.6 164.3×19 "Dimainkan dan terkuat" · isi 15/800 teks
+        - x34 y1243.8 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x120 y1246.3 124×12 · latar permukaan3 · sudut 999px
+          - x120 y1246.3 48.4×12 · latar teks · sudut 999px
+        - x252 y1241.4 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y1242.4 18×19 "39" · isi 15/700 teks
+        - x313.6 y1243.8 42.4×16 "+3,8%" · isi 13/700 naik
+        - x34 y1273.6 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x120 y1276 124×12 · latar permukaan3 · sudut 999px
+          - x120 y1276 43.4×12 · latar teks · sudut 999px
+        - x252 y1271.1 40×21.8 "%" · isi 15/700 teks
+          - x258.3 y1272.1 18×19 "35" · isi 15/700 teks
+        - x313.6 y1273.6 42.4×16 "+1,8%" · isi 13/700 naik
+    - x16 y1332.9 358×75.4 "Batang: bagian yang untung. Angka kanan: rata-rata per transaksi. Dimainkan dan terkuat terdiri dari 464 dan 292 transaksi, rentang 95% +0,9% sampai +6,6% dan −1,0% sampai +4,5%. Periode kedua belum pasti untung." · isi 13/400 teks3
+    - x16 y1436.3 358×45.7 "Data riset hampir tidak memuat saham yang sudah keluar dari bursa, jadi hasil sebenarnya bisa lebih buruk." · isi 13/400 teks3
+    - x0 y1830 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1870 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1878 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1886.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1878 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1886.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1878 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1886.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1870 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1885.3 24×24: 1× path isi=- garis=dasar 2.4px

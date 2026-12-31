@@ -1,0 +1,76 @@
+# Ukuran 03-daftar-saham (artboard DaftarSahamHp, 390×1099)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1099 · latar dasar
+  - x0 y0 390×1099 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - x16 y50 358×48 · latar permukaan · sudut 999px
+    - x16 y118 358×57.6 "IHSG" · judul 64/800 teks spasi -1.28px
+    - x0 y36 390×844 · latar #05070E!@0.5
+    - x0 y88 390×792 · latar permukaan · sudut 32px · dalam 10px 0px 0px
+      - x173 y98 44×5 · latar permukaan3 · sudut 3px
+      - x18 y119.4 207.8×39.1 "Daftar saham" · judul 27/800 teks spasi -0.81px
+      - x235.8 y125 78.3×28 · latar naik@0.14 · sudut 999px · dalam 0px 11px
+        - GAMBAR x246.8 y132 14×14: 1× path isi=- garis=naik 1.8px; 1× path isi=naik garis=-
+        - x265.8 y132.5 37.3×13 "Segar" · isi 13/700 naik
+      - TOMBOL x324 y115 48×48 · latar permukaan2 · sudut 50%
+        - GAMBAR x338 y129 20×20: 1× path isi=- garis=teks 2.4px
+      - x18 y175 354×52 · latar dasar · sudut 999px · dalam 0px 4px 0px 18px
+        - GAMBAR x36 y188.6 20×20: 1× circle isi=- garis=teks2 2px; 1× path isi=- garis=teks2 2px
+        - ISIAN x66 y187.7 302×26.6 "[isian] Cari kode, mis. BBRI" · isi 17/600 teks
+      - x18 y239 354×58 · latar dasar · sudut 999px · dalam 5px
+        - TOMBOL x23 y244 112×48 · latar teks · sudut 999px
+          - x47.6 y257.1 49.1×21.8 "Broker" · isi 15/700 dasar
+          - x102.6 y259.6 7.8×16 "5" · isi 13/600 dasar
+        - TOMBOL x139 y244 112×48 · sudut 999px
+          - x149.8 y257.1 68.9×21.8 "Watchlist" · isi 15/700 teks2
+          - x224.6 y259.6 15.6×16 "39" · isi 13/600 teks2
+        - TOMBOL x255 y244 112×48 · sudut 999px
+          - x271.1 y257.1 50.3×21.8 "Semua" · isi 15/700 teks2
+          - x327.5 y259.6 23.4×16 "147" · isi 13/600 teks2
+      - x22 y310 329.1×16 "Data brokernya dikumpulkan, paling banyak 10 saham." · isi 13/400 teks2
+      - TOMBOL x18 y339.8 134.1×44 · latar lavender · sudut 999px · dalam 0px 14px
+        - x32 y351.7 106.1×20.3 "Paling bergerak" · isi 14/700 dasar
+      - TOMBOL x160.1 y339.8 58.1×44 · latar permukaan2 · sudut 999px · dalam 0px 14px
+        - x174.1 y351.7 30.1×20.3 "Naik" · isi 14/700 teks
+      - TOMBOL x226.2 y339.8 65.2×44 · latar permukaan2 · sudut 999px · dalam 0px 14px
+        - x240.2 y351.7 37.2×20.3 "Turun" · isi 14/700 teks
+      - TOMBOL x299.3 y339.8 64.3×44 · latar permukaan2 · sudut 999px · dalam 0px 14px
+        - x313.3 y351.7 36.3×20.3 "Kode" · isi 14/700 teks
+      - x22 y396.8 268.2×16 "Harga 13.38: ▲ 0, ▼ 4, tetap 0, belum ada 1" · isi 13/600 teks3
+      - x0 y420.7 390×459.3 · garis atas 1 garis
+        - TOMBOL x0 y421.7 390×66 · garis bawah 1 garis · dalam 8px 22px
+          - x22 y430.8 55.7×24 "DOOH" · judul 20/800 teks spasi -0.4px
+          - x22 y459.8 93.4×15 "13.37, Watchlist" · isi 12/600 teks3
+          - GAMBAR x176 y436.2 66×36: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 1.8px
+          - x341 y433.4 27×19 "138" · isi 15/700 teks
+          - x302.6 y458.1 65.4×16 "▼ −6,76%" · isi 13/700 turun
+        - TOMBOL x0 y487.7 390×66 · garis bawah 1 garis · dalam 8px 22px
+          - x22 y496.8 55.8×24 "CUAN" · judul 20/800 teks spasi -0.4px
+          - x22 y525.8 93.4×15 "13.38, Watchlist" · isi 12/600 teks3
+          - GAMBAR x176 y502.2 66×36: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 1.8px
+          - x341 y499.4 27×19 "326" · isi 15/700 teks
+          - x302.6 y524.1 65.4×16 "▼ −3,55%" · isi 13/700 turun
+        - TOMBOL x0 y553.7 390×66 · garis bawah 1 garis · dalam 8px 22px
+          - x22 y562.8 50.9×24 "PTRO" · judul 20/800 teks spasi -0.4px
+          - x22 y591.8 33×15 "13.38" · isi 12/600 teks3
+          - GAMBAR x176 y568.2 66×36: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 1.8px
+          - x326.3 y565.4 41.7×19 "2.610" · isi 15/700 teks
+          - x302.6 y590.1 65.4×16 "▼ −2,61%" · isi 13/700 turun
+        - TOMBOL x0 y619.7 390×66 · garis bawah 1 garis · dalam 8px 22px
+          - x22 y628.8 53.4×24 "BBCA" · judul 20/800 teks spasi -0.4px
+          - x22 y657.8 33×15 "13.38" · isi 12/600 teks3
+          - GAMBAR x176 y634.2 66×36: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 1.8px
+          - x326.3 y631.4 41.7×19 "5.975" · isi 15/700 teks
+          - x302.6 y656.1 65.4×16 "▼ −0,42%" · isi 13/700 turun
+        - TOMBOL x0 y685.7 390×66 · garis bawah 1 garis · dalam 8px 22px
+          - x22 y694.8 56.4×24 "MMIX" · judul 20/800 teks spasi -0.4px
+          - x22 y723.8 114.7×15 "belum ada transaksi" · isi 12/600 teks3
+          - GAMBAR x176 y700.2 66×36: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=teks2 1.8px
+          - x359 y697.4 9×19 "-" · isi 15/700 teks
+          - x360.2 y722.1 7.8×16 "-" · isi 13/700 teks2
