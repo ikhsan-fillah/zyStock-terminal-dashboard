@@ -12,6 +12,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M6 | selesai | `git log --grep "^m6:"` | tanda_chart_hp_test (area sentuh, tumpang tindih, teks tanda). Tes daftar di tahap yang butuh data contoh (jenis sama desktop, gerakan di layar, golden) belum ditulis |
 | M7 | selesai | `git log --grep "^m7:"` | detail_siang_fundamental_hp_test (bagian lompat, batang kosong). Tes lama detail_navigasi_test dan navigasi_detail_test (jumlah bagian lompat bertambah) disesuaikan di Z2 |
 | M8 | selesai | `git log --grep "^m8:"` | buy_sell_hp_test (pembagian calon, bagian penjelasan, angka kotak). Perbandingan jumlah dengan contoh/siang/harapan.json, tiga lingkup, dan golden belum ditulis |
+| M9 | selesai | `git log --grep "^m9:"` | kartu_potensi_hp_test (enam keadaan, alamat, muat). Tes titik hilang, kembali ke asal, dan catatan 0/29/30/300+ di layar belum ditulis |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -48,6 +49,10 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M8: Tabel Hasil uji dan Arti label di HP menjadi satu kartu per baris.
 - M8: Tag sisi tanpa segitiga (aturan penanda Android): teks BUY/SELL, gugur memakai ✕.
 - M8: Sub halaman Catatan maju masih kosong sampai M9.
+- M9: Kartu mencari data dari calon server, lalu tanda sementara, lalu titik balik lokal (untuk yang pasti atau tidak ada di daftar server).
+- M9: Grafik 60 hari memakai garis penutupan dengan OHLC saat disusur, bukan candle.
+- M9: Spanduk 'Data contoh' tidak masuk app (MM2).
+- M9: Baris catatan diketuk membuka Detail saham.
 
 ## PERLU DICEK
 - M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
@@ -57,3 +62,4 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M6: tes perbandingan dengan desktop dari data contoh dan golden Titik balik/Saham terkuat/siang (dipertimbangkan di Z2)
 - M7: tes layar lima status, susur lalu lepas, dan StripSwing tidak berubah saat harga siang masuk
 - M8: tes perbandingan dengan contoh catatan maju dan golden
+- M9: tes layar kartu (titik hilang, kembali ke asal) dan catatan kosong/baru mulai

@@ -14,6 +14,7 @@ import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../buy_sell/data_calon.dart';
 import 'panel_calon_hp.dart';
+import 'panel_catatan_maju_hp.dart';
 import 'rute_seluler.dart';
 
 class LayarBuySellHp extends ConsumerWidget {
@@ -95,8 +96,7 @@ class LayarBuySellHp extends ConsumerWidget {
             if (sub == SubTabBuySell.calon)
               const CalonHp()
             else
-              // Diisi di M9.
-              const SliverToBoxAdapter(child: SizedBox.shrink()),
+              const CatatanMajuHp(),
             const SliverToBoxAdapter(child: SizedBox(height: 32)),
           ],
         ),

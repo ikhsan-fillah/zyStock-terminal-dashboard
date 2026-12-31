@@ -208,9 +208,11 @@ final tandaDipilihProvider = NotifierProvider<TandaDipilihNotifier, String?>(
   TandaDipilihNotifier.new,
 );
 
-/// Kartu potensi satu tanda (USULAN: sementara ke halaman BUY SELL).
+/// Kartu potensi satu tanda.
 void bukaKartuTandaHp(BuildContext context, String kode, DataTanda t) =>
-    context.push(rutBuySellSeluler);
+    context.push(
+      alamatKartu(kode, t.sisi.name, t.tanggal, terkuat: t.terkuat),
+    );
 
 /// MT6. Strip di bawah chart untuk tanda yang diketuk.
 class StripTandaHp extends ConsumerWidget {

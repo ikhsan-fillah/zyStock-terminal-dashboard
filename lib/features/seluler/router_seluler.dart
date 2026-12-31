@@ -9,7 +9,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../bersama/auth_provider.dart';
 import 'kerangka_seluler.dart';
+import '../../core/buy_sell/tabel_peluang.dart' show SisiTitik;
 import 'layar_buy_sell_hp.dart';
+import 'layar_kartu_potensi_hp.dart';
 import 'layar_penjelasan_buy_sell_hp.dart';
 import 'layar_analisa_seluler.dart';
 import 'layar_atur_ihsg.dart';
@@ -68,6 +70,22 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'baca',
                         builder: (_, _) => const LayarPenjelasanBuySellHp(),
+                      ),
+                      GoRoute(
+                        path: 'kartu',
+                        builder: (_, s) {
+                          final q = s.uri.queryParameters;
+                          return LayarKartuPotensiHp(
+                            kode: q['kode'] ?? '',
+                            sisi: q['sisi'] == 'sell'
+                                ? SisiTitik.sell
+                                : SisiTitik.buy,
+                            tanggal: DateTime.tryParse(
+                              '${q['tanggal']}T00:00:00Z',
+                            ),
+                            terkuat: q['terkuat'] == '1',
+                          );
+                        },
                       ),
                     ],
                   ),
