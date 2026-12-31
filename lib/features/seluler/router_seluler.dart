@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../bersama/auth_provider.dart';
 import 'kerangka_seluler.dart';
+import 'layar_buy_sell_hp.dart';
+import 'layar_penjelasan_buy_sell_hp.dart';
 import 'layar_analisa_seluler.dart';
 import 'layar_atur_ihsg.dart';
 import 'layar_berita_saham.dart';
@@ -61,7 +63,13 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'buysell',
-                    builder: (_, _) => const _Sementara('BUY SELL'),
+                    builder: (_, _) => const LayarBuySellHp(),
+                    routes: [
+                      GoRoute(
+                        path: 'baca',
+                        builder: (_, _) => const LayarPenjelasanBuySellHp(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'bergerak',

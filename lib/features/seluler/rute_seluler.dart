@@ -28,6 +28,28 @@ const String rutPetaPanasSeluler = '/ihsg/peta';
 /// Rute BUY SELL (MH1).
 const String rutBuySellSeluler = '/ihsg/buysell';
 
+/// Cara membaca tanda (MJ1).
+const String rutPenjelasanSeluler = '/ihsg/buysell/baca';
+
+/// Kartu potensi (M9).
+const String rutKartuSeluler = '/ihsg/buysell/kartu';
+
+/// Alamat kartu potensi satu titik; kartunya mencari datanya sendiri.
+String alamatKartu(
+  String kode,
+  String sisi,
+  DateTime tanggal, {
+  bool terkuat = false,
+}) => Uri(
+  path: rutKartuSeluler,
+  queryParameters: {
+    'kode': kode,
+    'sisi': sisi,
+    'tanggal': tanggal.toIso8601String().substring(0, 10),
+    if (terkuat) 'terkuat': '1',
+  },
+).toString();
+
 /// Rute Saham bergerak (MG2).
 const String rutBergerakSeluler = '/ihsg/bergerak';
 

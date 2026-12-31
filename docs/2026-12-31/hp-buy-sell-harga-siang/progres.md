@@ -11,6 +11,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M5 | selesai | `git log --grep "^m5:"` | chart_indikator_hp_test (nilai BBCA/UNVR vs desktop memakai DataChart yang sama, tidak dihitung ulang; tes lama yang memakai tombol MA/Stoch, 6 tombol, atau konfig awal disesuaikan di Z2, golden berubah) |
 | M6 | selesai | `git log --grep "^m6:"` | tanda_chart_hp_test (area sentuh, tumpang tindih, teks tanda). Tes daftar di tahap yang butuh data contoh (jenis sama desktop, gerakan di layar, golden) belum ditulis |
 | M7 | selesai | `git log --grep "^m7:"` | detail_siang_fundamental_hp_test (bagian lompat, batang kosong). Tes lama detail_navigasi_test dan navigasi_detail_test (jumlah bagian lompat bertambah) disesuaikan di Z2 |
+| M8 | selesai | `git log --grep "^m8:"` | buy_sell_hp_test (pembagian calon, bagian penjelasan, angka kotak). Perbandingan jumlah dengan contoh/siang/harapan.json, tiga lingkup, dan golden belum ditulis |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -42,6 +43,11 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M7: susunKpi dipindah ke susun_kpi.dart tanpa tema; panel_kpi mengekspornya.
 - M7: Nama perusahaan tidak ditulis (MU9).
 - M7: Status di kepala memakai status harga siang bila yang tampil harga siang.
+- M8: Teks dan tabel penjelasan dipindah ke teks_penjelasan.dart; daftarSaya dan keadaanHalaman ke gabung_calon.dart.
+- M8: Di HP kata 'Klik' pada teks penjelasan ditampilkan 'Ketuk'.
+- M8: Tabel Hasil uji dan Arti label di HP menjadi satu kartu per baris.
+- M8: Tag sisi tanpa segitiga (aturan penanda Android): teks BUY/SELL, gugur memakai ✕.
+- M8: Sub halaman Catatan maju masih kosong sampai M9.
 
 ## PERLU DICEK
 - M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
@@ -50,3 +56,4 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 ## Belum dikerjakan dan alasannya
 - M6: tes perbandingan dengan desktop dari data contoh dan golden Titik balik/Saham terkuat/siang (dipertimbangkan di Z2)
 - M7: tes layar lima status, susur lalu lepas, dan StripSwing tidak berubah saat harga siang masuk
+- M8: tes perbandingan dengan contoh catatan maju dan golden

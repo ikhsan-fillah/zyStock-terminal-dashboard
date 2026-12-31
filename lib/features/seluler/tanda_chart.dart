@@ -222,9 +222,10 @@ class StripTandaHp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kunci = ref.watch(tandaDipilihProvider);
     if (kunci == null) return const SizedBox.shrink();
-    final t = isiTandaHp(ref, data).tanda
-        .where((x) => kunciTanda(x) == kunci)
-        .firstOrNull;
+    final t = isiTandaHp(
+      ref,
+      data,
+    ).tanda.where((x) => kunciTanda(x) == kunci).firstOrNull;
     if (t == null) return const SizedBox.shrink();
     final kode = data.kode;
     final tutup = data.kosong ? null : data.bar.last.close;
@@ -310,7 +311,7 @@ class PilihanTandaHp extends ConsumerWidget {
                 foregroundColor: WarnaSeluler.lavender,
                 minimumSize: const Size.square(BentukSeluler.sentuhMinimum),
               ),
-              onPressed: () => context.push(rutBuySellSeluler),
+              onPressed: () => context.push(rutPenjelasanSeluler),
               child: const Text('Cara membaca'),
             ),
           ],
@@ -335,8 +336,7 @@ class PilihanTandaHp extends ConsumerWidget {
                   semantik: 'Label ${l.nama}',
                   terpilih: nyala.contains(l),
                   latar: WarnaSeluler.permukaan2,
-                  onTekan: () =>
-                      ref.read(labelNyalaProvider.notifier).ganti(l),
+                  onTekan: () => ref.read(labelNyalaProvider.notifier).ganti(l),
                 ),
             ],
           ),

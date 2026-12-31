@@ -16,7 +16,6 @@ import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../data/models/catatan_maju.dart';
 import '../../data/models/harga_siang.dart';
-import '../../data/models/watchlist_item.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/tema/zy_colors.dart';
@@ -29,7 +28,10 @@ import '../detail/buy_sell/kartu_sementara.dart';
 import '../utama/data_utama.dart';
 import 'bagian_buy_sell.dart';
 import 'data_calon.dart';
+import 'gabung_calon.dart';
 import 'kartu_pilihan.dart';
+
+export 'gabung_calon.dart';
 
 final _sisiCalonProvider = NotifierProvider<Ingatan<SisiTitik?>, SisiTitik?>(
   () => Ingatan(null),
@@ -38,47 +40,6 @@ final _urutanCalonProvider =
     NotifierProvider<Ingatan<UrutanCalon>, UrutanCalon>(
       () => Ingatan(UrutanCalon.potensi),
     );
-
-/// Kode di Watchlist dan Broker sekarang (CM7). Tanpa kolom `pilihan`, semua
-/// saham aktif dianggap pilihan.
-({Set<String> pilihan, Set<String> broker}) daftarSaya(
-  List<WatchlistItem> semua,
-) {
-  final aktif = [
-    for (final w in semua)
-      if (w.aktif) w,
-  ];
-  final adaKolom = aktif.any((w) => w.pilihan != null);
-  return (
-    pilihan: {
-      for (final w in aktif)
-        if (!adaKolom || w.pilihan == true) w.ticker,
-    },
-    broker: {
-      for (final w in aktif)
-        if (w.brokerCollect == true) w.ticker,
-    },
-  );
-}
-
-/// Status harga siang untuk halaman ini. [tampil] false sesudah penutupan hari
-/// ini masuk (CM37).
-({bool tampil, bool dipakai, FreshnessStatus status}) keadaanHalaman(
-  DataSiang siang,
-  DateTime? refDate,
-) {
-  final tampil =
-      refDate == null || kunciHari(refDate) < kunciHari(siang.hariIni);
-  return (
-    tampil: tampil,
-    dipakai:
-        tampil &&
-        refDate != null &&
-        siang.status != FreshnessStatus.kosong &&
-        siang.status != FreshnessStatus.dimatikan,
-    status: siang.status,
-  );
-}
 
 DateTime? _diolahTerakhir(DataSiang s) {
   DateTime? t;
@@ -302,20 +263,22 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
     final sementara = !k.tampil
         ? null
         : barisSementara(
-            titik: titik,
-            refDate: refDate,
-            harga: siang.harga,
-            potret: {
-              for (final t in titikDaftar ?? const <TitikSiang>[])
-                t.kode: potret(t.kode, t.sisi, t.hargaTitik),
-            },
-            hariIni: siang.hariIni,
-            status: siang.status,
-          )?.where(
-            (b) =>
-                masuk(b.titik.kode, b.titik.nilai) &&
-                (sisi == null || b.titik.sisi == sisi),
-          ).toList();
+                titik: titik,
+                refDate: refDate,
+                harga: siang.harga,
+                potret: {
+                  for (final t in titikDaftar ?? const <TitikSiang>[])
+                    t.kode: potret(t.kode, t.sisi, t.hargaTitik),
+                },
+                hariIni: siang.hariIni,
+                status: siang.status,
+              )
+              ?.where(
+                (b) =>
+                    masuk(b.titik.kode, b.titik.nilai) &&
+                    (sisi == null || b.titik.sisi == sisi),
+              )
+              .toList();
 
     String idCalon(CalonHarian c) =>
         '${c.kode}-${c.sisi.name}-${kunciHari(c.tanggalTitik)}';
@@ -457,7 +420,10 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
           154,
         ),
         kol(
-          teks(c.persenAwal == null ? teksKosong : '${c.persenAwal}%', mono: true),
+          teks(
+            c.persenAwal == null ? teksKosong : '${c.persenAwal}%',
+            mono: true,
+          ),
           62,
         ),
         kol(teks(c.umur == 1 ? '1 baru' : '${c.umur}', mono: true), 54),
@@ -539,9 +505,7 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
           84,
         ),
         kol(
-          b.gugur
-              ? tagGugur(b.titik.sisi)
-              : tagSisi(b.titik.sisi, putus: true),
+          b.gugur ? tagGugur(b.titik.sisi) : tagSisi(b.titik.sisi, putus: true),
           134,
         ),
         kol(teks(formatHargaKode(kode, b.titik.hargaTitik), mono: true), 108),
@@ -732,7 +696,10 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
                       judulKolom(k.tampil ? 'Potensi\ntadi malam' : 'Potensi'),
                       156,
                     ),
-                    kol(judulKolom('○ awal  ● tadi malam\n0% sampai 100%'), 154),
+                    kol(
+                      judulKolom('○ awal  ● tadi malam\n0% sampai 100%'),
+                      154,
+                    ),
                     kol(judulKolom('Potensi\nawal'), 62),
                     kol(judulKolom('Hari ke'), 54),
                     kol(judulKolom('Harga titik'), 108),
@@ -805,11 +772,8 @@ class _CalonHariIniState extends ConsumerState<CalonHariIni> {
     );
 
     int banyakSisi(SisiTitik s) => dalamDaftar.where((c) => c.sisi == s).length;
-    Widget tombol(String label, bool nyala, VoidCallback pilih) => ZyButton(
-      label: label,
-      selected: nyala,
-      onPressed: pilih,
-    );
+    Widget tombol(String label, bool nyala, VoidCallback pilih) =>
+        ZyButton(label: label, selected: nyala, onPressed: pilih);
     void daftarKe(LingkupDaftar l) =>
         ref.read(lingkupCalonProvider.notifier).pilih(l);
     void sisiKe(SisiTitik? s) => ref.read(_sisiCalonProvider.notifier).pilih(s);
@@ -969,11 +933,7 @@ class _Kartu extends ConsumerWidget {
     return Column(
       key: Key('cm-kartu-${p.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        kartu,
-        const SizedBox(height: 6),
-        TombolBukaDetail(p.kode),
-      ],
+      children: [kartu, const SizedBox(height: 6), TombolBukaDetail(p.kode)],
     );
   }
 }
@@ -1023,7 +983,10 @@ class _SahamTerkuat extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                SizedBox(width: 62, child: teks(c.kode, mono: true, tebal: true)),
+                SizedBox(
+                  width: 62,
+                  child: teks(c.kode, mono: true, tebal: true),
+                ),
                 tagSisi(c.sisi),
                 const SizedBox(width: 18),
                 teks(
@@ -1039,7 +1002,11 @@ class _SahamTerkuat extends ConsumerWidget {
               ],
             ),
           ),
-        const Catatan('Keuntungannya belum terbukti.', redup: true, garis: true),
+        const Catatan(
+          'Keuntungannya belum terbukti.',
+          redup: true,
+          garis: true,
+        ),
       ],
     );
   }
@@ -1081,11 +1048,7 @@ class _BatangRentang extends CustomPainter {
       );
     }
     if (awal != null && awal != kini) {
-      canvas.drawCircle(
-        Offset(x(awal), y),
-        4,
-        Paint()..color = ZyColors.panel,
-      );
+      canvas.drawCircle(Offset(x(awal), y), 4, Paint()..color = ZyColors.panel);
       canvas.drawCircle(
         Offset(x(awal), y),
         4,
@@ -1101,8 +1064,7 @@ class _BatangRentang extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BatangRentang lama) =>
-      lama.c != c || lama.warna != warna;
+  bool shouldRepaint(_BatangRentang lama) => lama.c != c || lama.warna != warna;
 }
 
 /// CM34. Jarak 0 sampai 2 kali gerak wajar, garis kecil di 0,5.
