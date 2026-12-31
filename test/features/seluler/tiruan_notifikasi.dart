@@ -1,3 +1,4 @@
+import 'package:zystock/core/seluler/notifikasi_bursa.dart';
 import 'package:zystock/core/seluler/ringkasan_malam.dart';
 import 'package:zystock/data/seluler/pengirim_notifikasi.dart';
 import 'package:zystock/data/seluler/tugas_latar.dart';
@@ -33,6 +34,15 @@ class PengirimTiruan implements PengirimNotifikasi {
 
   @override
   Future<void> masukUlang() async => masuk++;
+
+  final List<NotifikasiBursa> bursaTerkirim = [];
+  bool gagalBursa = false;
+
+  @override
+  Future<void> bursa(NotifikasiBursa n) async {
+    if (gagalBursa) throw StateError('gagal tampil');
+    bursaTerkirim.add(n);
+  }
 
   final List<({String kode, String judul, String isi})> analisaTerkirim = [];
 

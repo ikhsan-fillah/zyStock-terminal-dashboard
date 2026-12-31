@@ -196,6 +196,20 @@ class _LayarPengaturanState extends ConsumerState<LayarPengaturan>
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            _Kelompok([
+              _BarisNilai(
+                judul: 'Notifikasi jam bursa',
+                keterangan: keadaan.bursa ? 'Menyala' : 'Mati',
+                nilai: TombolPil(
+                  label: 'Atur',
+                  latar: WarnaSeluler.permukaan2,
+                  teks: WarnaSeluler.teks,
+                  tinggi: BentukSeluler.sentuhMinimum,
+                  onTekan: () => context.push(rutNotifikasiSeluler),
+                ),
+              ),
+            ]),
             const _Judul('Isi ringkasan'),
             _Kelompok([
               _BarisJam(keadaan.jamRingkasan),

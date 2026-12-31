@@ -4,6 +4,9 @@ library;
 
 import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/seluler/jadwal_ringkasan.dart';
+import '../../core/pemindai/saham_bergerak.dart';
+import '../../core/seluler/ketepatan_notifikasi.dart';
+import '../../core/seluler/notifikasi_bursa.dart';
 
 import 'dart:convert';
 
@@ -118,8 +121,32 @@ abstract final class KunciPengaturan {
   /// MC2. Indikator chart yang menyala.
   static const String indikatorChart = 'seluler.indikator_chart';
 
+  /// MX2. Saklar utama notifikasi jam bursa, bawaan mati.
+  static const String notifJamBursa = 'seluler.notif.jam_bursa';
+
+  /// MX3. Batas gerak notifikasi.
+  static const String notifBursaBatas = 'seluler.notif.bursa_batas';
+
+  /// MX4. Yang dikabarkan.
+  static const String notifBursaGerak = 'seluler.notif.bursa_gerak';
+  static const String notifBursaTanda = 'seluler.notif.bursa_tanda';
+  static const String notifBursaGugur = 'seluler.notif.bursa_gugur';
+
+  /// MN12. Daftar yang sudah dikabarkan hari itu.
+  static const String notifBursaDaftar = 'seluler.notif.bursa_daftar';
+
+  /// MX5. Catatan ketepatan waktu.
+  static const String notifBursaTepat = 'seluler.notif.bursa_tepat';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
+    notifJamBursa,
+    notifBursaBatas,
+    notifBursaGerak,
+    notifBursaTanda,
+    notifBursaGugur,
+    notifBursaDaftar,
+    notifBursaTepat,
     sahamTerakhir,
     saringanJurnal,
     riwayatCari,
@@ -486,7 +513,75 @@ class PengaturanSeluler {
     await simpan.remove(KunciPengaturan.ringkasanDibaca);
     await simpan.remove(KunciPengaturan.notifSesiBerakhir);
     await simpan.remove(KunciPengaturan.analisaDitunggu);
+    await simpan.remove(KunciPengaturan.notifBursaDaftar);
+    await simpan.remove(KunciPengaturan.notifBursaTepat);
   }
+
+  /// MX2. Saklar utama jam bursa.
+  bool get jamBursa => _bool(KunciPengaturan.notifJamBursa);
+
+  Future<void> aturJamBursa(bool nilai) =>
+      simpan.setBool(KunciPengaturan.notifJamBursa, nilai);
+
+  /// MX3. Terpisah dari pilihan halaman Saham bergerak.
+  int get batasBursa {
+    final v = simpan.get(KunciPengaturan.notifBursaBatas);
+    return v is int && pilihanBatasGerak.contains(v) ? v : batasGerakBawaan;
+  }
+
+  Future<void> aturBatasBursa(int batas) =>
+      simpan.setInt(KunciPengaturan.notifBursaBatas, batas);
+
+  bool get bursaGerak =>
+      _bool(KunciPengaturan.notifBursaGerak, bawaan: true);
+
+  Future<void> aturBursaGerak(bool nilai) =>
+      simpan.setBool(KunciPengaturan.notifBursaGerak, nilai);
+
+  bool get bursaTanda =>
+      _bool(KunciPengaturan.notifBursaTanda, bawaan: true);
+
+  Future<void> aturBursaTanda(bool nilai) =>
+      simpan.setBool(KunciPengaturan.notifBursaTanda, nilai);
+
+  bool get bursaGugur => _bool(KunciPengaturan.notifBursaGugur);
+
+  Future<void> aturBursaGugur(bool nilai) =>
+      simpan.setBool(KunciPengaturan.notifBursaGugur, nilai);
+
+  /// MN12. Isi rusak dibaca kosong.
+  DaftarBursa get daftarBursa {
+    final v = simpan.get(KunciPengaturan.notifBursaDaftar);
+    if (v is! String) return const DaftarBursa();
+    try {
+      return DaftarBursa.dariJson(jsonDecode(v));
+    } on FormatException {
+      return const DaftarBursa();
+    }
+  }
+
+  Future<void> simpanDaftarBursa(DaftarBursa d) => simpan.setString(
+    KunciPengaturan.notifBursaDaftar,
+    jsonEncode(d.toJson()),
+  );
+
+  /// MX5.
+  List<CatatanTepat> get tepatBursa {
+    final v = simpan.get(KunciPengaturan.notifBursaTepat);
+    if (v is! List) return const [];
+    return [
+      for (final t in v)
+        if (t is String) ?catatanTepatDari(t),
+    ];
+  }
+
+  Future<void> catatTepatBursa(CatatanTepat c) => simpan.setStringList(
+    KunciPengaturan.notifBursaTepat,
+    [
+      for (final x in catatanTepatBaru([...tepatBursa, c], c.tampil))
+        teksCatatanTepat(x),
+    ],
+  );
 
   /// Saklar "Beri tahu saat selesai".
   bool get analisaBeriTahu =>

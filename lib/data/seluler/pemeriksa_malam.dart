@@ -21,7 +21,9 @@ import '../models/swing_analisa.dart';
 import '../models/swing_status.dart';
 import '../models/watchlist_item.dart';
 import '../repositories/permintaan_analisa_repository.dart';
+import '../repositories/catatan_maju_repository.dart';
 import '../repositories/harga_repository.dart';
+import '../repositories/harga_siang_repository.dart';
 import '../repositories/orbit_repository.dart';
 import '../repositories/ringkasan_repository.dart';
 import '../repositories/swing_repository.dart';
@@ -45,7 +47,13 @@ class SumberRingkasan {
     required this.ringkasan,
     required this.orbit,
     this.permintaan,
+    this.hargaSiang,
+    this.catatanMaju,
   });
+
+  /// Harga siang dan titik siang (hanya pemeriksaan jam bursa).
+  final HargaSiangRepository? hargaSiang;
+  final CatatanMajuRepository? catatanMaju;
 
   /// Antrean analisa otomatis (hanya dipakai tugas pantau analisa).
   final PermintaanAnalisaRepository? permintaan;

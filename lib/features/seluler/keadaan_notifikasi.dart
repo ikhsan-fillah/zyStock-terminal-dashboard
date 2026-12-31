@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/seluler/ambang_mendekati.dart';
 import '../../core/seluler/jadwal_ringkasan.dart';
+import '../../core/pemindai/saham_bergerak.dart';
+import '../../core/seluler/ketepatan_notifikasi.dart';
 import '../../core/config/app_config.dart';
 import '../../core/seluler/ringkasan_malam.dart';
 import '../../data/repositories/providers.dart';
@@ -24,6 +26,12 @@ class KeadaanNotifikasi {
   /// Membuat keadaan.
   const KeadaanNotifikasi({
     this.induk = false,
+    this.bursa = false,
+    this.batasBursa = batasGerakBawaan,
+    this.bursaGerak = true,
+    this.bursaTanda = true,
+    this.bursaGugur = false,
+    this.tepat = const [],
     this.saklar = const {},
     this.dibisukan = const [],
     this.diizinkan,
@@ -39,6 +47,11 @@ class KeadaanNotifikasi {
 
   /// Saklar induk.
   final bool induk;
+
+  /// MX2 sampai MX5. Notifikasi jam bursa.
+  final bool bursa, bursaGerak, bursaTanda, bursaGugur;
+  final int batasBursa;
+  final List<CatatanTepat> tepat;
 
   /// Saklar isi.
   final Map<SaklarRingkasan, bool> saklar;
@@ -65,7 +78,7 @@ class KeadaanNotifikasi {
   bool nyala(SaklarRingkasan s) => saklar[s] ?? s.bawaan;
 
   /// Banner "Notifikasi mati" (artboard 15).
-  bool get izinDitolak => diizinkan == false && (induk || izinDitanya);
+  bool get izinDitolak => diizinkan == false && (induk || bursa || izinDitanya);
 
   /// Ada ringkasan yang belum dibuka (titik di lonceng).
   bool get belumDibaca =>
@@ -88,6 +101,12 @@ class NotifikasiNotifier extends Notifier<KeadaanNotifikasi> {
     final p = ref.read(pengaturanSelulerProvider);
     return KeadaanNotifikasi(
       induk: p?.ringkasanMalam ?? false,
+      bursa: p?.jamBursa ?? false,
+      batasBursa: p?.batasBursa ?? batasGerakBawaan,
+      bursaGerak: p?.bursaGerak ?? true,
+      bursaTanda: p?.bursaTanda ?? true,
+      bursaGugur: p?.bursaGugur ?? false,
+      tepat: p?.tepatBursa ?? const [],
       saklar: {
         if (p != null)
           for (final s in SaklarRingkasan.values) s: p.saklar(s),
@@ -146,7 +165,8 @@ class NotifikasiNotifier extends Notifier<KeadaanNotifikasi> {
     if (penjadwal == null) return;
     await _aman<void>(
       'jadwal',
-      () => _p?.ringkasanMalam == true
+      // MN3. Salah satu saklar menyala cukup.
+      () => _p?.ringkasanMalam == true || _p?.jamBursa == true
           ? penjadwal.jadwalkan()
           : penjadwal.batalkan(),
     );
@@ -157,6 +177,43 @@ class NotifikasiNotifier extends Notifier<KeadaanNotifikasi> {
     await _p?.aturRingkasanMalam(nilai);
     _perbarui();
     await _jadwalkan();
+  }
+
+  /// MX2. Saklar jam bursa. Tanpa izin saklar tetap mati.
+  Future<void> aturBursa(bool nilai) async {
+    if (nilai) {
+      final izin = await _aman(
+        'izin',
+        () async => ref.read(pengirimNotifikasiProvider)?.diizinkan(),
+      );
+      if (izin == false) {
+        _perbarui(false);
+        return;
+      }
+    }
+    await _p?.aturJamBursa(nilai);
+    _perbarui();
+    await _jadwalkan();
+  }
+
+  Future<void> aturBatasBursa(int batas) async {
+    await _p?.aturBatasBursa(batas);
+    _perbarui();
+  }
+
+  Future<void> aturBursaGerak(bool nilai) async {
+    await _p?.aturBursaGerak(nilai);
+    _perbarui();
+  }
+
+  Future<void> aturBursaTanda(bool nilai) async {
+    await _p?.aturBursaTanda(nilai);
+    _perbarui();
+  }
+
+  Future<void> aturBursaGugur(bool nilai) async {
+    await _p?.aturBursaGugur(nilai);
+    _perbarui();
   }
 
   /// Menyimpan jam ringkasan (JR5).

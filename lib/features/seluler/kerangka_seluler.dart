@@ -111,6 +111,10 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
   /// analisa membuka saham itu di Detail.
   void _ikuti(TujuanNotifikasi tujuan) {
     if (!mounted || tujuan is BukaMasuk) return;
+    if (tujuan is BukaBergerak) {
+      GoRouter.of(context).go(rutBergerakSeluler);
+      return;
+    }
     if (tujuan is BukaAnalisa) {
       ref.read(sahamTerpilihProvider.notifier).pilih(tujuan.kode);
       GoRouter.of(context).go(rutDetailSeluler);

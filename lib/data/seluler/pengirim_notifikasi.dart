@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../core/seluler/notifikasi_bursa.dart';
 import '../../core/seluler/ringkasan_malam.dart';
 import '../../core/seluler/teks_ringkasan.dart';
 
@@ -35,6 +36,11 @@ class BukaAnalisa extends TujuanNotifikasi {
   final String kode;
 }
 
+/// Notifikasi jam bursa ditekan (MN9).
+class BukaBergerak extends TujuanNotifikasi {
+  const BukaBergerak();
+}
+
 /// Notifikasi sesi berakhir ditekan.
 class BukaMasuk extends TujuanNotifikasi {
   /// Membuat tujuan.
@@ -43,6 +49,7 @@ class BukaMasuk extends TujuanNotifikasi {
 
 const String _muatanRingkasan = 'ringkasan';
 const String _muatanMasuk = 'masuk';
+const String _muatanBergerak = 'bergerak';
 const String _aksiBuka = 'buka';
 const String _awalanBisu = 'bisu:';
 const String _awalanAnalisa = 'analisa:';
@@ -50,6 +57,7 @@ const String _awalanAnalisa = 'analisa:';
 /// Menerjemahkan ketukan notifikasi; null bila muatannya tidak dikenal.
 TujuanNotifikasi? tujuanDari(String? muatan, String? aksi) {
   if (muatan == _muatanMasuk) return const BukaMasuk();
+  if (muatan == _muatanBergerak) return const BukaBergerak();
   if (muatan != null && muatan.startsWith(_awalanAnalisa)) {
     final kode = muatan.substring(_awalanAnalisa.length);
     return RegExp(r'^[A-Z]{4}$').hasMatch(kode) ? BukaAnalisa(kode) : null;
@@ -79,6 +87,9 @@ abstract interface class PengirimNotifikasi {
   /// Notifikasi sesi berakhir.
   Future<void> masukUlang();
 
+  /// Notifikasi jam bursa (MN9). Id tetap: yang baru mengganti yang lama.
+  Future<void> bursa(NotifikasiBursa n);
+
   /// Notifikasi hasil analisa otomatis [kode]. Satu per saham.
   Future<void> analisa(
     String kode, {
@@ -105,6 +116,16 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
 
   static const int _idRingkasan = 1;
   static const int _idMasuk = 2;
+  static const int _idBursa = 3;
+
+  static const AndroidNotificationChannel _kanalBursa =
+      AndroidNotificationChannel(
+        'jam_bursa',
+        'Jam bursa',
+        description: 'Saham Watchlist yang bergerak saat bursa buka.',
+        importance: Importance.defaultImportance,
+        showBadge: true,
+      );
   static const String _ikon = 'ic_notifikasi';
 
   static const AndroidNotificationChannel _kanalRingkasan =
@@ -162,6 +183,7 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
     await _android?.createNotificationChannel(_kanalRingkasan);
     await _android?.createNotificationChannel(_kanalSesi);
     await _android?.createNotificationChannel(_kanalAnalisa);
+    await _android?.createNotificationChannel(_kanalBursa);
   }();
 
   @override
@@ -239,6 +261,29 @@ class PengirimNotifikasiAndroid implements PengirimNotifikasi {
         ),
       ),
       payload: _muatanMasuk,
+    );
+  }
+
+  @override
+  Future<void> bursa(NotifikasiBursa n) async {
+    await _siapkan();
+    final isi = n.baris.join('\n');
+    await _plugin.show(
+      id: _idBursa,
+      title: n.judul,
+      body: n.baris.firstOrNull ?? '',
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kanalBursa.id,
+          _kanalBursa.name,
+          channelDescription: _kanalBursa.description,
+          styleInformation: BigTextStyleInformation(
+            isi,
+            contentTitle: n.judul,
+          ),
+        ),
+      ),
+      payload: _muatanBergerak,
     );
   }
 

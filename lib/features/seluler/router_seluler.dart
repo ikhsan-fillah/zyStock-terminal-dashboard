@@ -13,6 +13,7 @@ import '../../core/buy_sell/tabel_peluang.dart' show SisiTitik;
 import 'layar_bergerak_hp.dart';
 import 'layar_buy_sell_hp.dart';
 import 'layar_kartu_potensi_hp.dart';
+import 'layar_notifikasi_bursa.dart';
 import 'layar_penjelasan_buy_sell_hp.dart';
 import 'layar_analisa_seluler.dart';
 import 'layar_atur_ihsg.dart';
@@ -154,6 +155,10 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const LayarPengaturan(),
         routes: [
           GoRoute(path: 'kartu-ihsg', builder: (_, _) => const LayarAturIhsg()),
+          GoRoute(
+            path: 'notifikasi',
+            builder: (_, _) => const LayarNotifikasiBursa(),
+          ),
         ],
       ),
     ],
