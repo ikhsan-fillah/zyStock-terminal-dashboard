@@ -10,6 +10,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M4 | selesai | `git log --grep "^m4:"` | peta_saring_siang_test (tes lama peta_panas/saring yang memakai hero lama, chip 'Watchlist saya', dan daftar halaman Saring disesuaikan di Z2) |
 | M5 | selesai | `git log --grep "^m5:"` | chart_indikator_hp_test (nilai BBCA/UNVR vs desktop memakai DataChart yang sama, tidak dihitung ulang; tes lama yang memakai tombol MA/Stoch, 6 tombol, atau konfig awal disesuaikan di Z2, golden berubah) |
 | M6 | selesai | `git log --grep "^m6:"` | tanda_chart_hp_test (area sentuh, tumpang tindih, teks tanda). Tes daftar di tahap yang butuh data contoh (jenis sama desktop, gerakan di layar, golden) belum ditulis |
+| M7 | selesai | `git log --grep "^m7:"` | detail_siang_fundamental_hp_test (bagian lompat, batang kosong). Tes lama detail_navigasi_test dan navigasi_detail_test (jumlah bagian lompat bertambah) disesuaikan di Z2 |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -38,9 +39,14 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M6: Buka kartu potensi dan Cara membaca sementara membuka halaman BUY SELL; diganti di M8/M9.
 - M6: Bidang tipis antara BUY dan SELL (BS5, ST8) desktop tidak digambar di HP karena MT tidak menyebutnya.
 - M6: Di chart penuh, pilihan tanda dibuka lewat tombol Tanda (lembar bawah).
+- M7: susunKpi dipindah ke susun_kpi.dart tanpa tema; panel_kpi mengekspornya.
+- M7: Nama perusahaan tidak ditulis (MU9).
+- M7: Status di kepala memakai status harga siang bila yang tampil harga siang.
 
 ## PERLU DICEK
 - M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
+- M7: DER kosong ditulis '-' dengan keterangan 'tidak tersedia, lazim pada bank' karena data tidak menyebut apakah emiten itu bank.
 
 ## Belum dikerjakan dan alasannya
 - M6: tes perbandingan dengan desktop dari data contoh dan golden Titik balik/Saham terkuat/siang (dipertimbangkan di Z2)
+- M7: tes layar lima status, susur lalu lepas, dan StripSwing tidak berubah saat harga siang masuk

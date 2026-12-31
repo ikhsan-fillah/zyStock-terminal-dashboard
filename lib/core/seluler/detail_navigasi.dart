@@ -14,6 +14,9 @@ enum BagianLompat {
   /// Teknikal ringkas.
   teknikal('Teknikal'),
 
+  /// ME3. Angka fundamental.
+  fundamental('Fundamental'),
+
   /// "Lebih dalam": panel broker.
   broker('Broker'),
 
@@ -39,12 +42,14 @@ enum BagianLompat {
 List<BagianLompat> bagianTersedia({
   required bool indeks,
   required bool adaAnalisa,
+  bool fundamental = true,
 }) {
   final daftar = [
     BagianLompat.chart,
     if (adaAnalisa) BagianLompat.analisa,
     if (!indeks) ...[
       BagianLompat.teknikal,
+      if (fundamental) BagianLompat.fundamental,
       BagianLompat.broker,
       BagianLompat.jenuh,
       BagianLompat.berita,

@@ -42,7 +42,10 @@ import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import '../utama/chart/data_chart.dart';
+import '../fundamental/data_fundamental.dart' show fundamentalAktifProvider;
 import 'data_detail.dart';
+import 'panel_fundamental_hp.dart';
+import 'panel_indikator_siang_hp.dart';
 import 'grafik_candle.dart';
 import 'data_jenuh_hp.dart';
 import 'data_ihsg_seluler.dart';
@@ -434,6 +437,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     final tersedia = bagianTersedia(
       indeks: isIndeks(kode),
       adaAnalisa: swing != null || swingGagal,
+      fundamental: ref.watch(fundamentalAktifProvider),
     );
     _tersedia = tersedia;
     // Spanduk offline menggeser tempat judul besar; ukur ulang saat berubah.
@@ -588,6 +592,16 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
               onLihat: _lihatTeknikal,
             ),
           ),
+          // ME2: hanya siang hari.
+          PanelIndikatorSiangHp(key: ValueKey('indikator-$kode'), kode: kode),
+          if (ref.watch(fundamentalAktifProvider))
+            KeyedSubtree(
+              key: _kunciBagian[BagianLompat.fundamental],
+              child: PanelFundamentalHp(
+                key: ValueKey('fundamental-$kode'),
+                kode: kode,
+              ),
+            ),
           _LebihDalam(key: _kunciLebihDalam),
           // Kunci per saham: keadaan panel tidak terbawa ke saham lain.
           if (bagian == BagianDetail.teknikal)
@@ -857,6 +871,7 @@ class KepalaSaham extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         _HargaKepala(kode: kode, ringkasan: r, data: data),
+        KeteranganSiang(kode: kode),
         const SizedBox(height: 8),
         if (memuat)
           Text(
@@ -869,7 +884,10 @@ class KepalaSaham extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              TagStatus(r?.status ?? FreshnessStatus.kosong),
+              StatusKepala(
+                kode: kode,
+                penutupan: r?.status ?? FreshnessStatus.kosong,
+              ),
               _TanggalKepala(tanggal: tanggal, data: data),
             ],
           ),
@@ -945,12 +963,19 @@ class _HargaKepalaState extends ConsumerState<_HargaKepala>
     });
     final i = _sah(ref.watch(susurDetailProvider));
     final d = widget.data;
+    // ME1: siang hari memakai harga siang; susur tetap menampilkan bar.
+    final siang = ref.watch(hargaKepalaProvider(widget.kode));
 
     double? tutup = r?.tutup, selisih = r?.selisih, persen = r?.persen;
     if (i != null) {
       tutup = d!.bar[i].close;
       selisih = i == 0 ? null : tutup! - d.bar[i - 1].close!;
       persen = d.perubahanPersen(i); // bar pertama: "-"
+    } else if (siang != null) {
+      final dasar = r?.tutup;
+      tutup = siang.harga;
+      persen = siang.ubah;
+      selisih = tutup == null || dasar == null ? null : tutup - dasar;
     } else if (_angka.isAnimating) {
       // SC3: angka yang berjalan tetap kelipatan tick saham itu.
       tutup = indeks
