@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/pembaru_live.dart';
+import '../../bersama/data_siang.dart';
+import '../buy_sell/data_calon.dart';
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/pasar_global.dart';
 import '../../data/seluler/lapisan_cache.dart';
@@ -126,6 +128,12 @@ void akhiriSesiData(ProviderContainer wadah) {
     _buangDataBrokerDanMl(wadah);
     _buangDataTabIhsg(wadah);
     wadah.invalidate(chatHpHpProvider);
+    // Harga siang dan BUY SELL milik sesi lama tidak terbawa.
+    wadah.invalidate(pemeriksaSiangProvider);
+    wadah.invalidate(siangProvider);
+    wadah.invalidate(potretSiangProvider);
+    wadah.invalidate(kekuatanHarianProvider);
+    _buangDataBuySell(wadah);
   } on StateError {
     // Seluruh app sedang dibongkar; tidak ada yang perlu dibersihkan.
   }
@@ -143,6 +151,18 @@ void _buangDataBrokerDanMl(ProviderContainer wadah) {
   wadah.invalidate(modelMlProvider);
   wadah.invalidate(prediksiMlProvider);
   wadah.invalidate(rekamJejakProvider);
+}
+
+/// Data BUY SELL hanya di memori.
+void _buangDataBuySell(ProviderContainer wadah) {
+  wadah.invalidate(calonHarianProvider);
+  wadah.invalidate(titikSiangProvider);
+  wadah.invalidate(malamCatatanProvider);
+  wadah.invalidate(terkuatCatatanProvider);
+  wadah.invalidate(ringkasCatatanProvider);
+  wadah.invalidate(ketepatanCatatanProvider);
+  wadah.invalidate(hitungCatatanProvider);
+  wadah.invalidate(halamanCatatanProvider);
 }
 
 /// Data tab IHSG yang tidak lewat cache berkas.
@@ -180,6 +200,9 @@ Future<void> segarkanSemua(ProviderContainer wadah) async {
   wadah.invalidate(kondisiJenuhProvider);
   _buangDataBrokerDanMl(wadah);
   _buangDataTabIhsg(wadah);
+  _buangDataBuySell(wadah);
+  // MS1. muat() mempertahankan data lama bila gagal (MS5).
+  unawaited(wadah.read(siangProvider.notifier).muat());
   // Tunggu data IHSG supaya indikator tarik tidak hilang terlalu cepat.
   try {
     await wadah.read(barUtamaProvider(kodeIhsgYahoo).future);
