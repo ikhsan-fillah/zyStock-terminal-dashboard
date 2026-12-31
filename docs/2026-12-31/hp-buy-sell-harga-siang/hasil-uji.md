@@ -127,3 +127,53 @@ Pesan diambil otomatis dari keluaran; untuk golden, nama berkas gambarnya bisa b
 | 91 | golden/golden_seluler_ihsg_test.dart: golden Tambah broker HP | assertion Golden "goldens/seluler_pilih_broker_390.png": Pixel test failed, 24.08%, 79271px diff detected. Failure feedb | tampilan HP berubah; diperiksa satu per satu di Z2 | B? |
 | 92 | golden/golden_seluler_ihsg_test.dart: golden Berita saham HP | StateError Bad state: No element | tampilan HP berubah; diperiksa satu per satu di Z2 | B? |
 | 93 | golden/golden_seluler_ihsg_test.dart: chip "Latest" tidak patah di 360 dp, teks 1.3x | StateError Bad state: No element | tampilan HP berubah; diperiksa satu per satu di Z2 | B? |
+
+# Hasil Z2 (31 Des 2026)
+
+`flutter analyze`: bersih. `flutter test` penuh: 4.912 lulus, 1 gagal, 13 dilewati.
+
+## Satu tes yang sengaja dibiarkan gagal
+`notifikasi_bursa_test`, "satu hari sama dengan harapan_notifikasi.json": berkas harapan
+menulis `ELTY −6,2%`, app menulis `ELTY −6,3%`. Nilainya tepat −6,25%: berkas dibuat dengan
+pembulatan ke genap, app (semua layar, desktop juga) membulatkan menjauhi nol. Sudah dicek
+dengan mengganti angka itu sementara: seluruh tes lulus, jadi hanya itu bedanya.
+Berkas harapan tidak diubah. Menunggu putusan Ikhsan.
+
+## Cacat yang ditemukan tes dan dibetulkan
+- Judul "Tanda BUY dan SELL" meluap 57 px pada 360 dp, teks 2.0x.
+- Lompat chip di Detail berhenti di tengah bila tinggi halaman berubah sesudah lompat.
+- "Lihat 9 kategori" tidak lagi menggulir ke Teknikal saham.
+- Kata "Watchlist" patah di tengah pada segmen daftar, teks 2.0x (segmen kini tersusun ke bawah).
+- Judul petak "Watchlist bergerak" menempel ke tanda ›.
+- Layar Saham bergerak memakai ▲▼ (MU2); diganti ikon tren.
+- Chart swing di Rincian ikut menggambar tanda BUY SELL; dimatikan di sana.
+
+## Tes lama yang diubah karena perilakunya diganti batasan
+Daftar saham bawaan Broker dan paling banyak 5 baris (MD1, MD8); petak baru di tab IHSG (MI4);
+chart memakai riwayat panjang (MC4); layar penuh punya jendela sendiri (MC3); tombol indikator
+sama dengan kartu (MC1); segmen daftar di Peta panas (MP3); ★ di BUY SELL HP (MU2); kanal
+notifikasi keempat (MN). Data uji jenuh bawah diselaraskan `ref_date`-nya (SG4). Beberapa layar
+uji ditinggikan karena Detail lebih panjang.
+
+## Golden
+Hanya golden HP yang diperbarui: cari, chart, chart swing, detail, ihsg, pilih broker, rincian,
+teknikal, dan 11 gambar ukuran (tab IHSG dan Detail). Golden desktop
+tidak berubah. Rincian berubah karena bawaan bidang Volume, Stoch RSI, MACD kini menyala.
+
+## Beda dengan potongan (dilihat dari gambar data contoh)
+- Daftar saham: layar penuh tanpa tag status; acuan berupa lembar dengan tag "Segar".
+- Peta panas: chip saring dan urutan dua baris; acuan satu baris geser.
+- Angka jumlah di segmen setebal namanya; acuan lebih kecil dan abu.
+- Saring "Akum" menulis "Kosong" walau chip berangka 2: sama persis di `main`, bukan dari paket ini.
+- Kartu potensi, Catatan maju, IHSG siang, dan Fundamental tidak dirender ulang di Z2
+  (butuh data siang atau catatan contoh); periksa di HP.
+
+## Belum diuji
+Belum ada uji di HP sungguhan dan data live (Z3). Tinjauan akhir dilakukan penulisnya sendiri.
+
+## Build
+- Windows release: berhasil (`flutter build windows --dart-define-from-file=env/app.json`).
+- APK debug arm64: berhasil, `build/app/outputs/flutter-apk/app-debug.apk` (151 MB, 31 Des 23.26).
+  Percobaan pertama gagal (cache inkremental Kotlin, proyek di D: dan paket di C:); diulang dengan
+  `--target-platform android-arm64 --android-project-arg=kotlin.incremental=false`. Penandatanganan
+  tidak diubah (kunci debug).

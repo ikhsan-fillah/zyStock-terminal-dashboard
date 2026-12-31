@@ -15,6 +15,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M9 | selesai | `git log --grep "^m9:"` | kartu_potensi_hp_test (enam keadaan, alamat, muat). Tes titik hilang, kembali ke asal, dan catatan 0/29/30/300+ di layar belum ditulis |
 | M10 | selesai | `git log --grep "^m10:"` | bergerak_hp_test (sisi pertama, kalimat). Isi 2/3/5/10% sudah diuji tes saham_bergerak yang ada. Tes layar (lihat lainnya, jam kosong, saham di dua sisi, pilihan bertahan) belum ditulis |
 | M11 | selesai | `git log --grep "^m11:"` | jam_bursa_test (jam periksa, ketepatan, muatan). Tes PemeriksaBursa dengan tiruan (sesi tidak dibuka, gagal tampil, keluar akun di tengah), empat gabungan saklar, dan ringkasan malam tidak berubah belum ditulis |
+| Z2 | selesai | `git log --grep "^z2:"` | 4912 lulus, 1 gagal, 13 dilewati; analyze bersih |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -60,11 +61,15 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M11: Daftar kode Watchlist dipindah ke fungsi kodeWatchlistSaya (dipakai app dan tugas latar).
 - M11: Batas gerak di halaman notifikasi memakai chip, bukan empat petak.
 - M11: Saklar jam bursa tidak menyala bila izin notifikasi ditolak.
+- Z2: Chart swing di Rincian tidak menggambar tanda BUY SELL (MC1, MT1 hanya menyebut Detail dan layar penuh)
+- Z2: Segmen tersusun ke bawah bila kata tidak muat (teks besar)
 
 ## PERLU DICEK
 - M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
 - M7: DER kosong ditulis '-' dengan keterangan 'tidak tersedia, lazim pada bank' karena data tidak menyebut apakah emiten itu bank.
 - M11: Nama menu pengaturan baterai berbeda tiap merek; periksa di HP Ikhsan (MX6).
+- Z2: Z2: harapan_notifikasi.json menulis ELTY −6,2% untuk nilai −6,25%; app menulis −6,3% seperti layar lain. Satu tes gagal sampai diputuskan.
+- Z2: Z2: layar Saring 'Akum' menulis Kosong walau chip berangka 2 pada data contoh; sama di main.
 
 ## Belum dikerjakan dan alasannya
 - M6: tes perbandingan dengan desktop dari data contoh dan golden Titik balik/Saham terkuat/siang (dipertimbangkan di Z2)

@@ -533,6 +533,8 @@ class _ChartSwing extends StatelessWidget {
                 hasil: hasil,
                 label: labelChart(hasil.data),
                 swing: swing,
+                // MC1, MT1: tanda hanya di chart Detail dan layar penuh.
+                tanda: false,
               ),
             ),
             if (zona != null) ...[

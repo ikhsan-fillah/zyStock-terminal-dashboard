@@ -21,6 +21,9 @@ import 'package:zystock/features/seluler/pelukis_candle.dart';
 import 'package:zystock/features/seluler/lembar_seluler.dart';
 
 import '../detail/jenuh_bawah/bantu_jenuh.dart';
+
+import 'package:zystock/data/models/freshness_row.dart';
+
 import 'pasang_seluler.dart';
 
 /// Rabu 23 Des 2026 21.00 WIB: sama dengan bar terakhir contoh ADRO.
@@ -35,6 +38,26 @@ class _Harian implements HarianSahamRepository {
   Future<List<BarisPemindai>> semua() async => [
     BarisPemindai(kode: _kode, tanggal: _hari, tutup: 2370),
   ];
+}
+
+/// SG4: riwayat panjang membuang bar sesudah ref_date, jadi ref_date uji
+/// harus mengikuti bar terakhirnya.
+class _HargaSelaras extends HargaJenuh {
+  _HargaSelaras(super.isi);
+
+  @override
+  Future<FreshnessRow?> kesegaran(String ticker) async {
+    final b = isi[ticker];
+    if (b == null) return super.kesegaran(ticker);
+    return FreshnessRow(
+      ticker: ticker,
+      lastDate: b.last.tradeDate,
+      refDate: b.last.tradeDate,
+      lagDays: 0,
+      nBars: b.length,
+      status: 'ok',
+    );
+  }
 }
 
 class _Kondisi implements KondisiJenuhRepository {
@@ -96,7 +119,7 @@ Future<void> _detail(
     skalaTeks: skala,
     overrides: [
       hargaRepositoryProvider.overrideWithValue(
-        HargaJenuh({
+        _HargaSelaras({
           _kode: barBerakhir(_kode, app),
           kodeIhsgYahoo: barIhsg(),
         }),
@@ -201,9 +224,7 @@ void main() {
   testWidgets('dimatikan dan IHSG: tidak ada pil', (tester) async {
     await _detail(tester, server: [_server()], dimatikan: true);
     expect(_pil, findsNothing);
-    _wadah(tester)
-        .read(sahamTerpilihProvider.notifier)
-        .pilih(kodeIhsgYahoo);
+    _wadah(tester).read(sahamTerpilihProvider.notifier).pilih(kodeIhsgYahoo);
     await tester.pumpAndSettle();
     expect(_pil, findsNothing);
   });

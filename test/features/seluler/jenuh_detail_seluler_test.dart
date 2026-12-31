@@ -113,10 +113,14 @@ void main() {
   ) async {
     final harga = await _detail(tester);
     expect(_bagian, findsNothing);
-    expect(harga.diminta[_kode], isNot(contains(barDipakaiJenuh)));
+    // MC4: chart sendiri sudah memakai riwayat panjang, sekali saja; memilih
+    // bagian ini tidak menambah unduhan.
+    int panjang() =>
+        harga.diminta[_kode]!.where((n) => n == barDipakaiJenuh).length;
+    expect(panjang(), 1);
     await _pilih(tester);
     expect(_bagian, findsOneWidget);
-    expect(harga.diminta[_kode], contains(barDipakaiJenuh));
+    expect(panjang(), 1);
   });
 
   testWidgets('Berbalik: kata, umur, support, syarat, riwayat', (tester) async {
@@ -211,7 +215,8 @@ void main() {
     expect(_status(tester), FreshnessStatus.dimatikan);
     expect(_di(find.textContaining('sedang dimatikan')), findsOneWidget);
     expect(_di(find.textContaining('bukan sinyal beli')), findsOneWidget);
-    expect(harga.diminta[_kode], isNot(contains(barDipakaiJenuh)));
+    // MC4: satu unduhan milik chart; bagian ini tidak menambah.
+    expect(harga.diminta[_kode]!.where((n) => n == barDipakaiJenuh).length, 1);
   });
 
   testWidgets('gagal tanpa simpanan: pesan dan Coba lagi', (tester) async {

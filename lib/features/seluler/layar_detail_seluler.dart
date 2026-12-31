@@ -300,11 +300,18 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           curve: Curves.easeOutCubic,
         );
       }
-      for (var k = 0; k < 6; k++) {
+      // Bagian di atasnya bisa berubah tinggi sesudah lompat (riwayat panjang,
+      // fundamental), sehingga tujuannya terdorong keluar: dicari lagi.
+      for (var k = 0; k < 20; k++) {
         await WidgetsBinding.instance.endOfFrame;
         if (batal()) return;
-        final lagi = _offsetTujuan(tujuan);
-        if (lagi == null || (lagi - c.offset).abs() < 1) break;
+        final p = c.position;
+        final arah = tujuan.index < asal.index ? -1 : 1;
+        final lagi =
+            (_offsetTujuan(tujuan) ??
+                    c.offset + arah * p.viewportDimension * 0.7)
+                .clamp(p.minScrollExtent, p.maxScrollExtent);
+        if ((lagi - c.offset).abs() < 1) break;
         c.jumpTo(lagi);
       }
     } finally {
@@ -361,10 +368,22 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   /// bawah bilah menempel (bukan di baliknya).
   void _lihatTeknikal() {
     ref.read(bagianDetailProvider.notifier).pilih(BagianDetail.teknikal);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final sasaran = _offsetKunci(_kunciLebihDalam);
-      if (sasaran == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Daftarnya dibangun malas: digulir bertahap sampai bagiannya ada.
+      var sasaran = _offsetKunci(_kunciLebihDalam);
+      for (var i = 0; sasaran == null && i < 20; i++) {
+        if (!mounted || !_pengendali.hasClients) return;
+        final p = _pengendali.position;
+        _pengendali.jumpTo(
+          (p.pixels + p.viewportDimension * 0.7).clamp(
+            p.minScrollExtent,
+            p.maxScrollExtent,
+          ),
+        );
+        await WidgetsBinding.instance.endOfFrame;
+        sasaran = _offsetKunci(_kunciLebihDalam);
+      }
+      if (sasaran == null || !mounted) return;
       if (MediaQuery.disableAnimationsOf(context)) {
         _pengendali.jumpTo(sasaran);
       } else {

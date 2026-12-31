@@ -17,9 +17,11 @@ void main() {
     test('pindah mengubah urutan dan tidak mengubah pilihan tampil', () {
       final s = SusunanIhsg.bawaan
           .atur(KartuTabIhsg.ml, tampil: false)
-          .pindah(2, 1);
-      expect(s.urut[1], KartuTabIhsg.petaPanas);
-      expect(s.urut[2], KartuTabIhsg.watchlist);
+          .pindah(3, 2);
+      // MI4: petak Bergerak dan BUY SELL kini di urutan kedua.
+      expect(s.urut[1], KartuTabIhsg.petakSinyal);
+      expect(s.urut[3], KartuTabIhsg.watchlist);
+      expect(s.urut[2], KartuTabIhsg.petaPanas);
       expect(s.tampilkah(KartuTabIhsg.ml), isFalse);
       expect(s.sudahBawaan, isFalse);
     });
@@ -31,7 +33,7 @@ void main() {
     });
 
     test('tidak ada kartu yang bisa melewati IHSG ke atas', () {
-      final s = SusunanIhsg.bawaan.pindah(4, 0);
+      final s = SusunanIhsg.bawaan.pindah(5, 0);
       expect(s.urut.first, KartuTabIhsg.ihsg);
       expect(s.urut[1], KartuTabIhsg.teknikal);
     });
@@ -40,7 +42,7 @@ void main() {
       const s = SusunanIhsg.bawaan;
       expect(identical(s.pindah(-1, 2), s), isTrue);
       expect(identical(s.pindah(99, 2), s), isTrue);
-      final akhir = s.pindah(1, 99);
+      final akhir = s.pindah(2, 99); // MI4: daftar saham di indeks 2
       expect(akhir.urut.last, KartuTabIhsg.watchlist);
     });
 
@@ -109,7 +111,9 @@ void main() {
         s.urut.indexOf(KartuTabIhsg.swing) + 1,
       );
       // Urutan pilihan pengguna tetap.
-      expect(s.urut[1], KartuTabIhsg.berita);
+      // MI4: kartu baru menyusul IHSG, lalu pilihan pengguna.
+      expect(s.urut[1], KartuTabIhsg.petakSinyal);
+      expect(s.urut[2], KartuTabIhsg.berita);
       expect(s.tampilkah(KartuTabIhsg.teknikal), isTrue);
     });
 

@@ -223,10 +223,8 @@ class _Petak extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(
-                      '›',
-                      style: HurufSeluler.judul(22, warna: tinta),
-                    ),
+                    const SizedBox(width: 8),
+                    Text('›', style: HurufSeluler.judul(22, warna: tinta)),
                   ],
                 ),
                 const SizedBox(height: 14),

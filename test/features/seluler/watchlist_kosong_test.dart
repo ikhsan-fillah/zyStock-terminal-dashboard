@@ -49,6 +49,7 @@ Future<void> _pasang(
   ukuran: ukuran,
   skalaTeks: skala,
   overrides: [
+    daftarWatchlist, // MD1
     watchlistRepositoryProvider.overrideWithValue(WatchlistRepositoryContoh()),
     if (harga != null) hargaRepositoryProvider.overrideWithValue(harga),
   ],
@@ -91,15 +92,18 @@ void main() {
     semantik.dispose();
   });
 
-  testWidgets('tidak tampil bila sudah ada saham berbintang', (
-    tester,
-  ) async {
-    await pasangSeluler(tester, ukuran: const Size(360, 2400));
+  testWidgets('tidak tampil bila sudah ada saham berbintang', (tester) async {
+    await pasangSeluler(
+      tester,
+      ukuran: const Size(360, 2400),
+      overrides: [daftarWatchlist],
+    );
 
     // Kontrol positif: bagiannya memang tampil dan berisi.
-    expect(find.text('Watchlist saya'), findsOneWidget);
+    // MD1, MD8: judul bagian dan jumlah di segmen.
+    expect(find.text('Daftar saham'), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'^[1-9]\d* saham pilihan$')),
+      find.textContaining(RegExp(r'^Watchlist [1-9]\d*$')),
       findsOneWidget,
     );
     expect(find.text(_judul), findsNothing);

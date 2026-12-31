@@ -420,52 +420,95 @@ class SegmenSeluler<T> extends StatelessWidget {
   final Color latar;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(5),
-    decoration: ShapeDecoration(color: latar, shape: const StadiumBorder()),
-    child: Row(
-      children: [
-        for (final p in pilihan)
-          Expanded(
-            child: Semantics(
-              container: true,
-              button: true,
-              enabled: tersedia?.call(p) ?? true,
-              selected: p == nilai,
-              label: (semantik ?? label)(p),
-              excludeSemantics: true,
-              onTap: (tersedia?.call(p) ?? true) ? () => onPilih(p) : null,
-              child: Material(
-                color: p == nilai ? WarnaSeluler.teks : Colors.transparent,
-                shape: const StadiumBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: (tersedia?.call(p) ?? true) ? () => onPilih(p) : null,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: BentukSeluler.sentuhMinimum,
-                    ),
-                    child: Center(
-                      heightFactor: 1,
-                      child: Text(
-                        label(p),
-                        style: HurufSeluler.isi(
-                          15,
-                          berat: FontWeight.w700,
-                          warna: p == nilai
-                              ? WarnaSeluler.dasar
-                              : (tersedia?.call(p) ?? true)
-                              ? WarnaSeluler.teks2
-                              : WarnaSeluler.teks3.withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, batas) {
+      // Teks besar: bila ada kata yang tidak muat dan akan patah di tengah,
+      // pilihan disusun ke bawah.
+      final tegak = !_muat(context, (batas.maxWidth - 10) / pilihan.length);
+      return Container(
+        padding: const EdgeInsets.all(5),
+        decoration: ShapeDecoration(
+          color: latar,
+          shape: tegak
+              ? RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    BentukSeluler.radiusKartu,
                   ),
-                ),
+                )
+              : const StadiumBorder(),
+        ),
+        child: tegak
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final p in pilihan) _butir(p)],
+              )
+            : Row(
+                children: [for (final p in pilihan) Expanded(child: _butir(p))],
+              ),
+      );
+    },
+  );
+
+  TextStyle _gaya(Color warna) =>
+      HurufSeluler.isi(15, berat: FontWeight.w700, warna: warna);
+
+  /// Apakah tiap kata muat selebar [lebar].
+  bool _muat(BuildContext context, double lebar) {
+    if (!lebar.isFinite) return true;
+    final pelukis = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    try {
+      for (final p in pilihan) {
+        for (final kata in label(p).split(' ')) {
+          pelukis
+            ..text = TextSpan(text: kata, style: _gaya(WarnaSeluler.teks))
+            ..layout();
+          if (pelukis.width > lebar) return false;
+        }
+      }
+      return true;
+    } finally {
+      pelukis.dispose();
+    }
+  }
+
+  Widget _butir(T p) => Semantics(
+    container: true,
+    button: true,
+    enabled: tersedia?.call(p) ?? true,
+    selected: p == nilai,
+    label: (semantik ?? label)(p),
+    excludeSemantics: true,
+    onTap: (tersedia?.call(p) ?? true) ? () => onPilih(p) : null,
+    child: Material(
+      color: p == nilai ? WarnaSeluler.teks : Colors.transparent,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: (tersedia?.call(p) ?? true) ? () => onPilih(p) : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: BentukSeluler.sentuhMinimum,
+          ),
+          child: Center(
+            heightFactor: 1,
+            child: Text(
+              label(p),
+              style: HurufSeluler.isi(
+                15,
+                berat: FontWeight.w700,
+                warna: p == nilai
+                    ? WarnaSeluler.dasar
+                    : (tersedia?.call(p) ?? true)
+                    ? WarnaSeluler.teks2
+                    : WarnaSeluler.teks3.withValues(alpha: 0.5),
               ),
             ),
           ),
-      ],
+        ),
+      ),
     ),
   );
 }

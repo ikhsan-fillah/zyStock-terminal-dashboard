@@ -14,7 +14,6 @@ import '../../core/buy_sell/teks_siang.dart';
 import '../../core/buy_sell/titik_balik.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
-import '../../data/models/catatan_maju.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
@@ -149,9 +148,8 @@ class LayarKartuPotensiHp extends ConsumerWidget {
       aksi: [
         TombolPil(
           label: 'Kembali',
-          onTekan: () => context.canPop()
-              ? context.pop()
-              : context.go(rutBuySellSeluler),
+          onTekan: () =>
+              context.canPop() ? context.pop() : context.go(rutBuySellSeluler),
         ),
       ],
     ),
@@ -416,10 +414,7 @@ class LayarKartuPotensiHp extends ConsumerWidget {
                         Text(
                           'tutup ${formatHargaKode(kode, h.tutup)} · '
                           '${_persen(h.nilai.persen)}',
-                          style: HurufSeluler.isi(
-                            13,
-                            berat: FontWeight.w700,
-                          ),
+                          style: HurufSeluler.isi(13, berat: FontWeight.w700),
                         ),
                       ],
                     ),
@@ -437,11 +432,7 @@ class LayarKartuPotensiHp extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _sementara(
-    BuildContext context,
-    WidgetRef ref,
-    TandaSiang t,
-  ) {
+  List<Widget> _sementara(BuildContext context, WidgetRef ref, TandaSiang t) {
     final buy = t.sisi == SisiTitik.buy;
     final gugur = t.gugur;
     final warna = gugur ? WarnaSeluler.batal : warnaSisiCalon(t.sisi);
@@ -521,9 +512,10 @@ class LayarKartuPotensiHp extends ConsumerWidget {
   List<Widget> _terkuat(BuildContext context, WidgetRef ref, int hari) {
     final h = ref.watch(terkuatProvider(kode));
     if (h == null) return const [KartuTunggu(tinggi: 200)];
-    final d = susunTerkuat(h, null)
-        .where((x) => x.sisi == sisi && kunciHari(x.tanggal) == hari)
-        .firstOrNull;
+    final d = susunTerkuat(
+      h,
+      null,
+    ).where((x) => x.sisi == sisi && kunciHari(x.tanggal) == hari).firstOrNull;
     if (d == null) return _hilang(context);
     final buy = d.sisi == SisiTitik.buy;
     return [
@@ -590,10 +582,7 @@ class LayarKartuPotensiHp extends ConsumerWidget {
             spacing: 8,
             children: [
               Text(judul, style: HurufSeluler.isi(15, berat: FontWeight.w800)),
-              Text(
-                ket,
-                style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
-              ),
+              Text(ket, style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3)),
             ],
           ),
           const SizedBox(height: 8),
@@ -662,10 +651,7 @@ class _Harga extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(
-          formatHargaKode(kode, b?.close),
-          style: HurufSeluler.judul(28),
-        ),
+        Text(formatHargaKode(kode, b?.close), style: HurufSeluler.judul(28)),
         Text(
           persen == null ? teksKosong : formatPersen(persen, 2),
           style: HurufSeluler.isi(

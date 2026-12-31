@@ -16,7 +16,10 @@ import 'package:zystock/features/seluler/navigasi_detail.dart';
 import 'package:zystock/features/seluler/panel_watchlist_ihsg.dart';
 import 'package:zystock/features/seluler/rute_seluler.dart';
 
+import 'package:zystock/bersama/data_status.dart' show waktuSekarangProvider;
+
 import 'pasang_seluler.dart';
+import 'tiruan_seluler.dart';
 
 ProviderContainer _wadah(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(DockSeluler)));
@@ -35,7 +38,23 @@ Finder get _kembali => find.bySemanticsLabel('Kembali');
 Finder get _bayangan => find.byKey(kunciBayanganKartu);
 
 Future<void> _pasang(WidgetTester tester) async {
-  await pasangSeluler(tester, ukuran: const Size(390, 844));
+  await pasangSeluler(
+    tester,
+    ukuran: const Size(390, 844),
+    overrides: [
+      daftarWatchlist, // MD1
+      // MI1: kartu (bukan baris siang) hanya di mode malam.
+      waktuSekarangProvider.overrideWith((ref) => jumatMalam),
+    ],
+  );
+  // Daftar saham kini di bawah petak sinyal (MI4) dan dibangun malas.
+  await tester.scrollUntilVisible(
+    _kartu('BBCA'),
+    200,
+    scrollable: find
+        .descendant(of: _ihsg, matching: find.byType(Scrollable))
+        .first,
+  );
   await tester.ensureVisible(_kartu('BBCA'));
   await tester.pumpAndSettle();
 }

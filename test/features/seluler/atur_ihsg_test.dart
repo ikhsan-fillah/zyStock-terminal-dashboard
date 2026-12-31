@@ -103,7 +103,7 @@ void main() {
         dataPetaPanasProvider.overrideWithValue(const AsyncLoading()),
       ],
     );
-    expect(find.text('Saham pilihan'), findsOneWidget);
+    expect(find.text('Broker, Watchlist, Semua'), findsOneWidget);
     expect(find.text('Naik dan turun terbesar'), findsOneWidget);
   });
 
@@ -238,7 +238,7 @@ void main() {
     test('bawaan: semua bagian, hero dulu, swing dan ML sebaris', () {
       final w = susunKartuTabIhsg(SusunanIhsg.bawaan, hero: hero);
       expect(w.first, same(hero));
-      expect(w, hasLength(11));
+      expect(w, hasLength(12)); // MI4
       final gabung = w.whereType<BagianSwingMl>().single;
       expect(gabung.swing, isTrue);
       expect(gabung.ml, isTrue);
@@ -247,7 +247,7 @@ void main() {
     test('kartu tersembunyi tidak dibangun', () {
       final s = SusunanIhsg.bawaan.atur(KartuTabIhsg.watchlist, tampil: false);
       expect(tipe(s), isNot(contains(BagianWatchlist)));
-      expect(tipe(s), hasLength(10));
+      expect(tipe(s), hasLength(11));
     });
 
     test('hero tetap paling atas walau semua lain disembunyikan', () {

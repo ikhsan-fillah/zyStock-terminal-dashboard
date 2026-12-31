@@ -210,9 +210,7 @@ final tandaDipilihProvider = NotifierProvider<TandaDipilihNotifier, String?>(
 
 /// Kartu potensi satu tanda.
 void bukaKartuTandaHp(BuildContext context, String kode, DataTanda t) =>
-    context.push(
-      alamatKartu(kode, t.sisi.name, t.tanggal, terkuat: t.terkuat),
-    );
+    context.push(alamatKartu(kode, t.sisi.name, t.tanggal, terkuat: t.terkuat));
 
 /// MT6. Strip di bawah chart untuk tanda yang diketuk.
 class StripTandaHp extends ConsumerWidget {
@@ -299,13 +297,14 @@ class PilihanTandaHp extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        // Turun ke baris berikutnya pada teks besar.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                'Tanda BUY dan SELL',
-                style: HurufSeluler.isi(15, berat: FontWeight.w700),
-              ),
+            Text(
+              'Tanda BUY dan SELL',
+              style: HurufSeluler.isi(15, berat: FontWeight.w700),
             ),
             TextButton(
               key: const Key('cara-membaca'),
@@ -314,7 +313,7 @@ class PilihanTandaHp extends ConsumerWidget {
                 minimumSize: const Size.square(BentukSeluler.sentuhMinimum),
               ),
               onPressed: () => context.push(rutPenjelasanSeluler),
-              child: const Text('Cara membaca'),
+              child: const Text('Cara membaca', textAlign: TextAlign.center),
             ),
           ],
         ),

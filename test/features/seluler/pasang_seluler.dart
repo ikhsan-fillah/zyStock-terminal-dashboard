@@ -10,6 +10,8 @@ import 'package:zystock/data/seluler/providers_seluler.dart'
     show cacheJsonProvider;
 import 'package:zystock/features/seluler/app_seluler.dart';
 import 'package:zystock/features/seluler/dock_seluler.dart';
+import 'package:zystock/data/models/catatan_maju.dart' show LingkupDaftar;
+import 'package:zystock/features/seluler/data_daftar_saham.dart';
 
 /// Konfigurasi mode sample: tanpa jaringan.
 const AppConfig konfigContoh = AppConfig(
@@ -83,3 +85,12 @@ Finder tombolTab(String nama) => find.descendant(
   of: find.byType(DockSeluler),
   matching: find.bySemanticsLabel(RegExp('^$nama(,.*)?\$')),
 );
+
+/// MD1: bawaan daftar saham adalah Broker; tes yang menguji Watchlist
+/// memakai ini.
+class DaftarWatchlist extends PilihanDaftarNotifier {
+  @override
+  LingkupDaftar build() => LingkupDaftar.watchlist;
+}
+
+final daftarWatchlist = pilihanDaftarProvider.overrideWith(DaftarWatchlist.new);

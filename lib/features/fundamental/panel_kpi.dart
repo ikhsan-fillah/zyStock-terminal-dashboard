@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/format/format_angka.dart';
-import '../../core/format/format_tanggal.dart';
-import '../../core/fundamental/fundamental_calc.dart';
-import '../../core/fundamental/fundamental_format.dart';
 import '../../core/fundamental/fundamental_sumber.dart';
 import '../../core/status/freshness_status.dart';
-import '../../core/status/sumber_status.dart' show tanggalSingkat;
 import '../../data/models/fundamental_models.dart';
 import '../../ui/komponen/zy_status_tag.dart';
 import '../../ui/komponen/zy_tag.dart';

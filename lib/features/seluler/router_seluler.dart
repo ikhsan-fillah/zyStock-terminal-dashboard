@@ -166,14 +166,3 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
-
-// Diisi di M8 sampai M10.
-class _Sementara extends StatelessWidget {
-  const _Sementara(this.judul);
-
-  final String judul;
-
-  @override
-  Widget build(BuildContext context) =>
-      SafeArea(child: Center(child: Text(judul)));
-}

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bersama/data_siang.dart';
-import '../../bersama/data_status.dart';
 import '../../core/buy_sell/siang.dart';
 import '../../core/buy_sell/teks_siang.dart';
 import '../../core/format/format_angka.dart';
@@ -101,10 +100,7 @@ typedef BarisIndikatorSiang = ({
 });
 
 /// ME2. Baris kartu dari bar termasuk hari ini dan bar penutupan.
-List<BarisIndikatorSiang> barisIndikatorSiang(
-  String kode,
-  LapisanSiang lapis,
-) {
+List<BarisIndikatorSiang> barisIndikatorSiang(String kode, LapisanSiang lapis) {
   final s = indikatorSiang(lapis.data.bar);
   final t = indikatorSiang(lapis.penutupan.bar);
   String satu(double? v) => v == null ? teksKosong : formatDesimal(v, 1);
@@ -192,8 +188,7 @@ class PanelIndikatorSiangHp extends ConsumerWidget {
           child: Column(
             children: [
               for (final (i, b) in baris.indexed) ...[
-                if (i > 0)
-                  const Divider(height: 1, color: WarnaSeluler.garis),
+                if (i > 0) const Divider(height: 1, color: WarnaSeluler.garis),
                 MergeSemantics(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),

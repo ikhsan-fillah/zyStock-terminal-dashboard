@@ -137,6 +137,7 @@ void main() {
       ProviderScope(
         overrides: [
           appConfigProvider.overrideWithValue(konfigContoh),
+          daftarWatchlist, // MD1
           kodeWatchlistSayaProvider.overrideWithValue(AsyncData(kode)),
           kartuSahamProvider.overrideWith(
             (ref, k) => KartuSaham(kode: k, status: FreshnessStatus.segar),
@@ -152,25 +153,26 @@ void main() {
     await tester.pump();
   }
 
-  const keterangan = 'Saham yang diberi bintang di app desktop.';
+  // MD1: keterangan daftar pindah ke atas; sel ganjil hanya menyebut laptop.
+  const keterangan = 'Isi daftar diubah dari laptop.';
 
   testWidgets('jumlah ganjil: label N dan keterangan di sel terakhir', (
     tester,
   ) async {
     await pasang(tester, ['BBCA', 'CUAN', 'DOOH']);
-    expect(find.text('3 saham pilihan'), findsOneWidget);
+    expect(find.text('Watchlist 3'), findsOneWidget);
     expect(find.textContaining(keterangan), findsOneWidget);
   });
 
   testWidgets('jumlah genap: tanpa keterangan', (tester) async {
     await pasang(tester, ['BBCA', 'CUAN']);
-    expect(find.text('2 saham pilihan'), findsOneWidget);
+    expect(find.text('Watchlist 2'), findsOneWidget);
     expect(find.textContaining(keterangan), findsNothing);
   });
 
   testWidgets('kosong: teks penjelas, bukan bagian hilang', (tester) async {
     await pasang(tester, const []);
-    expect(find.text('Watchlist saya'), findsOneWidget);
+    expect(find.text('Daftar saham'), findsOneWidget);
     expect(find.text('Watchlist masih kosong'), findsOneWidget);
   });
 }

@@ -31,9 +31,7 @@ class SilangDetailNotifier extends Notifier<int?> {
   int? build() {
     final kode = ref.watch(sahamTerpilihProvider);
     // MC13: nomor bar tidak berlaku lagi saat jumlah bar berubah.
-    ref.watch(
-      dataChartHpProvider(kode).select((a) => a.value?.data.jumlah),
-    );
+    ref.watch(dataChartHpProvider(kode).select((a) => a.value?.data.jumlah));
     return null;
   }
 
@@ -52,9 +50,7 @@ class SusurDetailNotifier extends Notifier<int?> {
   @override
   int? build() {
     final kode = ref.watch(sahamTerpilihProvider);
-    ref.watch(
-      dataChartHpProvider(kode).select((a) => a.value?.data.jumlah),
-    );
+    ref.watch(dataChartHpProvider(kode).select((a) => a.value?.data.jumlah));
     return null;
   }
 
@@ -98,6 +94,7 @@ class GrafikCandle extends ConsumerStatefulWidget {
     this.jenuh,
     this.susur = false,
     this.penuh = false,
+    this.tanda = true,
     super.key,
   });
 
@@ -107,6 +104,9 @@ class GrafikCandle extends ConsumerStatefulWidget {
   /// SC1: satu jari mendatar = susur per bar, dua jari = geser dan perbesar.
   /// Mati (chart layar penuh dan Rincian): satu jari tetap menggeser chart.
   final bool susur;
+
+  /// MT1. Tanda BUY dan SELL; mati di chart swing Rincian.
+  final bool tanda;
 
   /// HJ3. Garis support jenuh bawah; hanya chart kartu Detail.
   final JenuhChart? jenuh;
@@ -269,7 +269,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _muatLagi(jendela);
     });
-    final isiTanda = isiTandaHp(ref, data);
+    final isiTanda = widget.tanda ? isiTandaHp(ref, data) : isiTandaKosong;
     final skala = MediaQuery.textScalerOf(context);
     final chart = Semantics(
       container: true,

@@ -27,6 +27,7 @@ void main() {
       ProviderScope(
         overrides: [
           appConfigProvider.overrideWithValue(konfigContoh),
+          daftarWatchlist, // MD1
           kodeWatchlistSayaProvider.overrideWithValue(AsyncData(kode)),
           kartuSahamProvider.overrideWith((ref, k) {
             dibaca.add(k);
@@ -42,21 +43,10 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Watchlist saya'), findsOneWidget);
+    expect(find.text('Daftar saham'), findsOneWidget);
     expect(dibaca, isNotEmpty);
-    expect(
-      dibaca.length,
-      lessThan(kode.length ~/ 2),
-      reason: 'kartu di luar layar tidak dibangun dan tidak membaca datanya',
-    );
-
-    // Digulir ke bawah: kartu terakhir akhirnya dibangun.
-    await tester.scrollUntilVisible(
-      find.byWidgetPredicate((w) => w is KartuSahamView && w.kode == kode.last),
-      400,
-      scrollable: find.byType(Scrollable).first,
-      maxScrolls: 200,
-    );
-    expect(dibaca, contains(kode.last));
+    // MD8: paling banyak lima saham di tab IHSG, jadi sisanya tidak pernah
+    // dibangun dan tidak membaca datanya.
+    expect(dibaca.length, lessThanOrEqualTo(BagianWatchlist.maksBaris));
   });
 }

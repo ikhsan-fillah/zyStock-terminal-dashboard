@@ -16,6 +16,9 @@ import 'package:zystock/features/seluler/lembar_cari.dart';
 import 'package:zystock/ui/tema_seluler/komponen_seluler.dart';
 import 'package:zystock/ui/tema_seluler/tema_seluler.dart';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:zystock/features/utama/chart/data_chart_siang.dart';
+
 import 'pasang_seluler.dart';
 import 'tiruan_seluler.dart';
 
@@ -31,8 +34,14 @@ Future<ProviderContainer> _buka(
   String kode = 'BBCA',
   Size ukuran = const Size(412, 915),
   double skala = 1,
+  List<Override> overrides = const [],
 }) async {
-  await pasangSeluler(tester, ukuran: ukuran, skalaTeks: skala);
+  await pasangSeluler(
+    tester,
+    ukuran: ukuran,
+    skalaTeks: skala,
+    overrides: overrides,
+  );
   await tester.tap(tombolTab('Detail'));
   await tester.pumpAndSettle();
   final wadah = _wadah(tester);
@@ -46,6 +55,7 @@ Future<void> _tampilkan(WidgetTester tester, Finder f) async {
     f,
     150,
     scrollable: find.byType(Scrollable).first,
+    maxScrolls: 200, // MT1, MF1: layar Detail lebih panjang.
   );
   // Di tengah layar: tidak tertutup kepala kecil di atas maupun dock.
   await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
@@ -150,7 +160,15 @@ void main() {
   });
 
   testWidgets('muat bertahap: 250 lalu 500, tidak beruntun', (tester) async {
-    final wadah = await _buka(tester);
+    // MC4: muat bertahap hanya jalan bila riwayat panjang gagal.
+    final wadah = await _buka(
+      tester,
+      overrides: [
+        dataChartSiangProvider.overrideWith(
+          (ref, kode) => throw StateError('riwayat panjang gagal'),
+        ),
+      ],
+    );
     expect(wadah.read(dataDetailProvider('BBCA')).value!.diminta, 250);
     wadah
         .read(jendelaDetailProvider.notifier)
@@ -301,11 +319,15 @@ void main() {
         await tester.tap(tombol);
         await tester.pumpAndSettle();
         expect(find.byType(LayarChartPenuh), findsOneWidget);
-        for (final nama in ['MACD', 'Stoch', '1T']) {
+        // MC1: tombol sama dengan kartu; baris tombol digeser ke samping.
+        for (final nama in ['MACD', 'Stoch RSI', '1T']) {
+          await tester.ensureVisible(find.bySemanticsLabel(nama).last);
+          await tester.pumpAndSettle();
           await tester.tap(find.bySemanticsLabel(nama).last);
           await tester.pumpAndSettle();
         }
-        expect(wadah.read(jendelaDetailProvider).lebar, 250);
+        // MC3: layar penuh punya jendela sendiri.
+        expect(wadah.read(jendelaPenuhProvider).lebar, 250);
         expect(tester.takeException(), isNull, reason: '$ukuran x$skala');
         await tester.tap(find.bySemanticsLabel('Tutup chart layar penuh'));
         await tester.pumpAndSettle();

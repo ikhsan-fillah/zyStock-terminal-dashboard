@@ -17,6 +17,7 @@ import '../../data/models/harga_siang.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
+import '../../ui/tema_seluler/penanda_arah.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../detail/buy_sell/susunan_tanda.dart' show namaSisi;
 import '../ihsg/data_bergerak.dart';
@@ -57,8 +58,7 @@ class _LayarBergerakState extends ConsumerState<LayarBergerakHp> {
     final kode = daftar.value ?? const <String>[];
     final status = siang.status;
     final ada =
-        status != FreshnessStatus.kosong &&
-        status != FreshnessStatus.dimatikan;
+        status != FreshnessStatus.kosong && status != FreshnessStatus.dimatikan;
 
     HasilGerak hitung(int b, [Map<String, List<PotretSiang>> p = const {}]) =>
         sahamBergerak(
@@ -110,8 +110,7 @@ class _LayarBergerakState extends ConsumerState<LayarBergerakHp> {
     final abu = HurufSeluler.isi(13, warna: WarnaSeluler.teks2);
     final kata = sisi > 0 ? 'naik' : 'turun';
 
-    String jumlah(List<SahamGerak> s) =>
-        ada ? formatInt(s.length) : teksKosong;
+    String jumlah(List<SahamGerak> s) => ada ? formatInt(s.length) : teksKosong;
 
     Widget kartuBatas(int b) {
       final h = hitung(b);
@@ -142,13 +141,25 @@ class _LayarBergerakState extends ConsumerState<LayarBergerakHp> {
                   child: Column(
                     children: [
                       Text('$b%', style: HurufSeluler.judul(24, warna: tinta)),
-                      Text(
-                        '▲$naik ▼$turun',
-                        style: HurufSeluler.isi(
-                          12,
-                          berat: FontWeight.w700,
-                          warna: tinta,
-                        ),
+                      // MU2: ikon tren, bukan segitiga.
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final (arah, n) in [
+                            (ArahHarga.naik, naik),
+                            (ArahHarga.turun, turun),
+                          ]) ...[
+                            PenandaArah(arah, ukuran: 12, warna: tinta),
+                            Text(
+                              ' $n ',
+                              style: HurufSeluler.isi(
+                                12,
+                                berat: FontWeight.w700,
+                                warna: tinta,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
@@ -194,10 +205,7 @@ class _LayarBergerakState extends ConsumerState<LayarBergerakHp> {
                 children: [
                   for (final (i, x) in tampil.indexed) ...[
                     if (i > 0)
-                      const Divider(
-                        height: 1,
-                        color: WarnaSeluler.permukaan3,
-                      ),
+                      const Divider(height: 1, color: WarnaSeluler.permukaan3),
                     _Baris(
                       key: Key('gerak-$judul-${x.kode}'),
                       saham: x,
@@ -274,8 +282,8 @@ class _LayarBergerakState extends ConsumerState<LayarBergerakHp> {
                   : const [-1, 1],
               nilai: sisi,
               label: (s) => s > 0
-                  ? '▲ Naik ${jumlah(tanpaPotret.naik.sekarang)}'
-                  : '▼ Turun ${jumlah(tanpaPotret.turun.sekarang)}',
+                  ? 'Naik ${jumlah(tanpaPotret.naik.sekarang)}'
+                  : 'Turun ${jumlah(tanpaPotret.turun.sekarang)}',
               onPilih: (s) => setState(() {
                 _sisi = s;
                 _semuaSekarang = _semuaSempat = false;
@@ -377,12 +385,8 @@ class _Baris extends StatelessWidget {
         ? WarnaSeluler.turun
         : WarnaSeluler.teks2;
     final abu = HurufSeluler.isi(13, warna: WarnaSeluler.teks3);
-    final ubah =
-        '${x.ubah > 0
-            ? '▲ '
-            : x.ubah < 0
-            ? '▼ '
-            : '◆ '}${formatTanda(x.ubah, 1)}%';
+    final arah = x.ubah == 0 ? null : ArahHarga.dari(x.ubah);
+    final ubah = '${arah == null ? '◆ ' : ''}${formatTanda(x.ubah, 1)}%';
     final teksTanda = t == null
         ? null
         : t.sementara
@@ -427,13 +431,24 @@ class _Baris extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          ubah,
-                          style: HurufSeluler.isi(
-                            17,
-                            berat: FontWeight.w800,
-                            warna: warna,
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (arah != null) ...[
+                              PenandaArah(arah, ukuran: 17, warna: warna),
+                              const SizedBox(width: 4),
+                            ],
+                            Flexible(
+                              child: Text(
+                                ubah,
+                                style: HurufSeluler.isi(
+                                  17,
+                                  berat: FontWeight.w800,
+                                  warna: warna,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         Text(
                           '${formatHargaKode(x.kode, x.harga)}, '

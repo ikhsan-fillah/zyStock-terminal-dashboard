@@ -65,7 +65,10 @@ void main() {
 
   test('kanal notifikasi tidak mematikan badge ikon app', () {
     final kode = _baca('lib/data/seluler/pengirim_notifikasi.dart');
-    expect(RegExp('showBadge: true').allMatches(kode).length, 3);
+    expect(
+      RegExp('showBadge: true').allMatches(kode).length,
+      4,
+    ); // MN: kanal jam_bursa
     expect(kode, isNot(contains('showBadge: false')));
   });
 
