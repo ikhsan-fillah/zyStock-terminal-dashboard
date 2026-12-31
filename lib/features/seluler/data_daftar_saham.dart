@@ -11,6 +11,7 @@ import '../../core/buy_sell/teks_siang.dart' show waktuHargaTerbaru;
 import '../../core/idx/kode_saham.dart';
 import '../../core/pemindai/pemindai_siang.dart';
 import '../../core/seluler/daftar_saham.dart';
+import '../../core/status/freshness_status.dart';
 import '../../data/models/catatan_maju.dart' show LingkupDaftar;
 import '../../data/models/harga_siang.dart';
 import '../../data/seluler/providers_seluler.dart';
@@ -101,6 +102,17 @@ final jamSiangProvider = Provider<DateTime?>((ref) {
     return null;
   }
   return waktuHargaTerbaru(hargaSahamSaja(siang.harga), siang.hariIni);
+});
+
+/// Hari bursa dalam jam pemeriksaan, tetapi belum ada harga hari ini
+/// (artboard 02d). Mode tetap malam (MI1).
+final tanpaHargaHariIniProvider = Provider<bool>((ref) {
+  final siang = ref.watch(siangProvider);
+  final acuan = ref.watch(tanggalAcuanProvider);
+  return siang.status == FreshnessStatus.kosong &&
+      dalamJamPeriksaSiang(siang.sekarang) &&
+      acuan != null &&
+      kunciHari(acuan) < kunciHari(siang.hariIni);
 });
 
 /// MU6. Persen siang yang boleh dipakai: ada harga hari ini dan tidak janggal.

@@ -184,6 +184,6 @@ void main() {
     // Urutan pilihan pengguna tidak berubah.
     expect(kunci.indexOf('berita'), lessThan(t));
     expect(t, lessThan(kunci.indexOf('watchlist')));
-    expect(kunci, hasLength(12));
+    expect(kunci, hasLength(13));
   });
 }

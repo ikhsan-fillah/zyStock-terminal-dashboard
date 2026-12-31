@@ -3,7 +3,7 @@
 /// IHSG.
 library;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -58,6 +58,14 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'saring',
                     builder: (_, _) => const LayarSaring(),
+                  ),
+                  GoRoute(
+                    path: 'buysell',
+                    builder: (_, _) => const _Sementara('BUY SELL'),
+                  ),
+                  GoRoute(
+                    path: 'bergerak',
+                    builder: (_, _) => const _Sementara('Saham bergerak'),
                   ),
                   GoRoute(
                     path: 'saham',
@@ -126,3 +134,14 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+// Diisi di M8 sampai M10.
+class _Sementara extends StatelessWidget {
+  const _Sementara(this.judul);
+
+  final String judul;
+
+  @override
+  Widget build(BuildContext context) =>
+      SafeArea(child: Center(child: Text(judul)));
+}

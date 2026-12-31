@@ -17,6 +17,9 @@ enum KartuTabIhsg {
   /// Hero IHSG, chart, dan rentang. Terkunci.
   ihsg('ihsg', 'IHSG', 'Hero, chart, rentang', terkunci: true),
 
+  /// MI4 sampai MI6. Dua petak: Watchlist bergerak dan BUY SELL.
+  petakSinyal('petak_sinyal', 'Bergerak dan BUY SELL', 'Dua petak Watchlist'),
+
   /// WL15. Saham berbintang.
   watchlist('watchlist', 'Daftar saham', 'Broker, Watchlist, Semua'),
 

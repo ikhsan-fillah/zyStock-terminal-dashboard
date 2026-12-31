@@ -106,6 +106,15 @@ abstract final class KunciPengaturan {
   /// Daftar saham yang dipilih: Broker, Watchlist, atau Semua (MD1).
   static const String daftarSaham = 'seluler.daftar_saham';
 
+  /// LS9. Batas Saham bergerak.
+  static const String batasGerak = 'seluler.batas_gerak';
+
+  /// IN1. Pilihan tanda BUY SELL.
+  static const String tandaBuySell = 'seluler.tanda_bs';
+
+  /// ST9. Label Saham terkuat yang dinyalakan.
+  static const String labelBuySell = 'seluler.label_bs';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -136,6 +145,9 @@ abstract final class KunciPengaturan {
     getar,
     chatDibaca,
     daftarSaham,
+    batasGerak,
+    tandaBuySell,
+    labelBuySell,
   };
 }
 
@@ -227,6 +239,36 @@ class PengaturanSeluler {
   /// Menyimpan daftar yang dipilih.
   Future<void> simpanPilihanDaftar(LingkupDaftar d) =>
       simpan.setString(KunciPengaturan.daftarSaham, d.name);
+
+  /// LS9. Batas gerak tersimpan; bukan angka memakai bawaan.
+  int? get batasGerak {
+    final n = simpan.get(KunciPengaturan.batasGerak);
+    return n is int ? n : null;
+  }
+
+  /// Menyimpan batas gerak.
+  Future<void> simpanBatasGerak(int b) =>
+      simpan.setInt(KunciPengaturan.batasGerak, b);
+
+  /// Nama pilihan tanda tersimpan, atau null.
+  String? get tandaBuySell {
+    final t = simpan.get(KunciPengaturan.tandaBuySell);
+    return t is String ? t : null;
+  }
+
+  /// Menyimpan pilihan tanda.
+  Future<void> simpanTandaBuySell(String nama) =>
+      simpan.setString(KunciPengaturan.tandaBuySell, nama);
+
+  /// Nama label yang dinyalakan; simpanan rusak = kosong.
+  List<String> get labelBuySell {
+    final t = simpan.get(KunciPengaturan.labelBuySell);
+    return t is List ? [for (final x in t) if (x is String) x] : const [];
+  }
+
+  /// Menyimpan label yang dinyalakan.
+  Future<void> simpanLabelBuySell(List<String> nama) =>
+      simpan.setStringList(KunciPengaturan.labelBuySell, nama);
 
   /// CP22: id jawaban chat terakhir yang sudah dibuka, atau null.
   String? get chatDibaca {

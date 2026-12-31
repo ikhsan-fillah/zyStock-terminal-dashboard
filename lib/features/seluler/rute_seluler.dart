@@ -25,6 +25,12 @@ const String rutSaringSeluler = '/ihsg/saring';
 /// Peta panas layar lengkap (UX2d), anak tab IHSG seperti Saring saham.
 const String rutPetaPanasSeluler = '/ihsg/peta';
 
+/// Rute BUY SELL (MH1).
+const String rutBuySellSeluler = '/ihsg/buysell';
+
+/// Rute Saham bergerak (MG2).
+const String rutBergerakSeluler = '/ihsg/bergerak';
+
 /// Rute Daftar saham (MD3).
 const String rutDaftarSahamSeluler = '/ihsg/saham';
 

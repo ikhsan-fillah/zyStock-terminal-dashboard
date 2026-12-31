@@ -6,6 +6,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | 0 | selesai | (commit ini) | - |
 | M1 | selesai | `git log --grep "^m1:"` | daftar_saham_test, notifikasi_bursa_test, harga_siang_hp_test |
 | M2 | selesai | `git log --grep "^m2:"` | daftar_saham_hp_test (tes lama yang mencari 'Watchlist saya'/'saham pilihan' disesuaikan di Z2) |
+| M3 | selesai | `git log --grep "^m3:"` | tab_ihsg_siang_test; jumlah kartu di 4 tes lama dinaikkan ke 13 |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -17,6 +18,10 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M2: Malam: urutan dan ringkasan memakai ubah penutupan server (v_orbit_harian) untuk semua saham; harga dan persen di baris dari kartuSahamProvider supaya bar hanya dibaca baris yang terlihat.
 - M2: Ganti saham: hanya bagian chip 'Watchlist saya' yang diganti segmen dan chip daftar; Disematkan, daftar watchlist, dan universe dibiarkan.
 - M2: Keanggotaan di bawah kode: 'Broker' atau 'Watchlist', yang bukan daftar yang sedang dibuka.
+- M3: Kepala layar (tanggal, lonceng, gigi) dipertahankan; tag status siang ditaruh di dalam kepala IHSG, bukan bilah 'Cari saham' seperti gambar.
+- M3: Saring siang (MI8): dua baris Sinyal naik dan turun seperti gambar 02; chip lain tetap ada di halaman Saring. Basi, kosong, dimatikan memakai tampilan chip lama.
+- M3: Saat harga hari ini belum ada (02d): mode tetap malam, ditambah pesan dan bar Pasar dari penutupan.
+- M3: Kunci simpan baru: seluler.batas_gerak, seluler.tanda_bs, seluler.label_bs.
 
 ## PERLU DICEK
 
