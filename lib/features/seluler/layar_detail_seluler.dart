@@ -381,6 +381,8 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     final kode = ref.watch(sahamTerpilihProvider);
     final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
     final hasil = ref.watch(dataDetailProvider(kode));
+    // MC4: chart dan susur memakai riwayat panjang begitu siap.
+    final panjang = ref.watch(dataChartHpProvider(kode)).value;
     final segar = ref.watch(kesegaranProvider(kode));
     final sekarang = ref.watch(waktuSekarangProvider);
     final swing = ref.watch(swingDetailProvider(kode));
@@ -405,6 +407,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
 
     // Data saham lain tidak pernah ditampilkan di bawah kode yang baru.
     final nilai = hasil.value?.data.kode == kode ? hasil.value : null;
+    final nilaiChart = panjang?.data.kode == kode ? panjang : nilai;
     final ringkasan = nilai == null
         ? null
         : ringkasIhsg(
@@ -452,14 +455,15 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
             judul: 'Belum ada data',
           )
         : KartuChart(
-            hasil: nilai,
-            label: labelChart(nilai.data),
+            hasil: nilaiChart!,
+            label: labelChart(nilaiChart.data),
             swing: swing,
             jenuh: jenuh,
             memuatLagi:
                 hasil.isLoading &&
                 jumlahBarDetail(ref.watch(jumlahBarDetailProvider), kode) !=
-                    nilai.diminta,
+                    nilaiChart.diminta &&
+                identical(nilaiChart.data, nilai.data),
             gagalMuatLagi: hasil.hasError && !hasil.isLoading,
             onCoba: () => ref.invalidate(dataDetailProvider(kode)),
             onPenuh: () => context.push(rutChartSeluler),
@@ -514,7 +518,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           // satu saham.
           onGeser: posisi != null && posisi.total > 1 ? geser : null,
           geserX: _geserX,
-          data: nilai?.data,
+          data: nilaiChart?.data,
           sebelum: tetanggaWatchlist(daftarWl, kode, berikut: false),
           berikut: tetanggaWatchlist(daftarWl, kode, berikut: true),
         ),

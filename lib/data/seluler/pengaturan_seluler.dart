@@ -115,6 +115,9 @@ abstract final class KunciPengaturan {
   /// ST9. Label Saham terkuat yang dinyalakan.
   static const String labelBuySell = 'seluler.label_bs';
 
+  /// MC2. Indikator chart yang menyala.
+  static const String indikatorChart = 'seluler.indikator_chart';
+
   /// Seluruh kunci yang diizinkan.
   static const Set<String> semua = {
     sahamTerakhir,
@@ -148,6 +151,7 @@ abstract final class KunciPengaturan {
     batasGerak,
     tandaBuySell,
     labelBuySell,
+    indikatorChart,
   };
 }
 
@@ -269,6 +273,16 @@ class PengaturanSeluler {
   /// Menyimpan label yang dinyalakan.
   Future<void> simpanLabelBuySell(List<String> nama) =>
       simpan.setStringList(KunciPengaturan.labelBuySell, nama);
+
+  /// MC2. Nama indikator yang menyala; null bila belum pernah disimpan.
+  List<String>? get indikatorChart {
+    final t = simpan.get(KunciPengaturan.indikatorChart);
+    return t is List ? [for (final x in t) if (x is String) x] : null;
+  }
+
+  /// Menyimpan indikator yang menyala.
+  Future<void> simpanIndikatorChart(List<String> nama) =>
+      simpan.setStringList(KunciPengaturan.indikatorChart, nama);
 
   /// CP22: id jawaban chat terakhir yang sudah dibuka, atau null.
   String? get chatDibaca {

@@ -8,6 +8,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 | M2 | selesai | `git log --grep "^m2:"` | daftar_saham_hp_test (tes lama yang mencari 'Watchlist saya'/'saham pilihan' disesuaikan di Z2) |
 | M3 | selesai | `git log --grep "^m3:"` | tab_ihsg_siang_test; jumlah kartu di 4 tes lama dinaikkan ke 13 |
 | M4 | selesai | `git log --grep "^m4:"` | peta_saring_siang_test (tes lama peta_panas/saring yang memakai hero lama, chip 'Watchlist saya', dan daftar halaman Saring disesuaikan di Z2) |
+| M5 | selesai | `git log --grep "^m5:"` | chart_indikator_hp_test (nilai BBCA/UNVR vs desktop memakai DataChart yang sama, tidak dihitung ulang; tes lama yang memakai tombol MA/Stoch, 6 tombol, atau konfig awal disesuaikan di Z2, golden berubah) |
 
 ## Keputusan kecil yang saya ambil
 - 0: peta-kode.md diperiksa dengan skrip, 443 nama masih ada.
@@ -27,7 +28,13 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M4: Batang peta lebarnya sekitar 36 dp (kurang dari 44) karena sembilan batang harus sebaris; tingginya cukup.
 - M4: Saring: daftar baru (ringkasan, segmen, urutan, enam batang) hanya untuk Sinyal naik/turun/Perhatian; Akum, Dist, dan Jenuh bawah tetap seperti sebelumnya. Perhatian menulis alasannya di bawah batang.
 - M4: Ringkasan peta di tab IHSG memakai sembilan batang hanya pada siang; malam tetap tampilan lama.
+- M5: Chart penuh punya jendela sendiri (bawaan 90H) supaya tidak mengubah rentang kartu; gerakan jari sama.
+- M5: Kepala Detail tetap memakai angka penutupan (diubah di M7); susur dan tanggalnya memakai bar chart panjang.
+- M5: Tinggi chart kartu 262 + volume 60 + MACD 82 + Stoch 70.
+- M5: Delapan tombol di chart penuh digeser mendatar dalam satu baris (menu Tanda ditambahkan di M6).
+- M5: Kunci simpan baru: seluler.indikator_chart.
 
 ## PERLU DICEK
+- M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
 
 ## Belum dikerjakan dan alasannya

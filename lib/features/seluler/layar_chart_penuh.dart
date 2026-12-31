@@ -25,8 +25,10 @@ import 'rute_seluler.dart';
 
 /// Pilihan rentang layar penuh: label dan banyak candle.
 const List<(String, int)> rentangPenuhHp = [
+  ('30H', 30),
   ('60H', 60),
   ('90H', 90),
+  ('120H', 120),
   ('1T', 250),
 ];
 
@@ -50,10 +52,11 @@ class LayarChartPenuh extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final kode = ref.watch(sahamTerpilihProvider);
-    final hasil = ref.watch(dataDetailProvider(kode)).value;
+    final panjang = ref.watch(dataChartHpProvider(kode)).value;
+    final hasil = panjang?.data.kode == kode ? panjang : null;
     final swing = ref.watch(swingDetailProvider(kode));
     final konfig = ref.watch(konfigDetailProvider);
-    final jendela = ref.watch(jendelaDetailProvider);
+    final jendela = ref.watch(jendelaPenuhProvider);
     final data = hasil?.data;
     final zona = teksZonaEntry(swing);
     final gayaZona = HurufSeluler.isi(13, berat: FontWeight.w700);
@@ -65,47 +68,44 @@ class LayarChartPenuh extends ConsumerWidget {
           context.canPop() ? context.pop() : context.go(rutDetailSeluler),
     );
     final nama = Text(labelKode(kode), style: HurufSeluler.judul(28));
-    final kontrol = Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
+    final tombol = [
         for (final (label, lebar) in rentangPenuhHp)
           TombolIndikator(
             label: label,
             nyala: jendela.lebar == lebar && jendela.geser == 0,
             onTekan: () => ref
-                .read(jendelaDetailProvider.notifier)
+                .read(jendelaPenuhProvider.notifier)
                 .atur(JendelaChart(lebar: lebar)),
           ),
-        TombolIndikator(
-          label: 'MA',
-          nyala: konfig.ma20 || konfig.ma50,
-          onTekan: () {
-            final nyala = !(konfig.ma20 || konfig.ma50);
-            ref
-                .read(konfigDetailProvider.notifier)
-                .atur(konfig.salin(ma20: nyala, ma50: nyala));
-          },
-        ),
-        TombolIndikator(
-          label: 'MACD',
-          nyala: konfig.macd,
-          onTekan: () => ref
-              .read(konfigDetailProvider.notifier)
-              .atur(konfig.salin(macd: !konfig.macd)),
-        ),
-        TombolIndikator(
-          label: 'Stoch',
-          nyala: konfig.rsi,
-          onTekan: () => ref
-              .read(konfigDetailProvider.notifier)
-              .atur(konfig.salin(rsi: !konfig.rsi)),
-        ),
-      ],
+        // MC1: delapan tombol yang sama dengan kartu.
+        for (final (nama, nyala, baru) in tombolIndikatorHp(konfig))
+          TombolIndikator(
+            label: nama,
+            nyala: nyala,
+            onTekan: () =>
+                ref.read(konfigDetailProvider.notifier).atur(baru),
+          ),
+    ];
+    // Satu baris yang digeser ke samping, supaya chart tetap tinggi.
+    final kontrol = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final (i, t) in tombol.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            t,
+          ],
+        ],
+      ),
     );
     final chart = hasil == null || data!.kosong
         ? const Center(child: KartuKeadaan('Belum ada data harga.'))
-        : GrafikCandle(hasil: hasil, label: labelChart(data), swing: swing);
+        : GrafikCandle(
+            hasil: hasil,
+            label: labelChart(data),
+            swing: swing,
+            penuh: true,
+          );
 
     return Scaffold(
       body: SafeArea(
@@ -127,7 +127,8 @@ class LayarChartPenuh extends ConsumerWidget {
                             const SizedBox(height: 10),
                             FittedBox(child: nama),
                             const SizedBox(height: 8),
-                            if (data != null) OhlcDetail(data, tegak: true),
+                            if (data != null)
+                              OhlcDetail(data, tegak: true, penuh: true),
                             if (zona != null) ...[
                               const SizedBox(height: 8),
                               Text(zona, style: gayaZona),
@@ -161,7 +162,7 @@ class LayarChartPenuh extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  if (data != null) OhlcDetail(data),
+                  if (data != null) OhlcDetail(data, penuh: true),
                   if (zona != null) Text(zona, style: gayaZona),
                   const SizedBox(height: 8),
                   kontrol,

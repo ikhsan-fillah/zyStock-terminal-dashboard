@@ -25,7 +25,11 @@ import 'pelukis_candle.dart';
 class SilangDetailNotifier extends Notifier<int?> {
   @override
   int? build() {
-    ref.watch(sahamTerpilihProvider);
+    final kode = ref.watch(sahamTerpilihProvider);
+    // MC13: nomor bar tidak berlaku lagi saat jumlah bar berubah.
+    ref.watch(
+      dataChartHpProvider(kode).select((a) => a.value?.data.jumlah),
+    );
     return null;
   }
 
@@ -43,7 +47,10 @@ final silangDetailProvider = NotifierProvider<SilangDetailNotifier, int?>(
 class SusurDetailNotifier extends Notifier<int?> {
   @override
   int? build() {
-    ref.watch(sahamTerpilihProvider);
+    final kode = ref.watch(sahamTerpilihProvider);
+    ref.watch(
+      dataChartHpProvider(kode).select((a) => a.value?.data.jumlah),
+    );
     return null;
   }
 
@@ -86,8 +93,12 @@ class GrafikCandle extends ConsumerStatefulWidget {
     this.swing,
     this.jenuh,
     this.susur = false,
+    this.penuh = false,
     super.key,
   });
+
+  /// Chart layar penuh: memakai jendela sendiri (MC3).
+  final bool penuh;
 
   /// SC1: satu jari mendatar = susur per bar, dua jari = geser dan perbesar.
   /// Mati (chart layar penuh dan Rincian): satu jari tetap menggeser chart.
@@ -122,6 +133,9 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
 
   /// Sentuhan ini sedang menyusur.
   bool _menyusur = false;
+
+  NotifierProvider<JendelaDetailNotifier, JendelaChart> get _jendela =>
+      widget.penuh ? jendelaPenuhProvider : jendelaDetailProvider;
 
   /// Meminta bar lama bila jendela sudah dekat ujung kiri.
   void _muatLagi(JendelaChart jendela) {
@@ -158,7 +172,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
       ((d.localFocalPoint.dx - _fokus) / slot).round(),
       total,
     );
-    ref.read(jendelaDetailProvider.notifier).atur(jendela);
+    ref.read(_jendela.notifier).atur(jendela);
     _muatLagi(jendela);
   }
 
@@ -220,7 +234,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
   @override
   Widget build(BuildContext context) {
     final data = widget.hasil.data;
-    final jendela = ref.watch(jendelaDetailProvider).jepit(data.jumlah);
+    final jendela = ref.watch(_jendela).jepit(data.jumlah);
     final KonfigChart konfig = ref.watch(konfigDetailProvider);
     final silang = ref.watch(silangDetailProvider);
     final susur = widget.susur ? ref.watch(susurDetailProvider) : null;
@@ -263,7 +277,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onScaleStart: (d) {
-            _mulai = ref.read(jendelaDetailProvider).jepit(data.jumlah);
+            _mulai = ref.read(_jendela).jepit(data.jumlah);
             _fokus = d.localFocalPoint.dx;
           },
           onScaleUpdate: _perbarui,
@@ -274,7 +288,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
           onLongPressMoveUpdate: (d) => _silang(d.localPosition),
           onLongPressEnd: (_) => _lepasSilang(),
           onLongPressCancel: _lepasSilang,
-          onDoubleTap: () => ref.read(jendelaDetailProvider.notifier).awal(),
+          onDoubleTap: () => ref.read(_jendela.notifier).awal(),
           child: LayoutBuilder(
             builder: (context, batas) {
               final analisa = widget.swing?.analisa;
@@ -299,6 +313,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
                         swing: analisa,
                         skalaTeks: MediaQuery.textScalerOf(context),
                         redup: susur != null,
+                        sorot: susur ?? silang,
                       ),
                     ),
                   ),
