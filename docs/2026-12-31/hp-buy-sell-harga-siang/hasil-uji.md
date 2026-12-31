@@ -137,7 +137,8 @@ Pesan diambil otomatis dari keluaran; untuk golden, nama berkas gambarnya bisa b
 menulis `ELTY −6,2%`, app menulis `ELTY −6,3%`. Nilainya tepat −6,25%: berkas dibuat dengan
 pembulatan ke genap, app (semua layar, desktop juga) membulatkan menjauhi nol. Sudah dicek
 dengan mengganti angka itu sementara: seluruh tes lulus, jadi hanya itu bedanya.
-Berkas harapan tidak diubah. Menunggu putusan Ikhsan.
+SELESAI 1 Jan 2027: Ikhsan menyetujui, angka di kedua berkas harapan diubah menjadi −6,3%.
+Tes berkas itu dijalankan ulang: 9 lulus. Seluruh tes tidak dijalankan ulang.
 
 ## Cacat yang ditemukan tes dan dibetulkan
 - Judul "Tanda BUY dan SELL" meluap 57 px pada 360 dp, teks 2.0x.

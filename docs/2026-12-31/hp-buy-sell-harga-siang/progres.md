@@ -68,7 +68,7 @@ Cabang: `fitur/hp-buy-sell-harga-siang-20261231` (dari `origin/main` 9270b8d) | 
 - M5: Volume di chart penuh dibuat bidang sendiri seperti kartu, belum menumpang di bawah bidang harga seperti MC6 (USULAN).
 - M7: DER kosong ditulis '-' dengan keterangan 'tidak tersedia, lazim pada bank' karena data tidak menyebut apakah emiten itu bank.
 - M11: Nama menu pengaturan baterai berbeda tiap merek; periksa di HP Ikhsan (MX6).
-- Z2: harapan_notifikasi.json menulis ELTY −6,2% untuk nilai −6,25%; app menulis −6,3% seperti layar lain. Satu tes gagal sampai diputuskan.
+- Z2: harapan_notifikasi.json menulis ELTY −6,2% untuk nilai −6,25%; app menulis −6,3% seperti layar lain. SELESAI 1 Jan 2027: berkas harapan diubah atas persetujuan Ikhsan.
 - Z2: layar Saring 'Akum' menulis Kosong walau chip berangka 2 pada data contoh; sama di main.
 
 ## Belum dikerjakan dan alasannya
