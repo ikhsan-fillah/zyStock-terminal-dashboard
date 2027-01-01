@@ -15,17 +15,23 @@ import '../../core/chart/garis_jenuh.dart';
 import '../../core/chart/rentang_chart.dart';
 import '../../core/seluler/detail_saham.dart';
 import '../../data/models/swing_analisa.dart';
+import '../../ui/tema_seluler/huruf_seluler.dart';
+import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/chart/data_chart.dart';
 import '../utama/chart/scene_chart.dart';
 import 'data_detail.dart';
 import 'gerak_getar.dart';
+import '../detail/buy_sell/susunan_tanda.dart';
 import 'pelukis_candle.dart';
+import 'tanda_chart.dart';
 
 /// Bar yang sedang ditunjuk garis silang (indeks di data), null bila tidak ada.
 class SilangDetailNotifier extends Notifier<int?> {
   @override
   int? build() {
-    ref.watch(sahamTerpilihProvider);
+    final kode = ref.watch(sahamTerpilihProvider);
+    // MC13: nomor bar tidak berlaku lagi saat jumlah bar berubah.
+    ref.watch(dataChartHpProvider(kode).select((a) => a.value?.data.jumlah));
     return null;
   }
 
@@ -43,7 +49,8 @@ final silangDetailProvider = NotifierProvider<SilangDetailNotifier, int?>(
 class SusurDetailNotifier extends Notifier<int?> {
   @override
   int? build() {
-    ref.watch(sahamTerpilihProvider);
+    final kode = ref.watch(sahamTerpilihProvider);
+    ref.watch(dataChartHpProvider(kode).select((a) => a.value?.data.jumlah));
     return null;
   }
 
@@ -86,12 +93,20 @@ class GrafikCandle extends ConsumerStatefulWidget {
     this.swing,
     this.jenuh,
     this.susur = false,
+    this.penuh = false,
+    this.tanda = true,
     super.key,
   });
+
+  /// Chart layar penuh: memakai jendela sendiri (MC3).
+  final bool penuh;
 
   /// SC1: satu jari mendatar = susur per bar, dua jari = geser dan perbesar.
   /// Mati (chart layar penuh dan Rincian): satu jari tetap menggeser chart.
   final bool susur;
+
+  /// MT1. Tanda BUY dan SELL; mati di chart swing Rincian.
+  final bool tanda;
 
   /// HJ3. Garis support jenuh bawah; hanya chart kartu Detail.
   final JenuhChart? jenuh;
@@ -122,6 +137,15 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
 
   /// Sentuhan ini sedang menyusur.
   bool _menyusur = false;
+
+  /// Kotak tanda hasil tata letak terakhir.
+  List<KotakTandaHp> _kotak = const [];
+
+  /// MT6. Tanda yang sedang ditahan (USULAN).
+  DataTanda? _ditahan;
+
+  NotifierProvider<JendelaDetailNotifier, JendelaChart> get _jendela =>
+      widget.penuh ? jendelaPenuhProvider : jendelaDetailProvider;
 
   /// Meminta bar lama bila jendela sudah dekat ujung kiri.
   void _muatLagi(JendelaChart jendela) {
@@ -158,7 +182,7 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
       ((d.localFocalPoint.dx - _fokus) / slot).round(),
       total,
     );
-    ref.read(jendelaDetailProvider.notifier).atur(jendela);
+    ref.read(_jendela.notifier).atur(jendela);
     _muatLagi(jendela);
   }
 
@@ -217,10 +241,15 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
 
   void _lepasSilang() => ref.read(silangDetailProvider.notifier).atur(null);
 
+  void _lepasTahan() {
+    if (_ditahan != null) setState(() => _ditahan = null);
+    _lepasSilang();
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = widget.hasil.data;
-    final jendela = ref.watch(jendelaDetailProvider).jepit(data.jumlah);
+    final jendela = ref.watch(_jendela).jepit(data.jumlah);
     final KonfigChart konfig = ref.watch(konfigDetailProvider);
     final silang = ref.watch(silangDetailProvider);
     final susur = widget.susur ? ref.watch(susurDetailProvider) : null;
@@ -240,7 +269,9 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _muatLagi(jendela);
     });
-    return Semantics(
+    final isiTanda = widget.tanda ? isiTandaHp(ref, data) : isiTandaKosong;
+    final skala = MediaQuery.textScalerOf(context);
+    final chart = Semantics(
       container: true,
       image: true,
       label: widget.label,
@@ -263,18 +294,33 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onScaleStart: (d) {
-            _mulai = ref.read(jendelaDetailProvider).jepit(data.jumlah);
+            _mulai = ref.read(_jendela).jepit(data.jumlah);
             _fokus = d.localFocalPoint.dx;
           },
           onScaleUpdate: _perbarui,
+          // MT6: ketuk membuka strip; di luar area tanda strip ditutup.
+          onTapUp: (d) {
+            final t = tandaDiHp(_kotak, d.localPosition);
+            if (t != null) ref.read(getarProvider)(JenisGetar.pilih);
+            ref
+                .read(tandaDipilihProvider.notifier)
+                .pilih(t == null ? null : kunciTanda(t));
+          },
           onLongPressStart: (d) {
             ref.read(getarProvider)(JenisGetar.pilih); // GD5
-            _silang(d.localPosition);
+            final t = tandaDiHp(_kotak, d.localPosition);
+            if (t != null) {
+              setState(() => _ditahan = t);
+            } else {
+              _silang(d.localPosition);
+            }
           },
-          onLongPressMoveUpdate: (d) => _silang(d.localPosition),
-          onLongPressEnd: (_) => _lepasSilang(),
-          onLongPressCancel: _lepasSilang,
-          onDoubleTap: () => ref.read(jendelaDetailProvider.notifier).awal(),
+          onLongPressMoveUpdate: (d) {
+            if (_ditahan == null) _silang(d.localPosition);
+          },
+          onLongPressEnd: (_) => _lepasTahan(),
+          onLongPressCancel: _lepasTahan,
+          onDoubleTap: () => ref.read(_jendela.notifier).awal(),
           child: LayoutBuilder(
             builder: (context, batas) {
               final analisa = widget.swing?.analisa;
@@ -287,6 +333,9 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
                 jenuh: widget.jenuh,
               );
               _scene = scene;
+              _kotak = letakTandaHp(scene, isiTanda, skala);
+              final tahan = _ditahan;
+              final rentang = tahan?.titik?.sekarang?.rentang;
               final i = silang == null ? null : silang - scene.awal;
               final s = susur == null ? null : susur - scene.awal;
               return Stack(
@@ -299,6 +348,8 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
                         swing: analisa,
                         skalaTeks: MediaQuery.textScalerOf(context),
                         redup: susur != null,
+                        sorot: susur ?? silang,
+                        tanda: _kotak,
                       ),
                     ),
                   ),
@@ -306,12 +357,72 @@ class _GrafikCandleState extends ConsumerState<GrafikCandle> {
                     CustomPaint(painter: PelukisSilang(scene, i)),
                   if (s != null && s >= 0 && s < scene.jumlah)
                     CustomPaint(painter: PelukisSusur(scene, s)),
+                  if (tahan != null)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      child: ColoredBox(
+                        color: WarnaSeluler.permukaan3,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            '${tahan.teks} · rentang '
+                            '${teksRentang(rentang)}',
+                            key: const Key('rentang-tanda'),
+                            style: HurufSeluler.isi(12),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               );
             },
           ),
         ),
       ),
+    );
+    // Chart memakai excludeSemantics: tanda yang terlihat jadi tombol sendiri.
+    if (isiTanda.tanda.isEmpty) return chart;
+    return LayoutBuilder(
+      builder: (context, batas) {
+        final kotak = letakTandaHp(
+          sceneCandle(
+            data: data,
+            konfig: konfig,
+            jendela: jendela,
+            ukuran: batas.biggest,
+            analisa: widget.swing?.analisa,
+            jenuh: widget.jenuh,
+          ),
+          isiTanda,
+          skala,
+        );
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            chart,
+            for (final k in kotak)
+              if (k.tanda case final t?)
+                Positioned.fromRect(
+                  rect: Rect.fromCenter(
+                    center: k.kotak.center,
+                    width: sisiSentuhTanda,
+                    height: sisiSentuhTanda,
+                  ),
+                  // Tanpa anak yang kena sentuh: gerakan tetap ke chart.
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    label: t.ucapan(data.kode),
+                    onTap: () => ref
+                        .read(tandaDipilihProvider.notifier)
+                        .pilih(kunciTanda(t)),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+          ],
+        );
+      },
     );
   }
 }

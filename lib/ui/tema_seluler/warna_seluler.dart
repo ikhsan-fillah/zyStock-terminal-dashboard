@@ -47,6 +47,55 @@ abstract final class WarnaSeluler {
   static const Color turun = Color(0xFFFF7A8A);
 
   /// Latar tag naik (14%).
+  // MC5. Warna indikator, disalin dari `ZyColors` (WI) dengan nama sama.
+  /// WI1. Garis %K.
+  static const Color stochK = Color(0xFF2E9B57);
+
+  /// WI1. Garis %D.
+  static const Color stochD = Color(0xFFDB3030);
+
+  /// WI2. Garis MACD.
+  static const Color macdGaris = Color(0xFF2F6FED);
+
+  /// WI2. Garis sinyal.
+  static const Color macdSinyal = Color(0xFFDB3030);
+
+  /// WI3. Batang di atas nol, membesar.
+  static const Color histNaikKuat = Color(0xFF206559);
+
+  /// WI3. Batang di atas nol, mengecil.
+  static const Color histNaikPudar = Color(0xFF65827D);
+
+  /// WI3. Batang di bawah nol, membesar.
+  static const Color histTurunKuat = Color(0xFF8F3838);
+
+  /// WI3. Batang di bawah nol, mengecil.
+  static const Color histTurunPudar = Color(0xFF8D7576);
+
+  /// WI6. Garis batas 80 dan 20.
+  static const Color garisBatasStoch = Color(0xFF787B86);
+
+  /// WI6. Pita 20 sampai 80.
+  static const Color pitaStoch = Color(0xFF151D28);
+
+  /// Level Fibonacci kunci (38,2% dan 61,8%), dari `ZyColors`.
+  static const Color fiboKunci = Color(0xFFE6C15A);
+
+  /// Level Fibonacci lain.
+  static const Color fiboBiasa = Color(0xFFB59B4A);
+
+  /// Level resist S/R, dari `ZyColors`.
+  static const Color resistSr = Color(0xFFFF9F7A);
+
+  /// Level support S/R (gambar 06).
+  static const Color supportSr = Color(0xFF4FD1C5);
+
+  /// MT4. Neon di belakang candle bertanda BUY.
+  static const Color neonBuy = Color(0xFF14FFA0);
+
+  /// MT4. Neon di belakang candle bertanda SELL.
+  static const Color neonSell = Color(0xFFFF2E57);
+
   static const Color naikTipis = Color(0x244BE3A0);
 
   /// Latar tag turun (14%).

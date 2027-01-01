@@ -9,7 +9,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'bootstrap.dart';
+import 'core/buy_sell/saham_terkuat.dart' show LabelTerkuat;
 import 'core/config/app_config.dart';
+import 'core/pemindai/saham_bergerak.dart' show batasGerakBawaan;
 import 'data/repositories/permintaan_analisa_repository.dart';
 import 'data/repositories/providers.dart' show appConfigProvider;
 import 'data/repositories/providers_laptop.dart';
@@ -20,6 +22,8 @@ import 'data/seluler/sesi_latar.dart';
 import 'data/seluler/sistem_android.dart';
 import 'data/supabase/supabase_client_provider.dart';
 import 'data/seluler/tugas_latar.dart';
+import 'features/detail/buy_sell/data_buy_sell.dart';
+import 'features/ihsg/data_bergerak.dart';
 import 'features/seluler/app_seluler.dart';
 import 'features/seluler/data_permintaan_hp.dart';
 import 'features/swing/data_swing.dart' show selangSwingProvider;
@@ -45,6 +49,27 @@ Future<void> main() => jalankanZyStock(
     return [
       ...overridePenyimpanan(cache: berkas?.cache, pengaturan: pengaturan),
       ..._overrideNotifikasi(berkas),
+      // LS9, IN1, ST9: pilihan yang sama dengan desktop, disimpan di HP.
+      if (pengaturan case final p?) ...[
+        batasGerakAwalProvider.overrideWithValue(
+          p.batasGerak ?? batasGerakBawaan,
+        ),
+        simpanBatasGerakProvider.overrideWithValue(p.simpanBatasGerak),
+        pilihanTandaAwalProvider.overrideWithValue(
+          PilihanTanda.values.asNameMap()[p.tandaBuySell] ??
+              PilihanTanda.titikBalik,
+        ),
+        simpanPilihanTandaProvider.overrideWithValue(
+          (t) => p.simpanTandaBuySell(t.name),
+        ),
+        labelAwalProvider.overrideWithValue({
+          for (final k in p.labelBuySell)
+            ?LabelTerkuat.values.asNameMap()[k],
+        }),
+        simpanLabelProvider.overrideWithValue(
+          (l) => p.simpanLabelBuySell([for (final x in l) x.name]),
+        ),
+      ],
       // HP tidak membaca ulang swing tiap 30 detik (PUTUSAN 8 Des 2026).
       selangSwingProvider.overrideWithValue(null),
       // Analisa otomatis dari HP (permintaan Ikhsan 14 Des 2026); mode contoh

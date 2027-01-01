@@ -42,7 +42,10 @@ import '../swing/data_swing.dart';
 import '../utama/data_utama.dart';
 import 'aksi_kepala.dart';
 import '../utama/chart/data_chart.dart';
+import '../fundamental/data_fundamental.dart' show fundamentalAktifProvider;
 import 'data_detail.dart';
+import 'panel_fundamental_hp.dart';
+import 'panel_indikator_siang_hp.dart';
 import 'grafik_candle.dart';
 import 'data_jenuh_hp.dart';
 import 'data_ihsg_seluler.dart';
@@ -297,11 +300,18 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           curve: Curves.easeOutCubic,
         );
       }
-      for (var k = 0; k < 6; k++) {
+      // Bagian di atasnya bisa berubah tinggi sesudah lompat (riwayat panjang,
+      // fundamental), sehingga tujuannya terdorong keluar: dicari lagi.
+      for (var k = 0; k < 20; k++) {
         await WidgetsBinding.instance.endOfFrame;
         if (batal()) return;
-        final lagi = _offsetTujuan(tujuan);
-        if (lagi == null || (lagi - c.offset).abs() < 1) break;
+        final p = c.position;
+        final arah = tujuan.index < asal.index ? -1 : 1;
+        final lagi =
+            (_offsetTujuan(tujuan) ??
+                    c.offset + arah * p.viewportDimension * 0.7)
+                .clamp(p.minScrollExtent, p.maxScrollExtent);
+        if ((lagi - c.offset).abs() < 1) break;
         c.jumpTo(lagi);
       }
     } finally {
@@ -358,10 +368,22 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
   /// bawah bilah menempel (bukan di baliknya).
   void _lihatTeknikal() {
     ref.read(bagianDetailProvider.notifier).pilih(BagianDetail.teknikal);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final sasaran = _offsetKunci(_kunciLebihDalam);
-      if (sasaran == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Daftarnya dibangun malas: digulir bertahap sampai bagiannya ada.
+      var sasaran = _offsetKunci(_kunciLebihDalam);
+      for (var i = 0; sasaran == null && i < 20; i++) {
+        if (!mounted || !_pengendali.hasClients) return;
+        final p = _pengendali.position;
+        _pengendali.jumpTo(
+          (p.pixels + p.viewportDimension * 0.7).clamp(
+            p.minScrollExtent,
+            p.maxScrollExtent,
+          ),
+        );
+        await WidgetsBinding.instance.endOfFrame;
+        sasaran = _offsetKunci(_kunciLebihDalam);
+      }
+      if (sasaran == null || !mounted) return;
       if (MediaQuery.disableAnimationsOf(context)) {
         _pengendali.jumpTo(sasaran);
       } else {
@@ -381,6 +403,8 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     final kode = ref.watch(sahamTerpilihProvider);
     final contoh = ref.watch(appConfigProvider).mode == ModeData.sample;
     final hasil = ref.watch(dataDetailProvider(kode));
+    // MC4: chart dan susur memakai riwayat panjang begitu siap.
+    final panjang = ref.watch(dataChartHpProvider(kode)).value;
     final segar = ref.watch(kesegaranProvider(kode));
     final sekarang = ref.watch(waktuSekarangProvider);
     final swing = ref.watch(swingDetailProvider(kode));
@@ -405,6 +429,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
 
     // Data saham lain tidak pernah ditampilkan di bawah kode yang baru.
     final nilai = hasil.value?.data.kode == kode ? hasil.value : null;
+    final nilaiChart = panjang?.data.kode == kode ? panjang : nilai;
     final ringkasan = nilai == null
         ? null
         : ringkasIhsg(
@@ -431,6 +456,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
     final tersedia = bagianTersedia(
       indeks: isIndeks(kode),
       adaAnalisa: swing != null || swingGagal,
+      fundamental: ref.watch(fundamentalAktifProvider),
     );
     _tersedia = tersedia;
     // Spanduk offline menggeser tempat judul besar; ukur ulang saat berubah.
@@ -452,14 +478,15 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
             judul: 'Belum ada data',
           )
         : KartuChart(
-            hasil: nilai,
-            label: labelChart(nilai.data),
+            hasil: nilaiChart!,
+            label: labelChart(nilaiChart.data),
             swing: swing,
             jenuh: jenuh,
             memuatLagi:
                 hasil.isLoading &&
                 jumlahBarDetail(ref.watch(jumlahBarDetailProvider), kode) !=
-                    nilai.diminta,
+                    nilaiChart.diminta &&
+                identical(nilaiChart.data, nilai.data),
             gagalMuatLagi: hasil.hasError && !hasil.isLoading,
             onCoba: () => ref.invalidate(dataDetailProvider(kode)),
             onPenuh: () => context.push(rutChartSeluler),
@@ -514,7 +541,7 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
           // satu saham.
           onGeser: posisi != null && posisi.total > 1 ? geser : null,
           geserX: _geserX,
-          data: nilai?.data,
+          data: nilaiChart?.data,
           sebelum: tetanggaWatchlist(daftarWl, kode, berikut: false),
           berikut: tetanggaWatchlist(daftarWl, kode, berikut: true),
         ),
@@ -584,6 +611,16 @@ class _LayarDetailState extends ConsumerState<LayarDetailSeluler> {
               onLihat: _lihatTeknikal,
             ),
           ),
+          // ME2: hanya siang hari.
+          PanelIndikatorSiangHp(key: ValueKey('indikator-$kode'), kode: kode),
+          if (ref.watch(fundamentalAktifProvider))
+            KeyedSubtree(
+              key: _kunciBagian[BagianLompat.fundamental],
+              child: PanelFundamentalHp(
+                key: ValueKey('fundamental-$kode'),
+                kode: kode,
+              ),
+            ),
           _LebihDalam(key: _kunciLebihDalam),
           // Kunci per saham: keadaan panel tidak terbawa ke saham lain.
           if (bagian == BagianDetail.teknikal)
@@ -853,6 +890,7 @@ class KepalaSaham extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         _HargaKepala(kode: kode, ringkasan: r, data: data),
+        KeteranganSiang(kode: kode),
         const SizedBox(height: 8),
         if (memuat)
           Text(
@@ -865,7 +903,10 @@ class KepalaSaham extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              TagStatus(r?.status ?? FreshnessStatus.kosong),
+              StatusKepala(
+                kode: kode,
+                penutupan: r?.status ?? FreshnessStatus.kosong,
+              ),
               _TanggalKepala(tanggal: tanggal, data: data),
             ],
           ),
@@ -941,12 +982,19 @@ class _HargaKepalaState extends ConsumerState<_HargaKepala>
     });
     final i = _sah(ref.watch(susurDetailProvider));
     final d = widget.data;
+    // ME1: siang hari memakai harga siang; susur tetap menampilkan bar.
+    final siang = ref.watch(hargaKepalaProvider(widget.kode));
 
     double? tutup = r?.tutup, selisih = r?.selisih, persen = r?.persen;
     if (i != null) {
       tutup = d!.bar[i].close;
       selisih = i == 0 ? null : tutup! - d.bar[i - 1].close!;
       persen = d.perubahanPersen(i); // bar pertama: "-"
+    } else if (siang != null) {
+      final dasar = r?.tutup;
+      tutup = siang.harga;
+      persen = siang.ubah;
+      selisih = tutup == null || dasar == null ? null : tutup - dasar;
     } else if (_angka.isAnimating) {
       // SC3: angka yang berjalan tetap kelipatan tick saham itu.
       tutup = indeks

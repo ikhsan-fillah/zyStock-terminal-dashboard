@@ -1,0 +1,86 @@
+# Ukuran 09d-kartu-pasti (artboard BuySellDetailHp, 390×1762)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×2743 · latar dasar
+  - x0 y0 390×2743 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y46.3 215.8×24.6 "Kartu potensi" · isi 17/800 teks
+    - x72 y71.9 195.3×16 "Harga 13.38 WIB, telat 12 menit" · isi 13/600 teks3
+    - x295.8 y54 78.3×28 · latar naik@0.14 · sudut 999px · dalam 0px 11px
+      - GAMBAR x306.8 y61 14×14: 1× path isi=- garis=naik 1.8px; 1× path isi=naik garis=-
+      - x325.8 y61.5 37.3×13 "Segar" · isi 13/700 naik
+    - x16 y121 139.6×16 "Unilever Indonesia Tbk" · isi 13/600 teks2
+    - x16 y133.8 134.4×62 "UNVR" · judul 52/800 teks spasi -2.08px
+    - x301.5 y136.2 72.5×34 "1.430" · judul 28/700 teks spasi -0.56px
+    - x308.6 y173 65.4×16 "▲ +3,25%" · isi 13/700 naik
+    - x16 y218.8 358×198.3 · latar naik · sudut 32px · dalam 22px 22px 18px
+      - x38 y241.8 143.1×22 "▲ BUY, jadi dasar" · isi 17/800 dasar
+      - x283.7 y244.7 68.3×16 "pasti 7 Des" · isi 13/700 dasar
+      - x38 y280.5 79.3×16 "Potensi awal" · isi 13/700 dasar
+      - x38 y288.3 160.2×96 "47%" · judul 80/800 dasar spasi -3.6px
+      - x38 y381.3 169×16 "rentang 35%–65%, 24 Nov" · isi 13/700 dasar
+      - x289.4 y318.1 62.6×16 "Saat pasti" · isi 13/700 dasar
+      - x255.3 y333.9 96.7×41 "+9,0%" · judul 34/800 dasar spasi -0.68px
+      - x262 y380.3 90×16 "dari titik 1.505" · isi 13/700 dasar
+    - x20 y446.2 348×62.5 "Titik ini baru pasti pada 7 Des, bukan pada harinya. Potensi adalah peluang titik tetap menjadi dasar, bukan peluang untung." · isi 15/400 teks2
+    - x16 y538.4 358×395.2 · latar permukaan · sudut 24px · dalam 18px 16px 14px
+      - x32 y556.4 143.1×24.6 "Letaknya di chart" · isi 17/800 teks
+      - x264.9 y562.4 93.1×16 "60 hari + hari ini" · isi 13/600 teks3
+      - x32 y590.1 255.3×16 "29 Des B 1.390 T 1.440 R 1.390 H 1.430" · isi 13/600 teks2
+      - GAMBAR x32 y617.9 326×254: 2× rect isi=teks garis=-; 1× rect isi=lavender garis=-; 3× line garis=garis 1px; 1× path isi=teks2 garis=-; 2× path isi=- garis=teks2 1.2px; 1× path isi=- garis=#E6C15A! 1.4px; 1× path isi=- garis=teks 1.6px putus 5px, 4px; 1× path isi=- garis=lavender 1.8px; 1× path isi=#14FFA0! garis=#14FFA0! 7px; 1× path isi=#FF2E57! garis=#FF2E57! 7px; 1× path isi=#14FFA0! garis=#14FFA0! 3.2px; 1× path isi=#FF2E57! garis=#FF2E57! 3.2px; 2× path isi=- garis=naik 1.2px; 1× path isi=- garis=turun 1.2px
+        - teks di gambar: 1.600 | 1.800 | 1.430 | 2 Okt | 30 Okt | 27 Nov | 29 Des
+      - ISIAN x32 y617.9 278×236 "[isian] 60" · isi 13.3/400 #9D968E!
+      - x66.5 y822.9 35.9×22 · latar naik · garis 1 tembus · sudut 7px
+        - x71.9 y827.9 25×12 "BUY" · isi 12/800 dasar
+      - x135.7 y696 43.2×22 · latar turun · garis 1 tembus · sudut 7px
+        - x143.3 y701 28×12 "SELL" · isi 12/800 dasar
+      - x180.4 y754.7 35.9×22 · latar naik · garis 1 tembus · sudut 7px
+        - x185.8 y759.7 25×12 "BUY" · isi 12/800 dasar
+      - x199.5 y622.9 43.2×22 · latar turun · garis 1 tembus · sudut 7px
+        - x207.1 y627.9 28×12 "SELL" · isi 12/800 dasar
+      - x32 y882.9 294.3×34.8 "Candle tanpa isi adalah hari ini yang belum tutup. Geser jari untuk membaca harga tiap hari." · isi 13/400 teks3
+    - x16 y961.6 358×133.3 · latar permukaan · sudut 24px · dalam 8px 20px
+      - x36 y980.6 160.2×19 "Dari 128 titik BUY UNVR" · isi 15/400 teks2
+      - x266.9 y980.6 87.1×19 "40 bertahan" · isi 15/700 teks
+      - x36 y1011.3 318×42.8 · garis atas 1 garis · dalam 10px 0px
+        - x36 y1023.3 96×19 "Titik terendah" · isi 15/400 teks2
+        - x254.4 y1023.3 99.6×19 "1.505, 23 Nov" · isi 15/700 teks
+      - x36 y1057.1 273.4×16 "Persennya dihitung dari riwayat UNVR sendiri." · isi 13/400 teks3
+    - x16 y1122.9 358×26.4 "Potensi per hari" · judul 24/700 teks spasi -0.48px
+    - x16 y1161.3 358×404.5 · latar permukaan · sudut 24px · dalam 10px 18px
+      - x64 y1177.3 60.9×18.8 "Tanggal" · isi 13/600 teks3
+      - x132.9 y1177.3 60.9×18.8 "Tutup" · isi 13/600 teks3
+      - x201.8 y1177.3 60.9×18.8 "Potensi" · isi 13/600 teks3
+      - x270.7 y1177.3 85.3×18.8 "Rentang" · isi 13/600 teks3
+      - x34 y1202.2 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y1213.2 8.4×18 "1" · isi 14/600 teks3
+        - x64 y1213.2 46.3×18 "24 Nov" · isi 14/600 teks
+        - x155.3 y1213.2 38.5×18 "1.555" · isi 14/600 teks
+        - x230.9 y1213.2 31.8×18 "47%" · isi 14/900 teks
+        - x285 y1213.2 71×18 "35%–65%" · isi 14/600 teks2
+      - x34 y1241.5 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y1252.5 8.4×18 "2" · isi 14/600 teks3
+        - x64 y1252.5 46.3×18 "25 Nov" · isi 14/600 teks
+        - x155.3 y1252.5 38.5×18 "1.615" · isi 14/600 teks
+        - x230.9 y1252.5 31.8×18 "79%" · isi 14/900 teks
+        - x276.6 y1252.5 79.4×18 "55%–100%" · isi 14/600 teks2
+      - … 7 lagi dengan bentuk sama, geser 0 px mendatar dan 39.3 px menurun: 3 26 Nov 1.650 92% 70%–100% ‖ 4 27 Nov 1.665 93% 70%–100% ‖ 5 30 Nov 1.690 96% 80%–100% ‖ 6 1 Des 1.665 97% 85%–100% ‖ 7 2 Des 1.665 99% 95%–100% ‖ 8 3 Des 1.650 97% 95%–100% ‖ 9 4 Des 1.665 99% 95%–100%
+    - TOMBOL x16 y1593.8 358×52 · latar lavender · sudut 999px
+      - x105.5 y1609 178.9×21.8 "Buka Detail saham UNVR" · isi 15/800 dasar
+    - x0 y2613 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y2653 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y2661 83.3×56 "IHSG" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x54.7 y2669.3 22×22: 2× path isi=- garis=teks2 2px
+      - TOMBOL x113.3 y2661 83.3×56 "Detail" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x144 y2669.3 22×22: 1× path isi=- garis=dasar 2px; 2× rect isi=- garis=dasar 2px
+      - TOMBOL x202.7 y2661 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y2669.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y2653 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y2668.3 24×24: 1× path isi=- garis=dasar 2.4px

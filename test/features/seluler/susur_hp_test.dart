@@ -48,11 +48,22 @@ Future<ProviderContainer> _buka(WidgetTester tester) async {
   return wadah;
 }
 
+// MC4: chart memakai riwayat panjang, jadi indeks bar dihitung dari sana.
 DataChart _data(ProviderContainer w) =>
-    w.read(dataDetailProvider('BBCA')).value!.data;
+    w.read(dataChartHpProvider('BBCA')).value!.data;
 
 String _harga(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('harga-detail'))).data!;
+
+/// Node chart sendiri; penanda tanda (MT) punya node terpisah.
+final _simpulChart = find
+    .descendant(
+      of: find.byType(GrafikCandle),
+      matching: find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.image == true,
+      ),
+    )
+    .first;
 
 /// Titik di dalam chart, di bagian yang terlihat di atas dock.
 Offset _titik(WidgetTester tester, double x) {
@@ -167,7 +178,7 @@ void main() {
         '${formatTanggal(data.bar[i].tradeDate)}, '
         'tutup ${formatHarga(data.bar[i].close)}';
 
-    final simpul = tester.getSemantics(find.byType(GrafikCandle));
+    final simpul = tester.getSemantics(_simpulChart);
     expect(simpul.value, nilai(akhir));
     tester.binding.performSemanticsAction(
       SemanticsActionEvent(
@@ -178,10 +189,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(wadah.read(susurDetailProvider), akhir - 1);
-    expect(
-      tester.getSemantics(find.byType(GrafikCandle)).value,
-      nilai(akhir - 1),
-    );
+    expect(tester.getSemantics(_simpulChart).value, nilai(akhir - 1));
     expect(_harga(tester), formatHarga(data.bar[akhir - 1].close));
 
     tester.binding.performSemanticsAction(

@@ -22,13 +22,36 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import '../utama/chart/data_chart.dart';
 import 'data_detail.dart';
 import 'data_jenuh_hp.dart';
+import '../../core/idx/kode_saham.dart';
 import 'grafik_candle.dart';
+import 'tanda_chart.dart';
 import 'komponen_ihsg.dart';
 import 'tombol_tanya_hp.dart';
 
-/// Tinggi chart di kartu; panel MACD dan Stoch RSI menambah tinggi.
+/// Tinggi chart di kartu; bidang di bawah harga menambah tinggi, jadi bidang
+/// harga tidak menyusut.
 double tinggiChartKartu(KonfigChart k) =>
-    262 + (k.macd ? 82 : 0) + (k.rsi ? 70 : 0);
+    262 + (k.volume ? 60 : 0) + (k.macd ? 82 : 0) + (k.rsi ? 70 : 0);
+
+/// MC3. Rentang di kartu Detail.
+const List<(String, int)> rentangKartuHp = [
+  ('30H', 30),
+  ('60H', 60),
+  ('90H', 90),
+  ('120H', 120),
+];
+
+/// MC1. Delapan tombol indikator, sama di kartu dan chart penuh.
+List<(String, bool, KonfigChart)> tombolIndikatorHp(KonfigChart k) => [
+  ('MA20', k.ma20, k.salin(ma20: !k.ma20)),
+  ('MA50', k.ma50, k.salin(ma50: !k.ma50)),
+  ('Bollinger', k.bollinger, k.salin(bollinger: !k.bollinger)),
+  ('S/R', k.sr, k.salin(sr: !k.sr)),
+  ('Fibo', k.fibo, k.salin(fibo: !k.fibo)),
+  ('Volume', k.volume, k.salin(volume: !k.volume)),
+  ('Stoch RSI', k.rsi, k.salin(rsi: !k.rsi)),
+  ('MACD', k.macd, k.salin(macd: !k.macd)),
+];
 
 /// "Entry 8.400 sampai 8.600" (label di chart hanya "Entry"), atau null bila
 /// analisa tidak punya zona entry.
@@ -41,7 +64,15 @@ String? teksZonaEntry(SwingDetail? s) {
 /// Angka bar yang ditunjuk (garis silang), atau bar terakhir yang terlihat.
 class OhlcDetail extends ConsumerWidget {
   /// Membuat baris. [tegak] menyusun satu angka per baris (layar penuh).
-  const OhlcDetail(this.data, {this.tegak = false, super.key});
+  const OhlcDetail(
+    this.data, {
+    this.tegak = false,
+    this.penuh = false,
+    super.key,
+  });
+
+  /// Memakai jendela chart penuh.
+  final bool penuh;
 
   /// Bar saham.
   final DataChart data;
@@ -55,7 +86,10 @@ class OhlcDetail extends ConsumerWidget {
     final silang =
         ref.watch(susurDetailProvider) ??
         ref.watch(silangDetailProvider); // SC2
-    final geser = ref.watch(jendelaDetailProvider).jepit(data.jumlah).geser;
+    final geser = ref
+        .watch(penuh ? jendelaPenuhProvider : jendelaDetailProvider)
+        .jepit(data.jumlah)
+        .geser;
     final i = (silang ?? data.jumlah - 1 - geser).clamp(0, data.jumlah - 1);
     final b = data.bar[i];
     String harga(double? v) => formatHargaKode(data.kode, v);
@@ -72,7 +106,12 @@ class OhlcDetail extends ConsumerWidget {
       Text('B ${harga(b.open)}', style: gaya),
       Text('T ${harga(b.high)}', style: gaya),
       Text('R ${harga(b.low)}', style: gaya),
-      Text('C ${harga(b.close)}', style: gaya),
+      // MC9: harga bar hari ini belum penutupan.
+      Text(
+        '${data.adaHariIni && i == data.jumlah - 1 ? 'H' : 'C'} '
+        '${harga(b.close)}',
+        style: gaya,
+      ),
       Text('Vol ${teksVolumeLot(b.volume)}', style: gaya),
       TeksPerubahan(persen: data.perubahanPersen(i), ukuran: 13),
     ];
@@ -122,7 +161,7 @@ class TombolIndikator extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: BentukSeluler.sentuhMinimum,
-            minWidth: 64,
+            minWidth: BentukSeluler.sentuhMinimum,
           ),
           child: Center(
             widthFactor: 1,
@@ -243,19 +282,8 @@ class KartuChart extends ConsumerWidget {
     void atur(KonfigChart k) => ref.read(konfigDetailProvider.notifier).atur(k);
     final adaChat = ref.watch(chatHpTersediaProvider).value ?? false;
     void tanya() => unawaited(bukaChatHp(context, data.kode));
-    final tombol = [
-      ('MA20', konfig.ma20, konfig.salin(ma20: !konfig.ma20)),
-      ('MA50', konfig.ma50, konfig.salin(ma50: !konfig.ma50)),
-      (
-        'Bollinger',
-        konfig.bollinger,
-        konfig.salin(bollinger: !konfig.bollinger),
-      ),
-      ('MACD', konfig.macd, konfig.salin(macd: !konfig.macd)),
-      ('Stoch RSI', konfig.rsi, konfig.salin(rsi: !konfig.rsi)),
-      ('S/R', konfig.sr, konfig.salin(sr: !konfig.sr)),
-    ];
-    final kolom = teksBesar(context) ? 2 : 3;
+    final tombol = tombolIndikatorHp(konfig);
+    final kolom = teksBesar(context) ? 2 : 4;
     final catatan = HurufSeluler.isi(13, warna: WarnaSeluler.teks2);
     double? ujung(List<double?> d) => d.isEmpty ? null : d.last;
     final zona = teksZonaEntry(swing);
@@ -300,7 +328,24 @@ class KartuChart extends ConsumerWidget {
               child: KepingTanyaChart(onTekan: tanya),
             ),
           ],
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final (i, (nama, banyak)) in rentangKartuHp.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: TombolIndikator(
+                    label: nama,
+                    nyala: jendela.lebar == banyak && jendela.geser == 0,
+                    onTekan: () => ref
+                        .read(jendelaDetailProvider.notifier)
+                        .atur(JendelaChart(lebar: banyak)),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 8),
           OhlcDetail(data),
           const SizedBox(height: 8),
           SizedBox(
@@ -313,6 +358,7 @@ class KartuChart extends ConsumerWidget {
               susur: true, // SC1
             ),
           ),
+          StripTandaHp(data), // MT6
           if (memuatLagi) Text('Memuat bar lebih lama…', style: catatan),
           if (gagalMuatLagi) ...[
             Text('Bar lebih lama gagal dimuat.', style: catatan),
@@ -381,6 +427,11 @@ class KartuChart extends ConsumerWidget {
               );
             },
           ),
+          // BT4: indeks tanpa tanda.
+          if (!isIndeks(data.kode)) ...[
+            const SizedBox(height: 12),
+            const PilihanTandaHp(),
+          ],
         ],
       ),
     );

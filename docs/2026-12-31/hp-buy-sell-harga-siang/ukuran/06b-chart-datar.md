@@ -1,0 +1,57 @@
+# Ukuran 06b-chart-datar (artboard Chart, 844×390)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 844×390 · latar dasar
+  - x0 y0 844×390 · latar dasar
+    - TOMBOL x16 y14 44×44 · latar permukaan · sudut 50%
+      - GAMBAR x27 y25 22×22: 1× path isi=- garis=teks 2px
+    - x16 y72 102×32 "BBCA" · judul 32/800 teks spasi -1.28px
+    - x16 y109 57.3×26 "6.000" · judul 22/700 teks spasi -0.44px
+    - x16 y137.2 66.4×16 "▲ +0,84%" · isi 13/800 naik
+    - x16 y158 73.9×15 "Tutup 28 Des" · isi 12/600 teks3
+    - TOMBOL x16 y234 48×44 · latar permukaan · sudut 14px
+      - x26.7 y246.6 26.7×18.8 "30H" · isi 13/700 teks2
+    - TOMBOL x70 y234 48×44 · latar permukaan · sudut 14px
+      - x80.7 y246.6 26.6×18.8 "60H" · isi 13/700 teks2
+    - TOMBOL x16 y284 48×44 · latar teks · sudut 14px
+      - x26.7 y296.6 26.6×18.8 "90H" · isi 13/700 dasar
+    - TOMBOL x70 y284 48×44 · latar permukaan · sudut 14px
+      - x78.1 y296.6 31.7×18.8 "120H" · isi 13/700 teks2
+    - TOMBOL x16 y334 48×44 · latar permukaan · sudut 14px
+      - x33.8 y346.6 12.3×18.8 "1T" · isi 13/700 teks2
+    - TOMBOL x132 y14 59.8×44 · latar lavender · sudut 999px · dalam 0px 11px
+      - x143 y26.6 37.8×18.8 "MA20" · isi 13/700 dasar
+    - TOMBOL x197.8 y14 60.1×44 · latar lavender · sudut 999px · dalam 0px 11px
+      - x208.8 y26.6 38.1×18.8 "MA50" · isi 13/700 dasar
+    - TOMBOL x263.9 y14 78.3×44 · latar permukaan2 · sudut 999px · dalam 0px 11px
+      - x274.9 y26.6 56.3×18.8 "Bollinger" · isi 13/700 teks2
+    - TOMBOL x348.2 y14 45.6×44 · latar lavender · sudut 999px · dalam 0px 11px
+      - x359.2 y26.6 23.6×18.8 "S/R" · isi 13/700 dasar
+    - TOMBOL x399.8 y14 50.1×44 · latar permukaan2 · sudut 999px · dalam 0px 11px
+      - x410.8 y26.6 28.1×18.8 "Fibo" · isi 13/700 teks2
+    - TOMBOL x455.9 y14 69.8×44 · latar lavender · sudut 999px · dalam 0px 11px
+      - x466.9 y26.6 47.8×18.8 "Volume" · isi 13/700 dasar
+    - TOMBOL x531.8 y14 82.8×44 · latar lavender · sudut 999px · dalam 0px 11px
+      - x542.8 y26.6 60.8×18.8 "Stoch RSI" · isi 13/700 dasar
+    - TOMBOL x620.5 y14 62.2×44 · latar lavender · sudut 999px · dalam 0px 11px
+      - x631.5 y26.6 40.2×18.8 "MACD" · isi 13/700 dasar
+    - TOMBOL x748.2 y14 83.8×44 "Tanda" · isi 13/700 dasar · latar teks · sudut 999px · dalam 0px 10px 0px 14px
+      - GAMBAR x804 y27 18×18: 1× path isi=- garis=dasar 2.4px
+    - x132 y67 255.9×16 "28 Des B 5.975 T 6.025 R 5.950 C 6.000" · isi 13/600 teks2
+    - x394.7 y67 66.4×16 "▲ +0,84%" · isi 13/900 naik
+    - x467.9 y67 120.1×16 "Volume 828.374 lot" · isi 13/600 teks2
+    - GAMBAR x132 y92 700×290: 2× rect isi=teks garis=-; 1× rect isi=lavender garis=-; 2× line garis=garis 1px; 1× path isi=teks2 garis=-; 2× path isi=- garis=teks2 1.2px; 3× line garis=#FF9F7A! 1.2px putus 5px, 4px; 3× line garis=#4FD1C5! 1.2px putus 5px, 4px; 1× path isi=- garis=#E6C15A! 1.4px; 1× path isi=- garis=teks 1.6px putus 5px, 4px; 1× path isi=- garis=lavender 1.8px; 1× path isi=#14FFA0! garis=#14FFA0! 7px; 1× path isi=#FF2E57! garis=#FF2E57! 7px; 1× path isi=#14FFA0! garis=#14FFA0! 3.2px; 1× path isi=#FF2E57! garis=#FF2E57! 3.2px
+      - teks di gambar: 5.000 | R3 ×2 6.325 | R2 ×6 6.200 | 6.000 | S1 5.975 | R1 6.125 | S2 5.575 | S3 5.425 | 80 | 20 | Stoch RSI | %K 67,2 | %D 60,1 | MACD 65,2 | Sinyal 70,6 | 20 Agu | 16 Sep | 12 Okt | 4 Nov | 30 Nov | 28 Des
+    - ISIAN x132 y92 564×272 "[isian] 89" · isi 13.3/400 #9D968E!
+    - x176.2 y93 43.2×22 · latar turun · garis 1 tembus · sudut 7px
+      - x183.8 y98 28×12 "SELL" · isi 12/800 dasar
+    - x380.4 y217 35.9×22 · latar naik · garis 1 tembus · sudut 7px
+      - x385.8 y222 25×12 "BUY" · isi 12/800 dasar
+    - x571 y122 43.2×22 · latar turun · garis 1 tembus · sudut 7px
+      - x578.6 y127 28×12 "SELL" · isi 12/800 dasar
+    - x616.4 y178.7 65.1×22 · latar #173A38! · garis 1 naik · sudut 7px
+      - x621.7 y183.7 54.4×12 "BUY 96%" · isi 12/800 naik
+    - x623.6 y128.6 72.4×22 · latar #40263A! · garis 1 turun · sudut 7px
+      - x631.1 y133.6 57.4×12 "SELL 24%" · isi 12/800 turun

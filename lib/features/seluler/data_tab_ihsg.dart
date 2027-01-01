@@ -16,6 +16,7 @@ import '../../data/models/news_item.dart';
 import '../../data/models/price_bar.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
+import '../../data/seluler/pemeriksa_bursa.dart' show kodeWatchlistSaya;
 import '../../data/seluler/providers_seluler.dart' show lapisanCacheProvider;
 import '../berita/data_berita.dart';
 import '../detail/broker/data_broker.dart' show kategoriBrokerProvider;
@@ -187,17 +188,7 @@ final kodeWatchlistProvider = Provider<AsyncValue<List<String>>>(
 /// Broker sampai data baru masuk. Pencarian tetap memakai
 /// [kodeWatchlistProvider] (semua).
 final kodeWatchlistSayaProvider = Provider<AsyncValue<List<String>>>(
-  (ref) => ref.watch(watchlistProvider).whenData((daftar) {
-    final aktif = [
-      for (final i in daftar)
-        if (i.isActive != false && !isIndeks(i.ticker)) i,
-    ];
-    final adaKolom = aktif.any((i) => i.pilihan != null);
-    return [
-      for (final i in aktif)
-        if (adaKolom ? i.pilihan == true : i.brokerCollect == true) i.ticker,
-    ];
-  }),
+  (ref) => ref.watch(watchlistProvider).whenData(kodeWatchlistSaya),
 );
 
 /// Isi kartu satu saham.

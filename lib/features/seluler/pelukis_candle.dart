@@ -2,15 +2,20 @@
 /// hanya warna, huruf, dan label yang memakai tema HP (painter desktop memakai
 /// tema desktop, yang dilarang di kode HP).
 ///
-/// Warna bukan satu-satunya penanda: candle turun berongga, MA50 putus-putus,
-/// dan tiap garis berlabel teks di tepi kanan.
+/// Warna bukan satu-satunya penanda: MA50 putus-putus, tiap garis berlabel
+/// teks, dan tanda +/− ada di baris angka. Candle turun berisi penuh (MC11);
+/// tanpa isi hanya berarti batang hari ini (MC9).
 library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:flutter/material.dart';
 
 import '../../core/chart/label_sumbu.dart';
+import '../../core/buy_sell/titik_balik.dart';
+import '../../core/chart/nada_histogram.dart';
 import '../../core/chart/tata_letak_chart.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/seluler/detail_saham.dart';
@@ -19,16 +24,25 @@ import '../../core/seluler/teks_ringkasan.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
+import '../detail/buy_sell/susunan_tanda.dart';
+import 'tanda_chart.dart';
 import '../utama/chart/scene_chart.dart';
 
-/// Level S/R per sisi yang digambar di HP (USULAN: layar sempit).
-const int _levelSrHp = 2;
+/// MC12. Level S/R per sisi.
+const int _levelSrHp = 3;
 
 /// Harga level analisa swing, untuk rentang sumbu.
 List<double> levelSwing(SwingAnalisa? a) =>
     a == null ? const [] : [?a.zonaBawah, ?a.zonaAtas, ?a.sl, ?a.tp1, ?a.tp2];
 
-typedef _Label = ({double y, String teks, Color latar, Color warna});
+// [utama] 0 paling diutamakan (MC8, MC12).
+typedef _Label = ({
+  double y,
+  String teks,
+  Color latar,
+  Color warna,
+  int utama,
+});
 
 /// Menggambar jalur putus-putus.
 void _putus(
@@ -59,7 +73,15 @@ class PelukisCandle extends CustomPainter {
     this.swing,
     this.skalaTeks = TextScaler.noScaling,
     this.redup = false,
+    this.sorot,
+    this.tanda = const [],
   });
+
+  /// MT3. Kotak tanda dan label, sudah ditata.
+  final List<KotakTandaHp> tanda;
+
+  /// MC7. Indeks data yang disentuh; null = bar terakhir jendela.
+  final int? sorot;
 
   /// SC2: candle setengah tampak selama susur.
   final bool redup;
@@ -168,9 +190,21 @@ class PelukisCandle extends CustomPainter {
     final area = s.tata.harga;
     final a = swing;
     final labels = <_Label>[];
-    void label(double? v, String teks, Color latar, Color warna) {
+    void label(
+      double? v,
+      String teks,
+      Color latar,
+      Color warna, [
+      int utama = 2,
+    ]) {
       if (v == null || !_terlihat(v)) return;
-      labels.add((y: s.petaHarga.y(v), teks: teks, latar: latar, warna: warna));
+      labels.add((
+        y: s.petaHarga.y(v),
+        teks: teks,
+        latar: latar,
+        warna: warna,
+        utama: utama,
+      ));
     }
 
     canvas.save();
@@ -201,6 +235,7 @@ class PelukisCandle extends CustomPainter {
     }
 
     final lebar = s.petaX.lebarBadan;
+    _gambarNeon(canvas, area);
     for (var i = 0; i < s.jumlah; i++) {
       final b = s.data.bar[s.global(i)];
       final naik = b.close! > b.open!;
@@ -234,9 +269,9 @@ class PelukisCandle extends CustomPainter {
         x + lebar / 2,
         bawahBadan,
       );
-      // Turun berongga bila badan cukup lebar untuk terlihat rongganya.
-      if (turun && lebar >= 3) {
-        canvas.drawRect(badan.deflate(0.5), sumbu);
+      // MC9, MC11: hanya batang hari ini yang tanpa isi.
+      if (i == s.kolomHariIni) {
+        canvas.drawRect(badan.deflate(0.5), _garis(warna, 1.2));
       } else {
         canvas.drawRect(badan, Paint()..color = warna);
       }
@@ -277,16 +312,47 @@ class PelukisCandle extends CustomPainter {
       );
     }
 
+    final fibo = s.fibo;
+    if (s.konfig.fibo && fibo != null) {
+      for (final l in fibo.level) {
+        final kunci = l.persen == 38.2 || l.persen == 61.8;
+        final warna = kunci ? WarnaSeluler.fiboKunci : WarnaSeluler.fiboBiasa;
+        _mendatar(canvas, l.harga, warna);
+        if (_terlihat(l.harga)) {
+          _tulis(
+            canvas,
+            'Fibo ${formatDesimal(l.persen, 1)}%',
+            Offset(s.lebarPlot - 2, s.petaHarga.y(l.harga) - 7),
+            warna,
+            rataKanan: true,
+          );
+        }
+      }
+    }
+
     final sr = s.sr;
     if (s.konfig.sr && sr != null) {
-      for (final (awalan, daftar) in [('R', sr.resist), ('S', sr.support)]) {
-        for (final l in daftar.take(_levelSrHp)) {
-          _mendatar(canvas, l.harga, WarnaSeluler.teks3);
+      // MC12: nama dan sentuhan di kiri, harga di kanan; level terjauh paling
+      // dulu dibuang bila tidak muat.
+      for (final (awalan, daftar, warna) in [
+        ('R', sr.resist, WarnaSeluler.resistSr),
+        ('S', sr.support, WarnaSeluler.supportSr),
+      ]) {
+        for (final (n, l) in daftar.take(_levelSrHp).indexed) {
+          _mendatar(canvas, l.harga, warna);
+          if (!_terlihat(l.harga)) continue;
+          _tulis(
+            canvas,
+            '$awalan${n + 1} ×${l.sentuhan}',
+            Offset(2, s.petaHarga.y(l.harga) - 7),
+            warna,
+          );
           label(
             l.harga,
-            '$awalan ${formatInt(l.harga)}',
+            formatInt(l.harga),
             WarnaSeluler.permukaan2,
-            WarnaSeluler.teks,
+            warna,
+            3 + n,
           );
         }
       }
@@ -300,7 +366,7 @@ class PelukisCandle extends CustomPainter {
       ]) {
         if (v == null) continue;
         _mendatar(canvas, v, warna);
-        label(v, '$nama ${teksHarga(v)}', latar, warna);
+        label(v, '$nama ${teksHarga(v)}', latar, warna, 1);
       }
       if (bawah != null && atas != null) {
         label(
@@ -308,6 +374,7 @@ class PelukisCandle extends CustomPainter {
           'Entry',
           WarnaSeluler.lavender,
           WarnaSeluler.dasar,
+          1,
         );
       }
     }
@@ -321,8 +388,11 @@ class PelukisCandle extends CustomPainter {
           : formatHarga(terakhir),
       WarnaSeluler.teks,
       WarnaSeluler.dasar,
+      0,
     );
+    _gambarTanda(canvas);
     _gambarLabel(canvas, size, labels, area);
+    _gambarVolume(canvas);
     _gambarMacd(canvas, size);
     _gambarStoch(canvas, size);
     _gambarTanggal(canvas);
@@ -331,10 +401,17 @@ class PelukisCandle extends CustomPainter {
   void _gambarLabel(
     Canvas canvas,
     Size size,
-    List<_Label> labels,
+    List<_Label> semua,
     AreaChart area,
   ) {
     final tinggi = _ukuranLabel * 1.2 + 4;
+    // MC8: yang tidak muat dibuang, mulai dari yang paling tidak diutamakan.
+    final muat = math.max(1, area.tinggi ~/ (tinggi + 1));
+    final labels = semua.length <= muat
+        ? semua
+        : ([...semua]..sort((a, b) => a.utama.compareTo(b.utama)))
+              .take(muat)
+              .toList();
     final y = susunLabel(
       [for (final l in labels) l.y],
       tinggi: tinggi + 1,
@@ -359,56 +436,208 @@ class PelukisCandle extends CustomPainter {
     }
   }
 
-  void _judulArea(Canvas c, String teks, AreaChart a) => _tulis(
-    c,
-    teks,
-    Offset(0, a.atas - TataLetakChart.jarakAntarArea / 2),
-    WarnaSeluler.teks3,
-  );
+  // MT4, MT5, MT9. Cahaya di belakang candle bertanda, mengikuti ekor dan
+  // badannya. Gugur tanpa neon (USULAN).
+  void _gambarNeon(Canvas canvas, AreaChart area) {
+    final s = scene;
+    if (tanda.isEmpty) return;
+    final lebar = s.petaX.lebarBadan;
+    // Lapis luar tidak melewati celah ke candle tetangga.
+    final luar = (2 * (s.petaX.slot - lebar)).clamp(3.2, 7.0);
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(0, area.atas, s.lebarPlot, area.bawah));
+    for (final k in tanda) {
+      final t = k.tanda;
+      if (t == null || t.jenis == JenisTanda.gugur) continue;
+      final b = s.data.bar[s.global(k.kolom)];
+      final x = s.petaX.xTengah(k.kolom);
+      final atas = s.petaHarga.y(math.max(b.open!, b.close!));
+      final jalur = Path()
+        ..moveTo(x, s.petaHarga.y(b.high!))
+        ..lineTo(x, s.petaHarga.y(b.low!))
+        ..addRect(
+          Rect.fromLTRB(
+            x - lebar / 2,
+            atas,
+            x + lebar / 2,
+            math.max(
+              atas + 1,
+              s.petaHarga.y(math.min(b.open!, b.close!)),
+            ),
+          ),
+        );
+      final warna = t.sisi == SisiTitik.buy
+          ? WarnaSeluler.neonBuy
+          : WarnaSeluler.neonSell;
+      for (final (w, alpha) in [(luar, 0.2), (3.2, 0.75)]) {
+        canvas.drawPath(
+          jalur,
+          _garis(warna.withValues(alpha: alpha), w)
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round,
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  // MT3: pasti penuh, calon bertepi, sementara putus-putus tanpa isi, gugur
+  // abu-abu. MT7: label Saham terkuat ditulis kodenya.
+  void _gambarTanda(Canvas canvas) {
+    for (final k in tanda) {
+      final t = k.tanda;
+      final warna = t != null
+          ? warnaSisiHp(t)
+          : k.atas
+          ? WarnaSeluler.kunyit
+          : WarnaSeluler.berbalik;
+      final kotak = RRect.fromRectAndRadius(k.kotak, const Radius.circular(6));
+      final penuh = t?.jenis == JenisTanda.pasti;
+      if (penuh) {
+        canvas.drawRRect(kotak, Paint()..color = warna);
+      } else {
+        if (t?.jenis != JenisTanda.sementara) {
+          canvas.drawRRect(kotak, Paint()..color = WarnaSeluler.permukaan2);
+        }
+        final tepi = _garis(warna, 1.2);
+        if (t?.jenis == JenisTanda.sementara) {
+          _putus(canvas, Path()..addRRect(kotak), tepi, isi: 3, jeda: 2);
+        } else {
+          canvas.drawRRect(kotak, tepi);
+        }
+      }
+      final teks = _teks(k.teks, penuh ? WarnaSeluler.dasar : warna);
+      teks.paint(
+        canvas,
+        k.kotak.center - Offset(teks.width / 2, teks.height / 2),
+      );
+      teks.dispose();
+    }
+  }
+
+  // MC7. Judul bidang: nama dan nilai tiap garis dengan warnanya (WI7).
+  void _judulArea(Canvas c, List<(String, Color)> bagian, AreaChart a) {
+    var x = 0.0;
+    for (final (teks, warna) in bagian) {
+      final t = _teks(teks, warna);
+      t.paint(
+        c,
+        Offset(x, a.atas - TataLetakChart.jarakAntarArea / 2 - t.height / 2),
+      );
+      x += t.width + 8;
+      t.dispose();
+    }
+  }
+
+  int get _indeksJudul => sorot != null && sorot! < scene.data.jumlah
+      ? sorot!
+      : scene.global(scene.jumlah - 1);
+
+  void _gambarVolume(Canvas canvas) {
+    final s = scene;
+    final area = s.tata.volume;
+    if (area == null) return;
+    final i0 = _indeksJudul;
+    final hariIni = s.data.adaHariIni && i0 == s.data.jumlah - 1;
+    _judulArea(canvas, [
+      ('Volume ${teksVolumeLot(s.data.bar[i0].volume)}', WarnaSeluler.teks3),
+      // MC9.
+      if (hariIni) ('hari belum penuh', WarnaSeluler.kunyit),
+    ], area);
+    final lebar = s.petaX.lebarBadan;
+    for (var i = 0; i < s.jumlah; i++) {
+      final b = s.data.bar[s.global(i)];
+      final v = b.volume;
+      if (v == null) continue;
+      final warna = (b.close! >= b.open!
+              ? WarnaSeluler.naik
+              : WarnaSeluler.turun)
+          .withValues(alpha: 0.55);
+      final x = s.petaX.xTengah(i);
+      final kotak = Rect.fromLTRB(
+        x - lebar / 2,
+        math.min(s.yVolume(v), area.bawah - 1),
+        x + lebar / 2,
+        area.bawah,
+      );
+      if (i == s.kolomHariIni) {
+        canvas.drawRect(kotak.deflate(0.5), _garis(warna, 1.2));
+      } else {
+        canvas.drawRect(kotak, Paint()..color = warna);
+      }
+    }
+  }
 
   void _gambarMacd(Canvas canvas, Size size) {
     final s = scene;
     final area = s.tata.macd;
     final peta = s.petaMacd;
     if (area == null || peta == null) return;
-    _judulArea(canvas, 'MACD 12 26 9 (garis, sinyal putus-putus)', area);
+    final d = s.data;
+    final i0 = _indeksJudul;
+    _judulArea(canvas, [
+      ('MACD ${_desimal(d.macdGaris[i0])}', WarnaSeluler.macdGaris),
+      ('Sinyal ${_desimal(d.macdSinyal[i0])}', WarnaSeluler.macdSinyal),
+    ], area);
     final lebar = s.petaX.lebarBadan;
     for (var i = 0; i < s.jumlah; i++) {
-      final h = s.data.macdHistogram[s.global(i)];
+      final g = s.global(i);
+      final h = d.macdHistogram[g];
       if (h == null) continue;
       final x = s.petaX.xTengah(i);
-      canvas.drawRect(
-        Rect.fromLTRB(
-          x - lebar / 2,
-          math.min(peta.y(h), peta.nol),
-          x + lebar / 2,
-          math.max(peta.y(h), peta.nol),
-        ),
-        Paint()..color = h >= 0 ? WarnaSeluler.naik : WarnaSeluler.turun,
+      final warna = switch (nadaHistogram(
+        h,
+        g == 0 ? null : d.macdHistogram[g - 1],
+      )) {
+        NadaHistogram.naikKuat => WarnaSeluler.histNaikKuat,
+        NadaHistogram.naikPudar => WarnaSeluler.histNaikPudar,
+        NadaHistogram.turunKuat => WarnaSeluler.histTurunKuat,
+        NadaHistogram.turunPudar => WarnaSeluler.histTurunPudar,
+      };
+      final kotak = Rect.fromLTRB(
+        x - lebar / 2,
+        math.min(peta.y(h), peta.nol),
+        x + lebar / 2,
+        math.max(peta.y(h), peta.nol),
       );
+      if (i == s.kolomHariIni) {
+        canvas.drawRect(kotak, _garis(warna, 1));
+      } else {
+        canvas.drawRect(kotak, Paint()..color = warna);
+      }
     }
-    _deret(canvas, s.data.macdGaris, peta.y, _garis(WarnaSeluler.teks, 1.4));
-    _deret(
-      canvas,
-      s.data.macdSinyal,
-      peta.y,
-      _garis(WarnaSeluler.kunyit, 1.4),
-      putus: true,
-    );
+    _deret(canvas, d.macdGaris, peta.y, _garis(WarnaSeluler.macdGaris, 1.8));
+    _deret(canvas, d.macdSinyal, peta.y, _garis(WarnaSeluler.macdSinyal, 1.3));
   }
+
+  String _desimal(double? v) => v == null ? teksKosong : formatDesimal(v, 1);
 
   void _gambarStoch(Canvas canvas, Size size) {
     final s = scene;
     final area = s.tata.rsi;
     final peta = s.petaRsi;
     if (area == null || peta == null) return;
-    _judulArea(canvas, 'Stoch RSI 14 14 3 3 (%K, %D putus-putus)', area);
+    final i0 = _indeksJudul;
+    _judulArea(canvas, [
+      ('Stoch RSI', WarnaSeluler.teks3),
+      ('%K ${_desimal(s.data.stochK[i0])}', WarnaSeluler.stochK),
+      ('%D ${_desimal(s.data.stochD[i0])}', WarnaSeluler.stochD),
+    ], area);
+    canvas.drawRect(
+      Rect.fromLTRB(0, peta.y(80), s.lebarPlot, peta.y(20)),
+      Paint()..color = WarnaSeluler.pitaStoch,
+    );
     for (final batas in const [20.0, 80.0]) {
       final y = peta.y(batas);
-      canvas.drawLine(
-        Offset(0, y),
-        Offset(s.lebarPlot, y),
-        _garis(WarnaSeluler.garis, 1),
+      _putus(
+        canvas,
+        Path()
+          ..moveTo(0, y)
+          ..lineTo(s.lebarPlot, y),
+        _garis(WarnaSeluler.garisBatasStoch, 1),
+        isi: 3,
+        jeda: 3,
       );
       _tulis(
         canvas,
@@ -418,14 +647,8 @@ class PelukisCandle extends CustomPainter {
         rataKanan: true,
       );
     }
-    _deret(canvas, s.data.stochK, peta.y, _garis(WarnaSeluler.lavender, 1.4));
-    _deret(
-      canvas,
-      s.data.stochD,
-      peta.y,
-      _garis(WarnaSeluler.kunyit, 1.4),
-      putus: true,
-    );
+    _deret(canvas, s.data.stochK, peta.y, _garis(WarnaSeluler.stochK, 1.8));
+    _deret(canvas, s.data.stochD, peta.y, _garis(WarnaSeluler.stochD, 1.3));
   }
 
   void _gambarTanggal(Canvas canvas) {
@@ -453,6 +676,8 @@ class PelukisCandle extends CustomPainter {
   @override
   bool shouldRepaint(PelukisCandle lama) =>
       lama.redup != redup ||
+      lama.sorot != sorot ||
+      !listEquals(lama.tanda, tanda) ||
       lama.scene != scene ||
       lama.swing != swing ||
       lama.skalaTeks != skalaTeks;

@@ -443,7 +443,8 @@ void main() {
       await _detail(
         tester,
         _data(_berlabel, log: {_hari(13)}),
-        ukuran: const Size(360, 16000),
+        // MT1, MF1: panel baru di atasnya, layar uji ditinggikan.
+        ukuran: const Size(360, 24000),
         skala: skala,
       );
       expect(tester.takeException(), isNull);

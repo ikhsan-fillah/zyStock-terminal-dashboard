@@ -8,9 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../bersama/data_siang.dart';
-import '../../core/buy_sell/calon.dart';
-import '../../core/buy_sell/status_siang.dart';
 import '../../core/buy_sell/tabel_peluang.dart' show SisiTitik;
+import '../../core/buy_sell/status_siang.dart' show teksUmurHarga;
 import '../../core/buy_sell/teks_siang.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/idx/kode_saham.dart';
@@ -21,7 +20,6 @@ import '../../data/models/harga_siang.dart';
 import '../../ui/komponen/zy_focusable.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import '../buy_sell/data_calon.dart';
 import '../detail/buy_sell/bingkai_kartu.dart' show TagKartu;
 import '../detail/buy_sell/kartu_potensi.dart' show namaSisi, warnaSisi;
 import '../shell/rute.dart';
@@ -29,19 +27,11 @@ import '../utama/data_utama.dart';
 import 'buka_detail.dart';
 import 'data_bergerak.dart';
 import 'data_pemindai.dart';
+import 'jalur_gerak.dart';
 import 'panel_pemindai.dart' show teksPersenArah, warnaArah;
+import 'teks_bergerak.dart';
 
-/// LS13. Kalimat yang selalu terlihat.
-const String kalimatBukanSinyal =
-    'Daftar ini menunjukkan gerak, bukan sinyal beli atau jual.';
-
-/// LS13. Hasil uji.
-const String kalimatUjiGerak =
-    'Pada uji, sesudah saham naik melewati batas alarm, harganya sampai tutup '
-    'rata-rata turun 0,5% sampai 1%.';
-
-/// LS12. Tanda paling banyak satu per saham.
-typedef TandaGerak = ({SisiTitik sisi, bool sementara});
+export 'teks_bergerak.dart';
 
 /// Bobot kolom (LS11).
 const List<int> _bobot = [62, 110, 58, 80, 68, 68, 50, 130];
@@ -87,7 +77,7 @@ class HalamanBergerak extends ConsumerWidget {
               const <PotretSiang>[],
     };
     final hasil = hitung(batas, potret);
-    final tanda = ada ? _tanda(ref, siang, refDate, kode) : const {};
+    final tanda = ada ? tandaGerak(ref, siang, refDate, kode) : const {};
 
     final terbaru = waktuHargaTerbaru(
       siang.harga.values.where((h) => h.kode != kodeIhsgYahoo),
@@ -110,7 +100,7 @@ class HalamanBergerak extends ConsumerWidget {
         '${FreshnessStatus.basi.ikon} Harga ${jamWib(terbaru)} WIB, '
             '${teksUmurHarga(terbaru, siang.sekarang)}. Daftar ini mungkin '
             'sudah berubah.',
-      FreshnessStatus.sebagian => _pesanSebagian(siang, kode),
+      FreshnessStatus.sebagian => pesanSebagian(siang, kode),
       _ => null,
     };
 
@@ -408,80 +398,6 @@ class HalamanBergerak extends ConsumerWidget {
       ),
     );
   }
-
-  /// LS14. "◐ 9 saham belum terambil lagi sejak 11.58 WIB"; null bila tidak ada.
-  static String? _pesanSebagian(DataSiang siang, List<String> kode) {
-    DateTime? sejak;
-    var n = 0;
-    for (final k in kode) {
-      final h = siang.harga[k];
-      final keadaan = keadaanSaham(
-        kode: k,
-        pilihan: true,
-        harga: h,
-        putaran: siang.putaran,
-        status: siang.status,
-        sekarang: siang.sekarang,
-      );
-      if (keadaan.jenis != JenisKeadaan.belumTerambil) continue;
-      n++;
-      if (sejak == null || h!.waktuHarga.isBefore(sejak)) {
-        sejak = h!.waktuHarga;
-      }
-    }
-    return sejak == null
-        ? null
-        : '${FreshnessStatus.sebagian.ikon} $n saham belum terambil lagi sejak '
-              '${jamWib(sejak)} WIB';
-  }
-
-  /// LS12. Sementara didahulukan; tanpa itu hanya calon tadi malam yang gugur.
-  static Map<String, TandaGerak> _tanda(
-    WidgetRef ref,
-    DataSiang siang,
-    DateTime? refDate,
-    List<String> kode,
-  ) {
-    final milik = kode.toSet();
-    final hasil = <String, TandaGerak>{};
-    for (final c in ref.watch(calonHarianProvider).value ?? const []) {
-      if (!milik.contains(c.kode)) continue;
-      final h = hargaDipakai(
-        siang.harga[c.kode],
-        refDate: refDate,
-        hariIni: siang.hariIni,
-        status: siang.status,
-      );
-      if (h == null) continue;
-      if (keadaanTitik(c.sisi, c.hargaTitik, h, const []).gugur) {
-        hasil[c.kode] = (sisi: c.sisi, sementara: false);
-      }
-    }
-    final titik = ref.watch(titikSiangProvider).value;
-    if (titik == null) return hasil;
-    final sementara = barisSementara(
-      titik: [
-        for (final t in titik)
-          if (milik.contains(t.kode)) t,
-      ],
-      refDate: refDate,
-      harga: siang.harga,
-      potret: {
-        for (final t in titik)
-          if (milik.contains(t.kode))
-            t.kode:
-                ref.watch(potretSiangProvider(t.kode)).value ??
-                const <PotretSiang>[],
-      },
-      hariIni: siang.hariIni,
-      status: siang.status,
-    );
-    for (final b in sementara ?? const <BarisSementara>[]) {
-      if (b.gugur) continue;
-      hasil[b.titik.kode] = (sisi: b.titik.sisi, sementara: true);
-    }
-    return hasil;
-  }
 }
 
 class _Kotak extends StatelessWidget {
@@ -578,7 +494,14 @@ class _BarisSaham extends ConsumerWidget {
           SizedBox(
             width: 120,
             height: 24,
-            child: CustomPaint(painter: _Jalur(potret, x)),
+            child: CustomPaint(
+              painter: PelukisJalurGerak(
+                potret,
+                x,
+                warnaDasar: ZyColors.mute,
+                warnaGaris: warnaArah(x.ubah),
+              ),
+            ),
           ),
           angka(formatHargaKode(x.kode, x.harga)),
           angka(teksPersenArah(x.ubah), warnaArah(x.ubah)),
@@ -599,70 +522,4 @@ class _BarisSaham extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// LS11. Jalur harga hari ini dengan garis tutup kemarin; terputus saat
-/// istirahat.
-class _Jalur extends CustomPainter {
-  const _Jalur(this.potret, this.saham);
-
-  final List<PotretSiang> potret;
-  final SahamGerak saham;
-
-  /// Menit WIB sejak 00.00.
-  static int _menit(DateTime t) {
-    final w = t.toUtc().add(const Duration(hours: 7));
-    return w.hour * 60 + w.minute;
-  }
-
-  /// Sumbu datar 09.00 sampai 16.15 WIB.
-  static const int _awal = 9 * 60;
-  static const int _akhir = 16 * 60 + 15;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final dasar = saham.tutupKemarin;
-    var bawah = dasar;
-    var atas = dasar;
-    for (final p in potret) {
-      if (p.harga < bawah) bawah = p.harga;
-      if (p.harga > atas) atas = p.harga;
-    }
-    final rentang = atas - bawah == 0 ? 1 : atas - bawah;
-    double y(double h) => size.height - 1 - (h - bawah) / rentang * (size.height - 2);
-    double x(DateTime t) =>
-        ((_menit(t) - _awal) / (_akhir - _awal)).clamp(0.0, 1.0) * size.width;
-
-    final garis = Paint()
-      ..color = ZyColors.mute
-      ..strokeWidth = 1;
-    for (var i = 0.0; i < size.width; i += 5) {
-      canvas.drawLine(Offset(i, y(dasar)), Offset(i + 2, y(dasar)), garis);
-    }
-
-    final jalur = Path();
-    DateTime? sebelum;
-    for (final p in potret) {
-      final titik = Offset(x(p.waktuHarga), y(p.harga));
-      if (sebelum == null ||
-          p.waktuHarga.difference(sebelum).inMinutes > 30) {
-        jalur.moveTo(titik.dx, titik.dy);
-        jalur.lineTo(titik.dx + 1, titik.dy);
-      } else {
-        jalur.lineTo(titik.dx, titik.dy);
-      }
-      sebelum = p.waktuHarga;
-    }
-    canvas.drawPath(
-      jalur,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = warnaArah(saham.ubah),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Jalur lama) =>
-      lama.potret != potret || lama.saham != saham;
 }

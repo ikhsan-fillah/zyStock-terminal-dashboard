@@ -18,6 +18,9 @@ import '../../data/seluler/repositori_cache.dart';
 import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import 'aksi_kepala.dart';
+import 'data_daftar_saham.dart';
+import 'panel_pasar_siang.dart';
+import 'panel_petak_sinyal.dart';
 import 'data_ihsg_seluler.dart';
 import 'grafik_ihsg.dart';
 import 'halaman_tab.dart';
@@ -49,6 +52,7 @@ class LayarIhsgSeluler extends ConsumerWidget {
     final sekarang = ref.watch(waktuSekarangProvider);
     void coba() =>
         segarkanSemua(ProviderScope.containerOf(context, listen: false));
+    final jam = ref.watch(jamSiangProvider);
 
     return HalamanTab(
       pengendali: ref.watch(pengendaliGulirTabProvider(tabIhsg)),
@@ -65,27 +69,69 @@ class LayarIhsgSeluler extends ConsumerWidget {
       bagian: [
         ...susunKartuTabIhsg(
           ref.watch(susunanIhsgProvider),
-          hero: switch (ringkasan) {
-            AsyncValue(:final value?) => KartuIhsg(
-              value,
-              diperbarui: sajian?.diambilPada,
-              grafik: (lavender) => GrafikIhsg(diAtasLavender: lavender),
-            ),
-            AsyncValue(:final error?) => KartuGagalMuat(
-              offline: jenisGagal(error) == JenisGagal.offline,
-              onCoba: coba,
-            ),
-            _ => const KartuMemuat(),
-          },
+          // MI1, MI3. Siang: IHSG hari ini dan Pasar dalam satu kartu.
+          hero: jam != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    KepalaIhsgSiang(jam),
+                    const SizedBox(height: 20),
+                    const KartuPasar(),
+                  ],
+                )
+              : _heroMalam(
+                  ref,
+                  ringkasan,
+                  sajian?.diambilPada,
+                  coba,
+                ),
         ),
         Text(
-          'Tarik ke bawah untuk menyegarkan.',
+          jam != null
+              ? 'Harga Yahoo, telat sekitar 10 menit. Label, MA, dan broker '
+                    'tetap dari penutupan malam.'
+              : 'Tarik ke bawah untuk menyegarkan.',
           textAlign: TextAlign.center,
           style: HurufSeluler.isi(13, warna: WarnaSeluler.teks3),
         ),
       ],
     );
   }
+}
+
+/// Kartu IHSG malam; saat harga hari ini belum ada ditambah pesan dan Pasar
+/// dari penutupan (artboard 02d, MU4).
+Widget _heroMalam(
+  WidgetRef ref,
+  AsyncValue<RingkasanIhsg> ringkasan,
+  DateTime? diperbarui,
+  VoidCallback coba,
+) {
+  final kartu = switch (ringkasan) {
+    AsyncValue(:final value?) => KartuIhsg(
+      value,
+      diperbarui: diperbarui,
+      grafik: (lavender) => GrafikIhsg(diAtasLavender: lavender),
+    ),
+    AsyncValue(:final error?) => KartuGagalMuat(
+      offline: jenisGagal(error) == JenisGagal.offline,
+      onCoba: coba,
+    ),
+    _ => const KartuMemuat(),
+  };
+  if (!ref.watch(tanpaHargaHariIniProvider)) return kartu;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      kartu,
+      const SizedBox(height: 14),
+      const PesanSiang(
+        'Harga hari ini belum ada. Harga pertama masuk sekitar 09.10 WIB.',
+      ),
+      const SizedBox(height: 20),
+      const KartuPasar(),
+    ],
+  );
 }
 
 /// Widget tiap kartu yang tampil, menurut urutan [susunan]. Analisa swing dan
@@ -98,6 +144,8 @@ List<Widget> susunKartuTabIhsg(SusunanIhsg susunan, {required Widget hero}) {
     switch (k) {
       case KartuTabIhsg.ihsg:
         hasil.add(hero);
+      case KartuTabIhsg.petakSinyal:
+        hasil.add(const BagianPetakSinyal());
       case KartuTabIhsg.watchlist:
         hasil.add(const BagianWatchlist());
       case KartuTabIhsg.petaPanas:

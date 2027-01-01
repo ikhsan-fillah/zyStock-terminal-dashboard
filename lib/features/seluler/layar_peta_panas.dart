@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format/format_angka.dart';
+import '../../core/seluler/waktu_wib.dart' show jamWib;
 import '../../core/seluler/peta_panas.dart';
 import '../../core/status/freshness_status.dart';
 import '../../core/status/sumber_status.dart' show tanggalSingkat;
@@ -17,10 +18,13 @@ import '../../ui/tema_seluler/huruf_seluler.dart';
 import '../../ui/tema_seluler/ikon_seluler.dart';
 import '../../ui/tema_seluler/komponen_seluler.dart';
 import '../../ui/tema_seluler/kotak_peta_panas.dart';
-import '../../ui/tema_seluler/penanda_arah.dart';
+import '../../ui/tema_seluler/warna_peta_panas.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
+import '../../data/models/catatan_maju.dart' show LingkupDaftar;
+import 'data_daftar_saham.dart';
 import 'data_peta_panas.dart';
+import 'panel_pasar_siang.dart' show PesanSiang;
 import 'kontrol_cache.dart';
 import 'lembar_intip.dart';
 import 'komponen_ihsg.dart';
@@ -42,6 +46,9 @@ class _LayarPetaPanasState extends ConsumerState<LayarPetaPanas> {
   FilterPeta _filter = FilterPeta.semua;
   UrutPeta _urut = UrutPeta.naikKeTurun;
   String _cari = '';
+  // MP3: bawaan Semua, tidak mengikuti pilihan Daftar saham.
+  LingkupDaftar _daftar = LingkupDaftar.semua;
+  TingkatPetaPanas? _tingkat;
 
   @override
   Widget build(BuildContext context) {
@@ -58,17 +65,67 @@ class _LayarPetaPanasState extends ConsumerState<LayarPetaPanas> {
                 )
               : const KartuTunggu())
         : kartuKeadaanPeta(d.status);
-    final tampil = d == null || kartu != null
+    final anggota = _daftar == LingkupDaftar.semua
+        ? null
+        : ref.watch(kodeDaftarProvider(_daftar)).value?.toSet() ??
+              const <String>{};
+    final semua = d == null || kartu != null
         ? const <KotakPeta>[]
-        : saringPeta(d.kotak, filter: _filter, cari: _cari, urut: _urut);
+        : [
+            for (final k in d.kotak)
+              if (anggota == null || anggota.contains(k.kode)) k,
+          ];
+    final tampil = [
+      for (final k in saringPeta(
+        semua,
+        filter: _filter,
+        cari: _cari,
+        urut: _urut,
+      ))
+        if (_tingkat == null || tingkatPetaPanas(k.persen) == _tingkat) k,
+    ];
+    final janggal = [
+      for (final k in semua)
+        if (k.janggal) k.kode,
+    ];
+    final belum = semua.where((k) => k.belumTerambil).length;
     final redup = d?.status == FreshnessStatus.basi;
 
     final atas = <Widget>[
       _Kepala(d),
-      if (d != null && kartu == null) _Hero(ringkasPeta(d.kotak)),
+      if (d != null && kartu == null)
+        _Hero(
+          semua,
+          tingkat: _tingkat,
+          onPilih: (t) =>
+              setState(() => _tingkat = _tingkat == t ? null : t),
+        ),
       ?kartu,
       if (d != null && kartu == null) ...[
+        if (belum > 0)
+          PesanSiang(
+            '◐ $belum dari ${semua.length} saham belum terambil lagi. '
+            'Ubinnya memakai harga sebelumnya dan diredupkan.',
+          ),
+        if (janggal.isNotEmpty)
+          PesanSiang(
+            'Harga ${janggal.join(', ')} janggal, menunggu penutupan. '
+            'Ubinnya netral dan tidak ikut dihitung.',
+          ),
         _KolomCari(onUbah: (t) => setState(() => _cari = t)),
+        SegmenSeluler<LingkupDaftar>(
+          pilihan: urutanDaftar,
+          nilai: _daftar,
+          label: (l) {
+            final n = ref.watch(kodeDaftarProvider(l)).value?.length;
+            return n == null ? namaDaftar(l) : '${namaDaftar(l)} $n';
+          },
+          // MP3: ganti daftar melepas saringan batang.
+          onPilih: (l) => setState(() {
+            _daftar = l;
+            _tingkat = null;
+          }),
+        ),
         _BarisFilter(
           nilai: _filter,
           onPilih: (f) => setState(() => _filter = f),
@@ -80,7 +137,7 @@ class _LayarPetaPanasState extends ConsumerState<LayarPetaPanas> {
           onPilih: (u) => setState(() => _urut = u),
         ),
         const LegendaPetaPanas(),
-        if (tampil.isEmpty) _Kosong(_cari, _filter),
+        if (tampil.isEmpty) _Kosong(_cari, _daftar),
       ],
     ];
 
@@ -152,10 +209,12 @@ class _Kepala extends StatelessWidget {
     final d = data;
     final tanggal = d?.tanggal;
     final status = d?.status;
-    final keterangan = d == null || tanggal == null
+    final jam = d?.jam;
+    final keterangan = d == null || (jam == null && tanggal == null)
         ? '-'
-        : '${d.kotak.length} saham, ${tanggalSingkat(tanggal)}'
-              '${status == FreshnessStatus.segar ? '' : ', ${namaStatus(status!)}'}';
+        : jam != null
+        ? 'Ubah hari ini, harga ${jamWib(jam)} WIB'
+        : '${d.kotak.length} saham, ${tanggalSingkat(tanggal!)}';
     return Row(
       children: [
         TombolBulat(
@@ -187,47 +246,37 @@ class _Kepala extends StatelessWidget {
             ],
           ),
         ),
+        if (status != null) ...[const SizedBox(width: 8), TagStatus(status)],
       ],
     );
   }
 }
 
+/// MP2, MP5. Arah yang lebih banyak, lalu sembilan batang.
 class _Hero extends StatelessWidget {
-  const _Hero(this.ringkas);
+  const _Hero(this.kotak, {required this.tingkat, required this.onPilih});
 
-  final RingkasanPeta ringkas;
+  final List<KotakPeta> kotak;
+  final TingkatPetaPanas? tingkat;
+  final ValueChanged<TingkatPetaPanas> onPilih;
 
   @override
   Widget build(BuildContext context) {
-    Widget angka(ArahHarga arah, int n, String kata) => MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PenandaArah(arah, ukuran: 16, warna: WarnaSeluler.dasar),
-              const SizedBox(width: 4),
-              Text(
-                kata,
-                style: HurufSeluler.isi(
-                  13,
-                  berat: FontWeight.w700,
-                  warna: WarnaSeluler.dasar,
-                ),
-              ),
-            ],
-          ),
-          Text(
-            formatInt(n),
-            style: HurufSeluler.judul(
-              30,
-              berat: FontWeight.w800,
-              warna: WarnaSeluler.dasar,
-            ),
-          ),
-        ],
-      ),
+    final r = ringkasPeta(kotak);
+    // MP5: sama banyak memakai "naik".
+    final lebihTurun = r.turun > r.naik;
+    final janggal = kotak.where((k) => k.janggal).length;
+    final belum = r.tanpaData - janggal;
+    final rinci = [
+      lebihTurun ? '${r.naik} naik' : '${r.turun} turun',
+      '${r.datar} tetap',
+      if (belum > 0) '$belum belum ada',
+      if (janggal > 0) '$janggal janggal',
+    ].join(', ');
+    final gaya = HurufSeluler.isi(
+      15,
+      berat: FontWeight.w800,
+      warna: WarnaSeluler.dasar,
     );
     return Container(
       padding: const EdgeInsets.all(18),
@@ -235,35 +284,38 @@ class _Hero extends StatelessWidget {
         color: WarnaSeluler.lavender,
         borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
       ),
-      child: Wrap(
-        spacing: 28,
-        runSpacing: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          angka(ArahHarga.naik, ringkas.naik, 'Naik'),
-          angka(ArahHarga.netral, ringkas.datar, 'Datar'),
-          angka(ArahHarga.turun, ringkas.turun, 'Turun'),
-          if (ringkas.tanpaData > 0)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          MergeSemantics(
+            child: Wrap(
+              spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  'Tanpa data',
-                  style: HurufSeluler.isi(
-                    13,
-                    berat: FontWeight.w700,
-                    warna: WarnaSeluler.dasar,
-                  ),
+                  formatInt(lebihTurun ? r.turun : r.naik),
+                  style: HurufSeluler.judul(72, warna: WarnaSeluler.dasar),
                 ),
-                Text(
-                  formatInt(ringkas.tanpaData),
-                  style: HurufSeluler.judul(
-                    30,
-                    berat: FontWeight.w800,
-                    warna: WarnaSeluler.dasar,
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      lebihTurun ? 'saham turun' : 'saham naik',
+                      style: gaya,
+                    ),
+                    Text(rinci, style: gaya),
+                  ],
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+          BatangPeta(
+            hitungTingkat(kotak),
+            tinta: WarnaSeluler.dasar,
+            pilih: tingkat,
+            onPilih: onPilih,
+          ),
         ],
       ),
     );
@@ -318,7 +370,8 @@ class _BarisFilter extends StatelessWidget {
     scrollDirection: Axis.horizontal,
     child: Row(
       children: [
-        for (final f in FilterPeta.values) ...[
+        for (final f in FilterPeta.values)
+          if (f != FilterPeta.watchlist) ...[
           if (f.index > 0) const SizedBox(width: 8),
           if (f.aktif)
             ChipPil(
@@ -362,17 +415,17 @@ class _BarisFilter extends StatelessWidget {
 }
 
 class _Kosong extends StatelessWidget {
-  const _Kosong(this.cari, this.filter);
+  const _Kosong(this.cari, this.daftar);
 
   final String cari;
-  final FilterPeta filter;
+  final LingkupDaftar daftar;
 
   @override
   Widget build(BuildContext context) => KartuKeadaan(
     cari.trim().isNotEmpty
         ? 'Tidak ada kode yang diawali "${cari.trim().toUpperCase()}" pada '
               'saringan ini.'
-        : filter == FilterPeta.watchlist
+        : daftar == LingkupDaftar.watchlist
         ? 'Watchlist saya masih kosong.'
         : 'Tidak ada saham pada saringan ini.',
     judul: 'Tidak ada saham',

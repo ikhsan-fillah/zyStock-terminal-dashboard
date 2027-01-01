@@ -304,13 +304,18 @@ void main() {
   });
 
   testWidgets('golden Berita saham HP', (tester) async {
-    await bukaDetail(tester, const Size(390, 5400));
+    // MT1, MF1: panel baru di atas berita.
+    await bukaDetail(tester, const Size(390, 9000));
     final tombol = find.textContaining(
       RegExp('^Lihat (semua [0-9]+ berita|per tanggal)'),
     );
     await tester.ensureVisible(tombol);
     await tester.pumpAndSettle();
     await tester.tap(tombol);
+    await tester.pumpAndSettle();
+    // Layar berita kembali ke tinggi goldennya.
+    tester.view.physicalSize =
+        const Size(390, 5400) * tester.view.devicePixelRatio;
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await expectLater(
@@ -325,7 +330,8 @@ void main() {
     testWidgets('chip "Latest" tidak patah di 360 dp, teks ${skala}x', (
       tester,
     ) async {
-      await bukaDetail(tester, const Size(360, 4000), skala: skala);
+      // MT1, MF1: panel baru di atas broker.
+      await bukaDetail(tester, const Size(360, 9000), skala: skala);
       // Dua panel punya baris chip rentang: Broker summary dan Big player.
       for (final panel in [BrokerSummaryHp, BigVsRitelHp]) {
         double tinggi(String label) => tester

@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../bersama/data_status.dart' show waktuSekarangProvider;
 import '../../bersama/pembaru_live.dart';
+import '../../bersama/data_siang.dart';
 import '../../core/berita/hari_bursa.dart' show perluUnduhUlang;
 import '../../data/repositories/providers_chat_hp.dart';
 import '../../data/seluler/pengirim_notifikasi.dart';
@@ -52,6 +53,8 @@ class KerangkaSeluler extends ConsumerStatefulWidget {
 class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     with WidgetsBindingObserver {
   ProviderSubscription<void>? _pembaru;
+  // MS2. Pemeriksaan harga siang hanya saat app di depan.
+  ProviderSubscription<void>? _pemeriksaSiang;
   StreamSubscription<String>? _cacheBaru;
   late final ProviderContainer _wadah;
   void Function()? _lepasLatar;
@@ -108,6 +111,10 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
   /// analisa membuka saham itu di Detail.
   void _ikuti(TujuanNotifikasi tujuan) {
     if (!mounted || tujuan is BukaMasuk) return;
+    if (tujuan is BukaBergerak) {
+      GoRouter.of(context).go(rutBergerakSeluler);
+      return;
+    }
     if (tujuan is BukaAnalisa) {
       ref.read(sahamTerpilihProvider.notifier).pilih(tujuan.kode);
       GoRouter.of(context).go(rutDetailSeluler);
@@ -122,8 +129,13 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     GoRouter.of(context).go(rutRingkasanSeluler);
   }
 
-  void _sambung() =>
-      _pembaru ??= ref.listenManual<void>(pembaruLiveProvider, (_, _) {});
+  void _sambung() {
+    _pembaru ??= ref.listenManual<void>(pembaruLiveProvider, (_, _) {});
+    _pemeriksaSiang ??= ref.listenManual<void>(
+      pemeriksaSiangProvider,
+      (_, _) {},
+    );
+  }
 
   /// Menghentikan Realtime dan pemeriksaan berita berkala. `invalidate`
   /// menjalankan pembersihan provider walau tidak ada frame di latar belakang.
@@ -132,6 +144,9 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     _pembaru!.close();
     _pembaru = null;
     ref.invalidate(pembaruLiveProvider);
+    _pemeriksaSiang?.close();
+    _pemeriksaSiang = null;
+    ref.invalidate(pemeriksaSiangProvider);
   }
 
   /// App dibuka lagi: unduh ulang data pasar hanya bila tanggal bursa dari
@@ -165,6 +180,8 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
         if (_pembaru != null) return;
         _sambung();
         _segarkanBilaPerlu();
+        // MS3. Sekali saat kembali; muat() menolak panggilan ganda.
+        unawaited(ref.read(siangProvider.notifier).muat());
       case AppLifecycleState.inactive:
         // Mis. panel notifikasi ditarik: app masih terlihat.
         break;
@@ -176,6 +193,7 @@ class _KerangkaSelulerState extends ConsumerState<KerangkaSeluler>
     WidgetsBinding.instance.removeObserver(this);
     _lepasLatar?.call();
     _pembaru?.close();
+    _pemeriksaSiang?.close();
     unawaited(_cacheBaru?.cancel());
     // Kerangka hilang = sesi berakhir (keluar atau kedaluwarsa). Ditunda
     // karena provider tidak boleh diubah selagi pohon widget dibongkar.

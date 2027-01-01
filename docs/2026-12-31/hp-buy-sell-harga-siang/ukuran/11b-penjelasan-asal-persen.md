@@ -1,0 +1,70 @@
+# Ukuran 11b-penjelasan-asal-persen (artboard PenjelasanBuySellHp, 390×1733)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1960 · latar dasar
+  - x0 y0 390×1960 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y55.7 302×24.6 "Cara membaca BUY SELL" · isi 17/800 teks
+    - x18 y117 287.6×151.2 "Persen itu peluang titiknya bertahan, bukan peluang untung." · judul 34/800 teks spasi -1.02px
+    - x16 y294.9 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y299.9 172×48 · latar teks · sudut 999px
+        - x72.9 y313 68.2×21.8 "Titik balik" · isi 15/700 dasar
+      - TOMBOL x197 y299.9 172×48 · sudut 999px
+        - x230.2 y313 105.7×21.8 "Saham terkuat" · isi 15/700 teks2
+    - TOMBOL x16 y362.9 138.3×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x30 y374.7 110.3×20.3 "Membaca tanda" · isi 14/700 teks2
+    - TOMBOL x162.3 y362.9 106.6×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x176.3 y374.7 78.6×20.3 "Asal persen" · isi 14/700 dasar
+    - TOMBOL x276.9 y362.9 78.5×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x290.9 y374.7 50.5×20.3 "Hasil uji" · isi 14/700 teks2
+    - TOMBOL x363.4 y362.9 88.4×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x377.4 y374.7 60.4×20.3 "Arti label" · isi 14/700 teks2
+    - x16 y434.9 358×240.7 · latar lavender · sudut 32px · dalam 22px 22px 20px
+      - x38 y456.9 314×43.5 "Calon dasar umur … hari, harga … gerak harian dari titiknya" · isi 15/700 dasar
+        - x166.7 y457.9 9×19 "2" · isi 15/700 dasar
+        - x38 y457.9 304.5×40.8 "1 sampai 1,5 kali" · isi 15/700 dasar
+      - x38 y510.4 314×95.7 "%" · judul 104/800 dasar spasi -5.2px
+        - x38 y495.4 110.3×125 "60" · judul 104/800 dasar spasi -5.2px
+      - x38 y612 314×43.5 "tetap menjadi dasar pada riwayat semua saham" · isi 15/700 dasar
+    - x16 y699.5 358×416.8 · latar permukaan · sudut 24px · dalam 16px 14px 14px
+      - x30 y715.5 330×31.8 "Ketuk satu kotak" · isi 15/700 teks
+      - x30 y747.3 44×17.4 "hari" · isi 12/600 teks3
+      - x86.3 y748.3 27×15 "≤ 0,5" · isi 12/600 teks3
+      - x139.5 y748.3 15.9×15 "≤ 1" · isi 12/600 teks3
+      - x181.6 y748.3 27×15 "≤ 1,5" · isi 12/600 teks3
+      - x234.9 y748.3 15.9×15 "≤ 2" · isi 12/600 teks3
+      - x282.5 y748.3 15.9×15 "≤ 3" · isi 12/600 teks3
+      - x329.7 y748.3 17×15 "> 3" · isi 12/600 teks3
+      - TOMBOL x30 y768.7 44×44 · sudut 10px
+        - x47.8 y780.5 8.4×20.3 "1" · isi 14/800 teks2
+      - TOMBOL x78 y768.7 43.7×44 · latar lavender@0.15 · sudut 10px
+        - x91.4 y780.5 16.8×20.3 "26" · isi 14/800 teks
+      - … 40 lagi dengan bentuk sama, geser 48 px mendatar dan 0 px menurun: 42 ‖ 54 ‖ 67 ‖ 79 ‖ 89 ‖ 2 ‖ 29 ‖ 44 ‖ 60 ‖ 73 ‖ 83 ‖ 91
+      - x30 y1052.7 330×49.7 "Kolom: jarak harga dari titik, dalam kali gerak harian rata-rata (ATR 14)." · isi 13/400 teks3
+    - x16 y1140.4 358×402.5 · latar permukaan · sudut 24px
+      - x34 y1157.4 307.3×19 "Angka di tanda memakai saham itu sendiri." · isi 15/700 teks
+      - x34 y1179.1 303.5×106 "Tabel gabungan ini digeser menurut rekam jejaknya. Pada uji 2023–2026 angka per saham sedikit kurang tepat daripada gabungan (galat 0,1605 dibanding 0,1590), jadi bandingkan keduanya." · isi 15/400 teks2
+      - x16 y1302.9 358×120 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1320.9 287.3×40.8 "Sudah dicek ke data yang belum pernah dilihat." · isi 15/700 teks
+        - x34 y1342.6 311.5×62.5 "Angkanya dari 2010–2022, lalu dicek ke 2023–2026: calon dengan peluang 85% benar 87%, dan calon 56% benar 55%." · isi 15/400 teks2
+      - x16 y1422.9 358×120 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1440.9 296.8×19 "Peluang tinggi berarti sudah telat sedikit." · isi 15/700 teks
+        - x34 y1462.6 310.5×62.5 "Makin tinggi peluangnya, makin jauh harga sudah naik dari dasar. Stoch RSI, candle, dan MACD hanya menambah 1–3 poin." · isi 15/400 teks2
+    - x16 y1570.9 358×45.7 "Data riset hampir tidak memuat saham yang sudah keluar dari bursa, jadi hasil sebenarnya bisa lebih buruk." · isi 13/400 teks3
+    - x0 y1830 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1870 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1878 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1886.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1878 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1886.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1878 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1886.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1870 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1885.3 24×24: 1× path isi=- garis=dasar 2.4px

@@ -17,7 +17,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/app_config.dart';
+import '../repositories/catatan_maju_repository_live.dart';
 import '../repositories/harga_repository_live.dart';
+import '../repositories/harga_siang_repository_live.dart';
 import '../repositories/orbit_repository_live.dart';
 import '../repositories/permintaan_analisa_repository.dart';
 import '../repositories/ringkasan_repository_live.dart';
@@ -186,6 +188,8 @@ Future<SesiLatar> bukaSesiLatar(
       ringkasan: RingkasanRepositoryLive(klien),
       orbit: OrbitRepositoryLive(klien),
       permintaan: PermintaanAnalisaRepositoryLive(klien),
+      hargaSiang: HargaSiangRepositoryLive(klien),
+      catatanMaju: CatatanMajuRepositoryLive(klien),
     ),
     tutup: tutup,
   );

@@ -440,7 +440,8 @@ void main() {
           await pasangSeluler(tester, ukuran: ukuran, skalaTeks: skala);
           // Menurut jenis: judul "Pasar global" juga muncul di status data.
           // Watchlist dipecah menjadi butir malas (REV8): dicari lewat judulnya.
-          await gulirKe(tester, find.text('Watchlist saya'));
+          // MD1: judul bagian daftar.
+          await gulirKe(tester, find.text('Daftar saham'));
           expect(tester.takeException(), isNull);
           for (final jenis in [
             BagianTeknikalIhsg,
@@ -475,8 +476,22 @@ void main() {
     });
 
     testWidgets('ketuk kartu saham membuka Detail saham itu', (tester) async {
-      await pasangSeluler(tester);
-      await gulirKe(tester, find.byType(KartuSahamView).first);
+      await pasangSeluler(
+        tester,
+        overrides: [
+          daftarWatchlist, // MD1
+          // MI1: kartu (bukan baris siang) hanya di mode malam.
+          waktuSekarangProvider.overrideWith((ref) => jumatMalam),
+        ],
+      );
+      // scrollUntilVisible tidak menerima `.first` atas daftar kosong.
+      await gulirKe(tester, find.text('Buka daftar saham'));
+      // Tombol di tepi bawah supaya kartu di atasnya terbangun.
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Buka daftar saham')),
+        alignment: 1,
+      );
+      await tester.pumpAndSettle();
       final kartu = find.byType(KartuSahamView).first;
       final kode = tester.widget<KartuSahamView>(kartu).kode;
       final wadah = ProviderScope.containerOf(tester.element(kartu));
@@ -503,6 +518,7 @@ void main() {
           tester,
           config: live,
           overrides: [
+            daftarWatchlist, // MD1
             ...overridePenyimpanan(cache: cache, pengaturan: null),
             authRepositoryProvider.overrideWithValue(
               AuthTiruan(sesi: const SesiPengguna(userId: 'pengguna-uji')),
@@ -518,7 +534,7 @@ void main() {
       }
 
       await buka();
-      await gulirKe(tester, find.text('2 saham pilihan'));
+      await gulirKe(tester, find.text('Watchlist 2'));
       await buka(galat: const SocketException('tidak ada jaringan'));
       expect(
         find.textContaining(RegExp(r'^OFFLINE · diambil ')),

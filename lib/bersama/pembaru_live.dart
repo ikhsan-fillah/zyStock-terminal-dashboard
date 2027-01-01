@@ -289,7 +289,7 @@ final pembaruLiveProvider = Provider<void>((ref) {
   });
 });
 
-/// SG3. Pemeriksaan berkala harga siang (desktop saja). Jendela yang
+/// SG3, MS2. Pemeriksaan berkala harga siang. Jendela atau app yang
 /// disembunyikan tidak memeriksa; mode sample tidak memeriksa.
 final pemeriksaSiangProvider = Provider<void>((ref) {
   if (ref.watch(appConfigProvider).mode != ModeData.live) return;

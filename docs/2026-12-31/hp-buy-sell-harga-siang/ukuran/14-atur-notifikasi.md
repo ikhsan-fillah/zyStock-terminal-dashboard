@@ -1,0 +1,62 @@
+# Ukuran 14-atur-notifikasi (artboard AturNotifHp, 390×1356)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1445 · latar dasar
+  - x0 y0 390×1445 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y46.3 302×24.6 "Notifikasi jam bursa" · isi 17/800 teks
+    - x72 y70.9 302×18.8 "Watchlist, 39 saham" · isi 13/600 teks3
+    - x16 y120 358×176 · latar kunyit · sudut 32px · dalam 22px
+      - x38 y142 252×58.8 "Kabari saat ada yang bergerak" · judul 28/800 dasar spasi -0.56px
+      - x38 y208.8 252×65.3 "Hari bursa, 09.10 sampai 16.50 WIB. Satu notifikasi untuk semua saham." · isi 15/600 dasar
+      - TOMBOL x300 y142 52×32 · latar dasar · sudut 999px
+    - x16 y324 358×26.4 "Batas gerak" · judul 24/700 teks spasi -0.48px
+    - TOMBOL x16 y362.4 83.5×64 "%" · judul 24/800 teks2 spasi -0.48px · latar permukaan · sudut 20px
+      - x38.9 y380 14.5×28 "2" · judul 24/800 teks2 spasi -0.48px
+    - TOMBOL x107.5 y362.4 83.5×64 "%" · judul 24/800 dasar spasi -0.48px · latar lavender · sudut 20px
+      - x130.4 y380 14.5×28 "3" · judul 24/800 dasar spasi -0.48px
+    - TOMBOL x199 y362.4 83.5×64 "%" · judul 24/800 teks2 spasi -0.48px · latar permukaan · sudut 20px
+      - x221.9 y380 14.5×28 "5" · judul 24/800 teks2 spasi -0.48px
+    - TOMBOL x290.5 y362.4 83.5×64 "%" · judul 24/800 teks2 spasi -0.48px · latar permukaan · sudut 20px
+      - x306.2 y380 29×28 "10" · judul 24/800 teks2 spasi -0.48px
+    - x16 y439.4 336.2×34.8 "Dengan batas ini, pada harga 29 Des 13.38 ada 0 saham naik dan 20 turun." · isi 13/400 teks2
+    - x16 y504.1 358×26.4 "Yang dikabarkan" · judul 24/700 teks spasi -0.48px
+    - x16 y542.5 358×214.6 · latar permukaan · sudut 24px
+      - x34 y554.5 258×21.8 "Saham lewat batas" · isi 15/700 teks
+      - x34 y576.3 258×37.7 "Naik atau turun, sekali per saham dan arah tiap hari" · isi 13/400 teks3
+      - TOMBOL x304 y568.2 52×32 · latar lavender · sudut 999px
+      - x16 y625.9 358×65.6 · garis atas 1 garis · dalam 12px 18px
+        - x34 y638.9 258×21.8 "BUY atau SELL sementara" · isi 15/700 teks
+        - x34 y660.7 258×18.8 "Ikut di notifikasi yang sama" · isi 13/400 teks3
+        - TOMBOL x304 y643.2 52×32 · latar lavender · sudut 999px
+      - x16 y691.5 358×65.6 · garis atas 1 garis · dalam 12px 18px
+        - x34 y704.5 258×21.8 "Tanda sementara gugur" · isi 15/700 teks
+        - x34 y726.3 258×18.8 "Saat titiknya ditembus" · isi 13/400 teks3
+        - TOMBOL x304 y708.8 52×32 · latar permukaan3 · sudut 999px
+    - x16 y785.1 190.6×26.4 "Ketepatan waktu" · judul 24/700 teks spasi -0.48px
+    - x291 y792.1 83×18.8 "7 hari terakhir" · isi 13/600 teks3
+    - x16 y823.5 174×87.6 · latar permukaan · sudut 24px · dalam 16px
+      - x32 y839.5 142×18.8 "Telat biasanya" · isi 13/600 teks2
+      - x32 y856.4 131.5×39 "14 menit" · judul 32/800 teks spasi -0.64px
+    - x200 y823.5 174×87.6 · latar permukaan · sudut 24px · dalam 16px
+      - x216 y839.5 142×18.8 "Paling lama" · isi 13/600 teks2
+      - x216 y856.4 131.5×39 "41 menit" · judul 32/800 teks spasi -0.64px
+    - x16 y924.2 325.2×34.8 "Data contoh. Dihitung sejak harga diperbarui di server sampai notifikasi tampil di HP ini." · isi 13/400 teks2
+    - x16 y988.8 358×26.4 "Izin di HP" · judul 24/700 teks spasi -0.48px
+    - x16 y1027.2 358×227.3 · latar permukaan · sudut 24px
+      - x34 y1048.4 218×21.8 "Izin notifikasi" · isi 15/700 teks
+      - x264 y1045.2 92×28 "✓ Diizinkan" · isi 13/700 naik · latar naik@0.14 · sudut 999px · dalam 0px 11px
+      - x16 y1091.2 358×163.3 · garis atas 1 garis · dalam 12px 18px
+        - x34 y1104.2 238.1×21.8 "Baterai" · isi 15/700 teks
+        - x34 y1126 238.1×56.5 "Pilih "Tidak dibatasi" supaya pemeriksaan tidak ditunda HP. Nama menunya bisa berbeda di tiap merek." · isi 13/400 teks3
+        - x282.1 y1129.4 73.9×28 · latar kunyit · sudut 999px · dalam 0px 11px
+          - x293.1 y1136.9 51.9×13 "Dibatasi" · isi 13/700 dasar
+        - TOMBOL x34 y1194.5 322×48 "Buka pengaturan baterai" · isi 15/800 teks · latar permukaan2 · sudut 999px
+    - x16 y1282.5 358×45.7 "Ringkasan malam diatur terpisah di halaman Pengaturan." · isi 13/400 teks3

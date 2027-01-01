@@ -10,8 +10,10 @@ import '../../core/seluler/detail_saham.dart';
 import '../../core/seluler/ringkasan_malam.dart';
 import '../../data/models/swing_analisa.dart';
 import '../../data/repositories/providers.dart';
+import '../../data/seluler/providers_seluler.dart';
 import '../swing/data_swing.dart';
 import '../utama/chart/data_chart.dart';
+import '../utama/chart/data_chart_siang.dart';
 
 /// Bar satu saham beserta indikatornya, dan berapa yang diminta.
 typedef DataDetail = ({DataChart data, int diterima, int diminta});
@@ -59,42 +61,105 @@ final dataDetailProvider = FutureProvider.family<DataDetail, String>((
   );
 }, retry: (_, _) => null);
 
-/// Jendela chart (kartu dan layar penuh memakai yang sama). Kembali ke awal
-/// saat saham diganti.
+/// MC4. Bar untuk chart: riwayat panjang (dan bar hari ini) begitu siap,
+/// sebelumnya atau bila gagal memakai bar Detail.
+final dataChartHpProvider = Provider.family<AsyncValue<DataDetail>, String>((
+  ref,
+  kode,
+) {
+  final awal = ref.watch(dataDetailProvider(kode));
+  final panjang = ref.watch(dataChartSiangProvider(kode)).value?.data;
+  if (panjang == null ||
+      panjang.kosong ||
+      panjang.kode != kode ||
+      panjang.jumlah < (awal.value?.data.jumlah ?? 0)) {
+    return awal;
+  }
+  // diterima < diminta: tidak ada lagi permintaan bar lama.
+  return AsyncValue.data((
+    data: panjang,
+    diterima: panjang.jumlah,
+    diminta: panjang.jumlah + 1,
+  ));
+});
+
+/// Jendela chart. Kembali ke awal saat saham diganti.
 class JendelaDetailNotifier extends Notifier<JendelaChart> {
+  /// [lebarAwal] candle saat dibuka.
+  JendelaDetailNotifier([this.lebarAwal = lebarJendelaAwal]);
+
+  /// Lebar bawaan.
+  final int lebarAwal;
+
   @override
   JendelaChart build() {
-    ref.watch(sahamTerpilihProvider);
-    return const JendelaChart();
+    final kode = ref.watch(sahamTerpilihProvider);
+    // MC13: bar hari ini datang saat melihat masa lalu; layar diam.
+    ref.listen(dataChartHpProvider(kode), (lama, baru) {
+      final a = lama?.value?.data, b = baru.value?.data;
+      if (a == null || b == null || a.adaHariIni || !b.adaHariIni) return;
+      if (state.geser > 0) {
+        state = JendelaChart(lebar: state.lebar, geser: state.geser + 1);
+      }
+    });
+    return JendelaChart(lebar: lebarAwal);
   }
 
   /// Memasang jendela hasil gerakan.
   void atur(JendelaChart jendela) => state = jendela;
 
   /// Kembali ke tampilan awal.
-  void awal() => state = const JendelaChart();
+  void awal() => state = JendelaChart(lebar: lebarAwal);
 }
 
-/// Jendela chart Detail.
+/// Jendela chart kartu Detail (60H).
 final jendelaDetailProvider =
     NotifierProvider<JendelaDetailNotifier, JendelaChart>(
       JendelaDetailNotifier.new,
     );
 
-/// Indikator awal di HP: MA20 dan MA50 saja (artboard 3).
-const KonfigChart konfigAwalHp = KonfigChart(
-  volume: false,
-  rsi: false,
-  macd: false,
-);
+/// MC3. Jendela chart penuh (bawaan 90H).
+final jendelaPenuhProvider =
+    NotifierProvider<JendelaDetailNotifier, JendelaChart>(
+      () => JendelaDetailNotifier(90),
+    );
 
-/// Indikator yang menyala.
+/// MC2. Bawaan (USULAN): semua menyala kecuali Bollinger dan Fibo.
+const KonfigChart konfigAwalHp = KonfigChart(sr: true);
+
+/// Indikator yang menyala, diingat di HP (MC1: kartu dan chart penuh sama).
 class KonfigDetailNotifier extends Notifier<KonfigChart> {
   @override
-  KonfigChart build() => konfigAwalHp;
+  KonfigChart build() {
+    final nama = ref.watch(pengaturanSelulerProvider)?.indikatorChart;
+    if (nama == null) return konfigAwalHp;
+    final n = nama.toSet();
+    return KonfigChart(
+      ma20: n.contains('ma20'),
+      ma50: n.contains('ma50'),
+      bollinger: n.contains('bollinger'),
+      sr: n.contains('sr'),
+      fibo: n.contains('fibo'),
+      volume: n.contains('volume'),
+      rsi: n.contains('rsi'),
+      macd: n.contains('macd'),
+    );
+  }
 
-  /// Memasang indikator.
-  void atur(KonfigChart konfig) => state = konfig;
+  /// Memasang dan menyimpan indikator.
+  void atur(KonfigChart k) {
+    state = k;
+    ref.read(pengaturanSelulerProvider)?.simpanIndikatorChart([
+      if (k.ma20) 'ma20',
+      if (k.ma50) 'ma50',
+      if (k.bollinger) 'bollinger',
+      if (k.sr) 'sr',
+      if (k.fibo) 'fibo',
+      if (k.volume) 'volume',
+      if (k.rsi) 'rsi',
+      if (k.macd) 'macd',
+    ]);
+  }
 }
 
 /// Indikator chart Detail.

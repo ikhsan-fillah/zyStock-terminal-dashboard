@@ -15,6 +15,7 @@ import '../../core/config/app_config.dart';
 import 'cache_json.dart';
 import 'catatan_galat.dart';
 import 'pantau_analisa.dart';
+import 'pemeriksa_bursa.dart';
 import 'penanda_keluar.dart';
 import 'pengaturan_seluler.dart';
 import 'pengirim_notifikasi.dart';
@@ -65,16 +66,34 @@ void pengarahTugasLatar() {
         beriTahuIsolateUtama();
         return tuntas;
       }
-      final hasil = await PemeriksaMalam(
-        pengaturan: await PengaturanSeluler.buka(),
-        cache: berkas.cache,
-        penanda: berkas.penanda,
-        catatan: berkas.catatan,
-        notifikasi: PengirimNotifikasiAndroid(),
-        bukaSesi: () => bukaSesiLatar(config),
-      ).jalankan(uji: tugas == _tugasUji);
+      final pengaturan = await PengaturanSeluler.buka();
+      final notifikasi = PengirimNotifikasiAndroid();
+      var beres = false;
+      try {
+        final hasil = await PemeriksaMalam(
+          pengaturan: pengaturan,
+          cache: berkas.cache,
+          penanda: berkas.penanda,
+          catatan: berkas.catatan,
+          notifikasi: notifikasi,
+          bukaSesi: () => bukaSesiLatar(config),
+        ).jalankan(uji: tugas == _tugasUji);
+        beres = tugas == _tugasUji || !hasil.perluDiulang;
+      } on Object catch (e) {
+        catatan.catat('tugas latar', e, waktu: DateTime.now());
+      }
+      // Jam bursa hanya di tugas berkala; hasilnya tidak memengaruhi ulang.
+      if (tugas == _tugasBerkala) {
+        await PemeriksaBursa(
+          pengaturan: pengaturan,
+          penanda: berkas.penanda,
+          catatan: berkas.catatan,
+          notifikasi: notifikasi,
+          bukaSesi: () => bukaSesiLatar(config),
+        ).jalankan();
+      }
       beriTahuIsolateUtama();
-      return tugas == _tugasUji || !hasil.perluDiulang;
+      return beres;
     } on Object catch (e) {
       catatan?.catat('tugas latar', e, waktu: DateTime.now());
       return false;

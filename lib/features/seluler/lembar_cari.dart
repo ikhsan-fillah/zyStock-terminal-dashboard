@@ -2,6 +2,8 @@
 /// universe. Hanya memilih; saham baru ditambah dari laptop (K3).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +14,7 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/seluler/riwayat_cari.dart';
 import '../../core/seluler/teks_ringkasan.dart';
 import '../../core/status/freshness_status.dart';
+import '../../data/models/catatan_maju.dart' show LingkupDaftar;
 import '../../data/repositories/providers.dart';
 import '../../data/seluler/providers_seluler.dart' show riwayatCariProvider;
 import '../../ui/tema_seluler/huruf_seluler.dart';
@@ -22,10 +25,12 @@ import '../../ui/tema_seluler/warna_seluler.dart';
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider;
 import '../swing/data_swing.dart';
 import '../watchlist/data_universe.dart' show daftarUniverseProvider;
+import 'data_daftar_saham.dart';
 import 'data_ihsg_seluler.dart';
 import 'data_tab_ihsg.dart';
 import 'komponen_ihsg.dart';
 import 'lembar_seluler.dart';
+import 'segmen_daftar.dart';
 
 /// Pesan bila pemeriksaan kode di server gagal.
 const String pesanGagalMemeriksa = 'Gagal memeriksa data. Coba lagi.';
@@ -119,11 +124,12 @@ class _LembarCariState extends ConsumerState<LembarCari> {
     final baris = <Widget Function()>[
       // Kolom kosong: jalan pintas ke saham yang sering dibuka (UX1c).
       if (cari.isEmpty) ...[
-        () => const _Judul('Watchlist saya'),
-        () => _ChipWatchlist(
-          kode: ref.watch(kodeWatchlistSayaProvider).value ?? const [],
-          onPilih: _pilih,
+        // MD7. Tiga pilihan yang sama dengan Daftar saham.
+        () => const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: SegmenDaftar(latar: WarnaSeluler.dasar),
         ),
+        () => _ChipDaftar(onPilih: _pilih),
         () => const _Judul('Terakhir dibuka'),
         () => _RiwayatCari(onPilih: _pilih),
       ],
@@ -283,24 +289,34 @@ class _Catatan extends StatelessWidget {
   );
 }
 
-/// Chip saham Watchlist saya (saham berbintang, WL15).
-class _ChipWatchlist extends StatelessWidget {
-  const _ChipWatchlist({required this.kode, required this.onPilih});
+/// Chip saham daftar yang dipilih (MD7), digulir mendatar.
+class _ChipDaftar extends ConsumerWidget {
+  const _ChipDaftar({required this.onPilih});
 
-  final List<String> kode;
   final ValueChanged<String> onPilih;
 
   @override
-  Widget build(BuildContext context) {
-    if (kode.isEmpty) return const _Catatan('Tidak ada.');
+  Widget build(BuildContext context, WidgetRef ref) {
+    final daftar = ref.watch(pilihanDaftarProvider);
+    final kode = ref.watch(kodeDaftarProvider(daftar)).value ?? const [];
+    if (kode.isEmpty) {
+      return _Catatan(
+        daftar == LingkupDaftar.broker
+            ? 'Belum ada saham Broker.'
+            : 'Tidak ada.',
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final k in kode)
-            Semantics(
+      padding: const EdgeInsets.only(top: 8),
+      child: SizedBox(
+        height: math.max(48, MediaQuery.textScalerOf(context).scale(32)),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: kode.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (_, i) {
+            final k = kode[i];
+            return Semantics(
               button: true,
               label: 'Buka $k',
               excludeSemantics: true,
@@ -329,8 +345,9 @@ class _ChipWatchlist extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }

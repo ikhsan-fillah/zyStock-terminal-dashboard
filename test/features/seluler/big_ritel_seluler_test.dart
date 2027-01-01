@@ -114,6 +114,8 @@ Future<void> _tampilkan(WidgetTester tester, Finder f) async {
     f,
     200,
     scrollable: find.byType(Scrollable).first,
+    // Layar Detail lebih panjang (MT1, MF1).
+    maxScrolls: 200,
   );
   await Scrollable.ensureVisible(tester.element(f), alignment: 0.1);
   await tester.pumpAndSettle();
@@ -137,7 +139,10 @@ Future<void> _pilih(WidgetTester tester, String rentang) async {
 
 void main() {
   testWidgets('HB1: Broker flow sebelum Net per hari', (tester) async {
-    await _buka(tester, ukuran: const Size(412, 6000));
+    await _buka(
+      tester, // MT1, MF1: panel baru di atasnya, layar uji ditinggikan.
+      ukuran: const Size(412, 9000),
+    );
     double atas(Type t) => tester.getTopLeft(find.byType(t)).dy;
     final urutan = [
       atas(BrokerSummaryHp),
@@ -220,7 +225,10 @@ void main() {
   testWidgets('HB2: rentang panel ini tidak mengubah Broker summary', (
     tester,
   ) async {
-    await _buka(tester, ukuran: const Size(412, 6000));
+    await _buka(
+      tester, // MT1, MF1: panel baru di atasnya, layar uji ditinggikan.
+      ukuran: const Size(412, 9000),
+    );
     Finder summary(String t) => find.descendant(
       of: find.byType(BrokerSummaryHp),
       matching: find.textContaining(t),
@@ -238,7 +246,10 @@ void main() {
   testWidgets('ganti saham memakai angka saham itu, rentang tetap', (
     tester,
   ) async {
-    final wadah = await _buka(tester, ukuran: const Size(412, 6000));
+    final wadah = await _buka(
+      tester, // MT1, MF1: panel baru di atasnya, layar uji ditinggikan.
+      ukuran: const Size(412, 9000),
+    );
     await _pilih(tester, '7D');
     wadah.read(sahamTerpilihProvider.notifier).pilih('BBRI');
     await tester.pumpAndSettle();

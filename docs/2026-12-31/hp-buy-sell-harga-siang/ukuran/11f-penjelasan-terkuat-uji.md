@@ -1,0 +1,82 @@
+# Ukuran 11f-penjelasan-terkuat-uji (artboard PenjelasanBuySellHp, 390×1583)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1960 · latar dasar
+  - x0 y0 390×1960 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y55.7 302×24.6 "Cara membaca BUY SELL" · isi 17/800 teks
+    - x18 y117 345.1×114.4 "Saham kuat yang naik lagi. Untungnya belum terbukti." · judul 34/800 teks spasi -1.02px
+    - x16 y258.2 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y263.2 172×48 · sudut 999px
+        - x72.9 y276.3 68.2×21.8 "Titik balik" · isi 15/700 teks2
+      - TOMBOL x197 y263.2 172×48 · latar teks · sudut 999px
+        - x230.2 y276.3 105.7×21.8 "Saham terkuat" · isi 15/700 dasar
+    - TOMBOL x16 y326.2 138.3×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x30 y338 110.3×20.3 "Membaca tanda" · isi 14/700 teks2
+    - TOMBOL x162.3 y326.2 78.5×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x176.3 y338 50.5×20.3 "Hasil uji" · isi 14/700 dasar
+    - TOMBOL x248.8 y326.2 88.4×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x262.8 y338 60.4×20.3 "Arti label" · isi 14/700 teks2
+    - x16 y398.2 358×179.3 · latar kunyit · sudut 32px · dalam 20px 22px
+      - x38 y418.2 314×66 "Keuntungannya belum terbukti" · judul 30/800 dasar spasi -0.6px
+      - x38 y492.2 314×65.3 "Dari 342 BUY di 2023–2026 hanya 30% yang untung. Tanpa lima untung terbesar, hasilnya menjadi rugi 2,0% per BUY." · isi 15/600 dasar
+    - x16 y601.4 358×43.5 "Rata-rata per BUY setelah biaya, dengan rentang 95% di bawahnya." · isi 15/400 teks2
+    - x16 y668.9 358×643.4 · latar permukaan · sudut 24px
+      - x34 y685.9 222.2×19 "Versi ini, keluar saat tren patah" · isi 15/800 teks
+      - x34 y715.7 70.5×16 "2010–2022" · isi 13/600 teks3
+      - x34 y732.5 74.5×31 "+3,8%" · judul 26/800 naik spasi -0.52px
+      - x34 y764.4 122.8×15 "+0,8% sampai +7,2%" · isi 12/600 teks3
+      - x201 y715.7 70.5×16 "2023–2026" · isi 13/600 teks3
+      - x201 y732.5 74.5×31 "+2,3%" · judul 26/800 naik spasi -0.52px
+      - x201 y764.4 122.8×15 "−4,3% sampai +8,9%" · isi 12/600 teks3
+      - x16 y796.8 358×128.9 · garis atas 1 garis · dalam 16px 18px
+        - x34 y814.8 243.6×19 "Versi ini, separuh keluar saat SELL" · isi 15/800 teks
+        - x34 y844.5 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x34 y861.4 74.5×31 "+2,3%" · judul 26/800 naik spasi -0.52px
+        - x34 y893.3 122.8×15 "+0,4% sampai +4,2%" · isi 12/600 teks3
+        - x201 y844.5 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x201 y861.4 74.5×31 "+1,3%" · judul 26/800 naik spasi -0.52px
+        - x201 y893.3 122.8×15 "−3,2% sampai +5,9%" · isi 12/600 teks3
+      - x16 y925.7 358×128.9 · garis atas 1 garis · dalam 16px 18px
+        - x34 y943.7 232.7×19 "Versi ini, semua keluar saat SELL" · isi 15/800 teks
+        - x34 y973.4 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x34 y990.3 74.5×31 "+0,5%" · judul 26/800 naik spasi -0.52px
+        - x34 y1022.1 122.8×15 "−0,4% sampai +1,5%" · isi 12/600 teks3
+        - x201 y973.4 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x201 y990.3 74.5×31 "−0,3%" · judul 26/800 turun spasi -0.52px
+        - x201 y1022.1 122.8×15 "−2,2% sampai +1,6%" · isi 12/600 teks3
+      - x16 y1054.5 358×128.9 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1072.5 128.5×19 "Versi sebelumnya" · isi 15/800 teks
+        - x34 y1102.3 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x34 y1119.1 74.5×31 "+1,2%" · judul 26/800 naik spasi -0.52px
+        - x34 y1151 122.8×15 "−0,7% sampai +3,6%" · isi 12/600 teks3
+        - x201 y1102.3 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x201 y1119.1 74.5×31 "−0,8%" · judul 26/800 turun spasi -0.52px
+        - x201 y1151 122.8×15 "−4,2% sampai +2,2%" · isi 12/600 teks3
+      - x16 y1183.4 358×128.9 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1201.4 259.2×19 "Beli di hari acak, syarat saham sama" · isi 15/800 teks
+        - x34 y1231.2 70.5×16 "2010–2022" · isi 13/600 teks3
+        - x34 y1248 74.5×31 "+2,8%" · judul 26/800 naik spasi -0.52px
+        - x34 y1279.9 122.8×15 "+0,4% sampai +5,6%" · isi 12/600 teks3
+        - x201 y1231.2 70.5×16 "2023–2026" · isi 13/600 teks3
+        - x201 y1248 74.5×31 "+0,3%" · judul 26/800 naik spasi -0.52px
+        - x201 y1279.9 122.8×15 "−4,7% sampai +5,4%" · isi 12/600 teks3
+    - x16 y1336.3 358×56.5 "Pada 2010–2022 ada 759 BUY dan 36% yang untung. Rata-ratanya positif karena beberapa kenaikan yang sangat besar." · isi 13/400 teks3
+    - x16 y1420.8 358×45.7 "Data riset hampir tidak memuat saham yang sudah keluar dari bursa, jadi hasil sebenarnya bisa lebih buruk." · isi 13/400 teks3
+    - x0 y1830 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1870 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1878 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1886.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1878 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1886.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1878 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1886.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1870 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1885.3 24×24: 1× path isi=- garis=dasar 2.4px

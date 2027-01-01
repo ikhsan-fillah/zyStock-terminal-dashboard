@@ -156,7 +156,11 @@ void main() {
           if (f is File &&
               f.path.endsWith('.dart') &&
               !f.path.endsWith('panel_watchlist_detail.dart') &&
-              !f.path.endsWith('bagian_buy_sell.dart'))
+              !f.path.endsWith('bagian_buy_sell.dart') &&
+              // MU2 (paket HP 31 Des): BUY SELL di HP memakai ★ dengan arti
+              // yang sama, Watchlist.
+              !f.path.endsWith('panel_calon_hp.dart') &&
+              !f.path.endsWith('panel_catatan_maju_hp.dart'))
             for (final (i, b) in f.readAsLinesSync().indexed)
               if (!b.trimLeft().startsWith('//') && b.contains('★'))
                 '${f.path}:${i + 1}',

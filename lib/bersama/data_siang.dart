@@ -1,5 +1,6 @@
-/// Harga siang untuk seluruh app desktop (SG3, SG6): satu keadaan, satu
-/// status, dipakai semua halaman. Hanya membaca. App HP tidak memakainya.
+/// Harga siang untuk app desktop dan HP (SG3, SG6, MS1): satu keadaan, satu
+/// status, dipakai semua halaman. Hanya membaca. Tidak disimpan ke cache
+/// (MS5, USULAN).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

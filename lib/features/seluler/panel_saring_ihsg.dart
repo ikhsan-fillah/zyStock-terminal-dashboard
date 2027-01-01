@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../bersama/data_siang.dart';
 import '../../bersama/saham_terpilih.dart';
 import '../../core/format/format_angka.dart';
 import '../../core/orbit/orbit_model.dart';
@@ -23,6 +24,7 @@ import '../../ui/tema_seluler/penanda_jenuh_seluler.dart';
 import '../../ui/tema_seluler/warna_seluler.dart';
 import '../orbit/orbit_state.dart' show orbitSnapshotProvider, statusOrbit;
 import '../utama/data_utama.dart' show tanggalAcuanProvider;
+import 'data_daftar_saham.dart';
 import 'data_saring.dart';
 import 'komponen_ihsg.dart';
 import 'lembar_intip.dart';
@@ -82,15 +84,117 @@ class BagianSaring extends ConsumerWidget {
             : const KartuTunggu(),
       );
     }
+    // MI8. Siang: jumlah label dari penutupan, geraknya dari harga siang.
+    final status = statusOrbit(d, ref.watch(tanggalAcuanProvider));
+    if (ref.watch(jamSiangProvider) != null &&
+        (status == FreshnessStatus.segar ||
+            status == FreshnessStatus.sebagian)) {
+      return _SaringSiang(d);
+    }
     return IsiSaring(
       d,
       pilihan: pilihan,
-      status: statusOrbit(d, ref.watch(tanggalAcuanProvider)),
+      status: status,
       onPilih: ref.read(pilihanSaringProvider.notifier).pilih,
       jumlahJenuh: keadaanJenuh.ringkas?.jumlah,
       onJenuh: () => ref.read(saringJenuhProvider.notifier).atur(true),
       onBuka: (kode) => bukaDetail(context, ref, kode),
       onSemua: () => context.go(rutSaringSeluler),
+    );
+  }
+}
+
+/// MI8. Dua baris Sinyal naik dan turun untuk mode siang.
+class _SaringSiang extends ConsumerWidget {
+  const _SaringSiang(this.data);
+
+  final OrbitSnapshot data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final siang = ref.watch(siangProvider);
+    final tanggal = data.tanggalAcuan;
+    Widget baris(PilihanSaring p, String judul, Color warna) {
+      final daftar = daftarSaring(data, p);
+      var naik = 0, turun = 0, ada = 0;
+      for (final s in daftar) {
+        final persen = persenSiang(siang.harga[s.kode], siang.hariIni);
+        if (persen == null) continue;
+        ada++;
+        if (persen > 0) naik++;
+        if (persen < 0) turun++;
+      }
+      final ket = ada == 0 ? 'hari ini -' : 'hari ini $naik naik, $turun turun';
+      void buka() {
+        ref.read(pilihanSaringProvider.notifier).pilih(p);
+        context.go(rutSaringSeluler);
+      }
+
+      return Semantics(
+        container: true,
+        button: true,
+        label: '$judul, ${daftar.length} saham, $ket',
+        excludeSemantics: true,
+        onTap: buka,
+        child: InkWell(
+          onTap: buka,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 62),
+                  child: Text(
+                    '${daftar.length}',
+                    style: HurufSeluler.judul(28, warna: warna),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        judul,
+                        style: HurufSeluler.isi(16, berat: FontWeight.w800),
+                      ),
+                      Text(
+                        ket,
+                        style: HurufSeluler.isi(14, warna: WarnaSeluler.teks3),
+                      ),
+                    ],
+                  ),
+                ),
+                Text('›', style: HurufSeluler.judul(22)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return BagianIhsg(
+      judul: 'Saring saham',
+      keterangan: tanggal == null
+          ? null
+          : 'label penutupan ${tanggalSingkat(tanggal)}',
+      child: Material(
+        color: WarnaSeluler.permukaan,
+        borderRadius: BorderRadius.circular(BentukSeluler.radiusKartu),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            baris(PilihanSaring.sinyalNaik, 'Sinyal naik', WarnaSeluler.naik),
+            const Divider(height: 1, color: WarnaSeluler.garis),
+            baris(
+              PilihanSaring.sinyalTurun,
+              'Sinyal turun',
+              WarnaSeluler.turun,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

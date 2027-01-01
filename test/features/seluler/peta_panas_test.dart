@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +9,7 @@ import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/core/seluler/peta_panas.dart';
 import 'package:zystock/core/status/freshness_status.dart';
 import 'package:zystock/features/seluler/data_peta_panas.dart';
+import 'package:zystock/features/seluler/data_tab_ihsg.dart';
 import 'package:zystock/features/seluler/layar_peta_panas.dart';
 import 'package:zystock/features/seluler/panel_peta_panas_ihsg.dart';
 import 'package:zystock/features/seluler/rute_seluler.dart';
@@ -78,7 +82,13 @@ Future<GoRouter> _pasangLayar(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [dataPetaPanasProvider.overrideWithValue(data)],
+      overrides: [
+        dataPetaPanasProvider.overrideWithValue(data),
+        // MP3: segmen daftar menyaring menurut kode, bukan penanda kotak.
+        kodeWatchlistSayaProvider.overrideWithValue(
+          const AsyncData(['BBCA', 'BBRI']),
+        ),
+      ],
       child: MaterialApp.router(routerConfig: router),
     ),
   );
@@ -93,9 +103,24 @@ AsyncValue<DataPetaPanas> _data({
   kotak: kotak ?? _kotak,
   tanggal: DateTime(2026, 12, 4),
   status: status,
+  jam: null,
 ));
 
 void main() {
+  // Huruf asli HP: huruf uji jauh lebih lebar, sehingga segmen daftar
+  // tersusun ke bawah dan tata letaknya bukan yang tampil di HP.
+  setUpAll(() async {
+    for (final (keluarga, berkas) in const [
+      ('BricolageGrotesque', 'BricolageGrotesque-Variable.ttf'),
+      ('PlusJakartaSans', 'PlusJakartaSans-Variable.ttf'),
+    ]) {
+      final isi = File('assets/fonts/seluler/$berkas').readAsBytesSync();
+      await (FontLoader(
+        keluarga,
+      )..addFont(Future.value(ByteData.sublistView(isi)))).load();
+    }
+  });
+
   group('widget di tab IHSG', () {
     testWidgets('bar, delapan naik dan delapan turun terbesar, legenda', (
       tester,
@@ -205,7 +230,8 @@ void main() {
       await _pasangLayar(tester, _data());
       expect(find.text('Peta panas'), findsOneWidget);
       expect(find.text('18 saham, 4 Des'), findsOneWidget);
-      expect(find.text('Tanpa data'), findsOneWidget);
+      // MP2: hero baru menulis yang belum ada di kalimat rinciannya.
+      expect(find.textContaining('1 belum ada'), findsOneWidget);
     });
 
     testWidgets('urut bawaan naik ke turun; ganti ke Kode', (tester) async {
@@ -222,12 +248,22 @@ void main() {
 
     testWidgets('filter Watchlist saya dan Saham B', (tester) async {
       await _pasangLayar(tester, _data());
-      await tester.tap(find.text('Watchlist saya'));
+      // Grid dibangun malas: layar ditinggikan supaya kedua ubin terbangun.
+      tester.view.physicalSize = const Size(360, 1600);
+      await tester.pump();
+      // MP3: chip 'Watchlist saya' diganti segmen Watchlist.
+      await tester.ensureVisible(find.textContaining(RegExp('^Watchlist')));
+      await tester.tap(find.textContaining(RegExp('^Watchlist')));
       await tester.pump();
       expect(find.byType(KotakPetaPanas), findsNWidgets(2));
       // Baris chip bisa digeser; chip ketiga ada di luar layar 360 dp.
       await tester.ensureVisible(find.text('Saham B'));
       await tester.tap(find.text('Saham B'));
+      await tester.pump();
+      // MP3: chip menyaring di dalam daftar yang dipilih.
+      expect(find.byType(KotakPetaPanas), findsOneWidget);
+      await tester.ensureVisible(find.textContaining(RegExp('^Semua')).first);
+      await tester.tap(find.textContaining(RegExp('^Semua')).first);
       await tester.pump();
       expect(find.byType(KotakPetaPanas), findsNWidgets(2));
       expect(find.text('ADRO'), findsOneWidget);
@@ -268,6 +304,19 @@ void main() {
 
     testWidgets('ketuk kotak memilih saham dan membuka Detail', (tester) async {
       await _pasangLayar(tester, _data());
+      // Hero dan segmen di atasnya: ubin digulir ke layar dulu.
+      await tester.scrollUntilVisible(
+        find.bySemanticsLabel('GOTO, naik +6,10%'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.ensureVisible(find.bySemanticsLabel('GOTO, naik +6,10%'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('GOTO, naik +6,10%'));
       await tester.pumpAndSettle();
       expect(find.text('LAYAR DETAIL'), findsOneWidget);
@@ -324,6 +373,19 @@ void main() {
     final wadah = ProviderScope.containerOf(
       tester.element(find.byType(LayarPetaPanas)),
     );
+    // Hero dan segmen di atasnya: ubin digulir ke layar dulu.
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('GOTO, naik +6,10%'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.bySemanticsLabel('GOTO, naik +6,10%'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('GOTO, naik +6,10%'));
     await tester.pumpAndSettle();
     expect(wadah.read(sahamTerpilihProvider), 'GOTO');

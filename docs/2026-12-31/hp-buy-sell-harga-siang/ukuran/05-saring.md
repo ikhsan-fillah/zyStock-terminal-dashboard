@@ -1,0 +1,91 @@
+# Ukuran 05-saring (artboard SaringSiangHp, 390×1541)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1672 · latar dasar
+  - x0 y0 390×1672 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y46.3 215.8×24.6 "Saring saham" · isi 17/800 teks
+    - x72 y71.9 176.1×16 "Label dari penutupan 28 Des" · isi 13/600 teks3
+    - x295.8 y54 78.3×28 · latar naik@0.14 · sudut 999px · dalam 0px 11px
+      - GAMBAR x306.8 y61 14×14: 1× path isi=- garis=naik 1.8px; 1× path isi=naik garis=-
+      - x325.8 y61.5 37.3×13 "Segar" · isi 13/700 naik
+    - TOMBOL x16 y120 134.5×44 · latar lavender · sudut 999px · dalam 0px 8px 0px 16px
+      - x32 y131.8 70.8×20.3 "Sinyal naik" · isi 14/700 dasar
+      - x110.8 y129 31.6×26 · latar dasar · sudut 999px · dalam 0px 8px
+        - x118.8 y132.6 15.6×18.8 "15" · isi 13/800 lavender
+    - TOMBOL x158.5 y120 142.4×44 · latar permukaan · sudut 999px · dalam 0px 8px 0px 16px
+      - x174.5 y131.8 78.8×20.3 "Sinyal turun" · isi 14/700 teks2
+      - x261.2 y129 31.6×26 · latar permukaan3 · sudut 999px · dalam 0px 8px
+        - x269.2 y132.6 15.6×18.8 "69" · isi 13/800 teks
+    - TOMBOL x308.8 y120 128.2×44 · latar permukaan · sudut 999px · dalam 0px 8px 0px 16px
+      - x324.8 y131.8 64.6×20.3 "Perhatian" · isi 14/700 teks2
+      - x397.4 y129 31.6×26 · latar permukaan3 · sudut 999px · dalam 0px 8px
+        - x405.4 y132.6 15.6×18.8 "44" · isi 13/800 teks
+    - TOMBOL x445 y120 99.3×44 · latar permukaan · sudut 999px · dalam 0px 8px 0px 16px
+      - x461 y131.8 39.3×20.3 "Akum" · isi 14/700 teks2
+      - x508.3 y129 28×26 · latar permukaan3 · sudut 999px · dalam 0px 8px
+        - x518.4 y132.6 7.8×18.8 "1" · isi 13/800 teks
+    - TOMBOL x552.3 y120 86.9×44 · latar permukaan · sudut 999px · dalam 0px 8px 0px 16px
+      - x568.3 y131.8 26.9×20.3 "Dist" · isi 14/700 teks2
+      - x603.2 y129 28×26 · latar permukaan3 · sudut 999px · dalam 0px 8px
+        - x613.3 y132.6 7.8×18.8 "1" · isi 13/800 teks
+    - x16 y192 358×141.9 · latar naik · sudut 32px · dalam 20px 22px
+      - x38 y213 273.9×19 "Sinyal naik menurut penutupan 28 Des" · isi 15/700 dasar
+      - x38 y224.8 94.2×106 "15" · judul 88/800 dasar spasi -4.4px
+      - x146.2 y273.4 104.4×39.3 "saham. Hari ini 6 naik, 8 turun" · isi 15/700 dasar
+    - x16 y361.9 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y366.9 113.3×48 · sudut 999px
+        - x46.2 y380 49.1×21.8 "Broker" · isi 15/700 teks2
+        - x101.3 y382.5 7.8×16 "5" · isi 13/600 teks2
+      - TOMBOL x138.3 y366.9 113.3×48 · sudut 999px
+        - x149.8 y380 68.9×21.8 "Watchlist" · isi 15/700 teks2
+        - x224.6 y382.5 15.6×16 "39" · isi 13/600 teks2
+      - TOMBOL x255.7 y366.9 113.3×48 · latar teks · sudut 999px
+        - x272.5 y380 50.3×21.8 "Semua" · isi 15/700 dasar
+        - x328.8 y382.5 23.4×16 "147" · isi 13/600 dasar
+    - TOMBOL x16 y431.9 117.4×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x30 y443.8 89.4×20.3 "Label terkuat" · isi 14/700 dasar
+    - TOMBOL x141.4 y431.9 58.1×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x155.4 y443.8 30.1×20.3 "Naik" · isi 14/700 teks2
+    - TOMBOL x207.5 y431.9 65.2×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x221.5 y443.8 37.2×20.3 "Turun" · isi 14/700 teks2
+    - TOMBOL x280.7 y431.9 64.3×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x294.7 y443.8 36.3×20.3 "Kode" · isi 14/700 teks2
+    - x34 y504.9 83.1×16 "Label, 28 Des" · isi 13/600 teks3
+    - x280.2 y504.9 75.8×16 "Harga 13.38" · isi 13/600 teks3
+    - x16 y534.8 358×664.9 · latar permukaan · sudut 24px
+      - x34 y544.2 56.6×24 "AMRT" · judul 20/800 teks spasi -0.4px
+      - x34 y573.2 33×15 "13.37" · isi 12/600 teks3
+      - GAMBAR x120 y544.8 78×30: 1× line garis=#5A648A! 1px; 1× path isi=naik garis=-; 1× path isi=turun garis=-; 1× path isi=teks3 garis=-
+      - x120 y574.8 75.7×15 "skor +5 dari 6" · isi 12/600 teks2
+      - x314.3 y549.5 41.7×19 "1.055" · isi 15/700 teks
+      - x334.6 y570.3 21.4×16 "0%" · isi 13/700 teks2
+      - TOMBOL x16 y600.3 358×66.6 · garis atas 1 garis · dalam 10px 18px
+        - x34 y610.8 50.6×24 "BMRI" · judul 20/800 teks spasi -0.4px
+        - x34 y639.8 33×15 "13.38" · isi 12/600 teks3
+        - GAMBAR x120 y611.3 78×30: 1× line garis=#5A648A! 1px; 1× path isi=naik garis=-; 1× path isi=turun garis=-; 1× path isi=teks3 garis=-
+        - x120 y641.3 75.7×15 "skor +5 dari 6" · isi 12/600 teks2
+        - x314.3 y616.1 41.7×19 "4.000" · isi 15/700 teks
+        - x290.6 y636.9 65.4×16 "▲ +0,76%" · isi 13/700 naik
+      - … 8 lagi dengan bentuk sama, geser 0 px mendatar dan 65.6 px menurun: PWON 13.36 skor +4 dari 6 316 ▼ −0,63% ‖ SRTG 13.37 skor +4 dari 6 1.670 ▼ −6,96% ‖ WIIM 13.37 skor +4 dari 6 1.680 ▲ +3,07% ‖ ACES 13.37 skor +3 dari 6 376 ▲ +1,62% ‖ ASII 13.38 skor +3 dari 6 5.475 ▼ −3,52% ‖ BBCA 13.38 skor +3 dari 6 5.975 ▼ −0,42% ‖ BREN 13.38 skor +3 dari 6 2.870 ▲ +2,87% ‖ BSSR 13.38 skor +3 dari 6 5.025 ▼ −2,43%
+    - TOMBOL x16 y1211.7 358×52 · latar permukaan2 · sudut 999px
+      - x116.9 y1226.8 156.2×21.8 "Lihat semua 15 saham" · isi 15/800 teks
+    - x16 y1275.7 358×75.4 "Batang ke atas mendukung naik, ke bawah mendukung turun, titik netral. Urutannya: harga terhadap MA20, MA20 terhadap MA50, Stoch RSI, MACD terhadap sinyal, MACD terhadap nol, volume." · isi 13/400 teks3
+    - x39.5 y1384.1 310.9×34.8 "Label tidak berubah siang hari. Yang berubah hanya harga dan persennya." · isi 13/400 teks3
+    - x0 y1542 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1582 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1590 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1598.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1590 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1598.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1590 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1598.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1582 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1597.3 24×24: 1× path isi=- garis=dasar 2.4px

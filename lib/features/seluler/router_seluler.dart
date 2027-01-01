@@ -3,17 +3,24 @@
 /// IHSG.
 library;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../bersama/auth_provider.dart';
 import 'kerangka_seluler.dart';
+import '../../core/buy_sell/tabel_peluang.dart' show SisiTitik;
+import 'layar_bergerak_hp.dart';
+import 'layar_buy_sell_hp.dart';
+import 'layar_kartu_potensi_hp.dart';
+import 'layar_notifikasi_bursa.dart';
+import 'layar_penjelasan_buy_sell_hp.dart';
 import 'layar_analisa_seluler.dart';
 import 'layar_atur_ihsg.dart';
 import 'layar_berita_saham.dart';
 import 'layar_chart_penuh.dart';
 import 'layar_chat_hp.dart';
+import 'layar_daftar_saham.dart';
 import 'layar_detail_seluler.dart';
 import 'layar_ihsg_seluler.dart';
 import 'layar_masuk.dart';
@@ -57,6 +64,40 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'saring',
                     builder: (_, _) => const LayarSaring(),
+                  ),
+                  GoRoute(
+                    path: 'buysell',
+                    builder: (_, _) => const LayarBuySellHp(),
+                    routes: [
+                      GoRoute(
+                        path: 'baca',
+                        builder: (_, _) => const LayarPenjelasanBuySellHp(),
+                      ),
+                      GoRoute(
+                        path: 'kartu',
+                        builder: (_, s) {
+                          final q = s.uri.queryParameters;
+                          return LayarKartuPotensiHp(
+                            kode: q['kode'] ?? '',
+                            sisi: q['sisi'] == 'sell'
+                                ? SisiTitik.sell
+                                : SisiTitik.buy,
+                            tanggal: DateTime.tryParse(
+                              '${q['tanggal']}T00:00:00Z',
+                            ),
+                            terkuat: q['terkuat'] == '1',
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'bergerak',
+                    builder: (_, _) => const LayarBergerakHp(),
+                  ),
+                  GoRoute(
+                    path: 'saham',
+                    builder: (_, _) => const LayarDaftarSaham(),
                   ),
                   GoRoute(
                     path: 'peta',
@@ -114,6 +155,10 @@ final routerSelulerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const LayarPengaturan(),
         routes: [
           GoRoute(path: 'kartu-ihsg', builder: (_, _) => const LayarAturIhsg()),
+          GoRoute(
+            path: 'notifikasi',
+            builder: (_, _) => const LayarNotifikasiBursa(),
+          ),
         ],
       ),
     ],
