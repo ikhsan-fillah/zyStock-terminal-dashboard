@@ -56,6 +56,16 @@ Fitur tambahan (revisi desain 21 sampai 22 Nov 2026): kerjakan dari `docs/revisi
 
 **m. PUTUSAN vs USULAN.** USULAN yang belum disetujui Ikhsan jangan dianggap final. Kalau dipakai di kode, tulis catatan "USULAN" di komentar.
 
+**n. Versi app.** (permintaan Ikhsan 27 Des 2026) Setiap fitur atau perbaikan yang sampai ke pengguna menaikkan versi. Bentuknya `MAJOR.MINOR.PATCH+BUILD` di `pubspec.yaml`, berlaku untuk desktop dan HP.
+- MAJOR: perubahan besar yang mengubah cara memakai app, misalnya desain ulang seluruh desktop. MINOR dan PATCH kembali ke 0. Tanyakan Ikhsan dulu.
+- MINOR: fitur baru, misalnya tab, layar, panel, atau kemampuan baru. PATCH kembali ke 0.
+- PATCH: perbaikan bug, tampilan kecil, atau kinerja tanpa kemampuan baru.
+- BUILD: selalu naik 1 dan tidak pernah turun, karena Android memakainya sebagai versionCode.
+- Dokumen, tes, dan perapian kode saja tidak menaikkan versi.
+- Naik sekali per fitur atau paket, di tahap terakhir sebelum uji sungguhan, bukan tiap commit. Bila satu paket memuat fitur dan perbaikan, pakai yang terbesar.
+- Dalam commit yang sama: ubah `version` di `pubspec.yaml`, `versiAplikasi` di `lib/core/config/versi_build.dart` (dijaga `versi_build_test.dart`), dan tambahkan entri di `CHANGELOG.md`.
+- Bila dua cabang menaikkan versi yang sama, cabang yang digabung belakangan mengambil nomor berikutnya.
+
 ## Status berjalan (diperbarui 26 Des 2026)
 - Fase 1 (P1 sampai P16) selesai, ditambah P17 (Stoch RSI mengganti RSI di chart Utama). PR #1 (`fase1/build` ke `main`) di-merge ke `main` atas izin Ikhsan 21 Nov 2026 supaya revisi bisa dikerjakan dari titik yang stabil. Revisi dari Ikhsan menyusul Minggu 22 Nov 2026 (ada yang di luar keputusan yang tercatat); kerjakan di cabang baru dari `main`. Checklist jujur: `docs/fase1/checklist-akhir.md`; hasil tes: `docs/hasil-tes-fase1.md`.
 - P15 tugas 3 selesai: MACD BBCA cocok dengan Stockbit pada 9 tanggal (selisih <= 0,005). Izin kueri baca-saja ke `price_history` sudah dipakai dan HABIS.
