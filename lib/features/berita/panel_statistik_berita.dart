@@ -261,7 +261,9 @@ class PanelBeritaPerHari extends ConsumerWidget {
             ),
             acuan,
           );
-    final adaData = hari != null && hari.any((h) => h.jumlah != null);
+    // Total hanya tampil bila setiap hari dalam 5 hari punya angka. Hari yang
+    // belum terambil (null) tidak boleh dihitung sebagai 0 (aturan d).
+    final totalLengkap = hari != null && hari.every((h) => h.jumlah != null);
     final total = hari == null
         ? 0
         : hari.fold<int>(0, (a, h) => a + (h.jumlah ?? 0));
@@ -272,7 +274,7 @@ class PanelBeritaPerHari extends ConsumerWidget {
       aksi: hari == null
           ? null
           : Text(
-              'total ${adaData ? formatInt(total) : teksKosong} berita',
+              'total ${totalLengkap ? formatInt(total) : teksKosong} berita',
               style: ZyText.isiTabelAngka.copyWith(
                 fontSize: 11,
                 color: ZyColors.dim,

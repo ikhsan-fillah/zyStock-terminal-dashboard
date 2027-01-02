@@ -245,16 +245,20 @@ class PerKeyakinanHp extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: e.value.winRate ?? 0,
-                        minHeight: 12,
-                        backgroundColor: WarnaSeluler.permukaan3,
-                        color: WarnaSeluler.lavender,
+                    // Bar hanya digambar bila win rate ada. Null berarti "-",
+                    // bukan 0% (aturan d).
+                    if (e.value.winRate case final wr?) ...[
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: wr,
+                          minHeight: 12,
+                          backgroundColor: WarnaSeluler.permukaan3,
+                          color: WarnaSeluler.lavender,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
