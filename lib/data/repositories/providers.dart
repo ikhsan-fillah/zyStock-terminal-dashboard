@@ -41,6 +41,7 @@ import 'kondisi_jenuh_repository.dart';
 import 'kondisi_jenuh_repository_contoh.dart';
 import 'kondisi_jenuh_repository_live.dart';
 import 'orbit_repository.dart';
+import 'run_harian_repository.dart';
 import 'orbit_repository_contoh.dart';
 import 'orbit_repository_live.dart';
 import 'kategori_broker_repository_contoh.dart';
@@ -304,6 +305,16 @@ final logBeritaRepositoryProvider = Provider<LogBeritaRepository>((ref) {
     ModeData.sample => const LogBeritaRepositoryContoh(),
     ModeData.live ||
     null => LogBeritaRepositoryLive(ref.watch(supabaseClientProvider)),
+  };
+});
+
+/// Riwayat run harian `run_log` sesuai mode (baca-saja).
+final runHarianRepositoryProvider = Provider<RunHarianRepository>((ref) {
+  final mode = ref.watch(appConfigProvider).mode;
+  return switch (mode) {
+    ModeData.sample => const RunHarianRepositoryContoh(),
+    ModeData.live ||
+    null => RunHarianRepositoryLive(ref.watch(supabaseClientProvider)),
   };
 });
 
