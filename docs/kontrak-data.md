@@ -137,7 +137,7 @@ RLS aktif; policy `run_log_baca_sendiri` untuk `authenticated` (`user_id = auth.
 - Run yang mati di tengah tidak menulis baris. Jadi tidak adanya baris untuk hari bursa acuan berarti gagal.
 - Baris lain (run broker manual, ada yang `gagal`) disaring lewat note.
 - Kode: `lib/core/status/run_harian.dart`, `lib/data/repositories/run_harian_repository.dart`. Belum dipasang ke bar status.
-- PERLU DICEK: apakah baris `berjalan` pernah tertinggal untuk run yang mati. Bila ya, keadaannya dibaca sebagai tidak diketahui, bukan gagal.
+- Run yang mati di tengah tidak meninggalkan baris apa pun, termasuk `berjalan` (dicek koordinator di kode market-ml v20 yang ter-deploy, 2 Jan 2027).
 
 ## 10. `fundamental_*` (empat tabel, tab Fundamental)
 
