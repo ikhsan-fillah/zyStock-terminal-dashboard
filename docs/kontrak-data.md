@@ -125,9 +125,19 @@ Sebelum 24 Nov 2026 kolom `source` berisi 100+ nama media dari Google News; selu
 
 ## 9. Tabel lain yang boleh dibaca app tetapi bukan milik ML
 
-`daily_snapshot`, `teknikal_terminal_daily` (masih dipakai, jangan dihapus), `broker_group`, `broker_master`, `run_log`, `ml_vol`
+`daily_snapshot`, `teknikal_terminal_daily` (masih dipakai, jangan dihapus), `broker_group`, `broker_master`, `ml_vol`
 (prakiraan volatilitas: `ticker, as_of, model_version, forecast_move`; belum diaudit). Kosong sekarang: `broker_daily`, `broker_range_snapshot`,
 `foreign_panel_daily`, `broker_flow_check`, `market_news` (cadangan di schema `backup_20261118`).
+
+### `run_log` (catatan run; dipakai untuk tanda "update gagal", 2 Jan 2027)
+Dibaca koordinator baca-saja 2 Jan 2027 (katalog DB dan kode market-ml v20 yang ter-deploy). Migrasinya tidak ada di repo.
+Kolom: `id uuid`, `user_id uuid`, `started_at timestamptz`, `finished_at timestamptz` (null), `tickers text[]`, `status text` (default `berjalan`), `rereads int` (default 0), `note text` (null).
+RLS aktif; policy `run_log_baca_sendiri` untuk `authenticated` (`user_id = auth.uid()`); grant SELECT ada.
+- Run harian `market-ml` menulis SATU baris di akhir run, dengan `status` `selesai` atau `sebagian` dan `note` diawali `market-ml daily`.
+- Run yang mati di tengah tidak menulis baris. Jadi tidak adanya baris untuk hari bursa acuan berarti gagal.
+- Baris lain (run broker manual, ada yang `gagal`) disaring lewat note.
+- Kode: `lib/core/status/run_harian.dart`, `lib/data/repositories/run_harian_repository.dart`. Belum dipasang ke bar status.
+- PERLU DICEK: apakah baris `berjalan` pernah tertinggal untuk run yang mati. Bila ya, keadaannya dibaca sebagai tidak diketahui, bukan gagal.
 
 ## 10. `fundamental_*` (empat tabel, tab Fundamental)
 
