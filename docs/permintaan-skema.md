@@ -208,3 +208,12 @@ SQL 029 (27 Des), 031, 032, dan 033 (29 Des) sudah diterapkan; app desktop hanya
 ## U. Catatan maju dan titik siang (29 Des 2026, SUDAH DITERAPKAN)
 
 SQL 030 (28 Des) dan 034 (29 Des) sudah diterapkan; app desktop hanya membaca `calon_harian`, `catatan_maju`, `catatan_maju_malam`, `v_catatan_maju_ringkas`, `v_catatan_maju_ketepatan`, dan `titik_siang`. Tidak ada permintaan skema baru.
+
+## V. Aksi korporasi (USULAN, 2 Jan 2027; BELUM ada SQL)
+Latar: Yahoo menyesuaikan right issue hanya pada sebagian bar sebelum hari ex, sehingga ada lompatan palsu (COCO dan SINI 29 Jun 2026), dan kejadiannya tidak muncul di `events` (lihat `docs/aksi-korporasi/logika-v1.md`). Kebutuhan ini untuk thread ML. Nama tabel dan kolom di bawah adalah USULAN dan belum ada di kontrak; thread ML memutuskan nama final.
+| # | Tabel (USULAN) | Yang dibutuhkan | Efek di aplikasi sekarang |
+|---|---|---|---|
+| V1 | `aksi_korporasi` (baru) | Satu baris per kejadian: `id`, `ticker`, `jenis` (split, reverse_split, dividen_tunai, dividen_saham, bonus, right_issue, lainnya), `tanggal_cum`, `tanggal_ex`, `tanggal_pencatatan` (nullable), `rasio_n`, `rasio_m`, `harga_pelaksanaan` (nullable), `dividen_per_saham` (nullable), `sumber_url`, `sumber_tanggal`, `status_verifikasi` (terkonfirmasi, belum_terkonfirmasi), `catatan`, `dibuat_pada`. | Belum ada. Kalkulator dan faktor penyesuaian belum bisa membaca kejadian nyata. |
+| V2 | `aksi_korporasi` | Hanya dibaca aplikasi (RLS baca-saja). Penulisan dilakukan sisi ML/Claude Code, sesuai aturan b dan k. Isi awal yang sudah diketahui untuk diverifikasi: COCO right issue (cum reguler 8 Jul 2026, 1:3, Rp120, KSEI-17977/JKU/0726); SINI right issue (2:3, Rp5.000, cum 8 Jul 2026 menurut pola data Yahoo, belum dicek ke KSEI); INET right issue (cum 2 Jan 2026, 3:4, Rp250). | Tidak ada. |
+| V3 | Ingest (logika ML, bukan skema) | Riwayat saham yang punya kejadian baru ditulis ulang penuh (bukan 1 bulan). Bar volume 0 ditandai, tidak dibuang diam-diam. Faktor dihitung dari V1 dan dikenakan ke semua bar sebelum hari ex. Bar yang sudah disesuaikan Yahoo harus dikenali dulu agar tidak dikali dua kali. | Di luar skema; ditulis ke thread ML. |
+Tidak ada perubahan tabel atau kolom yang diterapkan dari repo ini. Setiap SQL hanya setelah Ikhsan setuju per berkas.
