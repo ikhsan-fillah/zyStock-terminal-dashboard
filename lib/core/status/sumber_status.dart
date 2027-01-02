@@ -9,6 +9,7 @@ library;
 import '../berita/hari_bursa.dart';
 import '../format/format_tanggal.dart';
 import 'freshness_status.dart';
+import 'run_harian.dart';
 
 /// Batas jam (WIB) setelah itu hari bursa hari ini dianggap SUDAH seharusnya
 /// punya data. Cron harian mulai 20:00 WIB dan baru selesai sekitar 20:25 WIB,
@@ -75,8 +76,7 @@ bool refDateTerpercaya({
   required DateTime sekarang,
   required DateTime? diambil,
   required bool gagal,
-}) =>
-    !gagal && diambil != null && tanggalWib(diambil) == tanggalWib(sekarang);
+}) => !gagal && diambil != null && tanggalWib(diambil) == tanggalWib(sekarang);
 
 /// Hari bursa yang dijadikan acuan "seharusnya sudah ada" (REV5, 9 Des 2026):
 /// `ref_date` dari server bila ada dan [terpercaya] (lihat
@@ -160,7 +160,9 @@ SumberStatus statusMl({
     );
   }
   final tgl = tanggalSingkat(tanggalPrediksi);
-  final jam = dibuatPada == null ? '' : ' ${formatWib(dibuatPada).substring(0, 5)}';
+  final jam = dibuatPada == null
+      ? ''
+      : ' ${formatWib(dibuatPada).substring(0, 5)}';
   if (refDate == null) {
     return SumberStatus(
       status: FreshnessStatus.sebagian,
@@ -195,7 +197,9 @@ SumberStatus statusSumberBerita({
     FreshnessStatus.kosong => 'kosong',
     FreshnessStatus.sebagian => 'sebagian',
     FreshnessStatus.segar || FreshnessStatus.basi =>
-      tgl == null ? status.label.toLowerCase() : 'diambil ${tanggalSingkat(tgl)}',
+      tgl == null
+          ? status.label.toLowerCase()
+          : 'diambil ${tanggalSingkat(tgl)}',
   };
   return SumberStatus(status: status, tanggalData: tgl, keterangan: ket);
 }
@@ -285,14 +289,14 @@ SumberStatus statusDenganKata({
   int hariTertinggal = 0,
   String? kata,
 }) {
-  final ket = kata ??
+  final ket =
+      kata ??
       switch (status) {
         FreshnessStatus.segar =>
           tanggal == null ? 'segar' : tanggalSingkat(tanggal),
         FreshnessStatus.sebagian => 'sebagian',
-        FreshnessStatus.basi => hariTertinggal > 0
-            ? teksTertinggal(hariTertinggal)
-            : 'basi',
+        FreshnessStatus.basi =>
+          hariTertinggal > 0 ? teksTertinggal(hariTertinggal) : 'basi',
         FreshnessStatus.kosong => 'kosong',
         FreshnessStatus.dimatikan => 'dimatikan',
       };
@@ -308,4 +312,22 @@ String labelTagHarga(FreshnessStatus status, {int? hariTertinggal}) {
     return 'HARGA BASI · $hariTertinggal HARI BURSA';
   }
   return 'HARGA ${status.label}';
+}
+
+/// Menambah keterangan penyebab bila status Harga sudah basi dan run harian
+/// hari acuan tidak tercatat ([KeadaanRunHarian.gagal]). Status tidak diubah:
+/// tanda basi tetap dari tanggal data. Keadaan lain tidak mengubah keterangan.
+/// USULAN: kata "run harian gagal" menunggu desain desktop.
+SumberStatus tambahKeteranganRunHarian(
+  SumberStatus s,
+  KeadaanRunHarian? keadaan,
+) {
+  if (s.status != FreshnessStatus.basi || keadaan != KeadaanRunHarian.gagal) {
+    return s;
+  }
+  return SumberStatus(
+    status: s.status,
+    tanggalData: s.tanggalData,
+    keterangan: '${s.keterangan} · run harian gagal',
+  );
 }

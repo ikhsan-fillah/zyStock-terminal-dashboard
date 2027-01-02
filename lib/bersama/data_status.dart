@@ -13,6 +13,7 @@ import '../features/detail/broker/data_broker.dart';
 import '../features/swing/data_swing.dart';
 import '../features/utama/data_utama.dart';
 import '../features/utama/ml/data_ml.dart';
+import 'data_run_harian.dart';
 import 'jam.dart';
 import 'saham_terpilih.dart';
 
@@ -27,6 +28,7 @@ final statusHargaProvider = Provider<StatusSumberAsync>((ref) {
   final kode = ref.watch(sahamTerpilihProvider);
   final sekarang = ref.watch(waktuSekarangProvider);
   final bar = ref.watch(barUtamaProvider(kode)).value;
+  final runHarian = ref.watch(keadaanRunHarianProvider).value;
   return ref.watch(kesegaranProvider(kode)).whenData((baris) {
     if (baris == null) {
       return const SumberStatus(
@@ -34,14 +36,17 @@ final statusHargaProvider = Provider<StatusSumberAsync>((ref) {
         keterangan: 'kosong',
       );
     }
-    return statusHarga(
-      statusView: baris.status,
-      isMacro: baris.isMacro ?? false,
-      lagDays: baris.lagDays,
-      lastDate: baris.lastDate,
-      refDate: baris.refDate,
-      sekarang: sekarang,
-      sumber: (bar == null || bar.isEmpty) ? null : bar.last.source,
+    return tambahKeteranganRunHarian(
+      statusHarga(
+        statusView: baris.status,
+        isMacro: baris.isMacro ?? false,
+        lagDays: baris.lagDays,
+        lastDate: baris.lastDate,
+        refDate: baris.refDate,
+        sekarang: sekarang,
+        sumber: (bar == null || bar.isEmpty) ? null : bar.last.source,
+      ),
+      runHarian,
     );
   });
 });
