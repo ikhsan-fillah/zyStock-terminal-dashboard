@@ -4,6 +4,10 @@ Aturan penomoran ada di `CLAUDE.md` aturan n. Yang terbaru di atas.
 
 Nomor 1.0.0 sampai 1.12.0 disusun mundur pada 27 Des 2026 dari riwayat commit, karena versi sempat berhenti di 0.9.0. Build dengan nomor-nomor itu tidak pernah dibuat.
 
+## 1.12.1 (2 Jan 2027)
+- Perbaikan hasil audit: total berita 5 hari tampil "-" bila ada hari yang belum terambil (tidak lagi dihitung 0).
+- HP: bar win rate di Jurnal tidak digambar sebagai 0% bila datanya belum ada.
+
 ## 1.12.0 (27 Des 2026)
 - HP: chat Claude lewat laptop, riwayat, hapus chat, dan lampiran gambar.
 
