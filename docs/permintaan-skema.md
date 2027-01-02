@@ -35,3 +35,12 @@ menyebut apa yang tidak ada di kontrak data v0.1 dan efeknya di aplikasi.
 - Batas baris per permintaan API (`max_rows`) di setelan project: PERLU DICEK. Aplikasi memakai `ambilBerhalaman` yang tidak bergantung pada angkanya.
 - Q12: apakah harga Yahoo di `price_history` sudah disesuaikan untuk split dan dividen.
 - Q2 (Lampiran D, RLS baca-saja) adalah keputusan Ikhsan dan dijalankan manual di SQL Editor, bukan dari repo ini.
+
+## D. Aksi korporasi (USULAN, 2 Jan 2027; BELUM ada SQL)
+Latar: Yahoo tidak menyesuaikan right issue dan tidak mencatat saham bonus atau reverse split (lihat `docs/aksi-korporasi/logika-v1.md`). Kebutuhan ini untuk thread ML. Nama tabel dan kolom di bawah adalah USULAN dan belum ada di kontrak; thread ML memutuskan nama final.
+| # | Tabel (USULAN) | Yang dibutuhkan | Efek di aplikasi sekarang |
+|---|---|---|---|
+| D1 | `aksi_korporasi` (baru) | Satu baris per kejadian: `id`, `ticker`, `jenis` (split, reverse_split, dividen_tunai, dividen_saham, bonus, right_issue, lainnya), `tanggal_cum`, `tanggal_ex`, `tanggal_pencatatan` (nullable), `rasio_n`, `rasio_m`, `harga_pelaksanaan` (nullable), `dividen_per_saham` (nullable), `sumber_url`, `sumber_tanggal`, `status_verifikasi` (terkonfirmasi, belum_terkonfirmasi), `catatan`, `dibuat_pada`. | Belum ada. Kalkulator dan faktor penyesuaian belum bisa membaca kejadian nyata. |
+| D2 | `aksi_korporasi` | Hanya dibaca aplikasi (RLS baca-saja). Penulisan dilakukan sisi ML/Claude Code, sesuai aturan b dan k. Isi awal yang sudah diketahui untuk diverifikasi: COCO right issue (ex 13 Jul 2026, 1:3, Rp120, KSEI-17977/JKU/0726); SINI right issue (rencana, 2:3, Rp5.000, ex date belum terkonfirmasi). | Tidak ada. |
+| D3 | Ingest (logika ML, bukan skema) | Riwayat saham yang punya kejadian baru ditulis ulang penuh (bukan 1 bulan). Bar volume 0 ditandai, tidak dibuang diam-diam. Catatan: Yahoo adjclose tidak memasukkan right issue, jadi faktor dihitung dari D1. | Di luar skema; ditulis ke thread ML. |
+Tidak ada perubahan tabel atau kolom yang diterapkan dari repo ini. Setiap SQL hanya setelah Ikhsan setuju per berkas.
