@@ -1,6 +1,5 @@
 import '../../core/idx/kode_saham.dart';
 import '../../data/models/watchlist_item.dart';
-import '../../data/repositories/harga_repository.dart';
 import '../../data/repositories/watchlist_galat.dart';
 import '../../data/repositories/watchlist_repository.dart';
 
@@ -41,8 +40,11 @@ String pesanSudahAda(String kode) => '$kode sudah ada di watchlist.';
 ///  a. 4 huruf ([validasiKode]);
 ///  b. belum ada di [aktif];
 ///  c. bukan IHSG;
-///  d. punya bar di `price_history` (lewat [harga]);
-///  e. tulis lewat [watchlist] (satu-satunya penulisan yang diizinkan).
+///  d. tulis lewat [watchlist] (satu-satunya penulisan yang diizinkan).
+///
+/// Kode yang belum punya bar di `price_history` DITERIMA (keputusan Ikhsan
+/// 22 Des 2026, menggantikan syarat N4): job pg_cron `sapu-backfill-saham`
+/// mengambil riwayatnya otomatis; layar menampilkan status backfill.
 ///
 /// Penolakan dikembalikan sebagai [TambahDitolak]. Galat jaringan atau RLS
 /// dilempar (diteruskan dari repositori) agar penampil menampilkannya, tidak
@@ -50,7 +52,6 @@ String pesanSudahAda(String kode) => '$kode sudah ada di watchlist.';
 Future<HasilTambah> tambahKeWatchlist(
   String masukan, {
   required List<WatchlistItem> aktif,
-  required HargaRepository harga,
   required WatchlistRepository watchlist,
 }) async {
   final hasil = validasiKode(masukan);
@@ -61,9 +62,6 @@ Future<HasilTambah> tambahKeWatchlist(
     return TambahDitolak(pesanSudahAda(kode));
   }
   if (kode == labelIhsg) return const TambahDitolak(pesanIhsgTersemat);
-
-  final bar = await harga.bar(kode, jumlah: 1);
-  if (bar.isEmpty) return TambahDitolak(pesanTidakAdaData(kode));
 
   final tulis = await watchlist.tambah(kode);
   return switch (tulis) {

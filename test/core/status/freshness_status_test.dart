@@ -11,7 +11,7 @@ void main() {
     expect(FreshnessStatus.values.map((s) => s.label).toSet().length, 5);
     expect(FreshnessStatus.segar.ikon, '●');
     expect(FreshnessStatus.sebagian.ikon, '◐');
-    expect(FreshnessStatus.basi.ikon, '◐');
+    expect(FreshnessStatus.basi.ikon, '◔');
     expect(FreshnessStatus.kosong.ikon, '○');
     expect(FreshnessStatus.dimatikan.ikon, '○');
   });

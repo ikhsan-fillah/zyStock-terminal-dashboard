@@ -35,7 +35,7 @@ R6. Pembulatan: harga hasil perhitungan dibulatkan ke fraksi harga IDX (lihat `l
 
 ## 4. Dampak untuk data (USULAN)
 
-- Jangan ubah `price_history`. Simpan kejadian di tabel terpisah (lihat `docs/permintaan-skema.md` bagian D) dan hitung faktor saat membaca.
+- Jangan ubah `price_history`. Simpan kejadian di tabel terpisah (lihat `docs/permintaan-skema.md` bagian V) dan hitung faktor saat membaca.
 - Harga yang dipakai indikator: harga mentah dan harga tersesuaikan dipisah. Pilihan indikator (mentah atau tersesuaikan) adalah keputusan Ikhsan per indikator.
 - Lompatan tanpa kejadian tercatat (mis. SINI 29 Jun 2026: 9.375 ke 6.234; COCO 30 Sep 2025: 500 ke 158,69) tetap ditandai "PERLU DICEK". Dua contoh itu sekarang diketahui berasal dari penyesuaian Yahoo yang hanya sebagian (bagian 1).
 - Perbaikan data harus mengalikan faktor ke SEMUA bar sebelum hari ex, atau mengembalikan bar yang sudah disesuaikan ke harga asli. Jangan mengalikan faktor ke bar yang sudah disesuaikan Yahoo, karena jadi dua kali.

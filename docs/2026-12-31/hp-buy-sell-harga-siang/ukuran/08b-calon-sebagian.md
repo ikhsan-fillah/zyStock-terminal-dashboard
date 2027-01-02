@@ -1,0 +1,259 @@
+# Ukuran 08b-calon-sebagian (artboard BuySellHp, 390×3378)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×3405 · latar dasar
+  - x0 y0 390×3405 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y51.2 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y64.2 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y44 193.3×24.6 "BUY SELL" · isi 17/800 teks
+    - x72 y69.6 157×34.8 "Harga 13.38 WIB, telat 12 menit" · isi 13/600 teks3
+    - x273.3 y61.2 100.7×28 · latar kunyit@0.16 · sudut 999px · dalam 0px 11px
+      - GAMBAR x284.3 y68.2 14×14: 1× path isi=- garis=kunyit 1.8px; 1× path isi=kunyit garis=-
+      - x303.3 y68.7 59.7×13 "Sebagian" · isi 13/700 kunyit
+    - x16 y134.3 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y139.3 172×48 "Calon hari ini" · isi 15/700 dasar · latar teks · sudut 999px
+      - TOMBOL x197 y139.3 172×48 "Catatan maju" · isi 15/700 teks2 · sudut 999px
+    - TOMBOL x16 y220.3 128.9×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x30 y232.2 100.9×20.3 "★ Watchlist 39" · isi 14/700 dasar
+    - TOMBOL x150.9 y220.3 122.2×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x164.9 y232.2 94.2×20.3 "Semua saham" · isi 14/700 teks2
+    - TOMBOL x279 y220.3 73.8×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x293 y232.2 45.8×20.3 "Broker" · isi 14/700 teks2
+    - TOMBOL x16 y292.3 229.1×152 · latar naik · garis 2 naik · sudut 24px · dalam 16px
+      - x34 y311.3 48.8×19 "▲ BUY" · isi 15/800 dasar
+      - x34 y325.8 63.2×67 "20" · judul 56/800 dasar spasi -2.24px
+      - x34 y391.2 73.5×16 "8 masih ada" · isi 13/700 dasar
+      - x34 y408.8 55.2×16 "12 gugur" · isi 13/700 dasar
+    - TOMBOL x251.1 y292.3 122.9×152 · latar turun · garis 2 turun · sudut 24px · dalam 16px
+      - x269.1 y311.3 52.5×19 "▼ SELL" · isi 15/800 dasar
+      - x269.1 y325.8 31.6×67 "9" · judul 56/800 dasar spasi -2.24px
+      - x269.1 y391.2 73.5×16 "9 masih ada" · isi 13/700 dasar
+      - x269.1 y408.8 47.4×16 "0 gugur" · isi 13/700 dasar
+    - x16 y472.3 358×61.7 · latar permukaan2 · sudut 16px · dalam 12px 14px
+      - x30 y485.3 295×34.8 "Harga 19 saham belum terambil pada putaran terakhir. Tandanya memakai harga sebelumnya." · isi 13/600 kunyit
+    - x16 y562 203.3×26.4 "Sementara hari ini" · judul 24/700 teks spasi -0.48px
+    - x247.4 y570 126.6×16 "3 masih ada, 3 gugur" · isi 13/600 teks3
+    - x16 y600.4 358×573.7 · latar permukaan · sudut 24px
+      - x34 y616.4 58.5×26 "OASA" · judul 22/800 teks spasi -0.44px
+      - x102.5 y617.3 65.5×26 · garis 1 turun · sudut 8px · dalam 0px 9px
+        - x112.5 y623.8 45.5×13 "▼ SELL" · isi 13/800 turun
+      - x316.5 y616.4 39.5×26 "153" · judul 22/700 teks spasi -0.44px
+      - x34 y652.3 132×16 "Titik 175, harga 13.36" · isi 13/600 teks3
+      - x291.5 y652.3 64.5×16 "▼ −12,6%" · isi 13/600 turun
+      - x34 y680.1 322×8 · latar permukaan3 · sudut 4px
+        - x34 y680.1 307.5×8 · latar turun · sudut 4px
+        - x114.5 y677.1 2×14 · latar teks
+      - x34 y694.1 322×18.8 "Jarak … gerak wajar sehari" · isi 13/600 teks2
+        - x68.5 y695.1 51.2×16 "1,91 kali" · isi 13/600 teks2
+      - TOMBOL x16 y727 358×127.6 · garis atas 1 garis · dalam 14px 18px
+        - x34 y744 50.3×26 "BAIK" · judul 22/800 teks spasi -0.44px
+        - x94.3 y744.9 62.3×26 · garis 1 naik · sudut 8px · dalam 0px 9px
+          - x104.3 y751.4 42.3×13 "▲ BUY" · isi 13/800 naik
+        - x316.5 y744 39.5×26 "170" · judul 22/700 teks spasi -0.44px
+        - x34 y779.9 132×16 "Titik 170, harga 13.38" · isi 13/600 teks3
+        - x334.9 y779.9 21.1×16 "0%" · isi 13/600 teks2
+        - x34 y807.7 322×8 · latar permukaan3 · sudut 4px
+          - x34 y807.7 4.8×8 · latar naik · sudut 4px
+          - x114.5 y804.7 2×14 · latar teks
+        - x34 y821.7 322×18.8 "Jarak … gerak wajar sehari" · isi 13/600 teks2
+          - x68.5 y822.7 51.2×16 "0,00 kali" · isi 13/600 teks2
+      - TOMBOL x16 y854.6 358×127.6 · garis atas 1 garis · dalam 14px 18px
+        - x34 y871.6 57.1×26 "NETV" · judul 22/800 teks spasi -0.44px
+        - x101.1 y872.5 62.3×26 · garis 1 naik · sudut 8px · dalam 0px 9px
+          - x111.1 y879 42.3×13 "▲ BUY" · isi 13/800 naik
+        - x329.7 y871.6 26.3×26 "24" · judul 22/700 teks spasi -0.44px
+        - x34 y907.5 124.2×16 "Titik 24, harga 13.30" · isi 13/600 teks3
+        - x334.9 y907.5 21.1×16 "0%" · isi 13/600 teks2
+        - x34 y935.3 322×8 · latar permukaan3 · sudut 4px
+          - x34 y935.3 4.8×8 · latar naik · sudut 4px
+          - x114.5 y932.3 2×14 · latar teks
+        - x34 y949.3 322×18.8 "Jarak … gerak wajar sehari" · isi 13/600 teks2
+          - x68.5 y950.3 51.2×16 "0,00 kali" · isi 13/600 teks2
+      - TOMBOL x16 y982.1 358×64 · garis atas 1 garis · dalam 14px 18px
+        - x34 y999.1 56.5×26 "PACK" · judul 22/800 teks2 spasi -0.44px
+        - x100.5 y1000.1 60.4×26 · latar permukaan3 · garis 1 tembus · sudut 8px · dalam 0px 9px
+          - x110.5 y1006.6 40.4×13 "✕ BUY" · isi 13/800 batal
+        - x231.6 y1004.7 75×16 "gugur 11.50" · isi 13/600 teks3
+        - x316.5 y999.1 39.5×26 "218" · judul 22/700 teks2 spasi -0.44px
+      - TOMBOL x16 y1046.1 358×64 · garis atas 1 garis · dalam 14px 18px
+        - x34 y1063.1 52.7×26 "COIN" · judul 22/800 teks2 spasi -0.44px
+        - x96.7 y1064.1 60.4×26 · latar permukaan3 · garis 1 tembus · sudut 8px · dalam 0px 9px
+          - x106.7 y1070.6 40.4×13 "✕ BUY" · isi 13/800 batal
+        - x231.6 y1068.7 75×16 "gugur 09.10" · isi 13/600 teks3
+        - x316.5 y1063.1 39.5×26 "260" · judul 22/700 teks2 spasi -0.44px
+      - TOMBOL x16 y1110.1 358×64 · garis atas 1 garis · dalam 14px 18px
+        - x34 y1127.1 61.1×26 "DOOH" · judul 22/800 teks2 spasi -0.44px
+        - x105.1 y1128.1 60.4×26 · latar permukaan3 · garis 1 tembus · sudut 8px · dalam 0px 9px
+          - x115.1 y1134.6 40.4×13 "✕ BUY" · isi 13/800 batal
+        - x231.6 y1132.7 75×16 "gugur 09.10" · isi 13/600 teks3
+        - x316.5 y1127.1 39.5×26 "138" · judul 22/700 teks2 spasi -0.44px
+    - x16 y1186.1 358×56.5 "Belum punya persen dan bisa gugur sebelum bursa tutup. Garis putih menandai setengah gerak wajar. Lewat dari itu, tanda jarang gugur." · isi 13/400 teks3
+    - x16 y1269.7 193.2×28 "Calon tadi malam" · judul 24/700 teks spasi -0.48px
+    - x293.2 y1278.7 80.8×16 "17 masih ada" · isi 13/600 teks3
+    - x16 y1309.1 358×37.7 "Potensi adalah peluang titik ini tetap menjadi dasar atau puncak, bukan peluang untung." · isi 13/400 teks2
+    - TOMBOL x16 y1358.8 358×52 "Cara membaca dan hasil uji" · isi 15/800 teks · latar permukaan2 · sudut 999px
+    - x16 y1422.8 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y1427.8 113.3×48 · latar teks · sudut 999px
+        - x52.1 y1441.6 51.1×20.3 "Potensi" · isi 14/700 dasar
+      - TOMBOL x138.3 y1427.8 113.3×48 · sudut 999px
+        - x157.6 y1441.6 74.8×20.3 "Paling baru" · isi 14/700 teks2
+      - TOMBOL x255.7 y1427.8 113.3×48 · sudut 999px
+        - x294.2 y1441.6 36.3×20.3 "Kode" · isi 14/700 teks2
+    - x20 y1492.8 97×18.8 "potensi awal" · isi 13/600 teks2
+      - x20 y1496.2 12×12 · garis 2 teks · sudut 50%
+    - x133 y1495.2 14×14 · latar teks2 · sudut 50%
+    - x153 y1492.8 118.9×18.8 "potensi tadi malam" · isi 13/600 teks2
+    - x16 y1523.6 358×1053.1 · latar permukaan · sudut 24px
+      - x34 y1538.6 60×28 "BRPT" · judul 24/800 teks spasi -0.48px
+      - x102 y1543.6 15.5×18 "★" · isi 14/800 kunyit spasi 0.84px
+      - x34 y1573 162.5×16 "Titik 575, 14 Des, hari ke-8" · isi 13/600 teks2
+      - x291.2 y1536.6 64.8×36 "96%" · judul 30/800 naik spasi -0.6px
+      - x293.7 y1576.6 62.3×26 · latar #173A38! · garis 1 naik · sudut 8px · dalam 0px 9px
+        - x303.7 y1583.1 42.3×13 "▲ BUY" · isi 13/800 naik
+      - x34 y1621.6 322×2 · latar permukaan3
+      - x323.8 y1617.6 32.2×10 · latar naik · sudut 5px
+      - x172.5 y1621.6 170.7×2 · latar naik
+      - x166.5 y1616.6 12×12 · latar permukaan · garis 2 teks · sudut 50%
+      - x336.1 y1615.6 14×14 · latar naik · sudut 50%
+      - x34 y1639.6 193×16 "Awal 43%, rentang 90%–100%" · isi 13/600 teks2
+      - x265.9 y1639.6 90.1×16 "645 ▲ +12,2%" · isi 13/600 naik
+      - x34 y1664.4 51.3×16 "✓ Stoch" · isi 13/600 teks
+      - x97.3 y1664.4 58.8×16 "✓ Candle" · isi 13/600 teks
+      - x168.1 y1664.4 52.9×16 "✕ MACD" · isi 13/600 teks3
+      - x260.4 y1664.4 95.6×16 "Rp340,2 M/hari" · isi 13/600 teks3
+      - TOMBOL x16 y1698.3 358×175.7 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1714.3 53.6×28 "IRSX" · judul 24/800 teks spasi -0.48px
+        - x95.6 y1719.3 15.5×18 "★" · isi 14/800 kunyit spasi 0.84px
+        - x34 y1748.7 162.5×16 "Titik 278, 16 Des, hari ke-6" · isi 13/600 teks2
+        - x291.2 y1712.3 64.8×36 "92%" · judul 30/800 turun spasi -0.6px
+        - x290.5 y1752.3 65.5×26 · latar #40263A! · garis 1 turun · sudut 8px · dalam 0px 9px
+          - x300.5 y1758.8 45.5×13 "▼ SELL" · isi 13/800 turun
+        - x34 y1797.3 322×2 · latar permukaan3
+        - x307.7 y1793.3 48.3×10 · latar turun · sudut 5px
+        - x146.7 y1797.3 183.5×2 · latar turun
+        - x140.7 y1792.3 12×12 · latar permukaan · garis 2 teks · sudut 50%
+        - x323.2 y1791.3 14×14 · latar turun · sudut 50%
+        - x34 y1815.3 193×16 "Awal 35%, rentang 85%–100%" · isi 13/600 teks2
+        - x265.9 y1815.3 90.1×16 "220 ▼ −20,9%" · isi 13/600 turun
+        - x34 y1840.1 51.3×16 "✓ Stoch" · isi 13/600 teks
+        - x97.3 y1840.1 52.9×16 "✕ MACD" · isi 13/600 teks3
+        - x268.2 y1840.1 87.8×16 "Rp13,2 M/hari" · isi 13/600 teks3
+      - TOMBOL x16 y1874 358×175.7 · garis atas 1 garis · dalam 16px 18px
+        - x34 y1890 63.3×28 "MINA" · judul 24/800 teks spasi -0.48px
+        - x105.3 y1895 15.5×18 "★" · isi 14/800 kunyit spasi 0.84px
+        - x34 y1924.4 162.5×16 "Titik 172, 18 Des, hari ke-4" · isi 13/600 teks2
+        - x291.2 y1888 64.8×36 "90%" · judul 30/800 turun spasi -0.6px
+        - x290.5 y1928 65.5×26 · latar #40263A! · garis 1 turun · sudut 8px · dalam 0px 9px
+          - x300.5 y1934.5 45.5×13 "▼ SELL" · isi 13/800 turun
+        - x34 y1973 322×2 · latar permukaan3
+        - x291.6 y1969 48.3×10 · latar turun · sudut 5px
+        - x220.8 y1973 103×2 · latar turun
+        - x214.8 y1968 12×12 · latar permukaan · garis 2 teks · sudut 50%
+        - x316.8 y1967 14×14 · latar turun · sudut 50%
+        - x34 y1991 185.2×16 "Awal 58%, rentang 80%–95%" · isi 13/600 teks2
+        - x265.9 y1991 90.1×16 "146 ▼ −15,1%" · isi 13/600 turun
+        - x34 y2015.8 51.3×16 "✓ Stoch" · isi 13/600 teks
+        - x97.3 y2015.8 53.5×16 "✓ MACD" · isi 13/600 teks
+        - x276 y2015.8 80×16 "Rp7,3 M/hari" · isi 13/600 teks3
+      - TOMBOL x16 y2049.7 358×175.7 · garis atas 1 garis · dalam 16px 18px
+        - x34 y2065.7 63.3×28 "MINA" · judul 24/800 teks spasi -0.48px
+        - x105.3 y2070.7 15.5×18 "★" · isi 14/800 kunyit spasi 0.84px
+        - x34 y2100 162.5×16 "Titik 136, 11 Des, hari ke-9" · isi 13/600 teks2
+        - x291.2 y2063.7 64.8×36 "89%" · judul 30/800 naik spasi -0.6px
+        - x293.7 y2103.7 62.3×26 · latar #173A38! · garis 1 naik · sudut 8px · dalam 0px 9px
+          - x303.7 y2110.2 42.3×13 "▲ BUY" · isi 13/800 naik
+        - x34 y2148.7 322×2 · latar permukaan3
+        - x291.6 y2144.7 64.4×10 · latar naik · sudut 5px
+        - x294.8 y2148.7 25.8×2 · latar naik
+        - x288.8 y2143.7 12×12 · latar permukaan · garis 2 teks · sudut 50%
+        - x313.6 y2142.7 14×14 · latar naik · sudut 50%
+        - x34 y2166.7 193×16 "Awal 81%, rentang 80%–100%" · isi 13/600 teks2
+        - x273.7 y2166.7 82.3×16 "146 ▲ +7,4%" · isi 13/600 naik
+        - x34 y2191.5 51.3×16 "✓ Stoch" · isi 13/600 teks
+        - x97.3 y2191.5 58.8×16 "✓ Candle" · isi 13/600 teks
+        - x168.1 y2191.5 52.9×16 "✕ MACD" · isi 13/600 teks3
+        - x276 y2191.5 80×16 "Rp7,3 M/hari" · isi 13/600 teks3
+      - TOMBOL x16 y2225.3 358×175.7 · garis atas 1 garis · dalam 16px 18px
+        - x34 y2241.3 62.9×28 "BUVA" · judul 24/800 teks spasi -0.48px
+        - x104.9 y2246.4 15.5×18 "★" · isi 14/800 kunyit spasi 0.84px
+        - x34 y2275.7 162.5×16 "Titik 266, 16 Des, hari ke-6" · isi 13/600 teks2
+        - x291.2 y2239.3 64.8×36 "87%" · judul 30/800 naik spasi -0.6px
+        - x293.7 y2279.3 62.3×26 · latar #173A38! · garis 1 naik · sudut 8px · dalam 0px 9px
+          - x303.7 y2285.8 42.3×13 "▲ BUY" · isi 13/800 naik
+        - x34 y2324.3 322×2 · latar permukaan3
+        - x275.5 y2320.3 80.5×10 · latar naik · sudut 5px
+        - x169.2 y2324.3 144.9×2 · latar naik
+        - x163.2 y2319.3 12×12 · latar permukaan · garis 2 teks · sudut 50%
+        - x307.1 y2318.3 14×14 · latar naik · sudut 50%
+        - x34 y2342.3 193×16 "Awal 42%, rentang 75%–100%" · isi 13/600 teks2
+        - x265.9 y2342.3 90.1×16 "298 ▲ +12,0%" · isi 13/600 naik
+        - x34 y2367.2 50.7×16 "✕ Stoch" · isi 13/600 teks3
+        - x96.7 y2367.2 58.8×16 "✓ Candle" · isi 13/600 teks
+        - x167.5 y2367.2 52.9×16 "✕ MACD" · isi 13/600 teks3
+        - x268.2 y2367.2 87.8×16 "Rp46,7 M/hari" · isi 13/600 teks3
+      - TOMBOL x16 y2401 358×175.7 · garis atas 1 garis · dalam 16px 18px
+        - x34 y2417 66.5×28 "CUAN" · judul 24/800 teks spasi -0.48px
+        - x108.5 y2422.1 29.3×18 "★ B" · isi 14/800 kunyit spasi 0.84px
+        - x34 y2451.4 162.5×16 "Titik 302, 15 Des, hari ke-7" · isi 13/600 teks2
+        - x291.2 y2415 64.8×36 "84%" · judul 30/800 naik spasi -0.6px
+        - x293.7 y2455 62.3×26 · latar #173A38! · garis 1 naik · sudut 8px · dalam 0px 9px
+          - x303.7 y2461.5 42.3×13 "▲ BUY" · isi 13/800 naik
+        - x34 y2500 322×2 · latar permukaan3
+        - x243.3 y2496 96.6×10 · latar naik · sudut 5px
+        - x124.2 y2500 180.3×2 · latar naik
+        - x118.2 y2495 12×12 · latar permukaan · garis 2 teks · sudut 50%
+        - x297.5 y2494 14×14 · latar naik · sudut 50%
+        - x34 y2518 185.2×16 "Awal 28%, rentang 65%–95%" · isi 13/600 teks2
+        - x273.7 y2518 82.3×16 "326 ▲ +7,9%" · isi 13/600 naik
+        - x34 y2542.9 51.3×16 "✓ Stoch" · isi 13/600 teks
+        - x97.3 y2542.9 58.8×16 "✓ Candle" · isi 13/600 teks
+        - x168.1 y2542.9 52.9×16 "✕ MACD" · isi 13/600 teks3
+        - x268.2 y2542.9 87.8×16 "Rp61,0 M/hari" · isi 13/600 teks3
+    - TOMBOL x16 y2588.7 358×52 · latar permukaan2 · sudut 999px
+      - x120.5 y2603.8 148.9×21.8 "Lihat 11 calon lainnya" · isi 15/800 teks
+    - x16 y2668.7 358×92.3 · latar permukaan · sudut 24px
+      - x34 y2680.7 251×24.6 "Gugur sementara" · isi 17/800 teks
+      - x34 y2709.4 225.8×37.8 "Titiknya ditembus hari ini, menunggu penutupan" · isi 13/600 teks3
+      - x297 y2700.5 29×28 "12" · judul 24/800 teks spasi -0.48px
+      - GAMBAR x338 y2705.9 18×18: 1× path isi=- garis=teks2 2.4px
+    - x16 y2789 165.2×26.4 "Saham terkuat" · judul 24/700 teks spasi -0.48px
+    - x255.3 y2796 118.7×18.8 "tidak punya persen" · isi 13/600 teks3
+    - x16 y2828.4 330.6×53.7 "Siang hari hanya SELL yang bisa muncul sebagai sementara, di chart Detail. BUY menunggu penutupan. Tanda terakhir dari penutupan:" · isi 13/400 teks2
+    - x16 y2896 358×224 · latar permukaan · sudut 24px
+      - x34 y2911.5 66×24 "AMMN" · judul 20/800 teks spasi -0.4px
+      - x118 y2911 65.5×26 "▼ SELL" · isi 13/800 dasar · latar turun · garis 1 tembus · sudut 8px · dalam 0px 9px
+      - x195.5 y2915.5 34.3×16 "8 Des" · isi 13/600 teks3
+      - x314.3 y2914.1 41.7×19 "3.690" · isi 15/700 teks
+      - x16 y2952 358×56 · garis atas 1 garis · dalam 12px 18px
+        - x34 y2968 42.1×24 "WIFI" · judul 20/800 teks spasi -0.4px
+        - x118 y2967.5 65.5×26 "▼ SELL" · isi 13/800 dasar · latar turun · garis 1 tembus · sudut 8px · dalam 0px 9px
+        - x195.5 y2972 34.3×16 "4 Des" · isi 13/600 teks3
+        - x329 y2970.6 27×19 "885" · isi 15/700 teks
+      - x16 y3008 358×56 · garis atas 1 garis · dalam 12px 18px
+        - x34 y3024 43×24 "TPIA" · judul 20/800 teks spasi -0.4px
+        - x118 y3023.5 65.5×26 "▼ SELL" · isi 13/800 dasar · latar turun · garis 1 tembus · sudut 8px · dalam 0px 9px
+        - x195.5 y3028 34.3×16 "4 Des" · isi 13/600 teks3
+        - x314.3 y3026.6 41.7×19 "1.400" · isi 15/700 teks
+      - x16 y3064 358×56 · garis atas 1 garis · dalam 12px 18px
+        - x34 y3080 47.8×24 "RAJA" · judul 20/800 teks spasi -0.4px
+        - x118 y3079.5 65.5×26 "▼ SELL" · isi 13/800 dasar · latar turun · garis 1 tembus · sudut 8px · dalam 0px 9px
+        - x195.5 y3084 34.3×16 "4 Des" · isi 13/600 teks3
+        - x329 y3082.6 27×19 "488" · isi 15/700 teks
+    - x16 y3132 358×18.8 "Keuntungannya belum terbukti." · isi 13/400 teks3
+    - x16 y3178.8 358×83.4 "Tanda di tiap baris: StochRSI berbalik, candle penuh (hanya BUY), MACD memudar. Angka Rp miliar kuning berarti di bawah Rp5 miliar per hari, tidak ikut Catatan maju." · isi 13/400 teks3
+    - x0 y3275 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y3315 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y3323 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y3331.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y3323 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y3331.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y3323 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y3331.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y3315 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y3330.3 24×24: 1× path isi=- garis=dasar 2.4px

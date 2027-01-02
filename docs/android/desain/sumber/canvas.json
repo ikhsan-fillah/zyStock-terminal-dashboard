@@ -1,0 +1,216 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Analisa.dc.html": {
+      "h": 1431,
+      "title": "4 · Tab Analisa, segmen Analisa",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "BeritaSaham.dc.html": {
+      "h": 1799,
+      "title": "19 · Berita per saham",
+      "w": 390,
+      "x": 2820,
+      "y": 9861
+    },
+    "Cari.dc.html": {
+      "h": 844,
+      "title": "7 · Lembar cari saham",
+      "w": 390,
+      "x": 940,
+      "y": 4992
+    },
+    "Chart.dc.html": {
+      "h": 390,
+      "title": "8 · Chart layar penuh (landscape)",
+      "w": 844,
+      "x": 1410,
+      "y": 4992
+    },
+    "Detail.dc.html": {
+      "h": 4532,
+      "title": "3 · Tab Detail saham",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Izin.dc.html": {
+      "h": 1387,
+      "title": "15 · Izin notifikasi pertama kali",
+      "w": 390,
+      "x": 940,
+      "y": 9861
+    },
+    "Jurnal.dc.html": {
+      "h": 2165,
+      "title": "5 · Tab Analisa, segmen Jurnal",
+      "w": 390,
+      "x": 0,
+      "y": 4992
+    },
+    "Kategori.dc.html": {
+      "h": 1344,
+      "title": "18 · Saring saham, lengkap",
+      "w": 390,
+      "x": 2350,
+      "y": 9861
+    },
+    "Login.dc.html": {
+      "h": 975,
+      "title": "1 · Masuk",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Logo.dc.html": {
+      "h": 1692,
+      "title": "12 · Logo app (K13)",
+      "w": 390,
+      "x": 1410,
+      "y": 7667
+    },
+    "Main.dc.html": {
+      "h": 3149,
+      "title": "2 · Tab IHSG",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Notifikasi.dc.html": {
+      "h": 900,
+      "title": "14 · Notifikasi di laci Android",
+      "w": 390,
+      "x": 470,
+      "y": 9861
+    },
+    "Offline.dc.html": {
+      "h": 1435,
+      "title": "11 · Keadaan offline dan data basi",
+      "w": 390,
+      "x": 940,
+      "y": 7667
+    },
+    "Pengaturan.dc.html": {
+      "h": 1734,
+      "title": "10 · Pengaturan",
+      "w": 390,
+      "x": 470,
+      "y": 7667
+    },
+    "Pertama.dc.html": {
+      "h": 1438,
+      "title": "16 · Keadaan pertama kali",
+      "w": 390,
+      "x": 1410,
+      "y": 9861
+    },
+    "PilihBroker.dc.html": {
+      "h": 844,
+      "title": "20 · Lembar tambah broker flow",
+      "w": 390,
+      "x": 3290,
+      "y": 9861
+    },
+    "PilihSektor.dc.html": {
+      "h": 844,
+      "title": "21 · Lembar pilih sektor",
+      "w": 390,
+      "x": 3760,
+      "y": 9861
+    },
+    "Rincian.dc.html": {
+      "h": 2215,
+      "title": "6 · Rincian analisa saham",
+      "w": 390,
+      "x": 470,
+      "y": 4992
+    },
+    "Ringkasan.dc.html": {
+      "h": 1586,
+      "title": "9 · Ringkasan malam",
+      "w": 390,
+      "x": 0,
+      "y": 7667
+    },
+    "TeknikalSaham.dc.html": {
+      "h": 4500,
+      "title": "13 · Detail, tab Teknikal saham",
+      "w": 390,
+      "x": 0,
+      "y": 9861
+    },
+    "Teks200.dc.html": {
+      "h": 1196,
+      "title": "17 · Teks sistem 200%",
+      "w": 390,
+      "x": 1880,
+      "y": 9861
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-06T10:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "baris1": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Masuk dan tiga tab",
+      "x": 0,
+      "y": -260
+    },
+    "baris2": {
+      "kind": "title1",
+      "maxW": 2254,
+      "text": "Analisa lanjutan, cari saham, dan chart layar penuh",
+      "x": 0,
+      "y": 3575
+    },
+    "baris3": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Ringkasan malam, pengaturan, keadaan data, dan logo",
+      "x": 0,
+      "y": 6250
+    },
+    "baris4": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Teknikal saham, notifikasi, izin, keadaan awal, dan teks besar",
+      "x": 0,
+      "y": 8444
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Kategori.dc.html",
+    "Login.dc.html",
+    "Detail.dc.html",
+    "Analisa.dc.html",
+    "Jurnal.dc.html",
+    "Rincian.dc.html",
+    "Cari.dc.html",
+    "Chart.dc.html",
+    "Ringkasan.dc.html",
+    "Pengaturan.dc.html",
+    "Offline.dc.html",
+    "Logo.dc.html",
+    "TeknikalSaham.dc.html",
+    "Notifikasi.dc.html",
+    "Izin.dc.html",
+    "Pertama.dc.html",
+    "Teks200.dc.html",
+    "BeritaSaham.dc.html",
+    "PilihBroker.dc.html",
+    "PilihSektor.dc.html"
+  ],
+  "pages": [],
+  "title": "Desain kanvas mobile Android zyStock"
+}

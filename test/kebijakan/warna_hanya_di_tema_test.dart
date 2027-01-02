@@ -2,9 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Kebijakan P2: tidak ada warna hex di luar lib/ui/tema/zy_colors.dart.
+/// Kebijakan P2: tidak ada warna hex di luar berkas token warna:
+/// lib/ui/tema/zy_colors.dart (desktop) dan, sejak A1,
+/// lib/ui/tema_seluler/warna_seluler.dart (app HP, tema terpisah).
+const List<String> _berkasToken = [
+  'lib/ui/tema/zy_colors.dart',
+  'lib/ui/tema_seluler/warna_seluler.dart',
+];
+
 void main() {
-  test('tidak ada literal warna di luar zy_colors.dart', () {
+  test('tidak ada literal warna di luar berkas token warna', () {
     final pola = <String, RegExp>{
       'Color(0x...)': RegExp(r'Color\(\s*0x', caseSensitive: false),
       'Color.fromARGB/RGBO': RegExp(r'Color\.from(ARGB|RGBO)'),
@@ -22,7 +29,7 @@ void main() {
         .where((f) => f.path.endsWith('.dart'));
     for (final berkas in berkasDart) {
       final jalur = berkas.path.replaceAll('\\', '/');
-      if (jalur.endsWith('lib/ui/tema/zy_colors.dart')) continue;
+      if (_berkasToken.any(jalur.endsWith)) continue;
       final baris = berkas.readAsLinesSync();
       final dalamCore = jalur.startsWith('lib/core/');
       for (var i = 0; i < baris.length; i++) {

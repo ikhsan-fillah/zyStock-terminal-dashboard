@@ -19,6 +19,10 @@ class ZyTextField extends StatefulWidget {
     this.textInputAction,
     this.onSubmitted,
     this.onChanged,
+    this.warnaTeks,
+    this.labelTampak = true,
+    this.hint,
+    this.tinggi = 30,
     super.key,
   });
 
@@ -48,6 +52,19 @@ class ZyTextField extends StatefulWidget {
 
   /// Dipanggil saat teks berubah.
   final ValueChanged<String>? onChanged;
+
+  /// Warna isian; null memakai warna angka bawaan.
+  final Color? warnaTeks;
+
+  /// Apakah [label] digambar di atas kolom. Bila false, label tetap dipakai
+  /// Semantics (untuk dua kolom yang berbagi satu judul).
+  final bool labelTampak;
+
+  /// Teks petunjuk di dalam kolom saat kosong; null = tanpa petunjuk.
+  final String? hint;
+
+  /// Tinggi kolom (bawaan 30).
+  final double tinggi;
 
   @override
   State<ZyTextField> createState() => _ZyTextFieldState();
@@ -91,10 +108,12 @@ class _ZyTextFieldState extends State<ZyTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(widget.label, style: ZyText.catatan),
-        const SizedBox(height: 4),
+        if (widget.labelTampak) ...[
+          Text(widget.label, style: ZyText.catatan),
+          const SizedBox(height: 4),
+        ],
         Container(
-          height: 30,
+          height: widget.tinggi,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: ZyColors.bg0,
@@ -119,13 +138,17 @@ class _ZyTextFieldState extends State<ZyTextField> {
               onChanged: widget.onChanged,
               enableSuggestions: false,
               autocorrect: false,
-              style: ZyText.isiTabelAngka,
+              style: widget.warnaTeks == null
+                  ? ZyText.isiTabelAngka
+                  : ZyText.isiTabelAngka.copyWith(color: widget.warnaTeks),
               cursorColor: ZyColors.accent,
               cursorWidth: 1.5,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
+                hintText: widget.hint,
+                hintStyle: ZyText.isiTabel.copyWith(color: ZyColors.mute),
               ),
             ),
           ),

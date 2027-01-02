@@ -7,47 +7,47 @@ import '../../core/idx/kode_saham.dart';
 import '../../core/status/freshness_status.dart';
 import '../../data/repositories/providers.dart';
 import '../../ui/komponen/zy_empty_state.dart';
-import '../shell/saham_terpilih.dart';
-import '../berita/panel_berita.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/panel_chart.dart';
-import 'bar_cari_kode.dart';
-import 'broker/panel_broker_net10.dart';
-import 'broker/panel_broker_summary.dart';
-import 'panel_ml_riwayat.dart';
-import 'panel_teknikal_detail.dart';
+import '../watchlist/data_universe.dart';
+import 'buy_sell/baris_tanda.dart';
+import 'buy_sell/data_buy_sell.dart';
+import 'buy_sell/lapisan_tanda.dart';
+import 'panel_watchlist_detail.dart';
+import 'jenuh_bawah/tag_jenuh_harga.dart';
+import 'panel_kanan_detail.dart';
 import 'pemilih_keadaan_broker.dart';
+import 'tab_detail.dart';
+import 'tombol_chart.dart';
 
-/// Ukuran tata letak Detail (kanvas), dalam piksel logis.
+/// Ukuran tata letak Detail (kanvas 06), dalam piksel logis.
 abstract final class UkuranDetail {
-  /// Tinggi baris 1 (chart | teknikal + broker summary).
-  static const double tinggiBaris1 = 860;
+  /// DD60, DD61. Tinggi baris 1: panel saham | chart | panel kanan.
+  static const double tinggiBaris1 = 592;
 
-  /// Tinggi baris 2 (berita | ML riwayat | broker net 10 hari).
-  static const double tinggiBaris2 = 330;
+  /// DD61. Tambahan tinggi baris 1 saat chart diperbesar.
+  static const double tambahPerbesar = 190;
 
   /// Lebar kolom kanan baris 1.
-  static const double lebarKolomKanan = 396;
-
-  /// Lebar panel ML riwayat dan Broker net 10 hari.
-  static const double lebarPanelBawah = 420;
+  static const double lebarKolomKanan = 370;
 
   /// Jarak antarpanel.
-  static const double jarak = 6;
-
-  /// Tinggi area gambar chart besar (baris 1 dikurangi header panel, judul
-  /// harga, toolbar, dan legenda).
-  static const double tinggiChart = 700;
+  static const double jarak = UkuranTabDetail.jarak;
 }
 
 /// Halaman Detail saham untuk saham terpilih (bukan IHSG: indeks hanya dilihat
-/// di Utama, dan bila IHSG terpilih halaman ini menampilkan penjelasan): kolom "Cari kode"
-/// dan tab cepat, chart besar dengan Bollinger, panel Teknikal (10 baris),
-/// Broker summary (Semua/Asing), lalu baris kedua: Berita, ML riwayat
-/// prediksi, dan Broker net 10 hari.
+/// di tab IHSG): chart dengan Bollinger, panel kanan bertab Teknikal dan
+/// Broker summary, lalu bilah tab Broker, Analisa, dan
+/// Fundamental ([BilahTabDetail], [AreaTabDetail]). Kode dan pemilih saham ada
+/// di bar saham di atasnya (DD30).
 ///
 /// Rute `/detail` memakai saham terpilih (global, sama dengan Utama dan bar
 /// perintah), bukan `/detail/:kode`, supaya semua halaman tetap mengikuti satu
 /// saham terpilih (PUTUSAN P6).
+///
+/// DD41. Bar saham mengganti IHSG dengan saham terakhir atau pertama saat
+/// halaman saham dibuka; penjelasan di bawah hanya tampil selama daftar saham
+/// belum terbaca.
 class LayarDetail extends ConsumerWidget {
   /// Membuat layar Detail.
   const LayarDetail({super.key});
@@ -56,6 +56,7 @@ class LayarDetail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final kode = ref.watch(sahamTerpilihProvider);
     final sample = ref.watch(appConfigProvider).mode == ModeData.sample;
+    final terbuka = ref.watch(watchlistTerbukaProvider);
     const j = UkuranDetail.jarak;
     if (isIndeks(kode)) {
       return const Padding(
@@ -63,8 +64,6 @@ class LayarDetail extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BarCariKode(),
-            SizedBox(height: 8),
             ZyEmptyState(
               judul: 'Detail hanya untuk saham',
               penjelasan: pesanDetailHanyaSaham,
@@ -74,73 +73,103 @@ class LayarDetail extends ConsumerWidget {
         ),
       );
     }
+    // DD61. Perbesar menambah tinggi, bukan lebar.
+    final tambah = ref.watch(chartBesarProvider)
+        ? UkuranDetail.tambahPerbesar
+        : 0.0;
+    final tanda = ref.watch(pilihanTandaProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(j),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(child: BarCariKode()),
-              if (kDebugMode && sample) ...[
-                const SizedBox(width: 12),
-                const PemilihKeadaanBroker(),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          const SizedBox(
-            height: UkuranDetail.tinggiBaris1,
-            child: Row(
+          LayoutBuilder(
+            builder: (context, batas) => SizedBox(
+              // LB3. Baris "Label" menambah tinggi baris 1, bukan mengecilkan
+              // chart.
+              height:
+                  UkuranDetail.tinggiBaris1 +
+                  tambah +
+                  (tanda != PilihanTanda.terkuat
+                      ? 0
+                      : tinggiBarisLabel(
+                          batas.maxWidth -
+                              (terbuka ? lebarWatchlistDetail + j : 0) -
+                              UkuranDetail.lebarKolomKanan -
+                              j,
+                          MediaQuery.textScalerOf(context),
+                        )),
+              child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (terbuka) ...const [
+                  SizedBox(
+                    key: ValueKey('dd-panel-saham'),
+                    width: lebarWatchlistDetail,
+                    child: PanelWatchlistDetail(),
+                  ),
+                  SizedBox(width: j),
+                ],
                 Expanded(
+                  key: const ValueKey('dd-panel-chart'),
                   child: PanelChart(
-                    tinggiChart: UkuranDetail.tinggiChart,
+                    tinggiChart: tinggiChartDetail + tambah,
                     denganBollinger: true,
+                    denganZoom: true,
+                    denganJenuh: true, // JB14
+                    denganSiang: true, // SG10
+                    barisTanda: const BarisTanda(), // LB3
+                    lapisan: (kode, scene) =>
+                        LapisanTanda(kode: kode, scene: scene),
+                    tagHarga: tagJenuhHarga, // JB15
+                    // Panel saham terbuka tidak mengecilkan candle: plot
+                    // menyempit, jadi hari yang terlihat berkurang (4d).
+                    selisihLebarPenuh: terbuka ? lebarWatchlistDetail + j : 0,
+                    tombolAwal: const TombolPanelSaham(),
+                    tombolAkhir: const TombolPerbesar(),
                   ),
                 ),
-                SizedBox(width: j),
-                SizedBox(
+                const SizedBox(width: j),
+                const SizedBox(
+                  key: ValueKey('dd-panel-kanan'),
                   width: UkuranDetail.lebarKolomKanan,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: tinggiPanelTeknikalDetail,
-                        child: PanelTeknikalDetail(),
-                      ),
-                      SizedBox(height: j),
-                      Expanded(child: PanelBrokerSummary()),
-                    ],
-                  ),
+                  child: _KananBisaDiminta(),
                 ),
               ],
+            ),
             ),
           ),
           const SizedBox(height: j),
-          const SizedBox(
-            height: UkuranDetail.tinggiBaris2,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: PanelBerita()),
-                SizedBox(width: j),
-                SizedBox(
-                  width: UkuranDetail.lebarPanelBawah,
-                  child: PanelMlRiwayat(),
-                ),
-                SizedBox(width: j),
-                SizedBox(
-                  width: UkuranDetail.lebarPanelBawah,
-                  child: PanelBrokerNet10(),
-                ),
-              ],
+          const BilahTabDetail(),
+          const SizedBox(height: j),
+          const AreaTabDetail(),
+          if (kDebugMode && sample) ...const [
+            SizedBox(height: 8),
+            // Di kiri: pojok kanan bawah dipakai tombol chat.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PemilihKeadaanBroker(),
             ),
-          ),
+          ],
         ],
       ),
     );
+  }
+}
+
+/// DD35. Panel kanan yang menggulirkan dirinya ke layar saat tab Teknikal
+/// diminta.
+class _KananBisaDiminta extends ConsumerWidget {
+  const _KananBisaDiminta();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(mintaTeknikalProvider, (_, _) {
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
+    return const PanelKananDetail();
   }
 }

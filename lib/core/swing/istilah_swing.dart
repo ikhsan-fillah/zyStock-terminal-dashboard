@@ -55,6 +55,43 @@ enum BiasSwing {
   final String simbol;
 }
 
+/// Arah tren analisa: kolom `arah` di `swing_analisa` (keputusan Ikhsan 3 Des
+/// 2026, menggantikan bias di judul "Keputusan Claude").
+///
+/// `sideways` di sini adalah ARAH TREN. Jangan dicampur dengan
+/// [HasilSwing.sideways], yaitu hasil sebuah analisa yang kedaluwarsa.
+enum ArahSwing {
+  /// Tren naik.
+  naik('UP TREND', '▲'),
+
+  /// Tren menyamping.
+  sideways('SIDEWAYS', '◆'),
+
+  /// Tren turun. Zona entry, SL, dan TP tetap diisi sebagai rencana pantul.
+  turun('DOWN TREND', '▼');
+
+  const ArahSwing(this.label, this.simbol);
+
+  /// Label tag (huruf kapital).
+  final String label;
+
+  /// Simbol bentuk di depan label, supaya warna bukan satu-satunya penanda.
+  final String simbol;
+
+  /// Teks kecil untuk tabel riwayat: "▲ up trend", "◆ sideways",
+  /// "▼ down trend".
+  String get teksKecil => '$simbol ${label.toLowerCase()}';
+
+  /// Membaca teks database (`naik`, `sideways`, `turun`). Null atau teks lain
+  /// menjadi null (tidak ditebak).
+  static ArahSwing? dariTeks(String? teks) => switch (teks?.trim()) {
+    'naik' => ArahSwing.naik,
+    'sideways' => ArahSwing.sideways,
+    'turun' => ArahSwing.turun,
+    _ => null,
+  };
+}
+
 /// Sumber sebuah argumen (tag di "Dasar argumen").
 enum SumberArgumen {
   /// Indikator harga.

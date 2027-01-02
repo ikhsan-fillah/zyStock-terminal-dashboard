@@ -1,0 +1,182 @@
+# Ukuran 01-kepala-lima-status (artboard _Kepala5, 1440×405)
+
+Dibaca otomatis dari kanvas versi 1798532717-c607. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 1440×405 · latar bg0
+  - x0 y0 1440×40 · latar bg1 · dalam 0px 12px
+    - x12 y10.5 78×19 "zyStock" · mono 15/600 accent
+    - x104 y6.5 470×27 · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x115 y12.5 7.2×15 ">" · mono 12/400 accent
+      - ISIAN x130.2 y11.5 418.2×17 "[isian] Kode atau perintah, mis. BBCA atau SWING BBCA" · mono 12/400 text
+      - x556.4 y13 6.6×14 "/" · mono 11/400 dim
+    - x786.1 y7 220.2×26 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x797.1 y11.5 7.9×17 "●" · sans 13/400 up
+      - x810.9 y12.5 31.7×15 "Harga" · sans 12/400 textBright
+      - x848.7 y12.5 64.8×15 "13.38 WIB" · mono 12/400 text
+      - x919.5 y12.5 75.8×15 "telat 12 menit" · sans 12/400 dim
+    - x1020.3 y12.5 114.1×15 "Label dari penutupan" · sans 12/400 dim
+    - x1137.2 y12.5 108×15 "Sen 28 Des 2026" · mono 12/400 text
+    - TOMBOL x1259.2 y8 26×24 "−" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - x1289.2 y13 38×14 "115%" · mono 11/400 textBright
+    - TOMBOL x1331.2 y8 26×24 "+" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - TOMBOL x1371.2 y8 56.8×24 "Keluar" · sans 12/400 textBright · garis 1 lineControl · sudut 3px · dalam 0px 10px
+  - x0 y40 1440×36 · latar bg1 · garis atas 1 rowLine, bawah 1 line
+    - x0 y41 70.8×34 · garis kanan 1 line
+      - x20 y50 29.8×16 "IHSG" · sans 12.5/400 tabPasif
+    - x70.8 y41 91.1×34 · garis kanan 1 line
+      - x88.8 y50 54.1×16 "BUY SELL" · sans 12.5/400 tabPasif
+    - x161.9 y41 465.9×34 · latar panel · garis kanan 1 line
+      - x161.9 y41 92.6×34 "Saham" · sans 11.5/400 dim
+        - x218.4 y50 30×16 "UNVR" · mono 12.5/600 accent
+      - TOMBOL x254.4 y41 104×34 · garis dalam bawah 2 accent · dalam 0px 14px
+        - x268.4 y50 76×16 "Detail saham" · sans 12.5/600 tabAktif
+      - x372.4 y50 76.4×16 "Analisa swing" · sans 12.5/400 tabPasif
+      - x476.9 y50 33.8×16 "Berita" · sans 12.5/400 tabPasif
+      - x538.7 y50 74.1×16 "Fundamental" · sans 12.5/400 tabPasif
+    - x627.8 y41 124.1×34 · garis kanan 1 line
+      - x645.8 y50 87.1×16 "Belajar teknikal" · sans 12.5/400 tabPasif
+    - x751.9 y41 65.2×34 · garis kanan 1 line
+      - x769.9 y50 28.2×16 "Orbit" · sans 12.5/400 tabPasif
+    - TOMBOL x1331.3 y41 96.7×34 "Arti label" · sans 12.5/400 text
+      - GAMBAR x1343.3 y50.5 15×15: 1× circle isi=- garis=accent 1.4px; 1× path isi=- garis=accent 1.4px
+  - x0 y81 1440×40 · latar bg1 · dalam 0px 12px
+    - x12 y91.5 78×19 "zyStock" · mono 15/600 accent
+    - x104 y87.5 470×27 · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x115 y93.5 7.2×15 ">" · mono 12/400 accent
+      - ISIAN x130.2 y92.5 418.2×17 "[isian] Kode atau perintah, mis. BBCA atau SWING BBCA" · mono 12/400 text
+      - x556.4 y94 6.6×14 "/" · mono 11/400 dim
+    - x721.3 y88 285×26 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x732.3 y89.5 10.3×22 "◐" · sans 17/400 warn
+      - x748.6 y93.5 31.7×15 "Harga" · sans 12/400 textBright
+      - x786.3 y93.5 64.8×15 "13.38 WIB" · mono 12/400 text
+      - x857.1 y93.5 138.2×15 "19 saham belum terambil" · sans 12/400 warn
+    - x1020.3 y93.5 114.1×15 "Label dari penutupan" · sans 12/400 dim
+    - x1137.2 y93.5 108×15 "Sen 28 Des 2026" · mono 12/400 text
+    - TOMBOL x1259.2 y89 26×24 "−" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - x1289.2 y94 38×14 "115%" · mono 11/400 textBright
+    - TOMBOL x1331.2 y89 26×24 "+" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - TOMBOL x1371.2 y89 56.8×24 "Keluar" · sans 12/400 textBright · garis 1 lineControl · sudut 3px · dalam 0px 10px
+  - x0 y121 1440×36 · latar bg1 · garis atas 1 rowLine, bawah 1 line
+    - x0 y122 70.8×34 · garis kanan 1 line
+      - x20 y131 29.8×16 "IHSG" · sans 12.5/400 tabPasif
+    - x70.8 y122 91.1×34 · garis kanan 1 line
+      - x88.8 y131 54.1×16 "BUY SELL" · sans 12.5/400 tabPasif
+    - x161.9 y122 465.9×34 · latar panel · garis kanan 1 line
+      - x161.9 y122 92.6×34 "Saham" · sans 11.5/400 dim
+        - x218.4 y131 30×16 "UNVR" · mono 12.5/600 accent
+      - TOMBOL x254.4 y122 104×34 · garis dalam bawah 2 accent · dalam 0px 14px
+        - x268.4 y131 76×16 "Detail saham" · sans 12.5/600 tabAktif
+      - x372.4 y131 76.4×16 "Analisa swing" · sans 12.5/400 tabPasif
+      - x476.9 y131 33.8×16 "Berita" · sans 12.5/400 tabPasif
+      - x538.7 y131 74.1×16 "Fundamental" · sans 12.5/400 tabPasif
+    - x627.8 y122 124.1×34 · garis kanan 1 line
+      - x645.8 y131 87.1×16 "Belajar teknikal" · sans 12.5/400 tabPasif
+    - x751.9 y122 65.2×34 · garis kanan 1 line
+      - x769.9 y131 28.2×16 "Orbit" · sans 12.5/400 tabPasif
+    - TOMBOL x1331.3 y122 96.7×34 "Arti label" · sans 12.5/400 text
+      - GAMBAR x1343.3 y131.5 15×15: 1× circle isi=- garis=accent 1.4px; 1× path isi=- garis=accent 1.4px
+  - x0 y162 1440×40 · latar bg1 · dalam 0px 12px
+    - x12 y172.5 78×19 "zyStock" · mono 15/600 accent
+    - x104 y168.5 470×27 · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x115 y174.5 7.2×15 ">" · mono 12/400 accent
+      - ISIAN x130.2 y173.5 418.2×17 "[isian] Kode atau perintah, mis. BBCA atau SWING BBCA" · mono 12/400 text
+      - x556.4 y175 6.6×14 "/" · mono 11/400 dim
+    - x750.9 y169 255.4×26 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x761.9 y170.5 10.3×22 "◔" · sans 17/400 tagNegFg
+      - x778.2 y174.5 31.7×15 "Harga" · sans 12/400 textBright
+      - x815.9 y174.5 64.8×15 "11.12 WIB" · mono 12/400 text
+      - x886.7 y174.5 108.5×15 "telat 2 jam 38 menit" · sans 12/400 tagNegFg
+    - x1020.3 y174.5 114.1×15 "Label dari penutupan" · sans 12/400 dim
+    - x1137.2 y174.5 108×15 "Sen 28 Des 2026" · mono 12/400 text
+    - TOMBOL x1259.2 y170 26×24 "−" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - x1289.2 y175 38×14 "115%" · mono 11/400 textBright
+    - TOMBOL x1331.2 y170 26×24 "+" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - TOMBOL x1371.2 y170 56.8×24 "Keluar" · sans 12/400 textBright · garis 1 lineControl · sudut 3px · dalam 0px 10px
+  - x0 y202 1440×36 · latar bg1 · garis atas 1 rowLine, bawah 1 line
+    - x0 y203 70.8×34 · garis kanan 1 line
+      - x20 y212 29.8×16 "IHSG" · sans 12.5/400 tabPasif
+    - x70.8 y203 91.1×34 · garis kanan 1 line
+      - x88.8 y212 54.1×16 "BUY SELL" · sans 12.5/400 tabPasif
+    - x161.9 y203 465.9×34 · latar panel · garis kanan 1 line
+      - x161.9 y203 92.6×34 "Saham" · sans 11.5/400 dim
+        - x218.4 y212 30×16 "UNVR" · mono 12.5/600 accent
+      - TOMBOL x254.4 y203 104×34 · garis dalam bawah 2 accent · dalam 0px 14px
+        - x268.4 y212 76×16 "Detail saham" · sans 12.5/600 tabAktif
+      - x372.4 y212 76.4×16 "Analisa swing" · sans 12.5/400 tabPasif
+      - x476.9 y212 33.8×16 "Berita" · sans 12.5/400 tabPasif
+      - x538.7 y212 74.1×16 "Fundamental" · sans 12.5/400 tabPasif
+    - x627.8 y203 124.1×34 · garis kanan 1 line
+      - x645.8 y212 87.1×16 "Belajar teknikal" · sans 12.5/400 tabPasif
+    - x751.9 y203 65.2×34 · garis kanan 1 line
+      - x769.9 y212 28.2×16 "Orbit" · sans 12.5/400 tabPasif
+    - TOMBOL x1331.3 y203 96.7×34 "Arti label" · sans 12.5/400 text
+      - GAMBAR x1343.3 y212.5 15×15: 1× circle isi=- garis=accent 1.4px; 1× path isi=- garis=accent 1.4px
+  - x0 y243 1440×40 · latar bg1 · dalam 0px 12px
+    - x12 y253.5 78×19 "zyStock" · mono 15/600 accent
+    - x104 y249.5 470×27 · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x115 y255.5 7.2×15 ">" · mono 12/400 accent
+      - ISIAN x130.2 y254.5 418.2×17 "[isian] Kode atau perintah, mis. BBCA atau SWING BBCA" · mono 12/400 text
+      - x556.4 y256 6.6×14 "/" · mono 11/400 dim
+    - x828 y250 178.3×26 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x839 y254.5 7.9×17 "○" · sans 13/400 textBright
+      - x852.9 y255.5 130.4×15 "Harga hari ini belum ada" · sans 12/400 textBright
+    - x1020.3 y255.5 114.1×15 "Label dari penutupan" · sans 12/400 dim
+    - x1137.2 y255.5 108×15 "Sen 28 Des 2026" · mono 12/400 text
+    - TOMBOL x1259.2 y251 26×24 "−" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - x1289.2 y256 38×14 "115%" · mono 11/400 textBright
+    - TOMBOL x1331.2 y251 26×24 "+" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - TOMBOL x1371.2 y251 56.8×24 "Keluar" · sans 12/400 textBright · garis 1 lineControl · sudut 3px · dalam 0px 10px
+  - x0 y283 1440×36 · latar bg1 · garis atas 1 rowLine, bawah 1 line
+    - x0 y284 70.8×34 · garis kanan 1 line
+      - x20 y293 29.8×16 "IHSG" · sans 12.5/400 tabPasif
+    - x70.8 y284 91.1×34 · garis kanan 1 line
+      - x88.8 y293 54.1×16 "BUY SELL" · sans 12.5/400 tabPasif
+    - x161.9 y284 465.9×34 · latar panel · garis kanan 1 line
+      - x161.9 y284 92.6×34 "Saham" · sans 11.5/400 dim
+        - x218.4 y293 30×16 "UNVR" · mono 12.5/600 accent
+      - TOMBOL x254.4 y284 104×34 · garis dalam bawah 2 accent · dalam 0px 14px
+        - x268.4 y293 76×16 "Detail saham" · sans 12.5/600 tabAktif
+      - x372.4 y293 76.4×16 "Analisa swing" · sans 12.5/400 tabPasif
+      - x476.9 y293 33.8×16 "Berita" · sans 12.5/400 tabPasif
+      - x538.7 y293 74.1×16 "Fundamental" · sans 12.5/400 tabPasif
+    - x627.8 y284 124.1×34 · garis kanan 1 line
+      - x645.8 y293 87.1×16 "Belajar teknikal" · sans 12.5/400 tabPasif
+    - x751.9 y284 65.2×34 · garis kanan 1 line
+      - x769.9 y293 28.2×16 "Orbit" · sans 12.5/400 tabPasif
+    - TOMBOL x1331.3 y284 96.7×34 "Arti label" · sans 12.5/400 text
+      - GAMBAR x1343.3 y293.5 15×15: 1× circle isi=- garis=accent 1.4px; 1× path isi=- garis=accent 1.4px
+  - x0 y324 1440×40 · latar bg1 · dalam 0px 12px
+    - x12 y334.5 78×19 "zyStock" · mono 15/600 accent
+    - x104 y330.5 470×27 · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x115 y336.5 7.2×15 ">" · mono 12/400 accent
+      - ISIAN x130.2 y335.5 418.2×17 "[isian] Kode atau perintah, mis. BBCA atau SWING BBCA" · mono 12/400 text
+      - x556.4 y337 6.6×14 "/" · mono 11/400 dim
+    - x839.1 y331 167.2×26 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+      - x850.1 y335.5 7.9×17 "○" · sans 13/400 textBright
+      - x863.9 y336.5 119.3×15 "Harga siang dimatikan" · sans 12/400 textBright
+    - x1020.3 y336.5 114.1×15 "Label dari penutupan" · sans 12/400 dim
+    - x1137.2 y336.5 108×15 "Sen 28 Des 2026" · mono 12/400 text
+    - TOMBOL x1259.2 y332 26×24 "−" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - x1289.2 y337 38×14 "115%" · mono 11/400 textBright
+    - TOMBOL x1331.2 y332 26×24 "+" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+    - TOMBOL x1371.2 y332 56.8×24 "Keluar" · sans 12/400 textBright · garis 1 lineControl · sudut 3px · dalam 0px 10px
+  - x0 y364 1440×36 · latar bg1 · garis atas 1 rowLine, bawah 1 line
+    - x0 y365 70.8×34 · garis kanan 1 line
+      - x20 y374 29.8×16 "IHSG" · sans 12.5/400 tabPasif
+    - x70.8 y365 91.1×34 · garis kanan 1 line
+      - x88.8 y374 54.1×16 "BUY SELL" · sans 12.5/400 tabPasif
+    - x161.9 y365 465.9×34 · latar panel · garis kanan 1 line
+      - x161.9 y365 92.6×34 "Saham" · sans 11.5/400 dim
+        - x218.4 y374 30×16 "UNVR" · mono 12.5/600 accent
+      - TOMBOL x254.4 y365 104×34 · garis dalam bawah 2 accent · dalam 0px 14px
+        - x268.4 y374 76×16 "Detail saham" · sans 12.5/600 tabAktif
+      - x372.4 y374 76.4×16 "Analisa swing" · sans 12.5/400 tabPasif
+      - x476.9 y374 33.8×16 "Berita" · sans 12.5/400 tabPasif
+      - x538.7 y374 74.1×16 "Fundamental" · sans 12.5/400 tabPasif
+    - x627.8 y365 124.1×34 · garis kanan 1 line
+      - x645.8 y374 87.1×16 "Belajar teknikal" · sans 12.5/400 tabPasif
+    - x751.9 y365 65.2×34 · garis kanan 1 line
+      - x769.9 y374 28.2×16 "Orbit" · sans 12.5/400 tabPasif
+    - TOMBOL x1331.3 y365 96.7×34 "Arti label" · sans 12.5/400 text
+      - GAMBAR x1343.3 y374.5 15×15: 1× circle isi=- garis=accent 1.4px; 1× path isi=- garis=accent 1.4px

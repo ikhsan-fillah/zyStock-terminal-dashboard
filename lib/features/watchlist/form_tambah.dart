@@ -6,7 +6,7 @@ import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import '../shell/saham_terpilih.dart';
+import '../../bersama/saham_terpilih.dart';
 import '../utama/data_utama.dart';
 import 'tambah_watchlist.dart';
 
@@ -15,10 +15,18 @@ import 'tambah_watchlist.dart';
 /// berhasil, daftar dimuat ulang, saham baru dipilih, dan [onSelesai] dipanggil.
 class FormTambahWatchlist extends ConsumerStatefulWidget {
   /// Membuat form. [onSelesai] menutup form (berhasil atau dibatalkan).
-  const FormTambahWatchlist({required this.onSelesai, super.key});
+  const FormTambahWatchlist({
+    required this.onSelesai,
+    this.sesudahDitambah,
+    super.key,
+  });
 
   /// Dipanggil saat form harus ditutup.
   final VoidCallback onSelesai;
+
+  /// Dipanggil sesudah saham tertulis, sebelum daftar dimuat ulang (WL9).
+  /// Pemanggil menangani galatnya sendiri.
+  final Future<void> Function(String kode)? sesudahDitambah;
 
   @override
   ConsumerState<FormTambahWatchlist> createState() => _FormTambahState();
@@ -39,7 +47,6 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
     if (_sibuk) return;
     // Semua yang butuh `ref` diambil sebelum await.
     final aktif = ref.read(watchlistProvider).value ?? const [];
-    final harga = ref.read(hargaRepositoryProvider);
     final watchlist = ref.read(watchlistRepositoryProvider);
     setState(() {
       _sibuk = true;
@@ -49,12 +56,13 @@ class _FormTambahState extends ConsumerState<FormTambahWatchlist> {
       final hasil = await tambahKeWatchlist(
         _pengendali.text,
         aktif: aktif,
-        harga: harga,
         watchlist: watchlist,
       );
       if (!mounted) return;
       switch (hasil) {
         case TambahBerhasil(:final kode):
+          await widget.sesudahDitambah?.call(kode);
+          if (!mounted) return;
           ref.invalidate(watchlistProvider);
           ref.read(sahamTerpilihProvider.notifier).pilih(kode);
           widget.onSelesai();

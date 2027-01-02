@@ -216,7 +216,7 @@ void main() {
       expect(
         pesanBelumBisaDianalisa('ZZZZ'),
         'ZZZZ belum ada datanya di zyStock, jadi belum bisa dianalisa. '
-        'Tambahkan dulu ke watchlist di layar Utama; data Yahoo akan diambil.',
+        'Tambahkan dulu ke watchlist di tab Detail saham; data Yahoo akan diambil.',
       );
     });
   });

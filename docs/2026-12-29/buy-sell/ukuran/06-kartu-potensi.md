@@ -1,0 +1,70 @@
+# Ukuran 06-kartu-potensi (artboard KartuPotensi, 372×558)
+
+Dibaca otomatis dari kanvas versi 1798532717-c607. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 372×557.4 · latar bg0
+  - x0 y0 372×557.4 · latar bg1 · garis 1 beritaBatang · sudut 3px
+    - x1 y1 370×43 · garis bawah 1 line · dalam 0px 6px 0px 14px
+      - x15 y12.5 36×19 "BULL" · mono 15/600 text
+      - x61 y12 79.3×20 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+        - x67 y14.5 67.3×15 "▲ BUY 69%" · sans 12/600 up
+      - x150.3 y14.5 48.3×15 "hari ke-4" · sans 12/400 dim
+    - x1 y44 370×111 · garis bawah 1 line
+      - x15 y56 157×15 "Potensi awal" · sans 12/400 dim
+        - GAMBAR x15 y57.5 10×12: 1× path isi=- garis=textBright 1.3px
+      - x15 y73 48.6×35 "58%" · mono 27/500 text
+      - x15 y110 157×15 "rentang" · sans 12/400 textBright
+        - x59.4 y110 50.4×15 "40%–75%" · mono 12/400 textBright
+      - x15 y127 140.3×15 "18 Des, tidak berubah lagi" · sans 12/400 dim
+      - x186 y44 185×110 · garis kiri 1 line · dalam 12px 14px
+        - x201 y56 92×15 "Potensi sekarang" · sans 12/400 dim
+        - x201 y73 48.6×35 "69%" · mono 27/500 up
+        - x258.6 y89 57.6×15 "+11 poin" · mono 12/400 textBright
+        - x201 y110 41.5×15 "rentang" · sans 12/400 textBright
+        - x245.4 y110 50.4×15 "45%–80%" · mono 12/400 textBright
+        - x201 y127 151×15 "23 Des, dihitung tiap malam" · sans 12/400 dim
+    - x1 y155 370×62.4 · latar #131B24! · garis bawah 1 line · dalam 10px 14px 11px
+      - x15 y169 132.6×15 "Gabungan semua saham" · sans 12/400 text
+      - x328.2 y165 28.8×20 "53%" · mono 16/500 text
+      - x15 y189 195×15 "Dari 82 titik BUY BULL, 43 bertahan." · sans 12/400 textBright
+    - GAMBAR x1 y217.4 370×124: 3× line garis=#1E2833! 1px; 4× rect isi=up garis=-; 1× line garis=text 1.2px putus 4px, 3px; 1× polyline isi=- garis=up 1.8px; 1× circle isi=bg1 garis=text 1.6px; 3× circle isi=up garis=up 1.6px
+      - teks di gambar: 0% | 50% | 100% | awal 58% | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | pasti
+    - x1 y341.4 370×27 · garis atas 1 line · dalam 0px 14px
+      - x15 y347.9 32×15 "Hari" · sans 11.5/400 dim
+      - x47 y347.9 54×15 "Tanggal" · sans 11.5/400 dim
+      - x101 y347.9 48×15 "Tutup" · sans 11.5/400 dim
+      - x149 y347.9 56×15 "Potensi" · sans 11.5/400 dim
+      - x205 y347.9 68×15 "Gabungan" · sans 11.5/400 dim
+      - x273 y347.9 84×15 "Rentang" · sans 11.5/400 dim
+    - x1 y368.4 370×22 · latar #131B24! · garis atas 1 rowLine · dalam 0px 14px
+      - x15 y372.4 7.2×15 "1" · mono 12/400 dim
+      - x47 y372.4 43.2×15 "18 Des" · mono 12/400 text
+      - x127.4 y372.4 21.6×15 "212" · mono 12/400 text
+      - x183.4 y372.4 21.6×15 "58%" · mono 12/600 text
+      - x251.4 y372.4 21.6×15 "42%" · mono 12/400 textBright
+      - x306.6 y372.4 50.4×15 "40%–75%" · mono 12/400 textBright
+    - x1 y390.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+      - x15 y394.4 7.2×15 "2" · mono 12/400 dim
+      - x47 y394.4 43.2×15 "21 Des" · mono 12/400 text
+      - x127.4 y394.4 21.6×15 "214" · mono 12/400 text
+      - x183.4 y394.4 21.6×15 "60%" · mono 12/600 text
+      - x251.4 y394.4 21.6×15 "44%" · mono 12/400 textBright
+      - x306.6 y394.4 50.4×15 "40%–75%" · mono 12/400 textBright
+    - x1 y412.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+      - x15 y416.4 7.2×15 "3" · mono 12/400 dim
+      - x47 y416.4 43.2×15 "22 Des" · mono 12/400 text
+      - x127.4 y416.4 21.6×15 "214" · mono 12/400 text
+      - x183.4 y416.4 21.6×15 "65%" · mono 12/600 text
+      - x251.4 y416.4 21.6×15 "49%" · mono 12/400 textBright
+      - x306.6 y416.4 50.4×15 "45%–75%" · mono 12/400 textBright
+    - x1 y434.4 370×22 · garis atas 1 rowLine · dalam 0px 14px
+      - x15 y438.4 7.2×15 "4" · mono 12/400 dim
+      - x47 y438.4 43.2×15 "23 Des" · mono 12/400 text
+      - x127.4 y438.4 21.6×15 "210" · mono 12/400 text
+      - x183.4 y438.4 21.6×15 "69%" · mono 12/600 up
+      - x251.4 y438.4 21.6×15 "53%" · mono 12/400 textBright
+      - x306.6 y438.4 50.4×15 "45%–80%" · mono 12/400 textBright
+    - x1 y456.4 370×100 · garis atas 1 line · dalam 11px 14px 12px
+      - x15 y469.4 313.4×33 "Titik terendah 202, 17 Des. Calon gugur bila harga turun di bawahnya." · sans 12/400 text
+      - x15 y509.4 301.3×33 "Potensi adalah peluang titik ini tetap menjadi dasar atau puncak, bukan peluang untung." · sans 12/400 dim

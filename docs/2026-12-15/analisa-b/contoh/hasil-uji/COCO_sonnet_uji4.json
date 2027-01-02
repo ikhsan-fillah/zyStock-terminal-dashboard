@@ -1,0 +1,84 @@
+{
+  "kode": "COCO",
+  "model_diminta": "sonnet",
+  "model_dipakai": [
+    "claude-sonnet-5-5"
+  ],
+  "kode_keluar": 0,
+  "durasi_detik": 20.949,
+  "tanpa_alat": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 223373,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2450,
+    "output_tokens_details": {
+      "thinking_tokens": 1248
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 223373,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2450,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 223373,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 223373
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "total_cost_usd_perkiraan": 0.9179959999999999,
+  "structured_output": {
+    "arah": "turun",
+    "bias": "menunggu_konfirmasi",
+    "zona_bawah": 67,
+    "zona_atas": 69,
+    "sl": 64,
+    "tp1": 76,
+    "tp2": 83,
+    "keyakinan": 2,
+    "argumen": [
+      {
+        "sumber": "teknikal",
+        "teks": "Arah turun: tutup 70 di bawah MA20 74,30, dan MA20 lebih rendah daripada 5 bar sebelumnya (76,15). MA50 di 86,48, jauh di atas harga. Rencana ini pantulan melawan tren, jadi risikonya lebih tinggi."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Zona 67–69 bertumpu pada 67, terendah 20, 60, dan 120 bar. TP1 76 ada di area tertinggi 10–11 Des. TP2 83 ada di tertinggi 3 Des, masih di bawah tertinggi 20 bar 85. Dari batas atas zona (69), risiko ke SL 5 poin, potensi ke TP1 7 poin dan ke TP2 14 poin."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Momentum masih lemah. MACD −3,33 masih di atas signal −3,75, tetapi histogram menyusut dari 1,87 (4 Des) ke 0,42. RSI 40,2, Stoch RSI K 26,3 di bawah D 34,5. Pada 11 Des harga turun ke 71 dengan volume 2.250.418 lot, jauh di atas rata-rata. Tunggu harga bertahan di zona sebelum beli."
+      },
+      {
+        "sumber": "ml",
+        "teks": "Peluang menyentuh sekitar 79 lebih dulu daripada sekitar 62 adalah 0,3471, di atas base rate 0,2722. Ini bukan peluang naik, hanya pendukung minor, dan tidak menaikkan keyakinan secara berarti."
+      },
+      {
+        "sumber": "konteks",
+        "teks": "Risiko eksekusi: pada harga serendah ini, 1 tick sekitar 1,5% dan rentang harian beberapa poin sudah besar secara persentase. Jika harga gap turun, SL bisa tereksekusi di bawah 64. Volume terakhir 825.941 lot, di bawah rata-rata 20 hari 901.465 lot. Data broker tidak tersedia, jadi akumulasi atau distribusi tidak dinilai."
+      }
+    ],
+    "syarat_batal": "Penutupan harian di bawah 67 sebelum zona entry tersentuh: analisa batal.\nSetelah beli, harga menyentuh SL 64: keluar, jangan tambah posisi.\nHarga naik ke 76 tanpa pernah masuk zona 67–69: jangan kejar, susun ulang rencana.\nZona entry tidak tersentuh dalam sekitar 10 hari bursa: rencana kedaluwarsa.",
+    "level_batal": 67
+  },
+  "periksa": [
+    "LOLOS semua pemeriksaan"
+  ],
+  "galat": "",
+  "mentah": null
+}

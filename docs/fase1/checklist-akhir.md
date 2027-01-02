@@ -9,9 +9,9 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | Butir | Sumber | Status | Bukti | Catatan |
 |---|---|---|---|---|
 | Flutter desktop Windows | keputusan 1 | Sebagian | `dist/zyStock-2026-11-21/zystock.exe` | `.exe` dijalankan dari `dist`, tetap hidup dan responsif 8 detik, jendela berjudul "zyStock". Login dari `.exe` dan kelancaran di jendela sungguhan sudah diuji Ikhsan (21 Nov 2026): aman dan lancar. Ikhsan melaporkan hasilnya tanpa angka frame time. |
-| App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Klaim "baca-saja" di sisi server belum (lihat Q2 di bawah). |
+| App hanya membaca Supabase; tidak memanggil Yahoo, Google News, AI | keputusan 1 | Terpenuhi | `test/kebijakan/hanya_membaca_test.dart`, `tanpa_panggilan_luar_test.dart`, `tanpa_rahasia_test.dart` | Satu-satunya penulisan: `watchlist`. Sisi server juga baca-saja kecuali `watchlist` (lihat Q2 di bawah). |
 | Hanya kunci publishable di app; tidak ada `service_role`, Gemini, Claude di repo | keputusan 2 | Terpenuhi | `tanpa_rahasia_test.dart`; pemindaian `dist` (di bawah) | `env/app.json` tidak dilacak git. |
-| RLS baca-saja di Supabase | keputusan 2 / Q2 | Belum | - | Perubahan manual oleh Ikhsan di Supabase; belum dikerjakan atau diverifikasi. |
+| RLS baca-saja di Supabase | keputusan 2 / Q2 | Terpenuhi | Kueri katalog 8 Des 2026 | RLS diterapkan Ikhsan 21 Nov 2026; hak tulis tingkat tabel dicabut 8 Des 2026. Tambah dan nonaktifkan watchlist sesudah pencabutan belum dilaporkan diuji dari app. |
 | Data kosong "-", 0 tetap 0, berita kosong bukan 0 | keputusan 3 | Sebagian | `core/format/aturan_strip_test.dart`, `perubahan_test.dart` | Aturan angka terpenuhi. Hari tanpa berita tetap "-" karena tabel berita belum punya penanda pengambilan (Q8). |
 | Warna bukan satu-satunya penanda (▲▼, tag teks) | keputusan 3 | Sebagian | `ui/komponen/zy_change_text_test.dart`, `zy_tag_test.dart`, `kebijakan/warna_hanya_di_tema_test.dart` | Tinjau visual di jendela sungguhan belum dilaporkan. Glyph ▲▼ tampil kotak di render uji (fonta uji). |
 | Angka Indonesia (titik, koma, "−"), tick IDX | keputusan 3 | Sebagian | `core/format/format_angka_test.dart`, `core/idx/tick_size_test.dart` | Tabel fraksi harga masih PERLU DICEK terhadap sumber resmi BEI (Q11). |
@@ -34,7 +34,7 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | # | Status |
 |---|---|
 | Q1 login | Terpenuhi: diuji Ikhsan dari `.exe` (21 Nov 2026), aman. |
-| Q2 RLS baca-saja | Belum. Manual oleh Ikhsan. |
+| Q2 RLS baca-saja | Selesai (21 Nov 2026), diperiksa ulang 8 Des 2026. |
 | Q3 tanda "B" | Belum: kolom `watchlist.broker_collect` belum dibuat di thread ML; tombol dinonaktifkan. |
 | Q4 backfill saham baru | Belum: kalimat permintaan, tanpa pemicu otomatis. |
 | Q5 sumber net semua/asing | Belum. |
@@ -44,6 +44,21 @@ Keadaan build: `flutter analyze` bersih, 995 uji hijau (dijalankan ulang oleh `s
 | Q11 tabel tick IDX | Sebagian: dipakai, belum dicek ke sumber BEI. |
 | Q12 split/dividen | Belum diverifikasi. |
 | Q13 izin data bila dibagikan | Pengingat; tercatat di README. |
+
+## Analisa swing otomatis versi B (B6, 16 Des 2026)
+
+Cabang `fitur/analisa-b-20261215`. Kode terakhir diuji otomatis di `3b24285`: `flutter test` 3163 lulus, 1 gagal peka waktu (`kesegaran_batas_test`) yang lulus saat dijalankan sendiri.
+
+| Butir | Status | Bukti |
+|---|---|---|
+| Izin insert `swing_analisa` versi B | Terpenuhi | `zyStock-machine-learning/sql/017`, verifikasi baca-saja 16 Des. |
+| Satu saham nyata dari awal sampai tampil di tab Analisa (`claude` asli, insert asli) | Terpenuhi | Ikhsan, tangkapan layar PTRO; baris di database: 16 Des 2026 14:01:00 WIB, `swing-claude-cli-v1`, tanggal 15 Des, `menggantikan_id` null. |
+| Hitungan "n dari 5" | Terpenuhi | Tangkapan layar: "1 dari 5". |
+| Kecepatan | Laporan | Ikhsan: cepat. Durasi tidak diukur. |
+| Saham yang sama ditolak sebelum `claude` dipanggil (G3) | Belum dikonfirmasi | Baru diuji otomatis. |
+| Peringatan saat jendela ditutup di tengah analisa | Belum dikonfirmasi | Baru diuji otomatis. |
+| Status sentuhan untuk baris versi B | Belum | Menunggu cron 21.30 WIB. Baris yang digantikan tetap dipantau (G19). |
+| Prompt v2 (Teknikal saham dan berita) satu saham nyata | Terpenuhi | MMIX, 17 Des 2026 09.35 WIB, `swing-claude-cli-v2`, lolos periksa, 24 detik, `menggantikan_id` terisi. Hanya satu saham; rincian di `docs/2026-12-16/uji-analisa-b-v2.md`. |
 
 ## Pemindaian hasil build (`dist/zyStock-2026-11-21`)
 

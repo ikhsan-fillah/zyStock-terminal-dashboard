@@ -19,10 +19,21 @@ class BeritaRepositoryContoh implements BeritaRepository {
         ? semua
         : [
             for (final b in semua)
-              if (b.kodeSaham == kodeSaham) b,
+              if (b.menyebut(kodeSaham)) b,
           ];
     return saring.length > batas ? saring.sublist(0, batas) : saring;
   }
+
+  /// Nama sumber contoh: lima penerbit RSS dan satu nama di luar daftar (mis.
+  /// berita lama dari Google News) untuk menguji sumber tak dikenal.
+  static const List<String> _sumberContoh = [
+    'CNBC Indonesia',
+    'Bloomberg Technoz',
+    'IDX Channel',
+    'IDN Financials',
+    'Investor.id',
+    'Kontan',
+  ];
 
   static const List<String> _kode = [
     kodeBeritaIhsg,
@@ -57,8 +68,8 @@ class BeritaRepositoryContoh implements BeritaRepository {
     final acuan = tanggalAkhirContoh;
     final hasil = <NewsItem>[];
     var n = 0;
-    // 21 hari kalender ke belakang dari tanggal akhir data contoh (cukup
-    // untuk 14 hari bursa).
+    // 21 hari kalender ke belakang dari tanggal akhir data contoh (lebih dari
+    // cukup untuk 5 hari bursa; sisanya menguji filter periode).
     for (var hari = 0; hari < 21; hari++) {
       final tgl = acuan.subtract(Duration(days: hari));
       if (tgl.weekday >= DateTime.saturday) continue;
@@ -74,8 +85,13 @@ class BeritaRepositoryContoh implements BeritaRepository {
         final jam = 8 + (seed >> 3) % 9; // 08:00-16:59 WIB
         final menit = (seed >> 7) % 60;
         // Waktu terbit tersimpan UTC: WIB dikurangi 7 jam.
-        final terbit = DateTime.utc(tgl.year, tgl.month, tgl.day, jam, menit)
-            .subtract(const Duration(hours: 7));
+        final terbit = DateTime.utc(
+          tgl.year,
+          tgl.month,
+          tgl.day,
+          jam,
+          menit,
+        ).subtract(const Duration(hours: 7));
         final label = switch ((seed >> 11) % 8) {
           0 || 1 => SentimenLabel.positif,
           2 || 3 => SentimenLabel.negatif,
@@ -85,32 +101,36 @@ class BeritaRepositoryContoh implements BeritaRepository {
         final judul = kode == kodeBeritaIhsg
             ? _judulIhsg[seed % _judulIhsg.length]
             : kode == null
-                ? 'Pasar menanti data ekonomi pekan ini (judul contoh)'
-                : '$kode ${_judulSaham[seed % _judulSaham.length]}';
+            ? 'Pasar menanti data ekonomi pekan ini (judul contoh)'
+            : '$kode ${_judulSaham[seed % _judulSaham.length]}';
         final dinilai = label != SentimenLabel.belumDinilai;
         final adaRingkasan = dinilai && (seed >> 9) % 2 == 0;
         n++;
-        hasil.add(NewsItem(
-          id: 'contoh-$n',
-          // Tautan contoh bersekema aman; satu sengaja tidak aman (n == 5).
-          url: n == 5 ? 'javascript:contoh()' : 'https://contoh.invalid/berita/$n',
-          title: judul,
-          source: seed % 2 == 0 ? 'Google News' : 'CNBC',
-          publishedAt: terbit,
-          fetchedAt: terbit.add(const Duration(minutes: 20)),
-          kodeSaham: kode,
-          cuplikan: (seed >> 5) % 3 != 0
-              ? 'Cuplikan RSS contoh untuk berita $n. Bukan isi artikel '
-                  'sungguhan.'
-              : null,
-          label: label,
-          ringkasanAi: adaRingkasan
-              ? 'Ringkasan contoh untuk berita $n (bukan keluaran model '
-                  'sungguhan).'
-              : null,
-          namaModel: adaRingkasan ? 'model-contoh' : null,
-          versiPrompt: adaRingkasan ? 'prompt-contoh-v0' : null,
-        ));
+        hasil.add(
+          NewsItem(
+            id: 'contoh-$n',
+            // Tautan contoh bersekema aman; satu sengaja tidak aman (n == 5).
+            url: n == 5
+                ? 'javascript:contoh()'
+                : 'https://contoh.invalid/berita/$n',
+            title: judul,
+            source: _sumberContoh[seed % _sumberContoh.length],
+            publishedAt: terbit,
+            fetchedAt: terbit.add(const Duration(minutes: 20)),
+            kodeSaham: kode,
+            cuplikan: (seed >> 5) % 3 != 0
+                ? 'Cuplikan RSS contoh untuk berita $n. Bukan isi artikel '
+                      'sungguhan.'
+                : null,
+            label: label,
+            ringkasanAi: adaRingkasan
+                ? 'Ringkasan contoh untuk berita $n (bukan keluaran model '
+                      'sungguhan).'
+                : null,
+            namaModel: adaRingkasan ? 'model-contoh' : null,
+            versiPrompt: adaRingkasan ? 'prompt-contoh-v0' : null,
+          ),
+        );
       }
     }
     hasil.sort((a, b) => b.publishedAt!.compareTo(a.publishedAt!));

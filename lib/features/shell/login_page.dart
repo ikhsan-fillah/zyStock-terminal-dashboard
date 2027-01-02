@@ -5,7 +5,7 @@ import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_text_field.dart';
 import '../../ui/tema/zy_colors.dart';
 import '../../ui/tema/zy_text.dart';
-import 'login_controller.dart';
+import '../../bersama/login_controller.dart';
 
 /// Layar login: email dan kata sandi. Tidak ada tombol daftar (akun dibuat di
 /// Supabase). Email dan kata sandi tidak dicetak ke log atau galat.

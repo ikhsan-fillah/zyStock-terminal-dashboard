@@ -37,10 +37,7 @@ class DonatHasil extends StatelessWidget {
     final label = n == 0
         ? 'Hasil analisa selesai: belum ada'
         : 'Hasil analisa selesai, n = $n: '
-            '${[
-            for (final h in urutanDonat)
-              '${h.label} ${ringkasan.cacah(h)}',
-          ].join(', ')}';
+              '${[for (final h in urutanDonat) '${h.label} ${ringkasan.cacah(h)}'].join(', ')}';
     return Semantics(
       label: label,
       excludeSemantics: true,
@@ -94,7 +91,13 @@ class _PainterDonat extends CustomPainter {
         ..strokeWidth = 2;
       const segmen = 36;
       for (var i = 0; i < segmen; i++) {
-        canvas.drawArc(rect, i * 2 * math.pi / segmen, math.pi / segmen, false, cat);
+        canvas.drawArc(
+          rect,
+          i * 2 * math.pi / segmen,
+          math.pi / segmen,
+          false,
+          cat,
+        );
       }
       return;
     }
@@ -106,7 +109,13 @@ class _PainterDonat extends CustomPainter {
       cat.color = warnaHasil(h);
       // Celah 1,5 derajat antarbusur supaya batas terlihat tanpa warna.
       final celah = ringkasan.cacah(h) == n ? 0.0 : math.pi / 120;
-      canvas.drawArc(rect, mulai + celah / 2, math.max(0.0, sapuan - celah), false, cat);
+      canvas.drawArc(
+        rect,
+        mulai + celah / 2,
+        math.max(0.0, sapuan - celah),
+        false,
+        cat,
+      );
       mulai += sapuan;
     }
   }
@@ -119,8 +128,8 @@ class _PainterDonat extends CustomPainter {
       lama.ringkasan.cutLoss != ringkasan.cutLoss;
 }
 
-/// Legenda donat: simbol, nama hasil, cacah, dan persen. Warna hanya
-/// pelengkap simbol dan teks.
+/// Baris hasil di samping donat (kanvas 07): nama, persen, cacah. "Kena stop
+/// loss" berwarna merah bila lebih dari 0; namanya tetap tertulis.
 class LegendaDonat extends StatelessWidget {
   /// Membuat legenda.
   const LegendaDonat({required this.ringkasan, super.key});
@@ -128,36 +137,48 @@ class LegendaDonat extends StatelessWidget {
   /// Ringkasan hasil.
   final RingkasanHasil ringkasan;
 
+  static String _nama(HasilSwing h) => switch (h) {
+    HasilSwing.tp1 => 'TP 1',
+    HasilSwing.tp2 => 'TP 2',
+    HasilSwing.sideways => 'Sideways',
+    HasilSwing.cutLoss => 'Kena stop loss',
+    // Tidak ada di [urutanDonat].
+    HasilSwing.berjalan => h.label,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final ada = ringkasan.selesai > 0;
+    final gaya = ZyText.isiTabel.copyWith(fontSize: 12, color: ZyColors.dim);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final h in urutanDonat)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+          Container(
+            height: 26,
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: ZyColors.rowLine)),
+            ),
             child: Row(
               children: [
-                SizedBox(
-                  width: 16,
-                  child: Text(
-                    h.simbol,
-                    style: ZyText.isiTabel.copyWith(color: warnaHasil(h)),
+                Expanded(child: Text(_nama(h), style: gaya)),
+                if (ada) ...[
+                  Text(
+                    '${formatDesimal(ringkasan.persen(h), 0)}%',
+                    style: ZyText.isiTabelAngka.copyWith(
+                      fontSize: 10.5,
+                      color: ZyColors.mute,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Text(
-                    h.label,
-                    style: ZyText.isiTabelRapat.copyWith(color: ZyColors.textBright),
-                  ),
-                ),
+                  const SizedBox(width: 10),
+                ],
                 Text(
-                  ringkasan.selesai == 0
-                      ? teksKosong
-                      : '${formatInt(ringkasan.cacah(h))}  '
-                          '(${formatDesimal(ringkasan.persen(h), 0)}%)',
-                  style: ZyText.isiTabelAngka.copyWith(fontSize: 11.5),
+                  ada ? formatInt(ringkasan.cacah(h)) : teksKosong,
+                  style: ZyText.isiTabelAngka.copyWith(
+                    color: h == HasilSwing.cutLoss && ringkasan.cacah(h) > 0
+                        ? ZyColors.tagNegFg
+                        : ZyColors.text,
+                  ),
                 ),
               ],
             ),

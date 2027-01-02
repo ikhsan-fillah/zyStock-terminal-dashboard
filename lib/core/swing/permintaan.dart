@@ -5,7 +5,7 @@ library;
 /// Pesan bila [kode] valid tetapi belum punya data harga di zyStock (P12).
 String pesanBelumBisaDianalisa(String kode) =>
     '$kode belum ada datanya di zyStock, jadi belum bisa dianalisa. '
-    'Tambahkan dulu ke watchlist di layar Utama; data Yahoo akan diambil.';
+    'Tambahkan dulu ke watchlist di tab Detail saham; data Yahoo akan diambil.';
 
 /// Pesan bila yang dipilih adalah indeks (IHSG): analisa swing hanya untuk
 /// saham.

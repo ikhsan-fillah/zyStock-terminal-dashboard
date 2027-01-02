@@ -1,9 +1,9 @@
 import '../models/news_item.dart';
 
-/// Repositori berita (`market_news`). Tabel kosong dan belum punya kolom kode
-/// saham/label/ringkasan (Q8). Dibuat bertahap (P13).
+/// Repositori berita (`news_item` dan `news_ticker`, lihat
+/// `docs/kontrak-data.md` bagian 8). Dibuat bertahap (P13).
 abstract interface class BeritaRepository {
   /// Berita terbaru, paling banyak [batas]. [kodeSaham] menyaring berita satu
-  /// saham (PERLU SKEMA, Q8: belum ada kolomnya di tabel).
+  /// saham lewat `news_ticker`; [kodeIhsgYahoo] berarti berita bertag `IHSG`.
   Future<List<NewsItem>> berita({String? kodeSaham, int batas = 50});
 }

@@ -1,0 +1,72 @@
+# Ukuran 03e-pilih-saham (artboard CariRiwayat, 390×844)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×980 · latar dasar
+  - x0 y0 390×980 · latar dasar
+    - x0 y0 390×980 · latar dasar
+      - x22 y8.6 36.1×18.8 "20.34" · isi 13/700 teks
+      - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+      - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+      - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+      - x16 y56 358×300 · latar lavender · sudut 32px
+    - x0 y0 390×980 · latar #05070E!@0.62
+    - x0 y96 390×884 · latar permukaan · sudut 32px · dalam 10px 18px 24px
+      - x173 y106 44×5 · latar permukaan3 · sudut 3px
+      - x18 y125.8 296×46.4 "Pilih saham" · judul 32/800 teks spasi -0.96px
+      - TOMBOL x324 y125 48×48 · latar permukaan2 · sudut 50%
+        - GAMBAR x337 y138 22×22: 1× path isi=- garis=teks 2px
+      - x18 y187 354×56 · latar dasar · sudut 999px · dalam 0px 18px
+        - GAMBAR x36 y202.6 20×20: 1× circle isi=- garis=teks2 2px; 1× path isi=- garis=teks2 2px
+        - ISIAN x66 y201.7 288×26.6 "[isian] Ketik kode, mis. BBRI" · isi 17/600 teks
+      - x18 y257 354×58 · latar dasar · sudut 999px · dalam 5px
+        - TOMBOL x23 y262 112×48 "Broker" · isi 15/700 dasar · latar teks · sudut 999px
+          - x102.6 y276.6 7.8×18.8 "5" · isi 13/600 dasar
+        - TOMBOL x139 y262 112×48 "Watchlist" · isi 15/700 teks2 · sudut 999px
+          - x224.6 y276.6 15.6×18.8 "39" · isi 13/600 teks2
+        - TOMBOL x255 y262 112×48 "Semua" · isi 15/700 teks2 · sudut 999px
+          - x327.5 y276.6 23.4×18.8 "102" · isi 13/600 teks2
+      - TOMBOL x18 y323 72.2×44 "BBCA" · isi 14/700 teks · latar permukaan2 · sudut 999px · dalam 0px 16px
+      - TOMBOL x98.2 y323 70.1×44 "CBRE" · isi 14/700 teks · latar permukaan2 · sudut 999px · dalam 0px 16px
+      - TOMBOL x176.3 y323 73×44 "CUAN" · isi 14/700 teks · latar permukaan2 · sudut 999px · dalam 0px 16px
+      - TOMBOL x257.2 y323 77.2×44 "DOOH" · isi 14/700 teks · latar permukaan2 · sudut 999px · dalam 0px 16px
+      - TOMBOL x342.4 y323 70.2×44 "MMIX" · isi 14/700 teks · latar permukaan2 · sudut 999px · dalam 0px 16px
+      - x22 y396.1 224.7×21.8 "Terakhir dibuka" · isi 15/700 teks2
+      - TOMBOL x256.7 y385 111.3×44 "Hapus riwayat" · isi 15/700 lavender
+      - x22 y445 40×40 · latar permukaan2 · sudut 50%
+        - GAMBAR x33 y456 18×18: 1× circle isi=- garis=teks2 2.2px; 1× path isi=- garis=teks2 2.2px
+      - x76 y441.1 209.2×29 "CUAN" · judul 20/800 teks spasi -0.4px
+      - x76 y470.1 209.2×18.8 "hari ini, 10.21" · isi 13/400 teks3
+      - x299.2 y441.1 68.8×29 "1.210" · judul 20/700 teks spasi -0.4px
+      - x299.2 y470.1 68.8×18.8 "−2,42%" · isi 13/700 turun
+        - GAMBAR x299.2 y471.1 16.3×16.3: 2× path isi=- garis=turun 2.6px
+      - x22 y509 40×40 · latar permukaan2 · sudut 50%
+        - GAMBAR x33 y520 18×18: 1× circle isi=- garis=teks2 2.2px; 1× path isi=- garis=teks2 2.2px
+      - x76 y505.1 209.2×29 "BBRI" · judul 20/800 teks spasi -0.4px
+      - x76 y534.1 209.2×18.8 "hari ini, 09.58" · isi 13/400 teks3
+      - x299.2 y505.1 68.8×29 "4.120" · judul 20/700 teks spasi -0.4px
+      - x299.2 y534.1 68.8×18.8 "+0,73%" · isi 13/700 naik
+        - GAMBAR x299.2 y535.1 16.3×16.3: 2× path isi=- garis=naik 2.6px
+      - x22 y573 40×40 · latar permukaan2 · sudut 50%
+        - GAMBAR x33 y584 18×18: 1× circle isi=- garis=teks2 2.2px; 1× path isi=- garis=teks2 2.2px
+      - x76 y569.1 209.2×29 "ADRO" · judul 20/800 teks spasi -0.4px
+      - x76 y598.1 209.2×18.8 "kemarin" · isi 13/400 teks3
+      - x299.2 y569.1 68.8×29 "2.470" · judul 20/700 teks spasi -0.4px
+      - x299.2 y598.1 68.8×18.8 "−1,67%" · isi 13/700 turun
+        - GAMBAR x299.2 y599.1 16.3×16.3: 2× path isi=- garis=turun 2.6px
+      - x22 y637 40×40 · latar permukaan2 · sudut 50%
+        - GAMBAR x33 y648 18×18: 1× circle isi=- garis=teks2 2.2px; 1× path isi=- garis=teks2 2.2px
+      - x76 y633.1 209.2×29 "MMIX" · judul 20/800 teks spasi -0.4px
+      - x76 y662.1 209.2×18.8 "Rab 10 Des" · isi 13/400 teks3
+      - x299.2 y633.1 68.8×29 "340" · judul 20/700 teks spasi -0.4px
+      - x299.2 y662.1 68.8×18.8 "−2,86%" · isi 13/700 turun
+        - GAMBAR x299.2 y663.1 16.3×16.3: 2× path isi=- garis=turun 2.6px
+      - x22 y701 40×40 · latar permukaan2 · sudut 50%
+        - GAMBAR x33 y712 18×18: 1× circle isi=- garis=teks2 2.2px; 1× path isi=- garis=teks2 2.2px
+      - x76 y697.1 209.2×29 "TLKM" · judul 20/800 teks spasi -0.4px
+      - x76 y726.1 209.2×18.8 "Sel 9 Des" · isi 13/400 teks3
+      - x299.2 y697.1 68.8×29 "2.840" · judul 20/700 teks spasi -0.4px
+      - x299.2 y726.1 68.8×18.8 "+0,04%" · isi 13/700 naik
+        - GAMBAR x299.2 y727.1 16.3×16.3: 2× path isi=- garis=naik 2.6px
+      - x18 y767 354×18.8 "Riwayat menyimpan 5 saham terakhir, hanya di HP ini." · isi 13/400 teks3

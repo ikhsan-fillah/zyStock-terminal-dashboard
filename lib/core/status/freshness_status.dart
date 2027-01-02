@@ -63,11 +63,12 @@ enum FreshnessStatus {
         FreshnessStatus.dimatikan => 'DIMATIKAN',
       };
 
-  /// Ikon bentuk: ● penuh, ◐ separuh, ○ kosong.
+  /// Ikon bentuk: ● penuh, ◐ separuh, ◔ basi (PUTUSAN 7 Des 2026, dibedakan
+  /// dari sebagian), ○ kosong.
   String get ikon => switch (this) {
         FreshnessStatus.segar => '●',
         FreshnessStatus.sebagian => '◐',
-        FreshnessStatus.basi => '◐',
+        FreshnessStatus.basi => '◔',
         FreshnessStatus.kosong => '○',
         FreshnessStatus.dimatikan => '○',
       };

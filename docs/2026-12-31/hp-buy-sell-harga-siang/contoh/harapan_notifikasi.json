@@ -1,0 +1,411 @@
+{
+ "cara": "Urutan pemeriksaan satu hari, 29 Des 2026, batas 3%, atas saham di \"kode\" (saham yang disebut harapan_bergerak.json, sama dengan saham_bergerak_test.dart). Untuk tiap langkah: harga = potret terakhir dengan waktu_harga <= sampai; tinggi/rendah = nilai terbesar/terkecil dari potret itu; tutup_kemarin dan janggal dari harga_siang.json; titik dari catatan-maju/contoh/siang/titik_siang.json, hanya titik >= 50 (MN5). Baris tanda ditulis menurut MN8. Daftar \"sudah\" dibawa dari langkah ke langkah.",
+ "kode": [
+  "ARCI",
+  "BAIK",
+  "BIPI",
+  "BNBR",
+  "BRMS",
+  "BRPT",
+  "BULL",
+  "BUMI",
+  "BUVA",
+  "CDIA",
+  "COCO",
+  "COIN",
+  "CSMI",
+  "CUAN",
+  "DATA",
+  "DEWA",
+  "DOOH",
+  "DWGL",
+  "ELTY",
+  "FOLK",
+  "GTSI",
+  "HRTA",
+  "HUMI",
+  "INET",
+  "INPC",
+  "IRSX",
+  "JGLE",
+  "KETR",
+  "KIJA",
+  "NCKL",
+  "NETV",
+  "OASA",
+  "PACK",
+  "PADA",
+  "PPRE",
+  "PPRI",
+  "SOCI",
+  "WIFI"
+ ],
+ "langkah": [
+  {
+   "sampai": "09.10",
+   "kirim": true,
+   "baru": [
+    [
+     "ARCI",
+     "turun"
+    ],
+    [
+     "BRMS",
+     "turun"
+    ],
+    [
+     "ELTY",
+     "turun"
+    ],
+    [
+     "FOLK",
+     "turun"
+    ],
+    [
+     "GTSI",
+     "turun"
+    ],
+    [
+     "HRTA",
+     "turun"
+    ],
+    [
+     "HUMI",
+     "turun"
+    ],
+    [
+     "INET",
+     "turun"
+    ],
+    [
+     "JGLE",
+     "turun"
+    ],
+    [
+     "NCKL",
+     "turun"
+    ],
+    [
+     "NETV",
+     "turun"
+    ],
+    [
+     "OASA",
+     "turun"
+    ],
+    [
+     "PACK",
+     "turun"
+    ],
+    [
+     "PADA",
+     "turun"
+    ],
+    [
+     "PPRE",
+     "turun"
+    ]
+   ],
+   "judul": "0 naik, 15 turun, harga 09.10",
+   "baris": [
+    "▼ 15 turun 3% ke atas, 5 lewat 5%",
+    "ARCI −6,8%, PACK −6,6%, ELTY −6,3%"
+   ],
+   "tanda": [
+    {
+     "kode": "OASA",
+     "sisi": "SELL",
+     "jarak": 1.737405,
+     "harga": 155.0,
+     "titik": 175
+    }
+   ]
+  },
+  {
+   "sampai": "09.25",
+   "kirim": true,
+   "baru": [
+    [
+     "BIPI",
+     "turun"
+    ],
+    [
+     "BNBR",
+     "turun"
+    ],
+    [
+     "BULL",
+     "turun"
+    ],
+    [
+     "BUMI",
+     "turun"
+    ],
+    [
+     "CSMI",
+     "turun"
+    ],
+    [
+     "DATA",
+     "turun"
+    ],
+    [
+     "DEWA",
+     "turun"
+    ],
+    [
+     "DWGL",
+     "turun"
+    ],
+    [
+     "INPC",
+     "turun"
+    ]
+   ],
+   "judul": "0 naik, 22 turun, harga 09.25",
+   "baris": [
+    "▼ 22 turun 3% ke atas, 9 lewat 5%",
+    "PACK −7,4%, ARCI −6,2%, DEWA −5,5%"
+   ],
+   "tanda": []
+  },
+  {
+   "sampai": "09.40",
+   "kirim": true,
+   "baru": [
+    [
+     "COIN",
+     "turun"
+    ]
+   ],
+   "judul": "0 naik, 22 turun, harga 09.40",
+   "baris": [
+    "▼ 22 turun 3% ke atas, 10 lewat 5%",
+    "ARCI −6,8%, INET −6,7%, PACK −6,6%"
+   ],
+   "tanda": []
+  },
+  {
+   "sampai": "10.30",
+   "kirim": true,
+   "baru": [
+    [
+     "BRPT",
+     "turun"
+    ],
+    [
+     "BUVA",
+     "turun"
+    ],
+    [
+     "COCO",
+     "turun"
+    ],
+    [
+     "DOOH",
+     "turun"
+    ]
+   ],
+   "judul": "0 naik, 26 turun, harga 10.30",
+   "baris": [
+    "▼ 26 turun 3% ke atas, 13 lewat 5%",
+    "ARCI −6,8%, INET −6,7%, PACK −6,6%"
+   ],
+   "tanda": []
+  },
+  {
+   "sampai": "11.12",
+   "kirim": true,
+   "baru": [
+    [
+     "CUAN",
+     "turun"
+    ]
+   ],
+   "judul": "0 naik, 21 turun, harga 11.10",
+   "baris": [
+    "▼ 21 turun 3% ke atas, 9 lewat 5%",
+    "PACK −7,4%, ARCI −6,8%, INET −6,7%"
+   ],
+   "tanda": []
+  },
+  {
+   "sampai": "11.50",
+   "kirim": true,
+   "baru": [
+    [
+     "CDIA",
+     "turun"
+    ],
+    [
+     "PPRI",
+     "turun"
+    ]
+   ],
+   "judul": "0 naik, 27 turun, harga 11.50",
+   "baris": [
+    "▼ 27 turun 3% ke atas, 11 lewat 5%",
+    "PACK −9,1%, ARCI −6,8%, DOOH −6,8%"
+   ],
+   "tanda": []
+  },
+  {
+   "sampai": "13.38",
+   "kirim": false,
+   "baru": [],
+   "judul": null,
+   "baris": null,
+   "tanda": []
+  }
+ ],
+ "karangan": {
+  "cara": "Kode dan angka karangan untuk menguji susunan teks (MN7, MN8). Masukan: kode dan persen.",
+  "kasus": [
+   {
+    "batas": 3,
+    "jam": "13.38",
+    "naik": [
+     [
+      "AAAA",
+      26.31
+     ],
+     [
+      "BBBB",
+      22.68
+     ],
+     [
+      "CCCC",
+      10.0
+     ],
+     [
+      "DDDD",
+      5.2
+     ],
+     [
+      "EEEE",
+      4.1
+     ],
+     [
+      "FFFF",
+      3.3
+     ],
+     [
+      "GGGG",
+      3.0
+     ]
+    ],
+    "turun": [
+     [
+      "HHHH",
+      -6.52
+     ],
+     [
+      "IIII",
+      -6.44
+     ],
+     [
+      "JJJJ",
+      -5.0
+     ],
+     [
+      "KKKK",
+      -3.9
+     ],
+     [
+      "LLLL",
+      -3.1
+     ]
+    ],
+    "judul": "7 naik, 5 turun, harga 13.38",
+    "baris": [
+     "▲ 7 naik 3% ke atas, 4 lewat 5%, 3 lewat 10%",
+     "AAAA +26,3%, BBBB +22,7%",
+     "▼ 5 turun 3% ke atas, 3 lewat 5%",
+     "HHHH −6,5%, IIII −6,4%"
+    ]
+   },
+   {
+    "batas": 3,
+    "jam": "09.40",
+    "naik": [
+     [
+      "AAAA",
+      3.2
+     ]
+    ],
+    "turun": [
+     [
+      "BBBB",
+      -3.2
+     ]
+    ],
+    "judul": "1 naik, 1 turun, harga 09.40",
+    "baris": [
+     "▲ 1 naik 3% ke atas",
+     "AAAA +3,2%",
+     "▼ 1 turun 3% ke atas",
+     "BBBB −3,2%"
+    ],
+    "catatan": "sama banyak: naik di atas"
+   },
+   {
+    "batas": 2,
+    "jam": "10.05",
+    "naik": [],
+    "turun": [
+     [
+      "AAAA",
+      -2.04
+     ],
+     [
+      "BBBB",
+      -2.0
+     ]
+    ],
+    "judul": "0 naik, 2 turun, harga 10.05",
+    "baris": [
+     "▼ 2 turun 2% ke atas",
+     "AAAA −2,0%, BBBB −2,0%"
+    ],
+    "catatan": "kurang dari tiga nama"
+   },
+   {
+    "batas": 5,
+    "jam": "14.05",
+    "naik": [
+     [
+      "AAAA",
+      10.4
+     ],
+     [
+      "BBBB",
+      5.0
+     ]
+    ],
+    "turun": [],
+    "judul": "2 naik, 0 turun, harga 14.05",
+    "baris": [
+     "▲ 2 naik 5% ke atas, 1 lewat 10%",
+     "AAAA +10,4%, BBBB +5,0%"
+    ],
+    "catatan": "batas 5%: hanya hitungan 10% yang ditambahkan"
+   },
+   {
+    "batas": 10,
+    "jam": "14.20",
+    "naik": [
+     [
+      "AAAA",
+      10.4
+     ]
+    ],
+    "turun": [],
+    "judul": "1 naik, 0 turun, harga 14.20",
+    "baris": [
+     "▲ 1 naik 10% ke atas",
+     "AAAA +10,4%"
+    ]
+   }
+  ]
+ }
+}

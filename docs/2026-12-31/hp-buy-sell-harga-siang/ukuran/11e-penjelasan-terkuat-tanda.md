@@ -1,0 +1,53 @@
+# Ukuran 11e-penjelasan-terkuat-tanda (artboard PenjelasanBuySellHp, 390×1339)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1960 · latar dasar
+  - x0 y0 390×1960 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y55.7 302×24.6 "Cara membaca BUY SELL" · isi 17/800 teks
+    - x18 y117 345.1×114.4 "Saham kuat yang naik lagi. Untungnya belum terbukti." · judul 34/800 teks spasi -1.02px
+    - x16 y258.2 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y263.2 172×48 · sudut 999px
+        - x72.9 y276.3 68.2×21.8 "Titik balik" · isi 15/700 teks2
+      - TOMBOL x197 y263.2 172×48 · latar teks · sudut 999px
+        - x230.2 y276.3 105.7×21.8 "Saham terkuat" · isi 15/700 dasar
+    - TOMBOL x16 y326.2 138.3×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x30 y338 110.3×20.3 "Membaca tanda" · isi 14/700 dasar
+    - TOMBOL x162.3 y326.2 78.5×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x176.3 y338 50.5×20.3 "Hasil uji" · isi 14/700 teks2
+    - TOMBOL x248.8 y326.2 88.4×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x262.8 y338 60.4×20.3 "Arti label" · isi 14/700 teks2
+    - x16 y398.2 358×683.6 · latar permukaan · sudut 24px · dalam 2px 18px
+      - x48.8 y557 62.3×26 "▲ BUY" · isi 13/800 dasar · latar naik · garis 1 tembus · sudut 8px · dalam 0px 9px
+      - x142 y418.2 214×24.6 "Saham kuat yang naik lagi" · isi 17/800 teks
+      - x142 y448.8 214×65.3 "Tren naik: harga di atas MA50, MA50 di atas MA200, dan MA50 menanjak." · isi 15/400 teks2
+      - x142 y520 214×65.3 "Terkuat: kenaikan 60 harinya termasuk 20% teratas saham likuid." · isi 15/400 teks2
+      - x142 y591.3 214×130.5 "Pemicunya salah satu: menembus titik tertinggi 20 hari dengan volume, volume bangun, atau %K memotong naik lagi saat uptrend masih hidup." · isi 15/400 teks2
+      - x34 y739.8 322×228.8 · garis atas 1 garis · dalam 18px 0px
+        - x47.3 y841.7 65.5×26 "▼ SELL" · isi 13/800 dasar · latar turun · garis 1 tembus · sudut 8px · dalam 0px 9px
+        - x142 y758.8 214×49.3 "Sudah naik jauh, mulai lemah" · isi 17/800 teks
+        - x142 y814.1 214×87 "Stoch RSI %K memotong %D ke bawah dari 80 ke atas, dan harga minimal 10% di atas MA20." · isi 15/400 teks2
+        - x142 y907.1 214×43.5 "Candle hijau penuh menahan SELL sampai 3 hari." · isi 15/400 teks2
+      - x34 y968.6 322×111.1 · garis atas 1 garis · dalam 18px 0px
+        - x36.7 y1011.6 86.5×26 "Tren patah" · isi 13/800 teks · latar permukaan3 · garis 1 tembus · sudut 8px · dalam 0px 9px
+        - x142 y987.6 214×24.6 "Akhir satu BUY" · isi 17/800 teks
+        - x142 y1018.2 214×43.5 "Harga tutup di bawah titik terendah 10 hari sebelumnya." · isi 15/400 teks2
+    - x16 y1105.7 358×43.5 "Saham terkuat tidak punya persen. Ini indikator pendukung, bukan saran beli atau jual." · isi 15/400 teks2
+    - x16 y1177.2 358×45.7 "Data riset hampir tidak memuat saham yang sudah keluar dari bursa, jadi hasil sebenarnya bisa lebih buruk." · isi 13/400 teks3
+    - x0 y1830 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1870 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1878 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1886.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1878 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1886.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1878 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1886.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1870 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1885.3 24×24: 1× path isi=- garis=dasar 2.4px

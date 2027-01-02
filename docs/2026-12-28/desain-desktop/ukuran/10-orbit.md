@@ -1,0 +1,267 @@
+# Ukuran 10-orbit (artboard MainOrbit, 1440×900)
+
+Dibaca otomatis dari kanvas versi 1798426282-733f. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 1440×900 · latar bg0
+  - x0 y0 1440×900 · latar orbitLatar
+    - x0 y0 1440×40 · latar bg1 · dalam 0px 12px
+      - x12 y10.5 78×19 "zyStock" · mono 15/600 accent
+      - x104 y6.5 470×27 · latar bg0 · garis 1 lineControl · sudut 3px · dalam 0px 10px
+        - x115 y12.5 7.2×15 ">" · mono 12/400 accent
+        - ISIAN x130.2 y11.5 418.2×17 "[isian] Kode atau perintah, mis. BBCA atau SWING BBCA" · mono 12/400 text
+        - x556.4 y13 6.6×14 "/" · mono 11/400 dim
+      - x1075.9 y12.5 169.3×15 "Penutupan" · sans 12/400 dim
+        - x1137.2 y12.5 108×15 "Rab 23 Des 2026" · mono 12/400 text
+      - TOMBOL x1259.2 y8 26×24 "−" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+      - x1289.2 y13 38×14 "115%" · mono 11/400 textBright
+      - TOMBOL x1331.2 y8 26×24 "+" · sans 12/400 textBright · garis 1 lineControl · sudut 3px
+      - TOMBOL x1371.2 y8 56.8×24 "Keluar" · sans 12/400 textBright · garis 1 lineControl · sudut 3px · dalam 0px 10px
+    - x0 y40 1440×36 · latar bg1 · garis atas 1 rowLine, bawah 1 line
+      - x0 y41 70.8×34 · garis kanan 1 line
+        - x20 y50 29.8×16 "IHSG" · sans 12.5/400 #A9B6C6!
+      - x70.8 y41 91.1×34 · garis kanan 1 line
+        - x88.8 y50 54.1×16 "BUY SELL" · sans 12.5/400 #A9B6C6!
+      - x161.9 y41 463.2×34 · latar panel · garis kanan 1 line
+        - x161.9 y41 92.6×34 "Saham" · sans 11.5/400 dim
+          - x218.4 y50 30×16 "BBCA" · mono 12.5/600 accent
+        - x268.4 y50 73.3×16 "Detail saham" · sans 12.5/400 #A9B6C6!
+        - x369.7 y50 76.4×16 "Analisa swing" · sans 12.5/400 #A9B6C6!
+        - x474.1 y50 33.8×16 "Berita" · sans 12.5/400 #A9B6C6!
+        - x535.9 y50 74.1×16 "Fundamental" · sans 12.5/400 #A9B6C6!
+      - x625.1 y41 124.1×34 · garis kanan 1 line
+        - x643.1 y50 87.1×16 "Belajar teknikal" · sans 12.5/400 #A9B6C6!
+      - x749.1 y41 66.4×34 · garis kanan 1 line
+        - TOMBOL x749.1 y41 65.4×34 · garis dalam bawah 2 accent · dalam 0px 18px
+          - x767.1 y50 29.4×16 "Orbit" · sans 12.5/600 #FFFFFF!
+      - TOMBOL x1331.3 y41 96.7×34 "Arti label" · sans 12.5/400 text
+        - GAMBAR x1343.3 y50.5 15×15: 1× circle isi=- garis=accent 1.4px; 1× path isi=- garis=accent 1.4px
+    - GAMBAR x0 y75 1440×825: 1× rect isi=- garis=-; 130× circle isi=#9FB4CC! garis=-; 1× polyline isi=- garis=#2A3646! 1px putus 2px, 5px; 1× polyline isi=- garis=#243040! 1px putus 2px, 5px; 1× polyline isi=- garis=#1E2938! 1px putus 2px, 5px; 47× line garis=down 0px; 24× line garis=dim 0px; 34× line garis=up 0px; 1× line garis=dim 0px putus 7px, 7px; 2× line garis=up 0px putus 7px, 7px; 1× line garis=down 0px putus 7px, 7px; 3× line garis=down 0.87px; 6× line garis=down 2.3px; 24× line garis=dim 0.7px
+    - x829.1 y477.1 23.1×13 · latar orbitLatar · dalam 0px 3px
+      - x832.1 y477.1 17.1×13 "±5%" · mono 9.5/400 #5E6F84!
+    - x851.8 y487 28.8×13 · latar orbitLatar · dalam 0px 3px
+      - x854.8 y487 22.8×13 "±10%" · mono 9.5/400 #5E6F84!
+    - x872.3 y494.9 28.8×13 · latar orbitLatar · dalam 0px 3px
+      - x875.3 y494.9 22.8×13 "±15%" · mono 9.5/400 #5E6F84!
+    - TOMBOL x796.9 y754 130.6×22 · latar #0A0F15!@0.78 · garis 1 accent · sudut 11px · dalam 0px 9px
+      - x806.9 y761 8×8 · latar accent · sudut 50% · bayangan 0 0 8 0 rgb(90, 174, 255)
+      - x820.9 y758 51×14 "Keuangan" · sans 11/600 #E6EDF5!
+      - x877.9 y758 39.6×14 "−0,34%" · mono 11/400 down
+    - TOMBOL x532.6 y625.7 112×22 · latar #0A0F15!@0.78 · garis 1 #FFB454! · sudut 11px · dalam 0px 9px
+      - x542.6 y632.7 8×8 · latar #FFB454! · sudut 50% · bayangan 0 0 8 0 rgb(255, 180, 84)
+      - x556.6 y629.7 32.4×14 "Energi" · sans 11/600 #E6EDF5!
+      - x595 y629.7 39.6×14 "−1,05%" · mono 11/400 down
+    - … 8 lagi dengan bentuk sama, geser -264.3 px mendatar dan -128.3 px menurun: Tambang & bahan baku −0,64% ‖ Konsumer primer −0,13% ‖ Konsumer siklikal −0,51% ‖ Kesehatan −0,20% ‖ Properti −0,47% ‖ Teknologi +1,11% ‖ Infrastruktur +0,74% ‖ Industri & logistik −0,22%
+    - x733.2 y559.3 6×6 · latar down · sudut 50% · bayangan 0 0 5 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 10 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - x717.3 y565.3 37.8×11 "★BBCA ▲" · mono 9/600 warn
+    - x611.1 y573.1 10×10 · latar down · sudut 50% · bayangan 0 0 16 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 32 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x593 y583.1 46.3×14 "★CUAN ▼" · mono 11/600 warn
+    - x419.7 y496.6 5×5 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(229, 138, 255, 0.8)
+    - x408.7 y502.1 27×11 "★DOOH" · mono 9/600 warn
+    - x411.2 y533.7 11×11 · latar down · sudut 50% · bayangan 0 0 16 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 32 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(229, 138, 255, 0.8)
+    - x401.7 y545.2 30×13 "★MMIX" · mono 10/600 warn
+    - x756.6 y563.7 6×6 · latar up · sudut 50% · bayangan 0 0 6 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 12 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - x778.8 y555.5 6×6 · latar down · sudut 50% · bayangan 0 0 5 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 10 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - … 9 lagi dengan bentuk sama, geser 22.2 px mendatar dan -8.2 px menurun
+    - x871.2 y364 7×7 · latar up · sudut 50% · bayangan 0 0 7 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 14 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x861.5 y371.5 26.4×14 "AMRT" · mono 11/400 #C9D4E2!
+    - x617.9 y555.1 5×5 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x821.5 y568.1 6×6 · latar down · sudut 50% · bayangan 0 0 10 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 20 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - … 7 lagi dengan bentuk sama, geser 204.1 px mendatar dan 13.5 px menurun
+    - x712 y446.2 11×11 · latar down · sudut 50% · bayangan 0 0 16 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 32 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x704.3 y457.7 26.4×14 "BREN" · mono 11/400 #C9D4E2!
+    - x872.4 y599.3 6×6 · latar down · sudut 50% · bayangan 0 0 8 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 16 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - x667.3 y552.8 4×4 · latar down · sudut 50% · bayangan 0 0 9 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 18 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x704.8 y595.8 7×7 · latar down · sudut 50% · bayangan 0 0 16 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 32 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x697.5 y603.3 21.6×11 "BRPT" · mono 9/400 #C9D4E2!
+    - x763.4 y198 5×5 · latar up · sudut 50% · bayangan 0 0 6 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 12 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(201, 183, 156, 0.8)
+    - x697.2 y585.5 6×6 · latar up · sudut 50% · bayangan 0 0 5 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 10 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x687 y591.5 26.4×14 "BSSR" · mono 11/400 #C9D4E2!
+    - x723.8 y587.4 8×8 · latar up · sudut 50% · bayangan 0 0 8 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 16 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - x625.3 y349.3 6×6 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(122, 224, 255, 0.8)
+    - x617.5 y355.3 21.6×11 "BUKA" · mono 9/400 #C9D4E2!
+    - x727.2 y640.9 6×6 · latar down · sudut 50% · bayangan 0 0 6 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 12 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x634.4 y730.2 9×9 · latar down · sudut 50% · bayangan 0 0 16 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 32 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x625.7 y739.7 26.4×14 "CBRE" · mono 11/400 #C9D4E2!
+    - x837.2 y500.6 6×6 · latar up · sudut 50% · bayangan 0 0 13 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 26 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x895.1 y386.3 7×7 · latar down · sudut 50% · bayangan 0 0 16 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 32 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x885.4 y393.8 26.4×14 "COCO" · mono 11/400 #C9D4E2!
+    - x892.6 y507.1 6×6 · latar down · sudut 50% · bayangan 0 0 7 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 14 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x719.1 y263.1 5×5 · latar up · sudut 50% · bayangan 0 0 5 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 10 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(201, 183, 156, 0.8)
+    - x813.3 y288.4 6×6 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(201, 183, 156, 0.8)
+    - x894.2 y375.6 10×10 · latar down · sudut 50% · bayangan 0 0 11 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 22 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x886 y385.6 26.4×14 "DSNG" · mono 11/400 #C9D4E2!
+    - x657.5 y539.5 8×8 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x717.2 y504 6×6 · latar up · sudut 50% · bayangan 0 0 9 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 18 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x559.4 y310.2 4×4 · latar down · sudut 50% · bayangan 0 0 7 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 14 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(122, 224, 255, 0.8)
+    - x493 y430 6×6 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(229, 138, 255, 0.8)
+    - x690.4 y631.1 5×5 · latar down · sudut 50% · bayangan 0 0 5 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 10 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x769.4 y301.1 5×5 · latar up · sudut 50% · bayangan 0 0 6 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 12 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(163, 184, 204, 0.8)
+    - x825.7 y422.3 8×8 · latar down · sudut 50% · bayangan 0 0 7 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 14 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x600.6 y212.3 6×6 · latar down · sudut 50% · bayangan 0 0 11 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 22 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(230, 217, 168, 0.8)
+    - x654.1 y347.7 6×6 · latar up · sudut 50% · bayangan 0 0 16 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 32 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(122, 224, 255, 0.8)
+    - x646.3 y353.7 21.6×11 "GOTO" · mono 9/400 #C9D4E2!
+    - x831 y442.4 4×4 · latar down · sudut 50% · bayangan 0 0 5 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 10 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 122, 184, 0.8)
+    - x837.7 y429.3 7×7 · latar down · sudut 50% · bayangan 0 0 8 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 16 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x770 y580.8 7×7 · latar up · sudut 50% · bayangan 0 0 6 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 12 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x863.5 y509.1 7×7 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x696.8 y542.8 5×5 · latar down · sudut 50% · bayangan 0 0 6 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 12 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x842.4 y479.6 6×6 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x645.8 y472.3 9×9 · latar down · sudut 50% · bayangan 0 0 8 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 16 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x680.9 y548.5 7×7 · latar up · sudut 50% · bayangan 0 0 13 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 26 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x587.3 y570.5 7×7 · latar down · sudut 50% · bayangan 0 0 8 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 16 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x580 y578 21.6×11 "INTP" · mono 9/400 #C9D4E2!
+    - x782.6 y260.1 6×6 · latar up · sudut 50% · bayangan 0 0 6 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 12 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(163, 184, 204, 0.8)
+    - x703.6 y535.3 13×13 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - … 13 lagi dengan bentuk sama, geser -75.5 px mendatar dan 278.7 px menurun
+    - x566.1 y596.8 6×6 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x555.9 y602.8 26.4×14 "MEDC" · mono 11/400 #C9D4E2!
+    - x839.4 y514.8 5×5 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(255, 122, 184, 0.8)
+    - x498.9 y342.3 8×8 · latar up · sudut 50% · bayangan 0 0 12 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 24 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(229, 138, 255, 0.8)
+    - x604.5 y417.2 5×5 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(229, 138, 255, 0.8)
+    - x864.2 y314.8 6×6 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(163, 184, 204, 0.8)
+    - x804.6 y497.9 6×6 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x699 y591.3 7×7 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x691.7 y598.8 21.6×11 "NCKL" · mono 9/400 #C9D4E2!
+    - x704.5 y592.3 8×8 · latar down · sudut 50% · bayangan 0 0 7 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 14 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - x660.6 y651.7 10×10 · latar down · sudut 50% · bayangan 0 0 16 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 32 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x654.8 y661.7 21.6×11 "PACK" · mono 9/400 #C9D4E2!
+    - x746.2 y222.2 7×7 · latar down · sudut 50% · bayangan 0 0 10 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 20 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(201, 183, 156, 0.8)
+    - x626.9 y513.1 7×7 · latar down · sudut 50% · bayangan 0 0 9 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 18 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x595 y531.8 10×10 · latar up · sudut 50% · bayangan 0 0 8 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 16 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x658.5 y616.5 7×7 · latar up · sudut 50% · bayangan 0 0 6 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 12 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x701.5 y586.6 7×7 · latar up · sudut 50% · bayangan 0 0 6 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 12 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x774.5 y375.8 4×4 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(163, 184, 204, 0.8)
+    - x799.3 y336.8 10×10 · latar down · sudut 50% · bayangan 0 0 6 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 12 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(201, 183, 156, 0.8)
+    - x748 y485.2 8×8 · latar down · sudut 50% · bayangan 0 0 12 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 24 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 180, 84, 0.8)
+    - x841.4 y430.9 5×5 · latar dim · sudut 50% · bayangan 0 0 4 0 rgba(147, 161, 179, 0.95) · bayangan 0 0 8 0 rgba(147, 161, 179, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x831.9 y436.4 24×13 "ROTI" · mono 10/400 #C9D4E2!
+    - x499.9 y511.6 7×7 · latar down · sudut 50% · bayangan 0 0 6 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 12 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(229, 138, 255, 0.8)
+    - x849.1 y473.8 10×10 · latar up · sudut 50% · bayangan 0 0 11 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 22 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x831.8 y429.8 4×4 · latar down · sudut 50% · bayangan 0 0 5 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 10 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(255, 122, 184, 0.8)
+    - x823 y433.8 21.6×11 "SILO" · mono 9/400 #C9D4E2!
+    - x711.9 y250.4 7×7 · latar down · sudut 50% · bayangan 0 0 6 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 12 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(230, 217, 168, 0.8)
+    - x646.2 y511.9 5×5 · latar up · sudut 50% · bayangan 0 0 5 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 10 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(180, 156, 255, 0.8)
+    - x637.9 y517.4 21.6×11 "SMGR" · mono 9/400 #C9D4E2!
+    - x681.8 y362.6 15×15 · latar up · sudut 50% · bayangan 0 0 9 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 18 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(201, 183, 156, 0.8)
+    - x736.5 y615.5 8×8 · latar down · sudut 50% · bayangan 0 0 6 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 12 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(90, 174, 255, 0.8)
+    - … 8 lagi dengan bentuk sama, geser 51.2 px mendatar dan 249.4 px menurun
+    - x999.2 y430.9 7×7 · latar down · sudut 50% · bayangan 0 0 8 0 rgba(255, 107, 107, 0.95) · bayangan 0 0 16 0 rgba(255, 107, 107, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - x990.7 y438.4 24×13 "UNVR" · mono 10/400 #C9D4E2!
+    - x847.6 y406.4 10×10 · latar up · sudut 50% · bayangan 0 0 15 0 rgba(61, 214, 140, 0.95) · bayangan 0 0 30 0 rgba(61, 214, 140, 0.5) · bayangan 0 0 0 1.5 rgba(79, 209, 197, 0.8)
+    - TOMBOL x653.5 y370.5 132.9×132.9 · latar #0B121A! · garis 2 up · sudut 50% · bayangan 0 0 28 0 rgba(61, 214, 140, 0.55) · bayangan 0 0 80 0 rgba(61, 214, 140, 0.35) · bayangan 0 0 160 0 rgba(61, 214, 140, 0.18) · garis dalam kanan 0 up@0.25 · bayangan 0 0 0 4 rgba(90, 174, 255, 0.55)
+      - x704 y409.3 31.9×14.1 "IHSG" · mono 11/600 textBright spasi 1.32px
+      - x666.8 y421.4 106.3×29.2 "5.189,21" · mono 22/600 #F4F8FC!
+      - x691 y449.6 58×15.1 "▲ +0,05%" · mono 12/600 up
+    - x14 y87 360×464 · latar #0C121A!@0.82 · garis 1 line · sudut 6px · dalam 12px 14px
+      - x29 y100 78×19 "Orbit pasar" · sans 15/600 text
+      - x299.6 y104 59.4×14 "/" · mono 11/400 dim
+        - x299.6 y104 19.8×14 "109" · mono 11/400 dim
+        - x339.2 y104 19.8×14 "109" · mono 11/400 dim
+      - x29 y121 330×15 "Saham per sektor mengelilingi IHSG" · sans 11.5/400 dim
+      - TOMBOL x29 y146 55×24 · latar rowSel · garis 1 accent · sudut 2px · dalam 0px 10px
+        - x40 y151 33×14 "Semua" · mono 11/400 text
+      - TOMBOL x90 y146 28.6×24 · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x101 y151 6.6×14 "B" · mono 11/400 dim
+      - TOMBOL x124.6 y146 81.4×24 · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x135.6 y151 59.4×14 "▲ Akum. 1" · mono 11/400 dim
+      - TOMBOL x212 y146 81.4×24 · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x223 y151 59.4×14 "▼ Dist. 1" · mono 11/400 dim
+      - TOMBOL x29 y176 101.2×24 · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x40 y181 79.2×14 "Perhatian 21" · mono 11/400 dim
+      - TOMBOL x136.2 y176 127.6×24 · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x147.2 y181 105.6×14 "↗ Sinyal naik 10" · mono 11/400 dim
+      - TOMBOL x29 y206 134.2×24 · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x40 y211 112.2×14 "↘ Sinyal turun 41" · mono 11/400 dim
+      - ISIAN x29 y238 330×28 "[isian] Cari kode saham, mis. BBCA" · mono 12/400 text · latar #0A0F15! · garis 1 lineControl · sudut 2px · dalam 0px 8px
+      - TOMBOL x29 y274 54.1×24 · latar rowSel · garis 1 accent · sudut 2px · dalam 0px 10px
+        - x40 y279 32.1×14 "Sektor" · sans 11/400 text
+      - TOMBOL x89.1 y274 85.8×24 · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x100.1 y279 63.8×14 "Saham (109)" · sans 11/400 dim
+      - TOMBOL x29 y306 330×27 · garis 1 tembus · sudut 2px · dalam 0px 6px
+        - x36 y315 9×9 · latar accent · sudut 50% · bayangan 0 0 6 0 rgb(90, 174, 255)
+        - x53 y312 51.2×15 "Keuangan" · sans 11.5/400 text
+        - x268.2 y312 13.8×15 "13" · mono 11.5/400 dim
+        - x310.6 y312 41.4×15 "−0,34%" · mono 11.5/400 down
+      - TOMBOL x29 y333 330×27 · garis 1 tembus · sudut 2px · dalam 0px 6px
+        - x36 y342 9×9 · latar #FFB454! · sudut 50% · bayangan 0 0 6 0 rgb(255, 180, 84)
+        - x53 y339 32.5×15 "Energi" · sans 11.5/400 text
+        - x268.2 y339 13.8×15 "18" · mono 11.5/400 dim
+        - x310.6 y339 41.4×15 "−1,05%" · mono 11.5/400 down
+      - … 8 lagi dengan bentuk sama, geser 0 px mendatar dan 27 px menurun: Tambang & bahan baku 18 −0,64% ‖ Konsumer primer 20 −0,13% ‖ Konsumer siklikal 12 −0,51% ‖ Kesehatan 4 −0,20% ‖ Properti 8 −0,47% ‖ Teknologi 3 +1,11% ‖ Infrastruktur 8 +0,74% ‖ Industri & logistik 5 −0,22%
+    - x1066 y87 360×273 · latar #0C121A!@0.82 · garis 1 line · sudut 6px · dalam 12px 14px
+      - x1081 y100 330×16 "Cara membaca" · sans 12.5/600 text
+      - x1084 y124.5 20×20 · latar #0B121A! · garis 2 up · sudut 50% · bayangan 0 0 10 0 rgba(61, 214, 140, 0.85)
+      - x1117 y127 195.6×15 "Tengah: IHSG, hijau naik, merah turun" · sans 11.5/400 textBright
+      - x1089 y154.5 10×10 · latar up · sudut 50% · bayangan 0 0 6 0 rgb(61, 214, 140)
+      - x1117 y152 171.5×15 "Titik: saham. Besar titik = volume" · sans 11.5/400 textBright
+      - x1084 y183.5 20×2 · latar up · bayangan 0 0 8 0 rgb(61, 214, 140)
+      - x1117 y177 236.5×15 "Garis makin terang = ubah harian makin besar" · sans 11.5/400 textBright
+      - x1084 y208.5 20×2 · garis atas 2 supportSr
+      - x1117 y202 199.3×15 "Garis bergerak = volume ≥ 2× rata-rata" · sans 11.5/400 textBright
+      - x1083 y229 22×11 · garis 1 mute · sudut 50%
+      - x1117 y227 232.1×15 "Jarak dari IHSG = selisih harga dengan MA20" · sans 11.5/400 textBright
+      - x1088.5 y254 11×11 · latar dim · sudut 50% · bayangan 0 0 0 2 rgb(180, 156, 255)
+      - x1117 y252 222.9×15 "Warna tepi titik = sektor (kelompok contoh)" · sans 11.5/400 textBright
+      - x1117 y277 168.1×15 "★ = saham B, punya data broker" · sans 11.5/400 textBright
+      - x1081 y305 330×42 "Seret untuk memutar, gulir untuk zoom, klik saham atau sektor untuk mendekat." · sans 11/400 dim · garis atas 1 line · dalam 8px 0px 0px
+    - x14 y647 360×239 · latar #0C121A!@0.82 · garis 1 line · sudut 6px · dalam 12px 14px
+      - x29 y660 48×27 "IHSG" · mono 20/600 text
+      - x85 y665.5 63.3×16 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x91 y667 51.3×13 "Campuran" · sans 10/600 textBright spasi 0.4px
+      - x301.4 y666 57.6×15 "▲ +0,05%" · mono 12/400 up
+      - x29 y689 119.8×14 "Penutupan 23 Des 2026" · sans 11/400 dim
+      - x29 y709 330×25 · garis bawah 1 rowLine
+        - x29 y713.5 29.8×15 "Tutup" · sans 11.5/400 dim
+        - x303.8 y713.5 55.2×15 "5.189,21" · mono 11.5/400 text
+      - x29 y734 330×25 · garis bawah 1 rowLine
+        - x29 y738.5 70.9×15 "MA20 / MA50" · sans 11.5/400 dim
+        - x269.3 y738.5 89.7×15 "5.269 / 5.234" · mono 11.5/400 up
+      - x29 y759 330×25 · garis bawah 1 rowLine
+        - x29 y763.5 71.5×15 "Stoch RSI %K" · sans 11.5/400 dim
+        - x331.4 y763.5 27.6×15 "50,5" · mono 11.5/400 text
+      - x29 y784 330×25 · garis bawah 1 rowLine
+        - x29 y788.5 123.6×15 "Support terdekat (pivot)" · sans 11.5/400 dim
+        - x324.5 y788.5 34.5×15 "5.062" · mono 11.5/400 supportSr
+      - x29 y809 330×25 · garis bawah 1 rowLine
+        - x29 y813.5 113.9×15 "Resist terdekat (pivot)" · sans 11.5/400 dim
+        - x324.5 y813.5 34.5×15 "5.385" · mono 11.5/400 warn
+      - TOMBOL x29 y843 330×30 · latar rowSel · garis 1 beritaBatang · sudut 3px
+        - x138.7 y850.5 110.5×15 "Buka halaman IHSG" · sans 12/500 text
+    - x1066 y699 360×187 · latar #0C121A!@0.82 · garis 1 line · sudut 6px · dalam 12px 14px
+      - x1081 y713 78.8×16 "Kondisi pasar" · sans 12.5/600 text
+      - x1342.1 y712 68.9×18 "saham" · sans 10/600 textBright spasi 0.4px · latar tagInfoBg · garis 1 lineControl · sudut 2px · dalam 0px 6px
+        - x1349.1 y714.5 19.2×13 "109" · sans 10/600 textBright spasi 0.4px
+      - x1081 y740 107.7×14 · latar up · sudut 2px
+      - x1190.7 y740 74.8×14 · latar beritaBatang · sudut 2px
+      - x1267.4 y740 143.6×14 · latar down · sudut 2px
+      - x1081 y759 59.4×14 "▲ naik" · mono 11/400 up
+        - x1127.2 y759 13.2×14 "36" · mono 11/400 up
+      - x1216.3 y759 52.8×14 "tetap" · mono 11/400 dim
+        - x1255.9 y759 13.2×14 "25" · mono 11/400 dim
+      - x1345 y759 66×14 "▼ turun" · mono 11/400 tagNegFg
+        - x1397.8 y759 13.2×14 "48" · mono 11/400 tagNegFg
+      - x1081 y773 330×25 · garis bawah 1 rowLine
+        - x1081 y777.5 68.5×15 "Di atas MA20" · sans 11.5/400 dim
+        - x1335.1 y777.5 75.9×15 "17 dari 109" · mono 11.5/400 text
+      - x1081 y798 330×25 · garis bawah 1 rowLine
+        - x1081 y802.5 68.5×15 "Di atas MA50" · sans 11.5/400 dim
+        - x1335.1 y802.5 75.9×15 "33 dari 109" · mono 11.5/400 text
+      - x1081 y823 330×25 · garis bawah 1 rowLine
+        - x1081 y827.5 151.9×15 "Volume ≥ 2× rata-rata 20 hari" · sans 11.5/400 dim
+        - x1404.1 y827.5 6.9×15 "4" · mono 11.5/400 supportSr
+      - x1081 y848 330×25 · garis bawah 1 rowLine
+        - x1081 y852.5 79.1×15 "Perlu perhatian" · sans 11.5/400 dim
+        - x1397.2 y852.5 13.8×15 "21" · mono 11.5/400 warn
+    - x400 y806 640×80 · latar #0C121A!@0.82 · garis 1 line · sudut 6px · dalam 8px 10px
+      - TOMBOL x411 y815 107.8×26 · latar rowSel · garis 1 lineControl · sudut 2px · dalam 0px 10px
+        - x422 y821 85.8×14 "▶ Putar ulang" · mono 11/400 text
+      - x528.8 y821 52.8×14 "−10 hari" · mono 11/400 dim
+      - ISIAN x593.6 y819 282.5×18 "[isian] 10" · sans 13.3/400 #9D968E! · latar #FFFFFF!
+      - x888.2 y821 52.8×14 "Hari ini" · mono 11/400 dim
+      - x953.1 y820.5 75.9×15 "23 Des 2026" · mono 11.5/600 text
+      - TOMBOL x456.5 y849 32×28 · garis 1 lineControl · sudut 2px · dalam 0px 9px
+        - x467.2 y855.5 10.5×15 "◀" · sans 11.5/400 textBright
+      - TOMBOL x494.5 y849 32×28 · garis 1 lineControl · sudut 2px · dalam 0px 9px
+        - x505.2 y855.5 10.5×15 "▶" · sans 11.5/400 textBright
+      - … 8 lagi dengan bentuk sama, geser 38 px mendatar dan 0 px menurun: ▲ ‖ ▼ ‖ − ‖ + ‖ Putar ‖ Pisahkan ‖ Label: penting ‖ Atur ulang

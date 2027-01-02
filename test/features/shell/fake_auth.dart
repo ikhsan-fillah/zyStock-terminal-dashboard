@@ -20,6 +20,10 @@ class AuthTiruan implements AuthRepository {
   final _kontrol = StreamController<SesiPengguna?>.broadcast();
   final panggilanMasuk = <({String email, String kataSandi})>[];
   int panggilanKeluar = 0;
+  int panggilanSegarkan = 0;
+
+  /// Bila true, penyegaran sesi gagal (null). Bawaan: mengembalikan [sesi].
+  bool segarkanGagal = false;
 
   @override
   SesiPengguna? get sesiSaatIni => sesi;
@@ -46,6 +50,12 @@ class AuthTiruan implements AuthRepository {
   Future<void> keluar() async {
     panggilanKeluar++;
     sesi = null;
+  }
+
+  @override
+  Future<SesiPengguna?> segarkanSesi() async {
+    panggilanSegarkan++;
+    return segarkanGagal ? null : sesi;
   }
 }
 

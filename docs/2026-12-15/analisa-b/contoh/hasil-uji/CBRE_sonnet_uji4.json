@@ -1,0 +1,84 @@
+{
+  "kode": "CBRE",
+  "model_diminta": "sonnet",
+  "model_dipakai": [
+    "claude-sonnet-5-5"
+  ],
+  "kode_keluar": 0,
+  "durasi_detik": 25.355,
+  "tanpa_alat": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 252588,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2972,
+    "output_tokens_details": {
+      "thinking_tokens": 1692
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 252588,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2972,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 252588,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 252588
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "total_cost_usd_perkiraan": 1.040076,
+  "structured_output": {
+    "arah": "turun",
+    "bias": "menunggu_konfirmasi",
+    "zona_bawah": 252,
+    "zona_atas": 260,
+    "sl": 238,
+    "tp1": 292,
+    "tp2": 326,
+    "keyakinan": 2,
+    "argumen": [
+      {
+        "sumber": "teknikal",
+        "teks": "Arah turun: tutup 258 di bawah MA20 350,00, dan MA20 lebih rendah daripada 5 bar sebelumnya (386,10). MA20 juga di bawah MA50 489,10. MACD −54,34 kembali di bawah signal −53,22 (histogram −1,13). Volume 38.307 lot di atas rata-rata 20 hari 27.533 lot saat harga turun, jadi tekanan jual belum terlihat reda."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Rencana ini pantulan melawan tren, berisiko tinggi. RSI 14 di 24,8 serta Stoch RSI K 0,0 dan D 0,9 menunjukkan jenuh jual, tetapi itu belum tanda balik arah. Zona 252–260 bertumpu pada terendah 20, 60, dan 120 bar di 252. TP1 292 memakai tutup 10 Des, TP2 326 memakai harga 9 Des. Belum ada support di data di bawah 252, sehingga SL 238 hanya batas risiko."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Risiko eksekusi: gerak harian bisa sangat lebar dan ada hari dengan satu harga saja saat turun (misalnya 4–6 Nov dan 18 Nov). SL di 238 bisa terlewati atau tidak tereksekusi. Likuiditas juga jauh lebih tipis daripada akhir November (VMA20 101.447 lot pada 24 Nov, kini 27.533 lot), jadi ukuran posisi sebaiknya kecil."
+      },
+      {
+        "sumber": "ml",
+        "teks": "Pendukung minor: prob_up 0,5282 dibanding base_rate 0,2722. Artinya peluang menyentuh sekitar 302 lebih dulu daripada sekitar 220 lebih tinggi daripada biasanya. Ini bukan peluang naik, dan batasnya berbeda dari SL dan TP rencana ini."
+      },
+      {
+        "sumber": "broker",
+        "teks": "Hanya konteks (kualitas perlu_cek, data tidak lengkap). Pada 8–14 Des, big player selisih −5.325 lot dan ritel +10.300 lot; big player asing net jual 2.220 lot. Data ini tidak mendukung pantulan."
+      }
+    ],
+    "syarat_batal": "Penutupan harian di bawah 252 sebelum zona entry tersentuh: analisa batal.\nJangan beli bila harga terkunci turun di satu harga atau terus membuat terendah baru; tunggu harga bertahan di 252 ke atas.\nSetelah beli, keluar bila harga menyentuh atau melewati SL 238.\nBila TP1 292 belum tercapai dalam sekitar 10 hari bursa, tutup posisi dan evaluasi ulang.",
+    "level_batal": 252
+  },
+  "periksa": [
+    "LOLOS semua pemeriksaan"
+  ],
+  "galat": "",
+  "mentah": null
+}

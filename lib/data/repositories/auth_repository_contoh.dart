@@ -18,9 +18,11 @@ class AuthRepositoryContoh implements AuthRepository {
   Future<HasilLogin> masuk({
     required String email,
     required String kataSandi,
-  }) async =>
-      const LoginBerhasil(_sesi);
+  }) async => const LoginBerhasil(_sesi);
 
   @override
   Future<void> keluar() async {}
+
+  @override
+  Future<SesiPengguna?> segarkanSesi() async => _sesi;
 }

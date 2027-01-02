@@ -1,0 +1,84 @@
+{
+  "kode": "BBCA",
+  "model_diminta": "sonnet",
+  "model_dipakai": [
+    "claude-sonnet-5-5"
+  ],
+  "kode_keluar": 0,
+  "durasi_detik": 23.878,
+  "tanpa_alat": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 10456,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2967,
+    "output_tokens_details": {
+      "thinking_tokens": 1671
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 10456,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2967,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 10456,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 10456
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "total_cost_usd_perkiraan": 0.071498,
+  "structured_output": {
+    "arah": "sideways",
+    "bias": "menunggu_konfirmasi",
+    "zona_bawah": 5575,
+    "zona_atas": 5675,
+    "sl": 5400,
+    "tp1": 5950,
+    "tp2": 6200,
+    "keyakinan": 2,
+    "argumen": [
+      {
+        "sumber": "teknikal",
+        "teks": "Arah sideways: tutup 5.800 di bawah MA20 5.880,00, tetapi MA20 masih lebih tinggi daripada 5 bar sebelumnya (5.757,50). MA20 masih di atas MA50 5.584,10. Karena itu entry tidak dikejar di harga sekarang."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Momentum melemah: MACD 108,87 di bawah signal 130,32 (histogram −21,45), RSI 49,9, Stoch RSI K 10,3 masih di bawah D 16,4. Stoch RSI sudah rendah tetapi belum berbalik. Volume 878.323 lot jauh di bawah rata-rata 20 hari 1.686.111 lot, jadi belum terlihat dorongan beli."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Zona 5.575–5.675 berada di sekitar MA50 dan area harga 18–23 November, dengan SL 5.400 di bawah terendah 20 bar 5.425. TP1 5.950 adalah tertinggi bar terakhir dan TP2 6.200 tertinggi 20 bar. Dari tengah zona 5.625, imbal/risiko sekitar 1,4 ke TP1 dan 2,6 ke TP2. TP2 tergolong ambisius untuk horizon 10 hari. Tunggu harga bertahan di zona (tutup tidak jebol, Stoch RSI K memotong ke atas D) sebelum masuk. Risiko eksekusi: harga bisa gap melewati level, seperti penurunan tajam 16–19 Oktober."
+      },
+      {
+        "sumber": "ml",
+        "teks": "prob_up 0,2721 hampir sama dengan base_rate 0,2722 (netral). Model tidak menambah dukungan untuk rencana ini. Angka itu adalah peluang menyentuh sekitar 6.222 lebih dulu daripada sekitar 5.407, bukan peluang naik."
+      },
+      {
+        "sumber": "broker",
+        "teks": "Broker 8–14 Desember (kualitas perlu_cek, hanya daftar teratas): big player asing selisih +404.235 lot, big player semua investor +72.328 lot, ritel semua investor −74.500 lot. Harga tetap melemah pada periode itu, jadi ini hanya konteks dan tidak menaikkan keyakinan."
+      }
+    ],
+    "syarat_batal": "Penutupan harian di bawah 5.425 sebelum zona 5.575–5.675 tersentuh (misalnya akibat gap turun).\nSetelah entry, harga menyentuh SL 5.400: keluar.\nHarga mencapai 6.200 sebelum zona entry tersentuh: rencana tidak berlaku, susun ulang.\nZona entry tidak tersentuh dalam 10 hari bursa: rencana kedaluwarsa.",
+    "level_batal": 5425
+  },
+  "periksa": [
+    "LOLOS semua pemeriksaan"
+  ],
+  "galat": "",
+  "mentah": null
+}

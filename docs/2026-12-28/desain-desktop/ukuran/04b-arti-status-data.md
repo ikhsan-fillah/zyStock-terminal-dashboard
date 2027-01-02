@@ -1,0 +1,52 @@
+# Ukuran 04b-arti-status-data (artboard ArtiLabel, 440×760)
+
+Dibaca otomatis dari kanvas versi 1798426282-733f. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 440×760 · latar bg0
+  - x0 y0 440×760 · latar bg1 · garis kanan 1 beritaBatang, bawah 1 beritaBatang, kiri 1 beritaBatang · bayangan -14 18 40 0 rgba(0, 0, 0, 0.55)
+    - x17 y12.5 63.9×19 "Arti label" · sans 15/600 text
+    - GAMBAR x410 y15 14×14: 1× path isi=- garis=textBright 1.6px
+    - x1 y44 438×35 · garis bawah 1 line · dalam 0px 16px
+      - x17 y52 70.8×16 "Label saham" · sans 12.5/400 dim
+      - TOMBOL x109.8 y44 66.5×34 · garis bawah 2 accent
+        - x109.8 y52 66.5×16 "Status data" · sans 12.5/600 text
+      - x198.4 y52 34.9×16 "Angka" · sans 12.5/400 dim
+    - x1 y79 438×70.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y93 34.6×17 "Segar" · sans 13/600 text
+      - x63.6 y92 60.2×19 · latar tagSegarBg · sudut 2px · dalam 0px 6px
+        - x69.6 y94.5 48.2×14 "● SEGAR" · sans 11/600 up spasi 0.44px
+      - x17 y119 215.2×16 "Data sudah sampai hari bursa terakhir." · sans 12.5/400 textBright
+    - x1 y149.8 438×70.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y163.8 55.8×17 "Sebagian" · sans 13/600 text
+      - x84.8 y162.8 81×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x90.8 y165.3 69×14 "◐ SEBAGIAN" · sans 11/600 warn spasi 0.44px
+      - x17 y189.8 386.5×16 "Sebagian saham atau hari belum terambil. Yang belum ada ditulis "-"." · sans 12.5/400 textBright
+    - x1 y220.5 438×89.5 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y234.5 26×17 "Basi" · sans 13/600 text
+      - x55 y233.5 49.8×19 · latar tagNegBg · sudut 2px · dalam 0px 6px
+        - x61 y236 37.8×14 "◔ BASI" · sans 11/600 tagNegFg spasi 0.44px
+      - x17 y260.5 394.4×34.8 "Data tertinggal dari hari bursa terakhir. Angka lama tetap tampil, tetapi diredupkan." · sans 12.5/400 textBright
+    - x1 y310 438×70.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y324 44.3×17 "Kosong" · sans 13/600 text
+      - x73.3 y323 69.9×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x79.3 y325.5 57.9×14 "○ KOSONG" · sans 11/600 textBright spasi 0.44px
+      - x17 y350 216.2×16 "Belum ada data yang bisa ditampilkan." · sans 12.5/400 textBright
+    - x1 y380.8 438×70.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y394.8 61.9×17 "Dimatikan" · sans 13/600 text
+      - x90.9 y393.8 87.7×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x96.9 y396.3 75.7×14 "○ DIMATIKAN" · sans 11/600 textBright spasi 0.44px
+      - x17 y420.8 197.1×16 "Sumber data sengaja tidak diambil." · sans 12.5/400 textBright
+    - x1 y451.5 438×70.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y465.5 41.9×17 "0 dan -" · sans 13/600 text
+      - x70.9 y464.5 19×19 · sudut 2px · garis dalam 1 beritaBatang · dalam 0px 6px
+        - x76.9 y467 7×14 "0" · sans 11/600 dim spasi 0.44px
+      - x95.9 y464.5 16.9×19 · sudut 2px · garis dalam 1 beritaBatang · dalam 0px 6px
+        - x101.9 y467 4.9×14 "-" · sans 11/600 dim spasi 0.44px
+      - x17 y491.5 334.6×16 "0 berarti nilainya memang nol. "-" berarti datanya tidak ada." · sans 12.5/400 textBright
+    - x1 y522.3 438×92.5 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y536.3 48.3×17 "Tanda B" · sans 13/600 text
+      - x77.3 y535.3 19.7×19 · latar tagSebagianBg · sudut 2px · garis dalam 1 warn · dalam 0px 6px
+        - x83.3 y537.8 7.7×14 "B" · sans 11/600 warn spasi 0.44px
+      - x17 y562.3 326.5×16 "Saham watchlist yang data broker hariannya dikumpulkan." · sans 12.5/400 textBright
+      - x17 y584 139.3×16 "Paling banyak 10 saham." · sans 12.5/400 dim

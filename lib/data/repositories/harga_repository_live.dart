@@ -3,11 +3,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/freshness_row.dart';
 import '../models/price_bar.dart';
 import '../supabase/ambil_berhalaman.dart';
+import 'harga_bar_lama.dart';
 import 'harga_repository.dart';
 
 /// Implementasi live [HargaRepository]. HANYA `select`; kolom disebut satu per
 /// satu dari model.
-class HargaRepositoryLive implements HargaRepository {
+class HargaRepositoryLive implements HargaRepository, HargaBarLama {
   /// Membuat repositori dari [klien] yang sudah diinisialisasi.
   const HargaRepositoryLive(this._klien);
 
@@ -30,6 +31,23 @@ class HargaRepositoryLive implements HargaRepository {
             .from(PriceBar.tabel)
             .select(PriceBar.kolomSelect)
             .eq('ticker', ticker)
+            // Eksplisit: arah urutan bawaan berbeda antar versi paket.
+            .order('trade_date', ascending: false)
+            .range(dari, sampai),
+        jumlah: jumlah,
+      );
+
+  @override
+  Future<List<PriceBar>> barSebelum(
+    String ticker,
+    DateTime sebelum, {
+    required int jumlah,
+  }) => muatBar(
+        (dari, sampai) => _klien
+            .from(PriceBar.tabel)
+            .select(PriceBar.kolomSelect)
+            .eq('ticker', ticker)
+            .lt('trade_date', sebelum.toIso8601String().substring(0, 10))
             // Eksplisit: arah urutan bawaan berbeda antar versi paket.
             .order('trade_date', ascending: false)
             .range(dari, sampai),

@@ -82,7 +82,11 @@ class PainterCrosshair extends CustomPainter {
   }
 
   void _tooltip(Canvas canvas, SceneChart s, int i, double x, Offset? p) {
-    final isi = IsiTooltip.dari(s.data, s.global(i));
+    final isi = IsiTooltip.dari(
+      s.data,
+      s.global(i),
+      kondisi: s.jenuh?.kondisi[s.global(i)], // JB10, JB14
+    );
     final baris = isi.semuaBaris;
     final painters = <TextPainter>[];
     for (var k = 0; k < baris.length; k++) {

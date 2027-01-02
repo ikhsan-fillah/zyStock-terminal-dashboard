@@ -1,0 +1,52 @@
+# Ukuran 07-kartu-sementara (artboard KartuSementara, 372×616)
+
+Dibaca otomatis dari kanvas versi 1798532717-c607. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 372×613 · latar bg0
+  - x0 y0 372×613 · latar bg1 · garis 1 beritaBatang · sudut 3px
+    - x1 y1 370×43 · garis bawah 1 line · dalam 0px 6px 0px 14px
+      - x15 y12.5 36×19 "UNVR" · mono 15/600 text
+      - x61 y12 114.9×20 · garis 1 up · sudut 2px · dalam 0px 6px
+        - x68 y14.5 100.9×15 "▲ BUY sementara" · sans 12/600 up
+    - x1 y44 370×92 · garis bawah 1 line
+      - x15 y55 68.2×15 "Potensi awal" · sans 12/400 dim
+      - x15 y72 16.2×35 "-" · mono 27/500 text
+      - x15 y109 134.3×15 "keluar sekitar 20.00 WIB" · sans 12/400 textBright
+      - x186 y44 185×91 · garis kiri 1 line · dalam 11px 14px
+        - x201 y55 156×15 "Harga … WIB" · sans 12/400 dim
+          - x235.6 y55 32.1×15 "13.38" · sans 12/400 dim
+        - x201 y72 81×35 "1.430" · mono 27/500 text
+        - x201 y109 156×15 "dari" · sans 12/400 textBright
+          - x201 y109 50.4×15 "▲ +4,4%" · mono 12/400 up
+          - x277.9 y109 36×15 "1.370" · mono 12/400 textBright
+    - x1 y136 370×56 · latar #131B24! · garis bawah 1 line · dalam 9px 14px 10px
+      - x15 y146 205.5×15 "Dari 128 titik BUY UNVR, 40 bertahan." · sans 12/400 text
+      - x15 y164 259.8×15 "Itu riwayat 10 hari bursa, bukan peluang hari ini." · sans 12/400 dim
+    - GAMBAR x1 y192 370×128: 1× rect isi=#8796A8! garis=-; 2× line garis=#1E2833! 1px; 1× line garis=up 1.2px putus 4px, 3px; 2× polyline isi=- garis=text 1.6px; 1× circle isi=text garis=-
+      - teks di gambar: 1.370 | gugur bila turun ke sini | 1.430 | 09.00 | 12.00 | 13.30 | 16.15
+    - x1 y320 370×68 · garis atas 1 line · dalam 9px 14px 8px
+      - x15 y333 76.8×15 "Jarak dari titik" · sans 12/400 text
+      - x171.1 y330 185.9×19 "gerak wajar (Rp … )" · sans 12/400 text
+        - x171.1 y330 81×19 "1,39 kali" · mono 15/500 text
+        - x338.6 y333 14.4×15 "43" · sans 12/400 text
+      - GAMBAR x15 y356 342×24: 1× rect isi=line garis=-; 1× rect isi=up garis=-; 4× line garis=dim 1px
+        - teks di gambar: 0,25 | 0,5 | 1 | 1,5
+    - x1 y388 370×103 · garis atas 1 line · dalam 9px 14px 10px
+      - x15 y398 106.3×15 "Indikasi pendukung" · sans 12/400 text
+      - x245.1 y398 111.9×15 "3 dari 3, harga 13.38" · sans 12/400 dim
+      - x15 y421 10.6×15 "✓" · sans 12/400 up
+      - x34 y421 96.9×15 "StochRSI berbalik" · sans 12/400 text
+      - x15 y442 10.6×15 "✓" · sans 12/400 up
+      - x34 y442 74.3×15 "Candle penuh" · sans 12/400 text
+      - x15 y463 10.6×15 "✓" · sans 12/400 up
+      - x34 y463 122.6×15 "MACD jenuh lalu pudar" · sans 12/400 text
+    - x1 y491 370×66 · garis atas 1 line · dalam 4px 14px 5px
+      - x15 y496 342×28 · garis bawah 1 rowLine
+        - x15 y502 74.9×15 "Titik terendah" · sans 12/400 dim
+        - x281.1 y502 75.9×15 "1.370, 28 Des" · sans 12/400 text
+      - x15 y530 69.3×15 "Notifikasi HP" · sans 12/400 dim
+      - x176.2 y530 180.8×15 "tidak ada, bukan saham Watchlist" · sans 12/400 text
+    - x1 y557 370×55 · garis atas 1 line · dalam 8px 14px 9px
+      - x15 y567 323.6×15 "Gugur bila harga turun di bawah 1.370 sebelum bursa tutup." · sans 12/400 text
+      - x15 y586 294.1×15 "Potensi per hari menyusul malam ini. Bukan saran beli." · sans 12/400 dim

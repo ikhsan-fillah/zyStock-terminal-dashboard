@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>zyStock Android, Progres analisa naik tinggi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1220;--s1:#171D31;--s2:#20273F;--s3:#2A3250;--line:#262D47;--tx:#EEF0F8;--t2:#A9B0C8;--t3:#98A0BA;--lav:#B8B2FF;--lav2:#D9D5FF;--kun:#F5C451;--up:#4BE3A0;--dn:#FF7A8A}
+body{margin:0;background:#0E1220}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.root{width:390px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--ink);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.45}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:28px;padding:0 16px 120px}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-optical-sizing:auto;letter-spacing:-.02em}
+.n{font-variant-numeric:tabular-nums lining-nums}
+.sb{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:700;color:var(--tx)}
+.sb svg{display:block}
+.top{display:flex;align-items:center;gap:8px;padding-top:4px}
+.rb{width:48px;height:48px;flex:none;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.rb.ink{background:var(--ink);color:var(--lav)}
+.rb.ink2{background:var(--ink);color:var(--kun)}
+.h2{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sech small{font-size:13px;color:var(--t3);font-weight:600}
+.card{background:var(--s1);border-radius:24px;padding:20px}
+.tile{background:var(--s1);border-radius:24px;padding:16px}
+.lav{background:var(--lav);color:var(--ink)}
+.kun{background:var(--kun);color:var(--ink)}
+.hero{border-radius:32px;padding:24px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;line-height:1}
+.t-lav{background:var(--lav);color:var(--ink)}
+.t-kun{background:var(--kun);color:var(--ink)}
+.t-up{background:rgba(75,227,160,.14);color:var(--up)}
+.t-dn{background:rgba(255,122,138,.14);color:var(--dn)}
+.t-mut{background:var(--s2);color:var(--t2)}
+.t-ink{background:var(--ink);color:var(--tx)}
+.t-line{border:1.5px solid rgba(14,18,32,.35);color:var(--ink)}
+.up{color:var(--up)}.dn{color:var(--dn)}.t2{color:var(--t2)}.t3{color:var(--t3)}
+.muted{opacity:.55}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.note{font-size:13px;color:var(--t3);text-align:center;padding:4px 12px}
+.seg{display:flex;padding:5px;background:var(--s1);border-radius:999px;gap:4px}
+.seg>*{flex:1;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--t2)}
+.seg .on{background:var(--tx);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;padding:0 16px;border-radius:999px;background:var(--s1);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--t2)}
+.chip.on{background:var(--lav);color:var(--ink)}
+.dock{position:absolute;left:16px;right:16px;bottom:18px;height:72px;border-radius:36px;background:rgba(32,39,63,.96);display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:6px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dock a{border-radius:28px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--t2)}
+.dock a.on{background:var(--lav);color:var(--ink)}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv b{font-size:13px;font-weight:600;color:var(--t3)}
+.kv span{font-size:18px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.rng>button{display:flex;align-items:center;justify-content:center}
+.tr{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;flex:none}
+.g{display:inline-block;width:.9em;height:.9em;vertical-align:-.08em;flex:none}
+.list{display:flex;flex-direction:column;background:var(--s1);border-radius:24px;overflow:hidden}
+.list>*{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 18px}
+.list>*+*{border-top:1px solid var(--line)}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--s3);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--t2)}
+.sw.on{background:var(--lav)}.sw.on::after{left:24px;background:var(--ink)}
+
+.alat{background:#DCE4EE;color:#10161D;padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;flex:none}
+.alat button{min-height:36px;padding:0 12px;background:#fff;border:1px solid #7D8B9E;border-radius:10px;font-weight:700;color:#10161D}
+.alat button[aria-pressed="true"]{background:#10161D;color:#fff}
+.lain{border:1.5px dashed var(--s3);border-radius:24px;padding:16px 18px;font-size:13px;color:var(--t3)}
+@keyframes gambar{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.gbr{stroke-dasharray:1;animation:gambar .8s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.gbr{animation:none}}
+main>*{flex-shrink:0}
+.kot{background:var(--s2);border-radius:16px;padding:12px 14px}
+
+:root{--v1:#F0A6FF;--v2:#C26BFF;--v3:#9A7BFF;--vd:#2E2458;--vt:#DCCBFF}
+.tepi{border:2px solid transparent;background:linear-gradient(var(--isi,#171D31),var(--isi,#171D31)) padding-box,linear-gradient(135deg,var(--v1),var(--v2) 45%,var(--v3)) border-box}
+.kirim{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tulis{flex:1;min-width:0;height:48px;padding:12px 0;resize:none;background:none;border:0;outline:none;color:var(--tx);font:600 16px/24px 'Plus Jakarta Sans',sans-serif}
+.tulis::placeholder{color:var(--t2);opacity:1}
+.kepala{height:64px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px}
+.isi{gap:24px;padding:12px 20px 200px}
+.alat{position:relative;z-index:5}
+.kotak{position:absolute;left:12px;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px}
+@keyframes alir{to{stroke-dashoffset:-28}}.alir{animation:alir .9s linear infinite}
+@keyframes putar{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.alir,.putar{animation:none!important}}
+.putar{animation:putar 1.6s linear infinite}
+.tk{background:none;height:44px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--t2)}
+.bt{min-height:48px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+
+.step{display:flex;gap:14px;align-items:flex-start;position:relative}
+.bl{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;position:relative}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.bar i{height:8px;border-radius:99px;display:block}
+.jalur{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jl{height:76px;border-radius:24px;padding:0 14px;display:flex;align-items:center;gap:11px;text-align:left}
+.jl b{display:block;font-size:16px;font-weight:800;line-height:1.2}.jl small{display:block;font-size:12.5px;font-weight:600;line-height:1.25;margin-top:2px}
+@keyframes jln{to{stroke-dashoffset:-22}}.jln{animation:jln .8s linear infinite}
+@keyframes deg{50%{opacity:.35}}.deg{animation:deg 1.3s ease-in-out infinite}
+@keyframes muncul{from{opacity:0;transform:translateY(10px)}}.muncul{animation:muncul .35s ease-out}
+@media (prefers-reduced-motion:reduce){.jln,.deg,.muncul{animation:none}}
+</style>
+</helmet>
+<div class="root" style="width:390px;height:1210px;">
+<div class="alat"><b>Alat coba, bukan bagian app</b><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ctoh}}" as="c" hint-placeholder-count="7"><button aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.t}}</button></sc-for></div></div><div class="sb" aria-hidden="true"><span class="n">20.33</span><span class="row" style="gap:6px"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="#EEF0F8"/></svg><svg width="15" height="12" viewBox="0 0 15 12"><path d="M7.5 11.5L0 3.2a11 11 0 0 1 15 0z" fill="#EEF0F8"/></svg><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="#EEF0F8"/><rect x="2" y="2" width="14" height="8" rx="1.5" fill="#EEF0F8"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="#EEF0F8"/></svg></span></div>
+<main style="gap:22px">
+<header class="top" style="padding-top:8px"><h1 class="d grow" style="font-size:44px;font-weight:800;line-height:1;letter-spacing:-.04em">Analisa</h1></header>
+<nav class="seg" aria-label="Segmen analisa"><a href="Analisa.dc.html" class="on" aria-current="page">Analisa</a><a href="Jurnal.dc.html">Jurnal</a></nav>
+<sc-if value="{{p.jalan}}" hint-placeholder-val="{{ true }}"><section class="lav hero muncul" style="display:flex;flex-direction:column;gap:18px" aria-live="polite">
+<div class="row" style="align-items:flex-start"><div class="grow"><p style="font-size:15px;font-weight:700">{{p.judul}}</p><p class="d" style="font-size:30px;font-weight:800;line-height:1.05;text-wrap:balance">{{p.kini}}</p></div><span class="tag t-ink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="n">{{p.waktu}}</span></span></div>
+<svg width="310" height="44" viewBox="0 0 310 44" role="img" aria-label="{{p.aria}}"><path d="M50 22H260" stroke="#0E1220" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 10"></path><path d="{{p.alir}}" stroke="#0E1220" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 10" class="jln"></path><circle cx="22" cy="22" r="22" fill="#0E1220"></circle><g transform="translate(10 10)" fill="none" stroke="#B8B2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></g><circle cx="288" cy="22" r="{{p.lr}}" fill="{{p.lb}}" stroke="#0E1220" stroke-width="2"></circle><g transform="translate(276 10)" fill="none" stroke="{{p.lw}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19"/></g></svg>
+<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{p.n}}" aria-label="{{p.tahapAria}}"><sc-for list="{{p.seg}}" as="g" hint-placeholder-count="5"><i class="{{g.k}}" style="background:{{g.b}}"></i></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:14px" role="list" aria-label="Tahap analisa"><sc-for list="{{p.tahap}}" as="s" hint-placeholder-count="5"><div class="step" role="listitem" style="opacity:{{s.op}}"><span class="bl" style="{{s.bs}}"><sc-if value="{{s.cek}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>{{s.no}}</span><sc-if value="{{s.ekor}}"><span aria-hidden="true" style="position:absolute;left:13px;top:30px;bottom:-10px;width:2px;background:{{s.eb}}"></span></sc-if><div><p style="font-weight:{{s.fw}}">{{s.t}}</p><p style="font-size:13px;font-weight:600;color:#2F3355">{{s.k}}</p></div></div></sc-for></div>
+<p style="font-size:14px;font-weight:600">{{p.catatan}}</p>
+<sc-if value="{{p.batal}}" hint-placeholder-val="{{ false }}"><button onClick="{{batalkan}}" style="height:52px;border-radius:999px;background:var(--ink);color:var(--lav);font-size:16px;font-weight:800;text-align:center">Batalkan</button></sc-if>
+</section></sc-if>
+<sc-if value="{{p.gagal}}" hint-placeholder-val="{{ false }}"><section class="card muncul" role="status" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><span class="tag t-dn">Gagal</span><p class="d" style="font-size:24px;font-weight:700;line-height:1.1">{{p.gj}}</p><p class="t2">{{p.gt}}</p></section></sc-if>
+<sc-if value="{{p.diam}}" hint-placeholder-val="{{ false }}"><section class="card muncul" style="display:flex;align-items:center;gap:14px;padding:16px 16px 16px 20px"><div class="grow"><p style="font-size:17px;font-weight:800">Analisa naik tinggi</p><p class="t2" style="font-size:14px">{{bt.k}}</p></div><button class="bt lav" onClick="{{laptop}}" style="white-space:nowrap">Mulai</button></section></sc-if>
+<section style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px"><div class="kun" style="border-radius:32px;padding:20px;min-height:180px;display:flex;flex-direction:column;justify-content:space-between"><p style="font-weight:700">Perlu keputusan</p><p class="d n" style="font-size:96px;font-weight:800;line-height:.8;letter-spacing:-.06em">3</p><p style="font-weight:600">Rencananya sudah berakhir.</p></div><div style="display:grid;gap:12px"><div class="tile"><p class="d n" style="font-size:36px;font-weight:800;line-height:1">{{h.aktif}}</p><p class="t2" style="font-weight:600">analisa aktif</p></div><div class="tile"><p class="d n" style="font-size:36px;font-weight:800;line-height:1">1</p><p class="t2" style="font-weight:600">mendekati level</p></div></div></section>
+<p class="note">Bagian lain di tab ini tidak berubah. Angka contoh.</p>
+</main>
+<nav class="dock" aria-label="Navigasi utama" style="right:96px"><a style="flex-direction:column;gap:3px;font-size:12px;line-height:1.2" href="Main.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>IHSG</a><a style="flex-direction:column;gap:3px;font-size:12px;line-height:1.2" href="Detail.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>Detail</a><a style="flex-direction:column;gap:3px;font-size:12px;line-height:1.2" href="Analisa.dc.html" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Analisa</a></nav><a href="ChatMasuk.dc.html" aria-label="Tanya Claude" style="position:absolute;right:16px;bottom:18px;width:72px;height:72px;border-radius:50%;background:#C27BFF;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.2;font-weight:800"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;"><path d="M4 5h16v11.5H11.5L7 20.5v-4H4z"/></svg>Tanya</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1210}}'>
+const TH=[{"c": "Antre", "j": "Menunggu laptop", "t": "Antre", "k": "laptop belum mengambil", "w": "0:08", "cat": "Nyalakan laptop dan buka zyStock. Permintaan hangus kalau tidak diambil dalam 12 jam.", "aria": "HP menunggu laptop", "sd": "sudah diambil laptop"}, {"c": "Menyaring", "j": "Mencari saham naik tinggi", "t": "Menyaring saham", "k": "Big akum. atau sinyal naik", "w": "0:15", "cat": "Kamu boleh pindah halaman. Laptop tetap mengerjakan.", "aria": "Laptop menyaring saham"}, {"c": "Pilih saham", "j": "Pilih saham di laptop", "t": "Pilih saham di laptop", "k": "5 kandidat menunggu", "w": "0:19", "cat": "Buka laptop dan pilih saham yang mau dianalisa.", "aria": "Laptop menunggu pilihanmu", "tunggu": 1, "bisaBatal": 1, "sd": "sudah dipilih"}, {"c": "Menganalisa", "j": "Claude sedang menganalisa", "t": "Claude menganalisa", "k": "saham yang kamu pilih", "w": "1:04", "cat": "Kamu boleh pindah halaman. Laptop tetap mengerjakan.", "aria": "Claude menganalisa di laptop"}, {"c": "Simpan hasil", "j": "Pilih hasil di laptop", "t": "Pilih hasil dan simpan", "k": "hanya yang lolos pemeriksaan", "w": "1:47", "cat": "Pilih di laptop hasil mana yang disimpan.", "aria": "Laptop menunggu pilihan hasil", "tunggu": 1}];
+class Component extends DCLogic{
+componentWillUnmount(){clearTimeout(this.tm);}
+ke(k){clearTimeout(this.tm);this.setState({k:k,putar:false,srv:false});}
+main(){clearTimeout(this.tm);const L=[0,1,2,3,4,'selesai'];let i=0;const maju=()=>{this.setState({k:L[i],putar:true,srv:false});i++;if(i<L.length)this.tm=setTimeout(maju,L[i-1]===5?1500:1900);};maju();}
+renderVals(){const s=Object.assign({k:2,putar:false,srv:false},this.state||{}),k=s.k,jalan=typeof k==='number';
+const T=TH[jalan?Math.min(k,4):0],ink='#0E1220';
+const C=[['Putar','x'],['Belum mulai','siap']].concat(TH.map((t,i)=>[t.c,i]),[['Baru selesai','selesai'],['Gagal','gagal']]);
+const wait=T.tunggu&&k!==5;
+return {ctoh:C.map(c=>({t:c[0],on:c[1]==='x'?s.putar:(!s.putar&&(k===c[1])),pick:()=>c[1]==='x'?this.main():this.ke(c[1])})),
+p:{jalan:jalan,gagal:k==='gagal',diam:!jalan,judul:'Analisa naik tinggi',kini:k===5?'Selesai':T.j,waktu:T.w,n:Math.min(k,4)+1,aria:T.aria,tahapAria:'Tahap '+(Math.min(k,4)+1)+' dari 5',alir:k===0||k===5?'M0 0':(T.balik?'M260 22H50':'M50 22H260'),lr:21,lb:k===0?'#B8B2FF':ink,lw:k===0?ink:(wait?'#F5C451':'#B8B2FF'),
+seg:TH.map((_,i)=>({b:i<=k?ink:'rgba(14,18,32,.2)',k:i===k?'deg':''})),
+tahap:TH.map((t,i)=>{const sl=i<k,kn=i===k;return {t:t.t,k:sl&&t.sd?t.sd:t.k,cek:sl,no:sl||kn?'':String(i+1),fw:kn?800:700,op:i>k?.85:1,ekor:i<4,eb:i<k?ink:'rgba(14,18,32,.25)',bs:sl?'background:#0E1220;color:#B8B2FF':(kn?'box-shadow:inset 0 0 0 7px #0E1220;background:'+(t.tunggu?'#F5C451':'#fff'):'border:2px solid rgba(14,18,32,.5)')};}),
+catatan:k===5?'Hasilnya tampil di bawah.':T.cat,batal:k===0||(jalan&&!!T.bisaBatal&&k<5),gj:'Tidak ada kandidat',gt:'Belum ada saham dengan Big akum. atau sinyal naik. Tidak ada yang disimpan.'},
+h:{baru:k==='selesai',tgl:k==='selesai'?'Analisa swing, hari ini':'Analisa swing, 23 Nov',arah:k==='selesai'?'Up trend, menunggu entry':'Up trend, terlewat',ket:k==='selesai'?'Zona entry dan level ada di rincian':'TP1 tersentuh sebelum zona entry',aktif:k==='selesai'?'6':'4'},
+bt:{j:k==='gagal'?'Coba lagi':'Analisa ulang BBCA',k:k==='selesai'?'2 analisa baru disimpan, dari 3 yang lolos.':'Dikerjakan di laptop, sampai 5 saham.',srv:s.srv},
+server:()=>this.setState({srv:true}),laptop:()=>this.main(),batalkan:()=>this.ke('siap')};}
+}
+</script>
+</body>
+</html>

@@ -45,6 +45,12 @@ enum ZyTagVarian {
 
   const ZyTagVarian(this.labelBawaan);
 
+  /// Latar tag varian ini (dipakai tag bar saham yang berukuran lain).
+  Color get latar => _gaya.latar;
+
+  /// Warna teks tag varian ini.
+  Color get warnaTeks => _gaya.teks;
+
   /// Teks bawaan tag.
   final String labelBawaan;
 
@@ -125,6 +131,9 @@ class ZyTag extends StatelessWidget {
   /// Tinggi tag.
   static const double tinggi = 16;
 
+  /// Sudut tag (kanvas desain desktop).
+  static const double sudut = 2;
+
   @override
   Widget build(BuildContext context) {
     final gaya = varian._gaya;
@@ -134,7 +143,7 @@ class ZyTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: gaya.latar,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(sudut),
         border: gaya.garis != null && !gaya.putus
             ? Border.all(color: gaya.garis!)
             : null,
@@ -176,7 +185,7 @@ class _GarisPutus extends CustomPainter {
     final jalur = Path()
       ..addRRect(RRect.fromRectAndRadius(
         (Offset.zero & size).deflate(0.5),
-        const Radius.circular(3),
+        const Radius.circular(ZyTag.sudut),
       ));
     for (final PathMetric m in jalur.computeMetrics()) {
       for (double d = 0; d < m.length; d += 5) {

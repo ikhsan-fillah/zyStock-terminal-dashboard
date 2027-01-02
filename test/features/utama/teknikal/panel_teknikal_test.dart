@@ -9,7 +9,7 @@ import 'package:zystock/data/models/price_bar.dart';
 import 'package:zystock/data/repositories/harga_repository.dart';
 import 'package:zystock/data/repositories/harga_repository_contoh.dart';
 import 'package:zystock/data/repositories/providers.dart';
-import 'package:zystock/features/shell/saham_terpilih.dart';
+import 'package:zystock/bersama/saham_terpilih.dart';
 import 'package:zystock/features/utama/teknikal/panel_teknikal.dart';
 
 class _Repo implements HargaRepository {
@@ -91,7 +91,7 @@ void main() {
     testWidgets('tujuh baris sesuai kanvas dengan nilai terisi', (tester) async {
       await _pasang(tester, _Repo(_contoh, status: 'segar'));
       await tester.pumpAndSettle();
-      expect(find.text('RINGKASAN TEKNIKAL · BBCA'), findsOneWidget);
+      expect(find.text('Ringkasan teknikal · BBCA'), findsOneWidget);
       for (final l in _tujuhLabel) {
         expect(find.text(l), findsOneWidget, reason: l);
       }
@@ -105,7 +105,7 @@ void main() {
     testWidgets('IHSG tampil dengan harga 2 desimal', (tester) async {
       await _pasang(tester, _Repo(_contoh, status: 'segar'), kode: '^JKSE');
       await tester.pumpAndSettle();
-      expect(find.text('RINGKASAN TEKNIKAL · IHSG'), findsOneWidget);
+      expect(find.text('Ringkasan teknikal · IHSG'), findsOneWidget);
       expect(find.byType(BarisTeknikal), findsNWidgets(7));
     });
 

@@ -146,6 +146,13 @@ class MlPrediction {
       'ticker, trade_date, model_version, outcome_date, outcome_ret_net, '
       'outcome_win';
 
+  /// Kolom untuk kalibrasi skor (semua saham, tanpa `drivers`): skor, base rate,
+  /// dan apakah batas atas tersentuh. Terpisah dari [kolomRekamJejak] supaya
+  /// panel lain tidak ikut berubah.
+  static const String kolomKalibrasi =
+      'ticker, trade_date, model_version, prob_up, base_rate, outcome_date, '
+      'outcome_hit_upper';
+
   /// Kunci baris.
   final String? id;
 

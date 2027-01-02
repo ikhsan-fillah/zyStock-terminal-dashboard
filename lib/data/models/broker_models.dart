@@ -52,6 +52,44 @@ class BrokerRow {
     );
   }
 
+  /// Membaca baris `broker_summary_row` (skema baru, dicek SELECT baca-saja
+  /// 22 Nov 2026): `broker_code`, `side` (`buy`|`sell`), `lot`, `value_idr`,
+  /// `avg_price`. Tanggal tidak ada di baris; ia berasal dari `range_end`
+  /// batas (`broker_capture_batch`), jadi dikirim lewat [tanggal]. Penanda
+  /// asing tidak ada (Q5): null.
+  ///
+  /// [asing]: batch investor `foreign` hanya berisi broker asing, jadi
+  /// pemanggil mengisi `true` untuk baris dari batch itu; batch `all` tidak
+  /// membawa penanda (null, Q5).
+  factory BrokerRow.fromSummaryRow(
+    Map<String, dynamic> json, {
+    required DateTime tanggal,
+    bool? asing,
+  }) {
+    final p = PembacaJson(tabelSummaryRow, json);
+    final side = p.teks('side').trim();
+    return BrokerRow(
+      kodeBroker: p.teks('broker_code'),
+      sisi: switch (side) {
+        'buy' => SisiBroker.beli,
+        'sell' => SisiBroker.jual,
+        _ => throw const ParsingGalat(tabelSummaryRow, 'side', 'nilai tidak dikenal'),
+      },
+      tanggal: tanggal,
+      lot: p.desimalOpsional('lot'),
+      nilaiIdr: p.desimalOpsional('value_idr'),
+      rataRataHarga: p.desimalOpsional('avg_price'),
+      asing: asing,
+    );
+  }
+
+  /// Nama tabel `broker_summary_row`.
+  static const String tabelSummaryRow = 'broker_summary_row';
+
+  /// Kolom `broker_summary_row` untuk `select(...)`, satu per satu.
+  static const String kolomSelectSummaryRow =
+      'broker_code, side, rank_in_side, lot, value_idr, avg_price';
+
   /// Nama tabel `broker_daily`.
   static const String tabelBrokerDaily = 'broker_daily';
 
@@ -115,10 +153,56 @@ class NetHarianBroker {
     this.netSemuaLot,
     this.netAsingLot,
     this.lengkap = true,
+    this.janggal = false,
+    this.asingJanggal = false,
+    this.netBigPct,
+    this.netRitelPct,
+    this.hurufBig,
+    this.hurufRitel,
   });
 
   /// Tanggal bursa.
   final DateTime tanggal;
+
+  /// Net kelompok BIG hari itu, persen dari total transaksi (server,
+  /// `v_broker_net_harian.net_big_pct`; USULAN thread ML, belum divalidasi).
+  /// Null = tidak ada data (bukan 0).
+  final double? netBigPct;
+
+  /// Net kelompok RITEL hari itu, persen (sama seperti [netBigPct]).
+  final double? netRitelPct;
+
+  /// Huruf BIG hari itu: `A` net beli, `D` net jual; null bila tidak ada.
+  final String? hurufBig;
+
+  /// Huruf RITEL hari itu: `A` atau `D`; null bila tidak ada.
+  final String? hurufRitel;
+
+  /// Salinan dengan net kelompok diisi.
+  NetHarianBroker denganKelompok({
+    double? netBigPct,
+    double? netRitelPct,
+    String? hurufBig,
+    String? hurufRitel,
+  }) => NetHarianBroker(
+    tanggal: tanggal,
+    netSemuaLot: netSemuaLot,
+    netAsingLot: netAsingLot,
+    lengkap: lengkap,
+    janggal: janggal,
+    asingJanggal: asingJanggal,
+    netBigPct: netBigPct,
+    netRitelPct: netRitelPct,
+    hurufBig: hurufBig,
+    hurufRitel: hurufRitel,
+  );
+
+  /// Batch net semua hari ini berkualitas `janggal`: tidak dihitung, jadi
+  /// [netSemuaLot] null dan grafik menandainya ✕ (bukan ○ bolong).
+  final bool janggal;
+
+  /// Sama seperti [janggal] untuk batch net asing (investor `foreign`).
+  final bool asingJanggal;
 
   /// Net semua broker (lot), null bila belum terbaca.
   final double? netSemuaLot;
@@ -139,6 +223,7 @@ class BrokerRingkasan {
     required this.tanggal,
     required this.beli,
     required this.jual,
+    this.tanggalMulai,
     this.netSemuaLot,
     this.netAsingLot,
     this.kualitas = const KualitasBroker(),
@@ -148,8 +233,13 @@ class BrokerRingkasan {
   /// Kode saham.
   final String ticker;
 
-  /// Tanggal bursa.
+  /// Tanggal bursa. Untuk rentang 7D, 1M, 3M ini adalah akhir rentang
+  /// (`range_end`).
   final DateTime tanggal;
+
+  /// Awal rentang (`range_start`). Null bila tidak diketahui; untuk Latest
+  /// sama dengan [tanggal].
+  final DateTime? tanggalMulai;
 
   /// Sisi beli.
   final List<BrokerRow> beli;

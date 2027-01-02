@@ -1,0 +1,84 @@
+{
+  "kode": "COCO",
+  "model_diminta": "opus",
+  "model_dipakai": [
+    "claude-opus-5-5"
+  ],
+  "kode_keluar": 0,
+  "durasi_detik": 22.061,
+  "tanpa_alat": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 293974,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1925,
+    "output_tokens_details": {
+      "thinking_tokens": 571
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 293974,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1925,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 293974,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 293974
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "total_cost_usd_perkiraan": 2.3903000000000003,
+  "structured_output": {
+    "arah": "turun",
+    "bias": "menunggu_konfirmasi",
+    "zona_bawah": 68,
+    "zona_atas": 70,
+    "sl": 65,
+    "tp1": 76,
+    "tp2": 81,
+    "keyakinan": 2,
+    "argumen": [
+      {
+        "sumber": "teknikal",
+        "teks": "Arah turun: tutup 70 di bawah MA20 74,30, dan MA20 lebih rendah daripada 5 bar sebelumnya (76,15). MA50 86,48 masih jauh di atas harga. Ini rencana pantul melawan tren, jadi risikonya lebih tinggi."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Zona 68–70 berada tepat di atas support 67, yaitu terendah 120 bar yang disentuh pada 6 dan 23 November 2026 lalu memantul. SL 65 ada di bawah support itu. TP1 76 memakai tertinggi 10 dan 11 Desember, sedikit di atas MA20. TP2 81 memakai penutupan tertinggi Desember (3 Desember), di bawah tertinggi hariannya 83. Dari entry 70, risiko 5 poin berbanding potensi 6 poin ke TP1 dan 11 poin ke TP2, sehingga entry lebih rendah di zona lebih baik."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Momentum belum mendukung: histogram MACD masih positif tetapi menyusut dari 1,87 (4 Desember) ke 0,42, RSI 14 di 40,2, dan Stoch RSI K 26,3 di bawah D 34,5. Pada 11 Desember harga turun ke 71 dan ditutup di titik terendah harian dengan volume 2.250.418 lot, jauh di atas rata-rata 20 hari 942.143 lot, tanda tekanan jual. Tunggu harga bertahan di atas 67 dan muncul penutupan yang menguat."
+      },
+      {
+        "sumber": "ml",
+        "teks": "prob_up 0,3471 di atas base_rate 0,2722. Ini peluang menyentuh batas atas sekitar 79 lebih dulu daripada batas bawah sekitar 62, bukan peluang naik. Hanya pendukung minor dan tidak menaikkan keyakinan."
+      },
+      {
+        "sumber": "konteks",
+        "teks": "Risiko eksekusi: satu fraksi harga (1 rupiah) setara sekitar 1,4% dari harga 70, dan saham ini pernah dibuka dengan gap turun lebar (16 Oktober dibuka 97 setelah tutup 113; 4 November dibuka 69 setelah tutup 74), sehingga SL bisa tereksekusi di bawah 65. Data broker tidak ada, jadi akumulasi atau distribusi tidak dinilai."
+      }
+    ],
+    "syarat_batal": "Penutupan harian di bawah 67 sebelum zona 68–70 tersentuh (misalnya karena gap turun): analisa batal.\nHarga mencapai 76 (TP1) lebih dulu sebelum entry: jangan mengejar, susun ulang rencana.\nSetelah entry, harga menyentuh 65: keluar sesuai SL.\nDalam sekitar 10 hari bursa TP1 belum tercapai: rencana kedaluwarsa dan perlu dievaluasi ulang.",
+    "level_batal": 67
+  },
+  "periksa": [
+    "LOLOS semua pemeriksaan"
+  ],
+  "galat": "",
+  "mentah": null
+}

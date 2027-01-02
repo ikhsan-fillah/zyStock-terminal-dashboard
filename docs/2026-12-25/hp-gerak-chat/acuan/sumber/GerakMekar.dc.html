@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>zyStock Android, kartu mekar jadi Detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1220;--bg:#0E1220;--s1:#171D31;--s2:#20273F;--s3:#2A3250;--garis:#262D47;--tx:#EEF0F8;--t2:#A9B0C8;--t3:#98A0BA;--lav:#B8B2FF;--lavt:#B8B2FF;--kun:#F5C451;--naik:#4BE3A0;--turun:#FF7A8A;--ungu:#C27BFF;--redup:#04060d;--kaca:rgba(32,39,63,.72);--kacag:rgba(255,255,255,.09);--d:'Bricolage Grotesque','Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0;scrollbar-width:none;-webkit-tap-highlight-color:transparent}*::-webkit-scrollbar{display:none}
+body{margin:0;background:#0E1220}a{color:inherit;text-decoration:none}a:hover{color:inherit}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}.i.k{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em}
+.root{position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums lining-nums;color-scheme:dark}
+.hp{position:relative;height:844px;overflow:hidden;background:var(--redup);isolation:isolate;user-select:none;-webkit-user-select:none}
+.alat{background:#DCE4EE;color:#10161D;padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;height:90px}
+.alat button{min-height:36px;padding:0 12px;background:#fff;border:1px solid #7D8B9E;border-radius:10px;font-weight:700;color:#10161D}.alat button[aria-pressed="true"]{background:#10161D;color:#fff}
+.alat .at{display:flex;justify-content:space-between;gap:12px}.alat .at span{text-align:right;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alat .ab{display:flex;flex-wrap:wrap;gap:6px}
+.alas,.hal,.lapis{position:absolute;inset:0}
+.alas{background:var(--bg);overflow:hidden;transform-origin:50% 42%;will-change:transform}
+.hal,.gulir{overflow-y:auto;overscroll-behavior:contain;padding:22px 16px 124px;display:flex;flex-direction:column;gap:28px}
+.hal>*,.gulir>*{flex:none}
+.redup{position:absolute;inset:0;background:var(--redup);opacity:0;pointer-events:none}
+.lapis{background:var(--bg);overflow:hidden;will-change:transform,clip-path}
+.lapis .gulir{position:absolute;inset:0}
+.dd{font-family:var(--d);font-weight:800;letter-spacing:-.035em;line-height:1}
+.h2{font-family:var(--d);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kepala{display:flex;align-items:center;gap:8px}.kepala>div{flex:1}
+.bulat{width:48px;height:48px;border-radius:50%;background:var(--s1);display:grid;place-items:center;flex:none}.bulat.kecil{width:44px;height:44px;background:var(--s2)}
+.bag{display:flex;flex-direction:column;gap:12px}
+.bagj{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.bagj small,.k13{font-size:13px;color:var(--t3);font-weight:600}
+.kartu{background:var(--s1);border-radius:24px;padding:20px}
+.lav{background:var(--lav);color:var(--ink)}.kun{background:var(--kun);color:var(--ink)}
+.hero{border-radius:32px;padding:22px}
+.tag{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 11px;border-radius:14px;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;background:var(--s2);color:var(--t2)}
+.tag.ink{background:var(--ink);color:#EEF0F8}.tag.l{background:var(--lav);color:var(--ink)}.tag.y{background:var(--kun);color:var(--ink)}
+.naik{color:var(--naik)}.turun{color:var(--turun)}.t2{color:var(--t2)}
+.seg{display:flex;position:relative;padding:4px;border-radius:26px;background:var(--s1);isolation:isolate}
+.seg button{flex:1;min-height:44px;border-radius:22px;font-weight:700;font-size:15px;text-align:center;color:var(--t2);transition:color .15s}
+.seg button[aria-pressed=true]{color:var(--bg)}
+.seg .geser{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;border-radius:22px;background:var(--tx)}
+.lav .seg{background:rgba(14,18,32,.1)}.lav .seg button{color:var(--ink)}.lav .seg button[aria-pressed=true]{color:var(--lav)}.lav .seg .geser{background:var(--ink)}
+.susur{touch-action:pan-y;cursor:ew-resize;display:block;width:100%;overflow:visible;border-radius:8px}
+.tekan{transition:transform .12s}.tekan:active{transform:scale(.97)}
+.tombol{min-height:56px;border-radius:28px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:16px;background:var(--lav);color:var(--ink);padding:0 20px;text-align:center}
+.tombol.s{background:var(--s2);color:var(--tx)}
+.tombol[disabled]{background:var(--s2);color:var(--t3);cursor:default}
+
+
+.hero .angka{font-size:62px;margin-top:10px;letter-spacing:-.05em;white-space:nowrap}
+.hero .ubah{font-weight:700;font-size:17px;margin:6px 0 14px}.hero .ubah span{font-weight:500}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.saham{background:var(--s1);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:184px}
+.saham .atas{display:flex;justify-content:space-between;align-items:center;gap:6px}.saham .kd{font-family:var(--d);font-size:23px;font-weight:700;letter-spacing:-.02em}
+.saham .hg{font-family:var(--d);font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.saham .pc{font-size:14px;font-weight:700}
+.saham.kun{background:var(--kun)}.saham.kun .naik,.saham.kun .turun{color:var(--ink)}
+.saham svg.sp{width:100%;height:40px;overflow:visible}
+.petak{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.petak button{height:62px;border-radius:16px;text-align:center;font-size:13px;font-weight:700;line-height:1.35}.petak b{display:block;font-family:var(--d);font-size:16px}
+.gambar{height:150px;display:block;width:calc(100% + 44px);margin:10px -22px -22px;border-radius:0 0 32px 32px;overflow:hidden}
+.kal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;touch-action:pan-y}
+.kal>span{font-size:13px;font-weight:600;color:var(--t3);text-align:center}
+.kal button,.kal i{height:52px;border-radius:14px;text-align:center;font-style:normal;font-weight:700;font-size:16px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.kal small{font-size:12px;font-weight:600}
+.kal .libur{border:1.5px dashed var(--s3);color:var(--t3)}
+.kal .pilih{outline:3px solid var(--tx);outline-offset:1px;z-index:1}
+.harian{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:58px}
+.harian .dd{font-size:38px}
+
+
+.lekat{position:absolute;left:0;right:0;top:0;z-index:3;padding:14px 16px 10px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.lekat>*{pointer-events:auto}.lekat::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--k,0);border-bottom:1px solid var(--garis)}
+.lekat>*{position:relative}.lekat .kecilharga{margin-left:auto;text-align:right;font-weight:700;opacity:var(--k,0);line-height:1.25}
+.judul{position:absolute;z-index:4;left:0;top:0;font-size:92px;transform-origin:0 0;pointer-events:none;letter-spacing:-.06em;will-change:transform}
+.tepi{position:absolute;left:0;top:76px;bottom:0;width:26px;z-index:5;touch-action:pan-y;cursor:grab}
+.hantu{position:absolute;z-index:6;pointer-events:none;overflow:hidden}
+.level{height:18px;border-radius:9px;background:var(--s3);position:relative;margin:44px 0 26px}
+.level i{position:absolute;top:0;bottom:0}.level b{position:absolute;top:-34px;transform:translateX(-50%);background:var(--tx);color:var(--bg);font-size:13px;padding:3px 9px;border-radius:12px}
+.level b::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:30px;margin-left:-1.5px;background:var(--tx);border-radius:2px}
+.level span{position:absolute;top:24px;font-size:13px;font-weight:600;color:var(--t3);transform:translateX(-50%);white-space:nowrap}
+.proses{background:var(--s1);border-radius:28px;padding:16px 20px;display:flex;align-items:center;gap:14px;font-weight:700}
+.daftar{background:var(--s1);border-radius:24px;overflow:hidden}
+.daftar>li{position:relative}.daftar>li+li{border-top:1px solid var(--garis)}
+.daftar .baris{display:flex;gap:12px;align-items:center;padding:14px 18px;min-height:64px;background:var(--s1);position:relative;touch-action:pan-y;width:100%}
+.daftar .baris>div{flex:1}.daftar .baris p{font-size:14px;color:var(--t2)}
+.daftar .kd{font-family:var(--d);font-size:21px;font-weight:700}
+.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 22px;font-weight:700;font-size:14px;gap:8px;background:var(--s3);color:var(--tx)}
+.panel.siap{background:var(--turun);color:var(--bg)}.panel.aksi.siap{background:var(--lav);color:var(--ink)}
+.panel>span{display:flex;gap:8px;align-items:center}
+
+
+.tiga{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.tiga>*{border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font-weight:700}
+.tiga .besar{grid-row:span 2;border-radius:32px;padding:20px;min-height:216px}.tiga .besar .dd{font-size:112px;letter-spacing:-.06em;line-height:.8}.tiga .dd{font-size:42px}
+.donat{display:block;width:100%;max-width:290px;margin:4px auto 0;overflow:visible;touch-action:pan-y}
+.donat path{cursor:pointer}
+.ket{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:14px}.ket button{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;font-weight:600}.ket i{width:12px;height:12px;border-radius:4px;flex:none}.ket b{margin-left:auto}
+.ket button[aria-pressed=false]{color:var(--t2)}
+
+
+.bawah{position:absolute;left:14px;right:14px;bottom:16px;display:flex;gap:10px;z-index:20}
+.dock{flex:1;height:72px;border-radius:36px;display:grid;grid-template-columns:repeat(3,1fr);padding:7px;position:relative;isolation:isolate}
+.dock,.lembar{background:var(--kaca);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px var(--kacag),inset 0 1px 0 var(--kacag),0 14px 30px rgba(4,6,13,.32)}
+.dock button{position:relative;border-radius:29px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;line-height:1;color:var(--t2)}
+.dock button[aria-current=page]{color:var(--ink)}.pil{position:absolute;z-index:-1;top:7px;bottom:7px;left:0;border-radius:29px;background:var(--lav)}
+.lencana{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;border-radius:10px;background:var(--kun);color:var(--ink);font-size:12px;display:grid;place-items:center;padding:0 5px}
+.tanya{width:72px;height:72px;border-radius:50%;background:var(--ungu);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;line-height:1;touch-action:none;flex:none}
+.tirai{position:absolute;inset:0;background:var(--redup);opacity:0;z-index:30}#tirai-busur{z-index:15}
+#busur{position:absolute;right:50px;bottom:52px;width:0;height:0;z-index:19}
+#busur button{position:absolute;width:60px;height:60px;margin:-30px;border-radius:50%;background:var(--tx);color:var(--bg);display:grid;place-items:center;transition:background .12s}
+#busur button.kena{background:var(--ungu);color:var(--ink)}
+#busur span{position:absolute;right:68px;white-space:nowrap;background:var(--tx);color:var(--bg);font-size:14px;font-weight:700;border-radius:12px;padding:5px 11px;pointer-events:none}
+
+
+.lembar{position:absolute;z-index:31;left:8px;right:8px;bottom:8px;max-height:86%;border-radius:36px;display:flex;flex-direction:column;overflow:hidden;will-change:transform}
+.lembar{--kaca:color-mix(in srgb,var(--s1) 84%,transparent)}
+.lembar::after{content:"";position:absolute}
+.gagang{touch-action:none;cursor:grab;padding:10px 12px 8px 22px}.gagang i{display:block;width:44px;height:5px;border-radius:3px;background:var(--t3);margin:0 auto 6px}
+.lj{display:flex;align-items:center;justify-content:space-between}.lj h2{font-family:var(--d);font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.lisi{overflow-y:auto;padding:6px 20px 22px;display:flex;flex-direction:column;gap:18px}.lisi>*{flex:none}
+.atur{display:flex;flex-direction:column;gap:10px}.atur>label,.atur>b{font-weight:700}.sebaris{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.sakelar{width:56px;height:34px;border-radius:17px;background:var(--s3);position:relative;flex:none}.sakelar i{position:absolute;top:4px;left:0;width:26px;height:26px;border-radius:50%;background:var(--t2)}.sakelar[aria-checked=true]{background:var(--lav)}.sakelar[aria-checked=true] i{background:var(--ink)}
+.jatah{display:flex;gap:6px}.jatah i{flex:1;height:14px;border-radius:7px;background:var(--s3);overflow:hidden}.jatah i::before{content:"";display:block;height:100%;border-radius:7px;background:var(--lav);width:calc(var(--w,0)*100%)}
+.jatah.habis i::before{background:var(--kun)}
+.rel{height:48px;position:relative;touch-action:none;cursor:ew-resize}.rel .dasar{position:absolute;left:0;right:0;top:16px;height:16px;border-radius:8px;background:var(--s3);transform-origin:0 50%}.rel .isi{position:absolute;left:0;top:16px;height:16px;border-radius:8px;background:var(--lav)}
+.rel .kenop{position:absolute;top:6px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--tx);border:6px solid var(--lav)}
+.roda{height:180px;position:relative;touch-action:none;overflow:hidden;cursor:ns-resize;-webkit-mask:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask:linear-gradient(transparent,#000 32%,#000 68%,transparent);border-radius:20px;background:var(--s2)}
+.roda::before{content:"";position:absolute;left:12px;right:12px;top:66px;height:48px;border-radius:16px;background:var(--s3)}
+.roda span{position:absolute;left:0;right:0;top:66px;height:48px;line-height:48px;text-align:center;font-family:var(--d);font-weight:700;font-size:27px;letter-spacing:-.02em}
+.cari{height:52px;border-radius:26px;border:0;background:var(--s2);padding:0 20px;width:100%;font-size:16px;user-select:text;-webkit-user-select:text}
+.intip{position:absolute;z-index:32;left:20px;right:20px;top:18%;background:var(--s1);border-radius:32px;padding:22px;display:flex;flex-direction:column;gap:14px;will-change:clip-path}
+#busur button:last-child span{right:0;bottom:68px}
+.roti{position:absolute;z-index:29;left:16px;right:16px;bottom:102px;min-height:54px;border-radius:27px;background:var(--tx);color:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 8px 4px 20px;font-weight:600;font-size:14px}.roti button{min-height:44px;padding:0 16px;border-radius:22px;font-weight:800}
+.terbang{position:absolute;z-index:40;left:0;top:0;background:var(--lav);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;white-space:nowrap;pointer-events:none}
+
+.dock .on{color:var(--ink)}.jalur{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jl{height:76px;border-radius:24px;padding:0 14px;display:flex;align-items:center;gap:11px}.jl b{display:block;font-size:16px;font-weight:800;line-height:1.2}.jl small{display:block;font-size:13px;font-weight:600;line-height:1.25;margin-top:2px}
+.diam .tekan:active{transform:none}
+@media (prefers-reduced-motion:reduce){.tekan,.tekan:active{transition:none;transform:none}}
+</style>
+</helmet>
+<div class="root" ref="{{akar}}" style="width:390px;height:934px">
+<div class="alat"><div class="at"><b style="flex:none">Alat coba</b><span data-log aria-live="polite">Getar tampil di sini</span></div><div class="ab"><button onClick="{{mMekar}}">Mekar</button><button onClick="{{mTepi}}">Mundur dari tepi</button><button onClick="{{mIntip}}">Intip</button><button data-diam aria-pressed="false">Versi diam</button></div></div>
+<div class="hp" data-layar>
+<div class="alas" data-alas><section class="hal" data-hal aria-label="Tab IHSG">
+<header class="kepala"><div><p class="t2" style="font-weight:600">Jumat, 25 Des 2026</p><p style="font-weight:700">Bursa libur hari ini</p></div><a href="Cari.dc.html" class="bulat" aria-label="Cari saham"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4"></path></svg></a><a href="GerakPengaturan.dc.html" class="bulat" aria-label="Pengaturan"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0"></path></svg></a></header>
+<section class="hero lav"><div style="display:flex;justify-content:space-between;align-items:center"><b>IHSG</b><span class="tag ink">Rab 23 Des</span></div><p class="dd angka">7.412,35</p><p class="ubah" style="margin-bottom:0"><svg class="i k" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 17.5l6-6 4 4L21 7M14.5 7H21v6.5"></path></svg> +62,10 (+0,84%) <span>hari itu</span></p></section>
+<section class="bag"><div class="bagj"><h2 class="h2">Watchlist saya</h2><small>ketuk kartu</small></div><div class="dua"><sc-for list="{{wl}}" as="s" hint-placeholder-count="5"><button class="{{s.kls}}" data-saham="{{s.k}}" onClick="{{s.buka}}" aria-label="{{s.aria}}"><span class="atas"><span class="kd">{{s.k}}</span><sc-if value="{{s.tag}}" hint-placeholder-val="{{ false }}"><span class="{{s.tagK}}">{{s.tag}}</span></sc-if></span><svg class="sp" viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true" style="color:{{s.w}}"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="{{s.sp}}"></path></svg><span><span class="hg" style="display:block">{{s.c}}</span><span class="pc" style="color:{{s.w}}"><svg class="i k" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="{{s.tr}}"></path></svg> {{s.u}}</span></span><span class="{{s.bwK}}" style="align-self:flex-start">{{s.bw}}</span></button></sc-for></div></section>
+<section class="bag"><div class="bagj"><h2 class="h2">Peta panas</h2><small>tahan untuk intip</small></div><div class="petak"><sc-for list="{{pt}}" as="p" hint-placeholder-count="8"><button data-intip="{{p.k}}" style="background:{{p.bg}};color:{{p.fg}}"><b>{{p.k}}</b>{{p.u}}</button></sc-for></div></section>
+</section></div>
+<div class="redup" data-redup></div>
+<section class="lapis" data-detail aria-label="Detail saham" style="visibility:hidden">
+<div class="lekat"><button class="bulat kecil" onClick="{{mundur}}" aria-label="Kembali"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><div class="kecilharga">{{d.c}}<br><span style="color:{{d.w}}"><svg class="i k" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="{{d.tr}}"></path></svg> {{d.u}}</span></div></div><h1 class="judul dd" data-judul>{{d.k}}</h1><div class="tepi" data-tepi></div>
+<div class="gulir" data-gulir style="padding-top:78px"><section><p class="t2" style="font-weight:600">{{d.n}} Tbk</p><div style="height:88px"></div><p style="display:flex;align-items:baseline;gap:14px;margin-top:8px"><span class="dd" style="font-size:42px" data-harga></span><b style="font-size:18px" data-ubah><svg class="i k" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path data-ubah-i d="M4 12h16"></path></svg> <span data-ubah-t></span></b></p><p class="k13" data-tgl style="margin-top:4px"></p></section>
+<section class="kartu" style="padding:16px"><div class="bagj"><b>Candle harian, 60 bar</b><small>geser di chart</small></div><p class="k13" data-ohlc style="margin:4px 0 8px"></p>
+<svg class="susur" data-chart width="326" height="210" viewBox="0 0 326 210" role="slider" tabindex="0" aria-label="{{d.aria}}" aria-valuemin="0" aria-valuemax="59" aria-valuenow="59"><g data-candle><path d="{{d.nS}}" stroke="#4BE3A0"></path><path d="{{d.nB}}" fill="#4BE3A0"></path><path d="{{d.tS}}" stroke="#FF7A8A"></path><path d="{{d.tB}}" fill="#171D31" stroke="#FF7A8A"></path></g><path d="{{d.m20}}" fill="none" stroke="#B8B2FF" stroke-width="2"></path><path d="{{d.m50}}" fill="none" stroke="#EEF0F8" stroke-width="2" stroke-dasharray="6 5"></path><g data-garis style="visibility:hidden"><path d="M0 0V210" stroke="#EEF0F8" stroke-width="1.5" stroke-dasharray="3 4"></path><circle data-titik r="6" fill="#EEF0F8"></circle></g></svg>
+<p class="k13" style="margin-top:8px;display:flex;gap:16px"><span style="color:var(--lav)"><svg class="i k" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"></path></svg> MA20 {{d.v20}}</span><span style="color:var(--tx)"><svg class="i k" viewBox="0 0 24 24" aria-hidden="true"><path stroke-dasharray="5 6" d="M2 12h20"></path></svg> MA50 {{d.v50}}</span></p></section>
+<section class="kartu"><h2 class="h2">Rencana swing</h2><p class="t2" style="margin-top:8px">{{d.ren}}</p></section>
+<section class="bag"><h2 class="h2">Teknikal ringkas</h2><ul class="daftar"><li><div class="baris" style="touch-action:auto"><div>{{d.k1}}</div></div></li><li><div class="baris" style="touch-action:auto"><div>{{d.k2}}</div></div></li></ul></section></div>
+<div class="{{d.hKls}}" data-hantu aria-hidden="true"><span class="atas"><span class="kd">{{d.k}}</span><sc-if value="{{d.tag}}" hint-placeholder-val="{{ false }}"><span class="{{d.tagK}}">{{d.tag}}</span></sc-if></span><svg class="sp" viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true" style="color:{{d.w}}"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="{{d.sp}}"></path></svg><span><span class="hg" style="display:block">{{d.c}}</span><span class="pc" style="color:{{d.w}}"><svg class="i k" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="{{d.tr}}"></path></svg> {{d.u}}</span></span><span class="{{d.bwK}}" style="align-self:flex-start">{{d.bw}}</span></div>
+</section>
+<div class="tirai" data-tirai onClick="{{tutupIntip}}" style="visibility:hidden"></div>
+<div class="intip" data-intipkartu role="dialog" aria-label="Intip saham" style="visibility:hidden"><div style="display:flex;justify-content:space-between;align-items:center"><span class="dd" style="font-size:44px">{{q.k}}</span><button class="bulat kecil" onClick="{{tutupIntip}}" aria-label="Tutup intip"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><p class="t2" style="font-weight:600">{{q.n}} Tbk</p><svg viewBox="0 0 140 40" height="90" preserveAspectRatio="none" aria-hidden="true" style="color:{{q.w}};width:100%"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="{{q.sp}}"></path></svg><p style="display:flex;align-items:baseline;gap:12px;font-weight:700"><span class="dd" style="font-size:34px">{{q.c}}</span><span style="color:{{q.w}}"><svg class="i k" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="{{q.tr}}"></path></svg> {{q.u}}</span></p><button class="tombol tekan" onClick="{{keDetail}}">Buka Detail</button></div>
+<div class="bawah"><nav class="dock" aria-label="Navigasi utama"><span class="pil" data-pil style="width:33.33%"></span><button data-tab="ihsg" aria-current="page" onClick="{{tab.ihsg}}"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9M15 7h5v5"></path></svg><span>IHSG</span></button><button data-tab="detail"  onClick="{{tab.detail}}"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M4.5 8h5v7h-5zM14.5 6h5v9h-5z"></path></svg><span>Detail</span></button><button data-tab="analisa"  onClick="{{tab.analisa}}"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"></path></svg><span>Analisa</span></button></nav><button class="tanya" data-tanya  aria-label="Tanya Claude"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.5H11.5L7 20.5v-4H4z"></path></svg><span>Tanya</span></button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":934}}'>
+// Pegas = SpringDescription.withDurationAndBounce di Flutter: [detik, pantul]. Semua data contoh.
+const PEGAS={halaman:[.46,0],lembar:[.42,.08],kembali:[.34,.12],lentur:[.42,.3],angka:[.5,0],terbang:[.78,0]};
+const GETAR={pilih:[8,'selectionClick'],jadi:[14,'lightImpact'],tangkap:[22,'mediumImpact'],sukses:[[14,60,20],'successNotification']};
+const jepit=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),antara=(a,b,t)=>a+(b-a)*t,karet=(d,m=90)=>Math.sign(d)*m*(1-1/(Math.abs(d)*.55/m+1));
+const nf=(n,d=0)=>Math.abs(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tanda=(n,d=2)=>(Number(n.toFixed(d))===0?'':n>0?'+':'−')+nf(n,d);
+const TR={u:['M2.5 17.5l6-6 4 4L21 7M14.5 7H21v6.5','#4BE3A0'],d:['M2.5 6.5l6 6 4-4L21 17M14.5 17H21v-6.5','#FF7A8A'],f:['M4 12h16','#A9B0C8']},arah=(u)=>TR[u>0?'u':u<0?'d':'f'];
+class Pegas{
+constructor(m,x,terap,jenis,eps=.001){this.m=m;this.x=this.t=x;this.v=0;this.terap=terap;this.eps=eps;const w=2*Math.PI/jenis[0];this.k=w*w;this.c=(1-jenis[1])*2*w;}
+ke(t,usai,v){this.t=t;this.usai=usai;if(v!=null)this.v=v;if(this.m.diam)return this.tuntas();this.m.jalankan(this);}
+set(x){this.m.aktif.delete(this);this.x=this.t=x;this.v=0;this.usai=null;this.terap(x);}
+tuntas(){this.m.aktif.delete(this);this.x=this.t;this.v=0;this.terap(this.x);const u=this.usai;this.usai=null;if(u)u();}
+langkah(dt){const n=Math.ceil(dt/.004),h=dt/n;for(let i=0;i<n;i++){this.v+=(-this.k*(this.x-this.t)-this.c*this.v)*h;this.x+=this.v*h;}if(Math.abs(this.x-this.t)<this.eps&&Math.abs(this.v)<this.eps*12)this.tuntas();else this.terap(this.x);}
+}
+class Mesin{
+constructor(akar){this.akar=akar;this.aktif=new Set();this.n=0;this.ac=new AbortController();const q=matchMedia('(prefers-reduced-motion: reduce)'),b=this.$('[data-diam]');this.diam=false;
+const atur=(d)=>{this.diam=d;akar.classList.toggle('diam',d);if(b)b.setAttribute('aria-pressed',d);if(d)[...this.aktif].forEach(p=>p.tuntas());};this.aturDiam=atur;atur(q.matches);
+q.addEventListener('change',e=>atur(e.matches),{signal:this.ac.signal});if(b)b.addEventListener('click',()=>atur(!this.diam),{signal:this.ac.signal});}
+$(s,a){return (a||this.akar).querySelector(s);}
+$$(s,a){return [...(a||this.akar).querySelectorAll(s)];}
+pegas(x,terap,jenis,eps){return new Pegas(this,x,terap,jenis,eps);}
+jalankan(p){this.aktif.add(p);if(this.raf)return;this.akhir=performance.now();const detak=(t)=>{const dt=jepit((t-this.akhir)/1000,.001,.034);this.akhir=t;[...this.aktif].forEach(x=>x.langkah(dt));this.raf=this.aktif.size?requestAnimationFrame(detak):0;};this.raf=requestAnimationFrame(detak);}
+getar(j,sebab){this.n++;try{if(navigator.vibrate)navigator.vibrate(GETAR[j][0]);}catch(e){}const l=this.$('[data-log]');if(l)l.textContent=sebab+': '+GETAR[j][1];}
+kotak(el){const a=el.getBoundingClientRect(),b=this.$('[data-layar]').getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height};}
+dengar(el,n,f,o){el.addEventListener(n,f,Object.assign({signal:this.ac.signal},o));}
+// Seret satu sumbu, 1:1 dari titik mulai. Saat dilepas memberi kecepatan px per detik.
+seret(el,o){let a=null,on=false,j=[];const y=o.sumbu==='y',pos=e=>y?e.clientY:e.clientX,lain=e=>y?e.clientX:e.clientY;
+this.dengar(el,'pointerdown',e=>{if(e.button)return;a={p:pos(e),l:lain(e),id:e.pointerId};on=false;j=[];});
+this.dengar(window,'pointermove',e=>{if(!a||e.pointerId!==a.id)return;const d=pos(e)-a.p,s=Math.abs(lain(e)-a.l);if(!on){if(s>10&&s>Math.abs(d)){a=null;return;}if(Math.abs(d)<6)return;on=true;a.p=pos(e);if(o.mulai)o.mulai(e);}j.push([e.timeStamp,pos(e)]);j=j.filter(z=>e.timeStamp-z[0]<90);o.gerak(pos(e)-a.p,e);});
+const usai=e=>{if(!a||e.pointerId!==a.id)return;const p0=a.p;a=null;if(!on)return;on=false;const z=j[0],q=j[j.length-1],v=z&&e.timeStamp>z[0]?(q[1]-z[1])/(e.timeStamp-z[0])*1000:0;const telan=ev=>{ev.stopPropagation();ev.preventDefault();};el.addEventListener('click',telan,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',telan,true),60);if(o.lepas)o.lepas(q?q[1]-p0:0,v,e.type==='pointercancel');};
+this.dengar(window,'pointerup',usai);this.dengar(window,'pointercancel',usai);}
+tunda(ms){return new Promise(r=>{this.jam=setTimeout(r,ms);});}
+henti(){this.ac.abort();cancelAnimationFrame(this.raf);clearTimeout(this.jam);this.aktif.clear();}
+}
+const LIBUR = new Set('1-1 1-16 2-16 2-17 3-18 3-19 3-20 3-23 3-24 4-3 5-1 5-14 5-15 5-27 5-28 6-1 6-16 8-17 8-25 12-24 12-25 12-31'.split(' ').map(s => '2026-' + s));
+const kunci = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const tgl = d => `${HARI[d.getDay()]} ${d.getDate()} ${BULAN[d.getMonth()].slice(0, 3)}`;
+const TERAKHIR = new Date(2026, 11, 23);
+
+function acak(benih) { let a = benih; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const normal = r => (r() + r() + r() + r() - 2) * 1.7;
+
+// IHSG: mundur dari penutupan terakhir.
+const IHSG = (() => {
+  const r = acak(20), out = [{ d: TERAKHIR, c: 7412.35 }];
+  let c = 7350.25, d = new Date(TERAKHIR);
+  while (out.length < 760) {
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+    if (d.getDay() % 6 === 0 || LIBUR.has(kunci(d))) continue;
+    out.push({ d, c: Math.round(c * 100) / 100 });
+    c /= 1 + (normal(r) * 0.55 + 0.05) / 100;
+  }
+  out.reverse();
+  out.forEach((x, i) => { x.u = i ? (x.c / out[i - 1].c - 1) * 100 : null; });
+  return out;
+})();
+
+// Fraksi harga IDX dipakai untuk membulatkan data contoh.
+const fraksi = h => h < 200 ? 1 : h < 500 ? 2 : h < 2000 ? 5 : h < 5000 ? 10 : 25;
+const bulat = h => { const f = fraksi(h); return Math.round(h / f) * f; };
+
+const SAHAM = {
+  BBCA: { n: 'Bank Central Asia', p: 9125, c: 9250, tag: 'Entry', broker: 'BIG akum', lv: { sl: 8150, e1: 8400, e2: 8600, t1: 9400, t2: 9800 } },
+  CUAN: { n: 'Petrindo Jaya Kreasi', p: 1240, c: 1210 },
+  DOOH: { n: 'Era Media Sejahtera', p: 62, c: 61, tag: 'Entry', broker: 'RITEL dist', lv: { sl: 59, e1: 60, e2: 63, t1: 70, t2: 75 } },
+  MMIX: { n: 'Multi Medika Internasional', p: 350, c: 340, putus: 'Batal' },
+  CBRE: { n: 'Cakra Buana Resources Energi', p: 408, c: 412, putus: 'Kedaluwarsa' },
+  BRPT: { n: 'Barito Pacific', p: 1980, c: 2160 }, MDKA: { n: 'Merdeka Copper Gold', p: 2310, c: 2440, lv: { sl: 2150, e1: 2250, e2: 2330, t1: 2540, t2: 2700 } },
+  KIJA: { n: 'Kawasan Industri Jababeka', p: 174, c: 183 }, UNTR: { n: 'United Tractors', p: 26200, c: 27450, lv: { sl: 25000, e1: 25800, e2: 26300, t1: 28200, t2: 29500 } },
+  CPIN: { n: 'Charoen Pokphand Indonesia', p: 4800, c: 4480 }, UANG: { n: 'Pakuan', p: 1185, c: 1125 },
+  TOWR: { n: 'Sarana Menara Nusantara', p: 474, c: 450 }, ACES: { n: 'Aspirasi Hidup Indonesia', p: 402, c: 382 },
+};
+const WATCHLIST = ['BBCA', 'CUAN', 'DOOH', 'MMIX', 'CBRE'];
+Object.entries(SAHAM).forEach(([k, s]) => {
+  s.k = k; s.u = (s.c / s.p - 1) * 100;
+  const r = acak([...k].reduce((a, x) => a * 31 + x.charCodeAt(0), 7)), t = [s.c, s.p];
+  while (t.length < 120) t.push(Math.max(50, bulat(t[t.length - 1] / (1 + (normal(r) * 1.5 + (s.u > 0 ? 0.22 : -0.2)) / 100))));
+  t.reverse();
+  s.bar = t.map((c, i) => {
+    const o = i ? bulat(t[i - 1] * (1 + normal(r) * 0.004)) : c, f = fraksi(c);
+    return { d: IHSG[IHSG.length - 120 + i].d, o, c, h: Math.max(o, c) + f * Math.floor(r() * 4), l: Math.min(o, c) - f * Math.floor(r() * 4) };
+  });
+  const ma = n => t.map((_, i) => i < n - 1 ? null : t.slice(i - n + 1, i + 1).reduce((a, b) => a + b) / n);
+  s.ma20 = ma(20); s.ma50 = ma(50);
+});
+
+const jalur=(p)=>'M'+p.map(a=>a[0].toFixed(1)+' '+a[1].toFixed(1)).join('L');
+const PETA=[['#FF6B7E','#0E1220'],['#D9475C','#FFFFFF'],['#A6384B','#FFFFFF'],['#6E2D3D','#F3D9DE'],['#343B55','#C9CEDF'],['#1F5747','#D8F5EA'],['#24855F','#FFFFFF'],['#2DB47D','#0E1220'],['#4BE3A0','#0E1220']];
+const kotakW=(u)=>{const a=Math.abs(u);return PETA[4+Math.sign(u)*(a===0?0:a<1.5?1:a<3.5?2:a<5.5?3:4)];};
+function ringkas(k){const s=SAHAM[k],y=!!s.putus,t=s.bar.slice(-24).map(b=>b.c),a=Math.min(...t),b=Math.max(...t);return {k:k,n:s.n,c:nf(s.c),u:tanda(s.u)+'%',tr:arah(s.u)[0],w:y?'#0E1220':arah(s.u)[1],tag:s.tag||s.putus||'',tagK:'tag '+(y?'ink':'l'),bw:y?'Perlu keputusan':(s.broker||'Belum dianalisa'),bwK:'tag '+(y?'ink':''),kls:'saham tekan '+(y?'kun':''),hKls:'saham hantu '+(y?'kun':''),aria:k+', '+nf(s.c)+', '+tanda(s.u)+' persen. Buka detail',sp:jalur(t.map((c,i)=>[i/23*140,3+(1-(c-a)/(b-a||1))*34]))};}
+function rinci(k){const s=SAHAM[k],B=s.bar.slice(-60),m5=s.ma50.slice(-60),lo=Math.min(...B.map(b=>b.l),...m5.filter(Boolean)),hi=Math.max(...B.map(b=>b.h)),q=326/60,x=(i)=>(i+.5)*q,y=(h)=>8+(1-(h-lo)/(hi-lo))*192;const S=['',''],I=['',''];
+B.forEach((b,i)=>{const n=b.c>=b.o?0:1,t=y(Math.max(b.o,b.c)),h=Math.max(1.5,Math.abs(y(b.o)-y(b.c)));S[n]+='M'+x(i).toFixed(1)+' '+y(b.h).toFixed(1)+'V'+y(b.l).toFixed(1);I[n]+='M'+(x(i)-q*.32).toFixed(1)+' '+t.toFixed(1)+'h'+(q*.64).toFixed(1)+'v'+h.toFixed(1)+'h-'+(q*.64).toFixed(1)+'z';});
+const ma=(m)=>jalur(m.slice(-60).map((h,i)=>[x(i),y(h)]));const r=ringkas(k),w=arah(s.u)[1];
+return Object.assign(r,{w:w,B:B,x:x,y:y,nS:S[0],nB:I[0],tS:S[1],tB:I[1],m20:ma(s.ma20),m50:ma(s.ma50),v20:nf(Math.round(s.ma20[119])),v50:nf(Math.round(s.ma50[119])),ren:s.lv?'Entry '+nf(s.lv.e1)+' sampai '+nf(s.lv.e2)+', SL '+nf(s.lv.sl)+', TP1 '+nf(s.lv.t1)+'.':(s.putus?'Rencana lama sudah '+s.putus.toLowerCase()+'.':'Belum dianalisa.'),k1:'Harga di '+(s.c>s.ma20[119]?'atas':'bawah')+' MA20',k2:'MA20 di '+(s.ma20[119]>s.ma50[119]?'atas':'bawah')+' MA50',aria:'Candle '+k+' 60 hari bursa, tutup '+nf(s.c)+'. Panah kiri dan kanan untuk menyusuri.'});}
+const MODE='mekar';
+class Component extends DCLogic {
+state={k:'BBCA',q:'BRPT'};
+akar=(e)=>{this.el=e;};
+componentDidMount(){this.m=new Mesin(this.el);this.pasang(this.m);}
+componentDidUpdate(){const f=this.nanti;this.nanti=null;if(f)f();}
+componentWillUnmount(){if(this.m)this.m.henti();}
+ubah(o,f){this.nanti=f;this.setState(o);}
+pasang(m){
+const D=m.$('[data-detail]'),A=m.$('[data-alas]'),R=m.$('[data-redup]'),L=m.$('[data-layar]'),H=m.$('[data-hantu]'),G=m.$('[data-gulir]'),J=m.$('[data-judul]'),K=m.$('.lekat',D),P=m.$('[data-pil]');
+let asal=null,sumber=null;const z=this;
+const terap=()=>{const q=jepit(p.x),dx=Math.max(0,s.x),W=390,T=844,a=asal||{x:195,y:784,w:1,h:1};
+D.style.transform=dx?'translateX('+dx+'px) scale('+(1-.07*dx/W)+')':'';D.style.clipPath=q>=1&&!dx?'':'inset('+a.y*(1-q)+'px '+(W-a.x-a.w)*(1-q)+'px '+(T-a.y-a.h)*(1-q)+'px '+a.x*(1-q)+'px round '+antara(24,dx?36:0,q)+'px)';
+H.style.opacity=sumber?jepit(1-q/.4):0;G.style.opacity=J.style.opacity=K.style.opacity=jepit((q-.08)/.35);
+const g=q*(1-jepit(dx/W));A.style.transform=g?'scale('+(1-.075*g)+')':'';A.style.borderRadius=g?34*Math.min(1,g*4)+'px':'';R.style.opacity=g*.6;};
+const p=m.pegas(0,terap,PEGAS.halaman,.0015),s=m.pegas(0,terap,PEGAS.kembali,.4),pil=m.pegas(0,x=>{P.style.transform='translateX('+(7+x*(P.parentNode.clientWidth-14)/3)+'px)';},PEGAS.kembali,.002);P.style.width=(P.parentNode.clientWidth-14)/3+'px';
+const tabKe=(i)=>{pil.ke(i);m.$$('[data-tab]').forEach((b,j)=>i===j?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));};pil.set(0);
+// Judul terikat posisi gulir, bukan waktu.
+const susut=()=>{let t=jepit(G.scrollTop/150);if(m.diam)t=t>.55?1:0;J.style.transform='translate('+antara(14,74,t)+'px,'+antara(98,24,t)+'px) scale('+antara(1,.28,t)+')';K.style.setProperty('--k',jepit((t-.6)/.4));};m.dengar(G,'scroll',susut);
+let d=rinci('BBCA'),pilih=null;const C=m.$('[data-chart]'),hg=m.pegas(0,x=>{m.$('[data-harga]').textContent=nf(bulat(x));},PEGAS.angka,.4);
+const ket=(i)=>{const n=i==null?59:i,b=d.B[n],a=n?d.B[n-1]:SAHAM[d.k].bar[59],u=b.c-a.c,w=arah(u);m.$('[data-ubah]').style.color=w[1];m.$('[data-ubah-i]').setAttribute('d',w[0]);m.$('[data-ubah-t]').textContent=tanda(u,0)+' ('+tanda(u/a.c*100)+'%)';m.$('[data-tgl]').textContent='Tutup '+tgl(b.d);m.$('[data-ohlc]').textContent='B '+nf(b.o)+'   T '+nf(b.h)+'   R '+nf(b.l)+'   C '+nf(b.c);
+const g=m.$('[data-garis]');g.style.visibility=i==null?'hidden':'inherit';m.$('[data-candle]').style.opacity=i==null?1:.5;if(i!=null){g.setAttribute('transform','translate('+d.x(i)+' 0)');m.$('[data-titik]').setAttribute('cy',d.y(b.c));}C.setAttribute('aria-valuenow',n);C.setAttribute('aria-valuetext',tgl(b.d)+', tutup '+nf(b.c));};
+const susurKe=(i)=>{i=jepit(Math.round(i),0,59);if(i===pilih)return;pilih=i;hg.set(d.B[i].c);ket(i);},susurUsai=()=>{if(pilih==null)return;pilih=null;hg.ke(SAHAM[d.k].c);ket();};
+const pada=(e)=>{const r=C.getBoundingClientRect();return Math.floor((e.clientX-r.left)/r.width*60);};
+m.seret(C,{mulai:e=>{m.getar('pilih','Mulai susur');susurKe(pada(e));},gerak:(_,e)=>susurKe(pada(e)),lepas:susurUsai});
+m.dengar(C,'keydown',e=>{const a={ArrowLeft:-1,ArrowRight:1}[e.key];if(!a)return;e.preventDefault();susurKe((pilih==null?59:pilih)+a);});m.dengar(C,'blur',susurUsai);
+const isi=()=>{d=rinci(z.state.k);pilih=null;hg.set(SAHAM[d.k].c);ket();G.scrollTop=0;susut();};
+this.masuk=(k,el)=>{z.ubah({k:k},()=>{isi();if(sumber)sumber.style.visibility='';asal=el?m.kotak(el):null;sumber=el&&el.dataset.saham?el:null;if(sumber){Object.assign(H.style,{left:asal.x+'px',top:asal.y+'px',width:asal.w+'px',height:asal.h+'px'});sumber.style.visibility='hidden';}D.style.visibility='';A.inert=true;s.set(0);p.ke(1);tabKe(1);m.getar('jadi','Buka '+k);});};
+this.keluar=(v)=>{if(!A.inert)return;A.inert=false;s.ke(0,null,v);tabKe(0);p.ke(0,()=>{D.style.visibility='hidden';if(sumber)sumber.style.visibility='';sumber=null;});};
+m.seret(m.$('[data-tepi]'),{mulai:()=>p.set(1),gerak:x=>s.set(Math.max(0,x)),lepas:(x,v,b)=>{if(!b&&(x>130||v>700)){m.getar('jadi','Mundur dari tepi');z.keluar(v);}else s.ke(0,null,v);}});
+// Intip mekar dari titik sentuh.
+const I=m.$('[data-intipkartu]'),Tr=m.$('[data-tirai]');let ti=[0,0],dari=null,jam;const pi=m.pegas(0,x=>{const q=Math.max(0,x),W=I.offsetWidth,h=I.offsetHeight,r=Math.max(...[[0,0],[W,0],[0,h],[W,h]].map(a=>Math.hypot(a[0]-ti[0],a[1]-ti[1])));I.style.clipPath=x>=1?'':'circle('+q*r+'px at '+ti[0]+'px '+ti[1]+'px)';Tr.style.opacity=jepit(q)*.62;},PEGAS.halaman,.002);
+this.intip=(k,x,y,el)=>z.ubah({q:k},()=>{const a=I.getBoundingClientRect();ti=[x-a.left,y-a.top];dari=el;I.style.visibility=Tr.style.visibility='';pi.ke(1);m.getar('jadi','Intip '+k);});
+this.tutup=()=>pi.ke(0,()=>{I.style.visibility=Tr.style.visibility='hidden';});
+let sudah=false;m.$$('[data-intip]').forEach(b=>{const tengah=()=>{const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};m.dengar(b,'pointerdown',e=>{sudah=false;jam=setTimeout(()=>{sudah=true;z.intip(b.dataset.intip,e.clientX,e.clientY,b);},320);});['pointerup','pointerleave','pointercancel'].forEach(n=>m.dengar(b,n,()=>clearTimeout(jam)));m.dengar(b,'contextmenu',e=>e.preventDefault());m.dengar(b,'click',()=>{if(sudah){sudah=false;return;}z.masuk(b.dataset.intip,b);});});
+this.dariIntip=()=>{const k=z.state.q;z.masuk(k,I);I.style.visibility=Tr.style.visibility='hidden';pi.set(0);};
+m.dengar(m.akar,'keydown',e=>{if(e.key!=='Escape')return;if(I.style.visibility!=='hidden')z.tutup();else z.keluar();});
+const kartuB=()=>m.$('[data-saham=BBCA]');
+this.main={mekar:()=>{if(A.inert)z.keluar();else z.masuk('BBCA',kartuB());},
+tepi:async()=>{if(!A.inert){z.masuk('BBCA',kartuB());await m.tunda(m.diam?50:900);}if(m.diam)return z.keluar();const g=m.pegas(0,x=>s.set(Math.max(0,x)),[.8,0],.5);g.ke(170,()=>{m.getar('jadi','Mundur dari tepi');z.keluar(400);});},
+intip:()=>{const b=m.$('[data-intip=UNTR]');if(A.inert)z.keluar();m.$('[data-hal]').scrollTop=720;const r=b.getBoundingClientRect();z.intip('UNTR',r.left+r.width/2,r.top+r.height/2,b);},
+gulir:()=>{if(!A.inert)z.masuk('BBCA',kartuB());const a=G.scrollTop>60?0:150,g=m.pegas(G.scrollTop,x=>{G.scrollTop=x;},[1.1,0],.5);g.ke(a);},
+susur:async()=>{if(!A.inert){z.masuk('BBCA',kartuB());await m.tunda(700);}G.scrollTop=96;m.getar('pilih','Mulai susur');const g=m.pegas(59,x=>susurKe(x),[1.5,0],.05);g.ke(8,async()=>{await m.tunda(500);susurUsai();});}};
+isi();if(MODE==='susur'){A.inert=true;D.style.visibility='';p.set(1);pil.set(1);tabKe(1);G.scrollTop=150;susut();susurKe(34);}}
+renderVals(){const s=this.state,f=(n)=>()=>this.main[n]();const d=Object.assign({},rinci(s.k)),r=ringkas(s.k);d.tag=r.tag;
+return {akar:this.akar,wl:WATCHLIST.map(k=>Object.assign(ringkas(k),{buka:(e)=>this.masuk(k,e.currentTarget)})),pt:['BRPT','MDKA','KIJA','UNTR','CPIN','UANG','TOWR','ACES'].map(k=>{const w=kotakW(SAHAM[k].u);return {k:k,u:tanda(SAHAM[k].u)+'%',bg:w[0],fg:w[1]};}),d:d,q:ringkas(s.q),
+mundur:()=>this.keluar(),tutupIntip:()=>this.tutup(),keDetail:()=>this.dariIntip(),tab:{ihsg:()=>this.keluar(),detail:(e)=>{if(!this.m.$('[data-alas]').inert)this.masuk(s.k,e.currentTarget);},analisa:()=>{}},mMekar:f('mekar'),mTepi:f('tepi'),mIntip:f('intip'),mGulir:f('gulir'),mSusur:f('susur')};}
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zystock/data/repositories/auth_repository.dart';
-import 'package:zystock/features/shell/auth_provider.dart';
+import 'package:zystock/bersama/auth_provider.dart';
 import 'package:zystock/features/shell/pengalihan.dart';
 import 'package:zystock/features/shell/rute.dart';
 
@@ -17,7 +17,7 @@ void main() {
   });
 
   group('sudah login -> /', () {
-    test('dari /login', () => expect(tentukanPengalihan(masuk, rutLogin), '/'));
+    test('dari /login', () => expect(tentukanPengalihan(masuk, rutLogin), rutIhsg));
     test('di /', () => expect(tentukanPengalihan(masuk, '/'), isNull));
     test('di /cek tetap',
         () => expect(tentukanPengalihan(masuk, rutCek), isNull));

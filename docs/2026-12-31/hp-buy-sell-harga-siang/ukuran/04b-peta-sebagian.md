@@ -1,0 +1,66 @@
+# Ukuran 04b-peta-sebagian (artboard PetaPanasSiangHp, 390×3436)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×3478 · latar dasar
+  - x0 y0 390×3478 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y46.3 193.3×24.6 "Peta panas" · isi 17/800 teks
+    - x72 y71.9 183×16 "Ubah hari ini, harga 13.38 WIB" · isi 13/600 teks3
+    - x273.3 y54 100.7×28 · latar kunyit@0.16 · sudut 999px · dalam 0px 11px
+      - GAMBAR x284.3 y61 14×14: 1× path isi=- garis=kunyit 1.8px; 1× path isi=kunyit garis=-
+      - x303.3 y61.5 59.7×13 "Sebagian" · isi 13/700 kunyit
+    - x16 y120 358×264.2 · latar lavender · sudut 32px · dalam 22px 20px 18px
+      - x36 y125 94.2×106 "97" · judul 88/800 dasar spasi -4.4px
+      - x144.2 y173.7 208.9×40.5 "saham turun" · isi 15/700 dasar
+        - x144.2 y193.9 208.9×19 "31 naik, 17 tetap, 2 belum ada" · isi 15/700 dasar
+      - x44.5 y292.2 15.6×16 "16" · isi 13/700 dasar
+      - x36 y312.2 32.7×37 · latar petaLatarTurunSangat · sudut 7px
+      - x39 y352.2 26.6×15 "−5,5" · isi 12/700 dasar
+      - x80.2 y280.2 15.6×16 "21" · isi 13/700 dasar
+      - x71.7 y300.2 32.7×49 · latar petaLatarTurunBesar · sudut 7px
+      - x74.7 y352.2 26.6×15 "−3,5" · isi 12/700 dasar
+      - … 7 lagi dengan bentuk sama, geser 35.7 px mendatar dan 0 px menurun: 35 −1,5 ‖ 25 <0 ‖ 17 0 ‖ 18 >0 ‖ 13 1,5 ‖ 0 3,5 ‖ 0 5,5
+    - x16 y412.2 358×61.7 · latar kunyit@0.1 · sudut 16px · dalam 12px 16px
+      - x32 y425.2 294.6×34.8 "◐ 19 dari 147 saham belum terambil lagi. Ubinnya memakai harga sebelumnya dan diredupkan." · isi 13/600 kunyit
+    - x16 y501.8 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y506.8 113.3×48 · sudut 999px
+        - x46.2 y520 49.1×21.8 "Broker" · isi 15/700 teks2
+        - x101.3 y522.4 7.8×16 "5" · isi 13/600 teks2
+      - TOMBOL x138.3 y506.8 113.3×48 · sudut 999px
+        - x149.8 y520 68.9×21.8 "Watchlist" · isi 15/700 teks2
+        - x224.6 y522.4 15.6×16 "39" · isi 13/600 teks2
+      - TOMBOL x255.7 y506.8 113.3×48 · latar teks · sudut 999px
+        - x272.5 y520 50.3×21.8 "Semua" · isi 15/700 dasar
+        - x328.8 y522.4 23.4×16 "147" · isi 13/600 dasar
+    - TOMBOL x16 y571.8 115.5×44 · latar lavender · sudut 999px · dalam 0px 14px
+      - x30 y583.7 87.5×20.3 "Naik ke turun" · isi 14/700 dasar
+    - TOMBOL x139.5 y571.8 114.7×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x153.5 y583.7 86.7×20.3 "Turun ke naik" · isi 14/700 teks2
+    - TOMBOL x262.2 y571.8 64.3×44 · latar permukaan · sudut 999px · dalam 0px 14px
+      - x276.2 y583.7 36.3×20.3 "Kode" · isi 14/700 teks2
+    - TOMBOL x334.6 y571.8 121.4×44 "Semua sektor" · isi 14/700 teks2 · latar permukaan · sudut 999px · dalam 0px 14px
+    - TOMBOL x16 y643.8 85×64 · latar petaLatarNaikSedang · sudut 14px
+      - x36.3 y656.8 44.3×19 "UNVR" · judul 16/700 petaTeksTurunBesar spasi -0.32px
+      - x35.3 y677.4 46.4×15 "+3,25%" · isi 12/700 petaTeksTurunBesar
+    - TOMBOL x107 y643.8 85×64 · latar petaLatarNaikSedang · sudut 14px
+      - x130.1 y656.8 38.8×19 "WIIM" · judul 16/700 petaTeksTurunBesar spasi -0.32px
+      - x121.6 y677.4 55.8×15 "◐ +3,07%" · isi 12/700 petaTeksTurunBesar
+    - … 145 lagi dengan bentuk sama, geser 91 px mendatar dan 0 px menurun: BREN ◐ +2,87% ‖ TLKM +2,80% ‖ EXCL +2,53% ‖ CMRY +2,38% ‖ MIKA +2,19% ‖ MTEL +1,94% ‖ SSIA +1,90% ‖ ULTJ +1,76% ‖ BBRI +1,68% ‖ SCMA +1,63% ‖ ACES +1,62% ‖ ICBP +1,45%
+    - x29.9 y3260.8 330.3×53.7 ""-" = belum ada transaksi hari ini: MMIX dan PTPP. Ketuk ubin untuk membuka Detail, tahan untuk mengintip. Ketuk batang untuk menyaring." · isi 13/400 teks3
+    - x0 y3348 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y3388 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y3396 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y3404.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y3396 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y3404.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y3396 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y3404.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y3388 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y3403.3 24×24: 1× path isi=- garis=dasar 2.4px

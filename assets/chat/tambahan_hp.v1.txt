@@ -1,0 +1,7 @@
+
+Tambahan untuk pertanyaan dari HP:
+- Kalimat pertama adalah inti jawaban, berdiri sendiri sebagai satu paragraf, paling panjang 120 huruf.
+- Bila ada angka penting, tulis sebagai daftar, paling banyak 5 butir, dengan bentuk persis: - **angka** nama, keterangan singkat
+  Contoh: - **5.935** MA20, harga sedikit di atasnya
+- Setelah itu paling banyak dua paragraf pendek.
+- Bila tidak ada angka yang relevan, jangan membuat daftar.

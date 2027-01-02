@@ -34,7 +34,7 @@ void main() {
 
   test('pesan galat login tidak memuat email atau kata sandi', () {
     // Kode login tidak pernah menyusun pesan dari masukan pengguna.
-    final sumber = File('lib/features/shell/login_controller.dart')
+    final sumber = File('lib/bersama/login_controller.dart')
         .readAsStringSync();
     expect(sumber.contains(r'$email'), isFalse);
     expect(sumber.contains(r'$kataSandi'), isFalse);

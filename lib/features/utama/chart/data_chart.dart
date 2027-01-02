@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/indikator/gap_harga.dart';
 import '../../../core/indikator/indikator.dart';
 import '../../../data/models/price_bar.dart';
 import '../../../data/repositories/providers.dart';
@@ -30,10 +31,16 @@ class DataChart {
     required this.bollingerTengah,
     required this.bollingerAtas,
     required this.bollingerBawah,
+    required this.gap,
+    required this.adaHariIni,
   });
 
   /// Menghitung dari [semua] bar (terlama dulu) milik [kode].
-  factory DataChart.dari(String kode, List<PriceBar> semua) {
+  factory DataChart.dari(
+    String kode,
+    List<PriceBar> semua, {
+    bool adaHariIni = false,
+  }) {
     final bar = [
       for (final b in semua)
         if (b.lengkap) b,
@@ -42,6 +49,8 @@ class DataChart {
     final m = macd(tutup);
     final st = stochRsi(tutup);
     final bb = bollinger(tutup);
+    // Gap hanya dari bar yang sudah tutup (keputusan 29 Des).
+    final tutupan = adaHariIni ? bar.sublist(0, bar.length - 1) : bar;
     return DataChart._(
       kode: kode,
       bar: bar,
@@ -56,6 +65,14 @@ class DataChart {
       bollingerTengah: bb.tengah,
       bollingerAtas: bb.atas,
       bollingerBawah: bb.bawah,
+      gap: cariGapHarga(
+        tanggal: [for (final b in tutupan) b.tradeDate],
+        buka: [for (final b in tutupan) b.open!],
+        tinggi: [for (final b in tutupan) b.high!],
+        rendah: [for (final b in tutupan) b.low!],
+        tutup: [for (final b in tutupan) b.close!],
+      ),
+      adaHariIni: adaHariIni,
     );
   }
 
@@ -98,8 +115,18 @@ class DataChart {
   /// Bollinger: pita bawah.
   final List<double?> bollingerBawah;
 
+  /// Gap harga yang belum tertutup di seluruh bar (v3b), terlama dulu. Dihitung
+  /// sekali bersama indikator lain.
+  final List<GapHarga> gap;
+
+  /// SG10. Bar terakhir adalah hari ini yang belum tutup.
+  final bool adaHariIni;
+
   /// Jumlah bar.
   int get jumlah => bar.length;
+
+  /// Jumlah bar yang sudah tutup.
+  int get jumlahTutup => adaHariIni ? jumlah - 1 : jumlah;
 
   /// Apakah tidak ada bar sama sekali.
   bool get kosong => bar.isEmpty;
@@ -116,12 +143,12 @@ class DataChart {
 
 /// Semua bar satu saham (sampai [jumlahBarChart]) beserta indikatornya.
 /// Tanpa pengulangan otomatis: galat ditampilkan dengan tombol coba lagi.
-final dataChartProvider = FutureProvider.family<DataChart, String>(
-  (ref, kode) async {
-    final bar = await ref
-        .watch(hargaRepositoryProvider)
-        .bar(kode, jumlah: jumlahBarChart);
-    return DataChart.dari(kode, bar);
-  },
-  retry: (_, _) => null,
-);
+final dataChartProvider = FutureProvider.family<DataChart, String>((
+  ref,
+  kode,
+) async {
+  final bar = await ref
+      .watch(hargaRepositoryProvider)
+      .bar(kode, jumlah: jumlahBarChart);
+  return DataChart.dari(kode, bar);
+}, retry: (_, _) => null);

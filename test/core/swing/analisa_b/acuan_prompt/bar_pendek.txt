@@ -1,0 +1,73 @@
+# Data analisa swing CBRE (IDX), tanggal acuan 2026-08-06
+Hari bursa terakhir di data: 2026-08-06. Data akhir hari dari Yahoo lewat zyStock. Volume dalam LOT (1 lot = 100 lembar). Format angka Indonesia: titik ribuan, koma desimal, minus ditulis −.
+
+## Ringkasan teknikal pada tanggal acuan (dihitung app)
+- Tutup 685. MA20 707,75 (5 bar sebelumnya 713,25). MA50 -.
+- MACD 12·26·9: garis 1,10, signal -, histogram -.
+- RSI 14: 52,5. Stoch RSI 14·14·3·3: K 7,9, D -.
+- Volume - lot; rata-rata 20 hari - lot.
+- Tertinggi/terendah 20 bar: 820 / 655. 60 bar: - / -. 120 bar: - / -.
+
+## Indikator 15 bar terakhir
+tanggal | tutup | MA20 | MA50 | MACD | signal | hist | RSI14 | StochK | StochD | vol_lot | VMA20_lot
+2026-07-17 | 760 | - | - | - | - | - | 74,2 | - | - | 576.141 | -
+2026-07-20 | 760 | - | - | - | - | - | 74,2 | - | - | 354.759 | -
+2026-07-21 | 800 | - | - | - | - | - | 77,8 | - | - | 226.976 | -
+2026-07-22 | 750 | - | - | - | - | - | 65,6 | - | - | 455.569 | -
+2026-07-23 | 750 | 696,00 | - | - | - | - | 65,6 | - | - | 244.227 | 174.272
+2026-07-24 | 705 | 700,50 | - | - | - | - | 56,3 | - | - | 231.632 | 182.694
+2026-07-27 | 695 | 704,75 | - | - | - | - | 54,5 | - | - | 171.629 | 188.762
+2026-07-28 | 685 | 709,50 | - | - | - | - | 52,6 | - | - | 69.223 | 188.722
+2026-07-29 | 680 | 713,75 | - | - | - | - | 51,7 | - | - | 79.311 | 185.139
+2026-07-30 | 685 | 713,25 | - | - | - | - | 52,6 | - | - | 59.728 | 172.606
+2026-07-31 | 680 | 712,25 | - | 6,68 | - | - | 51,5 | - | - | 93.935 | 167.559
+2026-08-03 | 675 | 710,25 | - | 4,12 | - | - | 50,5 | - | - | 102.117 | 166.147
+2026-08-04 | 680 | 707,75 | - | 2,46 | - | - | 51,6 | - | - | 89.829 | 165.201
+2026-08-05 | 690 | 708,00 | - | 1,94 | - | - | 53,8 | - | - | 80.834 | 163.795
+2026-08-06 | 685 | 707,75 | - | 1,10 | - | - | 52,5 | 7,9 | - | - | -
+
+## Harga harian 30 bar terakhir
+tanggal | open | high | low | close | vol_lot
+2026-06-26 | 655 | 665 | 610 | 615 | 63.190
+2026-06-29 | 615 | 625 | 600 | 610 | 50.274
+2026-06-30 | 610 | 610 | 575 | 590 | 70.009
+2026-07-01 | 595 | 605 | 545 | 595 | 150.976
+2026-07-02 | 600 | 710 | 595 | 695 | 310.400
+2026-07-03 | 680 | 735 | 675 | 700 | 194.875
+2026-07-06 | 700 | 725 | 680 | 715 | 130.352
+2026-07-07 | 715 | 735 | 700 | 730 | 108.753
+2026-07-08 | 730 | 730 | 680 | 685 | 108.944
+2026-07-09 | 680 | 705 | 650 | 690 | 69.810
+2026-07-10 | 690 | 700 | 675 | 690 | 42.531
+2026-07-13 | 695 | 705 | 670 | 700 | 99.302
+2026-07-14 | 700 | 710 | 690 | 700 | 87.012
+2026-07-15 | 700 | 700 | 685 | 695 | 84.624
+2026-07-16 | 695 | 695 | 675 | 690 | 56.713
+2026-07-17 | 690 | 790 | 690 | 760 | 576.141
+2026-07-20 | 785 | 820 | 740 | 760 | 354.759
+2026-07-21 | 760 | 800 | 750 | 800 | 226.976
+2026-07-22 | 800 | 810 | 740 | 750 | 455.569
+2026-07-23 | 750 | 760 | 730 | 750 | 244.227
+2026-07-24 | 750 | 750 | 695 | 705 | 231.632
+2026-07-27 | 705 | 715 | 680 | 695 | 171.629
+2026-07-28 | 695 | 700 | 680 | 685 | 69.223
+2026-07-29 | 695 | 695 | 660 | 680 | 79.311
+2026-07-30 | 680 | 700 | 675 | 685 | 59.728
+2026-07-31 | 690 | 705 | 680 | 680 | 93.935
+2026-08-03 | 685 | 710 | 675 | 675 | 102.117
+2026-08-04 | 675 | 690 | 655 | 680 | 89.829
+2026-08-05 | 680 | 700 | 680 | 690 | 80.834
+2026-08-06 | 690 | 705 | 665 | 685 | -
+
+## Skor ML (pendukung minor)
+- Tidak ada skor ML untuk tanggal acuan: -. Jangan menilai dari ML.
+
+## Broker summary 7D (Stockbit, 27 Jun–6 Agu 2026, board regular, basis net)
+- Kualitas: -.
+- Semua investor: big player: net beli -, net jual 0 lot (selisih -); ritel: net beli 7.700 lot, net jual 82.200 lot (selisih −74.500); belum diklasifikasi: net beli -, net jual - (selisih -).
+- Asing: big player: net beli 0 lot, net jual 0 lot (selisih 0); ritel: net beli 7.700 lot, net jual 82.200 lot (selisih −74.500); belum diklasifikasi: net beli -, net jual - (selisih -).
+
+## Yang tidak tersedia
+- Berita: dimatikan, tidak dipakai. Fundamental: tidak dipakai.
+
+Tulis rencana swing CBRE sesuai prosedur di prompt sistem, dalam format JSON yang diminta.

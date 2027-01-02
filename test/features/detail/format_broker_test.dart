@@ -21,6 +21,21 @@ void main() {
       expect(teksLot(null), '-');
     });
 
+    test('teksRingkas: huruf K/M/B/T ala Stockbit, koma desimal, "-" bukan 0', () {
+      expect(teksRingkas(null), '-');
+      expect(teksRingkas(0), '0');
+      expect(teksRingkas(360), '360');
+      expect(teksRingkas(5000), '5K');
+      expect(teksRingkas(164400), '164,4K');
+      expect(teksRingkas(246500000), '246,5M');
+      expect(teksRingkas(1300000000), '1,3B');
+      expect(teksRingkas(6000000000), '6B');
+      expect(teksRingkas(2919600000000), '2,9T');
+      // Membulat ke 1.000 naik satuan, bukan "1.000M".
+      expect(teksRingkas(999960000), '1B');
+      expect(teksRingkas(-1300000000), '−1,3B');
+    });
+
     test('teksNetLot: ▲ + untuk beli, ▼ − (U+2212) untuk jual, ◆ untuk 0', () {
       expect(teksNetLot(1234), '▲ +1.234');
       expect(teksNetLot(-1234), '▼ −1.234');

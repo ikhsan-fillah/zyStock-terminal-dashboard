@@ -1,0 +1,96 @@
+# Ukuran 04-arti-label (artboard ArtiLabel, 440×760)
+
+Dibaca otomatis dari kanvas versi 1798426282-733f. Satuan px pada zoom 100%, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di ZyColors; "#RRGGBB!" berarti belum ada di ZyColors. Font: keluarga ukuran/tebal warna.
+
+- x0 y0 440×760 · latar bg0
+  - x0 y0 440×760 · latar bg1 · garis kanan 1 beritaBatang, bawah 1 beritaBatang, kiri 1 beritaBatang · bayangan -14 18 40 0 rgba(0, 0, 0, 0.55)
+    - x17 y12.5 63.9×19 "Arti label" · sans 15/600 text
+    - GAMBAR x410 y15 14×14: 1× path isi=- garis=textBright 1.6px
+    - x1 y44 438×35 · garis bawah 1 line · dalam 0px 16px
+      - TOMBOL x17 y44 73.3×34 · garis bawah 2 accent
+        - x17 y52 73.3×16 "Label saham" · sans 12.5/600 text
+      - x112.3 y52 63.8×16 "Status data" · sans 12.5/400 dim
+      - x198.1 y52 34.9×16 "Angka" · sans 12.5/400 dim
+    - x1 y79 438×170.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y93 36.8×17 "Sinyal" · sans 13/600 text
+      - x65.8 y92 82.6×19 · latar tagSegarBg · sudut 2px · dalam 0px 6px
+        - x71.8 y94.5 70.6×14 "↗ NAIK +4/6" · sans 11/600 up spasi 0.44px
+      - x154.4 y92 92.8×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x160.4 y94.5 80.8×14 "→ NETRAL 0/6" · sans 11/600 textBright spasi 0.44px
+      - x253.2 y92 92.2×19 · latar tagNegBg · sudut 2px · dalam 0px 6px
+        - x259.2 y94.5 80.2×14 "↘ TURUN −4/6" · sans 11/600 tagNegFg spasi 0.44px
+      - x17 y119 388.8×53.5 "Skor aturan dari harga terhadap MA20, MA20 terhadap MA50, Stoch RSI, MACD, dan volume. Bila data broker lengkap, Big player dan Ritel ikut dihitung." · sans 12.5/400 textBright
+      - x17 y178.3 375.1×34.8 "NAIK bila skor setengah nilai penuh atau lebih. Aturan ini belum di-backtest dan bukan prediksi." · sans 12.5/400 dim
+      - TOMBOL x17 y220.8 204.3×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y220.8 160.5×16 "Detail saham, panel Teknikal" · sans 12.5/400 accent
+    - x1 y249.8 438×133.3 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y263.8 60.2×17 "Big player" · sans 13/600 text
+      - x89.2 y262.8 98.4×19 · latar tagSegarBg · sudut 2px · dalam 0px 6px
+        - x95.2 y265.3 86.4×14 "▲ AKUM 7D·1M" · sans 11/600 up spasi 0.44px
+      - x193.6 y262.8 92.1×19 · latar tagNegBg · sudut 2px · dalam 0px 6px
+        - x199.6 y265.3 80.1×14 "▼ DIST 7D·1M" · sans 11/600 tagNegFg spasi 0.44px
+      - x17 y289.8 378.3×34.8 "Kelompok broker besar. AKUM berarti net beli, DIST berarti net jual, pada rentang yang ditulis." · sans 12.5/400 textBright
+      - x17 y330.3 405.7×16 "Disebut konsisten bila 7D dan 1M sama. Hanya untuk saham bertanda B." · sans 12.5/400 dim
+      - TOMBOL x17 y354 182.2×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y354 138.4×16 "Detail saham, tab Broker" · sans 12.5/400 accent
+    - x1 y383 438×133.3 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y397 28.1×17 "Ritel" · sans 13/600 text
+      - x57.1 y396 98.4×19 · latar tagSegarBg · sudut 2px · dalam 0px 6px
+        - x63.1 y398.5 86.4×14 "▲ AKUM 7D·1M" · sans 11/600 up spasi 0.44px
+      - x161.5 y396 92.1×19 · latar tagNegBg · sudut 2px · dalam 0px 6px
+        - x167.5 y398.5 80.1×14 "▼ DIST 7D·1M" · sans 11/600 tagNegFg spasi 0.44px
+      - x17 y423 367.2×34.8 "Kelompok broker ritel. Dihitung terpisah, bukan kebalikan dari Big player." · sans 12.5/400 textBright
+      - x17 y463.5 179×16 "Hanya untuk saham bertanda B." · sans 12.5/400 dim
+      - TOMBOL x17 y487.3 182.2×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y487.3 138.4×16 "Detail saham, tab Broker" · sans 12.5/400 accent
+    - x1 y516.3 438×170.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y530.3 80.8×17 "Jenuh bawah" · sans 13/600 text
+      - x109.8 y529.3 65.9×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x115.8 y531.8 53.9×14 "◇ Pantau" · sans 11/600 warn spasi 0.44px
+      - x181.7 y529.3 73.5×19 · latar jenuhBerbalikBg · sudut 2px · dalam 0px 6px
+        - x187.7 y531.8 61.5×14 "◆ Berbalik" · sans 11/600 accent spasi 0.44px
+      - x261.2 y529.3 53.8×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x267.2 y531.8 41.8×14 "✕ Batal" · sans 11/600 textBright spasi 0.44px
+      - x17 y556.3 385.1×53.5 "Pantau: harga jenuh bawah dan dekat support. Berbalik: tekanan jual mereda dan harga tutup di atas high kemarin. Batal: harga tutup di bawah support." · sans 12.5/400 textBright
+      - x17 y615.5 383.5×34.8 "Ini kondisi, bukan sinyal beli. Pada uji 2010–2026 aturan masuk dari kondisi ini rugi setelah biaya." · sans 12.5/400 dim
+      - TOMBOL x17 y658 219.3×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y658 175.5×16 "Detail saham, tab Jenuh bawah" · sans 12.5/400 accent
+    - x1 y687 438×133.3 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y701 58.6×17 "Perhatian" · sans 13/600 text
+      - x87.6 y700 90.5×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x93.6 y702.5 78.5×14 "Stoch RSI >95" · sans 11/600 warn spasi 0.44px
+      - x184.1 y700 68.1×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x190.1 y702.5 56.1×14 "Ubah ≥4%" · sans 11/600 warn spasi 0.44px
+      - x258.2 y700 44×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x264.2 y702.5 32×14 "Big ▲" · sans 11/600 warn spasi 0.44px
+      - x17 y727 400×34.8 "Saham yang perlu dilihat lebih dulu. Alasannya ditulis: Stoch RSI di atas 95 atau di bawah 5, gerak harian 4% atau lebih, atau broker konsisten." · sans 12.5/400 textBright
+      - x17 y767.5 174.6×16 "Tidak berarti bagus atau buruk." · sans 12.5/400 dim
+      - TOMBOL x17 y791.3 172.8×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y791.3 128.9×16 "IHSG, Pemindai saham" · sans 12.5/400 accent
+    - x1 y820.3 438×133.3 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y834.3 83.2×17 "Analisa swing" · sans 13/600 text
+      - x112.2 y833.3 77.8×19 · latar tagInfoBg · sudut 2px · dalam 0px 6px
+        - x118.2 y835.8 65.8×14 "MENUNGGU" · sans 11/600 textBright spasi 0.44px
+      - x195.9 y833.3 48.9×19 · latar jenuhBerbalikBg · sudut 2px · dalam 0px 6px
+        - x201.9 y835.8 36.9×14 "ENTRY" · sans 11/600 accent spasi 0.44px
+      - x250.9 y833.3 33.4×19 · latar tagSegarBg · sudut 2px · dalam 0px 6px
+        - x256.9 y835.8 21.4×14 "TP1" · sans 11/600 up spasi 0.44px
+      - x290.2 y833.3 25.3×19 · latar tagNegBg · sudut 2px · dalam 0px 6px
+        - x296.2 y835.8 13.3×14 "SL" · sans 11/600 tagNegFg spasi 0.44px
+      - x321.6 y833.3 71.4×19 · latar tagSebagianBg · sudut 2px · dalam 0px 6px
+        - x327.6 y835.8 59.4×14 "TERLEWAT" · sans 11/600 warn spasi 0.44px
+      - x17 y860.3 368.7×34.8 "Status analisa Claude terakhir untuk saham ini. ENTRY: zona entry tersentuh. TERLEWAT: target tersentuh sebelum zona entry." · sans 12.5/400 textBright
+      - x17 y900.8 345.9×16 "Status selain MENUNGGU dan ENTRY meminta keputusanmu." · sans 12.5/400 dim
+      - TOMBOL x17 y924.5 120.3×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y924.5 76.4×16 "Analisa swing" · sans 12.5/400 accent
+    - x1 y953.5 438×170.8 · garis bawah 1 rowLine · dalam 13px 16px 12px
+      - x17 y967.5 83.9×17 "BUY dan SELL" · sans 13/600 text
+      - x112.9 y966.5 77.6×19 · latar tagSegarBg · sudut 2px · garis dalam 1 up · dalam 0px 6px
+        - x118.9 y969 65.6×14 "▲ BUY 57%" · sans 11/600 up spasi 0.44px
+      - x196.6 y966.5 81×19 · latar tagNegBg · sudut 2px · garis dalam 1 tagNegFg · dalam 0px 6px
+        - x202.6 y969 69×14 "▼ SELL 71%" · sans 11/600 tagNegFg spasi 0.44px
+      - x17 y993.5 360×72.3 "Calon titik balik di chart. Persennya adalah peluang titik itu tetap menjadi dasar atau puncak, dihitung dari riwayat saham itu. Klik tandanya untuk melihat angka gabungan, potensi awal, dan perubahannya tiap hari." · sans 12.5/400 textBright
+      - x17 y1071.5 328.1×16 "Bukan peluang untung. Baru pasti 10 hari bursa kemudian." · sans 12.5/400 dim
+      - TOMBOL x17 y1095.3 177.3×16 "Lihat di" · sans 12.5/400 accent
+        - x60.8 y1095.3 133.4×16 "BUY SELL, Calon hari ini" · sans 12.5/400 accent

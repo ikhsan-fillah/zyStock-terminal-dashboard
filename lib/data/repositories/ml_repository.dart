@@ -23,6 +23,14 @@ abstract interface class MlRepository {
     int batas = 5000,
   });
 
+  /// Prediksi yang SUDAH selesai milik [modelVersion] untuk semua saham,
+  /// hanya kolom kalibrasi (`MlPrediction.kolomKalibrasi`: skor, base rate, dan
+  /// `outcome_hit_upper`). Dipakai kalibrasi skor. Paling banyak [batas] baris.
+  Future<List<MlPrediction>> prediksiKalibrasi(
+    String modelVersion, {
+    int batas = 5000,
+  });
+
   /// Model yang aktif.
   Future<List<MlModelInfo>> modelAktif();
 

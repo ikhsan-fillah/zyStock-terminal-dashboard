@@ -219,6 +219,8 @@ MacdHasil macd(
 }
 
 /// ATR Wilder periode [n] (bawaan 14) dari [tinggi], [rendah], [tutup].
+/// PUTUSAN Ikhsan 23 Nov 2026 (ATR 14 Wilder); cocok dengan acuan Python di
+/// `tool/`. Perbandingan dengan TradingView untuk `^JKSE` belum dilakukan.
 ///
 /// True range bar i (i >= 1) = max(tinggi - rendah, |tinggi - tutupSebelumnya|,
 /// |rendah - tutupSebelumnya|). Bar 0 tidak punya tutup sebelumnya, jadi tidak

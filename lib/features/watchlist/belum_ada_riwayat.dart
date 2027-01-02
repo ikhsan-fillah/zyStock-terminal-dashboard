@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/status/freshness_status.dart';
+import '../../core/watchlist/keadaan_backfill.dart';
 import '../../core/watchlist/riwayat.dart';
 import '../../ui/komponen/zy_button.dart';
 import '../../ui/komponen/zy_empty_state.dart';
+import '../../ui/komponen/zy_tag.dart';
 import '../../ui/tema/zy_text.dart';
+import '../utama/data_utama.dart';
+import 'data_watchlist.dart';
 
-/// Keadaan "BELUM ADA RIWAYAT" untuk saham watchlist yang barunya ditambahkan
-/// (kurang dari [minimumBarRiwayat] bar). Dipakai di panel chart dan ML.
-/// Aplikasi tidak menebak data; tombol hanya menyalin kalimat permintaan
-/// backfill untuk dibawa ke thread ML (Q4). Aplikasi TIDAK memanggil ingest.
-class BelumAdaRiwayat extends StatefulWidget {
+/// Keadaan saham yang riwayatnya belum cukup (kurang dari [minimumBarRiwayat]
+/// bar): menunggu data, tidak ada di Yahoo, atau riwayat pendek. Dipakai di
+/// panel chart dan ML.
+///
+/// Riwayat diambil otomatis oleh job server (sql/022); aplikasi hanya membaca
+/// catatannya dan memuat ulang selama menunggu. Bila percobaan habis, tombol
+/// menyalin kalimat permintaan backfill sebagai jalan manual (Q4). Aplikasi
+/// TIDAK memanggil ingest.
+class BelumAdaRiwayat extends ConsumerStatefulWidget {
   /// Membuat keadaan untuk [kode].
   const BelumAdaRiwayat({required this.kode, super.key});
 
@@ -19,10 +28,10 @@ class BelumAdaRiwayat extends StatefulWidget {
   final String kode;
 
   @override
-  State<BelumAdaRiwayat> createState() => _BelumAdaRiwayatState();
+  ConsumerState<BelumAdaRiwayat> createState() => _BelumAdaRiwayatState();
 }
 
-class _BelumAdaRiwayatState extends State<BelumAdaRiwayat> {
+class _BelumAdaRiwayatState extends ConsumerState<BelumAdaRiwayat> {
   bool _tersalin = false;
   String? _galat;
 
@@ -44,31 +53,92 @@ class _BelumAdaRiwayatState extends State<BelumAdaRiwayat> {
 
   @override
   Widget build(BuildContext context) {
+    final kode = widget.kode;
+    final catatan = ref.watch(statusBackfillProvider(kode));
+    // Jumlah bar ditentukan sama seperti [statusRiwayatProvider].
+    final nBars =
+        ref.watch(kesegaranProvider(kode)).value?.nBars ??
+        ref.watch(barUtamaProvider(kode)).value?.length;
+
+    // Galat muat ulang tidak menghapus catatan yang sudah pernah terbaca.
+    if (!catatan.hasValue) {
+      return catatan.hasError
+          ? _isi(
+              const ZyEmptyState(
+                judul: 'STATUS BACKFILL GAGAL DIBACA',
+                penjelasan:
+                    'Catatan pengambilan riwayat tidak bisa dibaca dari '
+                    'database.',
+                tag: ZyTag(ZyTagVarian.gagal, label: 'GAGAL DIBACA'),
+              ),
+              denganTombol: true,
+            )
+          : const Padding(
+              padding: EdgeInsets.all(4),
+              child: Text('Memuat status backfill…', style: ZyText.catatan),
+            );
+    }
+
+    final keadaan = keadaanBackfill(
+      percobaan: catatan.value?.percobaan,
+      nBars: nBars,
+    );
+    switch (keadaan) {
+      case null:
+        return const SizedBox.shrink();
+      case KeadaanBackfill.menunggu:
+        ref.watch(muatUlangBackfillProvider(kode));
+        return _isi(
+          const ZyEmptyState(
+            judul: 'MENUNGGU DATA',
+            penjelasan:
+                'Riwayat sedang diambil otomatis, biasanya beberapa menit.',
+            status: FreshnessStatus.kosong,
+          ),
+        );
+      case KeadaanBackfill.tidakAdaDiYahoo:
+        return _isi(
+          const ZyEmptyState(
+            judul: 'TIDAK ADA DATA DI YAHOO',
+            penjelasan: 'Periksa kodenya. Keluarkan dari watchlist bila salah.',
+            status: FreshnessStatus.kosong,
+          ),
+          denganTombol: true,
+        );
+      case KeadaanBackfill.riwayatPendek:
+        return _isi(
+          ZyEmptyState(
+            judul: 'RIWAYAT PENDEK',
+            penjelasan: 'Saham ini baru punya $nBars bar (misalnya IPO baru).',
+            status: FreshnessStatus.sebagian,
+          ),
+          denganTombol: true,
+        );
+    }
+  }
+
+  Widget _isi(Widget kotak, {bool denganTombol = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        ZyEmptyState(
-          judul: 'BELUM ADA RIWAYAT · ${widget.kode}',
-          penjelasan:
-              '${widget.kode} baru ditambahkan. Chart dan prediksi ML '
-              'belum bisa ditampilkan. Aplikasi tidak menebak data yang belum '
-              'ada.',
-          status: FreshnessStatus.kosong,
-        ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ZyButton(
-            label: _tersalin ? 'Tersalin ✓' : 'Salin permintaan backfill',
-            semanticLabel:
-                'Salin permintaan backfill riwayat ${widget.kode} ke clipboard',
-            onPressed: _salin,
+        kotak,
+        if (denganTombol) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ZyButton(
+              label: _tersalin ? 'Tersalin ✓' : 'Salin permintaan backfill',
+              semanticLabel:
+                  'Salin permintaan backfill riwayat ${widget.kode} ke '
+                  'clipboard',
+              onPressed: _salin,
+            ),
           ),
-        ),
-        if (_galat != null) ...[
-          const SizedBox(height: 4),
-          Text(_galat!, style: ZyText.catatan),
+          if (_galat != null) ...[
+            const SizedBox(height: 4),
+            Text(_galat!, style: ZyText.catatan),
+          ],
         ],
       ],
     );

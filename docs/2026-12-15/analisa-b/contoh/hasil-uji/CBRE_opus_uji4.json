@@ -1,0 +1,84 @@
+{
+  "kode": "CBRE",
+  "model_diminta": "opus",
+  "model_dipakai": [
+    "claude-opus-5-5"
+  ],
+  "kode_keluar": 0,
+  "durasi_detik": 23.084,
+  "tanpa_alat": true,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 302165,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2010,
+    "output_tokens_details": {
+      "thinking_tokens": 557
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 302165,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2010,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 302165,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 302165
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "total_cost_usd_perkiraan": 2.457528,
+  "structured_output": {
+    "arah": "turun",
+    "bias": "menunggu_konfirmasi",
+    "zona_bawah": 252,
+    "zona_atas": 260,
+    "sl": 238,
+    "tp1": 292,
+    "tp2": 310,
+    "keyakinan": 2,
+    "argumen": [
+      {
+        "sumber": "teknikal",
+        "teks": "Arah turun: tutup 258 di bawah MA20 350,00, dan MA20 lebih rendah daripada 5 bar sebelumnya (386,10). MA20 juga di bawah MA50 489,10. Harga penutupan turun 7 hari beruntun dari 362 (3 Des) ke 258, dan histogram MACD kembali negatif (−1,13). Ini rencana pantul melawan tren, jadi risikonya lebih tinggi."
+      },
+      {
+        "sumber": "teknikal",
+        "teks": "Dasar pantul: RSI 14 di 24,8 dan Stoch RSI K 0,0 / D 0,9 menunjukkan jenuh jual, tetapi belum ada sinyal berbalik. Zona 252–260 bertumpu pada 252, terendah 120 bar yang baru terbentuk 14 Des dan belum teruji. Di bawahnya tidak ada support lain di data. TP1 292 adalah penutupan 10 Des dan TP2 310 penutupan 9 Des. Dari entry 260, risiko ke SL 238 sekitar −8,5%, potensi ke TP1 +12,3% dan ke TP2 +19,2%."
+      },
+      {
+        "sumber": "konteks",
+        "teks": "Risiko eksekusi tinggi: volume 14 Des naik ke 38.307 lot (rata-rata 20 hari 27.533 lot) saat harga turun, tanda tekanan jual masih ada. Likuiditas jauh lebih tipis daripada September–Oktober. Pada 4–6 Nov harga tertahan di satu level per hari sambil turun tajam (442, 398, 360), sehingga SL bisa terlewati atau sulit tereksekusi. Ukuran posisi sebaiknya kecil."
+      },
+      {
+        "sumber": "ml",
+        "teks": "Pendukung minor: prob_up 0,5282 di atas base_rate 0,2722. Ini peluang menyentuh batas atas sekitar 302 lebih dulu daripada batas bawah sekitar 220, bukan peluang naik. TP1 292 berada di bawah batas atas itu, sedangkan TP2 310 di atasnya. SL 238 lebih ketat daripada batas bawah model, jadi peluang itu tidak berlaku langsung untuk rencana ini."
+      },
+      {
+        "sumber": "broker",
+        "teks": "Konteks saja (kualitas perlu_cek, daftar broker tidak lengkap): pada 8–14 Des big player selisih −5.325 lot, ritel +10.300 lot, dan big player asing −2.220 lot. Pola ini belum mendukung akumulasi dan tidak menaikkan keyakinan."
+      }
+    ],
+    "syarat_batal": "Penutupan harian di bawah 252 sebelum zona entry tersentuh: analisa batal.\nHarga dibuka di bawah 252 tanpa kembali ke zona 252–260: jangan masuk.\nBelum ada tanda pantul di zona (misalnya penutupan harian di atas pembukaan dengan 252 bertahan): tunda entry.\nHarga naik ke 292 sebelum entry terisi: rencana batal, jangan mengejar.\nSetelah entry, harga menyentuh 238: keluar.\nTP1 tidak tercapai dalam sekitar 10 hari bursa: tutup rencana dan evaluasi ulang.",
+    "level_batal": 252
+  },
+  "periksa": [
+    "LOLOS semua pemeriksaan"
+  ],
+  "galat": "",
+  "mentah": null
+}

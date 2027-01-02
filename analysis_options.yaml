@@ -5,6 +5,10 @@ analyzer:
   exclude:
     - build/**
     - windows/**
+    - android/**
+    # Skrip contoh di docs (mis. docs/2026-12-15/analisa-b/contoh/uji_swing.dart)
+    # adalah rujukan, bukan kode aplikasi.
+    - docs/**
   errors:
     # "Peringatan keras": dinaikkan ke error supaya `flutter analyze` gagal.
     use_build_context_synchronously: error

@@ -2,9 +2,8 @@ import 'json_helper.dart';
 
 /// Satu baris `watchlist` milik pengguna. `user_id` tidak dibaca.
 ///
-/// IHSG (`^JKSE`) hanya ada di aplikasi dan tidak masuk tabel ini. Tabel ini
-/// belum punya kolom penanda broker; kolom `broker_collect` diminta di
-/// `docs/permintaan-skema.md` (B5, Q3 disetujui Ikhsan).
+/// IHSG (`^JKSE`) hanya ada di aplikasi dan tidak masuk tabel ini. Kolom
+/// penanda broker `broker_collect` sudah ada di database (Q3, 22 Nov 2026).
 class WatchlistItem {
   /// Membuat item.
   const WatchlistItem({
@@ -14,6 +13,7 @@ class WatchlistItem {
     this.note,
     this.createdAt,
     this.brokerCollect,
+    this.pilihan,
   });
 
   /// Membaca baris `watchlist`. Wajib: `id`, `ticker`.
@@ -26,16 +26,19 @@ class WatchlistItem {
       note: p.teksOpsional('note'),
       createdAt: p.waktuOpsional('created_at'),
       brokerCollect: p.boolOpsional('broker_collect'),
+      pilihan: p.boolOpsional('pilihan'),
     );
   }
 
   /// Nama tabel.
   static const String tabel = 'watchlist';
 
-  /// Kolom untuk `select(...)` (tanpa `user_id`). Sengaja TANPA
-  /// `broker_collect`: memilih kolom yang belum ada membuat seluruh permintaan
-  /// gagal. Tambahkan setelah kolomnya dibuat di database.
-  static const String kolomSelect = 'id, ticker, is_active, note, created_at';
+  /// Kolom untuk `select(...)` (tanpa `user_id`).
+  static const String kolomSelect = '$kolomSelectLama, pilihan';
+
+  /// WL2. Kolom sebelum SQL 028, dipakai bila database belum mengenal `pilihan`.
+  static const String kolomSelectLama =
+      'id, ticker, is_active, note, created_at, broker_collect';
 
   /// Kunci baris. Tipe kolom di database tidak tercatat di kontrak (PERLU
   /// DICEK), jadi dibaca sebagai teks.
@@ -57,6 +60,22 @@ class WatchlistItem {
   /// (keadaan sekarang), BUKAN "tidak ikut".
   final bool? brokerCollect;
 
+  /// WL1. Saham pilihan sendiri (Watchlist). Null = kolom belum ada di
+  /// database (WL2), BUKAN "tidak dipilih".
+  final bool? pilihan;
+
   /// Apakah item aktif (`is_active == true`).
   bool get aktif => isActive == true;
+
+  /// Salinan dengan sebagian nilai diganti; yang null dipertahankan.
+  WatchlistItem salin({bool? isActive, bool? brokerCollect, bool? pilihan}) =>
+      WatchlistItem(
+        id: id,
+        ticker: ticker,
+        isActive: isActive ?? this.isActive,
+        note: note,
+        createdAt: createdAt,
+        brokerCollect: brokerCollect ?? this.brokerCollect,
+        pilihan: pilihan ?? this.pilihan,
+      );
 }

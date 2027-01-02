@@ -1,0 +1,143 @@
+# Ukuran 12b-bergerak-sebagian (artboard SahamBergerakHp, 390×1925)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×1985 · latar dasar
+  - x0 y0 390×1985 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y46.3 193.3×24.6 "Saham bergerak" · isi 17/800 teks
+    - x72 y71.9 167.2×16 "Watchlist, harga 13.38 WIB" · isi 13/600 teks3
+    - x273.3 y54 100.7×28 · latar kunyit@0.16 · sudut 999px · dalam 0px 11px
+      - GAMBAR x284.3 y61 14×14: 1× path isi=- garis=kunyit 1.8px; 1× path isi=kunyit garis=-
+      - x303.3 y61.5 59.7×13 "Sebagian" · isi 13/700 kunyit
+    - x16 y120 358×42.8 · latar kunyit@0.1 · sudut 16px · dalam 12px 16px
+      - x32 y133 272.9×16 "9 saham belum terambil lagi sejak 11.58 WIB." · isi 13/600 kunyit
+    - TOMBOL x16 y190.8 83.5×72.4 · latar permukaan · sudut 20px · dalam 12px 0px 11px
+      - x16 y202.8 83.5×26 "%" · judul 26/800 teks2 spasi -0.52px
+        - x37.4 y199.8 15.7×31 "2" · judul 26/800 teks2 spasi -0.52px
+      - x16 y234.8 83.5×17.4 "▲ … ▼" · isi 12/700 teks2
+        - x45.9 y235.8 7.2×15 "0" · isi 12/700 teks2
+        - x67.1 y235.8 14.4×15 "30" · isi 12/700 teks2
+    - TOMBOL x107.5 y190.8 83.5×72.4 · latar kunyit · sudut 20px · dalam 12px 0px 11px
+      - x107.5 y202.8 83.5×26 "%" · judul 26/800 dasar spasi -0.52px
+        - x128.9 y199.8 15.7×31 "3" · judul 26/800 dasar spasi -0.52px
+      - x107.5 y234.8 83.5×17.4 "▲ … ▼" · isi 12/700 dasar
+        - x137.4 y235.8 7.2×15 "0" · isi 12/700 dasar
+        - x158.6 y235.8 14.4×15 "20" · isi 12/700 dasar
+    - TOMBOL x199 y190.8 83.5×72.4 · latar permukaan · sudut 20px · dalam 12px 0px 11px
+      - x199 y202.8 83.5×26 "%" · judul 26/800 teks2 spasi -0.52px
+        - x220.4 y199.8 15.7×31 "5" · judul 26/800 teks2 spasi -0.52px
+      - x199 y234.8 83.5×17.4 "▲ … ▼" · isi 12/700 teks2
+        - x228.9 y235.8 7.2×15 "0" · isi 12/700 teks2
+        - x250.1 y235.8 14.4×15 "10" · isi 12/700 teks2
+    - TOMBOL x290.5 y190.8 83.5×72.4 · latar permukaan · sudut 20px · dalam 12px 0px 11px
+      - x290.5 y202.8 83.5×26 "%" · judul 26/800 teks2 spasi -0.52px
+        - x304 y199.8 31.3×31 "10" · judul 26/800 teks2 spasi -0.52px
+      - x290.5 y234.8 83.5×17.4 "▲ … ▼" · isi 12/700 teks2
+        - x324 y235.8 7.2×15 "0" · isi 12/700 teks2
+        - x345.2 y235.8 7.2×15 "0" · isi 12/700 teks2
+    - x16 y285.2 358×58 · latar permukaan · sudut 999px · dalam 5px
+      - TOMBOL x21 y290.2 172×48 · latar teks · sudut 999px
+        - x67.2 y303.4 79.6×21.8 "▼ Turun 20" · isi 15/700 dasar
+      - TOMBOL x197 y290.2 172×48 · sudut 999px
+        - x251.5 y303.4 63.1×21.8 "▲ Naik 0" · isi 15/700 teks2
+    - x16 y364.2 106.4×28 "Sekarang" · judul 24/700 teks spasi -0.48px
+    - x211.8 y373.2 162.2×16 "20 saham, terbesar di atas" · isi 13/600 teks3
+    - x16 y403.6 358×778.8 · latar permukaan · sudut 24px
+      - x34 y426.6 56.5×26 "PACK" · judul 22/800 teks spasi -0.44px
+      - GAMBAR x118 y421.5 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+      - x275.8 y417.6 80.2×24 "▼ −9,9%" · judul 20/700 turun spasi -0.4px
+      - x290.3 y445.6 65.7×16 "218, 13.38" · isi 13/600 teks2
+      - x34 y472.5 99.8×16 "Lewat 3% 09.00" · isi 13/600 teks3
+      - x252.5 y472.5 103.5×16 "Terjauh ▼ −9,9%" · isi 13/600 teks3
+      - x34 y498.3 94×26 · latar permukaan3 · garis 1 tembus · sudut 8px · dalam 0px 9px
+        - x44 y505.3 74×12 "✕ BUY gugur" · isi 12/800 batal
+      - TOMBOL x16 y538.3 358×101.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y562.3 50.2×26 "ARCI" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y557.2 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+        - x275.8 y553.3 80.2×24 "▼ −6,8%" · judul 20/700 turun spasi -0.4px
+        - x290.3 y581.3 65.7×16 "750, 13.37" · isi 13/600 teks2
+        - x34 y608.2 99.8×16 "Lewat 3% 09.00" · isi 13/600 teks3
+        - x252.5 y608.2 103.5×16 "Terjauh ▼ −6,8%" · isi 13/600 teks3
+      - TOMBOL x16 y640 358×135.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y664 61.1×26 "DOOH" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y658.9 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+        - x275.8 y655 80.2×24 "▼ −6,8%" · judul 20/700 turun spasi -0.4px
+        - x290.3 y683 65.7×16 "138, 13.37" · isi 13/600 teks2
+        - x34 y709.8 99.8×16 "Lewat 3% 09.40" · isi 13/600 teks3
+        - x252.5 y709.8 103.5×16 "Terjauh ▼ −6,8%" · isi 13/600 teks3
+        - x34 y735.7 94×26 · latar permukaan3 · garis 1 tembus · sudut 8px · dalam 0px 9px
+          - x44 y742.7 74×12 "✕ BUY gugur" · isi 12/800 batal
+      - TOMBOL x16 y775.7 358×101.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y799.7 48.3×26 "INET" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y794.6 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+        - x275.8 y790.7 80.2×24 "▼ −6,7%" · judul 20/700 turun spasi -0.4px
+        - x290.3 y818.7 65.7×16 "126, 13.38" · isi 13/600 teks2
+        - x34 y845.5 99.8×16 "Lewat 3% 09.00" · isi 13/600 teks3
+        - x252.5 y845.5 103.5×16 "Terjauh ▼ −6,7%" · isi 13/600 teks3
+      - TOMBOL x16 y877.4 358×101.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y901.3 53.1×26 "FOLK" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y896.3 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+        - x275.8 y892.4 80.2×24 "▼ −6,6%" · judul 20/700 turun spasi -0.4px
+        - x298.1 y920.4 57.9×16 "71, 13.38" · isi 13/600 teks2
+        - x34 y947.2 99.8×16 "Lewat 3% 09.05" · isi 13/600 teks3
+        - x252.5 y947.2 103.5×16 "Terjauh ▼ −6,6%" · isi 13/600 teks3
+      - TOMBOL x16 y979.1 358×101.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y1003 57.3×26 "PADA" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y998 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+        - x275.8 y994.1 80.2×24 "▼ −6,2%" · judul 20/700 turun spasi -0.4px
+        - x298.1 y1022.1 57.9×16 "61, 13.37" · isi 13/600 teks2
+        - x34 y1048.9 99.8×16 "Lewat 3% 09.00" · isi 13/600 teks3
+        - x252.5 y1048.9 103.5×16 "Terjauh ▼ −6,2%" · isi 13/600 teks3
+      - TOMBOL x16 y1080.8 358×101.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y1104.7 55.3×26 "PPRE" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y1099.7 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+        - x275.8 y1095.8 80.2×24 "▼ −5,9%" · judul 20/700 turun spasi -0.4px
+        - x298.1 y1123.8 57.9×16 "48, 13.35" · isi 13/600 teks2
+        - x34 y1150.6 99.8×16 "Lewat 3% 09.05" · isi 13/600 teks3
+        - x252.5 y1150.6 103.5×16 "Terjauh ▼ −5,9%" · isi 13/600 teks3
+    - TOMBOL x16 y1194.4 358×52 · latar permukaan2 · sudut 999px
+      - x115.3 y1209.6 159.5×21.8 "Lihat 13 saham lainnya" · isi 15/800 teks
+    - x16 y1267.4 87.2×28 "Sempat" · judul 24/700 teks spasi -0.48px
+    - x314.9 y1276.4 59.1×16 "17 saham" · isi 13/600 teks3
+    - x16 y1307.8 354.2×34.8 "Tadi turun 3% atau lebih, sekarang sudah kembali di bawah batas." · isi 13/400 teks2
+    - x16 y1356.5 358×304.1 · latar permukaan · sudut 24px
+      - x34 y1379.5 40.6×26 "BIPI" · judul 22/800 teks spasi -0.44px
+      - GAMBAR x118 y1374.4 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+      - x275.8 y1370.5 80.2×24 "▼ −2,7%" · judul 20/700 turun spasi -0.4px
+      - x298.1 y1398.5 57.9×16 "73, 13.38" · isi 13/600 teks2
+      - x34 y1425.4 99.8×16 "Lewat 3% 09.20" · isi 13/600 teks3
+      - x252.5 y1425.4 103.5×16 "Terjauh ▼ −6,7%" · isi 13/600 teks3
+      - TOMBOL x16 y1457.2 358×101.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y1481.2 48.7×26 "ELTY" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y1476.1 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=teks2 2px
+        - x324.9 y1472.2 31.1×24 "0%" · judul 20/700 teks2 spasi -0.4px
+        - x298.1 y1500.2 57.9×16 "16, 13.38" · isi 13/600 teks2
+        - x34 y1527 99.8×16 "Lewat 3% 09.00" · isi 13/600 teks3
+        - x252.5 y1527 103.5×16 "Terjauh ▼ −6,3%" · isi 13/600 teks3
+      - TOMBOL x16 y1558.9 358×101.7 · garis atas 1 garis · dalam 14px 18px
+        - x34 y1582.9 57.3×26 "HUMI" · judul 22/800 teks spasi -0.44px
+        - GAMBAR x118 y1577.8 112×38: 1× line garis=#5A648A! 1px putus 2px, 3px; 1× path isi=- garis=turun 2px
+        - x275.8 y1573.9 80.2×24 "▼ −2,9%" · judul 20/700 turun spasi -0.4px
+        - x298.1 y1601.9 57.9×16 "68, 13.37" · isi 13/600 teks2
+        - x34 y1628.7 99.8×16 "Lewat 3% 09.00" · isi 13/600 teks3
+        - x252.5 y1628.7 103.5×16 "Terjauh ▼ −5,7%" · isi 13/600 teks3
+    - TOMBOL x16 y1672.6 358×52 · latar permukaan2 · sudut 999px
+      - x114.9 y1687.7 160.2×21.8 "Lihat 14 saham lainnya" · isi 15/800 teks
+    - x16 y1752.6 358×56.5 "Daftar ini menunjukkan gerak, bukan sinyal beli atau jual. Pada uji, sesudah saham naik melewati batas alarm, harganya sampai tutup rata-rata turun 0,5% sampai 1%." · isi 13/400 teks2
+    - x0 y1855 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y1895 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y1903 83.3×56 "IHSG" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x54.7 y1911.3 22×22: 2× path isi=- garis=dasar 2px
+      - TOMBOL x113.3 y1903 83.3×56 "Detail" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x144 y1911.3 22×22: 1× path isi=- garis=teks2 2px; 2× rect isi=- garis=teks2 2px
+      - TOMBOL x202.7 y1903 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y1911.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y1895 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y1910.3 24×24: 1× path isi=- garis=dasar 2.4px

@@ -1,0 +1,129 @@
+# Ukuran 09c-kartu-gugur (artboard BuySellDetailHp, 390×2325)
+
+Dibaca otomatis dari kanvas mobile versi 1798693151-8eaf. Satuan px = dp, x dan y dari sudut kiri atas artboard.
+Warna ditulis dengan nama di WarnaSeluler; "#RRGGBB!" berarti belum ada di sana. Huruf: judul = Bricolage Grotesque, isi = Plus Jakarta Sans, lalu ukuran/tebal warna.
+
+- x0 y0 390×2743 · latar dasar
+  - x0 y0 390×2743 · latar dasar
+    - x22 y8.6 36.1×18.8 "13.50" · isi 13/700 teks
+    - GAMBAR x301 y12 16×12: 1× path isi=teks garis=-
+    - GAMBAR x323 y12 15×12: 1× path isi=teks garis=-
+    - GAMBAR x344 y12 24×12: 1× rect isi=- garis=teks 1px; 2× rect isi=teks garis=-
+    - TOMBOL x16 y44 48×48 · latar permukaan · sudut 50%
+      - GAMBAR x29 y57 22×22: 1× path isi=- garis=teks 2.4px
+    - x72 y46.3 215.8×24.6 "Kartu potensi" · isi 17/800 teks
+    - x72 y71.9 195.3×16 "Harga 13.38 WIB, telat 12 menit" · isi 13/600 teks3
+    - x295.8 y54 78.3×28 · latar naik@0.14 · sudut 999px · dalam 0px 11px
+      - GAMBAR x306.8 y61 14×14: 1× path isi=- garis=naik 1.8px; 1× path isi=naik garis=-
+      - x325.8 y61.5 37.3×13 "Segar" · isi 13/700 naik
+    - x16 y121 151.4×16 "Solusi Sinergi Digital Tbk" · isi 13/600 teks2
+    - x16 y133.8 99.3×62 "WIFI" · judul 52/800 teks spasi -2.08px
+    - x324.1 y136.2 49.9×34 "680" · judul 28/700 teks spasi -0.56px
+    - x308.6 y173 65.4×16 "▼ −2,16%" · isi 13/700 turun
+    - x16 y218.8 358×332.3 · latar permukaan3 · sudut 32px · dalam 22px 22px 18px
+      - x38 y241.8 158.3×22 "✕ BUY gugur 09.20" · isi 17/800 teks
+      - x295.4 y244.7 56.6×16 "hari ke-6" · isi 13/700 teks
+      - x38 y280.5 119.3×16 "Potensi tadi malam" · isi 13/700 teks
+      - x38 y288.3 160.2×96 "32%" · judul 80/800 teks spasi -3.6px
+      - x38 y381.3 118.8×16 "rentang 20%–45%" · isi 13/700 teks
+      - x272.7 y318.1 79.3×16 "Potensi awal" · isi 13/700 teks
+      - x278.7 y333.9 73.3×41 "26%" · judul 34/800 teks spasi -0.68px
+      - x268 y380.3 84×16 "17 Des, tetap" · isi 13/700 teks
+      - GAMBAR x38 y415.2 314×118: 1× line garis=teks 1px; 1× line garis=teks 1.6px putus 4px, 4px; 1× path isi=- garis=teks 20px; 1× path isi=- garis=teks 3px; 1× circle isi=permukaan3 garis=teks 2.6px; 5× circle isi=teks garis=teks 2.6px
+        - teks di gambar: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | pasti
+    - x20 y580.2 347.5×62.5 "Harga turun di bawah 685 pukul 09.20. Tanda ini tidak kembali hari ini, walaupun harganya naik lagi. Kepastiannya tetap dari penutupan malam ini." · isi 15/400 teks2
+    - x16 y672.4 358×395.2 · latar permukaan · sudut 24px · dalam 18px 16px 14px
+      - x32 y690.4 143.1×24.6 "Letaknya di chart" · isi 17/800 teks
+      - x264.9 y696.4 93.1×16 "60 hari + hari ini" · isi 13/600 teks3
+      - x32 y724.1 206.1×16 "29 Des B 695 T 705 R 660 H 680" · isi 13/600 teks2
+      - GAMBAR x32 y751.9 326×254: 2× rect isi=teks garis=-; 1× rect isi=lavender garis=-; 4× line garis=garis 1px; 1× path isi=teks2 garis=-; 2× path isi=- garis=teks2 1.2px; 1× path isi=- garis=#E6C15A! 1.4px; 1× path isi=- garis=teks 1.6px putus 5px, 4px; 1× path isi=- garis=lavender 1.8px; 1× path isi=#14FFA0! garis=#14FFA0! 7px; 1× path isi=#FF2E57! garis=#FF2E57! 7px; 1× path isi=#14FFA0! garis=#14FFA0! 3.2px; 1× path isi=#FF2E57! garis=#FF2E57! 3.2px; 1× path isi=- garis=naik 1.2px; 2× path isi=- garis=turun 1.2px
+        - teks di gambar: 1.000 | 1.250 | 1.500 | 680 | 2 Okt | 30 Okt | 27 Nov | 29 Des
+      - ISIAN x32 y751.9 278×236 "[isian] 60" · isi 13.3/400 #9D968E!
+      - x148.5 y944.9 35.9×22 · latar naik · garis 1 tembus · sudut 7px
+        - x153.9 y949.9 25×12 "BUY" · isi 12/800 dasar
+      - x172.2 y871.1 43.2×22 · latar turun · garis 1 tembus · sudut 7px
+        - x179.8 y876.1 28×12 "SELL" · isi 12/800 dasar
+      - x250.6 y952.6 50.5×22 · latar permukaan3 · garis 1 tembus · sudut 7px
+        - x257.2 y957.6 37.3×12 "✕ BUY" · isi 12/800 batal
+      - x32 y1016.9 294.3×34.8 "Candle tanpa isi adalah hari ini yang belum tutup. Geser jari untuk membaca harga tiap hari." · isi 13/400 teks3
+    - x16 y1095.6 358×253.5 · latar permukaan · sudut 24px · dalam 20px
+      - x36 y1115.6 106.1×24.6 "Harga hari ini" · isi 17/800 teks
+      - x270.5 y1121.6 83.5×16 "sampai 13.38" · isi 13/600 teks3
+      - GAMBAR x36 y1152.2 318×150: 1× rect isi=teks garis=-; 2× line garis=garis 1px; 1× line garis=teks2 1.6px putus 5px, 4px; 1× path isi=- garis=teks 2.2px; 1× circle isi=teks garis=-
+        - teks di gambar: 680 | 685 | 09.00 | 12.00 | 13.30 | 16.15
+      - x36 y1311.2 317.4×16 "Garis putus-putus adalah titik yang sudah ditembus." · isi 13/400 teks2
+    - x16 y1377.1 358×176.1 · latar permukaan · sudut 24px · dalam 8px 20px
+      - x36 y1396.1 149.9×19 "Dari 126 titik BUY WIFI" · isi 15/400 teks2
+      - x266.9 y1396.1 87.1×19 "45 bertahan" · isi 15/700 teks
+      - x36 y1426.8 318×42.8 · garis atas 1 garis · dalam 10px 0px
+        - x36 y1437.8 175×21.8 "Gabungan semua saham" · isi 15/400 teks2
+        - x320.3 y1438.8 33.7×19 "33%" · isi 15/700 teks
+      - x36 y1469.6 318×42.8 · garis atas 1 garis · dalam 10px 0px
+        - x36 y1481.6 96×19 "Titik terendah" · isi 15/400 teks2
+        - x270.3 y1481.6 83.7×19 "685, 16 Des" · isi 15/700 teks
+      - x36 y1515.3 264.9×16 "Persennya dihitung dari riwayat WIFI sendiri." · isi 13/400 teks3
+    - x16 y1581.2 86.9×26.4 "Indikasi" · judul 24/700 teks spasi -0.48px
+    - x249.3 y1589.2 124.7×16 "2 dari 3, harga 13.38" · isi 13/600 teks3
+    - x16 y1619.6 358×156 · latar permukaan · sudut 24px
+      - x34 y1635.7 13.3×19 "✓" · isi 15/800 naik
+      - x68 y1635.7 128.8×19 "StochRSI berbalik" · isi 15/600 teks
+      - x16 y1671.6 358×52 · garis atas 1 garis · dalam 12px 18px
+        - x34 y1688.2 13.3×19 "✓" · isi 15/800 naik
+        - x68 y1688.2 100.1×19 "Candle penuh" · isi 15/600 teks
+      - x16 y1723.6 358×52 · garis atas 1 garis · dalam 12px 18px
+        - x34 y1740.2 12.6×19 "✕" · isi 15/800 teks3
+        - x68 y1740.2 160.7×19 "MACD jenuh lalu pudar" · isi 15/600 teks3
+    - x16 y1803.6 358×26.4 "Potensi per hari" · judul 24/700 teks spasi -0.48px
+    - x16 y1842 358×286.6 · latar permukaan · sudut 24px · dalam 10px 18px
+      - x64 y1858 60.9×18.8 "Tanggal" · isi 13/600 teks3
+      - x132.9 y1858 60.9×18.8 "Tutup" · isi 13/600 teks3
+      - x201.8 y1858 60.9×18.8 "Potensi" · isi 13/600 teks3
+      - x270.7 y1858 85.3×18.8 "Rentang" · isi 13/600 teks3
+      - x34 y1882.8 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y1893.8 8.4×18 "1" · isi 14/600 teks3
+        - x64 y1893.8 45.4×18 "17 Des" · isi 14/600 teks
+        - x168.6 y1893.8 25.2×18 "705" · isi 14/600 teks
+        - x230.9 y1893.8 31.8×18 "26%" · isi 14/900 teks
+        - x285 y1893.8 71×18 "10%–40%" · isi 14/600 teks2
+      - x34 y1922.1 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y1933.1 8.4×18 "2" · isi 14/600 teks3
+        - x64 y1933.1 45.4×18 "18 Des" · isi 14/600 teks
+        - x168.6 y1933.1 25.2×18 "710" · isi 14/600 teks
+        - x230.9 y1933.1 31.8×18 "29%" · isi 14/900 teks
+        - x285 y1933.1 71×18 "10%–45%" · isi 14/600 teks2
+      - x34 y1961.4 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y1972.4 8.4×18 "3" · isi 14/600 teks3
+        - x64 y1972.4 45.4×18 "21 Des" · isi 14/600 teks
+        - x168.6 y1972.4 25.2×18 "755" · isi 14/600 teks
+        - x230.9 y1972.4 31.8×18 "62%" · isi 14/900 teks
+        - x285 y1972.4 71×18 "45%–80%" · isi 14/600 teks2
+      - x34 y2000.7 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y2011.7 8.4×18 "4" · isi 14/600 teks3
+        - x64 y2011.7 45.4×18 "22 Des" · isi 14/600 teks
+        - x168.6 y2011.7 25.2×18 "745" · isi 14/600 teks
+        - x230.9 y2011.7 31.8×18 "67%" · isi 14/900 teks
+        - x285 y2011.7 71×18 "45%–85%" · isi 14/600 teks2
+      - x34 y2040 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y2051 8.4×18 "5" · isi 14/600 teks3
+        - x64 y2051 45.4×18 "23 Des" · isi 14/600 teks
+        - x168.6 y2051 25.2×18 "725" · isi 14/600 teks
+        - x230.9 y2051 31.8×18 "57%" · isi 14/900 teks
+        - x285 y2051 71×18 "40%–70%" · isi 14/600 teks2
+      - x34 y2079.3 322×39.3 · garis atas 1 garis · dalam 9px 0px
+        - x34 y2090.3 8.4×18 "6" · isi 14/600 teks3
+        - x64 y2090.3 45.4×18 "28 Des" · isi 14/600 teks
+        - x168.6 y2090.3 25.2×18 "695" · isi 14/600 teks
+        - x230.9 y2090.3 31.8×18 "32%" · isi 14/900 teks
+        - x285 y2090.3 71×18 "20%–45%" · isi 14/600 teks2
+    - TOMBOL x16 y2156.6 358×52 · latar lavender · sudut 999px
+      - x110.4 y2171.7 169.1×21.8 "Buka Detail saham WIFI" · isi 15/800 dasar
+    - x0 y2613 390×130 · latar gradasi linear-gradient(rgba(0, 0, 0, 0), rgb(14, 18, 32) 45%)
+    - x16 y2653 278×72 · latar permukaan2@0.96 · sudut 36px · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45) · dalam 8px
+      - TOMBOL x24 y2661 83.3×56 "IHSG" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x54.7 y2669.3 22×22: 2× path isi=- garis=teks2 2px
+      - TOMBOL x113.3 y2661 83.3×56 "Detail" · isi 12/700 dasar · latar lavender · sudut 28px
+        - GAMBAR x144 y2669.3 22×22: 1× path isi=- garis=dasar 2px; 2× rect isi=- garis=dasar 2px
+      - TOMBOL x202.7 y2661 83.3×56 "Analisa" · isi 12/700 teks2 · sudut 28px
+        - GAMBAR x233.3 y2669.3 22×22: 2× circle isi=- garis=teks2 2px
+    - TOMBOL x302 y2653 72×72 "Tanya" · isi 12/800 dasar · latar ungu · sudut 50% · bayangan 0 18 40 0 rgba(0, 0, 0, 0.45)
+      - GAMBAR x326 y2668.3 24×24: 1× path isi=- garis=dasar 2.4px
